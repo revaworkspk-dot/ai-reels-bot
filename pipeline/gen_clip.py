@@ -1,0 +1,50 @@
+"""Generate a single image or video clip from a prompt with ElevenLabs (for quick tests)."""
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pipeline.elevenlabs_client import ElevenLabs  # noqa: E402
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--kind", choices=["video", "image"], default="video")
+    ap.add_argument("--prompt", required=True)
+    ap.add_argument("--model", default="")
+    ap.add_argument("--duration", type=int, default=6)
+    ap.add_argument("--resolution", default="720p")
+    ap.add_argument("--audio", action="store_true", help="let the video model generate its own sound")
+    ap.add_argument("--out", default="clip-output")
+    a = ap.parse_args()
+
+    el = ElevenLabs()
+    before = el.subscription().get("character_count", 0)
+    out = Path(a.out)
+    out.mkdir(exist_ok=True)
+    if a.kind == "video":
+        data, mime = el.video(
+            a.prompt,
+            model_id=a.model or "veo-3.1-fast-generate-001",
+            duration_secs=a.duration,
+            resolution=a.resolution,
+            generate_audio=a.audio,
+        )
+        path = out / "clip.mp4"
+    else:
+        data, mime = el.image(a.prompt, model_id=a.model or "gemini-3.1-flash-image")
+        path = out / ("clip.png" if "png" in mime else "clip.jpg")
+    path.write_bytes(data)
+    spent = el.subscription().get("character_count", 0) - before
+    msg = f"## Generated {a.kind}\n\n**Prompt:** {a.prompt}\n\n**File:** `{path.name}` ({len(data) // 1024} KB, {mime})\n\n**Credits spent:** {spent:,}\n"
+    print(msg)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(msg)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

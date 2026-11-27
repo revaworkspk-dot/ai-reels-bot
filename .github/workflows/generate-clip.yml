@@ -1,0 +1,54 @@
+name: Generate clip from prompt
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: 'What to generate (vertical 9:16)'
+        required: true
+        default: 'Slow cinematic push-in on a glowing toxic-green AI chip on a black circuit board, tiny sparks, smoke, dramatic lighting, dark and mysterious'
+      kind:
+        description: 'video or image'
+        type: choice
+        options: [video, image]
+        default: video
+      model:
+        description: 'Model (blank = default: veo-3.1-fast-generate-001 for video, gemini-3.1-flash-image for image)'
+        required: false
+        default: ''
+      duration:
+        description: 'Video length in seconds (4, 6 or 8)'
+        type: choice
+        options: ['4', '6', '8']
+        default: '6'
+      audio:
+        description: 'Let the video model add its own sound'
+        type: boolean
+        default: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipeline/requirements.txt
+      - name: Generate
+        env:
+          PROMPT: ${{ inputs.prompt }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          ARGS="--kind ${{ inputs.kind }} --duration ${{ inputs.duration }}"
+          [ -n "$MODEL" ] && ARGS="$ARGS --model $MODEL"
+          [ "${{ inputs.audio }}" = "true" ] && ARGS="$ARGS --audio"
+          python pipeline/gen_clip.py $ARGS --prompt "$PROMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-clip
+          path: clip-output/
+          retention-days: 7
