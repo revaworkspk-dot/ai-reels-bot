@@ -529,6 +529,7 @@
       "end": 2,
       "text": "THIS AI LEARNED TO CHEAT!",
       "src": "sample/net.png",
+      "prompt": "glowing toxic green neural network web floating in darkness, cinematic, ominous, vertical composition",
       "hideCaptions": true,
       "motion": "punchIn"
     },
@@ -537,6 +538,7 @@
       "start": 2,
       "end": 4,
       "src": "sample/chip.png",
+      "videoPrompt": "extreme slow push-in on a glowing acid green AI processor chip on a black circuit board, sparks, cinematic lighting",
       "motion": "punchIn",
       "transitionIn": "zoom"
     },
@@ -560,6 +562,7 @@
       "start": 8.5,
       "end": 10.5,
       "src": "sample/hall.png",
+      "prompt": "top-down view of a small speedboat circling endlessly in a dark lagoon, glowing green wake trails, video game aesthetic, neon",
       "motion": "pan",
       "transitionIn": "flash"
     },
@@ -592,6 +595,7 @@
       "start": 17,
       "end": 19,
       "src": "sample/chip.png",
+      "prompt": "a robot hand moving a target marker away from an archery bullseye, dark background, toxic green rim light, cinematic",
       "motion": "kenBurns",
       "transitionIn": "whip"
     },
@@ -608,6 +612,7 @@
       "start": 21,
       "end": 23.5,
       "src": "sample/hall.png",
+      "prompt": "an AI face made of green light watching a researcher through a glass wall, surveillance mood, dark lab, cinematic",
       "motion": "kenBurns",
       "transitionIn": "whip"
     },
@@ -636,6 +641,7 @@
       "start": 29.25,
       "end": 32,
       "src": "sample/net.png",
+      "prompt": "giant glowing green digital brain above a dark city skyline at night, awe-inspiring, cinematic",
       "motion": "punchIn",
       "transitionIn": "whip"
     },
@@ -644,6 +650,7 @@
       "start": 32,
       "end": 35,
       "src": "sample/chip.png",
+      "prompt": "a chrome robot with its fingers crossed behind its back, dark background, toxic green lighting, cinematic, slightly sinister",
       "motion": "kenBurns",
       "transitionIn": "glitch"
     },

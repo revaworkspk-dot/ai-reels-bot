@@ -72,7 +72,7 @@ export const Reel: React.FC<EDL> = (edl) => {
       ) : null}
       {cues.map((c, i) => (
         <Sequence key={`sfx${i}`} from={Math.round(c.at * FPS)} durationInFrames={Math.round(SFX_LEN[c.type] * FPS)}>
-          <Audio src={asset(SFX_FILE[c.type])} volume={c.volume ?? 0.8} />
+          <Audio src={asset(edl.sfxFiles?.[c.type] ?? SFX_FILE[c.type])} volume={c.volume ?? 0.8} />
         </Sequence>
       ))}
     </AbsoluteFill>

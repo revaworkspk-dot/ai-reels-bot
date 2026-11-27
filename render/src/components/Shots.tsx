@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Easing, Img, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Shot, Theme} from '../types';
 import {asset} from '../util';
 import {CameraMotion} from './Motion';
@@ -18,6 +18,17 @@ export const ImageShot: React.FC<P> = ({shot, dur, theme}) => (
       <Img src={asset(shot.src!)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
     </CameraMotion>
     <AbsoluteFill style={{mixBlendMode: 'overlay', opacity: 0.35, background: `linear-gradient(160deg, ${theme.primary}, transparent 45%, ${theme.secondary})`}} />
+    <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,0.2), transparent 25%, transparent 55%, rgba(0,0,0,0.5))'}} />
+  </AbsoluteFill>
+);
+
+/** Full-bleed AI video clip (muted), graded like images. */
+export const VideoShot: React.FC<P> = ({shot, dur, theme}) => (
+  <AbsoluteFill style={{overflow: 'hidden'}}>
+    <CameraMotion type={shot.motion ?? 'none'} dur={dur}>
+      <OffthreadVideo src={asset(shot.src!)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+    </CameraMotion>
+    <AbsoluteFill style={{mixBlendMode: 'overlay', opacity: 0.3, background: `linear-gradient(160deg, ${theme.primary}, transparent 45%, ${theme.secondary})`}} />
     <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,0.2), transparent 25%, transparent 55%, rgba(0,0,0,0.5))'}} />
   </AbsoluteFill>
 );
@@ -191,6 +202,7 @@ export const ShotView: React.FC<P> = (p) => {
     case 'cutout': return <CutoutShot {...p} />;
     case 'vs': return <VsShot {...p} />;
     case 'stat': return <StatShot {...p} />;
+    case 'video': return <VideoShot {...p} />;
     default: return <ImageShot {...p} />;
   }
 };

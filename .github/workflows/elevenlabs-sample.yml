@@ -1,0 +1,92 @@
+name: ElevenLabs check + voiced sample
+
+on:
+  workflow_dispatch:
+    inputs:
+      check:
+        description: 'Capability check: free (plan/credits/voice only), voice (+ short TTS), all (+ SFX, music, 1 image, 1 short video)'
+        type: choice
+        options: [free, voice, all]
+        default: voice
+      render_voiced_sample:
+        description: 'Re-render the sample reel with your cloned voice + real word timings'
+        type: boolean
+        default: true
+      gen_images:
+        description: 'Replace placeholder visuals with ElevenLabs images (~7 images, uses credits)'
+        type: boolean
+        default: false
+      gen_video:
+        description: 'Generate 1 AI video clip (Veo 3.1 fast, uses more credits)'
+        type: boolean
+        default: false
+      gen_audio_fx:
+        description: 'Generate SFX + music bed with ElevenLabs (uses credits)'
+        type: boolean
+        default: false
+
+env:
+  ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+  ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipeline/requirements.txt
+      - name: Capability check
+        run: |
+          case "${{ inputs.check }}" in
+            free)  python pipeline/check_elevenlabs.py ;;
+            voice) python pipeline/check_elevenlabs.py --tts ;;
+            all)   python pipeline/check_elevenlabs.py --tts --sfx --music --image --video ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elevenlabs-check
+          path: check-output/
+          retention-days: 7
+
+  voiced-sample:
+    if: ${{ inputs.render_voiced_sample }}
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: render/package-lock.json
+      - run: pip install -r pipeline/requirements.txt
+      - name: Voice + re-time (and optional generations)
+        run: |
+          ARGS=""
+          [ "${{ inputs.gen_images }}" = "true" ] && ARGS="$ARGS --images"
+          [ "${{ inputs.gen_video }}" = "true" ] && ARGS="$ARGS --video"
+          [ "${{ inputs.gen_audio_fx }}" = "true" ] && ARGS="$ARGS --audio-fx"
+          python pipeline/voice_sample.py $ARGS
+      - working-directory: render
+        run: npm ci
+      - name: Install Remotion browser dependencies
+        run: sudo apt-get update && sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
+      - name: Render
+        working-directory: render
+        run: npx remotion render Reel out/voiced-sample.mp4 --props=public/gen/edl.json --concurrency=4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voiced-sample
+          path: |
+            render/out/voiced-sample.mp4
+            render/public/gen/edl.json
+          retention-days: 7

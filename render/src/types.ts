@@ -13,7 +13,7 @@ export type Word = {
 };
 
 export type Shot = {
-  type: 'hook' | 'image' | 'screenshot' | 'cutout' | 'vs' | 'stat';
+  type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat';
   start: number;
   end: number;
   transitionIn?: Transition;
@@ -22,6 +22,10 @@ export type Shot = {
   hideCaptions?: boolean;
   /** Credit shown as a lower-third pill, e.g. "Wikipedia" or "The Verge". */
   source?: string;
+
+  /** Pipeline-only: prompt used to generate this shot's image / video clip. */
+  prompt?: string;
+  videoPrompt?: string;
 
   // hook
   text?: string;
@@ -67,6 +71,8 @@ export type EDL = {
   /** Automatically add a whoosh/glitch sound to every transition. Default true. */
   autoSfx?: boolean;
   music?: {src: string; volume?: number; duckVolume?: number};
+  /** Override the bundled SFX files (e.g. ElevenLabs-generated ones). */
+  sfxFiles?: Partial<Record<SfxType, string>>;
   voiceover?: {src: string; volume?: number};
   theme?: Theme;
 };

@@ -33,19 +33,19 @@ for (const [s, e, text] of segments) {
 }
 
 const shots = [
-  {type: 'hook', start: 0, end: 2.0, text: 'THIS AI LEARNED TO CHEAT!', src: 'sample/net.png', hideCaptions: true, motion: 'punchIn'},
-  {type: 'image', start: 2.0, end: 4.0, src: 'sample/chip.png', motion: 'punchIn', transitionIn: 'zoom'},
+  {type: 'hook', start: 0, end: 2.0, text: 'THIS AI LEARNED TO CHEAT!', src: 'sample/net.png', prompt: 'glowing toxic green neural network web floating in darkness, cinematic, ominous, vertical composition', hideCaptions: true, motion: 'punchIn'},
+  {type: 'image', start: 2.0, end: 4.0, src: 'sample/chip.png', videoPrompt: 'extreme slow push-in on a glowing acid green AI processor chip on a black circuit board, sparks, cinematic lighting', motion: 'punchIn', transitionIn: 'zoom'},
   {type: 'screenshot', start: 4.0, end: 8.5, src: 'sample/article.png', transitionIn: 'whip', source: 'The Signal Wire (placeholder)', highlight: {x: 3.5, y: 38.5, w: 36, h: 11, delay: 1.2}},
-  {type: 'image', start: 8.5, end: 10.5, src: 'sample/hall.png', motion: 'pan', transitionIn: 'flash'},
+  {type: 'image', start: 8.5, end: 10.5, src: 'sample/hall.png', prompt: 'top-down view of a small speedboat circling endlessly in a dark lagoon, glowing green wake trails, video game aesthetic, neon', motion: 'pan', transitionIn: 'flash'},
   {type: 'stat', start: 10.5, end: 13.25, value: 0, label: 'Laps finished', transitionIn: 'zoom'},
   {type: 'screenshot', start: 13.25, end: 17.0, src: 'sample/wiki.png', transitionIn: 'glitch', tilt: 'right', source: 'OpenPedia (placeholder)', highlight: {x: 3.5, y: 60, w: 68, h: 10, delay: 0.9}},
-  {type: 'image', start: 17.0, end: 19.0, src: 'sample/chip.png', motion: 'kenBurns', transitionIn: 'whip'},
+  {type: 'image', start: 17.0, end: 19.0, src: 'sample/chip.png', prompt: 'a robot hand moving a target marker away from an archery bullseye, dark background, toxic green rim light, cinematic', motion: 'kenBurns', transitionIn: 'whip'},
   {type: 'hook', start: 19.0, end: 21.0, text: "HERE'S WHERE IT GETS WEIRD*", transitionIn: 'glitch', hideCaptions: true},
-  {type: 'image', start: 21.0, end: 23.5, src: 'sample/hall.png', motion: 'kenBurns', transitionIn: 'whip'},
+  {type: 'image', start: 21.0, end: 23.5, src: 'sample/hall.png', prompt: 'an AI face made of green light watching a researcher through a glass wall, surveillance mood, dark lab, cinematic', motion: 'kenBurns', transitionIn: 'whip'},
   {type: 'cutout', start: 23.5, end: 26.0, src: 'sample/personA.png', name: 'Jane Placeholder', role: 'AI lab founder (example)', transitionIn: 'zoom', source: 'Wikimedia Commons (example)'},
   {type: 'vs', start: 26.0, end: 29.25, src: 'sample/personA.png', srcB: 'sample/personB.png', name: 'Builders', nameB: 'Models', transitionIn: 'flash'},
-  {type: 'image', start: 29.25, end: 32.0, src: 'sample/net.png', motion: 'punchIn', transitionIn: 'whip'},
-  {type: 'image', start: 32.0, end: 35.0, src: 'sample/chip.png', motion: 'kenBurns', transitionIn: 'glitch'},
+  {type: 'image', start: 29.25, end: 32.0, src: 'sample/net.png', prompt: 'giant glowing green digital brain above a dark city skyline at night, awe-inspiring, cinematic', motion: 'punchIn', transitionIn: 'whip'},
+  {type: 'image', start: 32.0, end: 35.0, src: 'sample/chip.png', prompt: 'a chrome robot with its fingers crossed behind its back, dark background, toxic green lighting, cinematic, slightly sinister', motion: 'kenBurns', transitionIn: 'glitch'},
   {type: 'hook', start: 35.0, end: 37.5, text: 'IT LEARNED TO CHEAT!', src: 'sample/net.png', hideCaptions: false, motion: 'punchIn', transitionIn: 'zoom'},
 ];
 

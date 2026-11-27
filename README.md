@@ -21,7 +21,7 @@ Claude runs inside Actions via Claude Code headless with a subscription OAuth to
 ## Status
 
 - [x] **Editing template** (`render/`): Remotion toxic-green neon template driven by an Edit Decision List (palette in `DEFAULT_THEME`, `render/src/types.ts`)
-- [ ] ElevenLabs capability test (voice, timestamps, image/video gen, SFX/music)
+- [x] ElevenLabs client + capability check + voiced sample workflow (`pipeline/`, Actions: "ElevenLabs check + voiced sample")
 - [ ] Script engine (Scout / Writer / Critic / Editor agents)
 - [ ] Asset pipeline (Wikimedia Commons with license check, article screenshots, background removal)
 - [ ] Cloudflare Worker + Discord approvals
@@ -57,3 +57,10 @@ Or run the **Render reel** workflow in GitHub Actions and download the MP4 artif
 
 Sample content, sources and people in `render/public/sample` are **placeholders** (fictional publications,
 abstract silhouettes, synthesised SFX). Fonts are bundled (SIL OFL) in `render/public/fonts`.
+
+## Secrets / variables (GitHub → Settings → Secrets and variables → Actions)
+
+| Name | Type | What |
+|---|---|---|
+| `ELEVENLABS_API_KEY` | Secret | ElevenLabs API key (Pro plan or above needed for image/video) |
+| `ELEVENLABS_VOICE_ID` | Variable (or secret) | ID of your cloned voice. Run the check once without it to list your cloned voices. |
