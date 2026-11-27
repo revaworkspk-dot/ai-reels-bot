@@ -1,0 +1,196 @@
+import React from 'react';
+import {AbsoluteFill, Easing, Img, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Shot, Theme} from '../types';
+import {asset} from '../util';
+import {CameraMotion} from './Motion';
+import {BODY_FONT, DISPLAY_FONT} from './Fonts';
+
+type P = {shot: Shot; dur: number; theme: Theme};
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+
+const neonOutline = (c: string) =>
+  `drop-shadow(0 0 2px ${c}) drop-shadow(0 0 3px ${c}) drop-shadow(0 0 22px ${c}) drop-shadow(0 30px 40px rgba(0,0,0,0.6))`;
+
+/** Full-bleed graded image (b-roll, generated visuals). */
+export const ImageShot: React.FC<P> = ({shot, dur, theme}) => (
+  <AbsoluteFill style={{overflow: 'hidden'}}>
+    <CameraMotion type={shot.motion ?? 'kenBurns'} dur={dur}>
+      <Img src={asset(shot.src!)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+    </CameraMotion>
+    <AbsoluteFill style={{mixBlendMode: 'overlay', opacity: 0.35, background: `linear-gradient(160deg, ${theme.primary}, transparent 45%, ${theme.secondary})`}} />
+    <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,0.35), transparent 25%, transparent 50%, rgba(0,0,0,0.7))'}} />
+  </AbsoluteFill>
+);
+
+/** Hook: huge stacked headline, words slam in one by one. */
+export const HookShot: React.FC<P> = ({shot, dur, theme}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const words = (shot.text ?? '').split(' ');
+  return (
+    <AbsoluteFill>
+      {shot.src ? <ImageShot shot={{...shot, motion: shot.motion ?? 'punchIn'}} dur={dur} theme={theme} /> : null}
+      <AbsoluteFill style={{background: 'rgba(5,3,13,0.35)'}} />
+      <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: 70}}>
+        <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 44px', marginTop: -120}}>
+          {words.map((w, i) => {
+            const s = spring({frame: f - i * 3, fps, config: {damping: 11, stiffness: 220}});
+            const hot = /[!?]|\*/.test(w);
+            const clean = w.replace(/\*/g, '');
+            return (
+              <span key={i} style={{
+                fontFamily: DISPLAY_FONT, fontSize: 150, lineHeight: 1.02, textTransform: 'uppercase',
+                color: hot ? theme.accent : 'white', transform: `scale(${0.4 + s * 0.6}) rotate(${(1 - s) * -8}deg)`, opacity: s,
+                display: 'inline-block', WebkitTextStroke: '6px #05030d', paintOrder: 'stroke fill',
+                textShadow: `0 0 30px ${hot ? theme.accent : theme.primary}aa, 0 8px 0 #05030d`,
+              }}>{clean}</span>
+            );
+          })}
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+/** Angled article / wiki screenshot with push-in and animated highlighter. */
+export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const enter = spring({frame: f, fps, config: {damping: 15, stiffness: 120}});
+  const push = interpolate(f, [0, dur], [0.98, 1.2], {easing: Easing.inOut(Easing.sin)});
+  const dir = shot.tilt === 'right' ? -1 : 1;
+  const hl = shot.highlight;
+  const hlP = hl ? interpolate(f, [(hl.delay ?? 0.4) * fps, (hl.delay ?? 0.4) * fps + 12], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}) : 0;
+  return (
+    <AbsoluteFill style={{overflow: 'hidden'}}>
+      <Img src={asset(shot.src!)} style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(50px) brightness(0.18) saturate(1.6)', transform: 'scale(1.3)'}} />
+      <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 35%, ${theme.primary}33, transparent 60%), linear-gradient(to bottom, ${theme.secondary}22, #05030dcc)`}} />
+      <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', perspective: 1800}}>
+        <div style={{
+          width: 1000, marginTop: -300, borderRadius: 22, overflow: 'hidden', position: 'relative',
+          transform: `translateY(${(1 - enter) * 900}px) rotateY(${dir * -13 * (0.6 + 0.4 * enter)}deg) rotateX(7deg) rotateZ(${dir * -2}deg) scale(${push})`,
+          boxShadow: `0 0 0 3px ${theme.primary}aa, 0 0 60px ${theme.primary}66, 0 60px 120px rgba(0,0,0,0.8)`,
+        }}>
+          <Img src={asset(shot.src!)} style={{width: '100%', display: 'block'}} />
+          {hl ? (
+            <div style={{
+              position: 'absolute', left: `${hl.x}%`, top: `${hl.y}%`, width: `${hl.w * hlP}%`, height: `${hl.h}%`,
+              background: `${theme.accent}99`, mixBlendMode: 'multiply', borderRadius: 6,
+            }} />
+          ) : null}
+          {hl ? (
+            <div style={{
+              position: 'absolute', left: `${hl.x - 1}%`, top: `${hl.y - 1}%`, width: `${(hl.w + 2) * hlP}%`, height: `${hl.h + 2}%`,
+              border: `4px solid ${theme.secondary}`, borderRadius: 10, boxShadow: `0 0 24px ${theme.secondary}`, opacity: hlP,
+            }} />
+          ) : null}
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+const NameTag: React.FC<{name?: string; role?: string; color: string; delay?: number; align?: 'center' | 'left' | 'right'}> = ({name, role, color, delay = 6}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const s = spring({frame: f - delay, fps, config: {damping: 14}});
+  if (!name) return null;
+  return (
+    <div style={{textAlign: 'center', transform: `translateY(${(1 - s) * 40}px)`, opacity: s}}>
+      <div style={{
+        display: 'inline-block', fontFamily: DISPLAY_FONT, fontSize: 64, color: 'white', textTransform: 'uppercase',
+        padding: '6px 28px', background: '#05030dcc', borderLeft: `8px solid ${color}`, boxShadow: `0 0 30px ${color}66`,
+      }}>{name}</div>
+      {role ? <div style={{fontFamily: BODY_FONT, fontWeight: 800, fontSize: 32, color, marginTop: 8, letterSpacing: 2, textTransform: 'uppercase'}}>{role}</div> : null}
+    </div>
+  );
+};
+
+/** Background-removed person/object with neon outline and parallax. */
+export const CutoutShot: React.FC<P> = ({shot, dur, theme}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const enter = spring({frame: f, fps, config: {damping: 13, stiffness: 140}});
+  const s = interpolate(f, [0, dur], [1.0, 1.08]);
+  const bgX = interpolate(f, [0, dur], [0, -60]);
+  return (
+    <AbsoluteFill style={{overflow: 'hidden'}}>
+      <AbsoluteFill style={{transform: `translateX(${bgX}px) scale(1.1)`}}>
+        <div style={{position: 'absolute', left: 140, top: 160, width: 800, height: 800, borderRadius: '50%', background: `radial-gradient(circle, ${theme.secondary}66, transparent 65%)`}} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 260, textAlign: 'center', fontFamily: DISPLAY_FONT, fontSize: 340, color: 'transparent', WebkitTextStroke: `3px ${theme.primary}44`, lineHeight: 1}}>
+          {(shot.name ?? '').split(' ')[0]?.toUpperCase()}
+        </div>
+      </AbsoluteFill>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 170, height: 900, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+        transform: `translateY(${(1 - enter) * 300}px) scale(${s})`, opacity: enter}}>
+        <Img src={asset(shot.src!)} style={{height: '100%', objectFit: 'contain', filter: neonOutline(theme.primary)}} />
+      </div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1060}}>
+        <NameTag name={shot.name} role={shot.role} color={theme.primary} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Rivalry split screen: two cutouts slam in, glowing VS. */
+export const VsShot: React.FC<P> = ({shot, theme}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const a = spring({frame: f, fps, config: {damping: 12, stiffness: 180}});
+  const b = spring({frame: f - 4, fps, config: {damping: 12, stiffness: 180}});
+  const v = spring({frame: f - 9, fps, config: {damping: 8, stiffness: 260}});
+  const pulse = 1 + Math.sin(f / 4) * 0.03;
+  const side = (src: string, x: number, color: string, p: number, name?: string) => (
+    <div style={{position: 'absolute', top: 260, width: 560, height: 820, left: x, transform: `translateX(${(1 - p) * (x < 300 ? -700 : 700)}px)`}}>
+      <div style={{position: 'absolute', inset: 0, background: `radial-gradient(circle at 50% 60%, ${color}55, transparent 65%)`}} />
+      <Img src={asset(src)} style={{position: 'absolute', bottom: 0, left: 0, width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom', filter: neonOutline(color)}} />
+      <div style={{position: 'absolute', top: 840, left: 0, right: 0}}><NameTag name={name} color={color} delay={10} /></div>
+    </div>
+  );
+  return (
+    <AbsoluteFill style={{overflow: 'hidden'}}>
+      <AbsoluteFill style={{background: `linear-gradient(100deg, ${theme.primary}22 0%, transparent 48%, transparent 52%, ${theme.secondary}22 100%)`}} />
+      <div style={{position: 'absolute', left: 535, top: 150, width: 10, height: 1050, background: 'white', transform: 'skewX(-12deg)', boxShadow: `0 0 30px white, 0 0 60px ${theme.accent}`}} />
+      {side(shot.src!, -10, theme.primary, a, shot.name)}
+      {side(shot.srcB ?? shot.src!, 530, theme.secondary, b, shot.nameB)}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 520, textAlign: 'center', transform: `scale(${(0.2 + v * 0.8) * pulse})`, opacity: Math.min(1, v * 1.5)}}>
+        <span style={{fontFamily: DISPLAY_FONT, fontSize: 230, color: theme.accent, WebkitTextStroke: '8px #05030d', paintOrder: 'stroke fill', textShadow: `0 0 50px ${theme.accent}, 0 0 100px ${theme.secondary}`}}>VS</span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Big counting number with label and radiating rings. */
+export const StatShot: React.FC<P> = ({shot, theme}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const p = interpolate(f, [2, 26], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+  const val = (shot.value ?? 0) * p;
+  const txt = `${shot.prefix ?? ''}${val.toLocaleString('en-US', {minimumFractionDigits: shot.decimals ?? 0, maximumFractionDigits: shot.decimals ?? 0})}${shot.suffix ?? ''}`;
+  const lab = spring({frame: f, fps, config: {damping: 14}});
+  const land = spring({frame: f - 26, fps, config: {damping: 8, stiffness: 300}});
+  return (
+    <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
+      {[0, 1, 2].map((i) => {
+        const r = ((f * 6 + i * 160) % 480) + 100;
+        return <div key={i} style={{position: 'absolute', top: 700 - r, left: 540 - r, width: r * 2, height: r * 2, borderRadius: '50%', border: `3px solid ${theme.primary}`, opacity: 1 - (r - 100) / 480}} />;
+      })}
+      <div style={{position: 'absolute', top: 430, left: 0, right: 0, textAlign: 'center'}}>
+        <div style={{fontFamily: BODY_FONT, fontWeight: 900, fontSize: 48, color: theme.primary, letterSpacing: 6, textTransform: 'uppercase', opacity: lab, transform: `translateY(${(1 - lab) * 30}px)`}}>{shot.label}</div>
+        <div style={{fontFamily: DISPLAY_FONT, fontSize: 300, color: 'white', lineHeight: 1.05, transform: `scale(${1 + land * 0.06 - (land > 0.99 ? 0 : 0)})`,
+          WebkitTextStroke: '6px #05030d', paintOrder: 'stroke fill', textShadow: `0 0 40px ${theme.primary}, 0 0 90px ${theme.secondary}aa`}}>{txt}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const ShotView: React.FC<P> = (p) => {
+  switch (p.shot.type) {
+    case 'hook': return <HookShot {...p} />;
+    case 'screenshot': return <ScreenshotShot {...p} />;
+    case 'cutout': return <CutoutShot {...p} />;
+    case 'vs': return <VsShot {...p} />;
+    case 'stat': return <StatShot {...p} />;
+    default: return <ImageShot {...p} />;
+  }
+};

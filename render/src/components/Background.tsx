@@ -1,0 +1,34 @@
+import React from 'react';
+import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {Theme} from '../types';
+
+/** Animated neon perspective grid + drifting glow orbs. Sits behind every shot. */
+export const Background: React.FC<{theme: Theme}> = ({theme}) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 30%, #12062a 0%, #05030d 70%)', overflow: 'hidden'}}>
+      <div
+        style={{
+          position: 'absolute', left: -1080, right: -1080, top: 1050, height: 1600,
+          transform: 'perspective(700px) rotateX(62deg)', transformOrigin: 'top center',
+          backgroundImage: `linear-gradient(${theme.primary}55 2px, transparent 2px), linear-gradient(90deg, ${theme.primary}55 2px, transparent 2px)`,
+          backgroundSize: '90px 90px',
+          backgroundPosition: `0px ${(f * 3) % 90}px`,
+          maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 85%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 85%)',
+        }}
+      />
+      {[0, 1, 2].map((i) => {
+        const x = 540 + Math.sin(f / (70 + i * 25) + i * 2) * 380;
+        const y = 600 + Math.cos(f / (90 + i * 20) + i) * 420;
+        const c = i === 1 ? theme.secondary : theme.primary;
+        return (
+          <div key={i} style={{
+            position: 'absolute', left: x - 350, top: y - 350, width: 700, height: 700, borderRadius: '50%',
+            background: `radial-gradient(circle, ${c}40 0%, transparent 65%)`, filter: 'blur(20px)',
+          }} />
+        );
+      })}
+    </AbsoluteFill>
+  );
+};

@@ -1,0 +1,24 @@
+{
+  "name": "ai-reels-render",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Remotion neon reel template driven by an edit-decision-list JSON",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "render:sample": "remotion render Reel out/sample.mp4",
+    "render": "remotion render Reel",
+    "assets:sample": "node scripts/make-sample-assets.mjs && node scripts/make-sfx.mjs && node scripts/build-sample-edl.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "@remotion/fonts": "4.0.547",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}
