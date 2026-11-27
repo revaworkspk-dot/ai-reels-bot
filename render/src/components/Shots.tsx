@@ -18,7 +18,7 @@ export const ImageShot: React.FC<P> = ({shot, dur, theme}) => (
       <Img src={asset(shot.src!)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
     </CameraMotion>
     <AbsoluteFill style={{mixBlendMode: 'overlay', opacity: 0.35, background: `linear-gradient(160deg, ${theme.primary}, transparent 45%, ${theme.secondary})`}} />
-    <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,0.35), transparent 25%, transparent 50%, rgba(0,0,0,0.7))'}} />
+    <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,0.2), transparent 25%, transparent 55%, rgba(0,0,0,0.5))'}} />
   </AbsoluteFill>
 );
 
@@ -30,7 +30,7 @@ export const HookShot: React.FC<P> = ({shot, dur, theme}) => {
   return (
     <AbsoluteFill>
       {shot.src ? <ImageShot shot={{...shot, motion: shot.motion ?? 'punchIn'}} dur={dur} theme={theme} /> : null}
-      <AbsoluteFill style={{background: 'rgba(5,3,13,0.35)'}} />
+      <AbsoluteFill style={{background: 'rgba(3,10,5,0.2)'}} />
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: 70}}>
         <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 44px', marginTop: -120}}>
           {words.map((w, i) => {
@@ -41,8 +41,8 @@ export const HookShot: React.FC<P> = ({shot, dur, theme}) => {
               <span key={i} style={{
                 fontFamily: DISPLAY_FONT, fontSize: 150, lineHeight: 1.02, textTransform: 'uppercase',
                 color: hot ? theme.accent : 'white', transform: `scale(${0.4 + s * 0.6}) rotate(${(1 - s) * -8}deg)`, opacity: s,
-                display: 'inline-block', WebkitTextStroke: '6px #05030d', paintOrder: 'stroke fill',
-                textShadow: `0 0 30px ${hot ? theme.accent : theme.primary}aa, 0 8px 0 #05030d`,
+                display: 'inline-block', WebkitTextStroke: '6px #031005', paintOrder: 'stroke fill',
+                textShadow: `0 0 30px ${hot ? theme.accent : theme.primary}aa, 0 8px 0 #031005`,
               }}>{clean}</span>
             );
           })}
@@ -63,8 +63,8 @@ export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
   const hlP = hl ? interpolate(f, [(hl.delay ?? 0.4) * fps, (hl.delay ?? 0.4) * fps + 12], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}) : 0;
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
-      <Img src={asset(shot.src!)} style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(50px) brightness(0.18) saturate(1.6)', transform: 'scale(1.3)'}} />
-      <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 35%, ${theme.primary}33, transparent 60%), linear-gradient(to bottom, ${theme.secondary}22, #05030dcc)`}} />
+      <Img src={asset(shot.src!)} style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(50px) brightness(0.32) saturate(1.6)', transform: 'scale(1.3)'}} />
+      <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 35%, ${theme.primary}33, transparent 60%), linear-gradient(to bottom, ${theme.secondary}22, #031005cc)`}} />
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', perspective: 1800}}>
         <div style={{
           width: 1000, marginTop: -300, borderRadius: 22, overflow: 'hidden', position: 'relative',
@@ -99,7 +99,7 @@ const NameTag: React.FC<{name?: string; role?: string; color: string; delay?: nu
     <div style={{textAlign: 'center', transform: `translateY(${(1 - s) * 40}px)`, opacity: s}}>
       <div style={{
         display: 'inline-block', fontFamily: DISPLAY_FONT, fontSize: 64, color: 'white', textTransform: 'uppercase',
-        padding: '6px 28px', background: '#05030dcc', borderLeft: `8px solid ${color}`, boxShadow: `0 0 30px ${color}66`,
+        padding: '6px 28px', background: '#031005cc', borderLeft: `8px solid ${color}`, boxShadow: `0 0 30px ${color}66`,
       }}>{name}</div>
       {role ? <div style={{fontFamily: BODY_FONT, fontWeight: 800, fontSize: 32, color, marginTop: 8, letterSpacing: 2, textTransform: 'uppercase'}}>{role}</div> : null}
     </div>
@@ -154,7 +154,7 @@ export const VsShot: React.FC<P> = ({shot, theme}) => {
       {side(shot.src!, -10, theme.primary, a, shot.name)}
       {side(shot.srcB ?? shot.src!, 530, theme.secondary, b, shot.nameB)}
       <div style={{position: 'absolute', left: 0, right: 0, top: 520, textAlign: 'center', transform: `scale(${(0.2 + v * 0.8) * pulse})`, opacity: Math.min(1, v * 1.5)}}>
-        <span style={{fontFamily: DISPLAY_FONT, fontSize: 230, color: theme.accent, WebkitTextStroke: '8px #05030d', paintOrder: 'stroke fill', textShadow: `0 0 50px ${theme.accent}, 0 0 100px ${theme.secondary}`}}>VS</span>
+        <span style={{fontFamily: DISPLAY_FONT, fontSize: 230, color: theme.accent, WebkitTextStroke: '8px #031005', paintOrder: 'stroke fill', textShadow: `0 0 50px ${theme.accent}, 0 0 100px ${theme.secondary}`}}>VS</span>
       </div>
     </AbsoluteFill>
   );
@@ -178,7 +178,7 @@ export const StatShot: React.FC<P> = ({shot, theme}) => {
       <div style={{position: 'absolute', top: 430, left: 0, right: 0, textAlign: 'center'}}>
         <div style={{fontFamily: BODY_FONT, fontWeight: 900, fontSize: 48, color: theme.primary, letterSpacing: 6, textTransform: 'uppercase', opacity: lab, transform: `translateY(${(1 - lab) * 30}px)`}}>{shot.label}</div>
         <div style={{fontFamily: DISPLAY_FONT, fontSize: 300, color: 'white', lineHeight: 1.05, transform: `scale(${1 + land * 0.06 - (land > 0.99 ? 0 : 0)})`,
-          WebkitTextStroke: '6px #05030d', paintOrder: 'stroke fill', textShadow: `0 0 40px ${theme.primary}, 0 0 90px ${theme.secondary}aa`}}>{txt}</div>
+          WebkitTextStroke: '6px #031005', paintOrder: 'stroke fill', textShadow: `0 0 40px ${theme.primary}, 0 0 90px ${theme.secondary}aa`}}>{txt}</div>
       </div>
     </AbsoluteFill>
   );

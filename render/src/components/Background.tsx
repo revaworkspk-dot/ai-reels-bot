@@ -6,12 +6,12 @@ import {Theme} from '../types';
 export const Background: React.FC<{theme: Theme}> = ({theme}) => {
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 30%, #12062a 0%, #05030d 70%)', overflow: 'hidden'}}>
+    <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 30%, ${theme.bgTop} 0%, ${theme.bgBottom} 75%)`, overflow: 'hidden'}}>
       <div
         style={{
           position: 'absolute', left: -1080, right: -1080, top: 1050, height: 1600,
           transform: 'perspective(700px) rotateX(62deg)', transformOrigin: 'top center',
-          backgroundImage: `linear-gradient(${theme.primary}55 2px, transparent 2px), linear-gradient(90deg, ${theme.primary}55 2px, transparent 2px)`,
+          backgroundImage: `linear-gradient(${theme.primary}66 2px, transparent 2px), linear-gradient(90deg, ${theme.primary}66 2px, transparent 2px)`,
           backgroundSize: '90px 90px',
           backgroundPosition: `0px ${(f * 3) % 90}px`,
           maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 85%)',

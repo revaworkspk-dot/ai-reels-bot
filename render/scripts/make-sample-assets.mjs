@@ -17,18 +17,18 @@ const shoot = async (name, html, w, h, transparent = false) => {
 };
 
 // Abstract canvas art (neural net / circuit / server hall)
-const canvasArt = (kind) => `<html><body style="margin:0;background:#05030d"><canvas id=c width=1080 height=1920></canvas><script>
+const canvasArt = (kind) => `<html><body style="margin:0;background:#030a05"><canvas id=c width=1080 height=1920></canvas><script>
 const c=document.getElementById('c').getContext('2d');let s=${kind.length * 97};const r=()=>(s=(s*16807)%2147483647)/2147483647;
-const g=c.createRadialGradient(540,800,50,540,800,1100);g.addColorStop(0,'${kind === 'net' ? '#2a0b55' : kind === 'chip' ? '#062a3a' : '#1a0630'}');g.addColorStop(1,'#05030d');c.fillStyle=g;c.fillRect(0,0,1080,1920);
+const g=c.createRadialGradient(540,800,50,540,800,1100);g.addColorStop(0,'${kind === 'net' ? '#0d3a16' : kind === 'chip' ? '#08301a' : '#0a2410'}');g.addColorStop(1,'#030a05');c.fillStyle=g;c.fillRect(0,0,1080,1920);
 if('${kind}'==='net'){const p=[];for(let i=0;i<90;i++)p.push([r()*1080,r()*1920]);
- for(const a of p)for(const b of p){const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<260){c.strokeStyle='rgba(0,240,255,'+(0.5-d/600)+')';c.lineWidth=2;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();}}
- for(const a of p){c.shadowBlur=30;c.shadowColor=r()>.5?'#ff2bd6':'#00f0ff';c.fillStyle=c.shadowColor;c.beginPath();c.arc(a[0],a[1],4+r()*8,0,7);c.fill();}}
-if('${kind}'==='chip'){c.shadowBlur=25;for(let i=0;i<140;i++){let x=r()*1080,y=r()*1920;c.strokeStyle=r()>.7?'#ff2bd6':'#00f0ff';c.shadowColor=c.strokeStyle;c.lineWidth=3;c.beginPath();c.moveTo(x,y);
+ for(const a of p)for(const b of p){const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<260){c.strokeStyle='rgba(57,255,20,'+(0.5-d/600)+')';c.lineWidth=2;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();}}
+ for(const a of p){c.shadowBlur=30;c.shadowColor=r()>.5?'#00ffb2':'#39ff14';c.fillStyle=c.shadowColor;c.beginPath();c.arc(a[0],a[1],4+r()*8,0,7);c.fill();}}
+if('${kind}'==='chip'){c.shadowBlur=25;for(let i=0;i<140;i++){let x=r()*1080,y=r()*1920;c.strokeStyle=r()>.7?'#00ffb2':'#39ff14';c.shadowColor=c.strokeStyle;c.lineWidth=3;c.beginPath();c.moveTo(x,y);
  for(let k=0;k<5;k++){if(r()>.5)x+=(r()-.5)*300;else y+=(r()-.5)*300;c.lineTo(x,y);}c.stroke();c.fillStyle=c.strokeStyle;c.fillRect(x-6,y-6,12,12);}
- c.shadowBlur=60;c.shadowColor='#00f0ff';c.fillStyle='#0b1220';c.strokeStyle='#00f0ff';c.lineWidth=8;c.fillRect(290,710,500,500);c.strokeRect(290,710,500,500);
- c.font='bold 120px sans-serif';c.fillStyle='#00f0ff';c.textAlign='center';c.fillText('AI',540,1000);}
-if('${kind}'==='hall'){for(let i=0;i<14;i++){const x=i*80-20;for(let y=300;y<1800;y+=30){c.fillStyle=r()>.85?'#00f0ff':r()>.9?'#ff2bd6':'#101828';c.shadowBlur=c.fillStyle==='#101828'?0:20;c.shadowColor=c.fillStyle;c.fillRect(x,y,60,10);}}
- const v=c.createLinearGradient(0,0,0,1920);v.addColorStop(0,'rgba(5,3,13,.9)');v.addColorStop(.5,'rgba(5,3,13,0)');v.addColorStop(1,'rgba(5,3,13,.9)');c.fillStyle=v;c.fillRect(0,0,1080,1920);}
+ c.shadowBlur=60;c.shadowColor='#39ff14';c.fillStyle='#06160a';c.strokeStyle='#39ff14';c.lineWidth=8;c.fillRect(290,710,500,500);c.strokeRect(290,710,500,500);
+ c.font='bold 120px sans-serif';c.fillStyle='#39ff14';c.textAlign='center';c.fillText('AI',540,1000);}
+if('${kind}'==='hall'){for(let i=0;i<14;i++){const x=i*80-20;for(let y=300;y<1800;y+=30){c.fillStyle=r()>.85?'#39ff14':r()>.9?'#00ffb2':'#0c1f10';c.shadowBlur=c.fillStyle==='#0c1f10'?0:20;c.shadowColor=c.fillStyle;c.fillRect(x,y,60,10);}}
+ const v=c.createLinearGradient(0,0,0,1920);v.addColorStop(0,'rgba(3,10,5,.9)');v.addColorStop(.5,'rgba(3,10,5,0)');v.addColorStop(1,'rgba(3,10,5,.9)');c.fillStyle=v;c.fillRect(0,0,1080,1920);}
 </script></body></html>`;
 await shoot('net.png', canvasArt('net'), 1080, 1920);
 await shoot('chip.png', canvasArt('chip'), 1080, 1920);
@@ -57,9 +57,9 @@ await shoot('wiki.png', `<html><body style="margin:0;font-family:'Linux Libertin
 const bust = (c1, c2) => `<html><body style="margin:0;background:transparent"><svg width="700" height="900" viewBox="0 0 700 900">
 <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
 <circle cx="350" cy="260" r="170" fill="url(#g)"/><path d="M40 900 C40 600 180 470 350 470 C520 470 660 600 660 900 Z" fill="url(#g)"/>
-<rect x="250" y="220" width="200" height="40" rx="20" fill="#05030d" opacity=".55"/></svg></body></html>`;
-await shoot('personA.png', bust('#8be9ff', '#2b3a67'), 700, 900, true);
-await shoot('personB.png', bust('#ff9be9', '#4a1f5c'), 700, 900, true);
+<rect x="250" y="220" width="200" height="40" rx="20" fill="#030a05" opacity=".55"/></svg></body></html>`;
+await shoot('personA.png', bust('#9dff8a', '#1f5c2a'), 700, 900, true);
+await shoot('personB.png', bust('#8affd9', '#1a5248'), 700, 900, true);
 
 await browser.close();
 console.log('assets ok');

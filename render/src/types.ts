@@ -48,7 +48,15 @@ export type SfxType = 'whoosh' | 'hit' | 'riser' | 'bass' | 'glitch';
 
 export type SfxCue = {at: number; type: SfxType; volume?: number};
 
-export type Theme = {primary: string; secondary: string; accent: string};
+export type Theme = {
+  primary: string; // main neon (active caption word, outlines, grid)
+  secondary: string; // second neon (rival side in VS, highlight border, glows)
+  accent: string; // emphasis words, hook hot-words, highlighter
+  bgTop: string; // background gradient centre
+  bgBottom: string; // background gradient edge
+  emphasisText: string; // text colour on top of the accent box for emphasis words
+  brightness: number; // global grade brightness (1 = neutral)
+};
 
 export type EDL = {
   title: string;
@@ -63,8 +71,13 @@ export type EDL = {
   theme?: Theme;
 };
 
+// Channel look: toxic green on black, lifted for phone screens.
 export const DEFAULT_THEME: Theme = {
-  primary: '#00F0FF', // neon cyan
-  secondary: '#FF2BD6', // neon magenta
-  accent: '#FFE600', // highlighter yellow
+  primary: '#39FF14', // acid green
+  secondary: '#00FFB2', // mint/teal green
+  accent: '#CCFF00', // toxic lime
+  bgTop: '#0B2A12',
+  bgBottom: '#030A05',
+  emphasisText: '#031005',
+  brightness: 1.12,
 };

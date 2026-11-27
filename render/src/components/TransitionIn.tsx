@@ -30,7 +30,7 @@ export const TransitionIn: React.FC<{type: Transition; children: React.ReactNode
         {/* light leak */}
         <AbsoluteFill style={{
           opacity: o, mixBlendMode: 'screen',
-          background: 'radial-gradient(circle at 20% 30%, #ffffff 0%, #ffb35c 25%, #ff2bd6 50%, transparent 75%)',
+          background: 'radial-gradient(circle at 20% 30%, #ffffff 0%, #ccff00 25%, #39ff14 50%, transparent 75%)',
         }} />
       </AbsoluteFill>
     );
@@ -48,8 +48,8 @@ export const TransitionIn: React.FC<{type: Transition; children: React.ReactNode
     return (
       <AbsoluteFill style={{transform: `translateX(${jx}px)`}}>
         <AbsoluteFill>{children}</AbsoluteFill>
-        <AbsoluteFill style={{transform: `translateX(${18 * amt}px)`, mixBlendMode: 'screen', opacity: 0.7, filter: 'sepia(1) saturate(8) hue-rotate(-50deg)'}}>{children}</AbsoluteFill>
-        <AbsoluteFill style={{transform: `translateX(${-18 * amt}px)`, mixBlendMode: 'screen', opacity: 0.7, filter: 'sepia(1) saturate(8) hue-rotate(140deg)'}}>{children}</AbsoluteFill>
+        <AbsoluteFill style={{transform: `translateX(${18 * amt}px)`, mixBlendMode: 'screen', opacity: 0.7, filter: 'sepia(1) saturate(8) hue-rotate(40deg)'}}>{children}</AbsoluteFill>
+        <AbsoluteFill style={{transform: `translateX(${-18 * amt}px)`, mixBlendMode: 'screen', opacity: 0.7, filter: 'sepia(1) saturate(8) hue-rotate(110deg)'}}>{children}</AbsoluteFill>
         {slices.map((s, i) => (
           <AbsoluteFill key={i} style={{clipPath: `inset(${s.top}% 0 ${Math.max(0, 100 - s.top - s.h)}% 0)`, transform: `translateX(${s.dx}px)`}}>
             {children}

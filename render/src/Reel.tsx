@@ -46,8 +46,8 @@ export const Reel: React.FC<EDL> = (edl) => {
   const hiddenCaptions = (tt: number) => edl.shots.some((s) => s.hideCaptions && tt >= s.start && tt < s.end);
 
   return (
-    <AbsoluteFill style={{background: '#05030d'}}>
-      <AbsoluteFill style={{transform: `translate(${sx}px, ${sy}px)`, filter: 'contrast(1.08) saturate(1.18)'}}>
+    <AbsoluteFill style={{background: theme.bgBottom}}>
+      <AbsoluteFill style={{transform: `translate(${sx}px, ${sy}px)`, filter: `contrast(1.06) saturate(1.15) brightness(${theme.brightness})`}}>
         <Background theme={theme} />
         {edl.shots.map((s, i) => {
           const from = Math.round(s.start * FPS);

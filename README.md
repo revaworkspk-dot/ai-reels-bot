@@ -20,7 +20,7 @@ Claude runs inside Actions via Claude Code headless with a subscription OAuth to
 
 ## Status
 
-- [x] **Editing template** (`render/`): Remotion neon template driven by an Edit Decision List
+- [x] **Editing template** (`render/`): Remotion toxic-green neon template driven by an Edit Decision List (palette in `DEFAULT_THEME`, `render/src/types.ts`)
 - [ ] ElevenLabs capability test (voice, timestamps, image/video gen, SFX/music)
 - [ ] Script engine (Scout / Writer / Critic / Editor agents)
 - [ ] Asset pipeline (Wikimedia Commons with license check, article screenshots, background removal)

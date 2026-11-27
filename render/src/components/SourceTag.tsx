@@ -12,7 +12,7 @@ export const SourceTag: React.FC<{label: string; theme: Theme}> = ({label, theme
     <div style={{
       position: 'absolute', top: 150, left: 60, transform: `translateX(${(1 - s) * -420}px)`, opacity: s,
       display: 'flex', alignItems: 'center', gap: 14, padding: '14px 26px 14px 18px', borderRadius: 14,
-      background: 'rgba(8,6,20,0.78)', border: `2px solid ${theme.primary}88`, boxShadow: `0 0 24px ${theme.primary}55`,
+      background: 'rgba(3,16,5,0.8)', border: `2px solid ${theme.primary}88`, boxShadow: `0 0 24px ${theme.primary}55`,
       fontFamily: BODY_FONT, color: 'white', fontSize: 30, fontWeight: 800, letterSpacing: 1,
     }}>
       <div style={{width: 12, height: 12, borderRadius: 6, background: theme.secondary, boxShadow: `0 0 12px ${theme.secondary}`}} />
