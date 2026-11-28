@@ -238,7 +238,9 @@ def pick_library_audio(pillar: str) -> tuple[str, dict]:
     import random
     try:
         man = requests.get(f"{discord.MEDIA}/library/manifest.json", timeout=20).json()
-        tracks = man["music"].get(pillar) or [t for ts in man["music"].values() for t in ts]
+        cfg = json.loads((ROOT / "config" / "channel.json").read_text())
+        pool = [t for cat in cfg.get("music_pool") or [] for t in man["music"].get(cat, [])]
+        tracks = pool or man["music"].get(pillar) or [t for ts in man["music"].values() for t in ts]
         music = f"{discord.MEDIA}/{random.choice(tracks)}"
         sfx = {k: f"{discord.MEDIA}/{random.choice(v)}" for k, v in man.get("sfx", {}).items() if v}
         return music, sfx

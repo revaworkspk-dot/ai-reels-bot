@@ -2,5 +2,8 @@
   "voice_id": "dtSEyYGNJqjrtBArPCVZ",
   "voice_name": "Titan - ContentAI (ElevenLabs library)",
   "tts_model": "eleven_v3",
-  "notes": "Non-secret channel settings. Overrides the ELEVENLABS_VOICE_ID / ELEVENLABS_TTS_MODEL GitHub variables. Previous voice: 7fG9SDkQA4X1OmQsITpL (Fahads casual 1)."
+  "notes": "Non-secret channel settings. Overrides the ELEVENLABS_VOICE_ID / ELEVENLABS_TTS_MODEL GitHub variables. Previous voice: 7fG9SDkQA4X1OmQsITpL (Fahads casual 1). music_pool: library music categories used for every reel (empty = match each pillar).",
+  "music_pool": [
+    "deep_house"
+  ]
 }
