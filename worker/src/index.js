@@ -84,8 +84,17 @@ async function onButton(i, env, ctx) {
       ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json") }));
       return stamp(`🎨 **${who}** asked for new visuals. Re-generating (uses credits)…`);
     case "retry":
-      ctx.waitUntil(gh(env, `/actions/runs/${rid}/rerun-failed-jobs`));
-      return stamp(`🔁 **${who}** is retrying the failed run…`);
+      // Start a fresh run on the latest code with the failed run's original inputs (a plain re-run reuses old code).
+      ctx.waitUntil((async () => {
+        const r = await fetch(media(env, rid, "inputs.json"));
+        if (r.ok) {
+          const inputs = Object.fromEntries(Object.entries(await r.json()).filter(([, v]) => v !== "" && v !== null).map(([k, v]) => [k, String(v)]));
+          await run(env, inputs);
+        } else {
+          await gh(env, `/actions/runs/${rid}/rerun-failed-jobs`);
+        }
+      })());
+      return stamp(`🔁 **${who}** is retrying on the latest code…`);
     case "cover":
       ctx.waitUntil(gh(env, "/actions/workflows/set-cover.yml/dispatches", "POST", { ref: "main", inputs: { run_id: rid, choice: arg } }));
       return reply(`🖼️ **${who}** picked **Cover ${String(arg).toUpperCase()}** - it'll be used when this reel is published.`, false);
