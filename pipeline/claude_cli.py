@@ -15,6 +15,9 @@ class ClaudeError(RuntimeError):
 
 def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFetch", timeout: int = 900) -> dict:
     system = (PROMPTS / "channel.md").read_text() + "\n\n" + (PROMPTS / f"{role}.md").read_text()
+    persona = PROMPTS.parent.parent / "config" / "persona.md"
+    if persona.exists() and role in ("writer", "critic"):
+        system += "\n\n" + persona.read_text()
     cmd = [
         "claude", "-p", task,
         "--output-format", "json",

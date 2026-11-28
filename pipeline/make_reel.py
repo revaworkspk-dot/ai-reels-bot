@@ -213,6 +213,9 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     music, sfx_files = pick_library_audio(script.get("pillar", "news"))
     edl = build(script, words, assets, "gen/voice.mp3", music)
     edl["cutoutStyle"] = "paper" if script.get("pillar") in ("dark_side", "conspiracy") else "neon"
+    edl["captionStyle"] = script.get("caption_style") or "block"
+    if script.get("series"):
+        edl["series"] = script["series"]
     real = sum(1 for s_ in edl["shots"] if s_["type"] in ("screenshot", "website", "logo", "logovs", "cutout", "vs", "photo", "collage", "stat")
                or (s_["type"] == "video" and s_.get("source")))
     summary(f"Real-world shots: **{real}/{len(edl['shots'])}**\n")
@@ -246,7 +249,9 @@ def remember(script: dict) -> None:
     f = ROOT / "data" / "covered.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     data = json.loads(f.read_text()) if f.exists() else []
-    data.append({"title": script["title"], "pillar": script["pillar"], "date": datetime.now(timezone.utc).date().isoformat()})
+    data.append({"title": script["title"], "pillar": script["pillar"], "date": datetime.now(timezone.utc).date().isoformat(),
+                 "format": script.get("format"), "hook_style": script.get("hook_style"),
+                 "caption_style": script.get("caption_style"), "series": script.get("series")})
     f.write_text(json.dumps(data, indent=2, ensure_ascii=False))
 
 

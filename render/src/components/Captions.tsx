@@ -25,7 +25,8 @@ export const chunkWords = (words: Word[], max = 3): Chunk[] => {
   return chunks;
 };
 
-export const Captions: React.FC<{words: Word[]; theme: Theme; hidden: (t: number) => boolean}> = ({words, theme, hidden}) => {
+export const Captions: React.FC<{words: Word[]; theme: Theme; hidden: (t: number) => boolean; variant?: 'block' | 'pop' | 'lower'}> =
+  ({words, theme, hidden, variant = 'block'}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = f / fps;
@@ -34,6 +35,45 @@ export const Captions: React.FC<{words: Word[]; theme: Theme; hidden: (t: number
   if (idx < 0 || hidden(t)) return null;
   const c = chunks[idx];
   const cf = f - Math.round(c.start * fps);
+
+  if (variant === 'pop') {
+    // One big word at a time, centred - fast, punchy.
+    const cur = [...c.words].reverse().find((w) => t >= w.start - 0.03) ?? c.words[0];
+    const wf = f - Math.round(cur.start * fps);
+    const p = spring({frame: wf, fps, config: {damping: 8, stiffness: 320}});
+    return (
+      <div style={{position: 'absolute', left: 0, right: 0, top: CAPTION_Y - 20, textAlign: 'center'}}>
+        <span style={{display: 'inline-block', fontFamily: BODY_FONT, fontWeight: 900, fontSize: 150, textTransform: 'uppercase',
+          transform: `scale(${0.6 + 0.4 * p}) rotate(${(1 - p) * -6}deg)`,
+          ...(cur.emphasis
+            ? {background: theme.accent, color: theme.emphasisText, padding: '0 22px', borderRadius: 14, boxShadow: `0 0 40px ${theme.accent}aa`}
+            : {color: 'white', WebkitTextStroke: '14px #031005', paintOrder: 'stroke fill', textShadow: `0 8px 0 #031005, 0 0 36px ${theme.primary}`})}}>
+          {cur.text.replace(/[,.;:!?]$/, '')}
+        </span>
+      </div>
+    );
+  }
+
+  if (variant === 'lower') {
+    // Sentence-case phrase, cleaner documentary look; active word gets a neon underline.
+    return (
+      <div style={{position: 'absolute', left: 80, right: 80, top: CAPTION_Y + 20, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 18px'}}>
+        {c.words.map((w, i) => {
+          const active = t >= w.start && t < w.end + 0.05;
+          const shown = t >= w.start - 0.03;
+          return (
+            <span key={i} style={{position: 'relative', fontFamily: BODY_FONT, fontWeight: 800, fontSize: 78, color: w.emphasis ? theme.accent : 'white',
+              opacity: shown ? 1 : 0.35, WebkitTextStroke: '10px #031005', paintOrder: 'stroke fill', textShadow: '0 5px 0 #031005'}}>
+              {w.text}
+              <span style={{position: 'absolute', left: 0, right: 0, bottom: -4, height: 10, borderRadius: 5, background: theme.primary,
+                boxShadow: `0 0 18px ${theme.primary}`, transform: `scaleX(${active ? 1 : 0})`, transformOrigin: 'left'}} />
+            </span>
+          );
+        })}
+      </div>
+    );
+  }
+
   const pop = spring({frame: cf, fps, config: {damping: 10, stiffness: 260}});
   return (
     <div style={{position: 'absolute', left: 60, right: 60, top: CAPTION_Y, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 48px',

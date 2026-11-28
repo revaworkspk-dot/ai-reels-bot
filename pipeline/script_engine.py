@@ -32,9 +32,37 @@ def scout(focus: str = "") -> list[dict]:
     return sorted(out["candidates"], key=lambda c: c.get("score", 0), reverse=True)
 
 
+FORMATS = json.loads((Path(__file__).resolve().parent.parent / "config" / "formats.json").read_text())
+
+
+def pick_style(pillar: str) -> dict:
+    """Rotate format / hook style / caption style, avoiding what the last few reels used."""
+    import random
+    recent = json.loads(COVERED.read_text())[-4:] if COVERED.exists() else []
+    used = {k: {c.get(k) for c in recent} for k in ("format", "hook_style", "caption_style")}
+    fmts = [f for f, v in FORMATS["formats"].items() if pillar in v["pillars"]] or list(FORMATS["formats"])
+    fmt = random.choice([f for f in fmts if f not in used["format"]] or fmts)
+    hooks = list(FORMATS["hook_styles"])
+    hook = random.choice([h for h in hooks if h not in used["hook_style"]] or hooks)
+    caps = FORMATS["caption_styles"]
+    cap = random.choice([c for c in caps if c not in used["caption_style"]] or caps)
+    series = {k: v for k, v in FORMATS["series"].items() if pillar in v["pillars"]}
+    return {"format": fmt, "hook_style": hook, "caption_style": cap, "series_options": series}
+
+
 def write(topic: dict | str) -> dict:
     t = topic if isinstance(topic, str) else json.dumps(topic, indent=2)
-    return run_agent("writer", f"Write the reel for this topic:\n{t}", schemas.SCRIPT)
+    pillar = topic.get("pillar", "news") if isinstance(topic, dict) else "news"
+    st = pick_style(pillar)
+    series_txt = "\n".join(f'- "{k}": use when {v["when"]}' for k, v in st["series_options"].items()) or "- none"
+    task = (f"Write the reel for this topic:\n{t}\n\n"
+            f"FORMAT: {st['format']} - {FORMATS['formats'][st['format']]['brief']}\n"
+            f"HOOK STYLE: {st['hook_style']} - {FORMATS['hook_styles'][st['hook_style']]}\n"
+            f"SERIES (set `series` to one of these only if it genuinely fits, else leave empty):\n{series_txt}\n"
+            f"Set `format` and `hook_style` to the values above.")
+    out = run_agent("writer", task, schemas.SCRIPT)
+    out["format"], out["hook_style"], out["caption_style"] = st["format"], st["hook_style"], st["caption_style"]
+    return out
 
 
 FEEDBACK = {
@@ -49,8 +77,11 @@ FEEDBACK = {
 
 def revise(script: dict, feedback: str) -> dict:
     note = FEEDBACK.get(feedback, feedback)
-    return run_agent("writer", f"Revise this reel script. Creator feedback: {note}\n\nCurrent script:\n"
-                     + json.dumps(script, indent=2), schemas.SCRIPT)
+    out = run_agent("writer", f"Revise this reel script. Creator feedback: {note}\nKeep its FORMAT ({script.get('format')}) "
+                    f"and HOOK STYLE ({script.get('hook_style')}).\n\nCurrent script:\n" + json.dumps(script, indent=2), schemas.SCRIPT)
+    for k in ("format", "hook_style", "caption_style"):
+        out[k] = script.get(k) or out.get(k)
+    return out
 
 
 def critique(script: dict) -> tuple[dict, dict]:

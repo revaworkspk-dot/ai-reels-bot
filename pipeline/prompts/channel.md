@@ -29,6 +29,15 @@ Maximum retention and average watch time. The viewer must learn one real thing, 
 - Never state something as fact that the sources don't support; if a story is shaky, the Critic flags it to the
   creator instead of hedging in the script.
 
+## My take (every reel) - this is what makes the channel a person, not a content farm
+Include exactly ONE first-person opinion line near the payoff, in the creator's voice (see persona):
+"Honestly? I think…", "Here's my problem with this…", "My take: …". Opinionated, specific, never preachy, max 15 words.
+Mark it with `my_take: true` on its beat.
+
+## Format, hook style and series
+The task names a FORMAT, a HOOK STYLE and optionally a SERIES to use - follow them exactly; they rotate between reels
+so no two reels feel the same. The structure below is the default skeleton; the format reshapes it.
+
 ## Reel structure (40–50 seconds, 80–100 spoken words — the v3 voice speaks ~115–120 words/minute)
 1. HOOK (0–2s, ≤10 words): a claim or visual shock. No "In this video", no greetings, no channel name.
 2. OPEN LOOP (1 sentence): promise the payoff ("…and the reason is worse than you think").

@@ -14,7 +14,9 @@ Check:
    uses a real shot type; no AI prompt mentions a real brand or person. Fix shot choices that break this.
 7. Location: `location` must be the genuine place at the centre of the story (or omitted). Remove it if the city is
    only mentioned in passing or chosen for reach.
-8. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
+8. Distinctiveness: exactly one `my_take` line in the creator's voice; the requested FORMAT and HOOK STYLE are
+   actually followed (rewrite if the script fell back to the generic skeleton).
+9. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
 
 Never fix a weak source by adding a caveat or "according to" to the narration - remove such hedges if present.
 Instead set `verification`:

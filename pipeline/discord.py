@@ -67,6 +67,13 @@ def topics(cands: list[dict]) -> None:
                   "url": run_url()}], buttons=btns)
 
 
+def breaking(cands: list[dict]) -> None:
+    lines = [f"**{i + 1}. {c['title']}**\n🔥 {c['signal']}\n<{c['sources'][0]['url']}>" for i, c in enumerate(cands)]
+    btns = [_btn(f"🎬 Make reel: {i + 1}", f"pick|{run_id()}|{i}", 4) for i in range(len(cands))]
+    post(content="🚨 **Breaking AI news is spiking right now.** Move fast?",
+         embeds=[{"title": "🚨 Breaking", "description": "\n\n".join(lines)[:4000], "color": 0xFF3355}], buttons=btns)
+
+
 def script(s: dict, critic: dict, problems: list[str]) -> None:
     tag = re.compile(r"\[([^\]]+)\]")
     narration = tag.sub(r"*[\1]*", s["narration"])
@@ -77,7 +84,10 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
     badge = {"confirmed": "✅ Confirmed by multiple sources", "single_source": "⚠️ Single source - consider another topic",
              "disputed": "❌ Disputed - sources contradict it"}.get(ver, ver)
     note = critic.get("verification_note", "")
-    desc = (f"**{badge}**" + (f"\n_{note[:200]}_" if note and ver != "confirmed" else "") + f"\n\n{narration}\n\n"
+    take = next((b["text"] for b in s["beats"] if b.get("my_take")), "")
+    style = f"🎛️ {s.get('format', '?')} · hook: {s.get('hook_style', '?')} · captions: {s.get('caption_style', '?')}" + (
+        f" · 📺 {s['series']}" if s.get("series") else "")
+    desc = (f"**{badge}**\n{style}" + (f"\n💬 **My take:** {tag.sub('', take).strip()}" if take else "\n💬 ⚠️ no my-take line") + (f"\n_{note[:200]}_" if note and ver != "confirmed" else "") + f"\n\n{narration}\n\n"
             f"**Caption:**\n{s.get('caption_full', s.get('caption', ''))[:500]}\n\n"
             + (f"📍 **Location tag:** {s['location']['city']}, {s['location'].get('region') or s['location']['country']}\n"
                if s.get("location") else "📍 No location tag\n")

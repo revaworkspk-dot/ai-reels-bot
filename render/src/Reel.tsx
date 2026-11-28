@@ -9,6 +9,7 @@ import {SourceTag} from './components/SourceTag';
 import {TransitionIn} from './components/TransitionIn';
 import {ShotView} from './components/Shots';
 import {Captions} from './components/Captions';
+import {SeriesBadge} from './components/SeriesBadge';
 
 const SFX_FILE: Record<SfxCue['type'], string> = {
   whoosh: 'sample/sfx/whoosh.wav', hit: 'sample/sfx/hit.wav', riser: 'sample/sfx/riser.wav',
@@ -61,8 +62,9 @@ export const Reel: React.FC<EDL> = (edl) => {
             </Sequence>
           );
         })}
-        <Captions words={edl.words} theme={theme} hidden={hiddenCaptions} />
+        <Captions words={edl.words} theme={theme} hidden={hiddenCaptions} variant={edl.captionStyle ?? 'block'} />
       </AbsoluteFill>
+      {edl.series ? <SeriesBadge text={edl.series} theme={theme} /> : null}
       <Finish />
       <ProgressBar theme={theme} />
 

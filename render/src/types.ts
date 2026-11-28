@@ -90,6 +90,10 @@ export type EDL = {
   theme?: Theme;
   /** 'paper' = evidence-board collage look (dark side / conspiracy), 'neon' = channel default. */
   cutoutStyle?: 'paper' | 'neon';
+  /** Caption look, rotated between reels: block (bold chunks), pop (one huge word), lower (sentence + underline). */
+  captionStyle?: 'block' | 'pop' | 'lower';
+  /** Recurring series badge, e.g. "AI FAIL OF THE WEEK". */
+  series?: string;
 };
 
 // Channel look: toxic green on black, lifted for phone screens.

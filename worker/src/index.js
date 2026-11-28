@@ -45,11 +45,11 @@ async function onCommand(i, env, ctx) {
       ctx.waitUntil(run(env, { mode: "script", topic: opts.topic }));
       return reply(`📝 Writing a script on **${opts.topic}**… it lands here for approval in ~5 min.`, false);
     case "pause":
-      ctx.waitUntil(gh(env, "/actions/workflows/daily.yml/disable", "PUT"));
-      return reply("⏸️ Daily scouting paused. Use /resume to turn it back on.", false);
+      ctx.waitUntil(Promise.all(["daily.yml", "breaking.yml"].map((w) => gh(env, `/actions/workflows/${w}/disable`, "PUT"))));
+      return reply("⏸️ Daily scouting and breaking-news alerts paused. Use /resume to turn them back on.", false);
     case "resume":
-      ctx.waitUntil(gh(env, "/actions/workflows/daily.yml/enable", "PUT"));
-      return reply("▶️ Daily scouting resumed.", false);
+      ctx.waitUntil(Promise.all(["daily.yml", "breaking.yml"].map((w) => gh(env, `/actions/workflows/${w}/enable`, "PUT"))));
+      return reply("▶️ Daily scouting and breaking-news alerts resumed.", false);
     case "status":
       return reply(`Runs: https://github.com/${env.GH_REPO}/actions`);
   }
