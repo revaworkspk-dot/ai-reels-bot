@@ -61,7 +61,14 @@ fi
 # Cloudflare
 if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then row CLOUDFLARE_API_TOKEN ❌ "missing"; else
   st=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | jqr "d.get('result',{}).get('status','')")
-  [ "$st" = "active" ] && row CLOUDFLARE_API_TOKEN ✅ "active" || row CLOUDFLARE_API_TOKEN ❌ "not valid"
+  if [ "$st" = "active" ]; then
+    H="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+    accts=$(curl -s -H "$H" "https://api.cloudflare.com/client/v4/accounts" | jqr "len(d.get('result') or [])")
+    w=$(curl -s -o /dev/null -w '%{http_code}' -H "$H" "https://api.cloudflare.com/client/v4/accounts/${R2_ACCOUNT_ID:-x}/workers/scripts")
+    z=$(curl -s -H "$H" "https://api.cloudflare.com/client/v4/zones?name=reva-works.com" | jqr "len(d.get('result') or [])")
+    detail="active; accounts visible: ${accts:-0}; Workers access on your account: HTTP $w; zone reva-works.com visible: ${z:-0}"
+    [ "$w" = "200" ] && [ "${z:-0}" != "0" ] && row CLOUDFLARE_API_TOKEN ✅ "$detail" || row CLOUDFLARE_API_TOKEN ❌ "$detail"
+  else row CLOUDFLARE_API_TOKEN ❌ "not valid"; fi
 fi
 
 echo | tee -a "$S"; [ $fails = 0 ] && echo "**All keys OK ✅**" | tee -a "$S" || echo "**$fails problem(s) ❌**" | tee -a "$S"
