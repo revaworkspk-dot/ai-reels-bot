@@ -141,6 +141,7 @@ def main() -> int:
     WORK.mkdir(exist_ok=True)
     if a.script_file:
         script = json.loads(Path(a.script_file).read_text())
+        save("script.json", script)
     else:
         script = script_stage(a.topic.strip(), a.focus.strip())
     if a.mode == "full":

@@ -16,6 +16,10 @@ on:
         description: 'Optional: steer the Scout, e.g. "AI and jobs" or "conspiracy"'
         required: false
         default: ''
+      script_url:
+        description: 'Optional: link to an approved script.json (skips Scout/Writer/Critic)'
+        required: false
+        default: ''
       ai_video:
         description: 'Full mode: allow 1 AI video clip for the hook (~3,600 credits)'
         type: boolean
@@ -61,8 +65,12 @@ jobs:
         env:
           TOPIC: ${{ inputs.topic }}
           FOCUS: ${{ inputs.focus }}
+          SCRIPT_URL: ${{ inputs.script_url }}
         run: |
           ARGS="--mode ${{ inputs.mode }}"
+          if [ -n "$SCRIPT_URL" ]; then
+            mkdir -p work && curl -fsSL "$SCRIPT_URL" -o work/approved.json && ARGS="$ARGS --script-file work/approved.json"
+          fi
           [ "${{ inputs.ai_video }}" = "false" ] && ARGS="$ARGS --no-ai-video"
           python pipeline/make_reel.py $ARGS --topic "$TOPIC" --focus "$FOCUS"
       - name: Render
