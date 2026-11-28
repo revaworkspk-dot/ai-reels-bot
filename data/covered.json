@@ -30,5 +30,14 @@
     "hook_style": "pov",
     "caption_style": "pop",
     "series": "WAIT, AI CAN DO THAT?"
+  },
+  {
+    "title": "Harari: \"We are the cows of the future\"",
+    "pillar": "conspiracy",
+    "date": "2026-11-28",
+    "format": "myth_reality",
+    "hook_style": "contrarian",
+    "caption_style": "lower",
+    "series": "CONSPIRACY OR FACT?"
   }
 ]
