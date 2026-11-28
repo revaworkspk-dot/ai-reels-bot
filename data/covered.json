@@ -3,5 +3,14 @@
     "title": "GPT-6 Astra cracks a 217-year-old Napoleon cipher",
     "pillar": "news",
     "date": "2026-11-28"
+  },
+  {
+    "title": "Google found a 3x faster way to train AI: it lets layers remember",
+    "pillar": "explainer",
+    "date": "2026-11-28",
+    "format": null,
+    "hook_style": null,
+    "caption_style": null,
+    "series": null
   }
 ]
