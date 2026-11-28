@@ -87,6 +87,11 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
     take = next((b["text"] for b in s["beats"] if b.get("my_take")), "")
     style = f"🎛️ {s.get('format', '?')} · hook: {s.get('hook_style', '?')} · captions: {s.get('caption_style', '?')}" + (
         f" · 📺 {s['series']}" if s.get("series") else "")
+    au = s.get("audio") or {}
+    if au:
+        style += f"\n🎵 {au.get('energy', '?')} · {au.get('genre', '?')} · {au.get('mood', '')}"
+    stk = [f"{x.get('query')} on “{x.get('word')}” ({x.get('sfx')})" for b in s["beats"] for x in (b.get("stickers") or [])]
+    style += "\n🐄 Stickers: " + ("; ".join(stk) if stk else "none")
     desc = (f"**{badge}**\n{style}" + (f"\n💬 **My take:** {tag.sub('', take).strip()}" if take else "\n💬 ⚠️ no my-take line") + (f"\n_{note[:200]}_" if note and ver != "confirmed" else "") + f"\n\n{narration}\n\n"
             f"**Caption:**\n{s.get('caption_full', s.get('caption', ''))[:500]}\n\n"
             + (f"📍 **Location tag:** {s['location']['city']}, {s['location'].get('region') or s['location']['country']}\n"
