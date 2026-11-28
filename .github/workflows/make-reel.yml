@@ -57,8 +57,9 @@ permissions:
   contents: write
   actions: read
 
+# Reels run in parallel (each run has its own files in R2 under reels/<run_id>/).
 concurrency:
-  group: make-reel
+  group: make-reel-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
