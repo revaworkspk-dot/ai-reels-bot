@@ -20,7 +20,7 @@ Maximum retention and average watch time. The viewer must learn one real thing, 
 4. No medical or financial advice. No "this stock will…".
 5. Sensational framing is welcome; false facts are not. Curiosity gaps, yes. Lies, no.
 
-## Reel structure (35–50 seconds, 90–125 spoken words)
+## Reel structure (40–50 seconds, 80–100 spoken words — the v3 voice speaks ~115–120 words/minute)
 1. HOOK (0–2s, ≤10 words): a claim or visual shock. No "In this video", no greetings, no channel name.
 2. OPEN LOOP (1 sentence): promise the payoff ("…and the reason is worse than you think").
 3. BEAT 1 and BEAT 2: concrete facts, short sentences (≤14 words each), one idea per sentence.

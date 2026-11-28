@@ -125,6 +125,7 @@ def media_stage(script: dict, ai_video: bool) -> dict:
 
 def remember(script: dict) -> None:
     f = ROOT / "data" / "covered.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
     data = json.loads(f.read_text()) if f.exists() else []
     data.append({"title": script["title"], "pillar": script["pillar"], "date": datetime.now(timezone.utc).date().isoformat()})
     f.write_text(json.dumps(data, indent=2, ensure_ascii=False))
@@ -137,8 +138,12 @@ def main() -> int:
     ap.add_argument("--focus", default="")
     ap.add_argument("--script-file", default="", help="reuse an approved script.json instead of writing a new one")
     ap.add_argument("--no-ai-video", action="store_true")
+    ap.add_argument("--remember", action="store_true", help="only record the covered topic (run after a successful render)")
     a = ap.parse_args()
     WORK.mkdir(exist_ok=True)
+    if a.remember and not a.script_file and (WORK / "script.json").exists():
+        remember(json.loads((WORK / "script.json").read_text()))
+        return 0
     if a.script_file:
         script = json.loads(Path(a.script_file).read_text())
         save("script.json", script)
@@ -148,6 +153,7 @@ def main() -> int:
         if GEN.exists():
             shutil.rmtree(GEN)
         media_stage(script, ai_video=not a.no_ai_video)
+    if a.remember:
         remember(script)
     return 0
 

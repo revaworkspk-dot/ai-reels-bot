@@ -20,6 +20,10 @@ on:
         description: 'Optional: link to an approved script.json (skips Scout/Writer/Critic)'
         required: false
         default: ''
+      resume_run_id:
+        description: 'Optional: ID of a failed run to reuse its voice + visuals (no new credits), then just render'
+        required: false
+        default: ''
       ai_video:
         description: 'Full mode: allow 1 AI video clip for the hook (~3,600 credits)'
         type: boolean
@@ -27,6 +31,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: make-reel
@@ -61,7 +66,18 @@ jobs:
           else
             pip install -r pipeline/requirements.txt
           fi
+      - name: Reuse media from a previous run
+        if: inputs.resume_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.resume_run_id }}" -n reel -D resume
+          mkdir -p render/public work
+          cp -r resume/render/public/gen render/public/gen
+          cp -r resume/work/. work/ 2>/dev/null || true
+          echo "Reusing media from run ${{ inputs.resume_run_id }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Script (Scout → Writer → Critic)${{ inputs.mode == 'full' && ' + voice + visuals' || '' }}
+        if: inputs.resume_run_id == ''
         env:
           TOPIC: ${{ inputs.topic }}
           FOCUS: ${{ inputs.focus }}
@@ -74,7 +90,7 @@ jobs:
           [ "${{ inputs.ai_video }}" = "false" ] && ARGS="$ARGS --no-ai-video"
           python pipeline/make_reel.py $ARGS --topic "$TOPIC" --focus "$FOCUS"
       - name: Render
-        if: inputs.mode == 'full'
+        if: inputs.mode == 'full' || inputs.resume_run_id != ''
         working-directory: render
         run: |
           npm ci
@@ -86,11 +102,12 @@ jobs:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: scripts/publish-to-r2.sh reels render/out/reel.mp4 work/script.json
+        run: scripts/publish-to-r2.sh reels render/out/reel.mp4 work/script.json render/public/gen/edl.json render/public/gen/voice.mp3
       - name: Remember covered topic
-        if: success() && inputs.mode == 'full'
+        if: success() && (inputs.mode == 'full' || inputs.resume_run_id != '')
         run: |
           git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          python pipeline/make_reel.py --remember
           git add data/covered.json && git commit -m "Covered: $(jq -r .title work/script.json)" && git push || true
       - uses: actions/upload-artifact@v4
         if: always()
@@ -99,5 +116,5 @@ jobs:
           path: |
             work/
             render/out/reel.mp4
-            render/public/gen/edl.json
+            render/public/gen/
           retention-days: 14

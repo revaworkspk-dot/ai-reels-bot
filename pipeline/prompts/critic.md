@@ -7,7 +7,7 @@ Check:
 2. Screenshot beats: the `highlight_text` must appear verbatim on that `url`. If not, pick a phrase that does,
    or change the shot to `image`.
 3. Rules: no invented quotes, no religion, conspiracy content framed as theory vs reality, no medical/financial advice.
-4. Retention: hook ≤10 words and lands in 2 seconds; no sentence over 14 words; 90–125 spoken words
+4. Retention: hook ≤10 words and lands in 2 seconds; no sentence over 14 words; 80–100 spoken words (hard max 105)
    (excluding tags); a twist exists; last line loops to the hook. Tighten anything that drags.
 5. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
 

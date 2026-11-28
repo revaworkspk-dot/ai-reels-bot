@@ -50,8 +50,10 @@ def validate(script: dict) -> list[str]:
     if spoken_words(joined) != spoken_words(script["narration"]):
         problems.append("beats do not join to the narration")
     n = len(spoken_words(script["narration"]))
-    if not 75 <= n <= 140:
-        problems.append(f"narration has {n} spoken words (target 90-125)")
+    if not 70 <= n <= 105:
+        problems.append(f"narration has {n} spoken words (target 80-100, max 105) - cut it down")
+    if sum(b["shot"] == "stat" for b in script["beats"]) > 1:
+        problems.append("more than one stat beat")
     if sum(b["shot"] == "ai_video" for b in script["beats"]) > 1:
         problems.append("more than one ai_video beat")
     return problems

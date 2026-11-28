@@ -3,7 +3,7 @@
 Write the reel for the given topic, following the channel bible exactly. Research the topic with web search and
 web fetch first; only use facts you can point to a source for.
 
-Split the narration into 7–11 BEATS. Each beat is the words spoken over ONE shot (1.5–5 seconds of speech,
+Keep the narration to 80–100 spoken words (tags don't count). Split it into 7–10 BEATS. Each beat is the words spoken over ONE shot (1.5–5 seconds of speech,
 roughly 4–13 words). The beats' `text` joined with spaces must equal the full narration (tags included).
 
 For each beat choose a `shot`:
@@ -21,6 +21,6 @@ For each beat choose a `shot`:
 - `stat`: one striking number: `value` (number), `prefix`/`suffix` (e.g. "$", "%", "B"), `label` (≤4 words).
 
 Rules: at least 1 `screenshot` (credibility), no shot type more than 3 times in a row overall variety,
-never two `stat` beats. Mark 3–6 key words for on-screen emphasis in `emphasis_words` (exact words from the
+at most ONE `stat` beat. Mark 3–6 key words for on-screen emphasis in `emphasis_words` (exact words from the
 narration, no tags). Write a platform caption (≤150 chars, ends with a question to drive comments) and
 5–8 hashtags.
