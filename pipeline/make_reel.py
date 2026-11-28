@@ -39,6 +39,18 @@ def save(name: str, obj) -> None:
     (WORK / name).write_text(json.dumps(obj, indent=2, ensure_ascii=False))
 
 
+def full_caption(script: dict) -> str:
+    """Platform caption: hook line + hashtags + a Sources line (attribution lives here, not in the narration)."""
+    from urllib.parse import urlparse
+    names = []
+    for src in script.get("sources", []):
+        title = src.get("title", "")
+        name = title.split(":")[0].strip() if ":" in title else urlparse(src.get("url", "")).netloc.removeprefix("www.")
+        if name and name not in names:
+            names.append(name)
+    return (f"{script['caption']}\n\n{' '.join(script['hashtags'])}\n\nSources: {', '.join(names[:5])}").strip()
+
+
 def scout_stage(focus: str) -> list[dict]:
     cands = se.scout(focus)
     save("scout.json", cands)
@@ -68,6 +80,9 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
         final.pop("_structural_problems", None)
         critic["notes"] += critic2.get("notes", [])
         problems = se.validate(final)
+    final["verification"] = critic.get("verification", "confirmed")
+    final["verification_note"] = critic.get("verification_note", "")
+    final["caption_full"] = full_caption(final)
     save("script.json", final)
     beats = "\n".join(f"| {i+1} | `{b['shot']}` | {b['text']} |" for i, b in enumerate(final["beats"]))
     srcs = "\n".join(f"- [{s['title']}]({s['url']})" for s in final["sources"])

@@ -14,5 +14,12 @@ Check:
    uses a real shot type; no AI prompt mentions a real brand or person. Fix shot choices that break this.
 7. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
 
+Never fix a weak source by adding a caveat or "according to" to the narration - remove such hedges if present.
+Instead set `verification`:
+- "confirmed": multiple reputable outlets or an official/primary source back the core claim.
+- "single_source": the core claim rests on one person's/company's own post, unconfirmed elsewhere.
+- "disputed": credible sources contradict it.
+and explain in one line in `verification_note` (shown to the creator, not in the reel).
+
 Return `verdict` = "pass" if nothing needed changing, otherwise "revised" with the full corrected script.
 Always list what you checked/changed in `notes`.

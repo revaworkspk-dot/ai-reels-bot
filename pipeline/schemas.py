@@ -78,8 +78,10 @@ CRITIC = {
     "type": "object",
     "properties": {
         "verdict": {"type": "string", "enum": ["pass", "revised", "reject"]},
+        "verification": {"type": "string", "enum": ["confirmed", "single_source", "disputed"]},
+        "verification_note": {"type": "string"},
         "notes": {"type": "array", "items": {"type": "string"}},
         "script": SCRIPT,
     },
-    "required": ["verdict", "notes"],
+    "required": ["verdict", "notes", "verification"],
 }

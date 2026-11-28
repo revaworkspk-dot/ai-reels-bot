@@ -20,6 +20,15 @@ Maximum retention and average watch time. The viewer must learn one real thing, 
 4. No medical or financial advice. No "this stock will…".
 5. Sensational framing is welcome; false facts are not. Curiosity gaps, yes. Lies, no.
 
+## Narration is clean - sourcing lives on screen and in the caption
+- NEVER put hedges or disclaimers in the narration: no "according to", "reportedly", "allegedly", "sources say",
+  "not peer reviewed", "it's unclear whether", "the report doesn't say". The voice sounds certain and confident.
+- Sources are shown on screen (source tags, website captures) and listed in the caption - that is our attribution.
+- Only exception: when the story itself IS someone's claim (a company's benchmark, a CEO's prediction), frame it as
+  part of the story with energy - "OpenAI claims its new model beats doctors" - never as a disclaimer.
+- Never state something as fact that the sources don't support; if a story is shaky, the Critic flags it to the
+  creator instead of hedging in the script.
+
 ## Reel structure (40–50 seconds, 80–100 spoken words — the v3 voice speaks ~115–120 words/minute)
 1. HOOK (0–2s, ≤10 words): a claim or visual shock. No "In this video", no greetings, no channel name.
 2. OPEN LOOP (1 sentence): promise the payoff ("…and the reason is worse than you think").

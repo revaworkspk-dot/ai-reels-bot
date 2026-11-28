@@ -73,7 +73,13 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
     shots = " → ".join(b["shot"] for b in s["beats"])
     srcs = "\n".join(f"[{x['title'][:70]}]({x['url']})" for x in s["sources"][:4])
     words = len(tag.sub(" ", s["narration"]).split())
-    desc = (f"{narration}\n\n**Shots:** {shots}\n**Words:** {words} (~{round(words / 2)}s) · **Critic:** {critic.get('verdict')}"
+    ver = critic.get("verification", "confirmed")
+    badge = {"confirmed": "✅ Confirmed by multiple sources", "single_source": "⚠️ Single source - consider another topic",
+             "disputed": "❌ Disputed - sources contradict it"}.get(ver, ver)
+    note = critic.get("verification_note", "")
+    desc = (f"**{badge}**" + (f"\n_{note[:200]}_" if note and ver != "confirmed" else "") + f"\n\n{narration}\n\n"
+            f"**Caption:**\n{s.get('caption_full', s.get('caption', ''))[:500]}\n\n"
+            f"**Shots:** {shots}\n**Words:** {words} (~{round(words / 2)}s) · **Critic:** {critic.get('verdict')}"
             f"\n\n**Sources**\n{srcs}" + (f"\n\n⚠️ {'; '.join(problems)}" if problems else ""))
     rid = run_id()
     post(embeds=[{"title": f"📝 {s['title']}", "description": desc[:4000], "color": GREEN, "url": run_url()}],
