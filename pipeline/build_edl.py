@@ -75,6 +75,22 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
             shot.update(type="stat", value=b["value"], prefix=b.get("prefix", ""), suffix=b.get("suffix", ""),
                         label=b.get("label", ""))
             sfx.append({"at": round(start + 0.85, 3), "type": "hit", "volume": 0.9})
+        elif kind == "logo" and a.get("src"):
+            shot.update(type="logo", src=a["src"], name=a.get("name") or b.get("brand", ""))
+            sfx.append({"at": round(start + 0.05, 3), "type": "hit", "volume": 0.85})
+        elif kind == "logo_vs" and a.get("src") and a.get("srcB"):
+            shot.update(type="logovs", src=a["src"], srcB=a["srcB"], name=b.get("brand", ""), nameB=b.get("brand_b", ""))
+            sfx.append({"at": round(start + 0.3, 3), "type": "hit", "volume": 0.9})
+        elif kind == "website" and a.get("src"):
+            shot.update(type="website", src=a["src"], url=a.get("url"), captured=a.get("captured"), via=a.get("via"),
+                        source=a.get("source"), **({"highlight": a["highlight"]} if a.get("highlight") else {}))
+        elif kind == "photo" and a.get("src"):
+            shot.update(type="photo", src=a["src"], cut=a.get("cut", False), source=a.get("source"))
+        elif kind == "broll" and a.get("src"):
+            shot.update(type="video", src=a["src"], landscape=a.get("landscape", False), source=a.get("source"))
+        elif kind == "collage" and a.get("elements"):
+            shot.update(type="collage", elements=a["elements"])
+            sfx.append({"at": round(start + 0.15, 3), "type": "whoosh", "volume": 0.5})
         elif a.get("src"):
             shot.update(type="image", src=a["src"], motion=MOTIONS[mi % 3]); mi += 1
         else:  # last-resort: stat-less text hook so the reel never breaks

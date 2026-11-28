@@ -55,7 +55,7 @@ export const Reel: React.FC<EDL> = (edl) => {
           return (
             <Sequence key={i} from={from} durationInFrames={dur} layout="absolute-fill">
               <TransitionIn type={s.transitionIn ?? 'none'}>
-                <ShotView shot={s} dur={dur} theme={theme} />
+                <ShotView shot={s} dur={dur} theme={theme} style={edl.cutoutStyle ?? 'neon'} />
               </TransitionIn>
               {s.source ? <SourceTag label={s.source} theme={theme} /> : null}
             </Sequence>

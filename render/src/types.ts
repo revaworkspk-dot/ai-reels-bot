@@ -13,7 +13,7 @@ export type Word = {
 };
 
 export type Shot = {
-  type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat';
+  type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage';
   start: number;
   end: number;
   transitionIn?: Transition;
@@ -40,6 +40,17 @@ export type Shot = {
   // vs
   srcB?: string;
   nameB?: string;
+  // logo / logovs: src (+ srcB) are logo files, name/nameB brand names
+  // website: src screenshot, url shown in the address bar, captured date, via ('live' | 'archive')
+  url?: string;
+  captured?: string;
+  via?: string;
+  // photo: real photo; cut=true -> background removed (paper/neon cut-out), else polaroid
+  cut?: boolean;
+  // video: landscape stock clips get a slow pan
+  landscape?: boolean;
+  // collage: up to 4 real elements
+  elements?: CollageElement[];
   // stat
   value?: number;
   prefix?: string;
@@ -47,6 +58,8 @@ export type Shot = {
   label?: string;
   decimals?: number;
 };
+
+export type CollageElement = {src: string; cut?: boolean; kind?: 'person' | 'logo' | 'photo'; label?: string};
 
 export type SfxType = 'whoosh' | 'hit' | 'riser' | 'bass' | 'glitch';
 
@@ -75,6 +88,8 @@ export type EDL = {
   sfxFiles?: Partial<Record<SfxType, string>>;
   voiceover?: {src: string; volume?: number};
   theme?: Theme;
+  /** 'paper' = evidence-board collage look (dark side / conspiracy), 'neon' = channel default. */
+  cutoutStyle?: 'paper' | 'neon';
 };
 
 // Channel look: toxic green on black, lifted for phone screens.

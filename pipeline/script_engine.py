@@ -66,6 +66,10 @@ def validate(script: dict) -> list[str]:
     n = len(spoken_words(script["narration"]))
     if not 70 <= n <= 105:
         problems.append(f"narration has {n} spoken words (target 80-100, max 105) - cut it down")
+    REAL = {"screenshot", "website", "logo", "logo_vs", "person", "versus", "photo", "broll", "collage", "stat"}
+    real = sum(b["shot"] in REAL for b in script["beats"])
+    if real * 2 < len(script["beats"]):
+        problems.append(f"only {real}/{len(script['beats'])} real-world shots (need at least half)")
     if sum(b["shot"] == "stat" for b in script["beats"]) > 1:
         problems.append("more than one stat beat")
     if sum(b["shot"] == "ai_video" for b in script["beats"]) > 1:

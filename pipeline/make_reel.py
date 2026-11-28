@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from pipeline import script_engine as se  # noqa: E402
 from pipeline import assets as A  # noqa: E402
+from pipeline import real_assets as R  # noqa: E402
 from pipeline.build_edl import build  # noqa: E402
 from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts  # noqa: E402
 from pipeline import discord  # noqa: E402
@@ -147,13 +148,42 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     rb = A.person_photo(b["person_name_b"], GEN / f"beat{i}b")
                     if ra and rb:
                         res = {"src": ra["src"], "srcB": rb["src"]}
+                elif kind == "logo" and b.get("brand"):
+                    res = R.logo(b["brand"], out)
+                    if res:
+                        res["name"] = b["brand"]
+                elif kind == "logo_vs" and b.get("brand") and b.get("brand_b"):
+                    la, lb = R.logo(b["brand"], GEN / f"beat{i}a"), R.logo(b["brand_b"], GEN / f"beat{i}b")
+                    if la and lb:
+                        res = {"src": la["src"], "srcB": lb["src"]}
+                elif kind == "website" and b.get("url"):
+                    res = R.website(b["url"], b.get("highlight_text", ""), out, browser)
+                elif kind == "photo" and (b.get("query") or b.get("text")):
+                    res = R.real_photo(b.get("query") or se.TAG.sub("", b["text"]), b.get("domain", ""), out)
+                elif kind == "broll" and b.get("query"):
+                    res = R.broll(b["query"], out)
+                elif kind == "collage" and b.get("elements"):
+                    els = []
+                    for j, e in enumerate(b["elements"][:4]):
+                        o = GEN / f"beat{i}_{j}"
+                        r = (A.person_photo(e["name"], o) if e["kind"] == "person" else
+                             R.logo(e["name"], o) if e["kind"] == "logo" else
+                             R.real_photo(e.get("query") or e["name"], e.get("domain", ""), o))
+                        if r:
+                            els.append({"src": f"gen/{r['src']}", "cut": r.get("cut", e["kind"] == "person"), "kind": e["kind"],
+                                        "label": e.get("label") or (e["name"] if e["kind"] != "logo" else "")})
+                    if len(els) >= 2:
+                        res = {"elements": els}
                 elif kind == "stat":
                     res = {}
-                if res is None and kind not in ("stat",):
+                if res is None and kind in ("logo", "logo_vs"):
+                    b["shot"] = "hook"  # logo unavailable: show the brand name as a big headline instead
+                    b["headline"] = (b.get("brand", "") + (" VS " + b["brand_b"] if b.get("brand_b") else "")).upper()
+                elif res is None and kind not in ("stat",):
                     prompt = b.get("visual_prompt") or f"cinematic visual metaphor for: {se.TAG.sub('', b['text'])}"
                     if kind != "hook" or b.get("visual_prompt"):
                         res = A.ai_image(el, prompt, out)
-                        if kind in ("screenshot", "person", "versus", "ai_video"):
+                        if kind in ("screenshot", "person", "versus", "ai_video", "website", "photo", "broll", "collage"):
                             b["shot"] = "image"  # fell back
             except Exception as e:  # noqa: BLE001 - never let one asset kill the reel
                 print(f"beat {i} asset failed: {e}")
@@ -167,6 +197,10 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
 
     music, sfx_files = pick_library_audio(script.get("pillar", "news"))
     edl = build(script, words, assets, "gen/voice.mp3", music)
+    edl["cutoutStyle"] = "paper" if script.get("pillar") in ("dark_side", "conspiracy") else "neon"
+    real = sum(1 for s_ in edl["shots"] if s_["type"] in ("screenshot", "website", "logo", "logovs", "cutout", "vs", "photo", "collage", "stat")
+               or (s_["type"] == "video" and s_.get("source")))
+    summary(f"Real-world shots: **{real}/{len(edl['shots'])}**\n")
     if sfx_files:
         edl["sfxFiles"] = sfx_files
     if music.startswith("http"):

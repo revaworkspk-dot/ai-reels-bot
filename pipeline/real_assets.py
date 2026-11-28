@@ -1,0 +1,305 @@
+"""Real-world assets: logos, website captures, official/licensed photos, stock b-roll, cut-outs.
+
+Sourcing order for real things (never AI for a real brand, product, person or place):
+  official site (Brave search restricted to the company's domain) -> Wikimedia/Wikipedia -> Openverse (CC)
+  -> Pexels/Pixabay -> caller falls back to an AI image for abstract concepts only.
+Every returned dict carries a `source` credit shown on screen.
+"""
+from __future__ import annotations
+
+import io
+import os
+import re
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import quote, urlparse
+
+import requests
+
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
+WIKI_UA = {"User-Agent": "ai-reels-bot/0.2 (educational shorts)"}
+SI_VERSION = "16.38.1"
+SAFE_PHOTO_HOSTS = ("wikimedia.org", "wikipedia.org", "pexels.com", "pixabay.com", "unsplash.com", "staticflickr.com")
+BLOCK_WORDS = re.compile(r"captcha|robot check|are you a robot|access denied|verify you are human|unusual traffic|"
+                         r"pardon our interruption|request blocked|403 forbidden|enable javascript and cookies", re.I)
+
+
+def host(url: str) -> str:
+    h = urlparse(url).netloc.lower()
+    return h[4:] if h.startswith("www.") else h
+
+
+def _get(url: str, **kw) -> requests.Response | None:
+    try:
+        r = requests.get(url, timeout=kw.pop("timeout", 25), **kw)
+        return r if r.status_code == 200 else None
+    except requests.RequestException:
+        return None
+
+
+def _valid_image(data: bytes, min_side: int = 400) -> tuple[bool, str]:
+    try:
+        from PIL import Image
+        im = Image.open(io.BytesIO(data))
+        im.load()
+        return min(im.size) >= min_side, (im.format or "png").lower()
+    except Exception:  # noqa: BLE001
+        return False, ""
+
+
+def save_image(data: bytes, out: Path, min_side: int = 400) -> Path | None:
+    ok, fmt = _valid_image(data, min_side)
+    if not ok:
+        return None
+    ext = {"jpeg": ".jpg", "png": ".png", "webp": ".webp", "gif": ".gif"}.get(fmt, ".png")
+    p = out.with_suffix(ext)
+    p.write_bytes(data)
+    return p
+
+
+# ---------------------------------------------------------------- search APIs
+def brave_images(query: str, count: int = 20) -> list[dict]:
+    key = os.environ.get("BRAVE_API_KEY")
+    if not key:
+        return []
+    r = _get("https://api.search.brave.com/res/v1/images/search", params={"q": query, "count": count, "safesearch": "strict"},
+             headers={"X-Subscription-Token": key, "Accept": "application/json"})
+    if not r:
+        return []
+    out = []
+    for it in r.json().get("results", []):
+        img = (it.get("properties") or {}).get("url") or (it.get("thumbnail") or {}).get("src")
+        if img:
+            out.append({"img": img, "page": it.get("url", ""), "title": it.get("title", "")})
+    return out
+
+
+def openverse_images(query: str) -> list[dict]:
+    r = _get("https://api.openverse.org/v1/images/", params={"q": query, "page_size": 20, "license_type": "commercial,modification"},
+             headers=WIKI_UA)
+    if not r:
+        return []
+    return [{"img": x["url"], "page": x.get("foreign_landing_url", ""), "credit": f"{x.get('creator') or 'Unknown'} · "
+             f"CC {x.get('license', '').upper()} {x.get('license_version', '')}".strip()} for x in r.json().get("results", [])]
+
+
+def pexels_photos(query: str) -> list[dict]:
+    key = os.environ.get("PEXELS_API_KEY")
+    if not key:
+        return []
+    r = _get("https://api.pexels.com/v1/search", params={"query": query, "per_page": 10, "orientation": "portrait"},
+             headers={"Authorization": key})
+    return [{"img": p["src"]["large2x"], "credit": f"Pexels · {p.get('photographer', '')}"} for p in (r.json().get("photos", []) if r else [])]
+
+
+# ---------------------------------------------------------------- logos
+_si_index: dict[str, str] | None = None
+
+
+def _simple_icons_slug(brand: str) -> str | None:
+    global _si_index
+    if _si_index is None:
+        r = _get(f"https://cdn.jsdelivr.net/npm/simple-icons@{SI_VERSION}/data/simple-icons.json")
+        _si_index = {}
+        if r:
+            data = r.json()
+            items = data if isinstance(data, list) else data.get("icons", [])
+            for it in items:
+                title = it.get("title", "")
+                slug = it.get("slug") or re.sub(r"[^a-z0-9]", "", title.lower().replace("+", "plus").replace(".", "dot").replace("&", "and"))
+                _si_index[title.lower()] = slug
+    return _si_index.get(brand.lower()) or _si_index.get(brand.lower().replace(" ", ""))
+
+
+def logo(brand: str, out: Path) -> dict | None:
+    """Brand logo: Simple Icons (CC0 vectors) -> Wikipedia infobox logo -> Wikimedia Commons search."""
+    slug = _simple_icons_slug(brand)
+    if slug:
+        r = _get(f"https://cdn.jsdelivr.net/npm/simple-icons@{SI_VERSION}/icons/{slug}.svg")
+        if r and r.text.lstrip().startswith("<svg"):
+            p = out.with_suffix(".svg")
+            p.write_text(r.text)
+            return {"src": p.name, "source": f"{brand} logo"}
+    for title in (f"{brand} (company)", f"{brand} Inc.", brand):
+        r = _get("https://en.wikipedia.org/w/api.php", headers=WIKI_UA, params={
+            "action": "query", "format": "json", "prop": "pageimages", "piprop": "original|name", "titles": title, "redirects": 1})
+        if not r:
+            continue
+        page = next(iter(r.json().get("query", {}).get("pages", {}).values()), {})
+        orig = (page.get("original") or {}).get("source", "")
+        name = page.get("pageimage", "")
+        if orig and "logo" in name.lower():
+            d = _get(orig, headers=WIKI_UA)
+            if d:
+                ext = ".svg" if orig.endswith(".svg") else Path(urlparse(orig).path).suffix or ".png"
+                p = out.with_suffix(ext)
+                p.write_bytes(d.content)
+                return {"src": p.name, "source": f"{brand} logo"}
+    r = _get("https://commons.wikimedia.org/w/api.php", headers=WIKI_UA, params={
+        "action": "query", "format": "json", "list": "search", "srnamespace": 6, "srlimit": 5, "srsearch": f"{brand} logo"})
+    for hit in (r.json().get("query", {}).get("search", []) if r else []):
+        t = hit["title"]
+        if "logo" not in t.lower():
+            continue
+        info = _get("https://commons.wikimedia.org/w/api.php", headers=WIKI_UA, params={
+            "action": "query", "format": "json", "titles": t, "prop": "imageinfo", "iiprop": "url"})
+        if not info:
+            continue
+        url = next(iter(info.json()["query"]["pages"].values()))["imageinfo"][0]["url"]
+        d = _get(url, headers=WIKI_UA)
+        if d:
+            p = out.with_suffix(Path(urlparse(url).path).suffix or ".png")
+            p.write_bytes(d.content)
+            return {"src": p.name, "source": f"{brand} logo · Wikimedia"}
+    return None
+
+
+# ---------------------------------------------------------------- websites
+def _blocked(page) -> bool:
+    try:
+        text = page.inner_text("body", timeout=3000)[:4000]
+    except Exception:  # noqa: BLE001
+        return True
+    return len(text.strip()) < 300 or bool(BLOCK_WORDS.search(page.title() + " " + text[:1500]))
+
+
+def website(url: str, phrase: str, out: Path, browser) -> dict | None:
+    """Capture the real page; if blocked (captcha/error/empty) fall back to the Internet Archive copy."""
+    captured = datetime.now(timezone.utc).strftime("%b %d, %Y")
+    attempts = [("live", url)]
+    snap = _get("https://archive.org/wayback/available", params={"url": url}, timeout=20)
+    ts = (((snap.json() if snap else {}).get("archived_snapshots") or {}).get("closest") or {}).get("timestamp")
+    if ts:
+        attempts.append(("archive", f"https://web.archive.org/web/{ts}if_/{url}"))
+    for via, target in attempts:
+        ctx = browser.new_context(viewport={"width": 1200, "height": 1500}, user_agent=UA["User-Agent"], locale="en-US")
+        page = ctx.new_page()
+        try:
+            resp = page.goto(target, wait_until="domcontentloaded", timeout=35000)
+            page.wait_for_timeout(3000)
+            for label in ("Accept all", "Accept All", "Accept", "I agree", "Agree", "Got it", "OK", "Close", "No thanks", "Continue"):
+                try:
+                    page.get_by_role("button", name=label, exact=True).first.click(timeout=600)
+                except Exception:  # noqa: BLE001
+                    pass
+            page.keyboard.press("Escape")
+            if (resp and resp.status >= 400) or _blocked(page):
+                print(f"website {via} blocked/empty: {target}")
+                continue
+            box = None
+            if phrase:
+                try:
+                    loc = page.get_by_text(phrase, exact=False).first
+                    loc.scroll_into_view_if_needed(timeout=4000)
+                    page.wait_for_timeout(500)
+                    box = loc.bounding_box()
+                except Exception:  # noqa: BLE001
+                    box = None
+            clip_h, vw = 900, 1200
+            top = max(0, box["y"] - clip_h * 0.35) if box else 0
+            if not box:
+                page.evaluate("window.scrollTo(0,0)")
+            png = page.screenshot(clip={"x": 0, "y": top, "width": vw, "height": clip_h})
+            p = out.with_suffix(".png")
+            p.write_bytes(png)
+            shot = {"src": p.name, "url": url, "captured": captured, "via": via, "source": host(url)}
+            if box and box["height"] < clip_h * 0.5:
+                shot["highlight"] = {"x": round(max(0, box["x"] - 6) / vw * 100, 1), "y": round((box["y"] - top - 4) / clip_h * 100, 1),
+                                     "w": round(min(100, (box["width"] + 12) / vw * 100), 1), "h": round((box["height"] + 8) / clip_h * 100, 1),
+                                     "delay": 0.5}
+            return shot
+        except Exception as e:  # noqa: BLE001
+            print(f"website {via} failed {target}: {e}")
+        finally:
+            ctx.close()
+    return None
+
+
+# ---------------------------------------------------------------- real photos + cut-outs
+def cutout(data: bytes, out: Path, model: str = "isnet-general-use") -> tuple[Path, bool]:
+    """Remove the background. Returns (path, clean). Not clean -> caller shows it as a polaroid instead."""
+    from PIL import Image
+    from rembg import new_session, remove
+    try:
+        cut = remove(data, session=new_session(model))
+        im = Image.open(io.BytesIO(cut)).convert("RGBA")
+        alpha = im.getchannel("A")
+        hist = alpha.histogram()
+        total = sum(hist)
+        solid = sum(hist[200:]) / total
+        partial = sum(hist[30:200]) / total
+        clean = 0.06 <= solid <= 0.85 and partial < 0.12  # enough subject, not mostly fringe
+        if clean:
+            bbox = alpha.point(lambda v: 255 if v > 30 else 0).getbbox()
+            if bbox:
+                im = im.crop(bbox)
+            p = out.with_suffix(".png")
+            im.save(p)
+            return p, True
+    except Exception as e:  # noqa: BLE001
+        print(f"cutout failed: {e}")
+    p = save_image(data, out.with_name(out.name + "_photo"), 300)
+    if p is None:
+        p = out.with_name(out.name + "_photo.jpg")
+        p.write_bytes(data)
+    return p, False
+
+
+def real_photo(query: str, domain: str, out: Path, cut: bool = True) -> dict | None:
+    """Official site first (Brave site: search), then Wikimedia, Openverse, Pexels. Never unfiltered web photos."""
+    candidates: list[tuple[str, str]] = []
+    if domain:
+        for it in brave_images(f"{query} site:{domain}"):
+            if host(it["page"]).endswith(host("https://" + domain)) or domain in it["img"]:
+                candidates.append((it["img"], host("https://" + domain)))
+    for it in brave_images(f"{query} site:commons.wikimedia.org")[:5]:
+        if any(h in host(it["img"]) for h in SAFE_PHOTO_HOSTS):
+            candidates.append((it["img"], "Wikimedia Commons"))
+    candidates += [(x["img"], x["credit"]) for x in openverse_images(query)[:6]]
+    candidates += [(x["img"], x["credit"]) for x in pexels_photos(query)[:4]]
+    for img, credit in candidates:
+        r = _get(img, headers=UA)
+        if not r:
+            continue
+        if not _valid_image(r.content, 500)[0]:
+            continue
+        if cut:
+            p, clean = cutout(r.content, out)
+            return {"src": p.name, "cut": clean, "source": credit}
+        p = save_image(r.content, out, 500)
+        if p:
+            return {"src": p.name, "cut": False, "source": credit}
+    return None
+
+
+# ---------------------------------------------------------------- stock b-roll
+def broll(query: str, out: Path) -> dict | None:
+    """Real stock footage: Pexels (portrait first) then Pixabay. Landscape clips get a slow pan in the template."""
+    key = os.environ.get("PEXELS_API_KEY")
+    picks: list[tuple[str, bool, str]] = []
+    if key:
+        for orient in ("portrait", "landscape"):
+            r = _get("https://api.pexels.com/videos/search", params={"query": query, "per_page": 8, "orientation": orient},
+                     headers={"Authorization": key})
+            for v in (r.json().get("videos", []) if r else []):
+                files = [f for f in v.get("video_files", []) if f.get("file_type") == "video/mp4" and (f.get("height") or 0) >= 720]
+                files.sort(key=lambda f: abs((f.get("height") or 0) - 1920))
+                if files and 3 <= v.get("duration", 0) <= 40:
+                    picks.append((files[0]["link"], (files[0]["width"] or 0) > (files[0]["height"] or 0), f"Pexels · {v.get('user', {}).get('name', '')}"))
+            if picks:
+                break
+    pkey = os.environ.get("PIXABAY_API_KEY")
+    if not picks and pkey:
+        r = _get("https://pixabay.com/api/videos/", params={"key": pkey, "q": query, "per_page": 10, "safesearch": "true"})
+        for h in (r.json().get("hits", []) if r else []):
+            v = (h.get("videos") or {}).get("large") or (h.get("videos") or {}).get("medium")
+            if v and v.get("url"):
+                picks.append((v["url"], (v.get("width") or 0) > (v.get("height") or 0), "Pixabay"))
+    for link, landscape, credit in picks[:4]:
+        r = _get(link, headers=UA, timeout=90)
+        if r and len(r.content) < 60_000_000:
+            p = out.with_suffix(".mp4")
+            p.write_bytes(r.content)
+            return {"src": p.name, "landscape": landscape, "source": credit}
+    return None

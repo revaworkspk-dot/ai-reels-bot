@@ -20,7 +20,23 @@ For each beat choose a `shot`:
 - `versus`: two people/companies in conflict: `person_name`, `person_name_b`, short labels.
 - `stat`: one striking number: `value` (number), `prefix`/`suffix` (e.g. "$", "%", "B"), `label` (≤4 words).
 
-Rules: at least 1 `screenshot` (credibility), no shot type more than 3 times in a row overall variety,
+REAL-WORLD SHOTS (connect the story to the physical world):
+- `logo`: a company/product brand is named. `brand` (e.g. "Amazon", "Best Buy", "OpenAI").
+- `logo_vs`: two companies in conflict or competition. `brand`, `brand_b`.
+- `website`: show a company's/product's real web page in a browser frame. `url` (prefer newsroom / press / product
+  pages, e.g. aboutamazon.com, corporate.bestbuy.com, openai.com/index/...) and optional `highlight_text` (exact phrase).
+- `photo`: a real object, product, building or place (warehouse, store, data center, robot, device, HQ).
+  `query` (what to find, e.g. "Amazon fulfillment center robots"), `domain` (the company's official site if any).
+- `broll`: real stock footage of a generic real-world scene. `query` (2-4 words, e.g. "warehouse robots",
+  "data center servers", "crowded city street", "phone scrolling").
+- `collage`: 2-4 real elements arranged like a paper cut-out collage (a person + their company logo + a building/product).
+  `elements`: [{kind: person|logo|photo, name, domain?, query?, label?}].
+Set `real: true` on every beat whose visual is a real thing (screenshot, website, logo, logo_vs, person, versus, photo,
+broll, collage, stat). AT LEAST HALF of the beats must be real. If the script names a real company, product, person or
+place, its beat MUST use a real shot - never `image`/`ai_video` for real brands, products or people.
+`image` / `ai_video` prompts must never contain real brand names, logos or real people.
+
+Rules: at least 1 `screenshot` or `website` (credibility), no shot type more than 3 times in a row overall variety,
 at most ONE `stat` beat. Mark 3–6 key words for on-screen emphasis in `emphasis_words` (exact words from the
 narration, no tags). Write a platform caption (≤150 chars, ends with a question to drive comments) and
 5–8 hashtags.

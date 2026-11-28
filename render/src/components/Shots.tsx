@@ -3,9 +3,10 @@ import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, useCurre
 import {Shot, Theme} from '../types';
 import {asset} from '../util';
 import {CameraMotion} from './Motion';
+import {CollageShot, LogoShot, LogoVsShot, PhotoShot, WebsiteShot} from './RealShots';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 
-type P = {shot: Shot; dur: number; theme: Theme};
+type P = {shot: Shot; dur: number; theme: Theme; style?: 'paper' | 'neon'};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 const neonOutline = (c: string) =>
@@ -25,7 +26,7 @@ export const ImageShot: React.FC<P> = ({shot, dur, theme}) => (
 /** Full-bleed AI video clip (muted), graded like images. */
 export const VideoShot: React.FC<P> = ({shot, dur, theme}) => (
   <AbsoluteFill style={{overflow: 'hidden'}}>
-    <CameraMotion type={shot.motion ?? 'none'} dur={dur}>
+    <CameraMotion type={shot.motion ?? (shot.landscape ? 'pan' : 'none')} dur={dur}>
       <OffthreadVideo src={asset(shot.src!)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
     </CameraMotion>
     <AbsoluteFill style={{mixBlendMode: 'overlay', opacity: 0.3, background: `linear-gradient(160deg, ${theme.primary}, transparent 45%, ${theme.secondary})`}} />
@@ -203,6 +204,11 @@ export const ShotView: React.FC<P> = (p) => {
     case 'vs': return <VsShot {...p} />;
     case 'stat': return <StatShot {...p} />;
     case 'video': return <VideoShot {...p} />;
+    case 'logo': return <LogoShot {...p} style={p.style ?? 'neon'} />;
+    case 'logovs': return <LogoVsShot {...p} style={p.style ?? 'neon'} />;
+    case 'website': return <WebsiteShot {...p} style={p.style ?? 'neon'} />;
+    case 'photo': return <PhotoShot {...p} style={p.style ?? 'neon'} />;
+    case 'collage': return <CollageShot {...p} style={p.style ?? 'neon'} />;
     default: return <ImageShot {...p} />;
   }
 };

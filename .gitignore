@@ -7,3 +7,4 @@ sample-reel.mp4
 sample-reel-green.mp4
 __pycache__/
 *.pyc
+render/public/_test/

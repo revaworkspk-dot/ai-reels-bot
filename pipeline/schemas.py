@@ -30,7 +30,17 @@ BEAT = {
     "type": "object",
     "properties": {
         "text": {"type": "string"},
-        "shot": {"type": "string", "enum": ["hook", "ai_video", "image", "screenshot", "person", "versus", "stat"]},
+        "shot": {"type": "string", "enum": ["hook", "ai_video", "image", "screenshot", "person", "versus", "stat",
+                                             "logo", "logo_vs", "website", "photo", "broll", "collage"]},
+        "real": {"type": "boolean"},
+        "brand": {"type": "string"},
+        "brand_b": {"type": "string"},
+        "domain": {"type": "string"},
+        "query": {"type": "string"},
+        "elements": {"type": "array", "maxItems": 4, "items": {"type": "object", "properties": {
+            "kind": {"type": "string", "enum": ["person", "logo", "photo"]},
+            "name": {"type": "string"}, "domain": {"type": "string"}, "query": {"type": "string"}, "label": {"type": "string"}},
+            "required": ["kind", "name"]}},
         "headline": {"type": "string"},
         "visual_prompt": {"type": "string"},
         "url": {"type": "string"},
