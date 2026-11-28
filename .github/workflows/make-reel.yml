@@ -96,6 +96,9 @@ jobs:
         run: npm install -g @anthropic-ai/claude-code
       - name: Install Python deps
         run: |
+          if [ "${{ inputs.mode }}" = "voice" ] || [ "${{ inputs.mode }}" = "full" ]; then
+            command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          fi
           if [ "${{ inputs.mode }}" = "full" ]; then
             pip install -r pipeline/requirements-full.txt && python -m playwright install --with-deps chromium
           elif [ "${{ inputs.mode }}" = "voice" ]; then

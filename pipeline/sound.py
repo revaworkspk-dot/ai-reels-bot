@@ -101,8 +101,20 @@ def make_sfx(el: ElevenLabs, script: dict, words: list[TimedWord], gen: Path) ->
 
 
 def preview_mix(voice: Path, music: Path, out: Path) -> Path:
-    """Voice + music bed (ducked under the voice) for the Discord voice preview."""
+    """Voice + music bed (ducked under the voice) for the Discord voice preview. Falls back to voice-only."""
+    import shutil
+    if not shutil.which("ffmpeg"):
+        print("ffmpeg missing - preview without music")
+        return voice
+    try:
+        _mix(voice, music, out)
+        return out
+    except subprocess.CalledProcessError as e:
+        print(f"preview mix failed, voice-only preview: {e}")
+        return voice
+
+
+def _mix(voice: Path, music: Path, out: Path) -> None:
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(voice), "-i", str(music), "-filter_complex",
                     "[1:a]volume=0.35[m];[m][0:a]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=300[d];"
                     "[0:a][d]amix=inputs=2:duration=first:normalize=0[o]", "-map", "[o]", "-b:a", "160k", str(out)], check=True)
-    return out
