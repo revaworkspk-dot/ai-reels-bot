@@ -223,7 +223,8 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
     spent = el.subscription().get("character_count", 0) - before
     summary(f"## 🎬 Media\n\n{len(assets)} visuals · {edl['durationSec']}s · **ElevenLabs credits spent: {spent:,}**\n")
-    save("media.json", {"credits": spent, "duration": edl["durationSec"], "title": script["title"]})
+    save("media.json", {"credits": spent, "duration": edl["durationSec"], "title": script["title"],
+                        "location": script.get("location"), "caption": script.get("caption_full") or script.get("caption")})
     return edl
 
 

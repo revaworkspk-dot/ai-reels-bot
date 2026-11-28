@@ -79,7 +79,9 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
     note = critic.get("verification_note", "")
     desc = (f"**{badge}**" + (f"\n_{note[:200]}_" if note and ver != "confirmed" else "") + f"\n\n{narration}\n\n"
             f"**Caption:**\n{s.get('caption_full', s.get('caption', ''))[:500]}\n\n"
-            f"**Shots:** {shots}\n**Words:** {words} (~{round(words / 2)}s) · **Critic:** {critic.get('verdict')}"
+            + (f"📍 **Location tag:** {s['location']['city']}, {s['location'].get('region') or s['location']['country']}\n"
+               if s.get("location") else "📍 No location tag\n")
+            + f"**Shots:** {shots}\n**Words:** {words} (~{round(words / 2)}s) · **Critic:** {critic.get('verdict')}"
             f"\n\n**Sources**\n{srcs}" + (f"\n\n⚠️ {'; '.join(problems)}" if problems else ""))
     rid = run_id()
     post(embeds=[{"title": f"📝 {s['title']}", "description": desc[:4000], "color": GREEN, "url": run_url()}],
@@ -98,9 +100,10 @@ def voice(title: str, path, duration: float, credits: int, style: str) -> None:
                   _btn("🔁 Redo same", f"voicere|{rid}|same"), _btn("✏️ Polish script", f"revise|{rid}|polish")])
 
 
-def reel(title: str, video_url: str, duration: float, credits: int) -> None:
+def reel(title: str, video_url: str, duration: float, credits: int, location: dict | None = None) -> None:
     rid = run_id()
-    post(content=f"🎬 **{title}**\n{video_url}\n`{duration:.0f}s · {credits:,} ElevenLabs credits`",
+    loc = f"\n📍 {location['city']}, {location.get('region') or location['country']}" if location else ""
+    post(content=f"🎬 **{title}**\n{video_url}\n`{duration:.0f}s · {credits:,} ElevenLabs credits`{loc}",
          buttons=[_btn("🚀 Publish", f"publish|{rid}", 3), _btn("🎨 Redo visuals", f"redo|{rid}"),
                   _btn("❌ Kill", f"kill|{rid}", 4)])
 

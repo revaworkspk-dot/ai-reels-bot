@@ -70,6 +70,10 @@ SCRIPT = {
         "caption": {"type": "string"},
         "hashtags": {"type": "array", "items": {"type": "string"}},
         "sources": {"type": "array", "items": SOURCE, "minItems": 1},
+        "location": {"type": "object", "description": "Real place at the centre of the story (for Instagram/Facebook location tag). Omit if none.",
+                     "properties": {"city": {"type": "string"}, "region": {"type": "string"}, "country": {"type": "string"},
+                                    "why": {"type": "string"}},
+                     "required": ["city", "country", "why"]},
     },
     "required": ["title", "pillar", "narration", "beats", "emphasis_words", "caption", "hashtags", "sources"],
 }

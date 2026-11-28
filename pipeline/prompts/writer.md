@@ -40,3 +40,8 @@ Rules: at least 1 `screenshot` or `website` (credibility), no shot type more tha
 at most ONE `stat` beat. Mark 3–6 key words for on-screen emphasis in `emphasis_words` (exact words from the
 narration, no tags). Write a platform caption (≤150 chars, ends with a question to drive comments) and
 5–8 hashtags.
+
+LOCATION TAG: if the story has a genuine real-world place at its centre - where it happened, or the city where the
+company/person at the heart of it is based (OpenAI -> San Francisco, Amazon -> Seattle, Hollywood -> Los Angeles,
+UK law -> London) - fill `location` {city, region, country, why}. Pure explainers or global stories with no real
+place: omit `location`. Never pick a city just for reach.
