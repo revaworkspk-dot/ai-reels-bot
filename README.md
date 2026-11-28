@@ -64,3 +64,9 @@ abstract silhouettes, synthesised SFX). Fonts are bundled (SIL OFL) in `render/p
 |---|---|---|
 | `ELEVENLABS_API_KEY` | Secret | ElevenLabs API key (Pro plan or above needed for image/video) |
 | `ELEVENLABS_VOICE_ID` | Variable (or secret) | ID of your cloned voice. Run the check once without it to list your cloned voices. |
+
+## Voice
+
+Default TTS: **`eleven_v3`**, stability 0.5, similarity 0.8, style 0, speed 1.0 (picked by ear from the
+"Voice test" workflow, preset D). Override with repo variables `ELEVENLABS_TTS_MODEL`, `VOICE_STABILITY`,
+`VOICE_SIMILARITY`, `VOICE_STYLE`, `VOICE_SPEED`.

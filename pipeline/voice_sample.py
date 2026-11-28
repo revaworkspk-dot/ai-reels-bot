@@ -44,7 +44,7 @@ def main() -> int:
     ap.add_argument("--images", action="store_true", help="generate visuals for shots that have a 'prompt'")
     ap.add_argument("--video", action="store_true", help="generate video clips for shots with a 'videoPrompt'")
     ap.add_argument("--audio-fx", action="store_true", help="generate SFX + music bed with ElevenLabs")
-    ap.add_argument("--model", default=os.environ.get("ELEVENLABS_TTS_MODEL") or "eleven_multilingual_v2")
+    ap.add_argument("--model", default=os.environ.get("ELEVENLABS_TTS_MODEL") or "eleven_v3")
     a = ap.parse_args()
 
     voice_id = os.environ["ELEVENLABS_VOICE_ID"]

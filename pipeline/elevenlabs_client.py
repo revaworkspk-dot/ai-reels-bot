@@ -54,8 +54,8 @@ class ElevenLabs:
         self,
         text: str,
         voice_id: str,
-        model_id: str = "eleven_multilingual_v2",
-        stability: float = 0.55,
+        model_id: str = "eleven_v3",  # chosen by ear in the voice test (preset D)
+        stability: float = 0.5,  # v3 "Natural"
         similarity: float = 0.8,
         style: float = 0.0,
         speed: float = 1.0,
