@@ -1,0 +1,19 @@
+name: Daily scout
+
+# Posts today's topic cards to Discord. Pause/resume with /pause and /resume in Discord.
+on:
+  schedule:
+    - cron: '17 4 * * *'   # 04:17 UTC daily (change to suit your time zone)
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start scout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run make-reel.yml -R "$GITHUB_REPOSITORY" -f mode=scout

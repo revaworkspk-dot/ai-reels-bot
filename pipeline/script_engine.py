@@ -33,6 +33,20 @@ def write(topic: dict | str) -> dict:
     return run_agent("writer", f"Write the reel for this topic:\n{t}", schemas.SCRIPT)
 
 
+FEEDBACK = {
+    "hook": "The hook is weak. Write a much stronger first line: a shocking, specific claim under 10 words.",
+    "long": "It's too long / drags. Cut to 80-90 spoken words, remove the weakest beat, tighten every sentence.",
+    "facts": "Re-verify every claim against the sources; remove anything not explicitly supported.",
+    "visuals": "Choose stronger, more varied shots: more real screenshots/people, more striking image prompts.",
+}
+
+
+def revise(script: dict, feedback: str) -> dict:
+    note = FEEDBACK.get(feedback, feedback)
+    return run_agent("writer", f"Revise this reel script. Creator feedback: {note}\n\nCurrent script:\n"
+                     + json.dumps(script, indent=2), schemas.SCRIPT)
+
+
 def critique(script: dict) -> tuple[dict, dict]:
     out = run_agent("critic", "Check and fix this draft reel script:\n" + json.dumps(script, indent=2), schemas.CRITIC)
     final = out.get("script") if out["verdict"] == "revised" and out.get("script") else script

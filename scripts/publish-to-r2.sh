@@ -15,10 +15,11 @@ export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$R2_SECRET_A
 export AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
 endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
 stamp="$(date -u +%Y%m%d-%H%M%S)"
+[ -n "${R2_NO_STAMP:-}" ] && stamp=""
 { echo "## 🔗 Results"; echo; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 for f in "$@"; do
   [ -f "$f" ] || continue
-  key="${prefix}/${stamp}/$(basename "$f")"
+  key="${prefix}${stamp:+/$stamp}/$(basename "$f")"
   aws s3 cp "$f" "s3://${bucket}/${key}" --endpoint-url "$endpoint" --only-show-errors
   url="${base}/${key}"
   echo "$url"

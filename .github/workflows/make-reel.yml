@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'script = Claude writes + fact-checks only (no ElevenLabs credits). full = voice, visuals, render, upload.'
+        description: 'scout = topic cards to Discord. script = write + fact-check (no ElevenLabs credits). full = voice, visuals, render, upload.'
         type: choice
-        options: [script, full]
+        options: [scout, script, full]
         default: script
       topic:
         description: 'Optional: your own topic (blank = Scout picks the best one today)'
@@ -18,6 +18,22 @@ on:
         default: ''
       script_url:
         description: 'Optional: link to an approved script.json (skips Scout/Writer/Critic)'
+        required: false
+        default: ''
+      scout_url:
+        description: 'Internal (Discord): scout.json to pick a topic from'
+        required: false
+        default: ''
+      pick:
+        description: 'Internal (Discord): index of the picked topic'
+        required: false
+        default: '0'
+      revise_url:
+        description: 'Internal (Discord): script.json to revise'
+        required: false
+        default: ''
+      feedback:
+        description: 'Internal (Discord): revision feedback (hook / long / facts / visuals / free text)'
         required: false
         default: ''
       resume_run_id:
@@ -47,6 +63,8 @@ jobs:
       ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
       ELEVENLABS_TTS_MODEL: ${{ vars.ELEVENLABS_TTS_MODEL }}
       CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -82,13 +100,18 @@ jobs:
           TOPIC: ${{ inputs.topic }}
           FOCUS: ${{ inputs.focus }}
           SCRIPT_URL: ${{ inputs.script_url }}
+          SCOUT_URL: ${{ inputs.scout_url }}
+          REVISE_URL: ${{ inputs.revise_url }}
+          FEEDBACK: ${{ inputs.feedback }}
         run: |
           ARGS="--mode ${{ inputs.mode }}"
+          [ -n "$SCOUT_URL" ] && ARGS="$ARGS --scout-url $SCOUT_URL --pick ${{ inputs.pick }}"
+          [ -n "$REVISE_URL" ] && ARGS="$ARGS --revise-url $REVISE_URL"
           if [ -n "$SCRIPT_URL" ]; then
             mkdir -p work && curl -fsSL "$SCRIPT_URL" -o work/approved.json && ARGS="$ARGS --script-file work/approved.json"
           fi
           [ "${{ inputs.ai_video }}" = "false" ] && ARGS="$ARGS --no-ai-video"
-          python pipeline/make_reel.py $ARGS --topic "$TOPIC" --focus "$FOCUS"
+          python pipeline/make_reel.py $ARGS --topic "$TOPIC" --focus "$FOCUS" --feedback "$FEEDBACK"
       - name: Render
         if: inputs.mode == 'full' || inputs.resume_run_id != ''
         working-directory: render
@@ -102,7 +125,13 @@ jobs:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: scripts/publish-to-r2.sh reels render/out/reel.mp4 work/script.json render/public/gen/edl.json render/public/gen/voice.mp3
+          R2_NO_STAMP: '1'
+        run: scripts/publish-to-r2.sh reels/${{ github.run_id }} render/out/reel.mp4 work/script.json work/scout.json render/public/gen/edl.json render/public/gen/voice.mp3
+      - name: Notify Discord
+        if: always()
+        run: |
+          if [ "${{ job.status }}" = "success" ] && [ -f render/out/reel.mp4 ]; then python pipeline/notify.py reel
+          elif [ "${{ job.status }}" != "success" ]; then python pipeline/notify.py error "Make reel (${{ inputs.mode }})"; fi
       - name: Remember covered topic
         if: success() && (inputs.mode == 'full' || inputs.resume_run_id != '')
         run: |

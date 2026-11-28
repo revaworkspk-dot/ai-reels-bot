@@ -1,0 +1,100 @@
+// Discord interactions endpoint: verifies requests from Discord and starts GitHub Actions jobs.
+const PING = 1, COMMAND = 2, COMPONENT = 3;
+const MSG = 4, DEFER_UPDATE = 6, UPDATE = 7;
+const EPHEMERAL = 64;
+
+const hex = (h) => new Uint8Array(h.match(/.{1,2}/g).map((b) => parseInt(b, 16)));
+
+async function verify(req, body, env) {
+  const sig = req.headers.get("X-Signature-Ed25519");
+  const ts = req.headers.get("X-Signature-Timestamp");
+  if (!sig || !ts) return false;
+  const key = await crypto.subtle.importKey("raw", hex(env.DISCORD_PUBLIC_KEY), { name: "Ed25519" }, false, ["verify"]);
+  return crypto.subtle.verify("Ed25519", key, hex(sig), new TextEncoder().encode(ts + body));
+}
+
+const json = (obj) => new Response(JSON.stringify(obj), { headers: { "content-type": "application/json" } });
+const reply = (content, ephemeral = true) => json({ type: MSG, data: { content, flags: ephemeral ? EPHEMERAL : 0, allowed_mentions: { parse: [] } } });
+const stamp = (content) => json({ type: UPDATE, data: { content, components: [] } }); // keeps the embed, removes buttons
+
+async function gh(env, path, method = "POST", body) {
+  const r = await fetch(`https://api.github.com/repos/${env.GH_REPO}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "reels-bot-worker",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!r.ok) console.log("github", path, r.status, await r.text());
+  return r.ok;
+}
+
+const run = (env, inputs) => gh(env, "/actions/workflows/make-reel.yml/dispatches", "POST", { ref: "main", inputs });
+const media = (env, rid, f) => `${env.MEDIA_BASE}/reels/${rid}/${f}`;
+
+async function onCommand(i, env, ctx) {
+  const opts = Object.fromEntries((i.data.options || []).map((o) => [o.name, o.value]));
+  switch (i.data.name) {
+    case "scout":
+      ctx.waitUntil(run(env, { mode: "scout", focus: opts.focus || "" }));
+      return reply(`🔭 Scouting${opts.focus ? ` (focus: ${opts.focus})` : ""}… topic cards land here in ~3-5 min.`, false);
+    case "make":
+      ctx.waitUntil(run(env, { mode: "script", topic: opts.topic }));
+      return reply(`📝 Writing a script on **${opts.topic}**… it lands here for approval in ~5 min.`, false);
+    case "pause":
+      ctx.waitUntil(gh(env, "/actions/workflows/daily.yml/disable", "PUT"));
+      return reply("⏸️ Daily scouting paused. Use /resume to turn it back on.", false);
+    case "resume":
+      ctx.waitUntil(gh(env, "/actions/workflows/daily.yml/enable", "PUT"));
+      return reply("▶️ Daily scouting resumed.", false);
+    case "status":
+      return reply(`Runs: https://github.com/${env.GH_REPO}/actions`);
+  }
+  return reply("Unknown command.");
+}
+
+async function onButton(i, env, ctx) {
+  const [action, rid, arg] = i.data.custom_id.split("|");
+  const who = i.member?.user?.username || i.user?.username || "someone";
+  switch (action) {
+    case "pick":
+      ctx.waitUntil(run(env, { mode: "script", scout_url: media(env, rid, "scout.json"), pick: String(arg) }));
+      return stamp(`✅ **${who}** picked topic ${Number(arg) + 1}. Writing + fact-checking the script…`);
+    case "rescout":
+      ctx.waitUntil(run(env, { mode: "scout" }));
+      return stamp(`🔄 **${who}** asked for new topics. Scouting…`);
+    case "approve":
+      ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json") }));
+      return stamp(`✅ **${who}** approved. Voicing, generating visuals and rendering (~20-25 min)…`);
+    case "revise":
+      ctx.waitUntil(run(env, { mode: "script", revise_url: media(env, rid, "script.json"), feedback: arg }));
+      return stamp(`✏️ **${who}** requested changes (${arg}). Rewriting…`);
+    case "redo":
+      ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json") }));
+      return stamp(`🎨 **${who}** asked for new visuals. Re-generating (uses credits)…`);
+    case "retry":
+      ctx.waitUntil(gh(env, `/actions/runs/${rid}/rerun-failed-jobs`));
+      return stamp(`🔁 **${who}** is retrying the failed run…`);
+    case "kill":
+      return stamp(`❌ **${who}** killed this reel.`);
+    case "publish":
+      return reply("🚀 Auto-publishing to YouTube/Instagram/TikTok is the next build step. The reel is saved; download it from the link for now.");
+  }
+  return reply("Unknown button.");
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    if (req.method !== "POST") return new Response("reels-bot ok");
+    const body = await req.text();
+    if (!(await verify(req, body, env))) return new Response("bad signature", { status: 401 });
+    const i = JSON.parse(body);
+    if (i.type === PING) return json({ type: 1 });
+    if (i.type === COMMAND) return onCommand(i, env, ctx);
+    if (i.type === COMPONENT) return onButton(i, env, ctx);
+    return json({ type: DEFER_UPDATE });
+  },
+};

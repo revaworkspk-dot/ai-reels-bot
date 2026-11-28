@@ -20,6 +20,8 @@ from pipeline import script_engine as se  # noqa: E402
 from pipeline import assets as A  # noqa: E402
 from pipeline.build_edl import build  # noqa: E402
 from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts  # noqa: E402
+from pipeline import discord  # noqa: E402
+import requests  # noqa: E402
 
 GEN = ROOT / "render" / "public" / "gen"
 WORK = ROOT / "work"
@@ -36,16 +38,26 @@ def save(name: str, obj) -> None:
     (WORK / name).write_text(json.dumps(obj, indent=2, ensure_ascii=False))
 
 
-def script_stage(topic: str, focus: str) -> dict:
-    if topic:
+def scout_stage(focus: str) -> list[dict]:
+    cands = se.scout(focus)
+    save("scout.json", cands)
+    rows = "\n".join(f"| {c['score']} | {c['pillar']} | {c['title']} | {c['hook']} |" for c in cands)
+    summary(f"## 🔭 Scout\n\n| Score | Pillar | Topic | Hook |\n|---|---|---|---|\n{rows}\n")
+    return cands
+
+
+def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = "") -> dict:
+    if revise:
+        chosen = None
+    elif isinstance(topic, dict):
+        chosen = topic
+    elif topic:
         chosen = {"title": topic, "angle": "creator-chosen topic"}
     else:
-        cands = se.scout(focus)
-        save("scout.json", cands)
+        cands = scout_stage(focus)
         chosen = cands[0]
-        rows = "\n".join(f"| {c['score']} | {c['pillar']} | {c['title']} | {c['hook']} |" for c in cands)
-        summary(f"## 🔭 Scout\n\n| Score | Pillar | Topic | Hook |\n|---|---|---|---|\n{rows}\n\n**Picked:** {chosen['title']}\n")
-    draft = se.write(chosen)
+        summary(f"**Picked:** {chosen['title']}\n")
+    draft = se.revise(revise, feedback) if revise else se.write(chosen)
     save("draft.json", draft)
     final, critic = se.critique(draft)
     save("critic.json", critic)
@@ -66,6 +78,7 @@ def script_stage(topic: str, focus: str) -> dict:
         f"<details><summary>Critic notes</summary>\n\n{notes}\n</details>\n"
         + (f"\n⚠️ Remaining structural issues: {problems}\n" if problems else "")
     )
+    discord.script(final, critic, problems)
     return final
 
 
@@ -120,6 +133,7 @@ def media_stage(script: dict, ai_video: bool) -> dict:
     (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
     spent = el.subscription().get("character_count", 0) - before
     summary(f"## 🎬 Media\n\n{len(assets)} visuals · {edl['durationSec']}s · **ElevenLabs credits spent: {spent:,}**\n")
+    save("media.json", {"credits": spent, "duration": edl["durationSec"], "title": script["title"]})
     return edl
 
 
@@ -133,7 +147,11 @@ def remember(script: dict) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["script", "full"], default="script")
+    ap.add_argument("--mode", choices=["scout", "script", "full"], default="script")
+    ap.add_argument("--scout-url", default="", help="pick a topic from a previous scout.json")
+    ap.add_argument("--pick", type=int, default=0)
+    ap.add_argument("--revise-url", default="", help="revise a previous script.json using --feedback")
+    ap.add_argument("--feedback", default="")
     ap.add_argument("--topic", default="")
     ap.add_argument("--focus", default="")
     ap.add_argument("--script-file", default="", help="reuse an approved script.json instead of writing a new one")
@@ -144,9 +162,17 @@ def main() -> int:
     if a.remember and not a.script_file and (WORK / "script.json").exists():
         remember(json.loads((WORK / "script.json").read_text()))
         return 0
+    if a.mode == "scout":
+        discord.topics(scout_stage(a.focus.strip()))
+        return 0
     if a.script_file:
         script = json.loads(Path(a.script_file).read_text())
         save("script.json", script)
+    elif a.revise_url:
+        script = script_stage(None, "", revise=requests.get(a.revise_url, timeout=30).json(), feedback=a.feedback)
+    elif a.scout_url:
+        cands = requests.get(a.scout_url, timeout=30).json()
+        script = script_stage(cands[min(a.pick, len(cands) - 1)], "")
     else:
         script = script_stage(a.topic.strip(), a.focus.strip())
     if a.mode == "full":

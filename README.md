@@ -70,3 +70,16 @@ abstract silhouettes, synthesised SFX). Fonts are bundled (SIL OFL) in `render/p
 Default TTS: **`eleven_v3`**, stability 0.5, similarity 0.8, style 0, speed 1.0 (picked by ear from the
 "Voice test" workflow, preset D). Override with repo variables `ELEVENLABS_TTS_MODEL`, `VOICE_STABILITY`,
 `VOICE_SIMILARITY`, `VOICE_STYLE`, `VOICE_SPEED`.
+
+## Discord control
+
+`worker/` is a Cloudflare Worker at `https://bot.reva-works.com` (Discord interactions endpoint).
+Deployed by the **Deploy Discord bot** workflow, which also registers slash commands and points Discord at it.
+
+Flow in `#reels`: daily topic cards (or `/scout`, `/make <topic>`) → pick → script with **Approve / Weak hook /
+Too long / Check facts / Different topic** → reel link with **Publish / Redo visuals / Kill**. `/pause`, `/resume`
+toggle the daily scout.
+
+Secrets needed: `DISCORD_APP_ID`, `DISCORD_PUBLIC_KEY`, `DISCORD_BOT_TOKEN`, `DISCORD_CHANNEL_ID`,
+`GH_DISPATCH_TOKEN` (fine-grained PAT: this repo, Actions read/write, Contents read), `CLOUDFLARE_API_TOKEN`
+("Edit Cloudflare Workers" template, zone reva-works.com).
