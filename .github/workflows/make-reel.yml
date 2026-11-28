@@ -138,6 +138,7 @@ jobs:
           git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
+            git checkout -q origin/main -- data/covered.json 2>/dev/null || rm -f data/covered.json
             python pipeline/make_reel.py --remember
             git add data/covered.json && git commit -qm "Covered: $(jq -r .title work/script.json)"
             git push -q origin HEAD:main && break
