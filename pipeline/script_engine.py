@@ -42,6 +42,8 @@ FEEDBACK = {
     "long": "It's too long / drags. Cut to 80-90 spoken words, remove the weakest beat, tighten every sentence.",
     "facts": "Re-verify every claim against the sources; remove anything not explicitly supported.",
     "visuals": "Choose stronger, more varied shots: more real screenshots/people, more striking image prompts.",
+    "polish": "Polish it: punchier hook and twist, more energy, remove ANY hedges or disclaimers from the narration "
+              "('according to', 'reportedly', 'not peer reviewed', 'the report doesn't say'...). Keep every fact.",
 }
 
 

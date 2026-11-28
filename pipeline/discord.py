@@ -85,7 +85,8 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
     post(embeds=[{"title": f"📝 {s['title']}", "description": desc[:4000], "color": GREEN, "url": run_url()}],
          buttons=[_btn("✅ Approve → voice preview", f"approve|{rid}", 3),
                   _btn("✏️ Weak hook", f"revise|{rid}|hook"), _btn("✏️ Too long", f"revise|{rid}|long"),
-                  _btn("✏️ Check facts", f"revise|{rid}|facts"), _btn("🔄 Different topic", "rescout|0", 4)])
+                  _btn("✏️ Check facts", f"revise|{rid}|facts"), _btn("✨ Polish", f"revise|{rid}|polish"),
+                  _btn("🔄 Different topic", "rescout|0", 4)])
 
 
 def voice(title: str, path, duration: float, credits: int, style: str) -> None:
@@ -94,7 +95,7 @@ def voice(title: str, path, duration: float, credits: int, style: str) -> None:
          file=path,
          buttons=[_btn("✅ Voice good → make video", f"voiceok|{rid}", 3),
                   _btn("🔥 More energy", f"voicere|{rid}|energy"), _btn("😌 Calmer", f"voicere|{rid}|calm"),
-                  _btn("🔁 Redo same", f"voicere|{rid}|same"), _btn("✏️ Edit script", f"revise|{rid}|long")])
+                  _btn("🔁 Redo same", f"voicere|{rid}|same"), _btn("✏️ Polish script", f"revise|{rid}|polish")])
 
 
 def reel(title: str, video_url: str, duration: float, credits: int) -> None:
