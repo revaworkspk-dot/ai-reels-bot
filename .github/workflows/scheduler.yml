@@ -1,0 +1,46 @@
+name: Publish scheduler
+
+# Runs only at the three posting slots (keeps GitHub minutes low) and publishes reels queued for that slot.
+on:
+  schedule:
+    - cron: '23 1 * * *'   # US prime: ~8:23 PM Eastern (winter) / 9:23 PM (summer)
+    - cron: '7 19 * * *'   # UK evening: ~7 PM London (winter)
+    - cron: '7 15 * * *'   # PK evening: ~8 PM Pakistan
+  workflow_dispatch:
+    inputs:
+      slot: {description: 'us_prime / uk_evening / pk_evening', required: true}
+
+env:
+  YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+  YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+  YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+  META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+  META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+  IG_USER_ID: ${{ secrets.IG_USER_ID }}
+  DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+  DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipeline/requirements.txt
+      - name: Publish what's due
+        run: |
+          SLOT="${{ inputs.slot }}"
+          if [ -z "$SLOT" ]; then
+            case "${{ github.event.schedule }}" in
+              "23 1 * * *") SLOT=us_prime ;;
+              "7 19 * * *") SLOT=uk_evening ;;
+              "7 15 * * *") SLOT=pk_evening ;;
+            esac
+          fi
+          python pipeline/publish.py --due "$SLOT"

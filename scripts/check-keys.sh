@@ -87,5 +87,20 @@ if [ -z "${PIXABAY_API_KEY:-}" ]; then row PIXABAY_API_KEY "➖" "optional, not 
   [ "${n:-0}" -gt 0 ] && row PIXABAY_API_KEY ✅ "video search works" || row PIXABAY_API_KEY ❌ "rejected"
 fi
 
+# Publishing
+if [ -z "${YT_REFRESH_TOKEN:-}" ]; then row "YouTube keys" "➖" "not set yet (YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN)"; else
+  at=$(curl -s https://oauth2.googleapis.com/token -d client_id="$YT_CLIENT_ID" -d client_secret="$YT_CLIENT_SECRET"        -d refresh_token="$YT_REFRESH_TOKEN" -d grant_type=refresh_token | jqr "d.get('access_token','')")
+  if [ -n "$at" ]; then
+    ch=$(curl -s -H "Authorization: Bearer $at" "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true" | jqr "(d.get('items') or [{}])[0].get('snippet',{}).get('title','')")
+    row "YouTube keys" ✅ "channel: ${ch:-(token ok; add youtube.readonly scope to see the name)}"
+  else row "YouTube keys" ❌ "refresh failed (check client id/secret/refresh token; app must be 'In production')"; fi
+fi
+if [ -z "${META_PAGE_TOKEN:-}" ]; then row "Meta keys" "➖" "not set yet (META_PAGE_TOKEN / META_PAGE_ID / IG_USER_ID)"; else
+  pg=$(curl -s "https://graph.facebook.com/v23.0/${META_PAGE_ID:-me}?fields=name&access_token=$META_PAGE_TOKEN" | jqr "d.get('name','')")
+  [ -n "$pg" ] && row META_PAGE_ID ✅ "Facebook Page: $pg" || row META_PAGE_ID ❌ "token can't read the Page"
+  ig=$(curl -s "https://graph.facebook.com/v23.0/${IG_USER_ID:-0}?fields=username&access_token=$META_PAGE_TOKEN" | jqr "d.get('username','')")
+  [ -n "$ig" ] && row IG_USER_ID ✅ "Instagram: @$ig" || row IG_USER_ID ❌ "token can't read the Instagram account"
+fi
+
 echo | tee -a "$S"; [ $fails = 0 ] && echo "**All keys OK ✅**" | tee -a "$S" || echo "**$fails problem(s) ❌**" | tee -a "$S"
 exit 0

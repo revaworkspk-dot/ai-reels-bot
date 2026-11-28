@@ -118,8 +118,10 @@ def reel(title: str, video_url: str, duration: float, credits: int, location: di
     embeds = [{"title": f"Cover {c.upper()}", "image": {"url": media_url(f"cover-{c}.png")}, "color": GREEN} for c in covers]
     btns = [_btn(f"🖼️ Use cover {c.upper()}", f"cover|{rid}|{c}", 1) for c in covers]
     post(content=f"🎬 **{title}**\n{video_url}\n`{duration:.0f}s · {credits:,} ElevenLabs credits`{loc}", embeds=embeds,
-         buttons=btns + [_btn("🚀 Publish", f"publish|{rid}", 3), _btn("🎨 Redo visuals", f"redo|{rid}"),
-                         _btn("❌ Kill", f"kill|{rid}", 4)])
+         buttons=btns + [_btn("🚀 Publish now", f"publish|{rid}|now", 3),
+                         _btn("🗓️ US prime", f"publish|{rid}|us_prime"), _btn("🗓️ UK evening", f"publish|{rid}|uk_evening"),
+                         _btn("🗓️ PK evening", f"publish|{rid}|pk_evening"),
+                         _btn("🎨 Redo visuals", f"redo|{rid}"), _btn("❌ Kill", f"kill|{rid}", 4)])
 
 
 def error(stage: str, msg: str) -> None:

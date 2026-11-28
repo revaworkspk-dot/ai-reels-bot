@@ -1,0 +1,44 @@
+name: Publish reel
+
+# Called by Discord: 🚀 Publish (now) or 🗓️ schedule buttons (adds to the slot queue).
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: {description: 'Reel run id', required: true}
+      when: {description: 'now / us_prime / uk_evening / pk_evening', required: true, default: 'now'}
+
+env:
+  YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+  YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+  YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+  META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+  META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+  IG_USER_ID: ${{ secrets.IG_USER_ID }}
+  DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+  DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipeline/requirements.txt
+      - name: Publish / schedule
+        env:
+          RUN: ${{ inputs.run_id }}
+          WHEN: ${{ inputs.when }}
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
+          python pipeline/publish.py --run "$RUN" --when "$WHEN"
+      - name: Save results
+        if: always() && hashFiles('publish-out/published.json') != ''
+        env:
+          R2_NO_STAMP: '1'
+        run: scripts/publish-to-r2.sh reels/${{ inputs.run_id }} publish-out/published.json

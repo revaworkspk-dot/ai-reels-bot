@@ -89,8 +89,12 @@ async function onButton(i, env, ctx) {
       return reply(`🖼️ **${who}** picked **Cover ${String(arg).toUpperCase()}** - it'll be used when this reel is published.`, false);
     case "kill":
       return stamp(`❌ **${who}** killed this reel.`);
-    case "publish":
-      return reply("🚀 Auto-publishing to YouTube/Instagram/TikTok is the next build step. The reel is saved; download it from the link for now.");
+    case "publish": {
+      const when = arg || "now";
+      ctx.waitUntil(gh(env, "/actions/workflows/publish.yml/dispatches", "POST", { ref: "main", inputs: { run_id: rid, when } }));
+      const label = { now: "now", us_prime: "at the next US prime-time slot", uk_evening: "at the next UK evening slot", pk_evening: "at the next Pakistan evening slot" }[when] || when;
+      return reply(`🚀 **${who}** is publishing this reel ${label} to YouTube, Instagram and Facebook. Links will be posted here.`, false);
+    }
   }
   return reply("Unknown button.");
 }
