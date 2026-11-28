@@ -37,7 +37,17 @@ class ElevenLabs:
 
     # ---------- low level ----------
     def _req(self, method: str, path: str, **kw) -> requests.Response:
-        r = self.s.request(method, f"{BASE}/{path.lstrip('/')}", timeout=self.timeout, **kw)
+        # Retry rate limits / transient errors with back-off. Generation POSTs are only retried on 429
+        # (request rejected before any work started), never on 5xx, so we can't be charged twice.
+        is_gen = method == "POST"
+        for attempt in range(6):
+            r = self.s.request(method, f"{BASE}/{path.lstrip('/')}", timeout=self.timeout, **kw)
+            retry = r.status_code == 429 or (not is_gen and r.status_code >= 500)
+            if not retry or attempt == 5:
+                break
+            wait = float(r.headers.get("retry-after") or 0) or min(60, 4 * 2 ** attempt)
+            print(f"ElevenLabs {r.status_code} on {path}, retrying in {wait:.0f}s")
+            time.sleep(wait)
         if r.status_code >= 400:
             raise ElevenLabsError(f"{method} {path} -> {r.status_code}: {r.text[:500]}")
         return r

@@ -20,18 +20,21 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r pipeline/requirements.txt
-      - run: python pipeline/build_audio_library.py --budget "${{ inputs.budget }}"
-      - name: Publish to R2
+      - name: Generate + upload each item as it finishes
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python pipeline/build_audio_library.py --budget "${{ inputs.budget }}"
+      - name: Publish manifest
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_NO_STAMP: '1'
-        run: |
-          scripts/publish-to-r2.sh library/music library/music/*.mp3 > /dev/null
-          scripts/publish-to-r2.sh library/sfx library/sfx/*.mp3 > /dev/null
-          scripts/publish-to-r2.sh library library/manifest.json
+        run: scripts/publish-to-r2.sh library library/manifest.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: audio-library
           path: library/

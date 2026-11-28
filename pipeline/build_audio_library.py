@@ -7,11 +7,29 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline.elevenlabs_client import ElevenLabs, ElevenLabsError  # noqa: E402
+import requests  # noqa: E402
+
+MEDIA = os.environ.get("R2_PUBLIC_BASE", "https://media.reva-works.com")
+EST = {"sfx": 100, "music": 2000}  # rough per-item estimates for the budget guard (real total measured at the end)
+
+
+def exists(rel: str) -> bool:
+    try:
+        return requests.head(f"{MEDIA}/{rel}", timeout=10).status_code == 200
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def upload(path: Path) -> None:
+    subprocess.run(["scripts/publish-to-r2.sh", str(path.parent), str(path)], check=False,
+                   env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"}, stdout=subprocess.DEVNULL)
 
 OUT = Path("library")
 BASE = "dark cyberpunk electronic, instrumental only, no vocals, punchy modern production, loop-friendly, for a short-form video"
@@ -55,28 +73,32 @@ def main() -> int:
     (OUT / "sfx").mkdir(parents=True, exist_ok=True)
     start = el.subscription().get("character_count", 0)
     manifest: dict = {"music": {}, "sfx": {}, "costs": []}
-    report = ["## 🎵 Audio library", "", "| Item | Credits |", "|---|---|"]
+    report = ["## 🎵 Audio library", "", "| Item | Result |", "|---|---|"]
 
-    def spent() -> int:
-        return el.subscription().get("character_count", 0) - start
+    est_total = 0
 
     def gen(kind: str, name: str, fn) -> str | None:
-        before = spent()
-        if before >= a.budget:
-            report.append(f"| {name} | ⏭️ skipped (budget {a.budget:,} reached) |")
+        nonlocal est_total
+        rel = f"library/{kind}/{name}.mp3"
+        if exists(rel):
+            report.append(f"| {name} | ✔️ already in library |")
+            return rel
+        if est_total + EST[kind] > a.budget:
+            report.append(f"| {name} | ⏭️ skipped (budget) |")
             return None
         try:
             data = fn()
         except ElevenLabsError as e:
             report.append(f"| {name} | ❌ {str(e)[:120]} |")
             return None
+        est_total += EST[kind]
         path = OUT / kind / f"{name}.mp3"
         path.write_bytes(data)
-        cost = spent() - before
-        manifest["costs"].append({"item": name, "credits": cost})
-        report.append(f"| {name} | {cost:,} |")
-        print(f"{name}: {cost} credits")
-        return f"library/{kind}/{name}.mp3"
+        upload(path)  # save immediately so a later failure never loses paid work
+        report.append(f"| {name} | ✅ {len(data) // 1024} KB |")
+        print(f"{name}: ok")
+        time.sleep(1)
+        return rel
 
     # SFX first (cheap), then music
     for typ, items in SFX.items():
@@ -91,7 +113,8 @@ def main() -> int:
             if p:
                 manifest["music"].setdefault(pillar, []).append(p)
 
-    total = spent()
+    time.sleep(20)  # let the credit counter catch up
+    total = el.subscription().get("character_count", 0) - start
     report += ["", f"**Total: {total:,} credits** · {sum(len(v) for v in manifest['music'].values())} tracks · "
                     f"{sum(len(v) for v in manifest['sfx'].values())} sound effects"]
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2))
