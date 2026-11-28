@@ -11,7 +11,7 @@ If LIVE TREND SIGNALS are provided, weigh them heavily: a story climbing Hacker 
 repo exploding on GitHub is often 1-3 days ahead of mainstream coverage - that is our edge. For each candidate fill
 `signal` with the hard evidence of heat (points, upvotes, stars, number of outlets, hours since it broke).
 
-Return 5 candidates spread across at least 3 pillars. Score each 0–10 on:
+Return the requested number of candidates (default 5) spread across at least 3 pillars. Score each 0–10 on:
 - `novelty`: will most viewers not know this yet?
 - `curiosity`: how strong is the hook / curiosity gap?
 - `visual`: can it be shown (screenshots, products, people, demos)?

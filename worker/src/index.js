@@ -38,9 +38,11 @@ const media = (env, rid, f) => `${env.MEDIA_BASE}/reels/${rid}/${f}`;
 async function onCommand(i, env, ctx) {
   const opts = Object.fromEntries((i.data.options || []).map((o) => [o.name, o.value]));
   switch (i.data.name) {
-    case "scout":
-      ctx.waitUntil(run(env, { mode: "scout", focus: opts.focus || "" }));
-      return reply(`🔭 Scouting${opts.focus ? ` (focus: ${opts.focus})` : ""}… topic cards land here in ~3-5 min.`, false);
+    case "scout": {
+      const count = String(Math.max(3, Math.min(10, Number(opts.count) || 5)));
+      ctx.waitUntil(run(env, { mode: "scout", focus: opts.focus || "", count }));
+      return reply(`🔭 Scouting ${count} fresh topics${opts.focus ? ` (focus: ${opts.focus})` : ""}… cards land here in ~3-5 min.`, false);
+    }
     case "make":
       ctx.waitUntil(run(env, { mode: "script", topic: opts.topic }));
       return reply(`📝 Writing a script on **${opts.topic}**… it lands here for approval in ~5 min.`, false);
@@ -65,7 +67,7 @@ async function onButton(i, env, ctx) {
       return stamp(`✅ **${who}** picked topic ${Number(arg) + 1}. Writing + fact-checking the script…`);
     case "rescout":
       ctx.waitUntil(run(env, { mode: "scout" }));
-      return stamp(`🔄 **${who}** asked for new topics. Scouting…`);
+      return reply(`➕ **${who}** asked for more topics. Scouting fresh ones (skipping everything already shown)…`, false);
     case "approve":
       ctx.waitUntil(run(env, { mode: "voice", script_url: media(env, rid, "script.json") }));
       return stamp(`✅ **${who}** approved the script. Recording the voice preview (~2 min, ~800 credits)…`);

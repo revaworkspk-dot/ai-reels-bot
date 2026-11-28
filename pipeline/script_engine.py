@@ -18,11 +18,15 @@ def covered_titles() -> list[str]:
     return []
 
 
-def scout(focus: str = "") -> list[dict]:
+def scout(focus: str = "", recent: list[str] | None = None, count: int = 5) -> list[dict]:
     from pipeline import trends
     signals = trends.collect()
+    recent = recent or []
     task = (
-        "Find today's 5 best reel topics.\n"
+        f"Find today's {count} best reel topics.\n"
+        + ("ALREADY SUGGESTED IN THE LAST FEW DAYS - the creator has seen these; do NOT suggest them or the same story from "
+           "another angle. Dig wider (other sources, regions, research, products, policy, culture) for DIFFERENT stories:\n- "
+           + "\n- ".join(recent[-120:]) + "\n\n" if recent else "")
         + ("\nLIVE TREND SIGNALS (fetched minutes ago - use these popularity numbers to judge what's hot; you may pick "
            "from them or from your own search, but verify facts with sources):\n" + signals + "\n\n" if signals else "")
         + (f"Focus area requested by the creator: {focus}\n" if focus else "")

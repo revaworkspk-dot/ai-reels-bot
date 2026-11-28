@@ -5,7 +5,7 @@ SCOUT = {
     "type": "object",
     "properties": {
         "candidates": {
-            "type": "array", "minItems": 3, "maxItems": 6,
+            "type": "array", "minItems": 3, "maxItems": 10,
             "items": {
                 "type": "object",
                 "properties": {

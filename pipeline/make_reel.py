@@ -51,8 +51,20 @@ def full_caption(script: dict) -> str:
     return (f"{script['caption']}\n\n{' '.join(script['hashtags'])}\n\nSources: {', '.join(names[:5])}").strip()
 
 
-def scout_stage(focus: str) -> list[dict]:
-    cands = se.scout(focus)
+SUGGESTED_URL = f"{discord.MEDIA}/state/suggested.json"
+
+
+def scout_stage(focus: str, count: int = 5) -> list[dict]:
+    """Scout fresh topics, excluding everything suggested in the last 3 days (remembered in R2)."""
+    now = datetime.now(timezone.utc)
+    try:
+        hist = requests.get(SUGGESTED_URL, timeout=15).json()
+    except Exception:  # noqa: BLE001
+        hist = []
+    hist = [h for h in hist if (now - datetime.fromisoformat(h["at"])).days < 3]
+    cands = se.scout(focus, recent=[h["title"] for h in hist], count=count)
+    hist += [{"title": c["title"], "at": now.isoformat()} for c in cands]
+    save("suggested.json", hist[-300:])
     save("scout.json", cands)
     rows = "\n".join(f"| {c['score']} | {c['pillar']} | {c['title']} | {c['hook']} |" for c in cands)
     summary(f"## 🔭 Scout\n\n| Score | Pillar | Topic | Hook |\n|---|---|---|---|\n{rows}\n")
@@ -309,6 +321,7 @@ def main() -> int:
     ap.add_argument("--feedback", default="")
     ap.add_argument("--topic", default="")
     ap.add_argument("--focus", default="")
+    ap.add_argument("--count", type=int, default=5)
     ap.add_argument("--script-file", default="", help="reuse an approved script.json instead of writing a new one")
     ap.add_argument("--no-ai-video", action="store_true")
     ap.add_argument("--remember", action="store_true", help="only record the covered topic (run after a successful render)")
@@ -318,7 +331,7 @@ def main() -> int:
         remember(json.loads((WORK / "script.json").read_text()))
         return 0
     if a.mode == "scout":
-        discord.topics(scout_stage(a.focus.strip()))
+        discord.topics(scout_stage(a.focus.strip(), max(3, min(10, a.count))))
         return 0
     if a.script_file:
         script = json.loads(Path(a.script_file).read_text())
