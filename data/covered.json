@@ -21,5 +21,14 @@
     "hook_style": "cold_open",
     "caption_style": null,
     "series": ""
+  },
+  {
+    "title": "Inkling 2 Mini: 594B model's tiny sibling fits on a laptop",
+    "pillar": "news",
+    "date": "2026-11-28",
+    "format": "before_after",
+    "hook_style": "pov",
+    "caption_style": "pop",
+    "series": "WAIT, AI CAN DO THAT?"
   }
 ]
