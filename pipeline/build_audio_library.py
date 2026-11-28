@@ -46,6 +46,11 @@ MUSIC = {
         "eerie mysterious ambient synth, 90 bpm, glitchy textures, haunting pads, suspense, secrets",
         "dark investigative thriller synth, 98 bpm, ticking percussion, uneasy minor melody",
     ],
+    "deep_house": [
+        "deep house groove, 122 bpm, warm rolling bassline, crisp shuffled hats, dreamy minor chords, late-night tech vibe",
+        "dark melodic deep house, 120 bpm, hypnotic pluck arpeggio, deep sub bass, subtle tension, cinematic",
+        "minimal deep tech house, 124 bpm, punchy kick, groovy percussion, filtered synth stabs, sleek and modern",
+    ],
     "explainer": [
         "curious upbeat futuristic synth, 118 bpm, bright plucks, clean beat, smart and optimistic",
         "playful techy electronic, 120 bpm, bouncy bass, light glitch accents, modern",
