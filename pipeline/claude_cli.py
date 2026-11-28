@@ -32,7 +32,16 @@ def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFet
     try:
         early = json.loads(p.stdout)
         if early.get("is_error"):
-            raise ClaudeError(f"{role}: {early.get('result', '')[:800]}")
+            msg = early.get("result", "")[:800]
+            if "401" in msg or "authenticate" in msg.lower():
+                t = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", "")
+                msg += (
+                    f"\nToken shape check (value not shown): length={len(t)}, "
+                    f"starts_with_sk-ant-oat01={t.startswith('sk-ant-oat01-')}, "
+                    f"has_whitespace_or_newline={any(c.isspace() for c in t)}, "
+                    f"has_quotes={chr(34) in t or chr(39) in t}. Expected: ~108 chars, True, False, False."
+                )
+            raise ClaudeError(f"{role}: {msg}")
     except json.JSONDecodeError:
         pass
     if p.returncode != 0:
