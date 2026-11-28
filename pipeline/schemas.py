@@ -71,6 +71,13 @@ SCRIPT = {
         "caption": {"type": "string"},
         "hashtags": {"type": "array", "items": {"type": "string"}},
         "sources": {"type": "array", "items": SOURCE, "minItems": 1},
+        "cover": {"type": "object", "description": "Thumbnail/cover design", "properties": {
+            "text": {"type": "string", "description": "2-4 words, UPPERCASE, one *highlighted* word, e.g. 'DID AI *CHEAT*?'"},
+            "person": {"type": "string", "description": "Full name of the real public figure at the heart of the story, if any"},
+            "brand": {"type": "string", "description": "Company/product brand for a logo, if any"},
+            "texture": {"type": "string", "enum": ["money", "servers", "documents", "code", "city", "chips", "robots", "space",
+                                                    "crowd", "phone", "factory", "stock market", "newspaper"]}},
+            "required": ["text", "texture"]},
         "format": {"type": "string"},
         "hook_style": {"type": "string"},
         "series": {"type": "string"},

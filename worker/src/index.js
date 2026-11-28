@@ -84,6 +84,9 @@ async function onButton(i, env, ctx) {
     case "retry":
       ctx.waitUntil(gh(env, `/actions/runs/${rid}/rerun-failed-jobs`));
       return stamp(`🔁 **${who}** is retrying the failed run…`);
+    case "cover":
+      ctx.waitUntil(gh(env, "/actions/workflows/set-cover.yml/dispatches", "POST", { ref: "main", inputs: { run_id: rid, choice: arg } }));
+      return reply(`🖼️ **${who}** picked **Cover ${String(arg).toUpperCase()}** - it'll be used when this reel is published.`, false);
     case "kill":
       return stamp(`❌ **${who}** killed this reel.`);
     case "publish":

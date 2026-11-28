@@ -110,12 +110,16 @@ def voice(title: str, path, duration: float, credits: int, style: str) -> None:
                   _btn("🔁 Redo same", f"voicere|{rid}|same"), _btn("✏️ Polish script", f"revise|{rid}|polish")])
 
 
-def reel(title: str, video_url: str, duration: float, credits: int, location: dict | None = None) -> None:
+def reel(title: str, video_url: str, duration: float, credits: int, location: dict | None = None,
+         covers: list[str] | None = None) -> None:
     rid = run_id()
     loc = f"\n📍 {location['city']}, {location.get('region') or location['country']}" if location else ""
-    post(content=f"🎬 **{title}**\n{video_url}\n`{duration:.0f}s · {credits:,} ElevenLabs credits`{loc}",
-         buttons=[_btn("🚀 Publish", f"publish|{rid}", 3), _btn("🎨 Redo visuals", f"redo|{rid}"),
-                  _btn("❌ Kill", f"kill|{rid}", 4)])
+    covers = covers or []
+    embeds = [{"title": f"Cover {c.upper()}", "image": {"url": media_url(f"cover-{c}.png")}, "color": GREEN} for c in covers]
+    btns = [_btn(f"🖼️ Use cover {c.upper()}", f"cover|{rid}|{c}", 1) for c in covers]
+    post(content=f"🎬 **{title}**\n{video_url}\n`{duration:.0f}s · {credits:,} ElevenLabs credits`{loc}", embeds=embeds,
+         buttons=btns + [_btn("🚀 Publish", f"publish|{rid}", 3), _btn("🎨 Redo visuals", f"redo|{rid}"),
+                         _btn("❌ Kill", f"kill|{rid}", 4)])
 
 
 def error(stage: str, msg: str) -> None:

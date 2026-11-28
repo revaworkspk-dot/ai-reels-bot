@@ -15,6 +15,8 @@ const SFX_FILE: Record<SfxCue['type'], string> = {
   whoosh: 'sample/sfx/whoosh.wav', hit: 'sample/sfx/hit.wav', riser: 'sample/sfx/riser.wav',
   bass: 'sample/sfx/bass.wav', glitch: 'sample/sfx/glitch.wav',
 };
+// Mix ceilings per effect type: voice > SFX > music.
+const SFX_MAX: Record<SfxCue['type'], number> = {whoosh: 0.28, glitch: 0.3, riser: 0.45, hit: 0.7, bass: 0.85};
 const SFX_LEN: Record<SfxCue['type'], number> = {whoosh: 0.9, hit: 1.6, riser: 2.6, bass: 2.6, glitch: 0.7};
 
 export const Reel: React.FC<EDL> = (edl) => {
@@ -24,9 +26,13 @@ export const Reel: React.FC<EDL> = (edl) => {
   const cues = useMemo(() => {
     const list: SfxCue[] = [...(edl.sfx ?? [])];
     if (edl.autoSfx !== false) {
-      edl.shots.forEach((s) => {
-        if (s.start > 0 && s.transitionIn && s.transitionIn !== 'none') {
-          list.push({at: Math.max(0, s.start - 0.12), type: s.transitionIn === 'glitch' ? 'glitch' : 'whoosh', volume: 0.55});
+      // Whoosh on roughly half the cuts (whip/zoom/glitch only, never two in a row) - texture, not noise.
+      let last = -2;
+      edl.shots.forEach((s, i) => {
+        const t = s.transitionIn;
+        if (s.start > 0 && t && t !== 'none' && t !== 'flash' && i - last >= 2) {
+          list.push({at: Math.max(0, s.start - 0.12), type: t === 'glitch' ? 'glitch' : 'whoosh', volume: t === 'glitch' ? 0.3 : 0.26});
+          last = i;
         }
       });
     }
@@ -72,11 +78,17 @@ export const Reel: React.FC<EDL> = (edl) => {
       {edl.music ? (
         <Audio src={asset(edl.music.src)} volume={(fr) => (edl.voiceover && speakingAt(fr) ? edl.music!.duckVolume ?? 0.12 : edl.music!.volume ?? 0.35)} />
       ) : null}
-      {cues.map((c, i) => (
-        <Sequence key={`sfx${i}`} from={Math.round(c.at * FPS)} durationInFrames={Math.round(SFX_LEN[c.type] * FPS)}>
-          <Audio src={asset(edl.sfxFiles?.[c.type] ?? SFX_FILE[c.type])} volume={c.volume ?? 0.8} />
-        </Sequence>
-      ))}
+      {cues.map((c, i) => {
+        const from = Math.round(c.at * FPS);
+        const base = Math.min(c.volume ?? 0.8, SFX_MAX[c.type]);
+        return (
+          <Sequence key={`sfx${i}`} from={from} durationInFrames={Math.round(SFX_LEN[c.type] * FPS)}>
+            {/* Duck effects while the voice is speaking so Titan always wins. */}
+            <Audio src={asset(edl.sfxFiles?.[c.type] ?? SFX_FILE[c.type])}
+              volume={(fr) => base * (edl.voiceover && speakingAt(from + fr) ? 0.55 : 1)} />
+          </Sequence>
+        );
+      })}
     </AbsoluteFill>
   );
 };

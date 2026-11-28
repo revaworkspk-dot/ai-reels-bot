@@ -13,7 +13,7 @@ export type Word = {
 };
 
 export type Shot = {
-  type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage';
+  type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage' | 'cover';
   start: number;
   end: number;
   transitionIn?: Transition;
@@ -49,6 +49,8 @@ export type Shot = {
   cut?: boolean;
   // video: landscape stock clips get a slow pan
   landscape?: boolean;
+  // cover: thumbnail-grade first beat (text + person/logo/texture)
+  cover?: {text: string; layout?: 'left' | 'center'; person?: string; logo?: string; texture?: string; series?: string};
   // collage: up to 4 real elements
   elements?: CollageElement[];
   // stat

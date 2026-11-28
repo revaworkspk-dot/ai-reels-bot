@@ -1,0 +1,29 @@
+name: Set cover
+
+# Called by the Discord "Use cover A/B" buttons: copies the chosen cover to reels/<run_id>/cover.png
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: {description: 'Reel run id', required: true}
+      choice: {description: 'a or b', required: true}
+
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Copy chosen cover
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          RUN: ${{ inputs.run_id }}
+          CHOICE: ${{ inputs.choice }}
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ && "$CHOICE" =~ ^[ab]$ ]] || { echo "bad input"; exit 1; }
+          aws s3 cp "s3://ai-reels-media/reels/$RUN/cover-$CHOICE.png" "s3://ai-reels-media/reels/$RUN/cover.png" \
+            --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+          echo "Cover $CHOICE set for reel $RUN" >> "$GITHUB_STEP_SUMMARY"

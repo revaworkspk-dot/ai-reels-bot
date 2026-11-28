@@ -118,7 +118,7 @@ def voice_stage(script: dict, style: str = "default") -> int:
     (GEN / "voice.mp3").write_bytes(audio)
     (GEN / "words.json").write_text(json.dumps([w.__dict__ for w in words]))
     # ElevenLabs' usage counter lags; TTS is billed per character, so report the characters sent.
-    spent = max(el.subscription().get("character_count", 0) - before, len(text))
+    spent = len(text)  # TTS bills per character; the shared balance double-counts parallel runs
     dur = words[-1].end if words else 0
     summary(f"## 🎙️ Voice preview ({style})\n\n{dur:.1f}s · **credits: {spent:,}**\n")
     save("voice.json", {"style": style, "credits": spent, "duration": dur})
@@ -134,17 +134,22 @@ def load_voice(voice_run: str) -> list:
     return [TimedWord(**w) for w in requests.get(f"{base}/words.json", timeout=30).json()]
 
 
+# Per-item ElevenLabs credit costs (measured): reading the shared balance double-counts when reels run in parallel.
+COST = {"image": 330, "video6s": 3636}
+
+
 def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     el = ElevenLabs()
     GEN.mkdir(parents=True, exist_ok=True)
-    before = el.subscription().get("character_count", 0)
+    spent = 0
 
     if voice_run:  # reuse the approved voiceover - no new voice credits
         words = load_voice(voice_run)
     else:
-        audio, words = el.tts_with_timestamps(clean_for_tts(script["narration"]), os.environ["ELEVENLABS_VOICE_ID"],
-                                              **VOICE_STYLES["default"])
+        text = clean_for_tts(script["narration"])
+        audio, words = el.tts_with_timestamps(text, os.environ["ELEVENLABS_VOICE_ID"], **VOICE_STYLES["default"])
         (GEN / "voice.mp3").write_bytes(audio)
+        spent += len(text)
 
     assets: dict[int, dict] = {}
     from playwright.sync_api import sync_playwright
@@ -156,6 +161,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
             try:
                 if kind == "ai_video" and ai_video and b.get("visual_prompt"):
                     res = A.ai_video(el, b["visual_prompt"], out)
+                    spent += COST["video6s"]
                 elif kind == "screenshot" and b.get("url"):
                     res = A.screenshot(b["url"], b.get("highlight_text", ""), out, browser)
                 elif kind == "person" and b.get("person_name"):
@@ -200,6 +206,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     prompt = b.get("visual_prompt") or f"cinematic visual metaphor for: {se.TAG.sub('', b['text'])}"
                     if kind != "hook" or b.get("visual_prompt"):
                         res = A.ai_image(el, prompt, out)
+                        spent += COST["image"]
                         if kind in ("screenshot", "person", "versus", "ai_video", "website", "photo", "broll", "collage"):
                             b["shot"] = "image"  # fell back
             except Exception as e:  # noqa: BLE001 - never let one asset kill the reel
@@ -212,12 +219,21 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                 assets[i] = res
         browser.close()
 
+    cover = cover_assets(script)
     music, sfx_files = pick_library_audio(script.get("pillar", "news"))
     edl = build(script, words, assets, "gen/voice.mp3", music)
     edl["cutoutStyle"] = "paper" if script.get("pillar") in ("dark_side", "conspiracy") else "neon"
     edl["captionStyle"] = script.get("caption_style") or "block"
     if script.get("series"):
         edl["series"] = script["series"]
+    if cover:
+        # covers A/B for Instagram/Facebook + the video's first beat uses the same design (TikTok/YouTube frame)
+        for lay in ("a", "b"):
+            (GEN / f"cover-{lay}.json").write_text(json.dumps({**cover, "layout": "left" if lay == "a" else "center"}))
+        if cover.get("person") or cover.get("logo"):
+            first = edl["shots"][0]
+            edl["shots"][0] = {k: first[k] for k in ("start", "end")} | {"type": "cover", "hideCaptions": True,
+                                                                          "cover": {**cover, "layout": "left"}}
     real = sum(1 for s_ in edl["shots"] if s_["type"] in ("screenshot", "website", "logo", "logovs", "cutout", "vs", "photo", "collage", "stat")
                or (s_["type"] == "video" and s_.get("source")))
     summary(f"Real-world shots: **{real}/{len(edl['shots'])}**\n")
@@ -226,11 +242,34 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     if music.startswith("http"):
         edl["music"].update(volume=0.22, duckVolume=0.08)
     (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
-    spent = el.subscription().get("character_count", 0) - before
     summary(f"## 🎬 Media\n\n{len(assets)} visuals · {edl['durationSec']}s · **ElevenLabs credits spent: {spent:,}**\n")
     save("media.json", {"credits": spent, "duration": edl["durationSec"], "title": script["title"],
                         "location": script.get("location"), "caption": script.get("caption_full") or script.get("caption")})
     return edl
+
+
+def cover_assets(script: dict) -> dict | None:
+    c = script.get("cover") or {}
+    if not c.get("text"):
+        return None
+    out = {"text": c["text"]}
+    try:
+        if c.get("person"):
+            r = A.person_photo(c["person"], GEN / "cover_person")
+            if r:
+                out["person"] = f"gen/{r['src']}"
+        if c.get("brand"):
+            r = R.logo(c["brand"], GEN / "cover_logo")
+            if r:
+                out["logo"] = f"gen/{r['src']}"
+        r = R.texture(c.get("texture", "servers"), GEN / "cover_texture")
+        if r:
+            out["texture"] = f"gen/{r['src']}"
+    except Exception as e:  # noqa: BLE001
+        print(f"cover assets failed: {e}")
+    if script.get("series"):
+        out["series"] = script["series"]
+    return out
 
 
 def pick_library_audio(pillar: str) -> tuple[str, dict]:

@@ -45,3 +45,10 @@ LOCATION TAG: if the story has a genuine real-world place at its centre - where 
 company/person at the heart of it is based (OpenAI -> San Francisco, Amazon -> Seattle, Hollywood -> Los Angeles,
 UK law -> London) - fill `location` {city, region, country, why}. Pure explainers or global stories with no real
 place: omit `location`. Never pick a city just for reach.
+
+COVER (thumbnail): fill `cover` with
+- `text`: 2-4 words, UPPERCASE, a question or shock that makes people tap, one *highlighted* word
+  ("DID NVIDIA *LEAK* IT?", "AI *LIED* TO US", "$177K IN *2 HOURS*"). Must be true to the story, never misleading.
+- `person`: the real public figure at the centre (face = most taps), if there is one.
+- `brand`: the main company/product, if any.
+- `texture`: the backdrop that fits the story (money for finance, servers for compute, documents for leaks/conspiracy...).

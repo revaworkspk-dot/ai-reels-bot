@@ -366,3 +366,31 @@ def broll(query: str, out: Path) -> dict | None:
             p.write_bytes(r.content)
             return {"src": p.name, "landscape": landscape, "source": credit}
     return None
+
+
+TEXTURE_QUERY = {"money": "dollar bills cash", "servers": "server room data center", "documents": "classified documents papers",
+                 "code": "computer code screen", "city": "city skyline night", "chips": "computer chip circuit board",
+                 "robots": "robot", "space": "galaxy stars", "crowd": "crowd people", "phone": "smartphone screen",
+                 "factory": "factory industry", "stock market": "stock market chart", "newspaper": "newspaper headlines"}
+
+
+def texture(kind: str, out: Path) -> dict | None:
+    """Full-bleed backdrop photo for covers (tinted green in the template). Pixabay -> Openverse."""
+    import random
+    q = TEXTURE_QUERY.get(kind, kind)
+    urls = []
+    key = os.environ.get("PIXABAY_API_KEY")
+    if key:
+        r = _get("https://pixabay.com/api/", params={"key": key, "q": q, "image_type": "photo", "orientation": "vertical",
+                                                     "safesearch": "true", "per_page": 20})
+        urls = [h["largeImageURL"] for h in (r.json().get("hits", []) if r else [])]
+    if not urls:
+        urls = [x["img"] for x in openverse_images(q)]
+    random.shuffle(urls)
+    for u in urls[:5]:
+        r = _get(u, headers=WIKI_UA if "flickr" in u or "wiki" in u else UA)
+        if r:
+            p = save_image(r.content, out, 700)
+            if p:
+                return {"src": p.name}
+    return None
