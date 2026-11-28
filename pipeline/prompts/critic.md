@@ -16,7 +16,10 @@ Check:
    only mentioned in passing or chosen for reach.
 8. Distinctiveness: exactly one `my_take` line in the creator's voice; the requested FORMAT and HOOK STYLE are
    actually followed (rewrite if the script fell back to the generic skeleton).
-9. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
+9. Visual punchlines: 2-4 `stickers` across the reel; every strong metaphor/vivid image is visualised literally;
+   sticker `word` must appear in that beat's text; sfx tone matches the reel's energy. Music `energy` matches the
+   emotion of the finding (dark findings never get upbeat music).
+10. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
 
 Never fix a weak source by adding a caveat or "according to" to the narration - remove such hedges if present.
 Instead set `verification`:

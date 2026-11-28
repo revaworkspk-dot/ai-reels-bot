@@ -53,7 +53,10 @@ COVER (thumbnail): fill `cover` with
 - `brand`: the main company/product, if any.
 - `texture`: the backdrop that fits the story (money for finance, servers for compute, documents for leaks/conspiracy...).
 
-AUDIO (composed fresh for every reel): fill `audio`:
+AUDIO (composed fresh for every reel): fill `audio`. FIRST pick `energy` = the emotion the viewer should feel about
+THIS finding (not the pillar): ominous (dystopian warnings, loss of control), tense (unfolding threat, hacks),
+melancholic (sad, human cost), eerie (mysteries, conspiracies), curious (neat discoveries), hype (rivalries, big
+launches), triumphant (genuine wins). Dark emotions NEVER get upbeat dance music. Then:
 - `genre` from the channel palette, matched to the story: deep house / tech house for news, launches, explainers;
   dark synth / industrial for dark side, failures, surveillance; eerie ambient glitch for conspiracy and mysteries;
   phonk / trap for hype and rivalries; cinematic tension for big serious stories. Always electronic and modern.
@@ -61,3 +64,10 @@ AUDIO (composed fresh for every reel): fill `audio`:
 - `sfx_style`: one texture for this reel's transition sounds (e.g. "digital cyber", "glitchy data", "cinematic heavy").
 - `stingers`: 0-2 story-specific sounds on key beats (beat index + prompt), e.g. "cash register cha-ching" on a money
   reveal, "alarm siren" for a hack, "crowd gasp" on the twist. Only where it genuinely punches.
+
+VISUAL PUNCHLINES (show, don't tell): scan every beat for vivid concrete images, metaphors and quotes ("cows of the
+future", "a flood of junk", "printing money", "a black box", "pulling the plug") and add `stickers` on that beat:
+`word` (the exact word it pops in on), `query` (the literal thing to show - a real object/animal/thing, 1-3 words),
+`sfx` (the matching sound, mickey-mousing: cow -> "cow moo", money -> "cash register cha-ching"). 2-4 stickers per reel.
+The sticker pops over the current shot like a paper cut-out for ~1.5 s. In dark reels keep the sound tonal
+("distant eerie cow moo", "slow ominous cash register") rather than cartoonish. Never use stickers to mock real people.

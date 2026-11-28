@@ -244,10 +244,28 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     if not (GEN / "music.mp3").exists():
         m, mcost = sound.make_music(el, script, words, GEN / "music.mp3")
         spent += mcost
-    lib_music, lib_sfx = pick_library_audio(script.get("pillar", "news"))
+    lib_music, lib_sfx = pick_library_audio(script.get("pillar", "news"), dark=sound.profile_for(script) in sound.DARK)
     music = "gen/music.mp3" if (GEN / "music.mp3").exists() else lib_music
     reel_sfx, stingers, scost = sound.make_sfx(el, script, words, GEN)
     spent += scost
+    # Visual punchlines: literal pop-in cut-outs on vivid words, each with its own matching sound
+    stickers, sticker_cues = [], []
+    dark = sound.profile_for(script) in sound.DARK
+    for j, (bi, st, at) in enumerate(sound.sticker_times(script, words)[:4]):
+        try:
+            r = R.sticker(st["query"], GEN / f"sticker{j}")
+            if not r:
+                continue
+            stickers.append({"at": round(at - 0.05, 3), "dur": 1.6, "src": f"gen/{r['src']}", "cut": r["cut"], "slot": j % 3})
+            prompt = st.get("sfx") or st["query"]
+            if dark and "eerie" not in prompt and "ominous" not in prompt:
+                prompt = f"distant, tonal, slightly eerie {prompt}"
+            (GEN / f"sticker{j}.mp3").write_bytes(el.sound_effect(prompt[:120], 1.2, prompt_influence=0.7))
+            sticker_cues.append({"at": round(at, 3), "type": "stinger", "src": f"gen/sticker{j}.mp3", "volume": 0.6})
+            spent += sound.COST["sfx"]
+            print(f"sticker '{st['query']}' on '{st.get('word')}' at {at:.1f}s (cut={r['cut']})")
+        except Exception as e:  # noqa: BLE001
+            print(f"sticker {st.get('query')} failed: {e}")
     sfx_files = {**lib_sfx, **reel_sfx}
     edl = build(script, words, assets, "gen/voice.mp3", music)
     edl["cutoutStyle"] = "paper" if script.get("pillar") in ("dark_side", "conspiracy") else "neon"
@@ -267,7 +285,9 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     summary(f"Real-world shots: **{real}/{len(edl['shots'])}**\n")
     if sfx_files:
         edl["sfxFiles"] = sfx_files
-    edl["sfx"] = edl.get("sfx", []) + stingers
+    edl["sfx"] = edl.get("sfx", []) + stingers + sticker_cues
+    if stickers:
+        edl["stickers"] = stickers
     if music.startswith("http") or music.startswith("gen/"):
         edl["music"].update(volume=0.3, duckVolume=0.18)  # audible under the voice, not buried
     (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
@@ -301,14 +321,15 @@ def cover_assets(script: dict) -> dict | None:
     return out
 
 
-def pick_library_audio(pillar: str) -> tuple[str, dict]:
+def pick_library_audio(pillar: str, dark: bool = False) -> tuple[str, dict]:
     """Music matched to the pillar + one random variant per SFX type, from the R2 library (fallback: bundled)."""
     import random
     try:
         man = requests.get(f"{discord.MEDIA}/library/manifest.json", timeout=20).json()
         cfg = json.loads((ROOT / "config" / "channel.json").read_text())
-        pool = [t for cat in cfg.get("music_pool") or [] for t in man["music"].get(cat, [])]
-        tracks = pool or man["music"].get(pillar) or [t for ts in man["music"].values() for t in ts]
+        pool = [] if dark else [t for cat in cfg.get("music_pool") or [] for t in man["music"].get(cat, [])]
+        dark_tracks = man["music"].get("dark_side", []) + man["music"].get("conspiracy", [])
+        tracks = pool or (dark_tracks if dark else []) or man["music"].get(pillar) or [t for ts in man["music"].values() for t in ts]
         music = f"{discord.MEDIA}/{random.choice(tracks)}"
         sfx = {k: f"{discord.MEDIA}/{random.choice(v)}" for k, v in man.get("sfx", {}).items() if v}
         return music, sfx

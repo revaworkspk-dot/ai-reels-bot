@@ -35,6 +35,12 @@ BEAT = {
                                              "logo", "logo_vs", "website", "photo", "broll", "collage"]},
         "real": {"type": "boolean"},
         "my_take": {"type": "boolean"},
+        "stickers": {"type": "array", "maxItems": 2, "description": "Visual punchlines: literal pop-in cut-outs for vivid words",
+                     "items": {"type": "object", "properties": {
+                         "word": {"type": "string", "description": "exact word from this beat's text where it pops in"},
+                         "query": {"type": "string", "description": "concrete thing to show, 1-3 words, e.g. 'cow', 'money stack', 'black box'"},
+                         "sfx": {"type": "string", "description": "matching sound, e.g. 'cow moo', 'cash register cha-ching'"}},
+                         "required": ["word", "query", "sfx"]}},
         "brand": {"type": "string"},
         "brand_b": {"type": "string"},
         "domain": {"type": "string"},
@@ -81,6 +87,8 @@ SCRIPT = {
         "audio": {"type": "object", "description": "Per-reel sound design", "properties": {
             "genre": {"type": "string", "enum": ["deep house", "tech house", "dark synth", "industrial", "eerie ambient glitch",
                                                   "phonk", "trap", "cinematic tension", "lo-fi electronic", "synthwave"]},
+            "energy": {"type": "string", "enum": ["ominous", "tense", "melancholic", "eerie", "curious", "hype", "triumphant"],
+                       "description": "the EMOTION of the finding (dystopian warning = ominous/melancholic)"},
             "mood": {"type": "string", "description": "3-6 words, e.g. 'tense, sleek, ominous'"},
             "styles": {"type": "array", "items": {"type": "string"}, "maxItems": 5,
                        "description": "extra production cues, e.g. '120 bpm', 'rolling sub bass', 'glitchy hats'"},
@@ -88,7 +96,7 @@ SCRIPT = {
             "stingers": {"type": "array", "maxItems": 2, "items": {"type": "object", "properties": {
                 "beat": {"type": "integer"}, "prompt": {"type": "string", "description": "one short sound, e.g. 'cash register cha-ching'"}},
                 "required": ["beat", "prompt"]}}},
-            "required": ["genre", "mood", "sfx_style"]},
+            "required": ["energy", "genre", "mood", "sfx_style"]},
         "format": {"type": "string"},
         "hook_style": {"type": "string"},
         "series": {"type": "string"},

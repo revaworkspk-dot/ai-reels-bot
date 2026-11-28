@@ -14,8 +14,68 @@ from pipeline.build_edl import TWIST, spoken_count, strip_tags
 from pipeline.elevenlabs_client import ElevenLabs, ElevenLabsError, TimedWord
 
 COST = {"music_per_s": 7.5, "sfx": 100}
+
+# Emotional profiles: the music follows the feeling of the finding, not just the pillar.
+DARK = {"ominous", "tense", "melancholic", "eerie"}
+PROFILES = {
+    "ominous": {"genre": "dark synth", "bpm": "85-100 bpm",
+                "hook": ["dark impact hit and deep drone from the very first second", "no silence"],
+                "groove": ["slow menacing pulse", "dark pads", "heartbeat-like kick", "audible but restrained", "minor key"],
+                "drop": ["dark swell", "distorted sub bass", "tension peaks", "no euphoric drop"],
+                "outro": ["unresolved and haunting", "loops back into the opening drone"],
+                "neg": ["upbeat", "happy", "euphoric", "major key", "dance party", "four-on-the-floor house beat", "bright synths"]},
+    "tense": {"genre": "dark synth", "bpm": "100-115 bpm",
+              "hook": ["sharp hit, ticking percussion from the first second"],
+              "groove": ["nervous ticking pulse", "rising tension", "minor key", "steady and clearly audible"],
+              "drop": ["tension snaps into heavy hits", "pounding drums", "urgent"],
+              "outro": ["cuts back to the ticking pulse", "seamless loop"],
+              "neg": ["happy", "euphoric", "major key", "relaxed", "dance party"]},
+    "melancholic": {"genre": "cinematic tension", "bpm": "70-90 bpm",
+                    "hook": ["soft but present piano-like synth and sub from the first second"],
+                    "groove": ["sad, reflective minor chords", "slow pulse", "warm but bleak", "audible"],
+                    "drop": ["emotional swell", "wide cinematic pads", "heavy low end"],
+                    "outro": ["fades into the opening motif", "seamless loop"],
+                    "neg": ["upbeat", "happy", "dance", "euphoric", "aggressive"]},
+    "eerie": {"genre": "eerie ambient glitch", "bpm": "80-95 bpm",
+              "hook": ["unsettling glitch hit and drone from the first second"],
+              "groove": ["mysterious glitchy textures", "haunting minor motif", "subtle pulse", "clearly audible"],
+              "drop": ["sinister reveal", "deep distorted bass", "glitch stutters"],
+              "outro": ["dissolves back into the opening drone", "seamless loop"],
+              "neg": ["upbeat", "happy", "euphoric", "major key", "dance party"]},
+    "curious": {"genre": "tech house", "bpm": "115-122 bpm",
+                "hook": ["clean groove from the first second"],
+                "groove": ["curious playful plucks", "steady groove", "light and smart"],
+                "drop": ["satisfying lift", "fuller groove"],
+                "outro": ["resolves into the opening groove", "seamless loop"],
+                "neg": ["dark", "aggressive", "sad"]},
+    "hype": {"genre": "phonk", "bpm": "130-150 bpm",
+             "hook": ["hard 808 hit from the first second"],
+             "groove": ["aggressive driving beat", "punchy 808s", "high energy"],
+             "drop": ["massive drop", "heavy 808s", "full energy"],
+             "outro": ["slams back into the opening beat", "seamless loop"],
+             "neg": ["sad", "slow", "ambient", "calm"]},
+    "triumphant": {"genre": "deep house", "bpm": "120-124 bpm",
+                   "hook": ["groove from the first second"],
+                   "groove": ["uplifting warm chords", "rolling bassline", "steady groove"],
+                   "drop": ["euphoric lift", "full energy"],
+                   "outro": ["resolves into the opening groove", "seamless loop"],
+                   "neg": ["dark", "sad", "aggressive"]},
+}
+
+
+def profile_for(script: dict) -> str:
+    a = script.get("audio") or {}
+    if a.get("energy") in PROFILES:
+        return a["energy"]
+    text = (script.get("title", "") + " " + script.get("narration", "")).lower()
+    if script.get("pillar") == "conspiracy":
+        return "eerie"
+    if script.get("pillar") == "dark_side" or any(w in text for w in ("warn", "danger", "threat", "replace", "jobs", "fear",
+                                                                       "scam", "evict", "hack", "dead", "control")):
+        return "ominous"
+    return "curious"
 NEG = ["vocals", "singing", "lyrics", "spoken word", "choir", "acoustic guitar", "cheesy", "slow fade-in intro",
-       "silence", "ambient intro", "long breakdown", "quiet sections"]
+       "silence", "long breakdown", "quiet sections"]
 SFX_SET = {  # type -> (prompt template, seconds)
     "whoosh": ("{style} whoosh swish transition, fast, clean", 0.8),
     "hit": ("{style} deep impact hit, punchy", 1.2),
@@ -39,18 +99,16 @@ def plan(script: dict, words: list[TimedWord]) -> dict:
     starts = _beat_starts(script, words)
     twist = next((starts[i] for i, b in enumerate(script["beats"]) if i > 0 and TWIST.search(b["text"])), total * 0.6)
     a = script.get("audio") or {}
-    genre, mood = a.get("genre", "deep house"), a.get("mood", "tense, sleek, modern")
-    # section boundaries (seconds), every section >= 3s (API minimum-friendly)
+    prof = PROFILES[profile_for(script)]
+    genre = a.get("genre") or prof["genre"]
+    if profile_for(script) in DARK and genre in ("deep house", "tech house", "phonk", "trap", "synthwave"):
+        genre = prof["genre"]  # never a dance genre for a dark finding
+    mood = a.get("mood") or profile_for(script)
     hook_end = max(3.0, starts[1] if len(starts) > 1 else 3.0)
     drop = max(hook_end + 3.0, twist)
     outro = max(drop + 3.0, total - 3.0)
-    bounds = [("Hook", 0, hook_end, ["full beat and bass from the very first second", "no intro, no fade-in, no silence",
-                                     "instant impact"]),
-              ("Groove", hook_end, drop, ["steady full groove with drums and bass, clearly audible throughout",
-                                          "uncluttered arrangement, no lead melody so a narrator sits on top",
-                                          "consistent energy, subtle build at the end"]),
-              ("Drop", drop, outro, ["big drop on the downbeat", "full energy", "heavy bass", "driving drums"]),
-              ("Outro loop", outro, total + 0.4, ["resolves back into the opening groove", "seamless loop", "no ending, no fade-out"])]
+    bounds = [("Hook", 0, hook_end, prof["hook"]), ("Groove", hook_end, drop, prof["groove"]),
+              ("Twist", drop, outro, prof["drop"]), ("Outro loop", outro, total + 0.4, prof["outro"])]
     sections = []
     for name, s0, s1, local in bounds:
         dur = int(round((s1 - s0) * 1000))
@@ -59,8 +117,8 @@ def plan(script: dict, words: list[TimedWord]) -> dict:
             continue
         sections.append({"section_name": name, "positive_local_styles": local, "negative_local_styles": [],
                          "duration_ms": max(3000, dur), "lines": []})
-    return {"positive_global_styles": [genre, mood, "instrumental", "modern punchy production", *a.get("styles", [])][:9],
-            "negative_global_styles": NEG, "sections": sections}
+    return {"positive_global_styles": [genre, mood, prof["bpm"], "instrumental", "modern production", *a.get("styles", [])][:9],
+            "negative_global_styles": NEG + prof["neg"], "sections": sections}
 
 
 def make_music(el: ElevenLabs, script: dict, words: list[TimedWord], out: Path) -> tuple[Path | None, int]:
@@ -143,3 +201,20 @@ def even_out(path: Path) -> None:
         print(f"music loudness per 5s (dB RMS): {levels}")
     except Exception as e:  # noqa: BLE001
         print(f"music even-out skipped: {e}")
+
+
+def sticker_times(script: dict, words: list[TimedWord]) -> list[tuple[int, dict, float]]:
+    """(beat index, sticker, start time) for every sticker, timed to its word in the real voiceover."""
+    words = strip_tags(words)
+    norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())  # noqa: E731
+    out, idx = [], 0
+    for i, b in enumerate(script["beats"]):
+        n = spoken_count(b["text"])
+        span = words[idx: idx + n]
+        for st in (b.get("stickers") or [])[:2]:
+            target = norm(st.get("word", ""))
+            hit = next((w for w in span if target and target in norm(w.text)), span[len(span) // 2] if span else None)
+            if hit:
+                out.append((i, st, hit.start))
+        idx += n
+    return out

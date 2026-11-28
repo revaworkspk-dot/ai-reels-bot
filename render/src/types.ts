@@ -63,6 +63,9 @@ export type Shot = {
 
 export type CollageElement = {src: string; cut?: boolean; kind?: 'person' | 'logo' | 'photo'; label?: string};
 
+/** Visual punchline: a cut-out that pops over the current shot on a word. */
+export type Sticker = {at: number; dur: number; src: string; cut?: boolean; slot?: number};
+
 export type SfxType = 'whoosh' | 'hit' | 'riser' | 'bass' | 'glitch' | 'stinger';
 
 export type SfxCue = {at: number; type: SfxType; volume?: number; src?: string};
@@ -94,6 +97,7 @@ export type EDL = {
   cutoutStyle?: 'paper' | 'neon';
   /** Caption look, rotated between reels: block (bold chunks), pop (one huge word), lower (sentence + underline). */
   captionStyle?: 'block' | 'pop' | 'lower';
+  stickers?: Sticker[];
   /** Recurring series badge, e.g. "AI FAIL OF THE WEEK". */
   series?: string;
 };

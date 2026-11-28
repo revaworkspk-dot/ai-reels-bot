@@ -90,6 +90,31 @@ def openverse_images(query: str) -> list[dict]:
              f"CC {x.get('license', '').upper()} {x.get('license_version', '')}".strip()} for x in r.json().get("results", [])]
 
 
+def pixabay_photos(query: str) -> list[dict]:
+    key = os.environ.get("PIXABAY_API_KEY")
+    if not key:
+        return []
+    r = _get("https://pixabay.com/api/", params={"key": key, "q": query, "image_type": "photo", "safesearch": "true", "per_page": 10})
+    return [{"img": h["largeImageURL"], "credit": "Pixabay"} for h in (r.json().get("hits", []) if r else [])]
+
+
+def sticker(query: str, out: Path) -> dict | None:
+    """Generic object/animal cut-out for visual punchlines: Pixabay -> Openverse -> Pexels, background removed."""
+    cands = [(x["img"], x["credit"]) for x in pixabay_photos(query)[:5]] + \
+            [(x["img"], x["credit"]) for x in openverse_images(query)[:4]] + [(x["img"], x["credit"]) for x in pexels_photos(query)[:3]]
+    for img, credit in cands:
+        hdrs = WIKI_UA if any(h in host(img) for h in ("wikimedia.org", "flickr.com")) else UA
+        try:
+            r = requests.get(img, headers=hdrs, timeout=30)
+        except requests.RequestException:
+            continue
+        if r.status_code != 200 or not _valid_image(r.content, 300)[0]:
+            continue
+        p, clean = cutout(r.content, out)
+        return {"src": p.name, "cut": clean, "source": credit}
+    return None
+
+
 def pexels_photos(query: str) -> list[dict]:
     key = os.environ.get("PEXELS_API_KEY")
     if not key:
