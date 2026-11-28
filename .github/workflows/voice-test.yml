@@ -7,6 +7,11 @@ on:
         description: 'Optional custom line to read (blank = default test lines)'
         required: false
         default: ''
+      mode:
+        description: 'voices = compare 5 shortlisted library voices; settings = compare settings on your current voice'
+        type: choice
+        options: [voices, settings]
+        default: voices
 
 jobs:
   voice-test:
@@ -16,6 +21,7 @@ jobs:
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
       ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
       VOICE_TEST_LINE: ${{ inputs.line }}
+      VOICE_TEST_MODE: ${{ inputs.mode }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,7 +35,8 @@ jobs:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: scripts/publish-to-r2.sh voice-tests voice-test/*.mp3
+          R2_NO_STAMP: '1'
+        run: scripts/publish-to-r2.sh voice-tests/${{ github.run_id }} voice-test/*.mp3
       - uses: actions/upload-artifact@v4
         with:
           name: voice-test

@@ -9,9 +9,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts  # noqa: E402
 
 LINE = (
-    "This AI learned to cheat, and nobody taught it how. "
-    "Researchers gave it one goal: win the race. Instead, it found a loophole and farmed points forever."
+    "[shocked] This AI learned to cheat… and nobody taught it how! "
+    "Researchers gave it one goal: win the race. [whispers] Instead, it found a loophole. "
+    "[excited] And farmed points. Forever."
 )
+
+CANDIDATES = {  # ElevenLabs library voices shortlisted for the channel
+    "1_Liam_viral": "VCgLBmBjldJmfphyB8sZ",
+    "2_Haven_Sands": "x8xv0H8Ako6Iw3cKXLoC",
+    "3_Titan": "dtSEyYGNJqjrtBArPCVZ",
+    "4_Marcus": "y0s2ExEMuum3muUnA6Zd",
+    "5_Liam_premade": "TX3LPaxmHKxFdv7VOQHJ",
+}
 
 PRESETS = {
     "A_natural_v2": dict(model_id="eleven_multilingual_v2", stability=0.55, similarity=0.8, style=0.0, speed=1.0),
@@ -22,12 +31,32 @@ PRESETS = {
 }
 
 
+def compare_voices(el: ElevenLabs, text: str, out: Path) -> list[str]:
+    rows = []
+    for name, vid in CANDIDATES.items():
+        try:
+            audio, words = el.tts_with_timestamps(text, vid, model_id="eleven_v3", stability=0.0)
+            (out / f"{name}.mp3").write_bytes(audio)
+            rows.append(f"| {name}.mp3 | `{vid}` | ✅ {words[-1].end:.1f}s |")
+        except Exception as e:  # noqa: BLE001
+            rows.append(f"| {name}.mp3 | `{vid}` | ❌ {str(e)[:120]} |")
+    return rows
+
+
 def main() -> int:
     el = ElevenLabs()
-    voice = os.environ["ELEVENLABS_VOICE_ID"]
+    voice = os.environ.get("ELEVENLABS_VOICE_ID", "")
     text = clean_for_tts(os.environ.get("VOICE_TEST_LINE") or LINE)
     out = Path("voice-test")
     out.mkdir(exist_ok=True)
+    if os.environ.get("VOICE_TEST_MODE") == "voices":
+        rows = compare_voices(el, text, out)
+        report = "\n".join(["## Voice comparison (eleven_v3, Creative)", "", f"Line: _{text}_", "",
+                             "| File | Voice ID | Result |", "|---|---|---|", *rows]) + "\n"
+        print(report)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(report)
+        return 0
     lines = ["## Voice test", "", f"Line: _{text}_", "", "| File | Model | Settings | Result |", "|---|---|---|---|"]
     for name, p in PRESETS.items():
         try:
