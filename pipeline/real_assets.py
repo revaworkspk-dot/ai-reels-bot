@@ -76,10 +76,16 @@ def brave_images(query: str, count: int = 20) -> list[dict]:
 
 
 def openverse_images(query: str) -> list[dict]:
-    r = _get("https://api.openverse.org/v1/images/", params={"q": query, "page_size": 20, "license_type": "commercial,modification"},
-             headers=WIKI_UA)
-    if not r:
+    try:
+        r = requests.get("https://api.openverse.org/v1/images/", params={"q": query, "page_size": 20, "license_type": "commercial"},
+                         headers=WIKI_UA, timeout=25)
+    except requests.RequestException as e:
+        print(f"openverse error: {e}")
         return []
+    if r.status_code != 200:
+        print(f"openverse {r.status_code}: {r.text[:200]}")
+        return []
+    print(f"openverse '{query}': {len(r.json().get('results', []))} results")
     return [{"img": x["url"], "page": x.get("foreign_landing_url", ""), "credit": f"{x.get('creator') or 'Unknown'} · "
              f"CC {x.get('license', '').upper()} {x.get('license_version', '')}".strip()} for x in r.json().get("results", [])]
 
@@ -123,18 +129,27 @@ def logo(brand: str, out: Path) -> dict | None:
             return {"src": p.name, "source": f"{brand} logo"}
     for title in (f"{brand} (company)", f"{brand} Inc.", brand):
         r = _get("https://en.wikipedia.org/w/api.php", headers=WIKI_UA, params={
-            "action": "query", "format": "json", "prop": "pageimages", "piprop": "original|name", "titles": title, "redirects": 1})
+            "action": "query", "format": "json", "prop": "images", "imlimit": 50, "titles": title, "redirects": 1})
         if not r:
             continue
         page = next(iter(r.json().get("query", {}).get("pages", {}).values()), {})
-        orig = (page.get("original") or {}).get("source", "")
-        name = page.get("pageimage", "")
-        if orig and "logo" in name.lower():
-            d = _get(orig, headers=WIKI_UA)
+        files = [im["title"] for im in page.get("images", []) if "logo" in im["title"].lower()
+                 and not any(w in im["title"].lower() for w in ("commons-logo", "wiki", "edit-clear", "symbol", "icon"))]
+        key = re.sub(r"[^a-z0-9]", "", brand.lower())
+        files.sort(key=lambda t: (key not in re.sub(r"[^a-z0-9]", "", t.lower()), not t.lower().endswith(".svg")))
+        for ft in files[:3]:
+            info = _get("https://en.wikipedia.org/w/api.php", headers=WIKI_UA, params={
+                "action": "query", "format": "json", "titles": ft, "prop": "imageinfo", "iiprop": "url"})
+            pages = (info.json().get("query", {}).get("pages", {}) if info else {})
+            ii = next(iter(pages.values()), {}).get("imageinfo") if pages else None
+            if not ii:
+                continue
+            url = ii[0]["url"]
+            d = _get(url, headers=WIKI_UA)
             if d:
-                ext = ".svg" if orig.endswith(".svg") else Path(urlparse(orig).path).suffix or ".png"
-                p = out.with_suffix(ext)
+                p = out.with_suffix(Path(urlparse(url).path).suffix or ".png")
                 p.write_bytes(d.content)
+                print(f"logo {brand}: wikipedia {ft}")
                 return {"src": p.name, "source": f"{brand} logo"}
     r = _get("https://commons.wikimedia.org/w/api.php", headers=WIKI_UA, params={
         "action": "query", "format": "json", "list": "search", "srnamespace": 6, "srlimit": 5, "srsearch": f"{brand} logo"})
@@ -258,11 +273,14 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True) -> dict | N
             candidates.append((it["img"], "Wikimedia Commons"))
     candidates += [(x["img"], x["credit"]) for x in openverse_images(query)[:6]]
     candidates += [(x["img"], x["credit"]) for x in pexels_photos(query)[:4]]
+    print(f"photo '{query}': {len(candidates)} candidates")
     for img, credit in candidates:
         r = _get(img, headers=UA)
         if not r:
+            print(f"  download failed: {img[:100]}")
             continue
         if not _valid_image(r.content, 500)[0]:
+            print(f"  too small/invalid: {img[:100]}")
             continue
         if cut:
             p, clean = cutout(r.content, out)
