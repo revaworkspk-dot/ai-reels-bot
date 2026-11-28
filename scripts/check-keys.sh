@@ -7,7 +7,9 @@ row() { echo "| $1 | $2 | $3 |" | tee -a "$S"; [ "$2" = "❌" ] && fails=$((fail
 { echo "## 🔑 Key check"; echo; echo "| Key | OK | Detail |"; echo "|---|---|---|"; } | tee -a "$S"
 jqr() { python3 -c "import json,sys; d=json.load(sys.stdin); print($1)" 2>/dev/null; }
 
-# ElevenLabs
+# ElevenLabs (voice id from config/channel.json overrides the variable)
+cfg_voice=$(python3 -c "import json;print(json.load(open('config/channel.json')).get('voice_id',''))" 2>/dev/null)
+[ -n "$cfg_voice" ] && ELEVENLABS_VOICE_ID="$cfg_voice"
 if [ -z "${ELEVENLABS_API_KEY:-}" ]; then row ELEVENLABS_API_KEY ❌ "missing"; else
   out=$(curl -s -H "xi-api-key: $ELEVENLABS_API_KEY" https://api.elevenlabs.io/v1/user/subscription)
   tier=$(echo "$out" | jqr "d.get('tier','')")

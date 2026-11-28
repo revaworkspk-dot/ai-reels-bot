@@ -1,0 +1,6 @@
+{
+  "voice_id": "dtSEyYGNJqjrtBArPCVZ",
+  "voice_name": "Titan - ContentAI (ElevenLabs library)",
+  "tts_model": "eleven_v3",
+  "notes": "Non-secret channel settings. Overrides the ELEVENLABS_VOICE_ID / ELEVENLABS_TTS_MODEL GitHub variables. Previous voice: 7fG9SDkQA4X1OmQsITpL (Fahads casual 1)."
+}
