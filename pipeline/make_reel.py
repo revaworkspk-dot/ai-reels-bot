@@ -165,13 +165,31 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                 assets[i] = res
         browser.close()
 
-    music = "sample/sfx/music.wav"
+    music, sfx_files = pick_library_audio(script.get("pillar", "news"))
     edl = build(script, words, assets, "gen/voice.mp3", music)
+    if sfx_files:
+        edl["sfxFiles"] = sfx_files
+    if music.startswith("http"):
+        edl["music"].update(volume=0.22, duckVolume=0.08)
     (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
     spent = el.subscription().get("character_count", 0) - before
     summary(f"## 🎬 Media\n\n{len(assets)} visuals · {edl['durationSec']}s · **ElevenLabs credits spent: {spent:,}**\n")
     save("media.json", {"credits": spent, "duration": edl["durationSec"], "title": script["title"]})
     return edl
+
+
+def pick_library_audio(pillar: str) -> tuple[str, dict]:
+    """Music matched to the pillar + one random variant per SFX type, from the R2 library (fallback: bundled)."""
+    import random
+    try:
+        man = requests.get(f"{discord.MEDIA}/library/manifest.json", timeout=20).json()
+        tracks = man["music"].get(pillar) or [t for ts in man["music"].values() for t in ts]
+        music = f"{discord.MEDIA}/{random.choice(tracks)}"
+        sfx = {k: f"{discord.MEDIA}/{random.choice(v)}" for k, v in man.get("sfx", {}).items() if v}
+        return music, sfx
+    except Exception as e:  # noqa: BLE001
+        print(f"audio library unavailable, using bundled placeholders: {e}")
+        return "sample/sfx/music.wav", {}
 
 
 def remember(script: dict) -> None:

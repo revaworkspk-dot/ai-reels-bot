@@ -1,0 +1,38 @@
+name: Build audio library
+
+# One-time (or occasional): ElevenLabs music tracks + SFX pack -> R2 at media.reva-works.com/library/
+on:
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: 'Stop after this many ElevenLabs credits'
+        default: '25000'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipeline/requirements.txt
+      - run: python pipeline/build_audio_library.py --budget "${{ inputs.budget }}"
+      - name: Publish to R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_NO_STAMP: '1'
+        run: |
+          scripts/publish-to-r2.sh library/music library/music/*.mp3 > /dev/null
+          scripts/publish-to-r2.sh library/sfx library/sfx/*.mp3 > /dev/null
+          scripts/publish-to-r2.sh library library/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-library
+          path: library/
+          retention-days: 30

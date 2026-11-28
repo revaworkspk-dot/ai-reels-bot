@@ -14,7 +14,7 @@ const SFX_FILE: Record<SfxCue['type'], string> = {
   whoosh: 'sample/sfx/whoosh.wav', hit: 'sample/sfx/hit.wav', riser: 'sample/sfx/riser.wav',
   bass: 'sample/sfx/bass.wav', glitch: 'sample/sfx/glitch.wav',
 };
-const SFX_LEN: Record<SfxCue['type'], number> = {whoosh: 0.7, hit: 1.0, riser: 2.2, bass: 2.2, glitch: 0.4};
+const SFX_LEN: Record<SfxCue['type'], number> = {whoosh: 0.9, hit: 1.6, riser: 2.6, bass: 2.6, glitch: 0.7};
 
 export const Reel: React.FC<EDL> = (edl) => {
   const f = useCurrentFrame();
