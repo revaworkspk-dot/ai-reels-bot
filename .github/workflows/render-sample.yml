@@ -28,9 +28,9 @@ jobs:
       - name: Render
         run: |
           if [ -n "${{ inputs.edl_path }}" ]; then
-            npx remotion render Reel out/reel.mp4 --props="${{ inputs.edl_path }}" --concurrency=4
+            npx remotion render Reel out/reel.mp4 --props="${{ inputs.edl_path }}"
           else
-            npx remotion render Reel out/reel.mp4 --concurrency=4
+            npx remotion render Reel out/reel.mp4
           fi
       - uses: actions/upload-artifact@v4
         with:

@@ -82,7 +82,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
       - name: Render
         working-directory: render
-        run: npx remotion render Reel out/voiced-sample.mp4 --props=public/gen/edl.json --concurrency=4
+        run: npx remotion render Reel out/voiced-sample.mp4 --props=public/gen/edl.json
       - uses: actions/upload-artifact@v4
         with:
           name: voiced-sample
