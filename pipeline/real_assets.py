@@ -18,7 +18,7 @@ from urllib.parse import quote, urlparse
 import requests
 
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
-WIKI_UA = {"User-Agent": "ai-reels-bot/0.2 (educational shorts)"}
+WIKI_UA = {"User-Agent": "ai-reels-bot/0.2 (https://github.com/revaworkspk-dot/ai-reels-bot; educational shorts) python-requests"}
 SI_VERSION = "16.38.1"
 SAFE_PHOTO_HOSTS = ("wikimedia.org", "wikipedia.org", "pexels.com", "pixabay.com", "unsplash.com", "staticflickr.com")
 BLOCK_WORDS = re.compile(r"captcha|robot check|are you a robot|access denied|verify you are human|unusual traffic|"
@@ -133,10 +133,11 @@ def logo(brand: str, out: Path) -> dict | None:
         if not r:
             continue
         page = next(iter(r.json().get("query", {}).get("pages", {}).values()), {})
-        files = [im["title"] for im in page.get("images", []) if "logo" in im["title"].lower()
-                 and not any(w in im["title"].lower() for w in ("commons-logo", "wiki", "edit-clear", "symbol", "icon"))]
         key = re.sub(r"[^a-z0-9]", "", brand.lower())
-        files.sort(key=lambda t: (key not in re.sub(r"[^a-z0-9]", "", t.lower()), not t.lower().endswith(".svg")))
+        files = [im["title"] for im in page.get("images", [])
+                 if key in re.sub(r"[^a-z0-9]", "", im["title"].lower()) and ("logo" in im["title"].lower() or "wordmark" in im["title"].lower())]
+        print(f"logo {brand}: page '{title}' candidates {files[:6]}")
+        files.sort(key=lambda t: ("symbol" in t.lower() or "icon" in t.lower(), not t.lower().endswith(".svg")))
         for ft in files[:3]:
             info = _get("https://en.wikipedia.org/w/api.php", headers=WIKI_UA, params={
                 "action": "query", "format": "json", "titles": ft, "prop": "imageinfo", "iiprop": "url"})
@@ -275,9 +276,14 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True) -> dict | N
     candidates += [(x["img"], x["credit"]) for x in pexels_photos(query)[:4]]
     print(f"photo '{query}': {len(candidates)} candidates")
     for img, credit in candidates:
-        r = _get(img, headers=UA)
-        if not r:
-            print(f"  download failed: {img[:100]}")
+        hdrs = WIKI_UA if any(h in host(img) for h in ("wikimedia.org", "wikipedia.org", "flickr.com")) else UA
+        try:
+            r = requests.get(img, headers=hdrs, timeout=30)
+        except requests.RequestException as e:
+            print(f"  download error {e}: {img[:100]}")
+            continue
+        if r.status_code != 200:
+            print(f"  download {r.status_code}: {img[:100]}")
             continue
         if not _valid_image(r.content, 500)[0]:
             print(f"  too small/invalid: {img[:100]}")
