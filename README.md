@@ -78,7 +78,7 @@ Deployed by the **Deploy Discord bot** workflow, which also registers slash comm
 
 Flow in `#reels`: daily topic cards (or `/scout`, `/make <topic>`) → pick → script with **Approve / Weak hook /
 Too long / Check facts / Different topic** → reel link with **Publish / Redo visuals / Kill**. `/pause`, `/resume`
-toggle the daily scout.
+toggle the daily scout (runs 8:52 AM PKT, cards arrive ~9:00 AM).
 
 Secrets needed: `DISCORD_APP_ID`, `DISCORD_PUBLIC_KEY`, `DISCORD_BOT_TOKEN`, `DISCORD_CHANNEL_ID`,
 `GH_DISPATCH_TOKEN` (fine-grained PAT: this repo, Actions read/write, Contents read), `CLOUDFLARE_API_TOKEN`

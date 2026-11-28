@@ -3,7 +3,7 @@ name: Daily scout
 # Posts today's topic cards to Discord. Pause/resume with /pause and /resume in Discord.
 on:
   schedule:
-    - cron: '17 4 * * *'   # 04:17 UTC daily (change to suit your time zone)
+    - cron: '52 3 * * *'   # 03:52 UTC = 8:52 AM Pakistan time; topic cards land ~9:00 AM PKT
   workflow_dispatch:
 
 permissions:
