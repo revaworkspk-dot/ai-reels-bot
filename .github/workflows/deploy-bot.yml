@@ -32,7 +32,7 @@ jobs:
             [ -z "${!v}" ] && missing="$missing $v"
           done
           if [ -n "$missing" ]; then echo "::error::Missing GitHub secrets:$missing"; exit 1; fi
-      - name: Deploy Worker to bot.reva-works.com
+      - name: Deploy Worker to reelsbot.reva-works.com
         run: npx --yes wrangler@4.169.0 deploy
       - name: Set Worker secrets
         run: |
@@ -48,6 +48,6 @@ jobs:
           sleep 20
           code=$(curl -s -o resp.json -w '%{http_code}' -X PATCH "https://discord.com/api/v10/applications/@me" \
             -H "Authorization: Bot $DISCORD_BOT_TOKEN" -H "Content-Type: application/json" \
-            --data '{"interactions_endpoint_url":"https://bot.reva-works.com"}')
+            --data '{"interactions_endpoint_url":"https://reelsbot.reva-works.com"}')
           echo "Discord responded $code"; [ "$code" = "200" ] || { cat resp.json; exit 1; }
-          echo "✅ Discord bot live at https://bot.reva-works.com" >> "$GITHUB_STEP_SUMMARY"
+          echo "✅ Discord bot live at https://reelsbot.reva-works.com" >> "$GITHUB_STEP_SUMMARY"

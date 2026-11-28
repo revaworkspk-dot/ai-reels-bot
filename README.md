@@ -73,7 +73,7 @@ Default TTS: **`eleven_v3`**, stability 0.5, similarity 0.8, style 0, speed 1.0 
 
 ## Discord control
 
-`worker/` is a Cloudflare Worker at `https://bot.reva-works.com` (Discord interactions endpoint).
+`worker/` is a Cloudflare Worker at `https://reelsbot.reva-works.com` (Discord interactions endpoint).
 Deployed by the **Deploy Discord bot** workflow, which also registers slash commands and points Discord at it.
 
 Flow in `#reels`: daily topic cards (or `/scout`, `/make <topic>`) → pick → script with **Approve / Weak hook /
