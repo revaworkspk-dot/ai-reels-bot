@@ -26,7 +26,15 @@ def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFet
     ]
     if os.environ.get("CLAUDE_MODEL"):
         cmd += ["--model", os.environ["CLAUDE_MODEL"]]
+    if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") and not os.environ.get("ANTHROPIC_API_KEY"):
+        raise ClaudeError("CLAUDE_CODE_OAUTH_TOKEN secret is missing or empty in GitHub (Settings > Secrets > Actions)")
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    try:
+        early = json.loads(p.stdout)
+        if early.get("is_error"):
+            raise ClaudeError(f"{role}: {early.get('result', '')[:800]}")
+    except json.JSONDecodeError:
+        pass
     if p.returncode != 0:
         raise ClaudeError(f"{role} failed ({p.returncode}): {p.stderr[-1500:] or p.stdout[-1500:]}")
     try:
