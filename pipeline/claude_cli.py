@@ -1,0 +1,42 @@
+"""Run Claude Code headless (on the Max subscription via CLAUDE_CODE_OAUTH_TOKEN) and get validated JSON back."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from pathlib import Path
+
+PROMPTS = Path(__file__).resolve().parent / "prompts"
+
+
+class ClaudeError(RuntimeError):
+    pass
+
+
+def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFetch", timeout: int = 900) -> dict:
+    system = (PROMPTS / "channel.md").read_text() + "\n\n" + (PROMPTS / f"{role}.md").read_text()
+    cmd = [
+        "claude", "-p", task,
+        "--output-format", "json",
+        "--json-schema", json.dumps(schema),
+        "--append-system-prompt", system,
+        "--tools", tools,
+        "--allowedTools", tools,
+        "--max-turns", "40",
+    ]
+    if os.environ.get("CLAUDE_MODEL"):
+        cmd += ["--model", os.environ["CLAUDE_MODEL"]]
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    if p.returncode != 0:
+        raise ClaudeError(f"{role} failed ({p.returncode}): {p.stderr[-1500:] or p.stdout[-1500:]}")
+    try:
+        out = json.loads(p.stdout)
+    except json.JSONDecodeError as e:
+        raise ClaudeError(f"{role}: non-JSON output: {p.stdout[-800:]}") from e
+    if out.get("is_error"):
+        raise ClaudeError(f"{role}: {out.get('result', '')[:800]}")
+    data = out.get("structured_output")
+    if data is None:
+        txt = (out.get("result") or "").strip().removeprefix("```json").removesuffix("```")
+        data = json.loads(txt)
+    return data

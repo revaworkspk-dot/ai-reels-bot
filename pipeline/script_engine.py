@@ -1,0 +1,57 @@
+"""Scout -> Writer -> Critic. Three Claude calls per reel."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from pipeline.claude_cli import run_agent
+from pipeline import schemas
+
+COVERED = Path(__file__).resolve().parent.parent / "data" / "covered.json"
+TAG = re.compile(r"\[[^\]]+\]")
+
+
+def covered_titles() -> list[str]:
+    if COVERED.exists():
+        return [c["title"] for c in json.loads(COVERED.read_text())][-200:]
+    return []
+
+
+def scout(focus: str = "") -> list[dict]:
+    task = (
+        "Find today's 5 best reel topics.\n"
+        + (f"Focus area requested by the creator: {focus}\n" if focus else "")
+        + "Already covered (do not repeat):\n- " + "\n- ".join(covered_titles() or ["(nothing yet)"])
+    )
+    out = run_agent("scout", task, schemas.SCOUT)
+    return sorted(out["candidates"], key=lambda c: c.get("score", 0), reverse=True)
+
+
+def write(topic: dict | str) -> dict:
+    t = topic if isinstance(topic, str) else json.dumps(topic, indent=2)
+    return run_agent("writer", f"Write the reel for this topic:\n{t}", schemas.SCRIPT)
+
+
+def critique(script: dict) -> tuple[dict, dict]:
+    out = run_agent("critic", "Check and fix this draft reel script:\n" + json.dumps(script, indent=2), schemas.CRITIC)
+    final = out.get("script") if out["verdict"] == "revised" and out.get("script") else script
+    return final, out
+
+
+def spoken_words(text: str) -> list[str]:
+    return TAG.sub(" ", text).split()
+
+
+def validate(script: dict) -> list[str]:
+    """Cheap structural checks done in code (free) after the Critic."""
+    problems = []
+    joined = " ".join(b["text"] for b in script["beats"])
+    if spoken_words(joined) != spoken_words(script["narration"]):
+        problems.append("beats do not join to the narration")
+    n = len(spoken_words(script["narration"]))
+    if not 75 <= n <= 140:
+        problems.append(f"narration has {n} spoken words (target 90-125)")
+    if sum(b["shot"] == "ai_video" for b in script["beats"]) > 1:
+        problems.append("more than one ai_video beat")
+    return problems

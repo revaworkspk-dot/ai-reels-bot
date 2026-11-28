@@ -1,0 +1,74 @@
+SOURCE = {"type": "object", "properties": {"title": {"type": "string"}, "url": {"type": "string"}}, "required": ["title", "url"]}
+PILLAR = {"type": "string", "enum": ["news", "dark_side", "explainer", "conspiracy"]}
+
+SCOUT = {
+    "type": "object",
+    "properties": {
+        "candidates": {
+            "type": "array", "minItems": 3, "maxItems": 6,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string"},
+                    "pillar": PILLAR,
+                    "hook": {"type": "string"},
+                    "why_now": {"type": "string"},
+                    "angle": {"type": "string"},
+                    "sources": {"type": "array", "items": SOURCE, "minItems": 2},
+                    "novelty": {"type": "number"}, "curiosity": {"type": "number"},
+                    "visual": {"type": "number"}, "breadth": {"type": "number"},
+                    "score": {"type": "number"},
+                },
+                "required": ["title", "pillar", "hook", "why_now", "angle", "sources", "score"],
+            },
+        }
+    },
+    "required": ["candidates"],
+}
+
+BEAT = {
+    "type": "object",
+    "properties": {
+        "text": {"type": "string"},
+        "shot": {"type": "string", "enum": ["hook", "ai_video", "image", "screenshot", "person", "versus", "stat"]},
+        "headline": {"type": "string"},
+        "visual_prompt": {"type": "string"},
+        "url": {"type": "string"},
+        "highlight_text": {"type": "string"},
+        "person_name": {"type": "string"},
+        "person_name_b": {"type": "string"},
+        "role": {"type": "string"},
+        "label_a": {"type": "string"},
+        "label_b": {"type": "string"},
+        "value": {"type": "number"},
+        "prefix": {"type": "string"},
+        "suffix": {"type": "string"},
+        "label": {"type": "string"},
+    },
+    "required": ["text", "shot"],
+}
+
+SCRIPT = {
+    "type": "object",
+    "properties": {
+        "title": {"type": "string"},
+        "pillar": PILLAR,
+        "narration": {"type": "string"},
+        "beats": {"type": "array", "items": BEAT, "minItems": 6, "maxItems": 12},
+        "emphasis_words": {"type": "array", "items": {"type": "string"}},
+        "caption": {"type": "string"},
+        "hashtags": {"type": "array", "items": {"type": "string"}},
+        "sources": {"type": "array", "items": SOURCE, "minItems": 1},
+    },
+    "required": ["title", "pillar", "narration", "beats", "emphasis_words", "caption", "hashtags", "sources"],
+}
+
+CRITIC = {
+    "type": "object",
+    "properties": {
+        "verdict": {"type": "string", "enum": ["pass", "revised", "reject"]},
+        "notes": {"type": "array", "items": {"type": "string"}},
+        "script": SCRIPT,
+    },
+    "required": ["verdict", "notes"],
+}
