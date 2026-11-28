@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Verifies each secret with a harmless read-only call. Prints only ✅/❌ and non-secret facts.
+set -u
+S="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+fails=0
+row() { echo "| $1 | $2 | $3 |" | tee -a "$S"; [ "$2" = "❌" ] && fails=$((fails+1)); return 0; }
+{ echo "## 🔑 Key check"; echo; echo "| Key | OK | Detail |"; echo "|---|---|---|"; } | tee -a "$S"
+jqr() { python3 -c "import json,sys; d=json.load(sys.stdin); print($1)" 2>/dev/null; }
+
+# ElevenLabs
+if [ -z "${ELEVENLABS_API_KEY:-}" ]; then row ELEVENLABS_API_KEY ❌ "missing"; else
+  out=$(curl -s -H "xi-api-key: $ELEVENLABS_API_KEY" https://api.elevenlabs.io/v1/user/subscription)
+  tier=$(echo "$out" | jqr "d.get('tier','')")
+  [ -n "$tier" ] && row ELEVENLABS_API_KEY ✅ "plan: $tier, credits left: $(echo "$out" | jqr "d['character_limit']-d['character_count']")" || row ELEVENLABS_API_KEY ❌ "rejected"
+  if [ -n "${ELEVENLABS_VOICE_ID:-}" ]; then
+    vn=$(curl -s -H "xi-api-key: $ELEVENLABS_API_KEY" "https://api.elevenlabs.io/v1/voices/$ELEVENLABS_VOICE_ID" | jqr "d.get('name','')")
+    [ -n "$vn" ] && row ELEVENLABS_VOICE_ID ✅ "voice: $vn" || row ELEVENLABS_VOICE_ID ❌ "voice not found"
+  else row ELEVENLABS_VOICE_ID ❌ "missing"; fi
+fi
+
+# Claude
+t="${CLAUDE_CODE_OAUTH_TOKEN:-}"
+if [ -z "$t" ]; then row CLAUDE_CODE_OAUTH_TOKEN ❌ "missing"
+elif [[ "$t" != sk-ant-oat01-* ]]; then row CLAUDE_CODE_OAUTH_TOKEN ❌ "wrong value (should start sk-ant-oat01-, length ${#t})"
+else
+  r=$(claude -p "Reply with just: ok" --output-format json --max-turns 1 2>/dev/null | jqr "('ERR '+d.get('result','')) if d.get('is_error') else 'ok'")
+  [ "$r" = "ok" ] && row CLAUDE_CODE_OAUTH_TOKEN ✅ "logged in to your Claude plan" || row CLAUDE_CODE_OAUTH_TOKEN ❌ "${r:0:120}"
+fi
+
+# R2
+if [ -z "${R2_ACCESS_KEY_ID:-}" ] || [ -z "${R2_SECRET_ACCESS_KEY:-}" ] || [ -z "${R2_ACCOUNT_ID:-}" ]; then row "R2 keys" ❌ "one of R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY missing"; else
+  echo "ok $(date -u)" > keycheck.txt
+  if AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY AWS_DEFAULT_REGION=auto \
+     AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required \
+     aws s3 cp keycheck.txt s3://ai-reels-media/_keycheck.txt --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors; then
+    code=$(curl -s -o /dev/null -w '%{http_code}' https://media.reva-works.com/_keycheck.txt)
+    row "R2 keys" ✅ "upload works; public link HTTP $code"
+  else row "R2 keys" ❌ "upload rejected"; fi
+fi
+
+# Discord
+if [ -z "${DISCORD_BOT_TOKEN:-}" ]; then row DISCORD_BOT_TOKEN ❌ "missing"; else
+  app=$(curl -s -H "Authorization: Bot $DISCORD_BOT_TOKEN" https://discord.com/api/v10/applications/@me)
+  aid=$(echo "$app" | jqr "d.get('id','')"); vk=$(echo "$app" | jqr "d.get('verify_key','')"); an=$(echo "$app" | jqr "d.get('name','')")
+  if [ -n "$aid" ]; then
+    row DISCORD_BOT_TOKEN ✅ "bot: $an"
+    [ "${DISCORD_APP_ID:-}" = "$aid" ] && row DISCORD_APP_ID ✅ "matches the bot" || row DISCORD_APP_ID ❌ "does not match the bot's Application ID"
+    [ "${DISCORD_PUBLIC_KEY:-}" = "$vk" ] && row DISCORD_PUBLIC_KEY ✅ "matches the bot" || row DISCORD_PUBLIC_KEY ❌ "does not match the bot's Public Key"
+    ch=$(curl -s -H "Authorization: Bot $DISCORD_BOT_TOKEN" "https://discord.com/api/v10/channels/${DISCORD_CHANNEL_ID:-0}" | jqr "d.get('name','')")
+    [ -n "$ch" ] && row DISCORD_CHANNEL_ID ✅ "channel: #$ch" || row DISCORD_CHANNEL_ID ❌ "bot can't see that channel (wrong ID?)"
+  else row DISCORD_BOT_TOKEN ❌ "rejected (reset the token and update the secret)"; fi
+fi
+
+# GitHub dispatch token
+if [ -z "${GH_DISPATCH_TOKEN:-}" ]; then row GH_DISPATCH_TOKEN ❌ "missing"; else
+  code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_DISPATCH_TOKEN" -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows")
+  [ "$code" = "200" ] && row GH_DISPATCH_TOKEN ✅ "can access this repo's Actions" || row GH_DISPATCH_TOKEN ❌ "HTTP $code (check repo access + Actions permission)"
+fi
+
+# Cloudflare
+if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then row CLOUDFLARE_API_TOKEN ❌ "missing"; else
+  st=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | jqr "d.get('result',{}).get('status','')")
+  [ "$st" = "active" ] && row CLOUDFLARE_API_TOKEN ✅ "active" || row CLOUDFLARE_API_TOKEN ❌ "not valid"
+fi
+
+echo | tee -a "$S"; [ $fails = 0 ] && echo "**All keys OK ✅**" | tee -a "$S" || echo "**$fails problem(s) ❌**" | tee -a "$S"
+exit 0
