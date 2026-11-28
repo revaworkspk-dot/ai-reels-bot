@@ -19,8 +19,12 @@ def covered_titles() -> list[str]:
 
 
 def scout(focus: str = "") -> list[dict]:
+    from pipeline import trends
+    signals = trends.collect()
     task = (
         "Find today's 5 best reel topics.\n"
+        + ("\nLIVE TREND SIGNALS (fetched minutes ago - use these popularity numbers to judge what's hot; you may pick "
+           "from them or from your own search, but verify facts with sources):\n" + signals + "\n\n" if signals else "")
         + (f"Focus area requested by the creator: {focus}\n" if focus else "")
         + "Already covered (do not repeat):\n- " + "\n- ".join(covered_titles() or ["(nothing yet)"])
     )

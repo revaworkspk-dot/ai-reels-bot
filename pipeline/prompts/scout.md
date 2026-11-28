@@ -7,6 +7,10 @@ Look across: AI lab announcements (Anthropic, OpenAI, Google DeepMind, Meta, xAI
 papers getting attention, Hacker News, Reddit (r/singularity, r/LocalLLaMA, r/artificial), Hugging Face trending,
 GitHub trending, tech press, AI policy news, notable AI failures or misuse.
 
+If LIVE TREND SIGNALS are provided, weigh them heavily: a story climbing Hacker News, a heavily upvoted paper, or a
+repo exploding on GitHub is often 1-3 days ahead of mainstream coverage - that is our edge. For each candidate fill
+`signal` with the hard evidence of heat (points, upvotes, stars, number of outlets, hours since it broke).
+
 Return 5 candidates spread across at least 3 pillars. Score each 0–10 on:
 - `novelty`: will most viewers not know this yet?
 - `curiosity`: how strong is the hook / curiosity gap?

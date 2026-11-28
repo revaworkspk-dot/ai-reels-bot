@@ -58,7 +58,8 @@ PILLAR_EMOJI = {"news": "📰", "dark_side": "🕳️", "explainer": "🧠", "co
 
 
 def topics(cands: list[dict]) -> None:
-    lines = [f"**{i + 1}. {PILLAR_EMOJI.get(c['pillar'], '•')} {c['title']}**  `{c['score']}`\n> {c['hook']}\n{c.get('why_now', '')[:180]}"
+    lines = [f"**{i + 1}. {PILLAR_EMOJI.get(c['pillar'], '•')} {c['title']}**  `{c['score']}`\n> {c['hook']}\n"
+             + (f"🔥 {c['signal'][:120]}\n" if c.get("signal") else "") + f"{c.get('why_now', '')[:160]}"
              for i, c in enumerate(cands)]
     btns = [_btn(f"{i + 1}. {c['title'][:60]}", f"pick|{run_id()}|{i}", 1) for i, c in enumerate(cands[:5])]
     btns.append(_btn("🔄 New topics", "rescout|0", 2))

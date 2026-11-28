@@ -71,6 +71,7 @@ jobs:
       ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
       ELEVENLABS_TTS_MODEL: ${{ vars.ELEVENLABS_TTS_MODEL }}
       CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+      GITHUB_TOKEN: ${{ github.token }}
       BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}

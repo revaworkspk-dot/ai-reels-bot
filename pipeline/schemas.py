@@ -13,6 +13,7 @@ SCOUT = {
                     "pillar": PILLAR,
                     "hook": {"type": "string"},
                     "why_now": {"type": "string"},
+                    "signal": {"type": "string", "description": "Hard popularity evidence, e.g. 'HN #2 · 900 pts · 3h' or '40 outlets in 12h'"},
                     "angle": {"type": "string"},
                     "sources": {"type": "array", "items": SOURCE, "minItems": 2},
                     "novelty": {"type": "number"}, "curiosity": {"type": "number"},

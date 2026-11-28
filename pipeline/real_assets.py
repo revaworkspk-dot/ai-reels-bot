@@ -99,6 +99,28 @@ def pexels_photos(query: str) -> list[dict]:
     return [{"img": p["src"]["large2x"], "credit": f"Pexels · {p.get('photographer', '')}"} for p in (r.json().get("photos", []) if r else [])]
 
 
+SPACE_RE = re.compile(r"\b(space|nasa|rocket|satellite|orbit|mars|moon|lunar|astronaut|spacex|starlink|telescope|galaxy|planet|iss)\b", re.I)
+
+
+def nasa_media(query: str, media: str = "image") -> list[dict]:
+    """NASA Image & Video Library: public domain. Only used for space-related queries."""
+    r = _get("https://images-api.nasa.gov/search", params={"q": query, "media_type": media}, headers=WIKI_UA)
+    out = []
+    for it in ((r.json().get("collection") or {}).get("items", []) if r else [])[:8]:
+        d = (it.get("data") or [{}])[0]
+        if media == "image":
+            link = next((l["href"] for l in it.get("links", []) if l.get("render") == "image"), None)
+            if link:
+                out.append({"img": link.replace("~thumb", "~large"), "credit": f"NASA · {d.get('center', '')}".strip(" ·")})
+        else:
+            coll = _get(it.get("href", ""), headers=WIKI_UA)
+            files = coll.json() if coll else []
+            mp4 = next((f for f in files if f.endswith("~mobile.mp4")), None) or next((f for f in files if f.endswith(".mp4")), None)
+            if mp4:
+                out.append({"url": mp4.replace("http://", "https://"), "credit": "NASA"})
+    return out
+
+
 # ---------------------------------------------------------------- logos
 _si_index: dict[str, str] | None = None
 
@@ -285,6 +307,8 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True) -> dict | N
     for it in brave_images(f"{query} site:commons.wikimedia.org")[:5]:
         if any(h in host(it["img"]) for h in SAFE_PHOTO_HOSTS):
             candidates.append((it["img"], "Wikimedia Commons"))
+    if SPACE_RE.search(query):
+        candidates = [(x["img"], x["credit"]) for x in nasa_media(query)[:4]] + candidates
     candidates += [(x["img"], x["credit"]) for x in openverse_images(query)[:6]]
     candidates += [(x["img"], x["credit"]) for x in pexels_photos(query)[:4]]
     print(f"photo '{query}': {len(candidates)} candidates")
@@ -326,6 +350,8 @@ def broll(query: str, out: Path) -> dict | None:
                     picks.append((files[0]["link"], (files[0]["width"] or 0) > (files[0]["height"] or 0), f"Pexels · {v.get('user', {}).get('name', '')}"))
             if picks:
                 break
+    if not picks and SPACE_RE.search(query):
+        picks += [(v["url"], True, v["credit"]) for v in nasa_media(query, "video")[:3]]
     pkey = os.environ.get("PIXABAY_API_KEY")
     if not picks and pkey:
         r = _get("https://pixabay.com/api/videos/", params={"key": pkey, "q": query, "per_page": 10, "safesearch": "true"})
