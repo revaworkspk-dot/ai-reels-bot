@@ -12,5 +12,14 @@
     "hook_style": null,
     "caption_style": null,
     "series": null
+  },
+  {
+    "title": "Claude Code \"Sabotage\"? What The Test Found",
+    "pillar": "news",
+    "date": "2026-11-28",
+    "format": "countdown",
+    "hook_style": "cold_open",
+    "caption_style": null,
+    "series": ""
   }
 ]
