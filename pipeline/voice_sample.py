@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from pipeline.elevenlabs_client import ElevenLabs  # noqa: E402
+from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "render" / "public"
@@ -44,7 +44,7 @@ def main() -> int:
     ap.add_argument("--images", action="store_true", help="generate visuals for shots that have a 'prompt'")
     ap.add_argument("--video", action="store_true", help="generate video clips for shots with a 'videoPrompt'")
     ap.add_argument("--audio-fx", action="store_true", help="generate SFX + music bed with ElevenLabs")
-    ap.add_argument("--model", default=os.environ.get("ELEVENLABS_TTS_MODEL", "eleven_multilingual_v2"))
+    ap.add_argument("--model", default=os.environ.get("ELEVENLABS_TTS_MODEL") or "eleven_multilingual_v2")
     a = ap.parse_args()
 
     voice_id = os.environ["ELEVENLABS_VOICE_ID"]
@@ -54,8 +54,9 @@ def main() -> int:
     gen.mkdir(parents=True, exist_ok=True)
 
     old_words = edl["words"]
-    text = " ".join(w["text"] for w in old_words)
-    audio, new_words = el.tts_with_timestamps(text, voice_id, model_id=a.model)
+    text = clean_for_tts(" ".join(w["text"] for w in old_words))
+    vs = {k: float(os.environ[f"VOICE_{k.upper()}"]) for k in ("stability", "similarity", "style", "speed") if os.environ.get(f"VOICE_{k.upper()}")}
+    audio, new_words = el.tts_with_timestamps(text, voice_id, model_id=a.model, **vs)
     (gen / "voice.mp3").write_bytes(audio)
     if len(new_words) != len(old_words):
         print(f"warning: word count changed {len(old_words)} -> {len(new_words)}; aligning by position", file=sys.stderr)

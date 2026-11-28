@@ -1,0 +1,30 @@
+name: Voice test (compare settings)
+
+on:
+  workflow_dispatch:
+    inputs:
+      line:
+        description: 'Optional custom line to read (blank = default test lines)'
+        required: false
+        default: ''
+
+jobs:
+  voice-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
+      VOICE_TEST_LINE: ${{ inputs.line }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipeline/requirements.txt
+      - run: python pipeline/voice_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-test
+          path: voice-test/
+          retention-days: 7

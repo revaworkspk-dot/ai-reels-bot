@@ -5,6 +5,7 @@ Auth: env ELEVENLABS_API_KEY. Every generation spends credits on the user's acco
 from __future__ import annotations
 
 import base64
+import re
 import os
 import time
 from dataclasses import dataclass
@@ -54,10 +55,10 @@ class ElevenLabs:
         text: str,
         voice_id: str,
         model_id: str = "eleven_multilingual_v2",
-        stability: float = 0.4,
-        similarity: float = 0.85,
-        style: float = 0.35,
-        speed: float = 1.08,
+        stability: float = 0.55,
+        similarity: float = 0.8,
+        style: float = 0.0,
+        speed: float = 1.0,
     ) -> tuple[bytes, list[TimedWord]]:
         """Returns (mp3 bytes, word timings). Word timings come from the character alignment."""
         body = {
@@ -137,6 +138,21 @@ class ElevenLabs:
             **extra,
         }
         return self._generate_media("video", body, poll_every=8, max_wait=900)
+
+
+ACRONYMS = {"AI", "AGI", "GPU", "GPUS", "CEO", "API", "LLM", "LLMS", "US", "UK", "EU", "OK", "NASA", "IBM", "TV"}
+
+
+def clean_for_tts(text: str) -> str:
+    """Normalise script text so the voice reads it naturally (no shouted ALL-CAPS words, no markup)."""
+    text = text.replace("*", "")
+    def fix(m: re.Match) -> str:
+        w = m.group(0)
+        return w if w.upper() in ACRONYMS or len(w) <= 1 else w.lower()
+    text = re.sub(r"\b[A-Z]{2,}\b", fix, text)
+    # capitalise sentence starts again after lower-casing
+    text = re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), text)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def words_from_alignment(chars: list[str], starts: list[float], ends: list[float]) -> list[TimedWord]:
