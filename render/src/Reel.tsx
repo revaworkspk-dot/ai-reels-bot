@@ -13,11 +13,11 @@ import {SeriesBadge} from './components/SeriesBadge';
 
 const SFX_FILE: Record<SfxCue['type'], string> = {
   whoosh: 'sample/sfx/whoosh.wav', hit: 'sample/sfx/hit.wav', riser: 'sample/sfx/riser.wav',
-  bass: 'sample/sfx/bass.wav', glitch: 'sample/sfx/glitch.wav',
+  bass: 'sample/sfx/bass.wav', glitch: 'sample/sfx/glitch.wav', stinger: 'sample/sfx/hit.wav',
 };
 // Mix ceilings per effect type: voice > SFX > music.
-const SFX_MAX: Record<SfxCue['type'], number> = {whoosh: 0.28, glitch: 0.3, riser: 0.45, hit: 0.7, bass: 0.85};
-const SFX_LEN: Record<SfxCue['type'], number> = {whoosh: 0.9, hit: 1.6, riser: 2.6, bass: 2.6, glitch: 0.7};
+const SFX_MAX: Record<SfxCue['type'], number> = {whoosh: 0.28, glitch: 0.3, riser: 0.45, hit: 0.7, bass: 0.85, stinger: 0.7};
+const SFX_LEN: Record<SfxCue['type'], number> = {whoosh: 0.9, hit: 1.6, riser: 2.6, bass: 2.6, glitch: 0.7, stinger: 2.5};
 
 export const Reel: React.FC<EDL> = (edl) => {
   const f = useCurrentFrame();
@@ -84,7 +84,7 @@ export const Reel: React.FC<EDL> = (edl) => {
         return (
           <Sequence key={`sfx${i}`} from={from} durationInFrames={Math.round(SFX_LEN[c.type] * FPS)}>
             {/* Duck effects while the voice is speaking so Titan always wins. */}
-            <Audio src={asset(edl.sfxFiles?.[c.type] ?? SFX_FILE[c.type])}
+            <Audio src={asset(c.src ?? edl.sfxFiles?.[c.type] ?? SFX_FILE[c.type])}
               volume={(fr) => base * (edl.voiceover && speakingAt(from + fr) ? 0.55 : 1)} />
           </Sequence>
         );

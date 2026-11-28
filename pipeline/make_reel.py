@@ -22,6 +22,7 @@ from pipeline import real_assets as R  # noqa: E402
 from pipeline.build_edl import build  # noqa: E402
 from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts  # noqa: E402
 from pipeline import discord  # noqa: E402
+from pipeline import sound  # noqa: E402
 import requests  # noqa: E402
 
 GEN = ROOT / "render" / "public" / "gen"
@@ -131,10 +132,14 @@ def voice_stage(script: dict, style: str = "default") -> int:
     (GEN / "words.json").write_text(json.dumps([w.__dict__ for w in words]))
     # ElevenLabs' usage counter lags; TTS is billed per character, so report the characters sent.
     spent = len(text)  # TTS bills per character; the shared balance double-counts parallel runs
+    music, mcost = sound.make_music(el, script, words, GEN / "music.mp3")
+    spent += mcost
+    preview = sound.preview_mix(GEN / "voice.mp3", music, GEN / "voice_mix.mp3") if music else GEN / "voice.mp3"
     dur = words[-1].end if words else 0
     summary(f"## 🎙️ Voice preview ({style})\n\n{dur:.1f}s · **credits: {spent:,}**\n")
     save("voice.json", {"style": style, "credits": spent, "duration": dur})
-    discord.voice(script["title"], GEN / "voice.mp3", dur, spent, style)
+    genre = (script.get("audio") or {}).get("genre", "") if music else ""
+    discord.voice(script["title"], preview, dur, spent, style + (f" · 🎵 {genre}" if genre else ""))
     return spent
 
 
@@ -143,6 +148,9 @@ def load_voice(voice_run: str) -> list:
     base = f"{discord.MEDIA}/reels/{voice_run}"
     GEN.mkdir(parents=True, exist_ok=True)
     (GEN / "voice.mp3").write_bytes(requests.get(f"{base}/voice.mp3", timeout=60).content)
+    m = requests.get(f"{base}/music.mp3", timeout=60)
+    if m.status_code == 200 and len(m.content) > 10000:
+        (GEN / "music.mp3").write_bytes(m.content)
     return [TimedWord(**w) for w in requests.get(f"{base}/words.json", timeout=30).json()]
 
 
@@ -232,7 +240,14 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
         browser.close()
 
     cover = cover_assets(script)
-    music, sfx_files = pick_library_audio(script.get("pillar", "news"))
+    if not (GEN / "music.mp3").exists():
+        m, mcost = sound.make_music(el, script, words, GEN / "music.mp3")
+        spent += mcost
+    lib_music, lib_sfx = pick_library_audio(script.get("pillar", "news"))
+    music = "gen/music.mp3" if (GEN / "music.mp3").exists() else lib_music
+    reel_sfx, stingers, scost = sound.make_sfx(el, script, words, GEN)
+    spent += scost
+    sfx_files = {**lib_sfx, **reel_sfx}
     edl = build(script, words, assets, "gen/voice.mp3", music)
     edl["cutoutStyle"] = "paper" if script.get("pillar") in ("dark_side", "conspiracy") else "neon"
     edl["captionStyle"] = script.get("caption_style") or "block"
@@ -251,7 +266,8 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     summary(f"Real-world shots: **{real}/{len(edl['shots'])}**\n")
     if sfx_files:
         edl["sfxFiles"] = sfx_files
-    if music.startswith("http"):
+    edl["sfx"] = edl.get("sfx", []) + stingers
+    if music.startswith("http") or music.startswith("gen/"):
         edl["music"].update(volume=0.22, duckVolume=0.08)
     (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
     summary(f"## 🎬 Media\n\n{len(assets)} visuals · {edl['durationSec']}s · **ElevenLabs credits spent: {spent:,}**\n")

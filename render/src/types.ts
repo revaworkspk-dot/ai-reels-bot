@@ -63,9 +63,9 @@ export type Shot = {
 
 export type CollageElement = {src: string; cut?: boolean; kind?: 'person' | 'logo' | 'photo'; label?: string};
 
-export type SfxType = 'whoosh' | 'hit' | 'riser' | 'bass' | 'glitch';
+export type SfxType = 'whoosh' | 'hit' | 'riser' | 'bass' | 'glitch' | 'stinger';
 
-export type SfxCue = {at: number; type: SfxType; volume?: number};
+export type SfxCue = {at: number; type: SfxType; volume?: number; src?: string};
 
 export type Theme = {
   primary: string; // main neon (active caption word, outlines, grid)

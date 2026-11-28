@@ -150,7 +150,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh reels/${{ github.run_id }} render/out/reel.mp4 render/out/cover-a.png render/out/cover-b.png work/script.json work/scout.json render/public/gen/edl.json render/public/gen/voice.mp3 render/public/gen/words.json
+        run: scripts/publish-to-r2.sh reels/${{ github.run_id }} render/out/reel.mp4 render/out/cover-a.png render/out/cover-b.png work/script.json work/scout.json render/public/gen/edl.json render/public/gen/voice.mp3 render/public/gen/words.json render/public/gen/music.mp3
       - name: Remember suggested topics
         if: always() && hashFiles('work/suggested.json') != ''
         env:

@@ -114,6 +114,11 @@ class ElevenLabs:
             body["duration_seconds"] = duration_seconds
         return self._req("POST", "v1/sound-generation", params={"output_format": "mp3_44100_128"}, json=body).content
 
+    def music_plan(self, plan: dict) -> bytes:
+        """Compose music from a section plan (exact section durations, local styles per section)."""
+        body = {"composition_plan": plan, "respect_sections_durations": True}
+        return self._req("POST", "v1/music", params={"output_format": "mp3_44100_128"}, json=body).content
+
     def music(self, prompt: str, length_ms: int = 45000, instrumental: bool = True) -> bytes:
         body = {"prompt": prompt, "music_length_ms": length_ms, "force_instrumental": instrumental}
         return self._req("POST", "v1/music", params={"output_format": "mp3_44100_128"}, json=body).content

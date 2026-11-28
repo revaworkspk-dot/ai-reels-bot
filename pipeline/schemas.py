@@ -78,6 +78,17 @@ SCRIPT = {
             "texture": {"type": "string", "enum": ["money", "servers", "documents", "code", "city", "chips", "robots", "space",
                                                     "crowd", "phone", "factory", "stock market", "newspaper"]}},
             "required": ["text", "texture"]},
+        "audio": {"type": "object", "description": "Per-reel sound design", "properties": {
+            "genre": {"type": "string", "enum": ["deep house", "tech house", "dark synth", "industrial", "eerie ambient glitch",
+                                                  "phonk", "trap", "cinematic tension", "lo-fi electronic", "synthwave"]},
+            "mood": {"type": "string", "description": "3-6 words, e.g. 'tense, sleek, ominous'"},
+            "styles": {"type": "array", "items": {"type": "string"}, "maxItems": 5,
+                       "description": "extra production cues, e.g. '120 bpm', 'rolling sub bass', 'glitchy hats'"},
+            "sfx_style": {"type": "string", "description": "texture for transition SFX, e.g. 'digital cyber', 'cinematic heavy', 'glitchy data'"},
+            "stingers": {"type": "array", "maxItems": 2, "items": {"type": "object", "properties": {
+                "beat": {"type": "integer"}, "prompt": {"type": "string", "description": "one short sound, e.g. 'cash register cha-ching'"}},
+                "required": ["beat", "prompt"]}}},
+            "required": ["genre", "mood", "sfx_style"]},
         "format": {"type": "string"},
         "hook_style": {"type": "string"},
         "series": {"type": "string"},

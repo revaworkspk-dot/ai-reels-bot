@@ -52,3 +52,12 @@ COVER (thumbnail): fill `cover` with
 - `person`: the real public figure at the centre (face = most taps), if there is one.
 - `brand`: the main company/product, if any.
 - `texture`: the backdrop that fits the story (money for finance, servers for compute, documents for leaks/conspiracy...).
+
+AUDIO (composed fresh for every reel): fill `audio`:
+- `genre` from the channel palette, matched to the story: deep house / tech house for news, launches, explainers;
+  dark synth / industrial for dark side, failures, surveillance; eerie ambient glitch for conspiracy and mysteries;
+  phonk / trap for hype and rivalries; cinematic tension for big serious stories. Always electronic and modern.
+- `mood` (3-6 words) and up to 5 `styles` production cues (bpm, bass, drums, textures).
+- `sfx_style`: one texture for this reel's transition sounds (e.g. "digital cyber", "glitchy data", "cinematic heavy").
+- `stingers`: 0-2 story-specific sounds on key beats (beat index + prompt), e.g. "cash register cha-ching" on a money
+  reveal, "alarm siren" for a hack, "crowd gasp" on the twist. Only where it genuinely punches.
