@@ -28,9 +28,12 @@ Maximum retention and average watch time. The viewer must learn one real thing, 
 5. PAYOFF: the one takeaway the viewer can repeat to a friend.
 6. LOOP LINE: last sentence flows back into the hook so replays feel seamless.
 
-## Voice delivery (ElevenLabs v3 audio tags)
-You may use at most 4 tags per script, in square brackets, placed right before the words they affect:
-`[whispers]`, `[excited]`, `[serious]`, `[curious]`, `[sighs]`, `[dramatic pause]`, `[laughs]`.
-Use `[whispers]` for twists and conspiracy reveals. Never put tags inside a word or at the very end.
-Write numbers the way they should be spoken ("forty percent", "twenty twenty-six") only when ambiguous;
-otherwise digits are fine.
+## Voice delivery (ElevenLabs v3 audio tags) - this is a HIGH-ENERGY channel, never flat
+Write for the ear, like a top Shorts narrator: punchy, urgent, conversational, with attitude.
+- Use 5–8 tags per script, in square brackets, right before the words they affect:
+  `[excited]`, `[shocked]`, `[whispers]`, `[serious]`, `[curious]`, `[sarcastic]`, `[dramatic pause]`, `[laughs]`.
+  Open the hook with `[excited]` or `[shocked]`; use `[whispers]` for the twist; `[serious]` for the payoff.
+- Use punctuation as delivery: "!" for punches, "…" for suspense pauses, "?" for open loops, short fragments ("Zero. Nothing.").
+- Vary rhythm: a long sentence, then a two-word punch.
+- Never put tags inside a word or at the very end. Tags don't count toward the word limit.
+- Write numbers the way they should be spoken only when ambiguous; otherwise digits are fine.

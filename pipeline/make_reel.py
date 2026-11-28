@@ -82,14 +82,51 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
     return final
 
 
-def media_stage(script: dict, ai_video: bool) -> dict:
+VOICE_STYLES = {  # eleven_v3 stability: 0.0 Creative (most expressive), 0.5 Natural, 1.0 Robust (steadiest)
+    "default": dict(stability=0.5, similarity=0.8, style=0.0, speed=1.0),  # your pick from the voice test
+    "energy": dict(stability=0.0, similarity=0.75, style=0.0, speed=1.1),
+    "calm": dict(stability=0.5, similarity=0.85, style=0.0, speed=1.0),
+    "same": dict(stability=0.5, similarity=0.8, style=0.0, speed=1.0),
+    "calm_robust": dict(stability=1.0, similarity=0.85, style=0.0, speed=1.0),
+}
+
+
+def voice_stage(script: dict, style: str = "default") -> int:
+    """Generate only the voiceover + word timings, post it to Discord for approval. Returns credits spent."""
+    el = ElevenLabs()
+    GEN.mkdir(parents=True, exist_ok=True)
+    before = el.subscription().get("character_count", 0)
+    audio, words = el.tts_with_timestamps(clean_for_tts(script["narration"]), os.environ["ELEVENLABS_VOICE_ID"],
+                                          **VOICE_STYLES.get(style, VOICE_STYLES["default"]))
+    (GEN / "voice.mp3").write_bytes(audio)
+    (GEN / "words.json").write_text(json.dumps([w.__dict__ for w in words]))
+    spent = el.subscription().get("character_count", 0) - before
+    dur = words[-1].end if words else 0
+    summary(f"## 🎙️ Voice preview ({style})\n\n{dur:.1f}s · **credits: {spent:,}**\n")
+    save("voice.json", {"style": style, "credits": spent, "duration": dur})
+    discord.voice(script["title"], GEN / "voice.mp3", dur, spent, style)
+    return spent
+
+
+def load_voice(voice_run: str) -> list:
+    from pipeline.elevenlabs_client import TimedWord
+    base = f"{discord.MEDIA}/reels/{voice_run}"
+    GEN.mkdir(parents=True, exist_ok=True)
+    (GEN / "voice.mp3").write_bytes(requests.get(f"{base}/voice.mp3", timeout=60).content)
+    return [TimedWord(**w) for w in requests.get(f"{base}/words.json", timeout=30).json()]
+
+
+def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     el = ElevenLabs()
     GEN.mkdir(parents=True, exist_ok=True)
     before = el.subscription().get("character_count", 0)
 
-    # voice (v3, tags kept for delivery; ALL-CAPS normalised)
-    audio, words = el.tts_with_timestamps(clean_for_tts(script["narration"]), os.environ["ELEVENLABS_VOICE_ID"])
-    (GEN / "voice.mp3").write_bytes(audio)
+    if voice_run:  # reuse the approved voiceover - no new voice credits
+        words = load_voice(voice_run)
+    else:
+        audio, words = el.tts_with_timestamps(clean_for_tts(script["narration"]), os.environ["ELEVENLABS_VOICE_ID"],
+                                              **VOICE_STYLES["default"])
+        (GEN / "voice.mp3").write_bytes(audio)
 
     assets: dict[int, dict] = {}
     from playwright.sync_api import sync_playwright
@@ -147,7 +184,9 @@ def remember(script: dict) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["scout", "script", "full"], default="script")
+    ap.add_argument("--mode", choices=["scout", "script", "voice", "full"], default="script")
+    ap.add_argument("--voice-style", default="default", choices=list(VOICE_STYLES))
+    ap.add_argument("--voice-run", default="", help="reuse the approved voice from this run id")
     ap.add_argument("--scout-url", default="", help="pick a topic from a previous scout.json")
     ap.add_argument("--pick", type=int, default=0)
     ap.add_argument("--revise-url", default="", help="revise a previous script.json using --feedback")
@@ -175,10 +214,14 @@ def main() -> int:
         script = script_stage(cands[min(a.pick, len(cands) - 1)], "")
     else:
         script = script_stage(a.topic.strip(), a.focus.strip())
+    if a.mode == "voice":
+        if GEN.exists():
+            shutil.rmtree(GEN)
+        voice_stage(script, a.voice_style)
     if a.mode == "full":
         if GEN.exists():
             shutil.rmtree(GEN)
-        media_stage(script, ai_video=not a.no_ai_video)
+        media_stage(script, ai_video=not a.no_ai_video, voice_run=a.voice_run)
     if a.remember:
         remember(script)
     return 0

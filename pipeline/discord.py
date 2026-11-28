@@ -34,14 +34,21 @@ def _rows(buttons: list[dict]) -> list[dict]:
     return [{"type": 1, "components": buttons[i:i + 5]} for i in range(0, len(buttons), 5)]
 
 
-def post(content: str = "", embeds: list | None = None, buttons: list[dict] | None = None) -> None:
+def post(content: str = "", embeds: list | None = None, buttons: list[dict] | None = None, file=None) -> None:
     if not enabled():
         print("[discord] not configured, skipping post")
         return
     body = {"content": content[:2000], "embeds": embeds or [], "components": _rows(buttons or []),
             "allowed_mentions": {"parse": []}}
-    r = requests.post(f"{API}/channels/{os.environ['DISCORD_CHANNEL_ID']}/messages", json=body, timeout=20,
-                      headers={"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"})
+    url = f"{API}/channels/{os.environ['DISCORD_CHANNEL_ID']}/messages"
+    headers = {"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"}
+    if file:
+        import json as _json
+        with open(file, "rb") as fh:
+            r = requests.post(url, headers=headers, timeout=60, data={"payload_json": _json.dumps(body)},
+                              files={"files[0]": (os.path.basename(str(file)), fh, "audio/mpeg")})
+    else:
+        r = requests.post(url, json=body, timeout=20, headers=headers)
     if r.status_code >= 300:
         print(f"[discord] post failed {r.status_code}: {r.text[:300]}")
 
@@ -69,9 +76,18 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
             f"\n\n**Sources**\n{srcs}" + (f"\n\n⚠️ {'; '.join(problems)}" if problems else ""))
     rid = run_id()
     post(embeds=[{"title": f"📝 {s['title']}", "description": desc[:4000], "color": GREEN, "url": run_url()}],
-         buttons=[_btn("✅ Approve → make reel", f"approve|{rid}", 3),
+         buttons=[_btn("✅ Approve → voice preview", f"approve|{rid}", 3),
                   _btn("✏️ Weak hook", f"revise|{rid}|hook"), _btn("✏️ Too long", f"revise|{rid}|long"),
                   _btn("✏️ Check facts", f"revise|{rid}|facts"), _btn("🔄 Different topic", "rescout|0", 4)])
+
+
+def voice(title: str, path, duration: float, credits: int, style: str) -> None:
+    rid = run_id()
+    post(content=f"🎙️ **Voice preview: {title}**\n`{duration:.0f}s · style: {style} · {credits:,} credits` - listen, then choose:",
+         file=path,
+         buttons=[_btn("✅ Voice good → make video", f"voiceok|{rid}", 3),
+                  _btn("🔥 More energy", f"voicere|{rid}|energy"), _btn("😌 Calmer", f"voicere|{rid}|calm"),
+                  _btn("🔁 Redo same", f"voicere|{rid}|same"), _btn("✏️ Edit script", f"revise|{rid}|long")])
 
 
 def reel(title: str, video_url: str, duration: float, credits: int) -> None:

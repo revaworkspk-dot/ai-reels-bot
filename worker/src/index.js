@@ -67,8 +67,14 @@ async function onButton(i, env, ctx) {
       ctx.waitUntil(run(env, { mode: "scout" }));
       return stamp(`🔄 **${who}** asked for new topics. Scouting…`);
     case "approve":
-      ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json") }));
-      return stamp(`✅ **${who}** approved. Voicing, generating visuals and rendering (~20-25 min)…`);
+      ctx.waitUntil(run(env, { mode: "voice", script_url: media(env, rid, "script.json") }));
+      return stamp(`✅ **${who}** approved the script. Recording the voice preview (~2 min, ~800 credits)…`);
+    case "voiceok":
+      ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json"), voice_run: rid }));
+      return stamp(`✅ **${who}** approved the voice. Generating visuals + rendering on this voice (~12 min)…`);
+    case "voicere":
+      ctx.waitUntil(run(env, { mode: "voice", script_url: media(env, rid, "script.json"), voice_style: arg }));
+      return stamp(`🎙️ **${who}** asked for a ${arg === "same" ? "fresh" : arg} take. Re-recording…`);
     case "revise":
       ctx.waitUntil(run(env, { mode: "script", revise_url: media(env, rid, "script.json"), feedback: arg }));
       return stamp(`✏️ **${who}** requested changes (${arg}). Rewriting…`);

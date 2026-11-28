@@ -6,7 +6,7 @@ on:
       mode:
         description: 'scout = topic cards to Discord. script = write + fact-check (no ElevenLabs credits). full = voice, visuals, render, upload.'
         type: choice
-        options: [scout, script, full]
+        options: [scout, script, voice, full]
         default: script
       topic:
         description: 'Optional: your own topic (blank = Scout picks the best one today)'
@@ -34,6 +34,14 @@ on:
         default: ''
       feedback:
         description: 'Internal (Discord): revision feedback (hook / long / facts / visuals / free text)'
+        required: false
+        default: ''
+      voice_style:
+        description: 'Voice mode: default / energy / calm / same'
+        required: false
+        default: 'default'
+      voice_run:
+        description: 'Internal (Discord): reuse the approved voice from this run id'
         required: false
         default: ''
       resume_run_id:
@@ -81,6 +89,8 @@ jobs:
         run: |
           if [ "${{ inputs.mode }}" = "full" ]; then
             pip install -r pipeline/requirements-full.txt && python -m playwright install --with-deps chromium
+          elif [ "${{ inputs.mode }}" = "voice" ]; then
+            pip install -r pipeline/requirements.txt
           else
             pip install -r pipeline/requirements.txt
           fi
@@ -107,6 +117,8 @@ jobs:
           ARGS="--mode ${{ inputs.mode }}"
           [ -n "$SCOUT_URL" ] && ARGS="$ARGS --scout-url $SCOUT_URL --pick ${{ inputs.pick }}"
           [ -n "$REVISE_URL" ] && ARGS="$ARGS --revise-url $REVISE_URL"
+          [ -n "${{ inputs.voice_run }}" ] && ARGS="$ARGS --voice-run ${{ inputs.voice_run }}"
+          ARGS="$ARGS --voice-style ${{ inputs.voice_style || 'default' }}"
           if [ -n "$SCRIPT_URL" ]; then
             mkdir -p work && curl -fsSL "$SCRIPT_URL" -o work/approved.json && ARGS="$ARGS --script-file work/approved.json"
           fi
@@ -126,7 +138,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh reels/${{ github.run_id }} render/out/reel.mp4 work/script.json work/scout.json render/public/gen/edl.json render/public/gen/voice.mp3
+        run: scripts/publish-to-r2.sh reels/${{ github.run_id }} render/out/reel.mp4 work/script.json work/scout.json render/public/gen/edl.json render/public/gen/voice.mp3 render/public/gen/words.json
       - name: Notify Discord
         if: always()
         run: |
