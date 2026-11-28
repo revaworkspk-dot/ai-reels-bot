@@ -47,6 +47,13 @@ jobs:
           [ -n "$MODEL" ] && ARGS="$ARGS --model $MODEL"
           [ "${{ inputs.audio }}" = "true" ] && ARGS="$ARGS --audio"
           python pipeline/gen_clip.py $ARGS --prompt "$PROMPT"
+      - name: Publish links (R2)
+        if: always()
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: scripts/publish-to-r2.sh clips clip-output/*
       - uses: actions/upload-artifact@v4
         with:
           name: generated-clip

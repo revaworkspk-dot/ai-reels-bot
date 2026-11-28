@@ -32,6 +32,13 @@ jobs:
           else
             npx remotion render Reel out/reel.mp4
           fi
+      - name: Publish links (R2)
+        if: always()
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: cd .. && scripts/publish-to-r2.sh renders render/out/reel.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: reel

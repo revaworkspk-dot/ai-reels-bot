@@ -23,6 +23,13 @@ jobs:
           python-version: '3.12'
       - run: pip install -r pipeline/requirements.txt
       - run: python pipeline/voice_test.py
+      - name: Publish links (R2)
+        if: always()
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: scripts/publish-to-r2.sh voice-tests voice-test/*.mp3
       - uses: actions/upload-artifact@v4
         with:
           name: voice-test
