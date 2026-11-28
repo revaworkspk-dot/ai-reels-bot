@@ -1,0 +1,155 @@
+"""End-to-end: scout -> write -> critic -> voice -> visuals -> EDL. Rendering + upload happen in the workflow.
+
+Usage:
+  python pipeline/make_reel.py --mode script          # Claude only, no ElevenLabs credits
+  python pipeline/make_reel.py --mode full [--topic "..."] [--focus "..."] [--no-ai-video]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from pipeline import script_engine as se  # noqa: E402
+from pipeline import assets as A  # noqa: E402
+from pipeline.build_edl import build  # noqa: E402
+from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts  # noqa: E402
+
+GEN = ROOT / "render" / "public" / "gen"
+WORK = ROOT / "work"
+
+
+def summary(md: str) -> None:
+    print(md)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write(md + "\n")
+
+
+def save(name: str, obj) -> None:
+    (WORK / name).write_text(json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+def script_stage(topic: str, focus: str) -> dict:
+    if topic:
+        chosen = {"title": topic, "angle": "creator-chosen topic"}
+    else:
+        cands = se.scout(focus)
+        save("scout.json", cands)
+        chosen = cands[0]
+        rows = "\n".join(f"| {c['score']} | {c['pillar']} | {c['title']} | {c['hook']} |" for c in cands)
+        summary(f"## 🔭 Scout\n\n| Score | Pillar | Topic | Hook |\n|---|---|---|---|\n{rows}\n\n**Picked:** {chosen['title']}\n")
+    draft = se.write(chosen)
+    save("draft.json", draft)
+    final, critic = se.critique(draft)
+    save("critic.json", critic)
+    problems = se.validate(final)
+    if problems:  # one more Critic pass with the concrete problems
+        final, critic2 = se.critique({**final, "_structural_problems": problems})
+        final.pop("_structural_problems", None)
+        critic["notes"] += critic2.get("notes", [])
+        problems = se.validate(final)
+    save("script.json", final)
+    beats = "\n".join(f"| {i+1} | `{b['shot']}` | {b['text']} |" for i, b in enumerate(final["beats"]))
+    srcs = "\n".join(f"- [{s['title']}]({s['url']})" for s in final["sources"])
+    notes = "\n".join(f"- {n}" for n in critic.get("notes", []))
+    summary(
+        f"## 📝 Script: {final['title']}  \n`{final['pillar']}` · {len(se.spoken_words(final['narration']))} words · "
+        f"critic: **{critic['verdict']}**\n\n> {final['narration']}\n\n| # | Shot | Line |\n|---|---|---|\n{beats}\n\n"
+        f"**Caption:** {final['caption']} {' '.join(final['hashtags'])}\n\n**Sources**\n{srcs}\n\n"
+        f"<details><summary>Critic notes</summary>\n\n{notes}\n</details>\n"
+        + (f"\n⚠️ Remaining structural issues: {problems}\n" if problems else "")
+    )
+    return final
+
+
+def media_stage(script: dict, ai_video: bool) -> dict:
+    el = ElevenLabs()
+    GEN.mkdir(parents=True, exist_ok=True)
+    before = el.subscription().get("character_count", 0)
+
+    # voice (v3, tags kept for delivery; ALL-CAPS normalised)
+    audio, words = el.tts_with_timestamps(clean_for_tts(script["narration"]), os.environ["ELEVENLABS_VOICE_ID"])
+    (GEN / "voice.mp3").write_bytes(audio)
+
+    assets: dict[int, dict] = {}
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for i, b in enumerate(script["beats"]):
+            out = GEN / f"beat{i}"
+            kind, res = b["shot"], None
+            try:
+                if kind == "ai_video" and ai_video and b.get("visual_prompt"):
+                    res = A.ai_video(el, b["visual_prompt"], out)
+                elif kind == "screenshot" and b.get("url"):
+                    res = A.screenshot(b["url"], b.get("highlight_text", ""), out, browser)
+                elif kind == "person" and b.get("person_name"):
+                    res = A.person_photo(b["person_name"], out)
+                elif kind == "versus" and b.get("person_name") and b.get("person_name_b"):
+                    ra = A.person_photo(b["person_name"], GEN / f"beat{i}a")
+                    rb = A.person_photo(b["person_name_b"], GEN / f"beat{i}b")
+                    if ra and rb:
+                        res = {"src": ra["src"], "srcB": rb["src"]}
+                elif kind == "stat":
+                    res = {}
+                if res is None and kind not in ("stat",):
+                    prompt = b.get("visual_prompt") or f"cinematic visual metaphor for: {se.TAG.sub('', b['text'])}"
+                    if kind != "hook" or b.get("visual_prompt"):
+                        res = A.ai_image(el, prompt, out)
+                        if kind in ("screenshot", "person", "versus", "ai_video"):
+                            b["shot"] = "image"  # fell back
+            except Exception as e:  # noqa: BLE001 - never let one asset kill the reel
+                print(f"beat {i} asset failed: {e}")
+                res = None
+            if res:
+                for k in ("src", "srcB"):
+                    if res.get(k):
+                        res[k] = f"gen/{res[k]}"
+                assets[i] = res
+        browser.close()
+
+    music = "sample/sfx/music.wav"
+    edl = build(script, words, assets, "gen/voice.mp3", music)
+    (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
+    spent = el.subscription().get("character_count", 0) - before
+    summary(f"## 🎬 Media\n\n{len(assets)} visuals · {edl['durationSec']}s · **ElevenLabs credits spent: {spent:,}**\n")
+    return edl
+
+
+def remember(script: dict) -> None:
+    f = ROOT / "data" / "covered.json"
+    data = json.loads(f.read_text()) if f.exists() else []
+    data.append({"title": script["title"], "pillar": script["pillar"], "date": datetime.now(timezone.utc).date().isoformat()})
+    f.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", choices=["script", "full"], default="script")
+    ap.add_argument("--topic", default="")
+    ap.add_argument("--focus", default="")
+    ap.add_argument("--script-file", default="", help="reuse an approved script.json instead of writing a new one")
+    ap.add_argument("--no-ai-video", action="store_true")
+    a = ap.parse_args()
+    WORK.mkdir(exist_ok=True)
+    if a.script_file:
+        script = json.loads(Path(a.script_file).read_text())
+    else:
+        script = script_stage(a.topic.strip(), a.focus.strip())
+    if a.mode == "full":
+        if GEN.exists():
+            shutil.rmtree(GEN)
+        media_stage(script, ai_video=not a.no_ai_video)
+        remember(script)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

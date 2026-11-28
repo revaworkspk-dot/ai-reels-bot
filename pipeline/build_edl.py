@@ -1,0 +1,99 @@
+"""Deterministic 'Editor': script beats + real word timings + assets -> Edit Decision List for Remotion."""
+from __future__ import annotations
+
+import re
+
+from pipeline.elevenlabs_client import TimedWord
+
+TRANSITIONS = ["whip", "zoom", "glitch", "whip", "flash", "zoom", "whip", "glitch"]
+MOTIONS = ["kenBurns", "punchIn", "pan"]
+TWIST = re.compile(r"\[whispers\]|weird|but here|the twist|nobody|actually", re.I)
+
+
+def strip_tags(words: list[TimedWord]) -> list[TimedWord]:
+    out, inside = [], False
+    for w in words:
+        t = w.text
+        if t.startswith("["):
+            inside = True
+        if not inside:
+            out.append(w)
+        if inside and t.endswith("]"):
+            inside = False
+        elif inside and "]" in t:  # "[tag]word" glued
+            rest = t.split("]", 1)[1]
+            inside = False
+            if rest:
+                out.append(TimedWord(rest, w.start, w.end))
+    return out
+
+
+def spoken_count(text: str) -> int:
+    return len(re.sub(r"\[[^\]]+\]", " ", text).split())
+
+
+def norm(w: str) -> str:
+    return re.sub(r"[^a-z0-9%$]", "", w.lower())
+
+
+def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_src: str, music_src: str) -> dict:
+    words = strip_tags(words)
+    emph = {norm(e) for e in script.get("emphasis_words", [])}
+    edl_words = [{"text": w.text, "start": round(w.start, 3), "end": round(w.end, 3),
+                  **({"emphasis": True} if norm(w.text) in emph else {})} for w in words]
+    duration = round(words[-1].end + 0.6, 2)
+
+    # map beats -> word ranges by spoken word counts
+    idx, starts = 0, []
+    for b in script["beats"]:
+        starts.append(min(idx, len(words) - 1))
+        idx += spoken_count(b["text"])
+
+    shots, sfx = [], [{"at": 0.0, "type": "hit", "volume": 0.9}]
+    ti, mi = 0, 0
+    for i, b in enumerate(script["beats"]):
+        start = 0.0 if i == 0 else round(words[starts[i]].start - 0.05, 3)
+        end = duration if i == len(script["beats"]) - 1 else round(words[starts[i + 1]].start - 0.05, 3)
+        a = assets.get(i) or {}
+        kind = b["shot"]
+        shot: dict = {"start": start, "end": end}
+        if kind in ("hook",):
+            shot.update(type="hook", text=(b.get("headline") or b["text"]).upper(), hideCaptions=True,
+                        motion="punchIn", **({"src": a["src"]} if a.get("src") else {}))
+        elif kind == "ai_video" and a.get("src", "").endswith(".mp4"):
+            shot.update(type="video", src=a["src"])
+        elif kind == "screenshot" and a.get("src"):
+            shot.update(type="screenshot", src=a["src"], source=a.get("source"), tilt="right" if i % 2 else "left",
+                        **({"highlight": a["highlight"]} if a.get("highlight") else {}))
+        elif kind == "person" and a.get("src"):
+            shot.update(type="cutout", src=a["src"], name=b.get("person_name", ""), role=b.get("role", ""), source=a.get("source"))
+        elif kind == "versus" and a.get("src") and a.get("srcB"):
+            shot.update(type="vs", src=a["src"], srcB=a["srcB"], name=b.get("label_a") or b.get("person_name", ""),
+                        nameB=b.get("label_b") or b.get("person_name_b", ""))
+            sfx.append({"at": round(start + 0.3, 3), "type": "hit", "volume": 0.9})
+        elif kind == "stat" and b.get("value") is not None:
+            shot.update(type="stat", value=b["value"], prefix=b.get("prefix", ""), suffix=b.get("suffix", ""),
+                        label=b.get("label", ""))
+            sfx.append({"at": round(start + 0.85, 3), "type": "hit", "volume": 0.9})
+        elif a.get("src"):
+            shot.update(type="image", src=a["src"], motion=MOTIONS[mi % 3]); mi += 1
+        else:  # last-resort: stat-less text hook so the reel never breaks
+            shot.update(type="hook", text=b["text"].upper()[:40], hideCaptions=True)
+        if i > 0:
+            twist = bool(TWIST.search(b["text"]))
+            shot["transitionIn"] = "glitch" if twist else TRANSITIONS[ti % len(TRANSITIONS)]
+            ti += 1
+            if twist:
+                sfx += [{"at": round(max(0, start - 1.9), 3), "type": "riser", "volume": 0.6}, {"at": start, "type": "bass", "volume": 1}]
+        shots.append({k: v for k, v in shot.items() if v not in (None, "")})
+
+    return {
+        "title": script["title"],
+        "durationSec": duration,
+        "words": edl_words,
+        "shots": shots,
+        "sfx": sfx,
+        "autoSfx": True,
+        "voiceover": {"src": voice_src, "volume": 1},
+        "music": {"src": music_src, "volume": 0.28, "duckVolume": 0.1},
+    }

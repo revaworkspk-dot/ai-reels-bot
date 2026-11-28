@@ -1,0 +1,95 @@
+name: Make reel
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'script = Claude writes + fact-checks only (no ElevenLabs credits). full = voice, visuals, render, upload.'
+        type: choice
+        options: [script, full]
+        default: script
+      topic:
+        description: 'Optional: your own topic (blank = Scout picks the best one today)'
+        required: false
+        default: ''
+      focus:
+        description: 'Optional: steer the Scout, e.g. "AI and jobs" or "conspiracy"'
+        required: false
+        default: ''
+      ai_video:
+        description: 'Full mode: allow 1 AI video clip for the hook (~3,600 credits)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: make-reel
+  cancel-in-progress: false
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
+      ELEVENLABS_TTS_MODEL: ${{ vars.ELEVENLABS_TTS_MODEL }}
+      CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: render/package-lock.json
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Install Python deps
+        run: |
+          if [ "${{ inputs.mode }}" = "full" ]; then
+            pip install -r pipeline/requirements-full.txt && python -m playwright install --with-deps chromium
+          else
+            pip install -r pipeline/requirements.txt
+          fi
+      - name: Script (Scout → Writer → Critic)${{ inputs.mode == 'full' && ' + voice + visuals' || '' }}
+        env:
+          TOPIC: ${{ inputs.topic }}
+          FOCUS: ${{ inputs.focus }}
+        run: |
+          ARGS="--mode ${{ inputs.mode }}"
+          [ "${{ inputs.ai_video }}" = "false" ] && ARGS="$ARGS --no-ai-video"
+          python pipeline/make_reel.py $ARGS --topic "$TOPIC" --focus "$FOCUS"
+      - name: Render
+        if: inputs.mode == 'full'
+        working-directory: render
+        run: |
+          npm ci
+          sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 >/dev/null
+          npx remotion render Reel out/reel.mp4 --props=public/gen/edl.json
+      - name: Publish links (R2)
+        if: always()
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: scripts/publish-to-r2.sh reels render/out/reel.mp4 work/script.json
+      - name: Remember covered topic
+        if: success() && inputs.mode == 'full'
+        run: |
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          git add data/covered.json && git commit -m "Covered: $(jq -r .title work/script.json)" && git push || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reel
+          path: |
+            work/
+            render/out/reel.mp4
+            render/public/gen/edl.json
+          retention-days: 14
