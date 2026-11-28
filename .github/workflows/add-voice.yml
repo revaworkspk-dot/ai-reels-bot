@@ -1,0 +1,22 @@
+name: Add channel voice
+
+# Adds the Voice Library voice in config/channel.json to the ElevenLabs account (free).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['config/channel.json']
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipeline/requirements.txt
+      - run: python pipeline/add_library_voice.py
