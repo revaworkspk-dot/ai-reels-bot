@@ -151,6 +151,7 @@ def load_voice(voice_run: str) -> list:
     m = requests.get(f"{base}/music.mp3", timeout=60)
     if m.status_code == 200 and len(m.content) > 10000:
         (GEN / "music.mp3").write_bytes(m.content)
+        sound.even_out(GEN / "music.mp3")  # also fixes tracks composed before the loudness fix
     return [TimedWord(**w) for w in requests.get(f"{base}/words.json", timeout=30).json()]
 
 
@@ -268,7 +269,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
         edl["sfxFiles"] = sfx_files
     edl["sfx"] = edl.get("sfx", []) + stingers
     if music.startswith("http") or music.startswith("gen/"):
-        edl["music"].update(volume=0.22, duckVolume=0.08)
+        edl["music"].update(volume=0.3, duckVolume=0.18)  # audible under the voice, not buried
     (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
     summary(f"## 🎬 Media\n\n{len(assets)} visuals · {edl['durationSec']}s · **ElevenLabs credits spent: {spent:,}**\n")
     save("media.json", {"credits": spent, "duration": edl["durationSec"], "title": script["title"],
