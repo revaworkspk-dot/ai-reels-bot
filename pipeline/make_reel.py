@@ -112,11 +112,13 @@ def voice_stage(script: dict, style: str = "default") -> int:
     el = ElevenLabs()
     GEN.mkdir(parents=True, exist_ok=True)
     before = el.subscription().get("character_count", 0)
-    audio, words = el.tts_with_timestamps(clean_for_tts(script["narration"]), os.environ["ELEVENLABS_VOICE_ID"],
+    text = clean_for_tts(script["narration"])
+    audio, words = el.tts_with_timestamps(text, os.environ["ELEVENLABS_VOICE_ID"],
                                           **VOICE_STYLES.get(style, VOICE_STYLES["default"]))
     (GEN / "voice.mp3").write_bytes(audio)
     (GEN / "words.json").write_text(json.dumps([w.__dict__ for w in words]))
-    spent = el.subscription().get("character_count", 0) - before
+    # ElevenLabs' usage counter lags; TTS is billed per character, so report the characters sent.
+    spent = max(el.subscription().get("character_count", 0) - before, len(text))
     dur = words[-1].end if words else 0
     summary(f"## 🎙️ Voice preview ({style})\n\n{dur:.1f}s · **credits: {spent:,}**\n")
     save("voice.json", {"style": style, "credits": spent, "duration": dur})
