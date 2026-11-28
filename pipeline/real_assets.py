@@ -118,6 +118,18 @@ def _simple_icons_slug(brand: str) -> str | None:
     return _si_index.get(brand.lower()) or _si_index.get(brand.lower().replace(" ", ""))
 
 
+def _logo_score(filename: str, brand: str) -> tuple:
+    """Lower is better: no extra words (sub-brands, 'historical', 'superstores'), newest year, SVG, wordmark over symbol."""
+    name = re.sub(r"^file:", "", filename.lower())
+    stem, ext = (name.rsplit(".", 1) + [""])[:2]
+    words = re.findall(r"[a-z]+|\d{4}", stem)
+    brand_words = set(re.findall(r"[a-z0-9]+", brand.lower()))
+    allowed = {"logo", "wordmark", "inc", "co", "company", "corporation", "the", "new", "official", "current"}
+    years = [int(w) for w in words if w.isdigit() and 1900 < int(w) < 2100]
+    extra = [w for w in words if not w.isdigit() and w not in brand_words and w not in allowed]
+    return (len(extra), -(max(years) if years else 0), ext != "svg", "symbol" in stem or "icon" in stem)
+
+
 def logo(brand: str, out: Path) -> dict | None:
     """Brand logo: Simple Icons (CC0 vectors) -> Wikipedia infobox logo -> Wikimedia Commons search."""
     slug = _simple_icons_slug(brand)
@@ -137,7 +149,8 @@ def logo(brand: str, out: Path) -> dict | None:
         files = [im["title"] for im in page.get("images", [])
                  if key in re.sub(r"[^a-z0-9]", "", im["title"].lower()) and ("logo" in im["title"].lower() or "wordmark" in im["title"].lower())]
         print(f"logo {brand}: page '{title}' candidates {files[:6]}")
-        files.sort(key=lambda t: ("symbol" in t.lower() or "icon" in t.lower(), not t.lower().endswith(".svg")))
+        files = [f for f in files if _logo_score(f, brand)[0] <= 0]  # plain "<Brand> logo (year)" only
+        files.sort(key=lambda t: _logo_score(t, brand))
         for ft in files[:3]:
             info = _get("https://en.wikipedia.org/w/api.php", headers=WIKI_UA, params={
                 "action": "query", "format": "json", "titles": ft, "prop": "imageinfo", "iiprop": "url"})
@@ -153,11 +166,11 @@ def logo(brand: str, out: Path) -> dict | None:
                 print(f"logo {brand}: wikipedia {ft}")
                 return {"src": p.name, "source": f"{brand} logo"}
     r = _get("https://commons.wikimedia.org/w/api.php", headers=WIKI_UA, params={
-        "action": "query", "format": "json", "list": "search", "srnamespace": 6, "srlimit": 5, "srsearch": f"{brand} logo"})
-    for hit in (r.json().get("query", {}).get("search", []) if r else []):
-        t = hit["title"]
-        if "logo" not in t.lower():
-            continue
+        "action": "query", "format": "json", "list": "search", "srnamespace": 6, "srlimit": 15, "srsearch": f"{brand} logo"})
+    hits = [h["title"] for h in (r.json().get("query", {}).get("search", []) if r else [])]
+    hits = sorted([t for t in hits if "logo" in t.lower() and _logo_score(t, brand)[0] <= 0], key=lambda t: _logo_score(t, brand))
+    print(f"logo {brand}: commons candidates {hits[:4]}")
+    for t in hits:
         info = _get("https://commons.wikimedia.org/w/api.php", headers=WIKI_UA, params={
             "action": "query", "format": "json", "titles": t, "prop": "imageinfo", "iiprop": "url"})
         if not info:
