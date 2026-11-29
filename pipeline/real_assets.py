@@ -253,11 +253,16 @@ def logo(brand: str, out: Path) -> dict | None:
             continue
         page = next(iter(r.json().get("query", {}).get("pages", {}).values()), {})
         key = re.sub(r"[^a-z0-9]", "", brand.lower())
+        # acronyms redirect to the full name (DIFC -> Dubai International Financial Centre): accept files named either way
+        full = re.sub(r"[^a-z0-9]", "", re.sub(r"\(.*?\)", "", page.get("title", "")).lower())
+        keys = {k for k in (key, full) if len(k) >= 2}
         files = [im["title"] for im in page.get("images", [])
-                 if key in re.sub(r"[^a-z0-9]", "", im["title"].lower()) and ("logo" in im["title"].lower() or "wordmark" in im["title"].lower())]
+                 if any(k in re.sub(r"[^a-z0-9]", "", im["title"].lower()) for k in keys)
+                 and ("logo" in im["title"].lower() or "wordmark" in im["title"].lower())]
         print(f"logo {brand}: page '{title}' candidates {files[:6]}")
-        files = [f for f in files if _logo_score(f, brand)[0] <= 0]  # plain "<Brand> logo (year)" only
-        files.sort(key=lambda t: _logo_score(t, brand))
+        named = f"{brand} {page.get('title', '')}"  # words of the full name are not "extra" words
+        files = [f for f in files if _logo_score(f, named)[0] <= 0]  # plain "<Brand> logo (year)" only
+        files.sort(key=lambda t: _logo_score(t, named))
         for ft in files[:3]:
             info = _get("https://en.wikipedia.org/w/api.php", headers=WIKI_UA, params={
                 "action": "query", "format": "json", "titles": ft, "prop": "imageinfo", "iiprop": "url"})

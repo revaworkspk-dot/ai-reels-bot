@@ -124,3 +124,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     text cleaner lower-cased unknown all-caps words). Shortlist now spells regulator/free-zone acronyms letter by letter,
     keeps word-like ones (RAKEZ, VARA…), says "AED 12,500" as "12,500 dirhams"; captions keep the written form and word
     counts never change. AI channel unchanged (no rules).
+60. **Pre-publish QA on every reel** (`pipeline/qa.py`, free, runs before the render) — predicts what a viewer would
+    notice and lists it on the video card ("🔍 Check before publishing"): words on screen the voice doesn't say, plain
+    text slides, visuals that fell back, numbers on screen not in the voiceover, <50% real shots. Prompted by a
+    "DIFC VS ADGM" slide while the voice said "and". Every bug the owner catches also becomes a test.
+61. **Missing logos fall back to real photos, not text** — acronym brands (DIFC, ADGM) now find their logo via the
+    full Wikipedia name; if still missing: real photo(s) of the brand, and only as a last resort the names as text,
+    joined the way the line says them ("&" unless the line says vs/versus/against).

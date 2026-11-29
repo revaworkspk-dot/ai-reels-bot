@@ -37,6 +37,8 @@ def test_ai_channel_unchanged():
     assert takeaway.pop("follow") == "FOLLOW FOR DAILY AI YOU CAN'T MISS"
     for c in new["covers"].values():
         assert c.pop("theme") == THEME
+    # pre-publish QA notes (pipeline/qa.py) are new on purpose: the fixture's stat (79%) is never said - a real catch
+    assert new["media_json"].pop("qa") == ["5s: the number on screen (79%) isn't said in the voiceover."]
     for key in old:
         assert new[key] == old[key], f"AI channel behaviour changed in '{key}'"
     assert set(new) == set(old)
@@ -287,3 +289,37 @@ def test_shortlist_pronunciation():
     assert out[0].startswith("D-M us setup") and out[0].endswith("the US.") and out[1].startswith("DM us SETUP")
     spoken_ai, _, _ = run("ai")  # the AI channel has no rules: unchanged
     assert "D-I-F-C" not in spoken_ai
+
+
+def test_qa_catches_wrong_on_screen_text_and_fallbacks():
+    from pipeline import qa
+    script = {"narration": "[serious] DIFC and ADGM firms can now work on the mainland. Fees start at 12,500 dirhams.",
+              "beats": [{"text": "x"}, {"text": "DIFC and ADGM firms", "_fallback": "no DIFC / ADGM logos found - shows the names as text"}]}
+    edl = {"shots": [{"type": "cover", "start": 0}, {"type": "hook", "start": 3.2, "text": "DIFC VS ADGM"},
+                     {"type": "stat", "start": 6, "value": 15000, "prefix": "AED "},
+                     {"type": "website", "start": 9}, {"type": "takeaway", "start": 12}]}
+    notes = qa.check(script, edl)
+    assert any("Beat 2: no DIFC / ADGM logos" in n for n in notes)
+    assert any("plain text slide" in n for n in notes)
+    assert not any("words the voice doesn't say" in n for n in notes)  # VS is a joiner, the names are spoken
+    edl["shots"][1]["text"] = "DIFC BEATS ADGM"
+    assert any("beats" in n for n in qa.check(script, edl))
+    assert any("15000" in n for n in notes)  # number on screen not in the voice
+    edl["shots"][2]["value"] = 12500
+    assert not any("isn't said" in n for n in qa.check(script, edl))
+
+
+def test_logo_fallback_uses_the_lines_connector(monkeypatch, tmp_path):
+    import pipeline.make_reel as mr
+    monkeypatch.setattr(mr.R, "logo", lambda n, out: None)
+    monkeypatch.setattr(mr.R, "real_photo", lambda q, d, out, cut=True: None)
+    monkeypatch.setattr(mr, "GEN", tmp_path)
+    b = {"shot": "logo_vs", "brand": "DIFC", "brand_b": "ADGM", "text": "[serious] DIFC and ADGM firms can now work onshore."}
+    assert mr.logo_fallback(b, 2, tmp_path / "beat2") is None and b["headline"] == "DIFC & ADGM" and b["shot"] == "hook"
+    b = {"shot": "logo_vs", "brand": "DIFC", "brand_b": "ADGM", "text": "DIFC versus ADGM: which is cheaper?"}
+    mr.logo_fallback(b, 2, tmp_path / "beat2")
+    assert b["headline"] == "DIFC VS ADGM"
+    monkeypatch.setattr(mr.R, "real_photo", lambda q, d, out, cut=True: {"src": f"{q}.png", "cut": False})
+    b = {"shot": "logo_vs", "brand": "DIFC", "brand_b": "ADGM", "text": "DIFC and ADGM"}
+    res = mr.logo_fallback(b, 2, tmp_path / "beat2")
+    assert b["shot"] == "collage" and [e["label"] for e in res["elements"]] == ["DIFC", "ADGM"]

@@ -287,8 +287,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                 elif kind == "stat":
                     res = {}
                 if res is None and kind in ("logo", "logo_vs"):
-                    b["shot"] = "hook"  # logo unavailable: show the brand name as a big headline instead
-                    b["headline"] = (b.get("brand", "") + (" VS " + b["brand_b"] if b.get("brand_b") else "")).upper()
+                    res = logo_fallback(b, i, out)  # real photos of the brands; else their names, joined as the line says
                 elif res is None and kind not in ("stat",):
                     prompt = b.get("visual_prompt") or f"cinematic visual metaphor for: {se.TAG.sub('', b['text'])}"
                     if kind != "hook" or b.get("visual_prompt"):
@@ -296,6 +295,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                         spent += COST["image"]
                         if kind in ("screenshot", "person", "versus", "ai_video", "website", "photo", "broll", "collage"):
                             b["shot"] = "image"  # fell back
+                            b["_fallback"] = f"{kind} not available - used an AI image instead"
             except Exception as e:  # noqa: BLE001 - never let one asset kill the reel
                 print(f"beat {i} asset failed: {e}")
                 res = None
@@ -366,8 +366,13 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
     summary(f"## 🎬 Media\n\n{len(assets)} visuals · {edl['durationSec']}s · **ElevenLabs credits spent: {spent:,}**\n")
     T.set_status(script.get("topic_id"), "made", discord.run_id(), reel=discord.media_url("reel.mp4"))
+    from pipeline import qa
+    notes = qa.check(script, edl)  # free pre-publish checks; shown on the video card
+    if notes:
+        summary("## 🔍 QA\n\n" + "\n".join(f"- {n}" for n in notes) + "\n")
     save("media.json", {"credits": spent, "duration": edl["durationSec"], "title": script["title"],
-                        "location": script.get("location"), "caption": script.get("caption_full") or script.get("caption")})
+                        "location": script.get("location"), "caption": script.get("caption_full") or script.get("caption"),
+                        **({"qa": notes} if notes else {})})
     return edl
 
 
@@ -409,6 +414,37 @@ def place_stickers(edl: dict, stickers: list[dict], el: ElevenLabs, dark: bool) 
         print(f"sticker '{st['query']}' at {st['at']:.1f}s -> ({st['x']},{st['y']}) size {st['size']}"
               f"{' [list]' if listed else ''}{' [on]' if st.get('placement') == 'on' else ''}")
     return [{k: st[k] for k in ("at", "dur", "src", "cut", "x", "y", "size", "r")} for st in placed], cues, spent
+
+
+VS_WORDS = re.compile(r"\b(vs\.?|versus|against|rivals?|battle|fight|war|beats?|beat)\b", re.I)
+
+
+def logo_fallback(b: dict, i: int, out: Path) -> dict | None:
+    """A logo could not be found. Prefer real photos of the brand(s) (a building, a product) over a text slide, and never
+    put words on screen the narrator does not say ("DIFC VS ADGM" while the line says "DIFC and ADGM")."""
+    names = [n for n in (b.get("brand"), b.get("brand_b")) if n]
+    try:
+        if len(names) == 1:
+            r = R.real_photo(names[0], b.get("domain", ""), out)
+            if r:
+                b["shot"], b["_fallback"] = "photo", f"no {names[0]} logo found - used a real photo instead"
+                return r
+        else:
+            els = []
+            for j, n in enumerate(names):
+                r = R.logo(n, GEN / f"beat{i}_{j}") or R.real_photo(n, "", GEN / f"beat{i}_{j}")
+                if r:
+                    els.append({"src": f"gen/{r['src']}", "cut": r.get("cut", False), "kind": "photo", "label": n})
+            if len(els) == 2:
+                b["shot"], b["_fallback"] = "collage", f"no {' / '.join(names)} logos found - used real photos instead"
+                return {"elements": els}
+    except Exception as e:  # noqa: BLE001
+        print(f"beat {i} logo fallback failed: {e}")
+    joiner = " VS " if VS_WORDS.search(se.TAG.sub("", b.get("text", ""))) else " & "
+    b["shot"] = "hook"  # last resort: the names as a big headline
+    b["headline"] = joiner.join(names).upper()
+    b["_fallback"] = f"no {' / '.join(names)} logo or photo found - shows the name{'s' if len(names) > 1 else ''} as text"
+    return None
 
 
 def cover_assets(script: dict) -> dict | None:

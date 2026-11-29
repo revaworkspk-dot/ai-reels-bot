@@ -137,12 +137,15 @@ def voice(title: str, path, duration: float, credits: int, style: str, note: str
 
 
 def reel(title: str, video_url: str, duration: float, credits: int, location: dict | None = None,
-         covers: list[str] | None = None) -> None:
+         covers: list[str] | None = None, qa: list[str] | None = None) -> None:
     rid = run_id()
     loc = f"\n📍 {location['city']}, {location.get('region') or location['country']}" if location else ""
     covers = covers or []
     embeds = [{"title": f"Cover {c.upper()}", "image": {"url": media_url(f"cover-{c}.png")}, "color": GREEN} for c in covers]
     btns = [_btn(f"🖼️ Use cover {c.upper()}", f"cover|{rid}|{c}", 1) for c in covers]
+    if qa:  # pre-publish checks (pipeline/qa.py): what to look at before publishing
+        embeds = [{"title": "🔍 Check before publishing", "description": "\n".join(f"• {n}" for n in qa)[:4000],
+                   "color": 0xFFB020}] + embeds
     post(content=f"🎬 **{title}**\n{video_url}\n`{duration:.0f}s · {credits:,} ElevenLabs credits`{loc}", embeds=embeds,
          buttons=btns + [_btn("🚀 Publish now", f"publish|{rid}|now", 3)]
          + [_btn(s.get("button") or f"🗓️ {s['label']}", f"publish|{rid}|{name}") for name, s in (PROFILE.get("slots") or {}).items()]
