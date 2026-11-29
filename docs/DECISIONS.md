@@ -120,3 +120,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     swapped into the text ([whispers]/[mysterious] → [urgent]/[excited]) on Natural stability. Voice-card buttons:
     More energy / Calmer / 🎙️ Redo voice keep the current music (~600 credits instead of ~1,100); 🎙️🎵 Redo voice +
     music composes new music. If a retake is >4 s longer/shorter, the music is re-composed automatically (card says so).
+59. **Per-channel pronunciation rules** (`profile.json -> pronunciation`) — Titan read "DIFC"/"ADGM" as words (the
+    text cleaner lower-cased unknown all-caps words). Shortlist now spells regulator/free-zone acronyms letter by letter,
+    keeps word-like ones (RAKEZ, VARA…), says "AED 12,500" as "12,500 dirhams"; captions keep the written form and word
+    counts never change. AI channel unchanged (no rules).

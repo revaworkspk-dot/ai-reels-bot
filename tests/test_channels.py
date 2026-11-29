@@ -264,3 +264,22 @@ def test_shortlist_feed_filters(monkeypatch):
     got = json.loads(out.stdout.strip().splitlines()[-1])
     assert got == ["UAE Government issues Federal Decree-Law regarding financial free zones - www.wam.ae",
                    "Dubai awards $15bn in contracts for Al Maktoum International Airport - Yahoo Finance"]
+
+
+def test_shortlist_pronunciation():
+    """DIFC / ADGM are spelled out to the voice, captions keep the written form, word counts never move."""
+    code = (
+        "import json\n"
+        "from pipeline import elevenlabs_client as e\n"
+        "t = e.clean_for_tts('[curious] DIFC or ADGM? In the UAE, SMEs pay 9% VAT. RAKEZ charges AED 12,500.')\n"
+        "s, back = e.speakable(t)\n"
+        "ws = e.restore_written([e.TimedWord(x, i, i + 1) for i, x in enumerate(s.split())], back)\n"
+        "print(json.dumps([s, ' '.join(w.text for w in ws), len(s.split()) == len(t.split())]))\n"
+    )
+    run = lambda ch: json.loads(subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT,  # noqa: E731
+                                               env={**os.environ, "CHANNEL": ch}).stdout.strip().splitlines()[-1])
+    spoken, shown, same = run("shortlist")
+    assert "D-I-F-C or A-D-G-M?" in spoken and "U-A-E" in spoken and "12,500 dirhams" in spoken and same
+    assert shown.startswith("[curious] DIFC or ADGM? In the UAE, SMEs pay 9% VAT. RAKEZ")
+    spoken_ai, _, _ = run("ai")  # the AI channel has no rules: unchanged
+    assert "D-I-F-C" not in spoken_ai

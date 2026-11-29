@@ -15,9 +15,11 @@ import requests
 BASE = "https://api.elevenlabs.io"
 
 # Non-secret channel settings (voice, model) live in channels/<id>/profile.json and override GitHub variables.
+_PRON: dict = {}  # channel pronunciation rules (profile.json -> pronunciation), applied to every TTS call
 try:
     from pipeline import profile as _profile
     _c = _profile.load()
+    _PRON = _c.get("pronunciation") or {}
     if _c.get("voice_id"):
         os.environ["ELEVENLABS_VOICE_ID"] = _c["voice_id"]
     if _c.get("tts_model"):
@@ -81,7 +83,9 @@ class ElevenLabs:
         style: float = 0.0,
         speed: float = 1.0,
     ) -> tuple[bytes, list[TimedWord]]:
-        """Returns (mp3 bytes, word timings). Word timings come from the character alignment."""
+        """Returns (mp3 bytes, word timings). Word timings come from the character alignment.
+        The channel's pronunciation rules are applied to the text sent; the returned words show the written form."""
+        text, back = speakable(text)
         body = {
             "text": text,
             "model_id": model_id,
@@ -103,9 +107,9 @@ class ElevenLabs:
         al = r.get("alignment") or r.get("normalized_alignment")
         if not al:
             raise ElevenLabsError("TTS response had no alignment")
-        return audio, words_from_alignment(
+        return audio, restore_written(words_from_alignment(
             al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]
-        )
+        ), back)
 
     # ---------- sound ----------
     def sound_effect(self, text: str, duration_seconds: float | None = None, prompt_influence: float = 0.5) -> bytes:
@@ -179,6 +183,43 @@ def clean_for_tts(text: str) -> str:
     # capitalise sentence starts again after lower-casing
     text = re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), text)
     return re.sub(r"\s+", " ", text).strip()
+
+
+def speakable(text: str, rules: dict | None = None) -> tuple[str, dict[str, str]]:
+    """Apply the channel's pronunciation rules (profile.json -> pronunciation) to the text sent to the voice.
+      spell: acronyms read letter by letter ("DIFC" -> "D-I-F-C"; a plural s is kept: "SMEs" -> "S-M-Es")
+      words: acronyms read as a word ("RAKEZ") - only their on-screen spelling is restored
+      say:   [{"pattern", "replace"}] regex rewrites that keep the word count ("AED 12,500" -> "12,500 dirhams")
+    Returns (text to speak, {spoken form lower-case: written form}) so captions show the written form.
+    Word counts never change, so beats and captions stay aligned with the narration."""
+    rules = _PRON if rules is None else rules
+    back: dict[str, str] = {}
+    for r in rules.get("say") or []:
+        def sub(m: re.Match, r=r) -> str:
+            new = m.expand(r["replace"])
+            return new if len(new.split()) == len(m.group(0).split()) else m.group(0)  # never shift the timings
+        text = re.sub(r["pattern"], sub, text, flags=re.I)
+    for acro in sorted(rules.get("spell") or [], key=len, reverse=True):  # "FZ-LLC" before "LLC"
+        def spell(m: re.Match, acro=acro) -> str:
+            spoken = "-".join(re.sub(r"\W", "", acro.upper())) + m.group(1)
+            back[spoken.lower()] = acro + m.group(1)
+            return spoken
+        text = re.sub(rf"\b{re.escape(acro)}(s?)\b", spell, text, flags=re.I)
+    for acro in rules.get("words") or []:
+        back[acro.lower()] = acro
+    return text, back
+
+
+def restore_written(words: list["TimedWord"], back: dict[str, str]) -> list["TimedWord"]:
+    """Put the written form back into the word timings (captions show "DIFC", not "D-I-F-C" or "difc")."""
+    if not back:
+        return words
+    out = []
+    for w in words:
+        m = re.match(r"^(\W*)(.*?)(\W*)$", w.text)
+        lead, core, trail = m.groups()
+        out.append(TimedWord(lead + back[core.lower()] + trail, w.start, w.end) if core.lower() in back else w)
+    return out
 
 
 def words_from_alignment(chars: list[str], starts: list[float], ends: list[float]) -> list[TimedWord]:

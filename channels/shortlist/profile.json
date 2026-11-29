@@ -232,5 +232,60 @@
     "hook": "The hook is weak. Write a stronger first line: the exact question a founder would ask, or one precise official number, under 10 words. No hype.",
     "polish": "Polish it: sharper hook, clearer lesson, tighter sentences, a more useful From-our-desk line. Keep the premium, assured tone (no hype, no alarm) and remove ANY hedges or disclaimers from the narration. Keep every fact and its date.",
     "facts": "Re-verify every fee, timeline, threshold and rule against the official portal or regulator page; delete anything not confirmed there; make sure numbers are dated."
+  },
+  "pronunciation": {
+    "notes": "Applied to every voice call (pipeline/elevenlabs_client.py speakable). spell = read letter by letter; words = read as a word (only the caption spelling is restored); say = rewrites that keep the word count. Captions always show the written form.",
+    "spell": [
+      "DIFC",
+      "ADGM",
+      "DMCC",
+      "DFSA",
+      "FSRA",
+      "UAE",
+      "GCC",
+      "FTA",
+      "SCA",
+      "VAT",
+      "SME",
+      "ICP",
+      "GDRFA",
+      "DET",
+      "DED",
+      "DLD",
+      "RERA",
+      "KYC",
+      "IPO",
+      "ESG",
+      "CEO",
+      "GDP",
+      "UBO",
+      "SPV",
+      "LLC",
+      "FZE",
+      "FZCO",
+      "FZ-LLC",
+      "ESR",
+      "CT"
+    ],
+    "words": [
+      "RAKEZ",
+      "DAFZA",
+      "JAFZA",
+      "VARA",
+      "WAM",
+      "MOHRE",
+      "VASP",
+      "NEOM",
+      "IFZA",
+      "SHAMS",
+      "KIZAD",
+      "DWTC"
+    ],
+    "say": [
+      {
+        "pattern": "\\bAED\\s?([\\d][\\d,.]*)\\b",
+        "replace": "\\1 dirhams"
+      }
+    ]
   }
 }
