@@ -3,6 +3,11 @@ name: Check keys
 # Tests every secret against its service. Never prints values. Uses no ElevenLabs credits.
 on:
   workflow_dispatch:
+    inputs:
+      create_discord_channel:
+        description: 'Optional: instead of checking keys, create this Discord text channel (e.g. shortlist) and show its ID'
+        required: false
+        default: ''
 
 jobs:
   check:
@@ -32,9 +37,17 @@ jobs:
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
     steps:
       - uses: actions/checkout@v4
+      - name: Create Discord channel
+        if: inputs.create_discord_channel != ''
+        env:
+          NAME: ${{ inputs.create_discord_channel }}
+        run: scripts/discord-create-channel.sh "$NAME" "Reels control room for this channel - /profile, /scout, /dial"
       - uses: actions/setup-node@v4
+        if: inputs.create_discord_channel == ''
         with:
           node-version: 22
       - run: npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
+        if: inputs.create_discord_channel == ''
       - name: Check
+        if: inputs.create_discord_channel == ''
         run: bash scripts/check-keys.sh
