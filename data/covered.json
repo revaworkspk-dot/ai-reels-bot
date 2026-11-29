@@ -75,5 +75,14 @@
     "hook_style": "bold_claim",
     "caption_style": null,
     "series": ""
+  },
+  {
+    "title": "1 in 5 workers replaced by AI got asked back",
+    "pillar": "dark_side",
+    "date": "2026-11-29",
+    "format": "story",
+    "hook_style": "cold_open",
+    "caption_style": null,
+    "series": "AI vs JOBS"
   }
 ]
