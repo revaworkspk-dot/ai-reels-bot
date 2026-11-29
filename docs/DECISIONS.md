@@ -66,3 +66,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 41. **Map flights instead of automating Google Earth Studio** (no API; manual tool) — automatic stylised map
     zooms/routes in the template (OSM-based, cached per place) + owner-rendered Earth Studio hero clips in a
     library for recurring landmarks (with Google attribution). Plan: `docs/MAP_FLIGHTS.md`.
+42. **Map flights: OpenStreetMap-only, proof of concept first** — owner accepts the feature only if the PoC looks good
+    (smooth, sharp, on-brand, fast, free). No Earth Studio/manual clips; no Google 3D tiles.
