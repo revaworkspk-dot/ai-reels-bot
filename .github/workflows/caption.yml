@@ -1,0 +1,28 @@
+name: Post caption
+
+# Posts the full caption of an existing reel to its Discord channel as a copy-ready message. Free, ~30 s.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: {description: 'Reel run id (the number in its media.reva-works.com link)', required: true}
+      channel: {description: 'Channel profile', required: false, default: 'ai'}
+
+jobs:
+  caption:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CHANNEL: ${{ inputs.channel || 'ai' }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+      RUN: ${{ inputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r pipeline/requirements.txt
+      - name: Post
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
+          python pipeline/notify.py caption "$RUN" | tee -a "$GITHUB_STEP_SUMMARY"

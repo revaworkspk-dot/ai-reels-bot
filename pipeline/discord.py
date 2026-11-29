@@ -152,6 +152,14 @@ def reel(title: str, video_url: str, duration: float, credits: int, location: di
          + [_btn("🎨 Redo visuals", f"redo|{rid}"), _btn("❌ Kill", f"kill|{rid}", 4)])
 
 
+def caption(title: str, text: str) -> None:
+    """The full platform caption as its own message, ready to long-press and copy (for posting by hand)."""
+    if not text:
+        return
+    body = text.strip()[:1900]
+    post(content=f"📋 **Caption · {title[:80]}**\n```\n{body}\n```"[:2000])
+
+
 def error(stage: str, msg: str) -> None:
     post(embeds=[{"title": f"⚠️ {stage} failed", "description": f"{msg[:1500]}\n\n[Open run]({run_url()})", "color": 0xFF3355}],
          buttons=[_btn("🔁 Retry", f"retry|{run_id()}", 1)])
