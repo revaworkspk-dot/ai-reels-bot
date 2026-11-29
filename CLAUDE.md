@@ -1,0 +1,59 @@
+# AI Reels Bot - working notes for Claude sessions
+
+Read this first. It records decisions and conventions so any new session continues seamlessly.
+Architecture/compute detail: `docs/ARCHITECTURE.md`. Publishing keys: `docs/PUBLISHING_SETUP.md`.
+
+## What this is
+A **private** (never open the repo - the playbook must not be copied) cloud-only bot that makes retention-optimised
+AI-topic Shorts/Reels, controlled from Discord `#reels` (server "Reva Reels"). Owner is in Pakistan (PKT).
+Nothing runs on the owner's PC. English only for now (multilingual parked for later).
+
+## Stack (all cloud)
+- GitHub Actions (private repo, 2-core runners, ~2,000 free min/month) runs every job.
+- Claude Code headless on the owner's **Max subscription** via `CLAUDE_CODE_OAUTH_TOKEN` (no API key).
+  Models per agent in `config/channel.json` → `claude_models` (currently **opus** for scout, writer, critic).
+- ElevenLabs Pro (credits): voice `eleven_v3`, **Titan** library voice (`config/channel.json`), images
+  (`gemini-3.1-flash-image`), optional Veo video, per-reel composed music + SFX.
+- Remotion 4 template in `render/` (toxic-green neon look), driven by an EDL JSON.
+- Cloudflare: Worker `reelsbot.reva-works.com` (Discord interactions → GitHub dispatch), R2 bucket `ai-reels-media`
+  public at `media.reva-works.com` (reels/<run_id>/..., library/, state/).
+- Brave Search (official-site images). **Pixabay removed on purpose** (stock broke the feel). Pexels optional/unset.
+
+## Flow (Discord)
+Scout (9 AM PKT daily, `/scout [focus] [count]`, ➕ More topics, breaking-news alerts every 3h) → topic cards with
+permanent numbers **#T-101…** → pick → script card (verification badge ✅/⚠️/❌, format/hook/captions/series,
+my-take, 🎵 emotion, 🐄 stickers, 📍 location) → ✅ Approve → **voice preview with composed music** →
+✅ Voice good → video (covers A/B) → 🚀 Publish now / 🗓️ US prime / UK evening / PK evening.
+`/topics [status]`, `/pick <n>`, `/pause`, `/resume`, `/status`. Retry re-runs with saved inputs on latest code.
+
+## Owner's decisions (keep these)
+- Approval gates at topic, script, voice, video. Owner approves; nothing publishes without a tap.
+- Narration is clean and confident: **no hedges / "according to"** in voiceover. Sources go on screen + caption.
+  Shaky stories are flagged to the owner (⚠️ single source), not hedged in the script.
+- One first-person **"my take"** line per reel (persona in `config/persona.md`).
+- Rotate formats / hook styles / caption styles / series (`config/formats.json`) to avoid "repetitive content".
+- ≥50% **real-world shots**; real brands/people/products always get real visuals; AI images only for abstract
+  ideas, **literal and realistic** (editorial photo style, no horror clichés); metaphors → **stickers** with
+  matching sounds (mickey-mousing). Critic checks visual matching per beat.
+- Music is **composed per reel**, matched to the story's **emotion** (ominous/tense/melancholic/eerie/curious/hype/
+  triumphant); dark findings never get upbeat dance music; drop lands on the twist; audible from second one.
+- SFX generated per reel; whoosh quiet and on ~half the cuts; effects duck under the voice.
+- Real-world assets: logos (Simple Icons → Wikipedia → Commons, plain newest logo), website captures in a browser
+  frame with bot-wall detection → Internet Archive → skip, license-checked Wikimedia/Openverse photos.
+- Covers A/B: real B&W cut-out + AI texture library + 2–4 huge words; first beat matches the cover.
+- Location tag only for a genuine place in the story. Posting slots: US prime / UK evening / PK evening.
+- Ask before spending ElevenLabs credits on tests; never retry a paid generation blindly.
+- Keys only in GitHub Secrets (never in chat). This session cannot read/write Secrets or Variables;
+  non-secret settings live in `config/channel.json` so Claude can change them.
+
+## Status / next
+- Publishing code done (YouTube, Instagram, Facebook); **waiting for owner's keys** (see PUBLISHING_SETUP.md).
+  YouTube uploads stay private until the project passes Google's API audit.
+- Parked: multilingual channels (Hindi/Urdu + Spanish first), public "engine" repo, analytics loop, TikTok.
+
+## Conventions
+- Commit with attribution lines; push to `main` (the bot itself also commits `data/covered.json` → always
+  `git fetch && git rebase origin/main` before pushing).
+- Trigger workflows with `env -u GH_TOKEN gh api -X POST repos/revaworkspk-dot/ai-reels-bot/actions/workflows/<wf>/dispatches`.
+- `media.reva-works.com` and GitHub artifact storage are not reachable from Claude's sandbox; read results via run logs.
+- Test renderer changes locally with `REMOTION_BROWSER_EXECUTABLE=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell npx remotion still ...`.
