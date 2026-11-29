@@ -50,7 +50,9 @@ my-take, 🎵 emotion, 🐄 stickers, 📍 location) → ✅ Approve → **voice
 ## Status / next
 - Publishing code done (YouTube, Instagram, Facebook); **waiting for owner's keys** (see PUBLISHING_SETUP.md).
   YouTube uploads stay private until the project passes Google's API audit.
-- Next big piece: **channel profiles** (copy the system to other niches) - execute `docs/MULTI_CHANNEL_PLAN.md` in a fresh session.
+- Next big piece: **channel profiles** (copy the system to other niches) - execute `docs/MULTI_CHANNEL_PLAN.md` in a fresh session,
+  including Discord **dials** (`/profile`, `/dial ...`, changelog). Then build channel #2: **Shortlist Consultancy (Dubai/Gulf)**
+  per `docs/channels/shortlist-dubai.md` (stricter UAE rules, lead-gen CTA, no conspiracy pillar).
 - Parked: multilingual channels (Hindi/Urdu + Spanish first), public "engine" repo, analytics loop, TikTok.
 
 ## Conventions

@@ -1,0 +1,72 @@
+# Channel spec: Shortlist Consultancy (Dubai / Gulf) — second channel profile
+
+Build AFTER the channel-profile refactor (`docs/MULTI_CHANNEL_PLAN.md`) as `channels/shortlist/`.
+Owner: Shortlist Consultancy FZE · website shortlist.ae · Instagram + Facebook: shortlist.consultancy.
+
+## Purpose
+A **growth + lead-generation** channel: make Shortlist the trusted name for UAE business setup and structuring.
+Magnet content brings reach; value content builds authority; every reel drives DMs / shortlist.ae enquiries.
+Same engine, pace and editing quality as the AI channel — **not** the same sensational/conspiracy tone.
+
+## Pillars (default mix — adjustable via dials)
+| Pillar | % | Content |
+|---|---|---|
+| `gulf_magnet` | 40 | Breaking regional + very local UAE news, megaprojects, Dubai/Abu Dhabi vs other cities, future of the Gulf, history, infrastructure, policy and economic comparisons |
+| `setup_nuances` | 30 | Real, valuable business-setup content per industry (restaurants, e-commerce, consultancy, trading, tech, crypto/VASP, healthcare, real estate brokerage...): mainland vs free zone, licence types, approvals, banking, visas, costs/timelines, common mistakes |
+| `wealth_structuring` | 20 | Foundations (DIFC/ADGM), trusts, holding structures, crypto (VARA), alternative investments, golden visa, corporate tax (9%), substance rules — **education only** |
+| `culture_facts` | 10 | Lighter reach content: culture, records, surprising facts |
+
+Series: SETUP IN 60 SECONDS · DUBAI vs THE WORLD · MEGA PROJECT WATCH · TAX TRUTH · GULF BREAKING · FOUNDER MISTAKES.
+Formats: myth vs reality, countdown, before/after (policy changes), breaking, "5 things nobody tells you", comparisons.
+
+## Hard rules (UAE context — stricter than the AI channel)
+- No criticism of UAE rulers, government or state institutions; no content on religion; no sensitive regional/
+  international political opinions (Iran, Israel, Qatar, etc.) — politics only as **economic/policy comparison** with facts.
+- **No rumours / unverified news.** Breaking items only from official or major outlets (WAM, Dubai Media Office,
+  Abu Dhabi Media Office, u.ae, The National, Gulf News, Khaleej Times, Arabian Business, Zawya, Gulf Business)
+  and government/regulator sites (DED/DET, ADGM, DIFC, DMCC, IFZA, RAKEZ, DAFZA, VARA, SCA, MoF, FTA).
+- **No conspiracy pillar.** No mocking, no fear-mongering about the UAE.
+- Money topics are **education, not advice**: no "invest in X", no promised returns; caption line
+  "Educational content, not financial/legal advice." Regulator names correct (VARA/SCA/DFSA/FSRA).
+- Fees, timelines and rules must be verified against **official portals**, dated ("as of Nov 2026"); the Critic
+  rejects any number without an official source.
+- Before launch the owner checks with legal counsel on UAE Media Council licensing (advertiser permit) for
+  promotional/paid content.
+
+## Voice, persona and CTA
+- Narrator: confident, premium, warm, international (not hype); ElevenLabs v3; pick by voice test.
+- Persona: an experienced UAE setup advisor. "My take" → **"From our desk:"** practical insight from real client
+  work (e.g. "Most founders pick the wrong free zone for banking - check this first").
+- CTA on every reel (rotate): "DM 'SETUP' for a free shortlist of options" / "Full guide at shortlist.ae" /
+  "Comment your industry and we'll tell you the best zone". Caption includes shortlist.ae.
+- Optional: owner/team face cameo or real office b-roll occasionally (trust + anti-"inauthentic content").
+
+## Look
+Not toxic green: Shortlist brand palette (confirm from shortlist.ae — e.g. sand/gold/deep navy), premium clean
+captions, skyline/real-estate/official-document visuals, maps for comparisons, numbers/stat cards for fees.
+Real-world assets: official portals, free-zone sites, government announcements (screenshots), logos of free zones/
+regulators (informational), real photos of landmarks (licensed).
+
+## Scouting sources
+RSS/news: WAM, The National, Gulf News, Khaleej Times, Arabian Business, Zawya, Gulf Business, Dubai Media Office.
+Regulators/free zones news pages: DIFC, ADGM, DMCC, IFZA, RAKEZ, VARA, MoF/FTA (tax), ICP/GDRFA (visas).
+Trends: Google Trends UAE, r/dubai, r/UAE, YouTube search "Dubai business setup", LinkedIn UAE business news.
+Breaking watcher: spikes in UAE outlets + official announcements (new laws, fees, visa rules, megaproject launches).
+Growth subjects: track what performs (analytics loop) and bias the mix; always look for evergreen "how to set up X".
+
+## Dials (owner control with awareness)
+Per-channel settings editable from Discord, every change logged (who/when/before→after) in `channels/<ch>/CHANGELOG.md`
+and echoed in Discord:
+- `/profile` — show current mix, tone, sensitivity, CTA, series, sources, voice, look.
+- `/dial pillar <name> <percent>` — rebalance the mix (others rescale to 100).
+- `/dial tone <premium|energetic|calm>` · `/dial cta <text>` · `/dial focus <topic for the next N scouts>` ·
+  `/dial series <on|off> <name>` · `/dial sensitivity <strict|standard>`.
+- Script cards show which dials influenced the script ("pillar: setup_nuances · tone: premium · CTA: DM SETUP").
+
+## Publishing
+Instagram + Facebook `shortlist.consultancy` (Meta keys with channel prefix, e.g. `META_PAGE_TOKEN_SHORTLIST`),
+YouTube optional later. Slots: UAE lunch (12:30 GST) + UAE evening (8 PM GST) + India/Pakistan evening.
+Location tags: Dubai / Abu Dhabi / specific free zone or landmark when genuinely relevant.
+
+## Later
+Arabic + Hindi/Urdu versions (biggest Gulf audiences); lead tracking (DM keyword counts, shortlist.ae UTM links).

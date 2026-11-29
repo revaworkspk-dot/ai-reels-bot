@@ -53,3 +53,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 
 ## Next
 36. **Channel profiles** so the system can be copied to other niches — see `docs/MULTI_CHANNEL_PLAN.md`.
+37. **Channel #2: Shortlist Consultancy (Dubai/Gulf)** — growth + lead-gen for shortlist.ae; magnet 40 / setup 30 /
+    wealth 20 / culture 10; same engine and pace, **no sensational/conspiracy tone** (UAE media law); money topics
+    education-only; every number verified on official portals; CTA on every reel. Spec: `docs/channels/shortlist-dubai.md`.
+38. **Owner-visible dials per channel** (`/profile`, `/dial ...`) with a changelog so angle changes are deliberate and traceable.
