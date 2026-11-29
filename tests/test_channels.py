@@ -281,5 +281,9 @@ def test_shortlist_pronunciation():
     spoken, shown, same = run("shortlist")
     assert "D-I-F-C or A-D-G-M?" in spoken and "U-A-E" in spoken and "12,500 dirhams" in spoken and same
     assert shown.startswith("[curious] DIFC or ADGM? In the UAE, SMEs pay 9% VAT. RAKEZ")
+    code2 = code.replace("[curious] DIFC or ADGM? In the UAE, SMEs pay 9% VAT. RAKEZ charges AED 12,500.", "DM US SETUP for a shortlist. Dubai vs the US.")
+    out = json.loads(subprocess.run([sys.executable, "-c", code2], capture_output=True, text=True, cwd=ROOT,
+                                    env={**os.environ, "CHANNEL": "shortlist"}).stdout.strip().splitlines()[-1])
+    assert out[0].startswith("D-M us setup") and out[0].endswith("the US.") and out[1].startswith("DM us SETUP")
     spoken_ai, _, _ = run("ai")  # the AI channel has no rules: unchanged
     assert "D-I-F-C" not in spoken_ai

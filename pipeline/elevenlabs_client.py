@@ -180,6 +180,9 @@ def clean_for_tts(text: str) -> str:
         w = m.group(0)
         return w if w.upper() in ACRONYMS or len(w) <= 1 else w.lower()
     text = re.sub(r"\b[A-Z]{2,}\b", fix, text)
+    # "US" right after a verb is the pronoun, not the country: "DM US", "FOLLOW US", "JOIN US" -> "us"
+    text = re.sub(r"\b(dm|message|email|call|contact|join|follow|tell|ask|with|for|to|from|send|book|visit|help|show)\s+US\b",
+                  lambda m: m.group(1) + " us", text, flags=re.I)
     # capitalise sentence starts again after lower-casing
     text = re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), text)
     return re.sub(r"\s+", " ", text).strip()
