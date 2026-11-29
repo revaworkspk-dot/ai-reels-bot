@@ -56,9 +56,18 @@ Formats: myth vs reality, countdown, before/after (policy changes), breaking, "5
   "Comment your industry and we'll tell you the best zone". Caption includes shortlist.ae.
 - Optional: owner/team face cameo or real office b-roll occasionally (trust + anti-"inauthentic content").
 
-## Look
-Not toxic green: Shortlist brand palette (confirm from shortlist.ae — e.g. sand/gold/deep navy), premium clean
-captions, skyline/real-estate/official-document visuals, maps for comparisons, numbers/stat cards for fees.
+## Look (from shortlist.ae, extracted Nov 2026)
+Palette - deep navy + warm gold on ivory:
+- Primary navy `#0F1E3D`; navy shades `#1B2D55`, `#22304D`, `#2E3A55`
+- Accent gold `#B08D57`; deep gold `#8A6A3A`, `#7A6033`; light gold `#D9BE8C`, `#E3CCA2`, `#C9B48A`
+- Ivory backgrounds `#FBFAF7`, `#FBF7EE`, `#F4EFE4`; sand/stone `#D8D2C4`, `#ECE8DF`, `#E3D9C4`
+- Slate text `#44506A`, `#5C667D`; cool grey `#C8CEDB`
+Fonts: **Cormorant Garamond** 500/600 (headings - covers, hook titles, SAVE THIS card) + **Inter** (body/captions,
+heavy weights). Both Google Fonts (OFL) - bundle in `render/public/fonts`.
+Reel mapping (`channels/shortlist/look.json`): background navy `#0F1E3D` with subtle navy gradients (premium
+night-Dubai, no neon grid); captions Inter 800 ivory `#FBFAF7`; emphasis words in a gold `#B08D57` block with navy
+text; glows light gold `#D9BE8C`; series badges gold; warm, soft grade (less grain, no scanlines); paper/collage style
+in ivory + gold rather than evidence-board red string. Premium clean captions; maps and stat cards for fees/comparisons.
 Real-world assets: official portals, free-zone sites, government announcements (screenshots), logos of free zones/
 regulators (informational), real photos of landmarks (licensed).
 
