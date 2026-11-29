@@ -50,7 +50,11 @@ def full_caption(script: dict) -> str:
         name = title.split(":")[0].strip() if ":" in title else urlparse(src.get("url", "")).netloc.removeprefix("www.")
         if name and name not in names:
             names.append(name)
-    return (f"{script['caption']}\n\n{' '.join(script['hashtags'])}\n\nSources: {', '.join(names[:5])}").strip()
+    tk = "\n".join(f"✅ {t}" for t in script.get("takeaways", []))
+    parts = [script["caption"], (f"🔖 Save this:\n{tk}" if tk else ""), script.get("share_line", ""),
+             (f"💬 {script['comment_prompt']}" if script.get("comment_prompt") else ""), " ".join(script["hashtags"]),
+             f"Sources: {', '.join(names[:5])}"]
+    return "\n\n".join(p for p in parts if p).strip()
 
 
 SUGGESTED_URL = f"{discord.MEDIA}/state/suggested.json"
@@ -277,6 +281,11 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     edl = build(script, words, assets, "gen/voice.mp3", music)
     edl["cutoutStyle"] = "paper" if script.get("pillar") in ("dark_side", "conspiracy") else "neon"
     edl["captionStyle"] = script.get("caption_style") or "block"
+    if script.get("takeaways"):  # closing "SAVE THIS" card (saves + rewatch), loops back into the hook
+        end = edl["durationSec"]
+        edl["shots"].append({"type": "takeaway", "start": end, "end": round(end + 2.8, 3), "hideCaptions": True,
+                             "takeaways": script["takeaways"][:4], "text": script.get("lesson", "")})
+        edl["durationSec"] = round(end + 2.8, 3)
     if script.get("series"):
         edl["series"] = script["series"]
     if cover:

@@ -32,6 +32,8 @@ my-take, 🎵 emotion, 🐄 stickers, 📍 location) → ✅ Approve → **voice
 - Narration is clean and confident: **no hedges / "according to"** in voiceover. Sources go on screen + caption.
   Shaky stories are flagged to the owner (⚠️ single source), not hedged in the script.
 - One first-person **"my take"** line per reel (persona in `config/persona.md`).
+- **Every reel teaches**: one concrete `lesson`, closing **SAVE THIS** takeaway card, share line + comment prompt in
+  the caption — designed for saves, sends, comments, rewatches and follows.
 - Rotate formats / hook styles / caption styles / series (`config/formats.json`) to avoid "repetitive content".
 - ≥50% **real-world shots**; real brands/people/products always get real visuals; AI images only for abstract
   ideas, **literal and realistic** (editorial photo style, no horror clichés); metaphors → **stickers** with

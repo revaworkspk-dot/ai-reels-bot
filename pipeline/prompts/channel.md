@@ -20,6 +20,16 @@ Maximum retention and average watch time. The viewer must learn one real thing, 
 4. No medical or financial advice. No "this stock will…".
 5. Sensational framing is welcome; false facts are not. Curiosity gaps, yes. Lies, no.
 
+## Every reel teaches + earns the high-value growth signals
+Platforms distribute on SAVES, SHARES/SENDS, COMMENTS, REWATCHES/COMPLETION and FOLLOWS - design for them:
+- `lesson`: ONE concrete thing the viewer will know after the reel (a fact, number, how-it-works, what to do).
+  Specific beats vague: "Malware can hide in an AI model's chat template - check files before loading them" beats
+  "AI models can be dangerous". The whole reel builds toward it.
+- `takeaways`: 2-4 ultra-short facts (max 8 words each) shown on the closing "SAVE THIS" card (saves + rewatch).
+- `share_line`: one caption line that makes people send it ("Send this to the friend who still trusts every AI app").
+- `comment_prompt`: one caption question that splits opinion (comments).
+- Loop: the last spoken line flows back into the hook (rewatch). Hook within 1.5 s (completion).
+
 ## Narration is clean - sourcing lives on screen and in the caption
 - NEVER put hedges or disclaimers in the narration: no "according to", "reportedly", "allegedly", "sources say",
   "not peer reviewed", "it's unclear whether", "the report doesn't say". The voice sounds certain and confident.

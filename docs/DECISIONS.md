@@ -60,3 +60,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 39. **Shortlist channel: every reel teaches** — each script has one concrete `lesson`, specific facts (official,
     dated numbers), an example and an on-screen **takeaway card** ("SAVE THIS"); the Critic rejects reels where the
     viewer learns nothing specific. Drives saves (growth) and trust (leads).
+40. **AI channel also teaches + targets high-value growth signals** — every script has a concrete `lesson`, 2–4
+    `takeaways` on a closing **SAVE THIS** card (saves + rewatch, loops to the hook), a `share_line` (sends) and a
+    `comment_prompt` (comments) in the caption, plus a follow prompt. Critic rejects reels that teach nothing concrete.

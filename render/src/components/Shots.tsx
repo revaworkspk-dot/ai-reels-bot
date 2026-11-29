@@ -5,6 +5,7 @@ import {asset} from '../util';
 import {CameraMotion} from './Motion';
 import {CollageShot, LogoShot, LogoVsShot, PhotoShot, WebsiteShot} from './RealShots';
 import {CoverArt} from './CoverArt';
+import {TakeawayShot} from './Takeaway';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 
 type P = {shot: Shot; dur: number; theme: Theme; style?: 'paper' | 'neon'};
@@ -210,6 +211,7 @@ export const ShotView: React.FC<P> = (p) => {
     case 'website': return <WebsiteShot {...p} style={p.style ?? 'neon'} />;
     case 'photo': return <PhotoShot {...p} style={p.style ?? 'neon'} />;
     case 'collage': return <CollageShot {...p} style={p.style ?? 'neon'} />;
+    case 'takeaway': return <TakeawayShot shot={p.shot} theme={p.theme} />;
     case 'cover': return <CoverArt {...(p.shot.cover ?? {text: p.shot.text ?? ''})} theme={p.theme} animated />;
     default: return <ImageShot {...p} />;
   }

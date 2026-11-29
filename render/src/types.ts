@@ -13,7 +13,7 @@ export type Word = {
 };
 
 export type Shot = {
-  type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage' | 'cover';
+  type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage' | 'cover' | 'takeaway';
   start: number;
   end: number;
   transitionIn?: Transition;
@@ -51,6 +51,8 @@ export type Shot = {
   landscape?: boolean;
   // cover: thumbnail-grade first beat (text + person/logo/texture)
   cover?: {text: string; layout?: 'left' | 'center'; person?: string; logo?: string; texture?: string; series?: string};
+  // takeaway: closing SAVE THIS card
+  takeaways?: string[];
   // collage: up to 4 real elements
   elements?: CollageElement[];
   // stat

@@ -74,6 +74,10 @@ SCRIPT = {
         "narration": {"type": "string"},
         "beats": {"type": "array", "items": BEAT, "minItems": 6, "maxItems": 12},
         "emphasis_words": {"type": "array", "items": {"type": "string"}},
+        "lesson": {"type": "string", "description": "the one concrete thing the viewer learns"},
+        "takeaways": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 4},
+        "share_line": {"type": "string"},
+        "comment_prompt": {"type": "string"},
         "caption": {"type": "string"},
         "hashtags": {"type": "array", "items": {"type": "string"}},
         "sources": {"type": "array", "items": SOURCE, "minItems": 1},
@@ -105,7 +109,7 @@ SCRIPT = {
                                     "why": {"type": "string"}},
                      "required": ["city", "country", "why"]},
     },
-    "required": ["title", "pillar", "narration", "beats", "emphasis_words", "caption", "hashtags", "sources"],
+    "required": ["title", "pillar", "narration", "beats", "emphasis_words", "lesson", "takeaways", "caption", "hashtags", "sources"],
 }
 
 CRITIC = {

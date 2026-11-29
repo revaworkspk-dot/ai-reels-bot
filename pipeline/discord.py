@@ -92,6 +92,8 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
         style += f"\n🎵 {au.get('energy', '?')} · {au.get('genre', '?')} · {au.get('mood', '')}"
     stk = [f"{x.get('query')} on “{x.get('word')}” ({x.get('sfx')})" for b in s["beats"] for x in (b.get("stickers") or [])]
     style += "\n🐄 Stickers: " + ("; ".join(stk) if stk else "none")
+    if s.get("lesson"):
+        style += f"\n🎓 **Lesson:** {s['lesson']}"
     desc = (f"**{badge}**\n{style}" + (f"\n💬 **My take:** {tag.sub('', take).strip()}" if take else "\n💬 ⚠️ no my-take line") + (f"\n_{note[:200]}_" if note and ver != "confirmed" else "") + f"\n\n{narration}\n\n"
             f"**Caption:**\n{s.get('caption_full', s.get('caption', ''))[:500]}\n\n"
             + (f"📍 **Location tag:** {s['location']['city']}, {s['location'].get('region') or s['location']['country']}\n"
