@@ -34,4 +34,7 @@ like for like:
 Set `voice_id`, `voice_name` and `narrator_name` in `channels/shortlist/profile.json` (Claude can do it: "use voice 2
 for Shortlist"). Then optional fine-tuning with `mode = settings` on the chosen voice.
 
-Until then `voice_id` is **provisionally #1 (Patrick)** so the channel can be test-run.
+**Decision (Nov 2026): the owner chose Titan** - the AI channel's voice, already in the account
+(`dtSEyYGNJqjrtBArPCVZ`). The Shortlist bible still asks for a calm, premium delivery (3-5 gentle tags, no hype), so
+Titan is directed differently here than on the AI channel. The seven voices above stay as alternatives; Titan is
+included in the paid comparison as candidate 0 if a like-for-like test is ever wanted.

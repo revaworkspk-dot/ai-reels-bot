@@ -220,7 +220,7 @@ def test_shortlist_profile():
     assert series == {"SETUP IN 60 SECONDS", "DUBAI vs THE WORLD", "MEGA PROJECT WATCH", "TAX TRUTH", "GULF BREAKING", "FOUNDER MISTAKES"}
     for f in p["formats"]["formats"].values():
         assert set(f["pillars"]) <= set(p["pillars"])
-    assert 5 <= len(p["voice_test"]["candidates"]) <= 8 and p["voice_id"] in p["voice_test"]["candidates"].values()
+    assert 5 <= len(p["voice_test"]["candidates"]) <= 9 and p["voice_id"] in p["voice_test"]["candidates"].values()
 
 
 def test_shortlist_pipeline_paths_caption_and_look():
@@ -232,7 +232,7 @@ def test_shortlist_pipeline_paths_caption_and_look():
     assert out["edl"]["theme"]["displayFont"] == "Cormorant Garamond" and out["edl"]["cutoutStyle"] == "neon"
     assert all(s.get("transitionIn") != "glitch" for s in out["edl"]["shots"])
     assert next(s for s in out["edl"]["shots"] if s["type"] == "takeaway")["follow"] == "DM 'SETUP' · SHORTLIST.AE"
-    assert out["tts"]["voice"] == "9Ft9sm9dzvprPILZmLJl"
+    assert out["tts"]["voice"] == "dtSEyYGNJqjrtBArPCVZ"  # Titan (owner's choice)
     assert all(c["model"] == "opus" for c in out["claude"])
 
 

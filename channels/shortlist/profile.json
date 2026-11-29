@@ -3,7 +3,7 @@
   "name": "Shortlist Consultancy",
   "language": "en",
   "enabled": false,
-  "notes": "Channel #2 (spec: docs/channels/shortlist-dubai.md). DRAFT: enabled=false keeps it out of every schedule and out of the Discord Worker until go-live (docs/NEW_CHANNEL.md 'Go-live'). To go live: put the Discord channel id in discord_channel_id, set enabled=true, uncomment this channel's cron lines in daily.yml / scheduler.yml, regenerate worker/src/channels.json. Storage: reels/shortlist/<run>/, state/shortlist/, data/shortlist/covered.json. Publishing secrets: META_PAGE_TOKEN_SHORTLIST, META_PAGE_ID_SHORTLIST, IG_USER_ID_SHORTLIST (YouTube later). voice_id is PROVISIONAL (first of the voice_test shortlist) until the owner picks by ear.",
+  "notes": "Channel #2 (spec: docs/channels/shortlist-dubai.md). DRAFT: enabled=false keeps it out of every schedule and out of the Discord Worker until go-live (docs/NEW_CHANNEL.md 'Go-live'). To go live: put the Discord channel id in discord_channel_id, set enabled=true, uncomment this channel's cron lines in daily.yml / scheduler.yml, regenerate worker/src/channels.json. Storage: reels/shortlist/<run>/, state/shortlist/, data/shortlist/covered.json. Publishing secrets: META_PAGE_TOKEN_SHORTLIST, META_PAGE_ID_SHORTLIST, IG_USER_ID_SHORTLIST (YouTube later). Voice: Titan, the same library voice as the AI channel (owner's choice, Nov 2026); the voice_test shortlist stays for a later comparison.",
   "discord_channel_id": "1576571926720159924",
   "discord_default": false,
   "daily_scout_utc": "47 4 * * *",
@@ -39,15 +39,16 @@
     "writer": "opus",
     "critic": "opus"
   },
-  "voice_id": "9Ft9sm9dzvprPILZmLJl",
-  "voice_name": "Patrick International Narration (ElevenLabs library) - PROVISIONAL",
+  "voice_id": "dtSEyYGNJqjrtBArPCVZ",
+  "voice_name": "Titan - ContentAI (ElevenLabs library)",
   "tts_model": "eleven_v3",
-  "narrator_name": "the narrator",
+  "narrator_name": "Titan",
   "voice_test": {
     "notes": "Shortlist of premium narrators for the owner to pick from (Actions -> Voice test, channel=shortlist, mode=voices). About 330 credits per voice. Free previews: docs/channels/shortlist-voices.md.",
     "stability": 0.5,
     "line": "[curious] Free zone, or mainland? [confident] In Dubai, that one choice decides who you can sell to. A free-zone company owns one hundred percent of itself… but it can't trade directly on the mainland. [serious] Corporate tax is nine percent. Not zero. [warm] From our desk: choose the bank first, then the zone.",
     "candidates": {
+      "0_Titan_current": "dtSEyYGNJqjrtBArPCVZ",
       "1_Patrick_International": "9Ft9sm9dzvprPILZmLJl",
       "2_Julian_British": "7p1Ofvcwsv7UBPoFNcpI",
       "3_Michael_C_Vincent": "uju3wxzG5OhpWcoi3SMy",

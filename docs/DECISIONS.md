@@ -103,3 +103,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     stable URLs, covers WAM / media offices / regulators. The breaking watcher only alerts on fresh *official* items.
 54. **Narrator: shortlist of 7 library voices, owner picks by ear**; free previews first, paid like-for-like test only
     after the owner's OK. Provisional voice: Patrick International Narration.
+55. **Shortlist narrator = Titan** (same library voice as the AI channel) — owner's choice; no paid voice test run.
+    Premium tone comes from the Shortlist bible's delivery rules. (Supersedes the provisional pick in 54.)
+56. **`#shortlist` lives in the Reva Reels server** (created by the owner; the bot has no Manage Channels permission).
