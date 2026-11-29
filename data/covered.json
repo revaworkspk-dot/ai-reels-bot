@@ -57,5 +57,14 @@
     "hook_style": "question",
     "caption_style": "block",
     "series": ""
+  },
+  {
+    "title": "New York just banned AI chatbot toys for 5 years",
+    "pillar": "news",
+    "date": "2026-11-29",
+    "format": "countdown",
+    "hook_style": "bold_claim",
+    "caption_style": null,
+    "series": ""
   }
 ]
