@@ -275,6 +275,9 @@ def logo(brand: str, out: Path) -> dict | None:
             if d:
                 p = out.with_suffix(Path(urlparse(url).path).suffix or ".png")
                 p.write_bytes(d.content)
+                p = clean_logo(p)
+                if not p:
+                    continue
                 print(f"logo {brand}: wikipedia {ft}")
                 return {"src": p.name, "source": f"{brand} logo"}
     r = _get("https://commons.wikimedia.org/w/api.php", headers=WIKI_UA, params={
@@ -292,8 +295,39 @@ def logo(brand: str, out: Path) -> dict | None:
         if d:
             p = out.with_suffix(Path(urlparse(url).path).suffix or ".png")
             p.write_bytes(d.content)
-            return {"src": p.name, "source": f"{brand} logo · Wikimedia"}
+            p = clean_logo(p)
+            if p:
+                return {"src": p.name, "source": f"{brand} logo · Wikimedia"}
     return None
+
+
+def clean_logo(p: Path) -> Path | None:
+    """Logos are drawn white (filter brightness 0 + invert), so a solid background would become a white rectangle.
+    Raster logos without transparency get their plain background keyed out; a busy background = not usable (None)."""
+    if p.suffix.lower() == ".svg":
+        return p
+    try:
+        import numpy as np
+        from PIL import Image
+        im = Image.open(p).convert("RGBA")
+        a = np.asarray(im).astype(float)
+        if (a[..., 3] < 250).mean() > 0.05:  # already has real transparency
+            return p
+        edge = np.concatenate([a[0, :, :3], a[-1, :, :3], a[:, 0, :3], a[:, -1, :3]])
+        bg = np.median(edge, axis=0)
+        if np.abs(edge - bg).max(axis=1).mean() > 18:  # border is not one plain colour: can't key it out cleanly
+            print(f"logo {p.name}: solid busy background - skipped")
+            return None
+        dist = np.sqrt(((a[..., :3] - bg) ** 2).sum(-1))
+        a[..., 3] = np.clip((dist - 18) / 50, 0, 1) * 255
+        if (a[..., 3] > 128).mean() < 0.01:
+            return None
+        out = p.with_name(p.stem + "_clean.png")
+        Image.fromarray(a.astype("uint8"), "RGBA").save(out)
+        return out
+    except Exception as e:  # noqa: BLE001
+        print(f"logo clean failed for {p.name}: {str(e)[:120]}")
+        return p
 
 
 # ---------------------------------------------------------------- websites

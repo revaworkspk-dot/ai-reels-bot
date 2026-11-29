@@ -52,6 +52,8 @@ r = await send(btn("approve|777"));
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "voice", script_url: "https://m/reels/777/script.json", channel: "ai" });
 r = await send(btn("voiceok|777"));
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", script_url: "https://m/reels/777/script.json", voice_run: "777", channel: "ai" });
+r = await send(btn("redo|777"));
+assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", script_url: "https://m/reels/777/script.json", voice_run: "777", channel: "ai" });
 r = await send(btn("publish|777|uk_evening"));
 assert.deepEqual(dispatched(r)[0], { wf: "publish.yml", ref: "main", inputs: { run_id: "777", when: "uk_evening", channel: "ai" } });
 assert.match(r.json.data.content, /at the next UK evening slot to YouTube, Instagram and Facebook/);

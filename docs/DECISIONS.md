@@ -145,3 +145,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 65. **Highlighted text must be readable** (owner: the zoom left the highlight far away and tiny) — website captures are
     taken at 2x pixels, the highlight box is the exact phrase (not its whole paragraph), and after the highlighter
     starts the page zooms (up to 3.2x) onto the phrase and straightens, inside the browser frame. Both channels.
+66. **Redo visuals keeps the approved voice and music** (it re-recorded both before) — only pictures, stickers, SFX
+    and covers are regenerated; saves ~1,000 credits per redo and never replaces a take the owner approved.
+67. **Logos with a solid background are cleaned** — logos are drawn white, so an opaque logo became a white rectangle
+    (seen on a Shortlist cover). Plain backgrounds are keyed out; busy ones are skipped (next candidate / fallback).

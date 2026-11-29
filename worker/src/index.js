@@ -152,8 +152,9 @@ async function onButton(i, env, ctx) {
       ctx.waitUntil(run(env, { mode: "script", revise_url: media(env, rid, "script.json"), feedback: arg }));
       return stamp(`✏️ **${who}** requested changes (${arg}). Rewriting…`);
     case "redo":
-      ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json") }));
-      return stamp(`🎨 **${who}** asked for new visuals. Re-generating (uses credits)…`);
+      // keep the approved voice + music (saved with this reel) - only the pictures, stickers and covers are redone
+      ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json"), voice_run: rid }));
+      return stamp(`🎨 **${who}** asked for new visuals. Same voice and music, new pictures (~25 min, uses image credits)…`);
     case "retry":
       // Start a fresh run on the latest code with the failed run's original inputs (a plain re-run reuses old code).
       ctx.waitUntil((async () => {
