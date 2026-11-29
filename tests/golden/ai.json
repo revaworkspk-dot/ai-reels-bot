@@ -267,23 +267,34 @@
         "type": 2
        },
        {
-        "custom_id": "voicere|777|energy",
+        "custom_id": "voicere|777|energy|keep",
         "label": "🔥 More energy",
         "style": 2,
         "type": 2
        },
        {
-        "custom_id": "voicere|777|calm",
+        "custom_id": "voicere|777|calm|keep",
         "label": "😌 Calmer",
         "style": 2,
         "type": 2
        },
        {
-        "custom_id": "voicere|777|same",
-        "label": "🔁 Redo same",
+        "custom_id": "voicere|777|same|keep",
+        "label": "🎙️ Redo voice",
         "style": 2,
         "type": 2
        },
+       {
+        "custom_id": "voicere|777|same|new",
+        "label": "🎙️🎵 Redo voice + music",
+        "style": 2,
+        "type": 2
+       }
+      ],
+      "type": 1
+     },
+     {
+      "components": [
        {
         "custom_id": "revise|777|polish",
         "label": "✏️ Polish script",
@@ -294,7 +305,7 @@
       "type": 1
      }
     ],
-    "content": "🎙️ **Voice preview: Title**\n`41s · style: default · 900 credits` - listen, then choose:",
+    "content": "🎙️ **Voice preview: Title**\n`41s · style: default · 900 credits`\nListen, then choose:",
     "embeds": []
    },
    "file": false,
@@ -491,23 +502,34 @@
         "type": 2
        },
        {
-        "custom_id": "voicere|777|energy",
+        "custom_id": "voicere|777|energy|keep",
         "label": "🔥 More energy",
         "style": 2,
         "type": 2
        },
        {
-        "custom_id": "voicere|777|calm",
+        "custom_id": "voicere|777|calm|keep",
         "label": "😌 Calmer",
         "style": 2,
         "type": 2
        },
        {
-        "custom_id": "voicere|777|same",
-        "label": "🔁 Redo same",
+        "custom_id": "voicere|777|same|keep",
+        "label": "🎙️ Redo voice",
         "style": 2,
         "type": 2
        },
+       {
+        "custom_id": "voicere|777|same|new",
+        "label": "🎙️🎵 Redo voice + music",
+        "style": 2,
+        "type": 2
+       }
+      ],
+      "type": 1
+     },
+     {
+      "components": [
        {
         "custom_id": "revise|777|polish",
         "label": "✏️ Polish script",
@@ -518,7 +540,7 @@
       "type": 1
      }
     ],
-    "content": "🎙️ **Voice preview: The AI That Lied**\n`12s · style: energy · 🎵 deep house · 270 credits` - listen, then choose:",
+    "content": "🎙️ **Voice preview: The AI That Lied**\n`12s · style: energy · 🎵 deep house · 270 credits`\nListen, then choose:",
     "embeds": []
    },
    "file": true,

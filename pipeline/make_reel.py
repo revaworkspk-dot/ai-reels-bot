@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import subprocess
@@ -134,33 +135,73 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
 
 VOICE_STYLES = {  # eleven_v3 stability: 0.0 Creative (most expressive), 0.5 Natural, 1.0 Robust (steadiest)
     "default": dict(stability=0.5, similarity=0.8, style=0.0, speed=1.0),  # your pick from the voice test
-    "energy": dict(stability=0.0, similarity=0.75, style=0.0, speed=1.1),
+    # Creative (0.0) made takes random/whispery, not energetic: energy now comes from the tags (energize) on Natural.
+    "energy": dict(stability=0.5, similarity=0.8, style=0.0, speed=1.08),
     "calm": dict(stability=0.5, similarity=0.85, style=0.0, speed=1.0),
     "same": dict(stability=0.5, similarity=0.8, style=0.0, speed=1.0),
     "calm_robust": dict(stability=1.0, similarity=0.85, style=0.0, speed=1.0),
 }
 
 
-def voice_stage(script: dict, style: str = "default") -> int:
-    """Generate only the voiceover + word timings, post it to Discord for approval. Returns credits spent."""
+CALM_TAGS = {"whispers": "urgent", "whispering": "urgent", "whisper": "urgent", "mysterious": "excited", "calm": "excited",
+             "calmly": "excited", "softly": "emphatic", "slowly": "emphatic", "sighs": "emphatic", "sad": "emphatic",
+             "thoughtful": "emphatic", "curious": "excited", "quietly": "urgent", "hesitant": "emphatic"}
+
+
+def energize(text: str) -> str:
+    """'More energy' on eleven_v3 = energetic voice directions in the text (settings alone don't add energy)."""
+    text = re.sub(r"\[([a-z ]+)\]", lambda m: f"[{CALM_TAGS.get(m.group(1).strip().lower(), m.group(1))}]", text, flags=re.I)
+    return text if text.lstrip().startswith("[") else "[excited] " + text
+
+
+MUSIC_REFIT_S = 4.0  # a retake this much longer/shorter than the take the music was composed for -> re-compose
+
+
+def reuse_music(music_run: str, new_len: float) -> tuple[bool, str]:
+    """Copy music.mp3 from an earlier voice run if it still fits the new take. Returns (reused, note)."""
+    base = f"{discord.REELS}/{music_run}"
+    try:
+        old = requests.get(f"{base}/words.json", timeout=30).json()
+        m = requests.get(f"{base}/music.mp3", timeout=60)
+    except (requests.RequestException, ValueError) as e:
+        return False, f"previous music unavailable ({e}) - composed new music"
+    if m.status_code != 200 or len(m.content) < 10000 or not old:
+        return False, "previous music not found - composed new music"
+    diff = new_len - old[-1]["end"]
+    if abs(diff) > MUSIC_REFIT_S:
+        return False, f"take is {abs(diff):.0f}s {'longer' if diff > 0 else 'shorter'} - music re-composed to fit"
+    (GEN / "music.mp3").write_bytes(m.content)
+    return True, "same music kept"
+
+
+def voice_stage(script: dict, style: str = "default", music_run: str = "") -> int:
+    """Generate only the voiceover + word timings, post it to Discord for approval. Returns credits spent.
+    music_run: keep the music of that earlier voice run (Redo voice / More energy / Calmer) unless the take no longer fits."""
     el = ElevenLabs()
     GEN.mkdir(parents=True, exist_ok=True)
-    before = el.subscription().get("character_count", 0)
     text = clean_for_tts(script["narration"])
+    if style == "energy":
+        text = energize(text)
     audio, words = el.tts_with_timestamps(text, os.environ["ELEVENLABS_VOICE_ID"],
                                           **VOICE_STYLES.get(style, VOICE_STYLES["default"]))
     (GEN / "voice.mp3").write_bytes(audio)
     (GEN / "words.json").write_text(json.dumps([w.__dict__ for w in words]))
     # ElevenLabs' usage counter lags; TTS is billed per character, so report the characters sent.
     spent = len(text)  # TTS bills per character; the shared balance double-counts parallel runs
-    music, mcost = sound.make_music(el, script, words, GEN / "music.mp3")
-    spent += mcost
+    kept, note = reuse_music(music_run, words[-1].end if words else 0) if music_run else (False, "")
+    if kept:
+        music = GEN / "music.mp3"
+    else:
+        music, mcost = sound.make_music(el, script, words, GEN / "music.mp3")
+        spent += mcost
+    if note:
+        print(f"music: {note}")
     preview = sound.preview_mix(GEN / "voice.mp3", music, GEN / "voice_mix.mp3") if music else GEN / "voice.mp3"
     dur = words[-1].end if words else 0
     summary(f"## 🎙️ Voice preview ({style})\n\n{dur:.1f}s · **credits: {spent:,}**\n")
     save("voice.json", {"style": style, "credits": spent, "duration": dur})
     genre = (script.get("audio") or {}).get("genre", "") if music else ""
-    discord.voice(script["title"], preview, dur, spent, style + (f" · 🎵 {genre}" if genre else ""))
+    discord.voice(script["title"], preview, dur, spent, style + (f" · 🎵 {genre}" if genre else ""), note=note)
     T.set_status(script.get("topic_id"), "voiced", discord.run_id())
     return spent
 
@@ -431,6 +472,7 @@ def main() -> int:
     ap.add_argument("--mode", choices=["scout", "script", "voice", "full"], default="script")
     ap.add_argument("--voice-style", default="default", choices=list(VOICE_STYLES))
     ap.add_argument("--voice-run", default="", help="reuse the approved voice from this run id")
+    ap.add_argument("--music-run", default="", help="voice mode: keep the music from this earlier voice run")
     ap.add_argument("--scout-url", default="", help="pick a topic from a previous scout.json")
     ap.add_argument("--pick", type=int, default=0)
     ap.add_argument("--revise-url", default="", help="revise a previous script.json using --feedback")
@@ -462,7 +504,7 @@ def main() -> int:
     if a.mode == "voice":
         if GEN.exists():
             shutil.rmtree(GEN)
-        voice_stage(script, a.voice_style)
+        voice_stage(script, a.voice_style, music_run=a.music_run)
     if a.mode == "full":
         if GEN.exists():
             shutil.rmtree(GEN)

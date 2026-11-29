@@ -125,13 +125,15 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
                   _btn("🔄 Different topic", "rescout|0", 4)])
 
 
-def voice(title: str, path, duration: float, credits: int, style: str) -> None:
+def voice(title: str, path, duration: float, credits: int, style: str, note: str = "") -> None:
     rid = run_id()
-    post(content=f"🎙️ **Voice preview: {title}**\n`{duration:.0f}s · style: {style} · {credits:,} credits` - listen, then choose:",
+    note = f"\n🎵 {note}" if note else ""
+    post(content=f"🎙️ **Voice preview: {title}**\n`{duration:.0f}s · style: {style} · {credits:,} credits`{note}\nListen, then choose:",
          file=path,
          buttons=[_btn("✅ Voice good → make video", f"voiceok|{rid}", 3),
-                  _btn("🔥 More energy", f"voicere|{rid}|energy"), _btn("😌 Calmer", f"voicere|{rid}|calm"),
-                  _btn("🔁 Redo same", f"voicere|{rid}|same"), _btn("✏️ Polish script", f"revise|{rid}|polish")])
+                  _btn("🔥 More energy", f"voicere|{rid}|energy|keep"), _btn("😌 Calmer", f"voicere|{rid}|calm|keep"),
+                  _btn("🎙️ Redo voice", f"voicere|{rid}|same|keep"), _btn("🎙️🎵 Redo voice + music", f"voicere|{rid}|same|new"),
+                  _btn("✏️ Polish script", f"revise|{rid}|polish")])
 
 
 def reel(title: str, video_url: str, duration: float, credits: int, location: dict | None = None,

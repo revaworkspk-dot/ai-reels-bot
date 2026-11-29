@@ -115,3 +115,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 57. **`#shortlist` lives in the Reva Reels server** (created by the owner; the bot has no Manage Channels permission).
 58. **Shortlist switched on and everything merged to `main`** (owner: "merge and switch on") — daily scout 8:47 AM
     Dubai, slots UAE lunch / UAE evening / India-Pakistan evening, breaking watcher on official announcements.
+44. **Voice retakes: More energy really adds energy; Redo voice vs Redo voice + music** — "More energy" set v3
+    stability to 0 (Creative), which made takes random and whispery, i.e. calmer. Now energy = energetic voice tags
+    swapped into the text ([whispers]/[mysterious] → [urgent]/[excited]) on Natural stability. Voice-card buttons:
+    More energy / Calmer / 🎙️ Redo voice keep the current music (~600 credits instead of ~1,100); 🎙️🎵 Redo voice +
+    music composes new music. If a retake is >4 s longer/shorter, the music is re-composed automatically (card says so).

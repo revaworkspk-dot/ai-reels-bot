@@ -124,7 +124,7 @@ async function onButton(i, env, ctx) {
   if (ch.live === false) return notLive(ch);
   const run = (env, inputs) => dispatch(env, "make-reel.yml", { ...inputs, channel: ch.id });
   const media = (env, rid, f) => `${env.MEDIA_BASE}/reels/${ch.storage}${rid}/${f}`;
-  const [action, rid, arg] = i.data.custom_id.split("|");
+  const [action, rid, arg, extra] = i.data.custom_id.split("|");
   const who = i.member?.user?.username || i.user?.username || "someone";
   switch (action) {
     case "pick":
@@ -140,8 +140,14 @@ async function onButton(i, env, ctx) {
       ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json"), voice_run: rid }));
       return stamp(`✅ **${who}** approved the voice. Generating visuals + rendering on this voice (~12 min)…`);
     case "voicere":
-      ctx.waitUntil(run(env, { mode: "voice", script_url: media(env, rid, "script.json"), voice_style: arg }));
-      return stamp(`🎙️ **${who}** asked for a ${arg === "same" ? "fresh" : arg} take. Re-recording…`);
+    {
+      // extra: "keep" = keep this take's music (new voice only), "new" = new voice + new music; old buttons have none -> new
+      const keep = extra === "keep";
+      ctx.waitUntil(run(env, { mode: "voice", script_url: media(env, rid, "script.json"), voice_style: arg,
+        ...(keep ? { music_run: rid } : {}) }));
+      const what = arg === "energy" ? "a more energetic take" : arg === "calm" ? "a calmer take" : "a fresh take";
+      return stamp(`🎙️ **${who}** asked for ${what}${keep ? " (same music, ~600 credits)" : " + new music (~1,100 credits)"}. Re-recording…`);
+    }
     case "revise":
       ctx.waitUntil(run(env, { mode: "script", revise_url: media(env, rid, "script.json"), feedback: arg }));
       return stamp(`✏️ **${who}** requested changes (${arg}). Rewriting…`);

@@ -52,6 +52,10 @@ on:
         description: 'Internal (Discord): reuse the approved voice from this run id'
         required: false
         default: ''
+      music_run:
+        description: 'Internal (Discord): voice retake keeps the music from this run id'
+        required: false
+        default: ''
       resume_run_id:
         description: 'Optional: ID of a failed run to reuse its voice + visuals (no new credits), then just render'
         required: false
@@ -145,6 +149,7 @@ jobs:
           [ -n "$SCOUT_URL" ] && ARGS="$ARGS --scout-url $SCOUT_URL --pick ${{ inputs.pick }}"
           [ -n "$REVISE_URL" ] && ARGS="$ARGS --revise-url $REVISE_URL"
           [ -n "${{ inputs.voice_run }}" ] && ARGS="$ARGS --voice-run ${{ inputs.voice_run }}"
+          [ -n "${{ inputs.music_run }}" ] && ARGS="$ARGS --music-run ${{ inputs.music_run }}"
           ARGS="$ARGS --voice-style ${{ inputs.voice_style || 'default' }}"
           if [ -n "$SCRIPT_URL" ]; then
             mkdir -p work && curl -fsSL "$SCRIPT_URL" -o work/approved.json && ARGS="$ARGS --script-file work/approved.json"
