@@ -26,6 +26,7 @@ from pipeline import profile  # noqa: E402
 UA = {"User-Agent": "ai-reels-bot/0.3 (https://github.com/revaworkspk-dot/ai-reels-bot) python-requests"}
 _CFG = profile.load()["scout"]
 KEYWORDS = re.compile(_CFG.get("keywords_regex") or ".", re.I)  # niche filter for general feeds (HN, RSS)
+EXCLUDE = re.compile(_CFG["exclude_regex"], re.I) if _CFG.get("exclude_regex") else None  # never show these to the Scout
 
 
 def _get(url: str, **kw):
@@ -104,8 +105,9 @@ def github_rising(limit: int = 8, queries: tuple | list = ("llm", "ai agent")) -
     return out[:limit]
 
 
-def rss(url: str, limit: int = 8, name: str = "", filter: bool = False) -> list[dict]:  # noqa: A002
-    """Latest items of an RSS/Atom feed (per-niche news sources). filter=True keeps only keywords_regex matches."""
+def rss(url: str, limit: int = 8, name: str = "", filter: bool = False, max_age_h: float = 0) -> list[dict]:  # noqa: A002
+    """Latest items of an RSS/Atom feed (per-niche news sources). filter=True keeps only keywords_regex matches;
+    the channel's exclude_regex always applies; max_age_h drops old or undated items."""
     import xml.etree.ElementTree as ET
     from email.utils import parsedate_to_datetime
     try:
@@ -123,12 +125,15 @@ def rss(url: str, limit: int = 8, name: str = "", filter: bool = False) -> list[
         title = (f["title"].text or "").strip() if "title" in f else ""
         link = (f["link"].text or f["link"].get("href") or "").strip() if "link" in f else ""
         when = next(((f[k].text or "") for k in ("pubDate", "published", "updated") if k in f), "")
-        if not title or not link or (filter and not KEYWORDS.search(title)):
+        headline = title.rsplit(" - ", 1)[0]  # Google News appends " - Outlet"; don't let the outlet's name match
+        if not title or not link or (filter and not KEYWORDS.search(headline)) or (EXCLUDE and EXCLUDE.search(headline)):
             continue
         try:
             ts = (parsedate_to_datetime(when) if "," in when else datetime.fromisoformat(when.replace("Z", "+00:00"))).timestamp()
         except Exception:  # noqa: BLE001
             ts = None
+        if max_age_h and (ts is None or (time.time() - ts) / 3600 > max_age_h):
+            continue
         age = f" · {_age(ts)}" if ts else ""
         out.append({"src": "rss", "title": title, "url": link, "value": 0, "age_h": (time.time() - ts) / 3600 if ts else None,
                     "line": f"{name or 'News'}{age}: {title} <{link}>"})
@@ -150,7 +155,8 @@ def fetch(src: dict, limit: int | None = None) -> list[dict]:
     if kind == "github":
         return github_rising(queries=src.get("queries") or ("llm", "ai agent"), **kw)
     if kind == "rss":
-        return rss(src["url"], name=src.get("name") or src.get("section", ""), filter=bool(src.get("filter")), **kw)
+        return rss(src["url"], name=src.get("name") or src.get("section", ""), filter=bool(src.get("filter")),
+                   max_age_h=src.get("max_age_h", 0), **kw)
     print(f"trends: unknown source type '{kind}' in scout.json - skipped")
     return []
 

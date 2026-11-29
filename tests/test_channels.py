@@ -233,3 +233,33 @@ def test_shortlist_pipeline_paths_caption_and_look():
     assert next(s for s in out["edl"]["shots"] if s["type"] == "takeaway")["follow"] == "DM 'SETUP' · SHORTLIST.AE"
     assert out["tts"]["voice"] == "9Ft9sm9dzvprPILZmLJl"
     assert all(c["model"] == "opus" for c in out["claude"])
+
+
+def test_shortlist_feed_filters(monkeypatch):
+    """Only dated, on-brief business headlines reach the Scout; sensitive and off-topic ones never do."""
+    import time
+    from email.utils import formatdate
+    code = (
+        "import sys, json, types, time\n"
+        "from email.utils import formatdate\n"
+        "import requests\n"
+        "now = formatdate(time.time() - 3600)\n"
+        "old = formatdate(time.time() - 40 * 86400)\n"
+        "titles = [('UAE Government issues Federal Decree-Law regarding financial free zones - www.wam.ae', now),"
+        " ('Dubai awards $15bn in contracts for Al Maktoum International Airport - Yahoo Finance', now),"
+        " ('Houthi attack on airport wounds 11 - NYT', now), ('MSF outraged over killing in Gaza - The National', now),"
+        " ('How to get Kanye West tickets in Abu Dhabi - The National', now),"
+        " ('Winter is coming and your joints ache - Gulf News', now),"
+        " ('UAE condemns terrorist attack - www.wam.ae', now),"
+        " ('Gulf News: Latest UAE news, Business, travel - Gulf News', old),"
+        " ('New golden visa rules announced - Khaleej Times', old)]\n"
+        "xml = '<rss><channel>' + ''.join(f'<item><title>{t.replace(chr(38), chr(38)+\"amp;\")}</title><link>https://x/{i}</link><pubDate>{d}</pubDate></item>' for i, (t, d) in enumerate(titles)) + '</channel></rss>'\n"
+        "requests.get = lambda url, **kw: types.SimpleNamespace(status_code=200, content=xml.encode())\n"
+        "from pipeline import trends\n"
+        "print(json.dumps([it['title'] for it in trends.fetch(trends._CFG['sources'][0])]))\n"
+    )
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT, env={**os.environ, "CHANNEL": "shortlist"})
+    assert out.returncode == 0, out.stderr[-1500:]
+    got = json.loads(out.stdout.strip().splitlines()[-1])
+    assert got == ["UAE Government issues Federal Decree-Law regarding financial free zones - www.wam.ae",
+                   "Dubai awards $15bn in contracts for Al Maktoum International Airport - Yahoo Finance"]
