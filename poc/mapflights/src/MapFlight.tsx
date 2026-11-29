@@ -1,7 +1,9 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {AbsoluteFill, continueRender, delayRender, Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, continueRender, delayRender, Easing, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as maplibregl from 'maplibre-gl';
 type MLMap = maplibregl.Map;
+// The bundler can't build MapLibre's web worker, so serve the prebuilt worker file as a static asset.
+maplibregl.setWorkerUrl(staticFile('maplibre-gl-worker.mjs'));
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {interpolateZoom} from 'd3-interpolate';
 import {Brand, styleFor} from './styles';
