@@ -2,6 +2,7 @@
 
 Read this first. It records decisions and conventions so any new session continues seamlessly.
 Architecture/compute detail: `docs/ARCHITECTURE.md`. Publishing keys: `docs/PUBLISHING_SETUP.md`.
+All owner decisions with reasons: `docs/DECISIONS.md` (keep it updated). Next refactor: `docs/MULTI_CHANNEL_PLAN.md`.
 
 ## What this is
 A **private** (never open the repo - the playbook must not be copied) cloud-only bot that makes retention-optimised
@@ -49,6 +50,7 @@ my-take, 🎵 emotion, 🐄 stickers, 📍 location) → ✅ Approve → **voice
 ## Status / next
 - Publishing code done (YouTube, Instagram, Facebook); **waiting for owner's keys** (see PUBLISHING_SETUP.md).
   YouTube uploads stay private until the project passes Google's API audit.
+- Next big piece: **channel profiles** (copy the system to other niches) - execute `docs/MULTI_CHANNEL_PLAN.md` in a fresh session.
 - Parked: multilingual channels (Hindi/Urdu + Spanish first), public "engine" repo, analytics loop, TikTok.
 
 ## Conventions
