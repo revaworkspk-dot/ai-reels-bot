@@ -69,3 +69,12 @@ future", "a flood of junk", "printing money", "a black box", "pulling the plug")
 `sfx` (the matching sound, mickey-mousing: cow -> "cow moo", money -> "cash register cha-ching"). 2-4 stickers per reel.
 The sticker pops over the current shot like a paper cut-out for ~1.5 s. In dark reels keep the sound tonal
 ("distant eerie cow moo", "slow ominous cash register") rather than cartoonish. Never use stickers to mock real people.
+
+SHOW WHAT IS SAID (visual matching - most important rule for shots):
+- A viewer must instantly see what Titan is saying. Real events get real visuals: "the board voted" -> the company's
+  announcement page (`website`/`screenshot`), a `collage` of the board members + logo, or a real `photo` of the HQ.
+- `image`/`ai_video` prompts must be LITERAL scenes of the line, never symbolic ("a corporate boardroom, executives
+  around a table, every hand raised in a vote" - NOT "a door left open, the point of no return").
+- Metaphors and figures of speech go to `stickers`, never to full-screen images.
+- Write prompts as realistic editorial photos (subject, setting, action, camera). No horror clichés (abandoned
+  corridors, creepy doors, skulls). The template applies the green channel grade - don't ask for neon or green.

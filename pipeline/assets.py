@@ -12,7 +12,10 @@ from pipeline.elevenlabs_client import ElevenLabs
 
 UA = {"User-Agent": "ai-reels-bot/0.1 (educational shorts; contact via repository)"}
 OK_LICENSES = re.compile(r"^(CC BY(-SA)? [0-9.]+|CC0|Public domain|PD)", re.I)
-STYLE = ", toxic green neon lighting, dark moody background, cinematic, high detail, vertical 9:16, no text, no logos"
+# Realistic editorial look; the channel's green grade is applied by the template, not baked into the image.
+STYLE = ", realistic editorial photograph, natural light, sharp detail, vertical 9:16 composition, no text, no logos, no watermark"
+STYLE_DARK = (", realistic editorial photograph, low-key dramatic lighting, sharp detail, vertical 9:16 composition, "
+              "no text, no logos, no watermark, not horror, no abandoned buildings")
 
 
 def domain(url: str) -> str:
@@ -21,15 +24,15 @@ def domain(url: str) -> str:
 
 
 # ---------- AI generations ----------
-def ai_image(el: ElevenLabs, prompt: str, out: Path) -> dict:
-    data, mime = el.image(prompt + STYLE)
+def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False) -> dict:
+    data, mime = el.image(prompt + (STYLE_DARK if dark else STYLE))
     out = out.with_suffix(".png" if "png" in mime else ".jpg")
     out.write_bytes(data)
     return {"src": out.name}
 
 
-def ai_video(el: ElevenLabs, prompt: str, out: Path, seconds: int = 6) -> dict:
-    data, _ = el.video(prompt + STYLE, duration_secs=seconds)
+def ai_video(el: ElevenLabs, prompt: str, out: Path, seconds: int = 6, dark: bool = False) -> dict:
+    data, _ = el.video(prompt + (STYLE_DARK if dark else STYLE), duration_secs=seconds)
     out = out.with_suffix(".mp4")
     out.write_bytes(data)
     return {"src": out.name}

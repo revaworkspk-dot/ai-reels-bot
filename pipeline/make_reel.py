@@ -181,7 +181,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
             kind, res = b["shot"], None
             try:
                 if kind == "ai_video" and ai_video and b.get("visual_prompt"):
-                    res = A.ai_video(el, b["visual_prompt"], out)
+                    res = A.ai_video(el, b["visual_prompt"], out, dark=sound.profile_for(script) in sound.DARK)
                     spent += COST["video6s"]
                 elif kind == "screenshot" and b.get("url"):
                     # same protected capture as websites: bot walls detected -> Internet Archive -> skip
@@ -227,7 +227,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                 elif res is None and kind not in ("stat",):
                     prompt = b.get("visual_prompt") or f"cinematic visual metaphor for: {se.TAG.sub('', b['text'])}"
                     if kind != "hook" or b.get("visual_prompt"):
-                        res = A.ai_image(el, prompt, out)
+                        res = A.ai_image(el, prompt, out, dark=sound.profile_for(script) in sound.DARK)
                         spent += COST["image"]
                         if kind in ("screenshot", "person", "versus", "ai_video", "website", "photo", "broll", "collage"):
                             b["shot"] = "image"  # fell back

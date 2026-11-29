@@ -19,7 +19,10 @@ Check:
 9. Visual punchlines: 2-4 `stickers` across the reel; every strong metaphor/vivid image is visualised literally;
    sticker `word` must appear in that beat's text; sfx tone matches the reel's energy. Music `energy` matches the
    emotion of the finding (dark findings never get upbeat music).
-10. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
+10. Visual matching: for EVERY beat ask "would a viewer instantly understand what this shot shows in relation to
+   this line?" Rewrite any symbolic or off-topic shot (e.g. a creepy door for 'the board voted unanimously') into a
+   real shot or a literal scene; move metaphors to stickers; remove horror clichés and neon/green from prompts.
+11. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
 
 Never fix a weak source by adding a caveat or "according to" to the narration - remove such hedges if present.
 Instead set `verification`:
