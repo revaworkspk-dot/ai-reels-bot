@@ -22,6 +22,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import discord  # noqa: E402
+from pipeline import topics as T  # noqa: E402
 
 MEDIA = discord.MEDIA
 GRAPH = f"https://graph.facebook.com/{os.environ.get('META_GRAPH_VERSION', 'v23.0')}"
@@ -45,6 +46,7 @@ def reel_meta(run: str) -> dict:
             break
     caption = script.get("caption_full") or f"{script.get('caption', '')}\n\n{' '.join(script.get('hashtags', []))}"
     return {"video_url": f"{base}/reel.mp4", "cover_url": cover, "title": script["title"], "caption": caption,
+            "topic_id": script.get("topic_id"),
             "hashtags": script.get("hashtags", []), "location": script.get("location"), "pillar": script.get("pillar")}
 
 
@@ -169,6 +171,8 @@ def publish_now(run: str) -> list[dict]:
             lines.append(f"➖ {r['platform']}: {r['skipped']}")
         else:
             lines.append(f"❌ {r['platform']}: {r.get('error')}")
+    if any(r.get("url") for r in results):
+        T.set_status(meta.get("topic_id"), "published", run, links=[r["url"] for r in results if r.get("url")])
     discord.post(embeds=[{"title": f"🚀 Published: {meta['title'][:200]}", "description": "\n".join(lines), "color": discord.GREEN}])
     print("\n".join(lines))
     return results

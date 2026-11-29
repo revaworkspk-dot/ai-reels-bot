@@ -14,6 +14,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import discord, trends  # noqa: E402
+from pipeline import topics as T  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE_URL = f"{discord.MEDIA}/state/breaking_seen.json"
@@ -42,6 +43,7 @@ def main() -> int:
         "sources": [{"title": LABEL.get(it["src"], it["src"]), "url": it["url"]}],
         "score": 0,
     } for it in hot]
+    T.assign(cands, discord.run_id())
     work = ROOT / "work"
     work.mkdir(exist_ok=True)
     (work / "scout.json").write_text(json.dumps(cands, indent=2))

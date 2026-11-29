@@ -42,3 +42,8 @@ jobs:
         env:
           R2_NO_STAMP: '1'
         run: scripts/publish-to-r2.sh reels/${{ inputs.run_id }} publish-out/published.json
+      - name: Save topic log
+        if: always() && hashFiles('work/topics.json') != ''
+        env:
+          R2_NO_STAMP: '1'
+        run: scripts/publish-to-r2.sh state work/topics.json > /dev/null

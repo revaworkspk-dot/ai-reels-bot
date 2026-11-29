@@ -23,6 +23,7 @@ from pipeline.build_edl import build  # noqa: E402
 from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts  # noqa: E402
 from pipeline import discord  # noqa: E402
 from pipeline import sound  # noqa: E402
+from pipeline import topics as T  # noqa: E402
 import requests  # noqa: E402
 
 GEN = ROOT / "render" / "public" / "gen"
@@ -66,6 +67,7 @@ def scout_stage(focus: str, count: int = 5) -> list[dict]:
     cands = se.scout(focus, recent=[h["title"] for h in hist], count=count)
     hist += [{"title": c["title"], "at": now.isoformat()} for c in cands]
     save("suggested.json", hist[-300:])
+    T.assign(cands, discord.run_id())
     save("scout.json", cands)
     rows = "\n".join(f"| {c['score']} | {c['pillar']} | {c['title']} | {c['hook']} |" for c in cands)
     summary(f"## 🔭 Scout\n\n| Score | Pillar | Topic | Hook |\n|---|---|---|---|\n{rows}\n")
@@ -84,6 +86,7 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
         chosen = cands[0]
         summary(f"**Picked:** {chosen['title']}\n")
     draft = se.revise(revise, feedback) if revise else se.write(chosen)
+    draft["topic_id"] = (revise or {}).get("topic_id") or (chosen or {}).get("id")
     save("draft.json", draft)
     final, critic = se.critique(draft)
     save("critic.json", critic)
@@ -93,6 +96,7 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
         final.pop("_structural_problems", None)
         critic["notes"] += critic2.get("notes", [])
         problems = se.validate(final)
+    final["topic_id"] = draft.get("topic_id")
     final["verification"] = critic.get("verification", "confirmed")
     final["verification_note"] = critic.get("verification_note", "")
     final["caption_full"] = full_caption(final)
@@ -108,6 +112,7 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
         + (f"\n⚠️ Remaining structural issues: {problems}\n" if problems else "")
     )
     discord.script(final, critic, problems)
+    T.set_status(final.get("topic_id"), "scripted", discord.run_id())
     return final
 
 
@@ -140,6 +145,7 @@ def voice_stage(script: dict, style: str = "default") -> int:
     save("voice.json", {"style": style, "credits": spent, "duration": dur})
     genre = (script.get("audio") or {}).get("genre", "") if music else ""
     discord.voice(script["title"], preview, dur, spent, style + (f" · 🎵 {genre}" if genre else ""))
+    T.set_status(script.get("topic_id"), "voiced", discord.run_id())
     return spent
 
 
@@ -293,6 +299,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
         edl["music"].update(volume=0.3, duckVolume=0.18)  # audible under the voice, not buried
     (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
     summary(f"## 🎬 Media\n\n{len(assets)} visuals · {edl['durationSec']}s · **ElevenLabs credits spent: {spent:,}**\n")
+    T.set_status(script.get("topic_id"), "made", discord.run_id(), reel=discord.media_url("reel.mp4"))
     save("media.json", {"credits": spent, "duration": edl["durationSec"], "title": script["title"],
                         "location": script.get("location"), "caption": script.get("caption_full") or script.get("caption")})
     return edl

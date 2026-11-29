@@ -6,5 +6,12 @@
     {"type": 3, "name": "topic", "description": "The topic or story", "required": true}]},
   {"name": "pause", "description": "Pause the daily scouting"},
   {"name": "resume", "description": "Resume the daily scouting"},
-  {"name": "status", "description": "Link to running jobs"}
+  {"name": "status", "description": "Link to running jobs"},
+  {"name": "topics", "description": "List topics from the topic log", "options": [
+    {"type": 3, "name": "status", "description": "Which topics (default: suggested)", "required": false, "choices": [
+      {"name": "suggested (not used yet)", "value": "suggested"}, {"name": "scripted", "value": "scripted"},
+      {"name": "voiced", "value": "voiced"}, {"name": "made (not published)", "value": "made"},
+      {"name": "published", "value": "published"}, {"name": "all", "value": "all"}]}]},
+  {"name": "pick", "description": "Write a script for a topic number, e.g. 142", "options": [
+    {"type": 4, "name": "number", "description": "Topic number (#T-...)", "required": true}]}
 ]

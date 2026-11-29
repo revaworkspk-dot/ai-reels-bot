@@ -54,6 +54,27 @@ async function onCommand(i, env, ctx) {
       return reply("▶️ Daily scouting and breaking-news alerts resumed.", false);
     case "status":
       return reply(`Runs: https://github.com/${env.GH_REPO}/actions`);
+    case "topics": {
+      const want = opts.status || "suggested";
+      const reg = await (await fetch(`${env.MEDIA_BASE}/state/topics.json?t=${Date.now()}`)).json().catch(() => ({ topics: [] }));
+      const list = (reg.topics || []).filter((t) => want === "all" || t.status === want).slice(-15).reverse();
+      if (!list.length) return reply(`No topics with status **${want}** yet.`);
+      const icon = { suggested: "💡", scripted: "📝", voiced: "🎙️", made: "🎬", published: "🚀" };
+      const lines = list.map((t) => `${icon[t.status] || "•"} **#T-${t.id}** ${t.title}${t.reel ? ` · [reel](${t.reel})` : ""}`);
+      const buttons = want === "made"
+        ? list.slice(0, 10).filter((t) => t.runs && t.runs.made).map((t) => ({ type: 2, style: 3, label: `🚀 Publish #T-${t.id}`, custom_id: `publish|${t.runs.made}|now` }))
+        : list.slice(0, 10).filter((t) => t.status === "suggested").map((t) => ({ type: 2, style: 1, label: `#T-${t.id} ${t.title}`.slice(0, 80), custom_id: `pick|${t.scout_run}|${t.idx}` }));
+      const rows = [];
+      for (let i = 0; i < buttons.length; i += 5) rows.push({ type: 1, components: buttons.slice(i, i + 5) });
+      return json({ type: MSG, data: { embeds: [{ title: `Topics: ${want}`, description: lines.join("\n").slice(0, 4000), color: 0x39ff14 }], components: rows, allowed_mentions: { parse: [] } } });
+    }
+    case "pick": {
+      const reg = await (await fetch(`${env.MEDIA_BASE}/state/topics.json?t=${Date.now()}`)).json().catch(() => ({ topics: [] }));
+      const t = (reg.topics || []).find((x) => x.id === Number(opts.number));
+      if (!t) return reply(`Topic #T-${opts.number} not found.`);
+      ctx.waitUntil(run(env, { mode: "script", scout_url: media(env, t.scout_run, "scout.json"), pick: String(t.idx) }));
+      return reply(`📝 Writing a script for **#T-${t.id} ${t.title}**… lands here in ~5 min.`, false);
+    }
   }
   return reply("Unknown command.");
 }

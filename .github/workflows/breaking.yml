@@ -31,3 +31,4 @@ jobs:
         run: |
           scripts/publish-to-r2.sh reels/${{ github.run_id }} work/scout.json
           scripts/publish-to-r2.sh state work/breaking_seen.json
+          [ -f work/topics.json ] && scripts/publish-to-r2.sh state work/topics.json > /dev/null || true

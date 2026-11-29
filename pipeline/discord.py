@@ -58,18 +58,18 @@ PILLAR_EMOJI = {"news": "📰", "dark_side": "🕳️", "explainer": "🧠", "co
 
 
 def topics(cands: list[dict]) -> None:
-    lines = [f"**{i + 1}. {PILLAR_EMOJI.get(c['pillar'], '•')} {c['title']}**  `{c['score']}`\n> {c['hook']}\n"
+    lines = [f"**#T-{c.get('id', i + 1)} {PILLAR_EMOJI.get(c['pillar'], '•')} {c['title']}**  `{c['score']}`\n> {c['hook']}\n"
              + (f"🔥 {c['signal'][:120]}\n" if c.get("signal") else "") + f"{c.get('why_now', '')[:160]}"
              for i, c in enumerate(cands)]
-    btns = [_btn(f"{i + 1}. {c['title'][:60]}", f"pick|{run_id()}|{i}", 1) for i, c in enumerate(cands[:10])]
+    btns = [_btn(f"#T-{c.get('id', i + 1)} {c['title'][:55]}", f"pick|{run_id()}|{i}", 1) for i, c in enumerate(cands[:10])]
     btns.append(_btn("➕ More topics", "rescout|0", 2))
     post(embeds=[{"title": "🔭 Today's topics", "description": "\n\n".join(lines)[:4000], "color": GREEN,
                   "url": run_url()}], buttons=btns)
 
 
 def breaking(cands: list[dict]) -> None:
-    lines = [f"**{i + 1}. {c['title']}**\n🔥 {c['signal']}\n<{c['sources'][0]['url']}>" for i, c in enumerate(cands)]
-    btns = [_btn(f"🎬 Make reel: {i + 1}", f"pick|{run_id()}|{i}", 4) for i in range(len(cands))]
+    lines = [f"**#T-{c.get('id', i + 1)} {c['title']}**\n🔥 {c['signal']}\n<{c['sources'][0]['url']}>" for i, c in enumerate(cands)]
+    btns = [_btn(f"🎬 Make reel: #T-{c.get('id', i + 1)}", f"pick|{run_id()}|{i}", 4) for i, c in enumerate(cands)]
     post(content="🚨 **Breaking AI news is spiking right now.** Move fast?",
          embeds=[{"title": "🚨 Breaking", "description": "\n\n".join(lines)[:4000], "color": 0xFF3355}], buttons=btns)
 
@@ -99,7 +99,7 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
             + f"**Shots:** {shots}\n**Words:** {words} (~{round(words / 2)}s) · **Critic:** {critic.get('verdict')}"
             f"\n\n**Sources**\n{srcs}" + (f"\n\n⚠️ {'; '.join(problems)}" if problems else ""))
     rid = run_id()
-    post(embeds=[{"title": f"📝 {s['title']}", "description": desc[:4000], "color": GREEN, "url": run_url()}],
+    post(embeds=[{"title": f"📝 {('#T-' + str(s['topic_id']) + ' ') if s.get('topic_id') else ''}{s['title']}", "description": desc[:4000], "color": GREEN, "url": run_url()}],
          buttons=[_btn("✅ Approve → voice preview", f"approve|{rid}", 3),
                   _btn("✏️ Weak hook", f"revise|{rid}|hook"), _btn("✏️ Too long", f"revise|{rid}|long"),
                   _btn("✏️ Check facts", f"revise|{rid}|facts"), _btn("✨ Polish", f"revise|{rid}|polish"),
