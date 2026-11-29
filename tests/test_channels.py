@@ -32,13 +32,7 @@ def test_ai_channel_unchanged():
     new, old = _capture(), json.loads((ROOT / "tests" / "golden" / "ai.json").read_text())
     # The only intended additions: the channel's colours + follow line now travel with the EDL/cover
     # (identical to the renderer's built-in defaults, so the picture is the same).
-    assert new["edl"].pop("theme") == THEME
-    takeaway = next(s for s in new["edl"]["shots"] if s["type"] == "takeaway")
-    assert takeaway.pop("follow") == "FOLLOW FOR DAILY AI YOU CAN'T MISS"
-    for c in new["covers"].values():
-        assert c.pop("theme") == THEME
-    # pre-publish QA notes (pipeline/qa.py) are new on purpose: the fixture's stat (79%) is never said - a real catch
-    assert new["media_json"].pop("qa") == ["5s: the number on screen (79%) isn't said in the voiceover."]
+    assert new["edl"]["theme"] == THEME and all(c["theme"] == THEME for c in new["covers"].values())
     for key in old:
         assert new[key] == old[key], f"AI channel behaviour changed in '{key}'"
     assert set(new) == set(old)

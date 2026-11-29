@@ -96,14 +96,32 @@
    "logo": "gen/cover_logo.svg",
    "series": "AI FAIL OF THE WEEK",
    "text": "AI *LIED*",
-   "texture": "gen/cover_texture.png"
+   "texture": "gen/cover_texture.png",
+   "theme": {
+    "accent": "#CCFF00",
+    "bgBottom": "#030A05",
+    "bgTop": "#0B2A12",
+    "brightness": 1.12,
+    "emphasisText": "#031005",
+    "primary": "#39FF14",
+    "secondary": "#00FFB2"
+   }
   },
   "cover-b.json": {
    "layout": "center",
    "logo": "gen/cover_logo.svg",
    "series": "AI FAIL OF THE WEEK",
    "text": "AI *LIED*",
-   "texture": "gen/cover_texture.png"
+   "texture": "gen/cover_texture.png",
+   "theme": {
+    "accent": "#CCFF00",
+    "bgBottom": "#030A05",
+    "bgTop": "#0B2A12",
+    "brightness": 1.12,
+    "emphasisText": "#031005",
+    "primary": "#39FF14",
+    "secondary": "#00FFB2"
+   }
   }
  },
  "discord": [
@@ -656,6 +674,7 @@
    },
    {
     "end": 14.9,
+    "follow": "FOLLOW FOR DAILY AI YOU CAN'T MISS",
     "hideCaptions": true,
     "start": 12.1,
     "takeaways": [
@@ -672,12 +691,21 @@
     "cut": true,
     "dur": 0.9,
     "r": 8,
-    "size": 350,
+    "size": 280,
     "src": "gen/sticker0.png",
-    "x": 215,
-    "y": 1035
+    "x": 180,
+    "y": 700
    }
   ],
+  "theme": {
+   "accent": "#CCFF00",
+   "bgBottom": "#030A05",
+   "bgTop": "#0B2A12",
+   "brightness": 1.12,
+   "emphasisText": "#031005",
+   "primary": "#39FF14",
+   "secondary": "#00FFB2"
+  },
   "title": "The AI That Lied",
   "voiceover": {
    "src": "gen/voice.mp3",
@@ -1095,6 +1123,9 @@
    "region": "California",
    "why": "HQ"
   },
+  "qa": [
+   "5s: the number on screen (79%) isn't said in the voiceover."
+  ],
   "title": "The AI That Lied"
  },
  "music_plan_file": {

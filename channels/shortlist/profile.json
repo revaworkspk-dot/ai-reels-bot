@@ -226,7 +226,7 @@
     "prompt_grade_note": "The template applies the navy-and-gold channel grade - don't ask for colour tints, neon or glow.",
     "critic_rules": "no invented quotes; no religion; no criticism of UAE rulers, government or institutions; no opinions on regional or international politics; no rumours or conspiracy framing; no financial, legal or tax advice and no promised outcomes (education only); regulator names correct (VARA / SCA / DFSA / FSRA / FTA). Every fee, timeline and threshold must be on an official portal or regulator page among the sources and dated - delete any number that is not.",
     "critic_energy": "the narration must sound like a premium, warm, assured adviser (3–5 v3 tags from the bible's list, at most one \"!\"). Rewrite anything that sounds hyped, alarmist, salesy or flat. Also check the reel really teaches: after 45 seconds, what exactly does the viewer now know, and is it correct and useful? If the answer is vague, rewrite around a specific `lesson`.",
-    "critic_prompt_cleanup": "remove clichés (gold coins raining, sheikh stereotypes, supercars, cash stacks) and any colour-tint or neon wording from prompts."
+    "critic_prompt_cleanup": "remove clichés (gold coins raining, sheikh stereotypes, supercars, cash stacks) and any colour-tint or neon wording from prompts. Replace generic stock-style AI images (hands flipping pages, café laptops, handshakes), Western-looking settings and symbolic objects (law books, gavels, scales) with a real shot (official page, logo, real photo) or a literal UAE scene of the line."
   },
   "feedback": {
     "hook": "The hook is weak. Write a stronger first line: the exact question a founder would ask, or one precise official number, under 10 words. No hype.",

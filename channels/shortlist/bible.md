@@ -52,6 +52,14 @@ to avoid. Reach without learning is a failed reel on this channel.
 7. Never promise an outcome from Shortlist ("we guarantee your licence / visa / bank account").
 8. Sensational framing is not welcome here. Curiosity, surprise and clarity, yes. Alarm, outrage and hype, no.
 
+## Visuals for this channel
+- Real first: an official portal page (website capture), the authority's or free zone's logo, a real photo of its
+  building or district (DIFC Gate, ADGM Square, DMCC towers), a stat card for numbers.
+- AI images only when nothing real exists, and then LITERALLY the UAE scene of the line: an Emirati / Dubai office,
+  a licensing counter, a Dubai street, a port in Jebel Ali. Never generic stock (hands flipping pages, a café laptop,
+  a handshake), never Western-looking settings (old libraries, European streets), never symbolic objects (law books,
+  gavels, scales) for a UAE law - show the official announcement page instead.
+
 ## Narration is clean - sourcing lives on screen and in the caption
 - No hedges or disclaimers in the voiceover: no "according to", "reportedly", "allegedly", "sources say",
   "it's unclear whether". The voice is certain because the facts are checked.

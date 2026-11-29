@@ -2,8 +2,8 @@
 
 Rules (owner decision #43):
 - Captions, series badge, source tag and the platform's own UI area are always off-limits.
-- Text in the shot (hook, stat, names, screenshot/website headline + highlight, text baked into images found by Claude)
-  is off-limits until it has been on screen long enough to read (~0.5 s + 4.5 words/s). After that it may be covered.
+- Text in the shot (hook, stat, names, screenshot/website page text + highlight, text baked into images found by Claude)
+  is never covered - not even after it has been read (owner: frame review flagged half-covered titles; decision #62).
 - Faces and the key subject are avoided (softer).
 - placement "on" = covering is the point (a FAKE stamp on a headline): text/subject may be covered from frame one,
   and the sticker is pulled onto the target.
@@ -14,7 +14,7 @@ from __future__ import annotations
 
 W, H = 1080, 1920
 SAFE_TOP, SAFE_BOTTOM = 230, 1600  # progress bar / badges above, platform caption + buttons below
-WEIGHT = {"captions": 40, "ui": 40, "face": 12, "text": 15, "text_read": 0.4, "subject": 3, "platform": 8, "sticker": 30}
+WEIGHT = {"captions": 40, "ui": 40, "face": 12, "text": 15, "text_read": 15, "subject": 3, "platform": 8, "sticker": 30}
 ROT = [8, -9, 5, -6, 7, -4]
 READ_WPS, READ_LEAD = 4.5, 0.5
 
@@ -49,7 +49,7 @@ def zones_for(shot: dict, edl: dict, vision: list[dict] | None = None) -> list[d
     elif t == "vs":
         z += [_box(40, 260, 1040, 720, "face"), _box(40, 1060, 1040, 1230, "text", 4)]
     elif t in ("screenshot", "website"):
-        z.append(_box(40, 230, 1040, 1080, "subject"))  # the page itself: avoid if possible
+        z.append(_box(40, 230, 1040, 1080, "text", 40))  # the page itself is text: never covered
         z.append(_box(40, 230, 1040, 430, "text", 8))  # its headline: never covered before it's read
         if shot.get("highlight"):
             z.append(_box(*_hl_box(shot["highlight"]), "text", 10))
@@ -124,8 +124,8 @@ def _place_one(size, zones, at, start, on, others, prev=None):
     return best
 
 
-SINGLE_SIZES = [520, 430, 350]
-GROUP_SIZES = [360, 300, 250]
+SINGLE_SIZES = [520, 430, 350, 280]
+GROUP_SIZES = [360, 300, 250, 210]
 OK, DROP = 1.0, 4.0  # score <= OK: fine; > DROP even at the smallest size: drop the sticker
 
 

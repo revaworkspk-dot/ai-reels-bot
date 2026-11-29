@@ -135,22 +135,22 @@ export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
 };
 
 /** One real-world element: cut-out with sticker border, or a taped polaroid when the cut-out isn't clean. */
-const Element: React.FC<{el: CollageElement; theme: Theme; style: Style; delay: number; seed: string; height: number; color: string}> =
-  ({el, theme, style, delay, seed, height, color}) => {
+const Element: React.FC<{el: CollageElement; theme: Theme; style: Style; delay: number; seed: string; height: number; color: string; maxWidth?: number}> =
+  ({el, theme, style, delay, seed, height, color, maxWidth = 1000}) => {
     const f = useCurrentFrame();
     const {fps} = useVideoConfig();
     const pop = spring({frame: f - delay, fps, config: {damping: 8, stiffness: 220}});
     const w = useWobble(seed, style === 'paper' ? 3.5 : 2);
     const t = `translate(${w.x}px, ${w.y + (1 - pop) * 120}px) rotate(${w.rot + (1 - pop) * -14}deg) scale(${0.4 + 0.6 * pop})`;
     if (el.kind === 'logo') {
-      return <div style={{transform: t, opacity: pop}}><Img src={asset(el.src)} style={{height: height * 0.6, width: height * 1.1, objectFit: 'contain', filter: neonLogo(color)}} /></div>;
+      return <div style={{transform: t, opacity: pop}}><Img src={asset(el.src)} style={{height: height * 0.6, width: Math.min(height * 1.1, maxWidth), objectFit: 'contain', filter: neonLogo(color)}} /></div>;
     }
     if (el.cut) {
-      return <div style={{transform: t, opacity: pop}}><Img src={asset(el.src)} style={{height, objectFit: 'contain', filter: sticker(color, style)}} /></div>;
+      return <div style={{transform: t, opacity: pop}}><Img src={asset(el.src)} style={{height, maxWidth, objectFit: 'contain', filter: sticker(color, style)}} /></div>;
     }
     return (
       <div style={{transform: t, opacity: pop, background: '#f4f1ea', padding: '18px 18px 70px', boxShadow: '12px 16px 0 rgba(0,0,0,.5)', position: 'relative'}}>
-        <Img src={asset(el.src)} style={{height: height * 0.72, maxWidth: height * 0.95, objectFit: 'cover', display: 'block'}} />
+        <Img src={asset(el.src)} style={{height: height * 0.72, maxWidth: Math.min(height * 0.95, maxWidth - 36), objectFit: 'cover', display: 'block'}} />
         <div style={{position: 'absolute', top: -18, left: '35%', width: 130, height: 40, background: '#e9e1c8cc', transform: 'rotate(-6deg)'}} />
       </div>
     );
@@ -202,7 +202,8 @@ export const CollageShot: React.FC<P> = ({shot, theme, style}) => {
         return (
           <div key={i} style={{position: 'absolute', left: s.x, top: s.y, transform: 'translate(-50%, -50%)', zIndex: el.kind === 'logo' ? 3 : i === 0 ? 2 : 1,
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14}}>
-            <Element el={el} theme={theme} style={style} delay={i * 5} seed={`${el.src}${i}`} height={s.h} color={colors[i]} />
+            <Element el={el} theme={theme} style={style} delay={i * 5} seed={`${el.src}${i}`} height={s.h} color={colors[i]}
+              maxWidth={2 * Math.min(s.x, 1080 - s.x) - 60} />
             {el.label ? <Label text={el.label} color={colors[i]} delay={i * 5 + 8} style={style} /> : null}
           </div>
         );

@@ -73,7 +73,8 @@ export const Reel: React.FC<EDL> = (edl) => {
         {edl.stickers ? <Stickers stickers={edl.stickers} theme={theme} /> : null}
         <Captions words={edl.words} theme={theme} hidden={hiddenCaptions} variant={edl.captionStyle ?? 'block'} />
       </AbsoluteFill>
-      {edl.series ? <SeriesBadge text={edl.series} theme={theme} /> : null}
+      {/* The cover draws its own series badge - don't show a second one on top of it. */}
+      {edl.series && !edl.shots.some((s) => s.type === 'cover' && t >= s.start && t < s.end) ? <SeriesBadge text={edl.series} theme={theme} /> : null}
       <Finish theme={theme} />
       <ProgressBar theme={theme} />
 

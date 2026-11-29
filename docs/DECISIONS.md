@@ -131,3 +131,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 61. **Missing logos fall back to real photos, not text** — acronym brands (DIFC, ADGM) now find their logo via the
     full Wikipedia name; if still missing: real photo(s) of the brand, and only as a last resort the names as text,
     joined the way the line says them ("&" unless the line says vs/versus/against).
+62. **Stickers never cover text** (changes #43's "may be covered once read") — the frame review flagged a title half
+    hidden by a sticker and article lines covered. Headlines, titles, stats, names and website/screenshot pages are
+    off-limits for the whole shot; only `placement: "on"` (covering is the joke) may cover. No space -> smaller -> dropped.
+63. **Frame-review fixes**: one series badge on the cover (the overlay badge waits until the cover is gone); collage
+    elements are never wider than their slot (a wide logo was cut off at the left edge); Shortlist AI images must be
+    literal UAE scenes of the line - no generic stock, Western settings or symbolic law books/gavels.
