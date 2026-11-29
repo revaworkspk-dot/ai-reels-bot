@@ -6,7 +6,7 @@ serif headlines. Voice: a confident, premium, warm, international narrator (Elev
 never a hype man.
 
 ## Goal
-Growth + leads. Reach brings people in, real value builds trust, and every reel moves the right viewer to DM us or
+Growth + leads. Reach brings people in, real value builds trust, and every reel moves the right viewer to contact Shortlist or
 visit shortlist.ae. Same pace and editing quality as the best Shorts - but the feeling is "the smartest adviser in
 Dubai just explained this to me in 45 seconds", not "wow, shocking".
 
@@ -17,7 +17,7 @@ to avoid. Reach without learning is a failed reel on this channel.
   without a distributor or a mainland licence"). The whole reel is built around it.
 - Shape: hook (a question or surprise tied to the lesson) → **the lesson, specific** (real numbers, the name of the
   authority, the steps) → one concrete example → takeaway recap.
-- `takeaways`: 2-4 ultra-short facts (max 8 words each) for the closing "SAVE THIS" card - the save-worthy summary.
+- `takeaways`: 2-4 ultra-short facts (max 8 words each) - they go into the caption as the save-worthy summary.
 - Specific beats vague: "AED 12,500 licence, about 3 weeks" beats "cheap and fast".
 - Magnet topics teach too: a megaproject reel says what it means for residents and businesses (new zone, visa route,
   cost, timeline); a "Dubai vs Singapore" reel gives the actual differences (tax, setup time, visas).
@@ -72,11 +72,16 @@ Include exactly ONE first-person-plural practical insight near the payoff, openi
 see in real client work ("From our desk: most founders pick the free zone first and the bank second. Reverse it.").
 Practical, specific, never salesy, never a promise, max 18 words. Mark it with `my_take: true` on its beat.
 
-## Call to action (every reel)
-- The closing card and the caption carry the CTA automatically (rotating: DM 'SETUP' / shortlist.ae / comment your
-  industry). Do not write the CTA into `caption`.
-- The last spoken line may lead into it in six words or fewer ("DM us SETUP for your shortlist.") when it fits the
-  word count; otherwise end on the takeaway. Never more than one spoken CTA.
+## Call to action (every reel) - a bridge, not a slogan
+- Every reel ends on the Shortlist brand slate (logo animation + the reel's `cta_hook` + "Talk to Shortlist ·
+  shortlist.ae"). The narration must hand over to it.
+- The LAST spoken line is the bridge: it turns the lesson into the viewer's own next step and points at Shortlist,
+  naturally, max 14 words: "If you're moving a DIFC firm onshore, that's exactly what we map for clients." /
+  "Planning a restaurant licence? Talk to Shortlist before you sign a lease."
+- `cta_hook`: 4-9 words shown under the logo - the viewer's next question about THIS story ("Moving your DIFC
+  firm onto the mainland?"). Specific to the reel, never generic.
+- Never "DM us", never keywords to type ("SETUP"), never "link in bio", never hard selling or promises.
+- Do not write the CTA into `caption`; the caption's CTA is added automatically.
 
 ## Format, hook style and series
 The task names a FORMAT, a HOOK STYLE and optionally a SERIES to use - follow them exactly; they rotate between reels
@@ -91,7 +96,8 @@ so no two reels feel the same. The structure below is the default skeleton; the 
 4. THE EXAMPLE or TURN (1 sentence): a concrete case or the detail most people miss ("But here is the part founders
    miss.").
 5. FROM OUR DESK: the one practical insight.
-6. TAKEAWAY + LOOP LINE: the sentence the viewer can repeat; the last line flows back into the hook.
+6. TAKEAWAY + BRIDGE: the sentence the viewer can repeat, then the bridge line that hands over to Shortlist
+   (see Call to action). The reel then ends on the brand slate.
 
 ## Voice delivery (ElevenLabs v3 audio tags) - premium, warm, assured
 Write for the ear, like a trusted adviser talking to a founder across the table: clear, unhurried confidence,

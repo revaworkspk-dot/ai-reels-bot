@@ -13,7 +13,7 @@ export type Word = {
 };
 
 export type Shot = {
-  type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage' | 'cover' | 'takeaway';
+  type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage' | 'cover' | 'takeaway' | 'outro';
   start: number;
   end: number;
   transitionIn?: Transition;
@@ -51,6 +51,9 @@ export type Shot = {
   landscape?: boolean;
   // cover: thumbnail-grade first beat (text + person/logo/texture)
   cover?: {text: string; layout?: 'left' | 'center'; person?: string; logo?: string; texture?: string; series?: string};
+  // outro: brand end slate on the blurred last picture (look.json -> outro)
+  sound?: string; // outro: the channel's sonic logo
+  outro?: {icon: string; wordmark: string; cta: string; action: string; url?: string; bg?: string; bgVideo?: string};
   // takeaway: closing SAVE THIS card (+ the channel's follow line under it)
   takeaways?: string[];
   follow?: string;

@@ -334,12 +334,14 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     styles = look.get("cutout_styles") or {}
     edl["cutoutStyle"] = styles.get(script.get("pillar"), styles.get("default", "neon"))
     edl["captionStyle"] = script.get("caption_style") or "block"
-    if script.get("takeaways"):  # closing "SAVE THIS" card (saves + rewatch), loops back into the hook
+    if script.get("takeaways") and look.get("takeaway_card", True):  # closing "SAVE THIS" card (saves + rewatch)
         end = edl["durationSec"]
         edl["shots"].append({"type": "takeaway", "start": end, "end": round(end + 2.8, 3), "hideCaptions": True,
                              "takeaways": [no_tags(t) for t in script["takeaways"][:4]], "text": no_tags(script.get("lesson", "")),
                              **({"follow": look["follow_line"]} if look.get("follow_line") else {})})
         edl["durationSec"] = round(end + 2.8, 3)
+    if look.get("outro"):  # brand end slate: blurred last picture + logo animation + call to action + sonic logo
+        add_outro(edl, script, look["outro"], el)
     if script.get("series"):
         edl["series"] = script["series"]
     if cover:
@@ -414,6 +416,47 @@ def place_stickers(edl: dict, stickers: list[dict], el: ElevenLabs, dark: bool) 
         print(f"sticker '{st['query']}' at {st['at']:.1f}s -> ({st['x']},{st['y']}) size {st['size']}"
               f"{' [list]' if listed else ''}{' [on]' if st.get('placement') == 'on' else ''}")
     return [{k: st[k] for k in ("at", "dur", "src", "cut", "x", "y", "size", "r")} for st in placed], cues, spent
+
+
+def add_outro(edl: dict, script: dict, cfg: dict, el) -> None:
+    """Append the channel's end slate. Background = the reel's last real picture (blurred by the template)."""
+    end = edl["durationSec"]
+    dur = float(cfg.get("duration", 3.8))
+    last = next((s for s in reversed(edl["shots"]) if s.get("src") and s["type"] not in ("outro", "takeaway")), None)
+    bg = {}
+    if last:
+        bg = {"bgVideo": last["src"]} if last["type"] == "video" else {"bg": last["src"]}
+    outro = {"icon": cfg["icon"], "wordmark": cfg["wordmark"], "action": cfg["action"], "url": cfg.get("url", ""),
+             "cta": no_tags(script.get("cta_hook") or cfg.get("cta", "")), **bg}
+    shot = {"type": "outro", "start": end, "end": round(end + dur, 3), "hideCaptions": True, "outro": outro}
+    sting = brand_sting(el, cfg)
+    if sting:
+        shot["sound"] = sting
+    edl["shots"].append(shot)
+    edl["durationSec"] = round(end + dur, 3)
+
+
+def brand_sting(el, cfg: dict) -> str | None:
+    """The channel's sonic logo: generated once (one sound effect, ~100 credits) and cached in the R2 library."""
+    if not cfg.get("sting"):
+        return None
+    rel = f"library/brand/{PROFILE['id']}/sting.mp3"
+    r = requests.get(f"{discord.MEDIA}/{rel}", timeout=20) if not os.environ.get("NO_NETWORK") else None
+    if r is not None and r.status_code == 200 and len(r.content) > 5000:
+        (GEN / "sting.mp3").write_bytes(r.content)
+        return "gen/sting.mp3"
+    try:
+        (GEN / "sting.mp3").write_bytes(el.sound_effect(cfg["sting"][:400], float(cfg.get("sting_seconds", 4)), prompt_influence=0.8))
+        lib = GEN / "brand"
+        lib.mkdir(exist_ok=True)
+        (lib / "sting.mp3").write_bytes((GEN / "sting.mp3").read_bytes())
+        subprocess.run(["scripts/publish-to-r2.sh", f"library/brand/{PROFILE['id']}", str(lib / "sting.mp3")], check=False,
+                       env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"}, stdout=subprocess.DEVNULL)
+        print("brand sting generated and cached in the library")
+        return "gen/sting.mp3"
+    except Exception as e:  # noqa: BLE001
+        print(f"brand sting skipped: {str(e)[:160]}")
+        return None
 
 
 VS_WORDS = re.compile(r"\b(vs\.?|versus|against|rivals?|battle|fight|war|beats?|beat)\b", re.I)

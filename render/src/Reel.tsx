@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {AbsoluteFill, Audio, Sequence, random, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, interpolate, random, useCurrentFrame} from 'remotion';
 import {DEFAULT_THEME, EDL, SfxCue} from './types';
 import {asset, FPS} from './util';
 import {Background} from './components/Background';
@@ -80,8 +80,18 @@ export const Reel: React.FC<EDL> = (edl) => {
 
       {edl.voiceover ? <Audio src={asset(edl.voiceover.src)} volume={edl.voiceover.volume ?? 1} /> : null}
       {edl.music ? (
-        <Audio src={asset(edl.music.src)} volume={(fr) => (edl.voiceover && speakingAt(fr) ? edl.music!.duckVolume ?? 0.12 : edl.music!.volume ?? 0.35)} />
+        <Audio src={asset(edl.music.src)} volume={(fr) => {
+          const v = edl.voiceover && speakingAt(fr) ? edl.music!.duckVolume ?? 0.12 : edl.music!.volume ?? 0.35;
+          // the brand end slate has its own sound: the reel's music fades out under it
+          const out = edl.shots.find((s) => s.type === 'outro');
+          return out ? v * interpolate(fr / FPS, [out.start, out.start + 0.6], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : v;
+        }} />
       ) : null}
+      {edl.shots.filter((s) => s.type === 'outro' && s.sound).map((s, i) => (
+        <Sequence key={`outro${i}`} from={Math.round(s.start * FPS)}>
+          <Audio src={asset(s.sound!)} volume={0.9} />
+        </Sequence>
+      ))}
       {cues.map((c, i) => {
         const from = Math.round(c.at * FPS);
         const base = Math.min(c.volume ?? 0.8, SFX_MAX[c.type]);

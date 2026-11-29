@@ -12,7 +12,7 @@
 - "From our desk" lines sound like: "From our desk: ask which bank will open the account before you pick the zone." /
   "From our desk: the cheapest licence is rarely the cheapest company." / "From our desk: get the activity code right
   first - it decides everything after."
-- Phrases we like (max one per reel): "Shortlist it." / "Check this first." / "That detail matters."
+- Phrases we like (max one per reel): "Check this first." / "That detail matters." / "That's exactly what we map for clients."
 - We never: give financial, legal or tax advice for a specific person; promise an approval, a visa, a bank account or
   a return; criticise the government or a regulator; compare by insult ("Dubai destroys London"); talk about religion
   or regional politics.

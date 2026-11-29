@@ -103,7 +103,8 @@ def _beat_starts(script: dict, words: list[TimedWord]) -> list[float]:
 
 def plan(script: dict, words: list[TimedWord]) -> dict:
     words = strip_tags(words)
-    total = words[-1].end + 0.6 + (2.8 if script.get("takeaways") else 0)  # music runs under the takeaway card
+    card = (profile.load().get("look") or {}).get("takeaway_card", True)
+    total = words[-1].end + 0.6 + (2.8 if script.get("takeaways") and card else 0)  # music runs under the takeaway card
     starts = _beat_starts(script, words)
     twist = next((starts[i] for i, b in enumerate(script["beats"]) if i > 0 and TWIST.search(b["text"])), total * 0.6)
     a = script.get("audio") or {}

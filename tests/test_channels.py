@@ -224,10 +224,16 @@ def test_shortlist_pipeline_paths_caption_and_look():
     out = _capture({"CHANNEL_FOR_CAPTURE": "shortlist"})
     assert all("/reels/shortlist/" in u or "/state/shortlist/" in u or "/library/" in u for u in out["get"]), out["get"]
     assert out["discord"] and all(d["url"].endswith("/channels/1576571926720159924/messages") for d in out["discord"])  # own channel only
-    assert "shortlist.ae" in out["caption"] and any(c in out["caption"] for c in ("DM 'SETUP'", "Full guide", "Comment your industry"))
+    assert "shortlist.ae" in out["caption"] and "DM" not in out["caption"]
     assert out["edl"]["theme"]["displayFont"] == "Cormorant Garamond" and out["edl"]["cutoutStyle"] == "neon"
     assert all(s.get("transitionIn") != "glitch" for s in out["edl"]["shots"])
-    assert next(s for s in out["edl"]["shots"] if s["type"] == "takeaway")["follow"] == "DM 'SETUP' · SHORTLIST.AE"
+    types = [s["type"] for s in out["edl"]["shots"]]
+    assert "takeaway" not in types and types[-1] == "outro"  # ends on the brand end slate, not SAVE THIS
+    o = out["edl"]["shots"][-1]
+    assert o["outro"]["wordmark"] == "brand/shortlist/wordmark.png" and o["outro"]["action"] == "Talk to Shortlist"
+    assert o["outro"]["bg"] == "gen/beat4.png"  # the reel's last real picture, blurred by the template
+    assert o["outro"]["cta"] == "Setting up in the UAE?"  # fixture script has no cta_hook: channel default
+    assert abs(o["end"] - o["start"] - 3.8) < 0.01 and out["edl"]["durationSec"] == o["end"] and o["sound"] == "gen/sting.mp3"
     assert out["tts"]["voice"] == "dtSEyYGNJqjrtBArPCVZ"  # Titan (owner's choice)
     assert all(c["model"] == "opus" for c in out["claude"])
 

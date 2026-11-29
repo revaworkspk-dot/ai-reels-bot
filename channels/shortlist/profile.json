@@ -82,11 +82,11 @@
   "caption": {
     "notes": "Added to every caption by code: one rotating CTA (unless /dial cta is set), the footer, and a note for the pillars listed.",
     "cta_rotation": [
-      "📩 DM 'SETUP' for a free shortlist of your options.",
-      "📘 Full guide at shortlist.ae",
-      "💬 Comment your industry and we'll tell you the best zone."
+      "📞 Planning this for your business? Talk to Shortlist: shortlist.ae",
+      "📘 Free first consultation at shortlist.ae",
+      "🏢 Shortlist Consultancy maps the right zone, licence and visas for you: shortlist.ae"
     ],
-    "footer": "Shortlist Consultancy · shortlist.ae",
+    "footer": "",
     "pillar_notes": {
       "wealth_structuring": "Educational content, not financial/legal advice.",
       "setup_nuances": "Fees and rules change - confirm on the official portal. Educational content, not legal advice."
@@ -290,5 +290,11 @@
       }
     ]
   },
-  "frame_review": true
+  "frame_review": true,
+  "script_fields": {
+    "cta_hook": {
+      "type": "string",
+      "description": "End-slate line under the Shortlist logo, 4-9 words: the viewer's next question about THIS story, which Shortlist answers (e.g. 'Moving your DIFC firm onto the mainland?', 'Opening a restaurant in Dubai?'). No 'DM', no hashtags, no emoji."
+    }
+  }
 }

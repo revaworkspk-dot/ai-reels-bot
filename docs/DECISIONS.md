@@ -137,3 +137,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 63. **Frame-review fixes**: one series badge on the cover (the overlay badge waits until the cover is gone); collage
     elements are never wider than their slot (a wide logo was cut off at the left edge); Shortlist AI images must be
     literal UAE scenes of the line - no generic stock, Western settings or symbolic law books/gavels.
+64. **Shortlist ends on a brand end slate, not the SAVE THIS card** (owner) — the last picture blurs to navy, the
+    "S." icon lands and opens into the Shortlist wordmark, then the reel's own `cta_hook` ("Moving your DIFC firm onto
+    the mainland?") and "Talk to Shortlist · shortlist.ae", with a sonic logo (generated once, cached at
+    `library/brand/shortlist/sting.mp3`) while the reel's music fades out. The last spoken line is a bridge to it.
+    No "DM us SETUP", no keywords, no "link in bio". Takeaways stay in the caption. AI channel unchanged.

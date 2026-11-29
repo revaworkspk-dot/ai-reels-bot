@@ -139,7 +139,7 @@ def layout(edl: dict, stickers: list[dict], vision: dict[int, list[dict]] | None
         groups.setdefault(st["beat"], []).append(st)
     for beat, items in groups.items():
         si = next((k for k, sh in enumerate(shots) if sh["start"] <= items[0]["at"] < sh["end"]), None)
-        if si is None or shots[si]["type"] in ("cover", "takeaway") or beat == 0:
+        if si is None or shots[si]["type"] in ("cover", "takeaway", "outro") or beat == 0:
             print(f"stickers on beat {beat}: not allowed on this shot -> dropped")
             continue
         shot = shots[si]

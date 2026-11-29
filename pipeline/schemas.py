@@ -120,6 +120,7 @@ SCRIPT = {
     },
     "required": ["title", "pillar", "narration", "beats", "emphasis_words", "lesson", "takeaways", "caption", "hashtags", "sources"],
 }
+SCRIPT["properties"].update(_P.get("script_fields") or {})  # channel-only fields (e.g. Shortlist's end-slate hook)
 
 CRITIC = {
     "type": "object",

@@ -52,7 +52,8 @@ def shot_lines(edl: dict) -> list[dict]:
         line = " ".join(w["text"] for w in words if start <= w["start"] < end)
         at = start + min(max((end - start) * 0.55, 0.3), end - start - 0.1)
         out.append({"n": len(out) + 1, "type": s.get("type"), "start": start, "end": end, "at": round(at, 2),
-                    "line": line or ("(closing SAVE THIS card)" if s.get("type") == "takeaway" else "(no voice)"),
+                    "line": line or ("(closing SAVE THIS card)" if s.get("type") == "takeaway" else "(brand end slate: logo + call to action)"
+                             if s.get("type") == "outro" else "(no voice)"),
                     "text": s.get("text") or (s.get("cover") or {}).get("text") or ""})
     return out
 
