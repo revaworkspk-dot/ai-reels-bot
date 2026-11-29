@@ -57,3 +57,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     wealth 20 / culture 10; same engine and pace, **no sensational/conspiracy tone** (UAE media law); money topics
     education-only; every number verified on official portals; CTA on every reel. Spec: `docs/channels/shortlist-dubai.md`.
 38. **Owner-visible dials per channel** (`/profile`, `/dial ...`) with a changelog so angle changes are deliberate and traceable.
+39. **Shortlist channel: every reel teaches** — each script has one concrete `lesson`, specific facts (official,
+    dated numbers), an example and an on-screen **takeaway card** ("SAVE THIS"); the Critic rejects reels where the
+    viewer learns nothing specific. Drives saves (growth) and trust (leads).

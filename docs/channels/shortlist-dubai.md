@@ -8,6 +8,21 @@ A **growth + lead-generation** channel: make Shortlist the trusted name for UAE 
 Magnet content brings reach; value content builds authority; every reel drives DMs / shortlist.ae enquiries.
 Same engine, pace and editing quality as the AI channel — **not** the same sensational/conspiracy tone.
 
+## Core principle: EVERY reel teaches (non-negotiable)
+The viewer must leave each reel **knowing something concrete they didn't know before** - a rule, a number, a step,
+a difference, a mistake to avoid. Reach without learning is a failed reel on this channel.
+- Each script declares a **`lesson`**: one sentence the viewer can repeat ("Free-zone companies can't trade directly
+  with the UAE mainland without a distributor or a mainland licence"). The Writer builds the reel around it.
+- Structure: hook (a question/surprise tied to the lesson) → **the lesson, specific** (real numbers, names of
+  authorities, steps) → a concrete example → **takeaway recap**.
+- **Takeaway card** at the end: 2–4 bullet facts on screen ("SAVE THIS") - the save-worthy summary; doubles as the
+  loop point. Caption repeats the key facts + "Save for later".
+- Magnet topics must teach too: a megaproject reel explains what it means for residents/businesses (new zone,
+  visa route, cost, timeline); a "Dubai vs Singapore" reel gives the actual differences (tax, setup time, visas).
+- Specificity over hype: "AED 12,500 licence + ~3 weeks" beats "cheap and fast". Every number official + dated.
+- Critic gate: "After 45 seconds, what exactly does the viewer now know, and is it correct and useful?" If the
+  answer is vague, the script is rewritten. A `lesson` and a takeaway card are required to pass.
+
 ## Pillars (default mix — adjustable via dials)
 | Pillar | % | Content |
 |---|---|---|
