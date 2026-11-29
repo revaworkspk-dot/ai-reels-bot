@@ -48,5 +48,14 @@
     "hook_style": "contrarian",
     "caption_style": null,
     "series": "CONSPIRACY OR FACT?"
+  },
+  {
+    "title": "Nvidia's CEO Quit. Then Came Back.",
+    "pillar": "news",
+    "date": "2026-11-29",
+    "format": "breaking",
+    "hook_style": "question",
+    "caption_style": "block",
+    "series": ""
   }
 ]
