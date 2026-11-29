@@ -84,5 +84,14 @@
     "hook_style": "cold_open",
     "caption_style": null,
     "series": "AI vs JOBS"
+  },
+  {
+    "title": "SAP beat expectations… and is cutting 10,000 jobs anyway",
+    "pillar": "news",
+    "date": "2026-11-29",
+    "format": "before_after",
+    "hook_style": "contrarian",
+    "caption_style": null,
+    "series": "AI vs JOBS"
   }
 ]
