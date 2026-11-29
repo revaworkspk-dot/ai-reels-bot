@@ -41,7 +41,9 @@ Approval gates exist so credits are only spent after a human OK: script (free) â
 
 | Path | What |
 |---|---|
-| `pipeline/prompts/` | Channel bible (pillars, rules, reel structure, v3 delivery tags) + Scout / Writer / Critic role prompts |
+| `channels/<id>/` | Channel profile: `profile.json`, `bible.md` (pillars, rules, reel structure, v3 delivery tags), `persona.md`, `formats.json`, `scout.json`, `look.json`, `dials.json` + `CHANGELOG.md` (see `docs/NEW_CHANNEL.md`) |
+| `pipeline/profile.py`, `dials.py` | Loads the active channel (env `CHANNEL`); owner dials (`/profile`, `/dial`) |
+| `pipeline/prompts/` | Engine role prompts (Scout / Writer / Critic) with `{{variables}}` filled from the channel profile |
 | `pipeline/claude_cli.py`, `schemas.py`, `script_engine.py` | Headless Claude runner with JSON-schema-validated output; agent stages |
 | `pipeline/elevenlabs_client.py` | TTS with timestamps, SFX, music, image/video (async flows API) |
 | `pipeline/assets.py` | AI image/video, web screenshots + highlight, Wikimedia photos + cutout |

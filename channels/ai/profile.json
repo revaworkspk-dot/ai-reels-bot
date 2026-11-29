@@ -1,0 +1,105 @@
+{
+  "id": "ai",
+  "name": "AI Reels",
+  "language": "en",
+  "notes": "Channel identity + non-secret settings (Claude can edit these; keys stay in GitHub Secrets). storage_prefix '' and secret_suffix '' = this channel keeps the original R2 paths (reels/<run>/, state/) and the original unprefixed secret names. New channels use their id for both. discord_channel_id is blank here because the AI channel still reads the DISCORD_CHANNEL_ID secret; new channels put the (non-secret) Discord channel id here. music_pool: library music categories used for every reel (empty = match each pillar). claude_models: model alias per agent ('opus' = latest Opus, 'sonnet' = latest Sonnet). Previous voice: 7fG9SDkQA4X1OmQsITpL (Fahads casual 1).",
+  "storage_prefix": "",
+  "secret_suffix": "",
+  "discord_channel_id": "",
+  "discord_default": true,
+  "daily_scout_utc": "52 3 * * *",
+  "slots": {
+    "us_prime": {
+      "cron": "23 1 * * *",
+      "label": "US prime time (≈8:20 PM Eastern)",
+      "button": "🗓️ US prime",
+      "say": "at the next US prime-time slot"
+    },
+    "uk_evening": {
+      "cron": "7 19 * * *",
+      "label": "UK evening (≈7 PM London)",
+      "button": "🗓️ UK evening",
+      "say": "at the next UK evening slot"
+    },
+    "pk_evening": {
+      "cron": "7 15 * * *",
+      "label": "Pakistan evening (≈8 PM PKT)",
+      "button": "🗓️ PK evening",
+      "say": "at the next Pakistan evening slot"
+    }
+  },
+  "publish": {
+    "platforms": [
+      "youtube",
+      "instagram",
+      "facebook"
+    ],
+    "youtube_category_id": "28"
+  },
+  "claude_models": {
+    "scout": "opus",
+    "writer": "opus",
+    "critic": "opus"
+  },
+  "voice_id": "dtSEyYGNJqjrtBArPCVZ",
+  "voice_name": "Titan - ContentAI (ElevenLabs library)",
+  "tts_model": "eleven_v3",
+  "narrator_name": "Titan",
+  "music_pool": [
+    "deep_house"
+  ],
+  "pillars": {
+    "news": {
+      "percent": 35,
+      "emoji": "📰"
+    },
+    "dark_side": {
+      "percent": 25,
+      "emoji": "🕳️"
+    },
+    "explainer": {
+      "percent": 20,
+      "emoji": "🧠"
+    },
+    "conspiracy": {
+      "percent": 20,
+      "emoji": "👁️"
+    }
+  },
+  "default_pillar": "news",
+  "audio": {
+    "pillar_energy": {
+      "conspiracy": "eerie",
+      "dark_side": "ominous"
+    },
+    "dark_keywords": [
+      "warn",
+      "danger",
+      "threat",
+      "replace",
+      "jobs",
+      "fear",
+      "scam",
+      "evict",
+      "hack",
+      "dead",
+      "control"
+    ],
+    "dark_energy": "ominous",
+    "default_energy": "curious",
+    "default_sfx_style": "digital cyber",
+    "dark_library_categories": [
+      "dark_side",
+      "conspiracy"
+    ],
+    "music_profiles_override": {}
+  },
+  "prompt_vars": {
+    "image_prompt_look": "toxic-green lighting",
+    "audio_genre_palette": "deep house / tech house for news, launches, explainers;\n  dark synth / industrial for dark side, failures, surveillance; eerie ambient glitch for conspiracy and mysteries;\n  phonk / trap for hype and rivalries; cinematic tension for big serious stories. Always electronic and modern.",
+    "prompt_grade_note": "The template applies the green channel grade - don't ask for neon or green.",
+    "critic_rules": "no invented quotes, no religion, conspiracy content framed as theory vs reality, no medical/financial advice.",
+    "critic_energy": "the narration must sound like a hype Shorts narrator (5–8 v3 tags, punchy punctuation). Rewrite flat lines.",
+    "critic_prompt_cleanup": "remove horror clichés and neon/green from prompts."
+  }
+}

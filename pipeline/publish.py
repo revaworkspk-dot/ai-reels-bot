@@ -5,8 +5,12 @@ Usage:
   python pipeline/publish.py --run <id> --when us_prime|uk_evening|pk_evening   # add to the queue
   python pipeline/publish.py --due <slot>                                      # scheduler: publish what's queued for this slot
 
+  python pipeline/publish.py --count-due <slot>                                # scheduler: how many reels are queued
+
 Everything is read from R2 (media.reva-works.com/reels/<id>/): reel.mp4, script.json, cover.png (or cover-a.png).
 Each platform is skipped cleanly if its keys are missing. Results go to Discord and reels/<id>/published.json.
+The channel comes from env CHANNEL; its slots, platforms and storage paths come from channels/<id>/profile.json.
+The workflow resolves the channel's publishing secrets (AI: YT_REFRESH_TOKEN..., others: YT_REFRESH_TOKEN_<CH>...).
 """
 from __future__ import annotations
 
@@ -23,12 +27,14 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import discord  # noqa: E402
 from pipeline import topics as T  # noqa: E402
+from pipeline import profile  # noqa: E402
 
 MEDIA = discord.MEDIA
+PROFILE = discord.PROFILE
 GRAPH = f"https://graph.facebook.com/{os.environ.get('META_GRAPH_VERSION', 'v23.0')}"
-SLOTS = {"us_prime": "US prime time (≈8:20 PM Eastern)", "uk_evening": "UK evening (≈7 PM London)",
-         "pk_evening": "Pakistan evening (≈8 PM PKT)"}
-QUEUE_URL = f"{MEDIA}/state/publish_queue.json"
+SLOTS = {name: s["label"] for name, s in (PROFILE.get("slots") or {}).items()}
+QUEUE_URL = f"{discord.STATE}/publish_queue.json"
+STATE_PREFIX = profile.state_prefix(PROFILE)
 OUT = Path("publish-out")
 
 
@@ -37,7 +43,7 @@ class PublishError(RuntimeError):
 
 
 def reel_meta(run: str) -> dict:
-    base = f"{MEDIA}/reels/{run}"
+    base = f"{discord.REELS}/{run}"
     script = requests.get(f"{base}/script.json", timeout=30).json()
     cover = None
     for name in ("cover.png", "cover-a.png"):
@@ -63,7 +69,7 @@ def youtube(meta: dict) -> dict | None:
     video = requests.get(meta["video_url"], timeout=120).content
     title = meta["title"][:90] + " #Shorts"
     body = {
-        "snippet": {"title": title, "description": meta["caption"][:4900], "categoryId": "28",
+        "snippet": {"title": title, "description": meta["caption"][:4900], "categoryId": str((PROFILE.get("publish") or {}).get("youtube_category_id", "28")),
                     "tags": [t.lstrip("#") for t in meta["hashtags"]][:15]},
         "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True},
     }
@@ -154,7 +160,11 @@ def facebook(meta: dict) -> dict | None:
 def publish_now(run: str) -> list[dict]:
     meta = reel_meta(run)
     results = []
-    for name, fn in (("YouTube Shorts", youtube), ("Instagram Reels", instagram), ("Facebook Reels", facebook)):
+    wanted = (PROFILE.get("publish") or {}).get("platforms") or ["youtube", "instagram", "facebook"]
+    for key, name, fn in (("youtube", "YouTube Shorts", youtube), ("instagram", "Instagram Reels", instagram),
+                          ("facebook", "Facebook Reels", facebook)):
+        if key not in wanted:
+            continue
         try:
             r = fn(meta)
             results.append(r or {"platform": name, "skipped": "keys not set"})
@@ -188,7 +198,7 @@ def load_queue() -> list[dict]:
 def save_queue(q: list[dict]) -> None:
     OUT.mkdir(exist_ok=True)
     (OUT / "publish_queue.json").write_text(json.dumps(q, indent=2))
-    subprocess.run(["scripts/publish-to-r2.sh", "state", str(OUT / "publish_queue.json")], check=False,
+    subprocess.run(["scripts/publish-to-r2.sh", STATE_PREFIX, str(OUT / "publish_queue.json")], check=False,
                    env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"})
 
 
@@ -197,7 +207,11 @@ def main() -> int:
     ap.add_argument("--run", default="")
     ap.add_argument("--when", default="now", choices=["now", *SLOTS])
     ap.add_argument("--due", default="", choices=["", *SLOTS])
+    ap.add_argument("--count-due", default="", choices=["", *SLOTS], help="print how many reels are queued for a slot")
     a = ap.parse_args()
+    if a.count_due:
+        print(sum(i["slot"] == a.count_due for i in load_queue()))
+        return 0
     if a.due:
         q = load_queue()
         due = [i for i in q if i["slot"] == a.due]

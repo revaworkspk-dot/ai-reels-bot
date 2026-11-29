@@ -4,9 +4,8 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-from pathlib import Path
 
-PROMPTS = Path(__file__).resolve().parent / "prompts"
+from pipeline import profile
 
 
 class ClaudeError(RuntimeError):
@@ -14,10 +13,8 @@ class ClaudeError(RuntimeError):
 
 
 def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFetch", timeout: int = 900) -> dict:
-    system = (PROMPTS / "channel.md").read_text() + "\n\n" + (PROMPTS / f"{role}.md").read_text()
-    persona = PROMPTS.parent.parent / "config" / "persona.md"
-    if persona.exists() and role in ("writer", "critic"):
-        system += "\n\n" + persona.read_text()
+    p = profile.load()
+    system = profile.system_prompt(role, p)  # channel bible + engine role prompt (+ persona, + owner dials)
     cmd = [
         "claude", "-p", task,
         "--output-format", "json",
@@ -27,10 +24,7 @@ def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFet
         "--allowedTools", tools,
         "--max-turns", "40",
     ]
-    model = os.environ.get("CLAUDE_MODEL")
-    cfg = PROMPTS.parent.parent / "config" / "channel.json"
-    if not model and cfg.exists():
-        model = (json.loads(cfg.read_text()).get("claude_models") or {}).get(role)
+    model = os.environ.get("CLAUDE_MODEL") or (p.get("claude_models") or {}).get(role)
     if model:
         cmd += ["--model", model]
     if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") and not os.environ.get("ANTHROPIC_API_KEY"):

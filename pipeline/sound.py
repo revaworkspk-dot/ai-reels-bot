@@ -10,6 +10,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from pipeline import profile
 from pipeline.build_edl import TWIST, spoken_count, strip_tags
 from pipeline.elevenlabs_client import ElevenLabs, ElevenLabsError, TimedWord
 
@@ -63,17 +64,24 @@ PROFILES = {
 }
 
 
+_AUDIO = profile.load().get("audio") or {}
+for _name, _over in (_AUDIO.get("music_profiles_override") or {}).items():  # per-channel tweaks / extra emotions
+    PROFILES[_name] = {**PROFILES.get(_name, PROFILES["curious"]), **_over}
+
+
 def profile_for(script: dict) -> str:
+    """Emotional profile of a reel: the Writer's `audio.energy`, else the channel's pillar/keyword defaults."""
     a = script.get("audio") or {}
     if a.get("energy") in PROFILES:
         return a["energy"]
     text = (script.get("title", "") + " " + script.get("narration", "")).lower()
-    if script.get("pillar") == "conspiracy":
-        return "eerie"
-    if script.get("pillar") == "dark_side" or any(w in text for w in ("warn", "danger", "threat", "replace", "jobs", "fear",
-                                                                       "scam", "evict", "hack", "dead", "control")):
-        return "ominous"
-    return "curious"
+    by_pillar = _AUDIO.get("pillar_energy") or {}
+    dark = _AUDIO.get("dark_energy", "ominous")
+    if by_pillar.get(script.get("pillar")) in PROFILES and by_pillar[script["pillar"]] != dark:
+        return by_pillar[script["pillar"]]
+    if by_pillar.get(script.get("pillar")) == dark or any(w in text for w in _AUDIO.get("dark_keywords") or []):
+        return dark
+    return _AUDIO.get("default_energy", "curious")
 NEG = ["vocals", "singing", "lyrics", "spoken word", "choir", "acoustic guitar", "cheesy", "slow fade-in intro",
        "silence", "long breakdown", "quiet sections"]
 SFX_SET = {  # type -> (prompt template, seconds)
@@ -139,7 +147,7 @@ def make_music(el: ElevenLabs, script: dict, words: list[TimedWord], out: Path) 
 def make_sfx(el: ElevenLabs, script: dict, words: list[TimedWord], gen: Path) -> tuple[dict, list[dict], int]:
     """Per-reel transition set in the script's sfx_style + 0-2 stingers on key beats. Returns (sfxFiles, cues, credits)."""
     a = script.get("audio") or {}
-    style = a.get("sfx_style") or "digital cyber"
+    style = a.get("sfx_style") or _AUDIO.get("default_sfx_style", "digital cyber")
     files, spent = {}, 0
     for typ, (tmpl, dur) in SFX_SET.items():
         try:

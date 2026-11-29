@@ -1,5 +1,9 @@
+"""JSON schemas for the agents. Pillars and cover textures come from the active channel profile."""
+from pipeline import profile
+
+_P = profile.load()
 SOURCE = {"type": "object", "properties": {"title": {"type": "string"}, "url": {"type": "string"}}, "required": ["title", "url"]}
-PILLAR = {"type": "string", "enum": ["news", "dark_side", "explainer", "conspiracy"]}
+PILLAR = {"type": "string", "enum": list(_P["pillars"])}
 
 SCOUT = {
     "type": "object",
@@ -85,8 +89,7 @@ SCRIPT = {
             "text": {"type": "string", "description": "2-4 words, UPPERCASE, one *highlighted* word, e.g. 'DID AI *CHEAT*?'"},
             "person": {"type": "string", "description": "Full name of the real public figure at the heart of the story, if any"},
             "brand": {"type": "string", "description": "Company/product brand for a logo, if any"},
-            "texture": {"type": "string", "enum": ["money", "servers", "documents", "code", "city", "chips", "robots", "space",
-                                                    "crowd", "phone", "factory", "stock market", "newspaper"]}},
+            "texture": {"type": "string", "enum": list(_P["look"]["cover_textures"])}},
             "required": ["text", "texture"]},
         "audio": {"type": "object", "description": "Per-reel sound design", "properties": {
             "genre": {"type": "string", "enum": ["deep house", "tech house", "dark synth", "industrial", "eerie ambient glitch",

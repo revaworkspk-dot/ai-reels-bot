@@ -29,7 +29,7 @@ export const TakeawayShot: React.FC<{shot: Shot; theme: Theme}> = ({shot, theme}
         })}
       </div>
       <div style={{position: 'absolute', bottom: 330, fontFamily: BODY_FONT, fontWeight: 900, fontSize: 38, letterSpacing: 3,
-        color: theme.primary, opacity: spring({frame: f - 30, fps})}}>FOLLOW FOR DAILY AI YOU CAN'T MISS</div>
+        color: theme.primary, opacity: spring({frame: f - 30, fps})}}>{shot.follow ?? "FOLLOW FOR DAILY AI YOU CAN'T MISS"}</div>
     </AbsoluteFill>
   );
 };

@@ -1,0 +1,200 @@
+"""Regression + unit tests for channel profiles and owner dials.  Run: python -m pytest tests -q
+
+test_ai_channel_unchanged is the guard for "the AI channel keeps working exactly as before": tests/golden/ai.json was
+captured from the code before the channel-profile refactor (prompts, schemas, models, Discord cards, R2 paths, EDL).
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from pipeline import dials, profile  # noqa: E402
+
+THEME = json.loads((ROOT / "channels" / "ai" / "look.json").read_text())["theme"]
+
+
+def _capture(env: dict | None = None) -> dict:
+    out = subprocess.run([sys.executable, str(ROOT / "tests" / "golden_capture.py"), str(ROOT)], capture_output=True, text=True,
+                         env={**os.environ, **(env or {})})
+    assert out.returncode == 0, out.stderr[-2000:]
+    return json.loads(out.stdout)
+
+
+def test_ai_channel_unchanged():
+    new, old = _capture(), json.loads((ROOT / "tests" / "golden" / "ai.json").read_text())
+    # The only intended additions: the channel's colours + follow line now travel with the EDL/cover
+    # (identical to the renderer's built-in defaults, so the picture is the same).
+    assert new["edl"].pop("theme") == THEME
+    takeaway = next(s for s in new["edl"]["shots"] if s["type"] == "takeaway")
+    assert takeaway.pop("follow") == "FOLLOW FOR DAILY AI YOU CAN'T MISS"
+    for c in new["covers"].values():
+        assert c.pop("theme") == THEME
+    for key in old:
+        assert new[key] == old[key], f"AI channel behaviour changed in '{key}'"
+    assert set(new) == set(old)
+
+
+def test_renderer_default_theme_matches_ai_look():
+    ts = (ROOT / "render" / "src" / "types.ts").read_text()
+    block = ts[ts.index("export const DEFAULT_THEME"):]
+    for k, v in THEME.items():
+        assert f"{k}: {v if isinstance(v, (int, float)) else repr(v)}" in block, k
+
+
+def test_profiles_valid():
+    assert profile.check() == []
+
+
+@pytest.fixture
+def chans(tmp_path, monkeypatch):
+    """A scratch copy of channels/ with a second channel 'demo' next to 'ai'."""
+    shutil.copytree(ROOT / "channels", tmp_path / "channels")
+    shutil.copytree(tmp_path / "channels" / "ai", tmp_path / "channels" / "demo")
+    f = tmp_path / "channels" / "demo" / "profile.json"
+    p = json.loads(f.read_text())
+    p.update(id="demo", name="Demo", discord_channel_id="999", discord_default=False)
+    del p["storage_prefix"], p["secret_suffix"]  # new channels default to their id
+    f.write_text(json.dumps(p))
+    monkeypatch.setattr(profile, "CHANNELS", tmp_path / "channels")
+    monkeypatch.setenv("CHANNEL", "ai")
+    profile._load.cache_clear()
+    yield tmp_path / "channels"
+    profile._load.cache_clear()
+
+
+def test_second_channel_is_namespaced(chans):
+    demo = profile.load("demo")
+    assert (profile.reels_prefix(demo), profile.state_prefix(demo), profile.secret_suffix(demo)) == ("reels/demo", "state/demo", "_DEMO")
+    assert profile.covered_file(demo) == ROOT / "data" / "demo" / "covered.json"
+    ai = profile.load("ai")
+    assert (profile.reels_prefix(ai), profile.state_prefix(ai), profile.secret_suffix(ai)) == ("reels", "state", "")
+    assert profile.covered_file(ai) == ROOT / "data" / "covered.json"
+    m = profile.worker_map()
+    assert m["default"] == "ai" and m["channels"]["demo"]["storage"] == "demo/" and m["channels"]["demo"]["discord_channel_id"] == "999"
+
+
+def test_second_channel_end_to_end_paths(chans):
+    """Run the whole faked pipeline as channel 'demo': every R2 path and Discord post must be the demo channel's."""
+    out = _capture({"CHANNEL_FOR_CAPTURE": "demo", "CHANNELS_DIR": str(chans)})
+    assert all("/reels/demo/" in u or "/state/demo/" in u or "/library/" in u for u in out["get"]), out["get"]
+    assert all(d["url"].endswith("/channels/999/messages") for d in out["discord"])  # never the AI channel (123)
+    assert all(c[1] == "state/demo" for c in out["subprocess"])
+    assert not (ROOT / "data" / "demo").exists()
+
+
+def test_new_channel_never_posts_to_ai_channel(chans, monkeypatch):
+    f = chans / "demo" / "profile.json"
+    p = json.loads(f.read_text())
+    p["discord_channel_id"] = ""
+    f.write_text(json.dumps(p))
+    code = "from pipeline import discord; print(repr(discord.channel()), discord.enabled())"
+    env = {**os.environ, "CHANNELS_DIR": str(chans), "DISCORD_CHANNEL_ID": "123", "DISCORD_BOT_TOKEN": "t"}
+    run = lambda ch: subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT,  # noqa: E731
+                                    env={**env, "CHANNEL": ch}).stdout.strip()
+    assert run("demo") == "'' False"
+    assert run("ai") == "'123' True"
+
+
+def test_missing_prompt_variable_is_an_error(chans):
+    f = chans / "demo" / "profile.json"
+    p = json.loads(f.read_text())
+    del p["prompt_vars"]["critic_energy"]
+    f.write_text(json.dumps(p))
+    profile._load.cache_clear()
+    with pytest.raises(profile.ProfileError, match="critic_energy"):
+        profile.system_prompt("critic", profile.load("demo"))
+
+
+def test_channel_prompt_override(chans):
+    (chans / "demo" / "prompts").mkdir()
+    (chans / "demo" / "prompts" / "scout.md").write_text("# Demo scout for {{name}}")
+    assert "# Demo scout for Demo" in profile.system_prompt("scout", profile.load("demo"))
+    assert "# Role: Scout" in profile.system_prompt("scout", profile.load("ai"))
+
+
+# ---------------------------------------------------------------- dials
+def test_default_dials_change_nothing(chans):
+    p = profile.load("ai")
+    assert p["dials"] == {} and dials.active(p) == []
+    assert all(dials.prompt_block(p, r) == "" for r in ("scout", "writer", "critic"))
+
+
+def test_rebalance():
+    mix = {"news": 35, "dark_side": 25, "explainer": 20, "conspiracy": 20}
+    out = dials.rebalance(mix, "news", 50)
+    assert out["news"] == 50 and sum(out.values()) == 100 and list(out) == list(mix)
+    assert dials.rebalance(mix, "conspiracy", 0)["conspiracy"] == 0 and sum(dials.rebalance(mix, "conspiracy", 0).values()) == 100
+    assert dials.rebalance(mix, "news", 100) == {"news": 100, "dark_side": 0, "explainer": 0, "conspiracy": 0}
+    assert sum(dials.rebalance({"a": 100, "b": 0, "c": 0}, "a", 40).values()) == 100
+    with pytest.raises(dials.DialError):
+        dials.rebalance(mix, "sports", 10)
+    with pytest.raises(dials.DialError):
+        dials.rebalance(mix, "news", 101)
+
+
+def test_dial_changes_are_logged_and_steer_prompts(chans):
+    say = dials.set_dial("pillar", "news", "50", "fahad")
+    assert "35" in say and "news 50" in say
+    dials.set_dial("tone", "calm", "", "fahad")
+    dials.set_dial("sensitivity", "strict", "", "fahad")
+    dials.set_dial("cta", "Follow for the daily AI briefing", "", "fahad")
+    dials.set_dial("series", "off", "ai vs jobs", "fahad")
+    dials.set_dial("focus", "AI and jobs", "2", "fahad")
+    p = profile.load("ai")
+    assert p["dials"]["pillars"]["news"] == 50 and sum(p["dials"]["pillars"].values()) == 100
+    assert p["dials"]["series_off"] == ["AI vs JOBS"]
+    log = (chans / "ai" / "CHANGELOG.md").read_text()
+    assert log.count("\n- ") == 6 and "**fahad** · pillar news: news 35 / dark_side 25 / explainer 20 / conspiracy 20 → news 50" in log
+    assert "tone: default → calm" in log and "series AI vs JOBS: on → off" in log
+    writer, scout = profile.system_prompt("writer", p), profile.system_prompt("scout", p)
+    assert "# Owner dials" in writer and "`news` 50%" in writer and "Tone: CALM" in writer and "STRICT" in writer
+    assert "Follow for the daily AI briefing" in writer and "AI vs JOBS" in writer
+    assert "`news` 50%" in scout and "Follow for the daily" not in scout
+    assert len(dials.active(p)) == 6
+    # card renders with every field filled
+    card = dials.card(p)
+    assert all(f["value"] for f in card["fields"]) and "50%" in card["fields"][0]["value"] and "default 35%" in card["fields"][0]["value"]
+    # same value again: nothing logged
+    assert "already" in dials.set_dial("tone", "calm", "", "fahad")
+    assert (chans / "ai" / "CHANGELOG.md").read_text().count("\n- ") == 6
+    # the others rescale from where they are now (rounding may drift by a point); /dial reset is the exact way back
+    dials.set_dial("pillar", "news", "35", "fahad")
+    assert profile.pillar_mix(profile.load("ai"))["news"] == 35 and sum(profile.pillar_mix(profile.load("ai")).values()) == 100
+    assert "reset every dial" in dials.reset("fahad")
+    assert profile.load("ai")["dials"] == {} and dials.prompt_block(profile.load("ai"), "writer") == ""
+
+
+def test_bad_dial_values_are_refused(chans):
+    for args in (("pillar", "sports", "10"), ("pillar", "news", "abc"), ("tone", "shouty", ""), ("sensitivity", "max", ""),
+                 ("series", "off", "NOPE"), ("series", "maybe", "AI vs JOBS"), ("volume", "11", ""), ("cta", "x" * 151, "")):
+        with pytest.raises(dials.DialError):
+            dials.set_dial(*args, "fahad")
+    assert profile.load("ai")["dials"] == {}
+
+
+def test_focus_dial_counts_down(chans):
+    dials.set_dial("focus", "AI and jobs", "2", "fahad")
+    assert dials.focus_text(profile.load("ai")) == "AI and jobs"
+    assert dials.tick_focus() and profile.load("ai")["dials"]["focus"]["scouts_left"] == 1
+    assert dials.tick_focus() and "focus" not in profile.load("ai")["dials"]
+    assert not dials.tick_focus() and dials.focus_text(profile.load("ai")) == ""
+    assert "last scout used" in (chans / "ai" / "CHANGELOG.md").read_text()
+
+
+def test_dials_reach_scout_task_caption_and_series(chans):
+    (chans / "ai" / "dials.json").write_text(json.dumps({"cta": "DM 'AI' for the list", "series_off": ["AI vs JOBS"],
+                                                        "focus": {"text": "robots", "scouts_left": 1}}))
+    out = _capture({"CHANNELS_DIR": str(chans)})
+    scout_task = out["claude"][0]["task"]
+    assert "Focus area requested by the creator: jobs" in scout_task  # a typed focus wins over the dial
+    assert "DM 'AI' for the list" in out["caption"]
+    assert all("AI vs JOBS" not in c["task"] for c in out["claude"][1:6])
+    assert any("🎚️ **Dials:**" in json.dumps(d["body"], ensure_ascii=False) for d in out["discord"])

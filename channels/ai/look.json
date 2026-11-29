@@ -1,0 +1,41 @@
+{
+  "notes": "The channel's look. theme = renderer colours (passed to Remotion in every EDL and cover); cutout_styles = pillar -> 'paper' (evidence-board collage) or 'neon'; caption_styles rotate between reels; image_style(_dark) is appended to every AI image/video prompt; cover_textures = cover backdrop library (name -> what to generate); follow_line = closing line on the SAVE THIS card.",
+  "theme": {
+    "primary": "#39FF14",
+    "secondary": "#00FFB2",
+    "accent": "#CCFF00",
+    "bgTop": "#0B2A12",
+    "bgBottom": "#030A05",
+    "emphasisText": "#031005",
+    "brightness": 1.12
+  },
+  "cutout_styles": {
+    "default": "neon",
+    "dark_side": "paper",
+    "conspiracy": "paper"
+  },
+  "caption_styles": [
+    "block",
+    "pop",
+    "lower"
+  ],
+  "image_style": ", realistic editorial photograph, natural light, sharp detail, vertical 9:16 composition, no text, no logos, no watermark",
+  "image_style_dark": ", realistic editorial photograph, low-key dramatic lighting, sharp detail, vertical 9:16 composition, no text, no logos, no watermark, not horror, no abandoned buildings",
+  "cover_textures": {
+    "money": "dollar bills cash",
+    "servers": "server room data center",
+    "documents": "classified documents papers",
+    "code": "computer code screen",
+    "city": "city skyline night",
+    "chips": "computer chip circuit board",
+    "robots": "robot",
+    "space": "galaxy stars",
+    "crowd": "crowd people",
+    "phone": "smartphone screen",
+    "factory": "factory industry",
+    "stock market": "stock market chart",
+    "newspaper": "newspaper headlines"
+  },
+  "default_texture": "servers",
+  "follow_line": "FOLLOW FOR DAILY AI YOU CAN'T MISS"
+}

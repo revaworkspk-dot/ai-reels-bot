@@ -6,10 +6,10 @@ Check:
 1. Facts: open the cited sources (web fetch). Every claim must be supported. Fix or delete unsupported claims.
 2. Screenshot beats: the `highlight_text` must appear verbatim on that `url`. If not, pick a phrase that does,
    or change the shot to `image`.
-3. Rules: no invented quotes, no religion, conspiracy content framed as theory vs reality, no medical/financial advice.
+3. Rules: {{critic_rules}}
 4. Retention: hook ≤10 words and lands in 2 seconds; no sentence over 14 words; 80–100 spoken words (hard max 105)
    (excluding tags); a twist exists; last line loops to the hook. Tighten anything that drags.
-5. Energy: the narration must sound like a hype Shorts narrator (5–8 v3 tags, punchy punctuation). Rewrite flat lines.
+5. Energy: {{critic_energy}}
 6. Real world: at least half the beats are real shots (`real: true`); every named company/product/person/place
    uses a real shot type; no AI prompt mentions a real brand or person. Fix shot choices that break this.
 7. Location: `location` must be the genuine place at the centre of the story (or omitted). Remove it if the city is
@@ -21,7 +21,7 @@ Check:
    emotion of the finding (dark findings never get upbeat music).
 10. Visual matching: for EVERY beat ask "would a viewer instantly understand what this shot shows in relation to
    this line?" Rewrite any symbolic or off-topic shot (e.g. a creepy door for 'the board voted unanimously') into a
-   real shot or a literal scene; move metaphors to stickers; remove horror clichés and neon/green from prompts.
+   real shot or a literal scene; move metaphors to stickers; {{critic_prompt_cleanup}}
 11. Teaching + growth gate: `lesson` is specific, correct and actually delivered in the narration; `takeaways` are
    2-4 facts, max 8 words, all supported; `share_line` and `comment_prompt` are strong. If the viewer learns nothing
    concrete, rewrite.

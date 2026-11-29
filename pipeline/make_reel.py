@@ -1,4 +1,5 @@
 """End-to-end: scout -> write -> critic -> voice -> visuals -> EDL. Rendering + upload happen in the workflow.
+The channel (identity, prompts, look, voice, storage paths) comes from env CHANNEL -> channels/<id>/ (default: ai).
 
 Usage:
   python pipeline/make_reel.py --mode script          # Claude only, no ElevenLabs credits
@@ -24,8 +25,10 @@ from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts  # noqa: E402
 from pipeline import discord  # noqa: E402
 from pipeline import sound  # noqa: E402
 from pipeline import topics as T  # noqa: E402
+from pipeline import dials, profile  # noqa: E402
 import requests  # noqa: E402
 
+PROFILE = profile.load()
 GEN = ROOT / "render" / "public" / "gen"
 WORK = ROOT / "work"
 
@@ -51,13 +54,14 @@ def full_caption(script: dict) -> str:
         if name and name not in names:
             names.append(name)
     tk = "\n".join(f"✅ {t}" for t in script.get("takeaways", []))
+    cta = (profile.load().get("dials") or {}).get("cta", "")  # /dial cta - empty unless the owner set one
     parts = [script["caption"], (f"🔖 Save this:\n{tk}" if tk else ""), script.get("share_line", ""),
-             (f"💬 {script['comment_prompt']}" if script.get("comment_prompt") else ""), " ".join(script["hashtags"]),
+             (f"💬 {script['comment_prompt']}" if script.get("comment_prompt") else ""), cta, " ".join(script["hashtags"]),
              f"Sources: {', '.join(names[:5])}"]
     return "\n\n".join(p for p in parts if p).strip()
 
 
-SUGGESTED_URL = f"{discord.MEDIA}/state/suggested.json"
+SUGGESTED_URL = f"{discord.STATE}/suggested.json"
 
 
 def scout_stage(focus: str, count: int = 5) -> list[dict]:
@@ -104,6 +108,8 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
     final["verification"] = critic.get("verification", "confirmed")
     final["verification_note"] = critic.get("verification_note", "")
     final["caption_full"] = full_caption(final)
+    if dials.active(profile.load()):
+        final["dials"] = dials.active(profile.load())  # record what steered this script (shown on the card)
     save("script.json", final)
     beats = "\n".join(f"| {i+1} | `{b['shot']}` | {b['text']} |" for i, b in enumerate(final["beats"]))
     srcs = "\n".join(f"- [{s['title']}]({s['url']})" for s in final["sources"])
@@ -155,7 +161,7 @@ def voice_stage(script: dict, style: str = "default") -> int:
 
 def load_voice(voice_run: str) -> list:
     from pipeline.elevenlabs_client import TimedWord
-    base = f"{discord.MEDIA}/reels/{voice_run}"
+    base = f"{discord.REELS}/{voice_run}"
     GEN.mkdir(parents=True, exist_ok=True)
     (GEN / "voice.mp3").write_bytes(requests.get(f"{base}/voice.mp3", timeout=60).content)
     m = requests.get(f"{base}/music.mp3", timeout=60)
@@ -255,7 +261,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     if not (GEN / "music.mp3").exists():
         m, mcost = sound.make_music(el, script, words, GEN / "music.mp3")
         spent += mcost
-    lib_music, lib_sfx = pick_library_audio(script.get("pillar", "news"), dark=sound.profile_for(script) in sound.DARK)
+    lib_music, lib_sfx = pick_library_audio(script.get("pillar", se.DEFAULT_PILLAR), dark=sound.profile_for(script) in sound.DARK)
     music = "gen/music.mp3" if (GEN / "music.mp3").exists() else lib_music
     reel_sfx, stingers, scost = sound.make_sfx(el, script, words, GEN)
     spent += scost
@@ -279,19 +285,24 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
             print(f"sticker {st.get('query')} failed: {e}")
     sfx_files = {**lib_sfx, **reel_sfx}
     edl = build(script, words, assets, "gen/voice.mp3", music)
-    edl["cutoutStyle"] = "paper" if script.get("pillar") in ("dark_side", "conspiracy") else "neon"
+    look = PROFILE["look"]
+    edl["theme"] = look["theme"]  # the channel's colours travel with the EDL - the renderer has no per-channel code
+    styles = look.get("cutout_styles") or {}
+    edl["cutoutStyle"] = styles.get(script.get("pillar"), styles.get("default", "neon"))
     edl["captionStyle"] = script.get("caption_style") or "block"
     if script.get("takeaways"):  # closing "SAVE THIS" card (saves + rewatch), loops back into the hook
         end = edl["durationSec"]
         edl["shots"].append({"type": "takeaway", "start": end, "end": round(end + 2.8, 3), "hideCaptions": True,
-                             "takeaways": script["takeaways"][:4], "text": script.get("lesson", "")})
+                             "takeaways": script["takeaways"][:4], "text": script.get("lesson", ""),
+                             **({"follow": look["follow_line"]} if look.get("follow_line") else {})})
         edl["durationSec"] = round(end + 2.8, 3)
     if script.get("series"):
         edl["series"] = script["series"]
     if cover:
         # covers A/B for Instagram/Facebook + the video's first beat uses the same design (TikTok/YouTube frame)
         for lay in ("a", "b"):
-            (GEN / f"cover-{lay}.json").write_text(json.dumps({**cover, "layout": "left" if lay == "a" else "center"}))
+            (GEN / f"cover-{lay}.json").write_text(json.dumps({**cover, "layout": "left" if lay == "a" else "center",
+                                                               "theme": look["theme"]}))
         if cover.get("person") or cover.get("logo"):
             first = edl["shots"][0]
             edl["shots"][0] = {k: first[k] for k in ("start", "end")} | {"type": "cover", "hideCaptions": True,
@@ -328,7 +339,7 @@ def cover_assets(script: dict) -> dict | None:
             r = R.logo(c["brand"], GEN / "cover_logo")
             if r:
                 out["logo"] = f"gen/{r['src']}"
-        r = R.texture(c.get("texture", "servers"), GEN / "cover_texture", el=ElevenLabs())
+        r = R.texture(c.get("texture", PROFILE["look"].get("default_texture", "servers")), GEN / "cover_texture", el=ElevenLabs())
         if r:
             out["texture"] = f"gen/{r['src']}"
     except Exception as e:  # noqa: BLE001
@@ -343,9 +354,8 @@ def pick_library_audio(pillar: str, dark: bool = False) -> tuple[str, dict]:
     import random
     try:
         man = requests.get(f"{discord.MEDIA}/library/manifest.json", timeout=20).json()
-        cfg = json.loads((ROOT / "config" / "channel.json").read_text())
-        pool = [] if dark else [t for cat in cfg.get("music_pool") or [] for t in man["music"].get(cat, [])]
-        dark_tracks = man["music"].get("dark_side", []) + man["music"].get("conspiracy", [])
+        pool = [] if dark else [t for cat in PROFILE.get("music_pool") or [] for t in man["music"].get(cat, [])]
+        dark_tracks = [t for cat in (PROFILE.get("audio") or {}).get("dark_library_categories") or [] for t in man["music"].get(cat, [])]
         tracks = pool or (dark_tracks if dark else []) or man["music"].get(pillar) or [t for ts in man["music"].values() for t in ts]
         music = f"{discord.MEDIA}/{random.choice(tracks)}"
         sfx = {k: f"{discord.MEDIA}/{random.choice(v)}" for k, v in man.get("sfx", {}).items() if v}
@@ -356,7 +366,7 @@ def pick_library_audio(pillar: str, dark: bool = False) -> tuple[str, dict]:
 
 
 def remember(script: dict) -> None:
-    f = ROOT / "data" / "covered.json"
+    f = profile.covered_file(PROFILE)
     f.parent.mkdir(parents=True, exist_ok=True)
     data = json.loads(f.read_text()) if f.exists() else []
     data.append({"title": script["title"], "pillar": script["pillar"], "date": datetime.now(timezone.utc).date().isoformat(),

@@ -2,7 +2,7 @@
 
 Read this first. It records decisions and conventions so any new session continues seamlessly.
 Architecture/compute detail: `docs/ARCHITECTURE.md`. Publishing keys: `docs/PUBLISHING_SETUP.md`.
-All owner decisions with reasons: `docs/DECISIONS.md` (keep it updated). Next refactor: `docs/MULTI_CHANNEL_PLAN.md`.
+All owner decisions with reasons: `docs/DECISIONS.md` (keep it updated). Adding a channel: `docs/NEW_CHANNEL.md`.
 
 ## What this is
 A **private** (never open the repo - the playbook must not be copied) cloud-only bot that makes retention-optimised
@@ -12,29 +12,46 @@ Nothing runs on the owner's PC. English only for now (multilingual parked for la
 ## Stack (all cloud)
 - GitHub Actions (private repo, 2-core runners, ~2,000 free min/month) runs every job.
 - Claude Code headless on the owner's **Max subscription** via `CLAUDE_CODE_OAUTH_TOKEN` (no API key).
-  Models per agent in `config/channel.json` → `claude_models` (currently **opus** for scout, writer, critic).
-- ElevenLabs Pro (credits): voice `eleven_v3`, **Titan** library voice (`config/channel.json`), images
+  Models per agent in `channels/ai/profile.json` → `claude_models` (currently **opus** for scout, writer, critic).
+- ElevenLabs Pro (credits): voice `eleven_v3`, **Titan** library voice (`channels/ai/profile.json`), images
   (`gemini-3.1-flash-image`), optional Veo video, per-reel composed music + SFX.
 - Remotion 4 template in `render/` (toxic-green neon look), driven by an EDL JSON.
 - Cloudflare: Worker `reelsbot.reva-works.com` (Discord interactions → GitHub dispatch), R2 bucket `ai-reels-media`
   public at `media.reva-works.com` (reels/<run_id>/..., library/, state/).
 - Brave Search (official-site images). **Pixabay removed on purpose** (stock broke the feel). Pexels optional/unset.
 
+## Channel profiles (one engine, many channels)
+- Everything niche-specific lives in `channels/<id>/`: `profile.json` (identity, schedule, slots, voice, models,
+  pillars, prompt variables), `bible.md`, `persona.md`, `formats.json`, `scout.json` (trend sources/keywords/
+  thresholds), `look.json` (theme, styles), `dials.json` + `CHANGELOG.md` (owner dials). `pipeline/profile.py` loads it;
+  env `CHANNEL` picks the channel (default `ai`); every workflow has a `channel` input.
+- `pipeline/prompts/{scout,writer,critic}.md` are engine prompts with `{{variables}}` filled from the profile.
+- The **AI channel keeps the original names**: R2 `reels/<run>/` + `state/`, `data/covered.json`, unprefixed secrets,
+  `DISCORD_CHANNEL_ID` secret. Other channels: `reels/<id>/<run>/`, `state/<id>/`, `data/<id>/covered.json`,
+  `discord_channel_id` in their profile, publishing secrets with `_<ID>` suffix.
+- The Worker maps Discord channel → profile via `worker/src/channels.json` (generated: `python3 pipeline/profile.py
+  worker-map`); commands/buttons act on the channel they're used in.
+- **Dials**: `/profile`, `/dial pillar|tone|cta|focus|series|sensitivity|reset` → workflow `dial.yml` commits
+  `dials.json` + changelog line and echoes in Discord. Empty dials = channel defaults (prompts unchanged).
+- **Before pushing any engine change run `python -m pytest tests -q` and `node tests/worker_test.mjs`** -
+  `tests/golden/ai.json` pins the AI channel's prompts, schemas, Discord cards, storage paths and EDL. If a change
+  to the AI channel is intended, re-capture with `python tests/golden_capture.py > tests/golden/ai.json` and say so.
+
 ## Flow (Discord)
 Scout (9 AM PKT daily, `/scout [focus] [count]`, ➕ More topics, breaking-news alerts every 3h) → topic cards with
 permanent numbers **#T-101…** → pick → script card (verification badge ✅/⚠️/❌, format/hook/captions/series,
 my-take, 🎵 emotion, 🐄 stickers, 📍 location) → ✅ Approve → **voice preview with composed music** →
 ✅ Voice good → video (covers A/B) → 🚀 Publish now / 🗓️ US prime / UK evening / PK evening.
-`/topics [status]`, `/pick <n>`, `/pause`, `/resume`, `/status`. Retry re-runs with saved inputs on latest code.
+`/topics [status]`, `/pick <n>`, `/pause`, `/resume`, `/status`, `/profile`, `/dial …`. Retry re-runs with saved inputs on latest code.
 
 ## Owner's decisions (keep these)
 - Approval gates at topic, script, voice, video. Owner approves; nothing publishes without a tap.
 - Narration is clean and confident: **no hedges / "according to"** in voiceover. Sources go on screen + caption.
   Shaky stories are flagged to the owner (⚠️ single source), not hedged in the script.
-- One first-person **"my take"** line per reel (persona in `config/persona.md`).
+- One first-person **"my take"** line per reel (persona in `channels/ai/persona.md`).
 - **Every reel teaches**: one concrete `lesson`, closing **SAVE THIS** takeaway card, share line + comment prompt in
   the caption — designed for saves, sends, comments, rewatches and follows.
-- Rotate formats / hook styles / caption styles / series (`config/formats.json`) to avoid "repetitive content".
+- Rotate formats / hook styles / caption styles / series (`channels/ai/formats.json`) to avoid "repetitive content".
 - ≥50% **real-world shots**; real brands/people/products always get real visuals; AI images only for abstract
   ideas, **literal and realistic** (editorial photo style, no horror clichés); metaphors → **stickers** with
   matching sounds (mickey-mousing). Critic checks visual matching per beat.
@@ -47,14 +64,15 @@ my-take, 🎵 emotion, 🐄 stickers, 📍 location) → ✅ Approve → **voice
 - Location tag only for a genuine place in the story. Posting slots: US prime / UK evening / PK evening.
 - Ask before spending ElevenLabs credits on tests; never retry a paid generation blindly.
 - Keys only in GitHub Secrets (never in chat). This session cannot read/write Secrets or Variables;
-  non-secret settings live in `config/channel.json` so Claude can change them.
+  non-secret settings live in `channels/<id>/profile.json` so Claude can change them.
 
 ## Status / next
 - Publishing code done (YouTube, Instagram, Facebook); **waiting for owner's keys** (see PUBLISHING_SETUP.md).
   YouTube uploads stay private until the project passes Google's API audit.
-- Next big piece: **channel profiles** (copy the system to other niches) - execute `docs/MULTI_CHANNEL_PLAN.md` in a fresh session,
-  including Discord **dials** (`/profile`, `/dial ...`, changelog). Then build channel #2: **Shortlist Consultancy (Dubai/Gulf)**
-  per `docs/channels/shortlist-dubai.md` (stricter UAE rules, lead-gen CTA, no conspiracy pillar).
+- **Channel profiles + dials are done** (`docs/MULTI_CHANNEL_PLAN.md` executed; see "Channel profiles" above).
+- Next big piece: build channel #2 **Shortlist Consultancy (Dubai/Gulf)** per `docs/channels/shortlist-dubai.md`
+  (stricter UAE rules, lead-gen CTA, no conspiracy pillar) with `/newchannel shortlist …` + `docs/NEW_CHANNEL.md`;
+  it also needs per-channel fonts and a calmer background in the template (not built yet).
 - Also planned: **map flights** (`docs/MAP_FLIGHTS.md`) - OpenStreetMap-based zoom-to-place shots ONLY, and only
   after a proof of concept the owner approves (no Earth Studio, no Google 3D tiles).
 - Parked: multilingual channels (Hindi/Urdu + Spanish first), public "engine" repo, analytics loop, TikTok.

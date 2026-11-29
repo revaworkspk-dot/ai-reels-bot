@@ -1,4 +1,13 @@
 // Discord interactions endpoint: verifies requests from Discord and starts GitHub Actions jobs.
+// One bot, many channels: every command/button acts on the channel profile of the Discord channel it was used in
+// (channels.json is generated from channels/*/profile.json by the deploy workflow; unknown channels = the default).
+import MAP from "./channels.json";
+
+// Which profile does this interaction belong to? -> {id, name, storage, slots, pillars}
+export function channelOf(i, map = MAP) {
+  const id = Object.keys(map.channels).find((c) => map.channels[c].discord_channel_id && map.channels[c].discord_channel_id === i.channel_id) || map.default;
+  return { id, ...map.channels[id] };
+}
 const PING = 1, COMMAND = 2, COMPONENT = 3;
 const MSG = 4, DEFER_UPDATE = 6, UPDATE = 7;
 const EPHEMERAL = 64;
@@ -32,10 +41,15 @@ async function gh(env, path, method = "POST", body) {
   return r.ok;
 }
 
-const run = (env, inputs) => gh(env, "/actions/workflows/make-reel.yml/dispatches", "POST", { ref: "main", inputs });
-const media = (env, rid, f) => `${env.MEDIA_BASE}/reels/${rid}/${f}`;
+const dispatch = (env, wf, inputs) => gh(env, `/actions/workflows/${wf}/dispatches`, "POST", { ref: "main", inputs });
 
 async function onCommand(i, env, ctx) {
+  const ch = channelOf(i);
+  // Every job is started for this Discord channel's profile; files live under reels/<storage><run>/ and state/<storage>.
+  const run = (env, inputs) => dispatch(env, "make-reel.yml", { ...inputs, channel: ch.id });
+  const media = (env, rid, f) => `${env.MEDIA_BASE}/reels/${ch.storage}${rid}/${f}`;
+  const topicLog = `${env.MEDIA_BASE}/state/${ch.storage}topics.json?t=${Date.now()}`;
+  const who = i.member?.user?.username || i.user?.username || "someone";
   const opts = Object.fromEntries((i.data.options || []).map((o) => [o.name, o.value]));
   switch (i.data.name) {
     case "scout": {
@@ -56,7 +70,7 @@ async function onCommand(i, env, ctx) {
       return reply(`Runs: https://github.com/${env.GH_REPO}/actions`);
     case "topics": {
       const want = opts.status || "suggested";
-      const reg = await (await fetch(`${env.MEDIA_BASE}/state/topics.json?t=${Date.now()}`)).json().catch(() => ({ topics: [] }));
+      const reg = await (await fetch(topicLog)).json().catch(() => ({ topics: [] }));
       const list = (reg.topics || []).filter((t) => want === "all" || t.status === want).slice(-15).reverse();
       if (!list.length) return reply(`No topics with status **${want}** yet.`);
       const icon = { suggested: "💡", scripted: "📝", voiced: "🎙️", made: "🎬", published: "🚀" };
@@ -69,17 +83,42 @@ async function onCommand(i, env, ctx) {
       return json({ type: MSG, data: { embeds: [{ title: `Topics: ${want}`, description: lines.join("\n").slice(0, 4000), color: 0x39ff14 }], components: rows, allowed_mentions: { parse: [] } } });
     }
     case "pick": {
-      const reg = await (await fetch(`${env.MEDIA_BASE}/state/topics.json?t=${Date.now()}`)).json().catch(() => ({ topics: [] }));
+      const reg = await (await fetch(topicLog)).json().catch(() => ({ topics: [] }));
       const t = (reg.topics || []).find((x) => x.id === Number(opts.number));
       if (!t) return reply(`Topic #T-${opts.number} not found.`);
       ctx.waitUntil(run(env, { mode: "script", scout_url: media(env, t.scout_run, "scout.json"), pick: String(t.idx) }));
       return reply(`📝 Writing a script for **#T-${t.id} ${t.title}**… lands here in ~5 min.`, false);
+    }
+    case "profile":
+      ctx.waitUntil(dispatch(env, "dial.yml", { channel: ch.id, action: "show" }));
+      return reply(`🎛️ Fetching the **${ch.name}** profile… the card lands here in ~30 s.`, false);
+    case "dial": {
+      // /dial <sub> ...: Discord sends the subcommand as the first option, with its own options inside.
+      const sub = (i.data.options || [])[0] || {};
+      const o = Object.fromEntries((sub.options || []).map((x) => [x.name, x.value]));
+      const args = {
+        pillar: [o.name, o.percent], tone: [o.tone], cta: [o.text], focus: [o.topic, o.scouts],
+        series: [o.state, o.name], sensitivity: [o.level], reset: [],
+      }[sub.name];
+      if (!args) return reply("Unknown dial. Try /dial pillar, tone, cta, focus, series, sensitivity or reset.");
+      if (sub.name === "pillar" && !ch.pillars.includes(String(o.name).toLowerCase())) {
+        return reply(`Unknown pillar \`${o.name}\`. **${ch.name}** pillars: ${ch.pillars.map((p) => `\`${p}\``).join(", ")}`);
+      }
+      const inputs = sub.name === "reset"
+        ? { channel: ch.id, action: "reset", who }
+        : { channel: ch.id, action: "set", dial: sub.name, value: String(args[0] ?? ""), value2: String(args[1] ?? ""), who };
+      ctx.waitUntil(dispatch(env, "dial.yml", inputs));
+      const what = sub.name === "reset" ? "resetting every dial" : `changing **${sub.name}** → ${args.filter((a) => a !== undefined).join(" ")}`;
+      return reply(`🎚️ **${who}** is ${what} for **${ch.name}**… the result (and the changelog entry) lands here in ~30 s.`, false);
     }
   }
   return reply("Unknown command.");
 }
 
 async function onButton(i, env, ctx) {
+  const ch = channelOf(i);
+  const run = (env, inputs) => dispatch(env, "make-reel.yml", { ...inputs, channel: ch.id });
+  const media = (env, rid, f) => `${env.MEDIA_BASE}/reels/${ch.storage}${rid}/${f}`;
   const [action, rid, arg] = i.data.custom_id.split("|");
   const who = i.member?.user?.username || i.user?.username || "someone";
   switch (action) {
@@ -110,21 +149,21 @@ async function onButton(i, env, ctx) {
         const r = await fetch(media(env, rid, "inputs.json"));
         if (r.ok) {
           const inputs = Object.fromEntries(Object.entries(await r.json()).filter(([, v]) => v !== "" && v !== null).map(([k, v]) => [k, String(v)]));
-          await run(env, inputs);
+          await run(env, inputs); // `run` sets channel to the one the button was tapped in
         } else {
           await gh(env, `/actions/runs/${rid}/rerun-failed-jobs`);
         }
       })());
       return stamp(`🔁 **${who}** is retrying on the latest code…`);
     case "cover":
-      ctx.waitUntil(gh(env, "/actions/workflows/set-cover.yml/dispatches", "POST", { ref: "main", inputs: { run_id: rid, choice: arg } }));
+      ctx.waitUntil(dispatch(env, "set-cover.yml", { run_id: rid, choice: arg, channel: ch.id }));
       return reply(`🖼️ **${who}** picked **Cover ${String(arg).toUpperCase()}** - it'll be used when this reel is published.`, false);
     case "kill":
       return stamp(`❌ **${who}** killed this reel.`);
     case "publish": {
       const when = arg || "now";
-      ctx.waitUntil(gh(env, "/actions/workflows/publish.yml/dispatches", "POST", { ref: "main", inputs: { run_id: rid, when } }));
-      const label = { now: "now", us_prime: "at the next US prime-time slot", uk_evening: "at the next UK evening slot", pk_evening: "at the next Pakistan evening slot" }[when] || when;
+      ctx.waitUntil(dispatch(env, "publish.yml", { run_id: rid, when, channel: ch.id }));
+      const label = { now: "now", ...ch.slots }[when] || when;
       return reply(`🚀 **${who}** is publishing this reel ${label} to YouTube, Instagram and Facebook. Links will be posted here.`, false);
     }
   }

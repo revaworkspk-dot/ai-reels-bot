@@ -1,4 +1,8 @@
-"""Post pipeline results to the Discord #reels channel with action buttons (bot token REST API)."""
+"""Post pipeline results to the channel's Discord channel with action buttons (bot token REST API).
+
+Which Discord channel: `discord_channel_id` in channels/<id>/profile.json; the default (AI) channel leaves that blank
+and keeps using the DISCORD_CHANNEL_ID secret. Buttons carry only the run id - the Worker knows the channel from
+the Discord channel the button is tapped in."""
 from __future__ import annotations
 
 import os
@@ -6,12 +10,23 @@ import re
 
 import requests
 
+from pipeline import dials, profile
+
 API = "https://discord.com/api/v10"
 MEDIA = os.environ.get("R2_PUBLIC_BASE", "https://media.reva-works.com")
+PROFILE = profile.load()
+REELS = f"{MEDIA}/{profile.reels_prefix(PROFILE)}"  # .../reels (AI channel) or .../reels/<channel>
+STATE = f"{MEDIA}/{profile.state_prefix(PROFILE)}"
+
+
+def channel() -> str:
+    """Discord channel to post in. Only the default channel may fall back to the DISCORD_CHANNEL_ID secret,
+    so a new channel can never post into the AI channel by accident."""
+    return PROFILE.get("discord_channel_id") or (os.environ.get("DISCORD_CHANNEL_ID", "") if PROFILE.get("discord_default") else "")
 
 
 def enabled() -> bool:
-    return bool(os.environ.get("DISCORD_BOT_TOKEN") and os.environ.get("DISCORD_CHANNEL_ID"))
+    return bool(os.environ.get("DISCORD_BOT_TOKEN") and channel())
 
 
 def run_id() -> str:
@@ -23,7 +38,7 @@ def run_url() -> str:
 
 
 def media_url(name: str) -> str:
-    return f"{MEDIA}/reels/{run_id()}/{name}"
+    return f"{REELS}/{run_id()}/{name}"
 
 
 def _btn(label: str, cid: str, style: int = 2) -> dict:
@@ -40,7 +55,7 @@ def post(content: str = "", embeds: list | None = None, buttons: list[dict] | No
         return
     body = {"content": content[:2000], "embeds": embeds or [], "components": _rows(buttons or []),
             "allowed_mentions": {"parse": []}}
-    url = f"{API}/channels/{os.environ['DISCORD_CHANNEL_ID']}/messages"
+    url = f"{API}/channels/{channel()}/messages"
     headers = {"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"}
     if file:
         import json as _json
@@ -53,8 +68,8 @@ def post(content: str = "", embeds: list | None = None, buttons: list[dict] | No
         print(f"[discord] post failed {r.status_code}: {r.text[:300]}")
 
 
-GREEN = 0x39FF14
-PILLAR_EMOJI = {"news": "📰", "dark_side": "🕳️", "explainer": "🧠", "conspiracy": "👁️"}
+GREEN = int(PROFILE["look"]["theme"]["primary"].lstrip("#"), 16)  # embed colour = the channel's primary colour
+PILLAR_EMOJI = {k: v.get("emoji", "•") for k, v in PROFILE["pillars"].items()}
 
 
 def topics(cands: list[dict]) -> None:
@@ -70,7 +85,7 @@ def topics(cands: list[dict]) -> None:
 def breaking(cands: list[dict]) -> None:
     lines = [f"**#T-{c.get('id', i + 1)} {c['title']}**\n🔥 {c['signal']}\n<{c['sources'][0]['url']}>" for i, c in enumerate(cands)]
     btns = [_btn(f"🎬 Make reel: #T-{c.get('id', i + 1)}", f"pick|{run_id()}|{i}", 4) for i, c in enumerate(cands)]
-    post(content="🚨 **Breaking AI news is spiking right now.** Move fast?",
+    post(content=(PROFILE["scout"].get("breaking") or {}).get("intro") or "🚨 **Breaking news is spiking right now.** Move fast?",
          embeds=[{"title": "🚨 Breaking", "description": "\n\n".join(lines)[:4000], "color": 0xFF3355}], buttons=btns)
 
 
@@ -94,6 +109,8 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
     style += "\n🐄 Stickers: " + ("; ".join(stk) if stk else "none")
     if s.get("lesson"):
         style += f"\n🎓 **Lesson:** {s['lesson']}"
+    if dials.active(profile.load()):  # only when the owner changed a dial - shows what steered this script
+        style += "\n🎚️ **Dials:** " + " · ".join(dials.active(profile.load()))[:300]
     desc = (f"**{badge}**\n{style}" + (f"\n💬 **My take:** {tag.sub('', take).strip()}" if take else "\n💬 ⚠️ no my-take line") + (f"\n_{note[:200]}_" if note and ver != "confirmed" else "") + f"\n\n{narration}\n\n"
             f"**Caption:**\n{s.get('caption_full', s.get('caption', ''))[:500]}\n\n"
             + (f"📍 **Location tag:** {s['location']['city']}, {s['location'].get('region') or s['location']['country']}\n"
@@ -125,10 +142,9 @@ def reel(title: str, video_url: str, duration: float, credits: int, location: di
     embeds = [{"title": f"Cover {c.upper()}", "image": {"url": media_url(f"cover-{c}.png")}, "color": GREEN} for c in covers]
     btns = [_btn(f"🖼️ Use cover {c.upper()}", f"cover|{rid}|{c}", 1) for c in covers]
     post(content=f"🎬 **{title}**\n{video_url}\n`{duration:.0f}s · {credits:,} ElevenLabs credits`{loc}", embeds=embeds,
-         buttons=btns + [_btn("🚀 Publish now", f"publish|{rid}|now", 3),
-                         _btn("🗓️ US prime", f"publish|{rid}|us_prime"), _btn("🗓️ UK evening", f"publish|{rid}|uk_evening"),
-                         _btn("🗓️ PK evening", f"publish|{rid}|pk_evening"),
-                         _btn("🎨 Redo visuals", f"redo|{rid}"), _btn("❌ Kill", f"kill|{rid}", 4)])
+         buttons=btns + [_btn("🚀 Publish now", f"publish|{rid}|now", 3)]
+         + [_btn(s.get("button") or f"🗓️ {s['label']}", f"publish|{rid}|{name}") for name, s in (PROFILE.get("slots") or {}).items()]
+         + [_btn("🎨 Redo visuals", f"redo|{rid}"), _btn("❌ Kill", f"kill|{rid}", 4)])
 
 
 def error(stage: str, msg: str) -> None:

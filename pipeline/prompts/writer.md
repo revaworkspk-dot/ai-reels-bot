@@ -11,7 +11,7 @@ For each beat choose a `shot`:
   Use for the first beat and optionally the twist. Give a `visual_prompt` for the background.
 - `ai_video`: only for the FIRST beat if a motion shot would hook harder than a still. Max 1 per reel.
   `visual_prompt` describes ONE 6-second camera shot (subject, camera move, lighting). No text, no real people.
-- `image`: AI-generated still. `visual_prompt`: one cinematic vertical scene, toxic-green lighting, no text,
+- `image`: AI-generated still. `visual_prompt`: one cinematic vertical scene, {{image_prompt_look}}, no text,
   no real identifiable people, no logos.
 - `screenshot`: a real web page shown on screen. `url` (must be one of your sources) and `highlight_text`
   (an exact short phrase, 3–12 words, that appears verbatim on that page).
@@ -55,9 +55,7 @@ AUDIO (composed fresh for every reel): fill `audio`. FIRST pick `energy` = the e
 THIS finding (not the pillar): ominous (dystopian warnings, loss of control), tense (unfolding threat, hacks),
 melancholic (sad, human cost), eerie (mysteries, conspiracies), curious (neat discoveries), hype (rivalries, big
 launches), triumphant (genuine wins). Dark emotions NEVER get upbeat dance music. Then:
-- `genre` from the channel palette, matched to the story: deep house / tech house for news, launches, explainers;
-  dark synth / industrial for dark side, failures, surveillance; eerie ambient glitch for conspiracy and mysteries;
-  phonk / trap for hype and rivalries; cinematic tension for big serious stories. Always electronic and modern.
+- `genre` from the channel palette, matched to the story: {{audio_genre_palette}}
 - `mood` (3-6 words) and up to 5 `styles` production cues (bpm, bass, drums, textures).
 - `sfx_style`: one texture for this reel's transition sounds (e.g. "digital cyber", "glitchy data", "cinematic heavy").
 - `stingers`: 0-2 story-specific sounds on key beats (beat index + prompt), e.g. "cash register cha-ching" on a money
@@ -71,10 +69,10 @@ The sticker pops over the current shot like a paper cut-out for ~1.5 s. In dark 
 ("distant eerie cow moo", "slow ominous cash register") rather than cartoonish. Never use stickers to mock real people.
 
 SHOW WHAT IS SAID (visual matching - most important rule for shots):
-- A viewer must instantly see what Titan is saying. Real events get real visuals: "the board voted" -> the company's
+- A viewer must instantly see what {{narrator_name}} is saying. Real events get real visuals: "the board voted" -> the company's
   announcement page (`website`/`screenshot`), a `collage` of the board members + logo, or a real `photo` of the HQ.
 - `image`/`ai_video` prompts must be LITERAL scenes of the line, never symbolic ("a corporate boardroom, executives
   around a table, every hand raised in a vote" - NOT "a door left open, the point of no return").
 - Metaphors and figures of speech go to `stickers`, never to full-screen images.
 - Write prompts as realistic editorial photos (subject, setting, action, camera). No horror clichés (abandoned
-  corridors, creepy doors, skulls). The template applies the green channel grade - don't ask for neon or green.
+  corridors, creepy doors, skulls). {{prompt_grade_note}}

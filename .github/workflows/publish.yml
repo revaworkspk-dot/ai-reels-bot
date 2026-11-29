@@ -1,19 +1,19 @@
 name: Publish reel
 
 # Called by Discord: 🚀 Publish (now) or 🗓️ schedule buttons (adds to the slot queue).
+# Also started by the Publish scheduler for channels other than the AI channel (`due` = slot to publish).
+# Publishing keys per channel: the AI channel uses YT_REFRESH_TOKEN, META_PAGE_TOKEN, META_PAGE_ID, IG_USER_ID;
+# another channel uses the same names + its suffix from profile.json, e.g. META_PAGE_TOKEN_SHORTLIST.
 on:
   workflow_dispatch:
     inputs:
-      run_id: {description: 'Reel run id', required: true}
-      when: {description: 'now / us_prime / uk_evening / pk_evening', required: true, default: 'now'}
+      run_id: {description: 'Reel run id', required: false, default: ''}
+      when: {description: 'now / or one of the channel''s slots (us_prime / uk_evening / pk_evening)', required: false, default: 'now'}
+      channel: {description: 'Channel profile', required: false, default: 'ai'}
+      due: {description: 'Scheduler: publish everything queued for this slot', required: false, default: ''}
 
 env:
-  YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-  YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-  YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-  META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
-  META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
-  IG_USER_ID: ${{ secrets.IG_USER_ID }}
+  CHANNEL: ${{ inputs.channel || 'ai' }}
   DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
   DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
   R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
@@ -26,6 +26,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Channel profile (storage paths + secret names)
+        id: ch
+        run: |
+          python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+          echo "suffix=$(python3 pipeline/profile.py env | sed -n 's/^SECRET_SUFFIX=//p')" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -34,16 +39,28 @@ jobs:
         env:
           RUN: ${{ inputs.run_id }}
           WHEN: ${{ inputs.when }}
+          DUE: ${{ inputs.due }}
+          # The Google app (client id/secret) may be shared; the account tokens are always the channel's own.
+          YT_CLIENT_ID: ${{ secrets[format('YT_CLIENT_ID{0}', steps.ch.outputs.suffix)] || secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets[format('YT_CLIENT_SECRET{0}', steps.ch.outputs.suffix)] || secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets[format('YT_REFRESH_TOKEN{0}', steps.ch.outputs.suffix)] }}
+          META_PAGE_TOKEN: ${{ secrets[format('META_PAGE_TOKEN{0}', steps.ch.outputs.suffix)] }}
+          META_PAGE_ID: ${{ secrets[format('META_PAGE_ID{0}', steps.ch.outputs.suffix)] }}
+          IG_USER_ID: ${{ secrets[format('IG_USER_ID{0}', steps.ch.outputs.suffix)] }}
         run: |
-          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
-          python pipeline/publish.py --run "$RUN" --when "$WHEN"
+          if [ -n "$DUE" ]; then
+            python pipeline/publish.py --due "$DUE"
+          else
+            [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
+            python pipeline/publish.py --run "$RUN" --when "$WHEN"
+          fi
       - name: Save results
-        if: always() && hashFiles('publish-out/published.json') != ''
+        if: always() && hashFiles('publish-out/published.json') != '' && inputs.run_id != ''
         env:
           R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh reels/${{ inputs.run_id }} publish-out/published.json
+        run: scripts/publish-to-r2.sh "$R2_REELS/${{ inputs.run_id }}" publish-out/published.json
       - name: Save topic log
         if: always() && hashFiles('work/topics.json') != ''
         env:
           R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh state work/topics.json > /dev/null
+        run: scripts/publish-to-r2.sh "$R2_STATE" work/topics.json > /dev/null

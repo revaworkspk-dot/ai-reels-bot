@@ -3,6 +3,10 @@ name: Make reel
 on:
   workflow_dispatch:
     inputs:
+      channel:
+        description: 'Channel profile (folder name in channels/). Discord sets this from the channel you typed in.'
+        required: false
+        default: 'ai'
       mode:
         description: 'scout = topic cards to Discord. script = write + fact-check (no ElevenLabs credits). full = voice, visuals, render, upload.'
         type: choice
@@ -61,7 +65,7 @@ permissions:
   contents: write
   actions: read
 
-# Reels run in parallel (each run has its own files in R2 under reels/<run_id>/).
+# Reels run in parallel (each run has its own files in R2 under reels/<run_id>/; other channels: reels/<channel>/<run_id>/).
 concurrency:
   group: make-reel-${{ github.run_id }}
   cancel-in-progress: false
@@ -71,6 +75,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
+      CHANNEL: ${{ inputs.channel || 'ai' }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
       ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
@@ -87,6 +92,9 @@ jobs:
       DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
     steps:
       - uses: actions/checkout@v4
+      - name: Channel profile (storage paths)
+        run: |
+          python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
       - name: Remember inputs (for Retry)
         env:
           INPUTS: ${{ toJSON(inputs) }}
@@ -160,7 +168,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh reels/${{ github.run_id }} render/out/reel.mp4 render/out/cover-a.png render/out/cover-b.png work/script.json work/scout.json render/public/gen/edl.json render/public/gen/voice.mp3 render/public/gen/words.json render/public/gen/music.mp3 work/inputs.json
+        run: scripts/publish-to-r2.sh "$R2_REELS/${{ github.run_id }}" render/out/reel.mp4 render/out/cover-a.png render/out/cover-b.png work/script.json work/scout.json render/public/gen/edl.json render/public/gen/voice.mp3 render/public/gen/words.json render/public/gen/music.mp3 work/inputs.json
       - name: Save topic log
         if: always() && hashFiles('work/topics.json') != ''
         env:
@@ -168,7 +176,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh state work/topics.json > /dev/null
+        run: scripts/publish-to-r2.sh "$R2_STATE" work/topics.json > /dev/null
       - name: Remember suggested topics
         if: always() && hashFiles('work/suggested.json') != ''
         env:
@@ -176,7 +184,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh state work/suggested.json > /dev/null
+        run: scripts/publish-to-r2.sh "$R2_STATE" work/suggested.json > /dev/null
       - name: Notify Discord
         if: always()
         run: |
@@ -188,9 +196,21 @@ jobs:
           git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
-            git checkout -q origin/main -- data/covered.json 2>/dev/null || rm -f data/covered.json
+            git checkout -q origin/main -- "$COVERED_FILE" 2>/dev/null || rm -f "$COVERED_FILE"
             python pipeline/make_reel.py --remember
-            git add data/covered.json && git commit -qm "Covered: $(jq -r .title work/script.json)"
+            git add "$COVERED_FILE" && git commit -qm "Covered: $(jq -r .title work/script.json)"
+            git push -q origin HEAD:main && break
+            sleep 5
+          done
+      - name: Use up one focus scout (/dial focus)
+        # Only does anything while the owner has a focus dial running; a scout with a typed focus doesn't count.
+        if: success() && inputs.mode == 'scout' && inputs.focus == ''
+        run: |
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            [ "$(python pipeline/dials.py tick-focus)" = "changed" ] || break
+            git add "channels/$CHANNEL" && git commit -qm "Dial ($CHANNEL): one focus scout used"
             git push -q origin HEAD:main && break
             sleep 5
           done

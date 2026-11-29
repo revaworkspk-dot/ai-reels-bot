@@ -14,16 +14,16 @@ import requests
 
 BASE = "https://api.elevenlabs.io"
 
-# Non-secret channel settings (voice, model) live in config/channel.json and override GitHub variables.
-_CFG = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "channel.json")
-if os.path.exists(_CFG):
-    import json as _json
-    with open(_CFG) as _f:
-        _c = _json.load(_f)
+# Non-secret channel settings (voice, model) live in channels/<id>/profile.json and override GitHub variables.
+try:
+    from pipeline import profile as _profile
+    _c = _profile.load()
     if _c.get("voice_id"):
         os.environ["ELEVENLABS_VOICE_ID"] = _c["voice_id"]
     if _c.get("tts_model"):
         os.environ["ELEVENLABS_TTS_MODEL"] = _c["tts_model"]
+except ImportError:  # used standalone (no pipeline package on the path): keep the environment's values
+    pass
 
 
 class ElevenLabsError(RuntimeError):

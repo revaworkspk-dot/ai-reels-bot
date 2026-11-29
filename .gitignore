@@ -8,3 +8,7 @@ sample-reel-green.mp4
 __pycache__/
 *.pyc
 render/public/_test/
+work/
+render/public/gen/
+publish-out/
+.pytest_cache/

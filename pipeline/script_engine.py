@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 from pipeline.claude_cli import run_agent
-from pipeline import schemas
+from pipeline import dials, profile, schemas
 
-COVERED = Path(__file__).resolve().parent.parent / "data" / "covered.json"
+PROFILE = profile.load()
+COVERED = profile.covered_file(PROFILE)  # data/covered.json for the AI channel, data/<channel>/covered.json otherwise
 TAG = re.compile(r"\[[^\]]+\]")
 
 
@@ -22,6 +22,7 @@ def scout(focus: str = "", recent: list[str] | None = None, count: int = 5) -> l
     from pipeline import trends
     signals = trends.collect()
     recent = recent or []
+    focus = focus or dials.focus_text(profile.load())  # /dial focus steers scouts when no focus was typed
     task = (
         f"Find today's {count} best reel topics.\n"
         + ("ALREADY SUGGESTED IN THE LAST FEW DAYS - the creator has seen these; do NOT suggest them or the same story from "
@@ -36,7 +37,8 @@ def scout(focus: str = "", recent: list[str] | None = None, count: int = 5) -> l
     return sorted(out["candidates"], key=lambda c: c.get("score", 0), reverse=True)
 
 
-FORMATS = json.loads((Path(__file__).resolve().parent.parent / "config" / "formats.json").read_text())
+FORMATS = PROFILE["formats"]
+DEFAULT_PILLAR = PROFILE.get("default_pillar") or next(iter(PROFILE["pillars"]))
 
 
 def pick_style(pillar: str) -> dict:
@@ -48,15 +50,16 @@ def pick_style(pillar: str) -> dict:
     fmt = random.choice([f for f in fmts if f not in used["format"]] or fmts)
     hooks = list(FORMATS["hook_styles"])
     hook = random.choice([h for h in hooks if h not in used["hook_style"]] or hooks)
-    caps = FORMATS["caption_styles"]
+    caps = PROFILE["look"]["caption_styles"]
     cap = random.choice([c for c in caps if c not in used["caption_style"]] or caps)
-    series = {k: v for k, v in FORMATS["series"].items() if pillar in v["pillars"]}
+    off = set((profile.load().get("dials") or {}).get("series_off") or [])  # /dial series off <name>
+    series = {k: v for k, v in FORMATS["series"].items() if pillar in v["pillars"] and k not in off}
     return {"format": fmt, "hook_style": hook, "caption_style": cap, "series_options": series}
 
 
 def write(topic: dict | str) -> dict:
     t = topic if isinstance(topic, str) else json.dumps(topic, indent=2)
-    pillar = topic.get("pillar", "news") if isinstance(topic, dict) else "news"
+    pillar = topic.get("pillar", DEFAULT_PILLAR) if isinstance(topic, dict) else DEFAULT_PILLAR
     st = pick_style(pillar)
     series_txt = "\n".join(f'- "{k}": use when {v["when"]}' for k, v in st["series_options"].items()) or "- none"
     task = (f"Write the reel for this topic:\n{t}\n\n"

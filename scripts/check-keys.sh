@@ -7,8 +7,8 @@ row() { echo "| $1 | $2 | $3 |" | tee -a "$S"; [ "$2" = "❌" ] && fails=$((fail
 { echo "## 🔑 Key check"; echo; echo "| Key | OK | Detail |"; echo "|---|---|---|"; } | tee -a "$S"
 jqr() { python3 -c "import json,sys; d=json.load(sys.stdin); print($1)" 2>/dev/null; }
 
-# ElevenLabs (voice id from config/channel.json overrides the variable)
-cfg_voice=$(python3 -c "import json;print(json.load(open('config/channel.json')).get('voice_id',''))" 2>/dev/null)
+# ElevenLabs (voice id from the channel profile overrides the variable). CHANNEL picks the profile (default: ai).
+cfg_voice=$(python3 -c "import json,os;print(json.load(open('channels/%s/profile.json' % (os.environ.get('CHANNEL') or 'ai'))).get('voice_id',''))" 2>/dev/null)
 [ -n "$cfg_voice" ] && ELEVENLABS_VOICE_ID="$cfg_voice"
 if [ -z "${ELEVENLABS_API_KEY:-}" ]; then row ELEVENLABS_API_KEY ❌ "missing"; else
   out=$(curl -s -H "xi-api-key: $ELEVENLABS_API_KEY" https://api.elevenlabs.io/v1/user/subscription)
@@ -80,7 +80,7 @@ if [ -z "${BRAVE_API_KEY:-}" ]; then row BRAVE_API_KEY ❌ "missing (official-si
   n=$(curl -s -H "X-Subscription-Token: $BRAVE_API_KEY" -H "Accept: application/json" "https://api.search.brave.com/res/v1/images/search?q=amazon+warehouse&count=3" | jqr "len(d.get('results') or [])")
   [ "${n:-0}" -gt 0 ] && row BRAVE_API_KEY ✅ "image search works" || row BRAVE_API_KEY ❌ "rejected or no results"
 fi
-if [ -z "${PEXELS_API_KEY:-}" ]; then row PEXELS_API_KEY "➖" "optional, not set (Pixabay used for b-roll)"; else
+if [ -z "${PEXELS_API_KEY:-}" ]; then row PEXELS_API_KEY "➖" "optional, not set"; else
   n=$(curl -s -H "Authorization: $PEXELS_API_KEY" "https://api.pexels.com/videos/search?query=warehouse&per_page=3" | jqr "len(d.get('videos') or [])")
   [ "${n:-0}" -gt 0 ] && row PEXELS_API_KEY ✅ "video search works" || row PEXELS_API_KEY ❌ "rejected"
 fi
@@ -103,6 +103,9 @@ if [ -z "${META_PAGE_TOKEN:-}" ]; then row "Meta keys" "➖" "not set yet (META_
   ig=$(curl -s "https://graph.facebook.com/v23.0/${IG_USER_ID:-0}?fields=username&access_token=$META_PAGE_TOKEN" | jqr "d.get('username','')")
   [ -n "$ig" ] && row IG_USER_ID ✅ "Instagram: @$ig" || row IG_USER_ID ❌ "token can't read the Instagram account"
 fi
+
+# Channel profiles (files only, no keys)
+prof=$(python3 pipeline/profile.py check 2>&1) && row "Channel profiles" ✅ "$prof" || row "Channel profiles" ❌ "$(echo "$prof" | head -3 | tr '\n' ' ')"
 
 echo | tee -a "$S"; [ $fails = 0 ] && echo "**All keys OK ✅**" | tee -a "$S" || echo "**$fails problem(s) ❌**" | tee -a "$S"
 exit 0

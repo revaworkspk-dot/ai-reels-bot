@@ -1,4 +1,4 @@
-"""Breaking-news watcher: every few hours, alert Discord when an AI story spikes. No Claude, no credits.
+"""Breaking-news watcher: every few hours, alert Discord when a story in the channel's niche spikes. No Claude, no credits.
 
 Alerts reuse the topic-pick flow: candidates are saved as scout.json for this run, so the "Make reel" buttons
 start a script exactly like a normal topic pick. Already-alerted URLs are remembered in R2 (state/breaking_seen.json).
@@ -17,9 +17,12 @@ from pipeline import discord, trends  # noqa: E402
 from pipeline import topics as T  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-STATE_URL = f"{discord.MEDIA}/state/breaking_seen.json"
-MAX_ALERTS = 3
-LABEL = {"hn": "Hacker News", "paper": "Viral research paper", "github": "Exploding GitHub repo", "model": "Trending model"}
+STATE_URL = f"{discord.STATE}/breaking_seen.json"
+_CFG = discord.PROFILE["scout"].get("breaking") or {}
+MAX_ALERTS = _CFG.get("max_alerts", 3)
+PILLAR = _CFG.get("pillar") or discord.PROFILE.get("default_pillar") or next(iter(discord.PROFILE["pillars"]))
+LABEL = {"hn": "Hacker News", "paper": "Viral research paper", "github": "Exploding GitHub repo", "model": "Trending model",
+         "rss": "Breaking news"}
 
 
 def main() -> int:
@@ -35,7 +38,7 @@ def main() -> int:
         return 0
     cands = [{
         "title": it["title"][:120],
-        "pillar": "news",
+        "pillar": PILLAR,
         "hook": it["title"][:100],
         "why_now": f"Breaking: {LABEL.get(it['src'], it['src'])}",
         "angle": "Breaking story - move fast, verify with mainstream/primary sources before stating anything as fact.",

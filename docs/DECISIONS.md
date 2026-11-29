@@ -21,13 +21,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 ## Models & voice
 13. **Claude via Max subscription token** (Claude Code headless), no API key / pay-per-use.
 14. **Opus for scout, writer and critic** (owner choice; quality over limits).
-15. **Voice: ElevenLabs `eleven_v3`**; owner's clone sounded bad → **Titan (library voice)** for now; owner will re-clone with hype energy later. Voice settings in `config/channel.json` (not GitHub variables, which Claude can't edit).
+15. **Voice: ElevenLabs `eleven_v3`**; owner's clone sounded bad → **Titan (library voice)** for now; owner will re-clone with hype energy later. Voice settings in `channels/ai/profile.json` (not GitHub variables, which Claude can't edit).
 
 ## Content rules
 16. Pillars: news 35 / dark side 25 / explainer 20 / conspiracy 20 (**theory vs reality** framing). Politics allowed (AI-related), **religion blocked**.
 17. Every factual claim sourced; no invented quotes; no AI images of real people.
 18. **Narration is clean — no hedges, no "according to"**; attribution on screen + "Sources:" line in the caption. Shaky stories flagged to the owner (✅/⚠️/❌ verification badge), not hedged in the voiceover. Claims framed as claims only when the story *is* a claim ("OpenAI claims…").
-19. **One "my take" line per reel** from `config/persona.md` — fights "inauthentic content" and builds a persona.
+19. **One "my take" line per reel** from `channels/ai/persona.md` — fights "inauthentic content" and builds a persona.
 20. **Rotate formats, hook styles, caption styles, recurring series** — avoids repetitive-content flags.
 21. Reels **40–50 s, 80–100 spoken words** (v3 speaks ~115–120 wpm).
 
@@ -68,3 +68,23 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     library for recurring landmarks (with Google attribution). Plan: `docs/MAP_FLIGHTS.md`.
 42. **Map flights: OpenStreetMap-only, proof of concept first** — owner accepts the feature only if the PoC looks good
     (smooth, sharp, on-brand, fast, free). No Earth Studio/manual clips; no Google 3D tiles.
+
+## Channel profiles (refactor done, Nov 2026)
+43. **One engine, channel folders** — everything niche-specific moved to `channels/<id>/` (profile, bible, persona,
+    formats, scout, look, dials); engine prompts keep `{{variables}}` filled per channel; a channel may replace a whole
+    engine prompt with `channels/<id>/prompts/<role>.md`. (Rejected: a copy of the repo per niche — fixes would not
+    reach every channel.)
+44. **The AI channel keeps its original storage and secret names** (`reels/<run>/`, `state/`, `data/covered.json`,
+    unprefixed secrets) — no migration, old Discord buttons keep working, zero risk to the live channel. Only new
+    channels are namespaced (`reels/<id>/…`, `state/<id>/…`, `…_<ID>` secrets). (Rejected: moving AI to `reels/ai/…`.)
+45. **A new channel's Discord channel id lives in its `profile.json`, not in a secret** — it is not sensitive, the
+    Worker needs it to route commands, and Claude can edit it. Only the default (AI) channel may fall back to the
+    `DISCORD_CHANNEL_ID` secret, so a new channel can never post into `#reels` by mistake. Publishing keys stay
+    secrets with a `_<ID>` suffix. (Changed from the plan's `DISCORD_CHANNEL_ID_<CH>` secret.)
+46. **Dials are stored in the repo and change prompts only when set** — `/dial …` commits `dials.json` + a changelog
+    line; with no dials the agents' prompts are byte-identical to the channel defaults. `/dial focus` counts down
+    scouts; `/dial cta` is appended to captions by code (not left to the Writer); `/pause`/`/resume` stay global.
+47. **A golden test guards the AI channel** — `tests/golden/ai.json` (captured before the refactor) pins prompts,
+    schemas, models, Discord cards, storage paths and the EDL; engine changes must keep it green or re-capture on purpose.
+48. **Scheduler minutes stay flat** — the slot scheduler publishes the AI queue itself and starts a separate publish
+    job for another channel only when that channel has something queued.

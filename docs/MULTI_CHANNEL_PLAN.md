@@ -1,5 +1,10 @@
 # Plan: channel profiles (copy the system to other content types)
 
+> **Status: executed (Nov 2026), steps 1–9.** How it works now: "Channel profiles" in `CLAUDE.md`; how to add a
+> channel: `docs/NEW_CHANNEL.md`; what changed from this plan and why: decisions 43–48 in `docs/DECISIONS.md`
+> (AI keeps un-namespaced paths; Discord channel id in `profile.json` instead of a `DISCORD_CHANNEL_ID_<CH>` secret;
+> `caption_styles` and the music overrides live where the plan put them). Step 10 (client template repo) is still later.
+
 Goal: run several niches (AI today; later e.g. finance, football, health) from **one engine**, each with its own
 identity, Discord channel, schedule and social accounts — and later produce a clean template repo for clients.
 

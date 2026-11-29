@@ -1,7 +1,12 @@
-"""Free trend boosters for the Scout: what's hot in AI right now, with real popularity numbers. No keys needed.
+"""Free trend boosters for the Scout: what's hot in the channel's niche right now, with real popularity numbers.
 
-Sources: Hacker News (Algolia), Hugging Face daily papers (trending arXiv papers) + trending models, GitHub
-fastest-rising AI repos. Each returns short lines like "HN #2 · 900 pts · 3h: <title> <url>".
+Sources are plugins picked per channel in channels/<id>/scout.json ("sources": [{"type": ..., "section": ..., ...}]):
+  hn         Hacker News (Algolia), filtered by the channel's keywords_regex   {"query": "AI", "limit": 12}
+  hf_papers  Hugging Face daily papers (trending arXiv papers)                 {"limit": 8}
+  hf_models  Hugging Face trending models                                      {"limit": 8}
+  github     fastest-rising new GitHub repos                                   {"queries": ["llm"], "limit": 8}
+  rss        any RSS/Atom feed (news sites, regulators, blogs)                 {"url": "...", "limit": 8, "filter": false}
+Each returns short lines like "HN #2 · 900 pts · 3h: <title> <url>". No keys needed.
 """
 from __future__ import annotations
 
@@ -12,10 +17,11 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
+from pipeline import profile
+
 UA = {"User-Agent": "ai-reels-bot/0.3 (https://github.com/revaworkspk-dot/ai-reels-bot) python-requests"}
-AI_RE = re.compile(r"\b(AI|A\.I\.|LLM|GPT|ChatGPT|OpenAI|Anthropic|Claude|Gemini|DeepMind|Llama|Mistral|DeepSeek|Grok|xAI|"
-                   r"neural|machine learning|deep learning|model|agent|agents|robot|robotics|deepfake|chatbot|AGI|Nvidia|"
-                   r"transformer|diffusion|copilot|inference|GPU)\b", re.I)
+_CFG = profile.load()["scout"]
+KEYWORDS = re.compile(_CFG.get("keywords_regex") or ".", re.I)  # niche filter for general feeds (HN, RSS)
 
 
 def _get(url: str, **kw):
@@ -32,18 +38,18 @@ def _age(ts: float) -> str:
     return f"{h:.0f}h" if h < 48 else f"{h / 24:.0f}d"
 
 
-def hacker_news(limit: int = 12) -> list[dict]:
+def hacker_news(limit: int = 12, query: str = "AI") -> list[dict]:
     out, seen = [], set()
     front = _get("https://hn.algolia.com/api/v1/search", params={"tags": "front_page", "hitsPerPage": 60}) or {}
     since = int(time.time() - 48 * 3600)
     recent = _get("https://hn.algolia.com/api/v1/search", params={
-        "query": "AI", "tags": "story", "numericFilters": f"created_at_i>{since},points>80", "hitsPerPage": 40}) or {}
+        "query": query, "tags": "story", "numericFilters": f"created_at_i>{since},points>80", "hitsPerPage": 40}) or {}
     rank = {h["objectID"]: i + 1 for i, h in enumerate(front.get("hits", []))}
     hits = front.get("hits", []) + recent.get("hits", [])
     hits.sort(key=lambda h: h.get("points") or 0, reverse=True)
     for h in hits:
         t = h.get("title") or ""
-        if h["objectID"] in seen or not AI_RE.search(t):
+        if h["objectID"] in seen or not KEYWORDS.search(t):
             continue
         seen.add(h["objectID"])
         pos = f"front page #{rank[h['objectID']]}" if h["objectID"] in rank else "rising"
@@ -74,13 +80,13 @@ def hf_models(limit: int = 8) -> list[dict]:
                      f"<https://huggingface.co/{m.get('id')}>"} for m in data]
 
 
-def github_rising(limit: int = 8) -> list[dict]:
+def github_rising(limit: int = 8, queries: tuple | list = ("llm", "ai agent")) -> list[dict]:
     since = (datetime.now(timezone.utc) - timedelta(days=10)).strftime("%Y-%m-%d")
     headers = {"Accept": "application/vnd.github+json"}
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
     out = []
-    for q in (f"llm created:>{since}", f"ai agent created:>{since}"):
+    for q in (f"{q} created:>{since}" for q in queries):
         data = _get("https://api.github.com/search/repositories", params={"q": q, "sort": "stars", "order": "desc", "per_page": limit},
                     headers=headers) or {}
         for r in data.get("items", []):
@@ -94,32 +100,89 @@ def github_rising(limit: int = 8) -> list[dict]:
     return out[:limit]
 
 
+def rss(url: str, limit: int = 8, name: str = "", filter: bool = False) -> list[dict]:  # noqa: A002
+    """Latest items of an RSS/Atom feed (per-niche news sources). filter=True keeps only keywords_regex matches."""
+    import xml.etree.ElementTree as ET
+    from email.utils import parsedate_to_datetime
+    try:
+        r = requests.get(url, headers=UA, timeout=20)
+        root = ET.fromstring(r.content) if r.status_code == 200 else None
+    except Exception as e:  # noqa: BLE001
+        print(f"trends: rss {url[:60]} failed: {e}")
+        root = None
+    if root is None:
+        return []
+    local = lambda el: el.tag.rsplit("}", 1)[-1]  # noqa: E731
+    out = []
+    for item in (el for el in root.iter() if local(el) in ("item", "entry")):
+        f = {local(c): c for c in item}
+        title = (f["title"].text or "").strip() if "title" in f else ""
+        link = (f["link"].text or f["link"].get("href") or "").strip() if "link" in f else ""
+        when = next(((f[k].text or "") for k in ("pubDate", "published", "updated") if k in f), "")
+        if not title or not link or (filter and not KEYWORDS.search(title)):
+            continue
+        try:
+            ts = (parsedate_to_datetime(when) if "," in when else datetime.fromisoformat(when.replace("Z", "+00:00"))).timestamp()
+        except Exception:  # noqa: BLE001
+            ts = None
+        age = f" · {_age(ts)}" if ts else ""
+        out.append({"src": "rss", "title": title, "url": link, "value": 0, "age_h": (time.time() - ts) / 3600 if ts else None,
+                    "line": f"{name or 'News'}{age}: {title} <{link}>"})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def fetch(src: dict, limit: int | None = None) -> list[dict]:
+    """Run one source plugin from scout.json."""
+    kind, n = src.get("type"), limit or src.get("limit")
+    kw = {"limit": n} if n else {}
+    if kind == "hn":
+        return hacker_news(query=src.get("query", "AI"), **kw)
+    if kind == "hf_papers":
+        return hf_papers(**kw)
+    if kind == "hf_models":
+        return hf_models(**kw)
+    if kind == "github":
+        return github_rising(queries=src.get("queries") or ("llm", "ai agent"), **kw)
+    if kind == "rss":
+        return rss(src["url"], name=src.get("name") or src.get("section", ""), filter=bool(src.get("filter")), **kw)
+    print(f"trends: unknown source type '{kind}' in scout.json - skipped")
+    return []
+
+
 def collect() -> str:
     """Markdown block of live signals for the Scout prompt. Empty sections are skipped."""
-    sections = [("Hacker News (what tech insiders are upvoting now)", hacker_news()),
-                ("Trending AI research papers (Hugging Face daily papers / arXiv)", hf_papers()),
-                ("Trending models", hf_models()),
-                ("Fastest-rising AI repos on GitHub", github_rising())]
+    sections = [(src.get("section") or src.get("type", "?"), fetch(src)) for src in _CFG.get("sources", [])]
     parts = [f"### {name}\n" + "\n".join(f"- {it['line']}" for it in items) for name, items in sections if items]
     print(f"trends: {sum(len(l) for _, l in sections)} signals")
     return "\n\n".join(parts)
 
 
-if __name__ == "__main__":
-    print(collect())
-
-
-# Spike thresholds for breaking-news alerts
-SPIKE = {"hn_points": 250, "hn_max_age_h": 10, "hn_top_rank": 5, "paper_upvotes": 150, "github_stars": 4000}
+# Spike thresholds for breaking-news alerts (per channel, scout.json)
+SPIKE = {"hn_points": 250, "hn_max_age_h": 10, "hn_top_rank": 5, "paper_upvotes": 150, "github_stars": 4000,
+         "rss_max_age_h": 3, **(_CFG.get("spike_thresholds") or {})}
 
 
 def spikes() -> list[dict]:
-    """Items hot enough to interrupt the day: fast-rising HN stories, viral papers, exploding repos."""
+    """Items hot enough to interrupt the day: fast-rising HN stories, viral papers, exploding repos, fresh
+    items in feeds marked "breaking": true. Only the channel's own sources are watched."""
     out = []
-    for it in hacker_news(20):
-        fresh = it["age_h"] <= SPIKE["hn_max_age_h"]
-        if fresh and (it["value"] >= SPIKE["hn_points"] or (it["rank"] and it["rank"] <= SPIKE["hn_top_rank"])):
-            out.append(it)
-    out += [it for it in hf_papers(10) if it["value"] >= SPIKE["paper_upvotes"]]
-    out += [it for it in github_rising(10) if it["value"] >= SPIKE["github_stars"]]
+    for src in _CFG.get("sources", []):
+        kind = src.get("type")
+        if kind == "hn":
+            for it in fetch(src, 20):
+                fresh = it["age_h"] <= SPIKE["hn_max_age_h"]
+                if fresh and (it["value"] >= SPIKE["hn_points"] or (it["rank"] and it["rank"] <= SPIKE["hn_top_rank"])):
+                    out.append(it)
+        elif kind == "hf_papers":
+            out += [it for it in fetch(src, 10) if it["value"] >= SPIKE["paper_upvotes"]]
+        elif kind == "github":
+            out += [it for it in fetch(src, 10) if it["value"] >= SPIKE["github_stars"]]
+        elif kind == "rss" and src.get("breaking"):
+            out += [it for it in fetch(src, 10) if it["age_h"] is not None and it["age_h"] <= SPIKE["rss_max_age_h"]]
     return out
+
+
+if __name__ == "__main__":
+    print(collect())

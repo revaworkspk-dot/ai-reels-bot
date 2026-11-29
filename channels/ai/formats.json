@@ -20,6 +20,5 @@
     "CONSPIRACY OR FACT?": {"pillars": ["conspiracy"], "when": "always for conspiracy episodes"},
     "WAIT, AI CAN DO THAT?": {"pillars": ["news", "explainer"], "when": "the story is a surprising new AI capability"},
     "AI vs JOBS": {"pillars": ["news", "dark_side"], "when": "the story is about work, layoffs or automation"}
-  },
-  "caption_styles": ["block", "pop", "lower"]
+  }
 }

@@ -8,14 +8,14 @@ from urllib.parse import urlparse
 
 import requests
 
+from pipeline import profile
 from pipeline.elevenlabs_client import ElevenLabs
 
 UA = {"User-Agent": "ai-reels-bot/0.1 (educational shorts; contact via repository)"}
 OK_LICENSES = re.compile(r"^(CC BY(-SA)? [0-9.]+|CC0|Public domain|PD)", re.I)
-# Realistic editorial look; the channel's green grade is applied by the template, not baked into the image.
-STYLE = ", realistic editorial photograph, natural light, sharp detail, vertical 9:16 composition, no text, no logos, no watermark"
-STYLE_DARK = (", realistic editorial photograph, low-key dramatic lighting, sharp detail, vertical 9:16 composition, "
-              "no text, no logos, no watermark, not horror, no abandoned buildings")
+# Realistic editorial look; the channel's colour grade is applied by the template, not baked into the image.
+STYLE = profile.load()["look"]["image_style"]
+STYLE_DARK = profile.load()["look"]["image_style_dark"]
 
 
 def domain(url: str) -> str:

@@ -1,6 +1,9 @@
 name: Publish scheduler
 
-# Runs only at the three posting slots (keeps GitHub minutes low) and publishes reels queued for that slot.
+# Runs only at the posting slots (keeps GitHub minutes low) and publishes reels queued for that slot.
+# Slots live in each channel's profile.json (`slots.<name>.cron`); every cron used there needs a matching line here
+# (`python3 pipeline/profile.py check` verifies it). This job holds the AI channel's keys and publishes its queue
+# directly; for other channels it starts "Publish reel" (which loads that channel's keys) only if something is queued.
 on:
   schedule:
     - cron: '23 1 * * *'   # US prime: ~8:23 PM Eastern (winter) / 9:23 PM (summer)
@@ -9,6 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       slot: {description: 'us_prime / uk_evening / pk_evening', required: true}
+      channel: {description: 'Channel profile', required: false, default: 'ai'}
+
+permissions:
+  contents: read
+  actions: write
 
 env:
   YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -22,6 +30,7 @@ env:
   R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
   R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
   R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  R2_NO_STAMP: '1'
 
 jobs:
   run:
@@ -34,18 +43,29 @@ jobs:
           python-version: '3.12'
       - run: pip install -r pipeline/requirements.txt
       - name: Publish what's due
-        run: |
-          SLOT="${{ inputs.slot }}"
-          if [ -z "$SLOT" ]; then
-            case "${{ github.event.schedule }}" in
-              "23 1 * * *") SLOT=us_prime ;;
-              "7 19 * * *") SLOT=uk_evening ;;
-              "7 15 * * *") SLOT=pk_evening ;;
-            esac
-          fi
-          python pipeline/publish.py --due "$SLOT"
-      - name: Save topic log
-        if: always() && hashFiles('work/topics.json') != ''
         env:
-          R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh state work/topics.json > /dev/null
+          GH_TOKEN: ${{ github.token }}
+          SLOT: ${{ inputs.slot }}
+          ONLY: ${{ inputs.channel }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          if [ -n "$SLOT" ]; then
+            ROWS="${ONLY:-ai}:$SLOT:$(CHANNEL="${ONLY:-ai}" python3 pipeline/profile.py env | sed -n 's/^SECRET_SUFFIX=//p')"
+          else
+            ROWS="$(python3 pipeline/profile.py due-slots "$CRON")"
+          fi
+          rc=0
+          for row in $ROWS; do
+            IFS=: read -r ch slot sfx <<< "$row"
+            export CHANNEL="$ch"
+            if [ -z "$sfx" ]; then   # this job's keys belong to this channel: publish here
+              python pipeline/publish.py --due "$slot" || rc=1
+              if [ -f work/topics.json ]; then
+                scripts/publish-to-r2.sh "$(python3 pipeline/profile.py env | sed -n 's/^R2_STATE=//p')" work/topics.json > /dev/null
+                rm -f work/topics.json
+              fi
+            elif [ "$(python pipeline/publish.py --count-due "$slot")" != "0" ]; then
+              gh workflow run publish.yml -R "$GITHUB_REPOSITORY" -f channel="$ch" -f due="$slot"
+            fi
+          done
+          exit $rc

@@ -1,0 +1,21 @@
+{
+  "default": "ai",
+  "channels": {
+    "ai": {
+      "name": "AI Reels",
+      "discord_channel_id": "",
+      "storage": "",
+      "slots": {
+        "us_prime": "at the next US prime-time slot",
+        "uk_evening": "at the next UK evening slot",
+        "pk_evening": "at the next Pakistan evening slot"
+      },
+      "pillars": [
+        "news",
+        "dark_side",
+        "explainer",
+        "conspiracy"
+      ]
+    }
+  }
+}

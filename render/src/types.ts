@@ -51,8 +51,9 @@ export type Shot = {
   landscape?: boolean;
   // cover: thumbnail-grade first beat (text + person/logo/texture)
   cover?: {text: string; layout?: 'left' | 'center'; person?: string; logo?: string; texture?: string; series?: string};
-  // takeaway: closing SAVE THIS card
+  // takeaway: closing SAVE THIS card (+ the channel's follow line under it)
   takeaways?: string[];
+  follow?: string;
   // collage: up to 4 real elements
   elements?: CollageElement[];
   // stat
@@ -104,7 +105,8 @@ export type EDL = {
   series?: string;
 };
 
-// Channel look: toxic green on black, lifted for phone screens.
+// Fallback look (the AI channel: toxic green on black, lifted for phone screens). Each channel's real theme lives in
+// channels/<id>/look.json and arrives as edl.theme / cover theme, so the renderer needs no per-channel code.
 export const DEFAULT_THEME: Theme = {
   primary: '#39FF14', // acid green
   secondary: '#00FFB2', // mint/teal green

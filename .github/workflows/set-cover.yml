@@ -6,12 +6,19 @@ on:
     inputs:
       run_id: {description: 'Reel run id', required: true}
       choice: {description: 'a or b', required: true}
+      channel: {description: 'Channel profile', required: false, default: 'ai'}
 
 jobs:
   set:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            channels
+            pipeline/profile.py
+            pipeline/dials.py
       - name: Copy chosen cover
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -22,8 +29,11 @@ jobs:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           RUN: ${{ inputs.run_id }}
           CHOICE: ${{ inputs.choice }}
+          CHANNEL: ${{ inputs.channel || 'ai' }}
         run: |
           [[ "$RUN" =~ ^[0-9]+$ && "$CHOICE" =~ ^[ab]$ ]] || { echo "bad input"; exit 1; }
-          aws s3 cp "s3://ai-reels-media/reels/$RUN/cover-$CHOICE.png" "s3://ai-reels-media/reels/$RUN/cover.png" \
+          REELS="$(python3 pipeline/profile.py env | sed -n 's/^R2_REELS=//p')"
+          [ -n "$REELS" ] || { echo "unknown channel"; exit 1; }
+          aws s3 cp "s3://ai-reels-media/$REELS/$RUN/cover-$CHOICE.png" "s3://ai-reels-media/$REELS/$RUN/cover.png" \
             --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
-          echo "Cover $CHOICE set for reel $RUN" >> "$GITHUB_STEP_SUMMARY"
+          echo "Cover $CHOICE set for reel $RUN ($CHANNEL)" >> "$GITHUB_STEP_SUMMARY"

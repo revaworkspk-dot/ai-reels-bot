@@ -1,13 +1,13 @@
-"""Add an ElevenLabs Voice Library voice (config/channel.json voice_id) to the account so the API can use it. Free."""
-import json
+"""Add the channel's ElevenLabs Voice Library voice (channels/<id>/profile.json voice_id) to the account. Free."""
 import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pipeline import profile  # noqa: E402
 from pipeline.elevenlabs_client import ElevenLabs  # noqa: E402
 
-cfg = json.loads((Path(__file__).resolve().parent.parent / "config" / "channel.json").read_text())
+cfg = profile.load()
 vid, name = cfg["voice_id"], cfg.get("voice_name", "Channel voice").split(" (")[0]
 el = ElevenLabs()
 try:

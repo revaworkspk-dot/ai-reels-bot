@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['worker/**', '.github/workflows/deploy-bot.yml']
+    paths: ['worker/**', 'channels/*/profile.json', '.github/workflows/deploy-bot.yml']
 
 jobs:
   deploy:
@@ -32,6 +32,11 @@ jobs:
             [ -z "${!v}" ] && missing="$missing $v"
           done
           if [ -n "$missing" ]; then echo "::error::Missing GitHub secrets:$missing"; exit 1; fi
+      - name: Channel map (which Discord channel is which profile)
+        working-directory: .
+        run: |
+          python3 pipeline/profile.py worker-map > worker/src/channels.json
+          python3 pipeline/profile.py check
       - name: Deploy Worker to reelsbot.reva-works.com
         run: npx --yes wrangler@4.169.0 deploy
       - name: Set Worker secrets

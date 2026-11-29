@@ -1,0 +1,62 @@
+name: Dials
+
+# Called by Discord: /profile (show the channel's settings) and /dial ... (change one, logged in
+# channels/<id>/CHANGELOG.md and echoed in Discord). No Claude, no credits.
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel profile', required: false, default: 'ai'}
+      action: {description: 'show / set / reset', required: false, default: 'show'}
+      dial: {description: 'pillar / tone / cta / focus / series / sensitivity', required: false, default: ''}
+      value: {description: 'First value (pillar name, tone, CTA text, focus topic, on|off, level)', required: false, default: ''}
+      value2: {description: 'Second value (percent, number of scouts, series name)', required: false, default: ''}
+      who: {description: 'Who asked (Discord name)', required: false, default: ''}
+
+permissions:
+  contents: write
+
+# One dial change at a time, so two quick changes can't overwrite each other.
+concurrency:
+  group: dials
+  cancel-in-progress: false
+
+jobs:
+  dial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CHANNEL: ${{ inputs.channel || 'ai' }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+      ACTION: ${{ inputs.action }}
+      DIAL_NAME: ${{ inputs.dial }}
+      DIAL_VALUE: ${{ inputs.value }}
+      DIAL_VALUE2: ${{ inputs.value2 }}
+      DIAL_WHO: ${{ inputs.who }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r pipeline/requirements.txt
+      - name: Show profile
+        if: inputs.action == 'show' || inputs.action == ''
+        run: python pipeline/dials.py show
+      - name: Change dial + log it
+        if: inputs.action == 'set' || inputs.action == 'reset'
+        run: |
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python pipeline/dials.py "$ACTION"
+            [ -n "$(git status --porcelain channels)" ] || break     # nothing changed (invalid value or already set)
+            git add "channels/$CHANNEL"
+            git commit -qm "Dial ($CHANNEL): ${ACTION} ${DIAL_NAME:-all} (by ${DIAL_WHO:-someone})"
+            git push -q origin HEAD:main && break
+            rm -f work/dial_msg.txt
+            sleep 4
+          done
+          python pipeline/dials.py say
+      - name: Tell Discord if it failed
+        if: failure()
+        run: python pipeline/notify.py error "Dial change"

@@ -1,19 +1,34 @@
 name: Daily scout
 
 # Posts today's topic cards to Discord. Pause/resume with /pause and /resume in Discord.
+# Every channel's `daily_scout_utc` (channels/<id>/profile.json) needs a matching cron line here
+# (`python3 pipeline/profile.py check` verifies it). Each cron starts the scout of the channels scheduled on it.
 on:
   schedule:
-    - cron: '52 3 * * *'   # 03:52 UTC = 8:52 AM Pakistan time; topic cards land ~9:00 AM PKT
+    - cron: '52 3 * * *'   # 03:52 UTC = 8:52 AM Pakistan time; topic cards land ~9:00 AM PKT (AI channel)
   workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Channel id (blank = every channel)'
+        required: false
+        default: ''
 
 permissions:
   actions: write
+  contents: read
 
 jobs:
   scout:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Start scout
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run make-reel.yml -R "$GITHUB_REPOSITORY" -f mode=scout
+          ONLY: ${{ inputs.channel }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          CHANNELS="${ONLY:-$(python3 pipeline/profile.py due scout "$CRON")}"
+          for c in $CHANNELS; do
+            gh workflow run make-reel.yml -R "$GITHUB_REPOSITORY" -f mode=scout -f channel="$c"
+          done

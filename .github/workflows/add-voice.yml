@@ -1,11 +1,11 @@
 name: Add channel voice
 
-# Adds the Voice Library voice in config/channel.json to the ElevenLabs account (free).
+# Adds each channel's Voice Library voice (channels/<id>/profile.json) to the ElevenLabs account (free).
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['config/channel.json']
+    paths: ['channels/*/profile.json']
 
 jobs:
   add:
@@ -19,4 +19,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r pipeline/requirements.txt
-      - run: python pipeline/add_library_voice.py
+      - run: |
+          for c in $(python3 pipeline/profile.py list); do CHANNEL="$c" python pipeline/add_library_voice.py; done

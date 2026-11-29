@@ -1,6 +1,6 @@
 """Topic log: permanent topic numbers (#T-101, #T-102...) and status across every scout, alert and reel.
 
-Stored in R2 at state/topics.json; each job loads it, updates it and writes work/topics.json, which the workflow
+Stored in R2 at state/topics.json (state/<channel>/topics.json for newer channels); each job loads it, updates it and writes work/topics.json, which the workflow
 publishes back. Statuses: suggested -> scripted -> voiced -> made -> published.
 """
 from __future__ import annotations
@@ -12,8 +12,10 @@ from pathlib import Path
 
 import requests
 
+from pipeline import profile
+
 MEDIA = os.environ.get("R2_PUBLIC_BASE", "https://media.reva-works.com")
-URL = f"{MEDIA}/state/topics.json"
+URL = f"{MEDIA}/{profile.state_prefix()}/topics.json"
 WORK = Path(__file__).resolve().parent.parent / "work"
 ORDER = ["suggested", "scripted", "voiced", "made", "published"]
 
