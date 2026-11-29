@@ -106,3 +106,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 55. **Shortlist narrator = Titan** (same library voice as the AI channel) — owner's choice; no paid voice test run.
     Premium tone comes from the Shortlist bible's delivery rules. (Supersedes the provisional pick in 54.)
 56. **`#shortlist` lives in the Reva Reels server** (created by the owner; the bot has no Manage Channels permission).
+57. **Shortlist switched on and everything merged to `main`** (owner: "merge and switch on") — daily scout 8:47 AM
+    Dubai, slots UAE lunch / UAE evening / India-Pakistan evening, breaking watcher on official announcements.

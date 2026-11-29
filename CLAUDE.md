@@ -70,10 +70,10 @@ my-take, 🎵 emotion, 🐄 stickers, 📍 location) → ✅ Approve → **voice
 - Publishing code done (YouTube, Instagram, Facebook); **waiting for owner's keys** (see PUBLISHING_SETUP.md).
   YouTube uploads stay private until the project passes Google's API audit.
 - **Channel profiles + dials are done** (`docs/MULTI_CHANNEL_PLAN.md` executed; see "Channel profiles" above).
-- **Channel #2 Shortlist Consultancy (Dubai/Gulf) is drafted** in `channels/shortlist/` (`"enabled": false`): UAE-safe
+- **Channel #2 Shortlist Consultancy (Dubai/Gulf) is LIVE** in `channels/shortlist/` (Discord `#shortlist`): UAE-safe
   bible, "From our desk" persona, navy/gold look with Cormorant + Inter, RSS scout sources, rotating CTA + disclaimers.
   Voice: **Titan** (owner's choice; alternatives in `docs/channels/shortlist-voices.md`). Discord `#shortlist` is connected.
-  **Waiting for the owner**: "merge" + "switch on", then Meta keys (`…_SHORTLIST`). Go-live checklist at the top of `docs/channels/shortlist-dubai.md`.
+  **Waiting for the owner**: first reel review, Meta keys (`…_SHORTLIST`), legal check on UAE Media Council licensing. Go-live checklist at the top of `docs/channels/shortlist-dubai.md`.
 - Also planned: **map flights** (`docs/MAP_FLIGHTS.md`) - OpenStreetMap-based zoom-to-place shots ONLY, and only
   after a proof of concept the owner approves (no Earth Studio, no Google 3D tiles).
 - Parked: multilingual channels (Hindi/Urdu + Spanish first), public "engine" repo, analytics loop, TikTok.

@@ -1,7 +1,7 @@
 # Channel spec: Shortlist Consultancy (Dubai / Gulf) — second channel profile
 
-> **Status (Nov 2026): built as a draft profile in `channels/shortlist/`** (`"enabled": false` - nothing is scheduled
-> and Discord does not know it yet). Bible, persona, formats/series, scouting sources, look (palette + fonts),
+> **Status (Nov 2026): LIVE as `channels/shortlist/`**, controlled from Discord `#shortlist`, narrator Titan. The
+> checklist below is kept for reference (steps 1-3 done). Bible, persona, formats/series, scouting sources, look (palette + fonts),
 > rotating CTA + disclaimers, music palette and the voice shortlist (`docs/channels/shortlist-voices.md`) follow this spec.
 >
 > **Go-live checklist** (owner → Claude): 1) pick the narrator (voice shortlist); 2) create `#shortlist` in Discord and

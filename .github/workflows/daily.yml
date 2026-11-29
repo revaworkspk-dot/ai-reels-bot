@@ -6,8 +6,7 @@ name: Daily scout
 on:
   schedule:
     - cron: '52 3 * * *'   # 03:52 UTC = 8:52 AM Pakistan time; topic cards land ~9:00 AM PKT (AI channel)
-    # Shortlist go-live: uncomment (04:47 UTC = 8:47 AM Dubai; cards land ~8:55 AM)
-    # - cron: '47 4 * * *'
+    - cron: '47 4 * * *'   # Shortlist: 04:47 UTC = 8:47 AM Dubai; cards land ~8:55 AM
   workflow_dispatch:
     inputs:
       channel:

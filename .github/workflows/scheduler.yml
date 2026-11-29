@@ -9,9 +9,8 @@ on:
     - cron: '23 1 * * *'   # US prime: ~8:23 PM Eastern (winter) / 9:23 PM (summer)
     - cron: '7 19 * * *'   # UK evening: ~7 PM London (winter)
     - cron: '7 15 * * *'   # PK evening: ~8 PM Pakistan (also Shortlist's India / Pakistan evening slot)
-    # Shortlist go-live: uncomment (each line is one more short scheduler run per day, ~30 GitHub minutes a month)
-    # - cron: '28 8 * * *'   # UAE lunch: ~12:30 PM Dubai
-    # - cron: '2 16 * * *'   # UAE evening: ~8 PM Dubai
+    - cron: '28 8 * * *'   # Shortlist UAE lunch: ~12:30 PM Dubai
+    - cron: '2 16 * * *'   # Shortlist UAE evening: ~8 PM Dubai
   workflow_dispatch:
     inputs:
       slot: {description: 'us_prime / uk_evening / pk_evening', required: true}

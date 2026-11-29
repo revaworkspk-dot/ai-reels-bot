@@ -19,7 +19,7 @@
       ]
     },
     "shortlist": {
-      "live": false,
+      "live": true,
       "name": "Shortlist Consultancy",
       "discord_channel_id": "1576571926720159924",
       "storage": "shortlist/",

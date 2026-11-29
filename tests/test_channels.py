@@ -203,9 +203,9 @@ def test_dials_reach_scout_task_caption_and_series(chans):
 # ---------------------------------------------------------------- channel #2: Shortlist Consultancy
 def test_shortlist_profile():
     p = profile.load("shortlist")
-    assert not profile.live(p), "stays a draft until the owner gives it a Discord channel"
-    assert profile.worker_map()["channels"]["shortlist"]["live"] is False  # the Worker knows the channel but starts nothing
-    assert "shortlist" not in profile.due("scout") + profile.due("breaking")
+    assert profile.live(p) and profile.worker_map()["channels"]["shortlist"]["live"] is True
+    assert "shortlist" in profile.due("scout", "47 4 * * *") and "shortlist" not in profile.due("scout", "52 3 * * *")
+    assert ("shortlist", "south_asia_evening") in profile.due_slots("7 15 * * *") and ("ai", "pk_evening") in profile.due_slots("7 15 * * *")
     assert (profile.reels_prefix(p), profile.state_prefix(p), profile.secret_suffix(p)) == ("reels/shortlist", "state/shortlist", "_SHORTLIST")
     assert {k: v["percent"] for k, v in p["pillars"].items()} == {"gulf_magnet": 40, "setup_nuances": 30, "wealth_structuring": 20, "culture_facts": 10}
     assert p["look"]["theme"]["bgBottom"] == "#0F1E3D" and p["look"]["theme"]["accent"] == "#B08D57"

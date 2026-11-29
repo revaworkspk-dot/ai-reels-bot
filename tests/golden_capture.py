@@ -22,7 +22,14 @@ os.environ.update(CLAUDE_CODE_OAUTH_TOKEN="x", DISCORD_BOT_TOKEN="tok", DISCORD_
 if _CH:
     os.environ["CHANNEL"] = _CH
 
+import atexit  # noqa: E402
 import requests  # noqa: E402
+
+# Freeze the covered list to the snapshot the golden file was captured with (the bot appends to the real one).
+_COVERED = ROOT / "data" / "covered.json"
+_COVERED_REAL = _COVERED.read_text()
+_COVERED.write_text((ROOT / "tests" / "golden" / "covered_fixture.json").read_text())
+atexit.register(lambda: _COVERED.write_text(_COVERED_REAL))
 
 _REAL_STDOUT, sys.stdout = sys.stdout, sys.stderr  # pipeline prints go to stderr; JSON goes to stdout
 

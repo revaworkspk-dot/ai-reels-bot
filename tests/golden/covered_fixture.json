@@ -1,0 +1,61 @@
+[
+  {
+    "title": "GPT-6 Astra cracks a 217-year-old Napoleon cipher",
+    "pillar": "news",
+    "date": "2026-11-28"
+  },
+  {
+    "title": "Google found a 3x faster way to train AI: it lets layers remember",
+    "pillar": "explainer",
+    "date": "2026-11-28",
+    "format": null,
+    "hook_style": null,
+    "caption_style": null,
+    "series": null
+  },
+  {
+    "title": "Claude Code \"Sabotage\"? What The Test Found",
+    "pillar": "news",
+    "date": "2026-11-28",
+    "format": "countdown",
+    "hook_style": "cold_open",
+    "caption_style": null,
+    "series": ""
+  },
+  {
+    "title": "Inkling 2 Mini: 594B model's tiny sibling fits on a laptop",
+    "pillar": "news",
+    "date": "2026-11-28",
+    "format": "before_after",
+    "hook_style": "pov",
+    "caption_style": "pop",
+    "series": "WAIT, AI CAN DO THAT?"
+  },
+  {
+    "title": "Harari: \"We are the cows of the future\"",
+    "pillar": "conspiracy",
+    "date": "2026-11-28",
+    "format": "myth_reality",
+    "hook_style": "contrarian",
+    "caption_style": "lower",
+    "series": "CONSPIRACY OR FACT?"
+  },
+  {
+    "title": "Harari: \"We are the cows of the future\"",
+    "pillar": "conspiracy",
+    "date": "2026-11-29",
+    "format": "myth_reality",
+    "hook_style": "contrarian",
+    "caption_style": null,
+    "series": "CONSPIRACY OR FACT?"
+  },
+  {
+    "title": "Nvidia's CEO Quit. Then Came Back.",
+    "pillar": "news",
+    "date": "2026-11-29",
+    "format": "breaking",
+    "hook_style": "question",
+    "caption_style": "block",
+    "series": ""
+  }
+]
