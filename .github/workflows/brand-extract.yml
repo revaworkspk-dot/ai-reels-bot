@@ -1,0 +1,26 @@
+name: Brand extract
+
+on:
+  workflow_dispatch:
+    inputs:
+      url: {description: 'Website to read colours/fonts from', required: true, default: 'https://shortlist.ae'}
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install requests pillow playwright==1.48.0 && python -m playwright install --with-deps chromium >/dev/null
+      - env: {URL: '${{ inputs.url }}'}
+        run: python scripts/brand_extract.py "$URL"
+      - name: Publish screenshot
+        if: always() && hashFiles('brand.png') != ''
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_NO_STAMP: '1'
+        run: scripts/publish-to-r2.sh brand brand.png
