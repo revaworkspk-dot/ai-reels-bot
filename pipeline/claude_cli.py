@@ -55,6 +55,8 @@ def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFet
         raise ClaudeError(f"{role}: non-JSON output: {p.stdout[-800:]}") from e
     if out.get("is_error"):
         raise ClaudeError(f"{role}: {out.get('result', '')[:800]}")
+    models = ", ".join((out.get("modelUsage") or {}).keys()) or "?"
+    print(f"[claude] {role}: model {models} · {out.get('num_turns', '?')} turns · {out.get('duration_ms', 0) // 1000}s")
     data = out.get("structured_output")
     if data is None:
         txt = (out.get("result") or "").strip().removeprefix("```json").removesuffix("```")

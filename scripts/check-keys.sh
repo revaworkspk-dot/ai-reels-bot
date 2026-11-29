@@ -25,8 +25,10 @@ t="${CLAUDE_CODE_OAUTH_TOKEN:-}"
 if [ -z "$t" ]; then row CLAUDE_CODE_OAUTH_TOKEN ❌ "missing"
 elif [[ "$t" != sk-ant-oat01-* ]]; then row CLAUDE_CODE_OAUTH_TOKEN ❌ "wrong value (should start sk-ant-oat01-, length ${#t})"
 else
-  r=$(claude -p "Reply with just: ok" --output-format json --max-turns 1 2>/dev/null | jqr "('ERR '+d.get('result','')) if d.get('is_error') else 'ok'")
-  [ "$r" = "ok" ] && row CLAUDE_CODE_OAUTH_TOKEN ✅ "logged in to your Claude plan" || row CLAUDE_CODE_OAUTH_TOKEN ❌ "${r:0:120}"
+  out=$(claude -p "Reply with just: ok" --output-format json --max-turns 1 2>/dev/null)
+  r=$(echo "$out" | jqr "('ERR '+d.get('result','')) if d.get('is_error') else 'ok'")
+  model=$(echo "$out" | jqr "', '.join((d.get('modelUsage') or {}).keys()) or '?'")
+  [ "$r" = "ok" ] && row CLAUDE_CODE_OAUTH_TOKEN ✅ "logged in to your Claude plan · default model: $model" || row CLAUDE_CODE_OAUTH_TOKEN ❌ "${r:0:120}"
 fi
 
 # R2
