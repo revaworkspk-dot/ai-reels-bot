@@ -63,3 +63,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 40. **AI channel also teaches + targets high-value growth signals** — every script has a concrete `lesson`, 2–4
     `takeaways` on a closing **SAVE THIS** card (saves + rewatch, loops to the hook), a `share_line` (sends) and a
     `comment_prompt` (comments) in the caption, plus a follow prompt. Critic rejects reels that teach nothing concrete.
+41. **Map flights instead of automating Google Earth Studio** (no API; manual tool) — automatic stylised map
+    zooms/routes in the template (OSM-based, cached per place) + owner-rendered Earth Studio hero clips in a
+    library for recurring landmarks (with Google attribution). Plan: `docs/MAP_FLIGHTS.md`.

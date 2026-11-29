@@ -55,6 +55,8 @@ my-take, 🎵 emotion, 🐄 stickers, 📍 location) → ✅ Approve → **voice
 - Next big piece: **channel profiles** (copy the system to other niches) - execute `docs/MULTI_CHANNEL_PLAN.md` in a fresh session,
   including Discord **dials** (`/profile`, `/dial ...`, changelog). Then build channel #2: **Shortlist Consultancy (Dubai/Gulf)**
   per `docs/channels/shortlist-dubai.md` (stricter UAE rules, lead-gen CTA, no conspiracy pillar).
+- Also planned: **map flights + place clip library** (`docs/MAP_FLIGHTS.md`) - automatic zoom-to-place shots and
+  owner-made Google Earth Studio hero clips reused from the library.
 - Parked: multilingual channels (Hindi/Urdu + Spanish first), public "engine" repo, analytics loop, TikTok.
 
 ## Conventions
