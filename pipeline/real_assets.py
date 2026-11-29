@@ -95,13 +95,69 @@ def openverse_images(query: str) -> list[dict]:
              f"CC {x.get('license', '').upper()} {x.get('license_version', '')}".strip()} for x in r.json().get("results", [])]
 
 
-def sticker(query: str, out: Path) -> dict | None:
-    """Generic object/animal cut-out for visual punchlines: Openverse -> Wikimedia, background removed."""
+STICKER_PROMPT = ("a single {q}, isolated studio product photograph on a plain seamless light grey background, the whole "
+                  "object fully in frame and centred with empty space around it, realistic, sharp focus, soft even light, "
+                  "no text, no labels, no logos, no people, no hands")
+
+
+def sticker_slug(query: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", query.lower()).strip("_")[:40] or "object"
+
+
+def _verified(path: Path, query: str, strict: bool) -> bool:
+    """Claude looks at the cut-out. strict=True (search results): a failed check rejects; False (AI): a failed check passes."""
+    from pipeline import vision
+    try:
+        ok, what = vision.check_sticker(path, query)
+        print(f"sticker check '{query}': {'OK' if ok else 'REJECTED'} - shows: {what}")
+        return ok
+    except Exception as e:  # noqa: BLE001
+        print(f"sticker check '{query}' unavailable ({str(e)[:120]}) -> {'reject' if strict else 'accept'}")
+        return not strict
+
+
+def sticker(query: str, out: Path, el=None) -> dict | None:
+    """Clean cut-out of an everyday object for a visual punchline. Never a framed photo: no clean, verified cut-out -> None.
+    1) channel sticker library in R2 (library/stickers/<slug>.png, already verified, free)
+    2) AI-generated isolated object (one paid image, then cached in the library for every future reel)
+    3) Openverse / Wikimedia search, only if the cut-out is clean AND Claude confirms it shows the object.
+    Returns {"src", "cut": True, "source", "credits"}; {"src": None, "credits"} if paid work was unusable; or None."""
+    slug = sticker_slug(query)
+    media = os.environ.get("R2_PUBLIC_BASE", "https://media.reva-works.com")
+    r = _get(f"{media}/library/stickers/{slug}.png")
+    if r and _valid_image(r.content, 200)[0]:
+        p = out.with_suffix(".png")
+        p.write_bytes(r.content)
+        print(f"sticker '{query}': from library")
+        return {"src": p.name, "cut": True, "source": "", "credits": 0}
+    if el is not None:
+        try:  # one paid generation, never retried blindly
+            data, _ = el.image(STICKER_PROMPT.format(q=query))
+            p, clean = cutout(data, out)
+            if clean and _verified(p, query, strict=False):
+                import subprocess
+                lib = out.parent / "stickers"
+                lib.mkdir(exist_ok=True)
+                (lib / f"{slug}.png").write_bytes(p.read_bytes())
+                subprocess.run(["scripts/publish-to-r2.sh", "library/stickers", str(lib / f"{slug}.png")], check=False,
+                               env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"}, stdout=subprocess.DEVNULL)
+                print(f"sticker '{query}': generated and cached in the library")
+                return {"src": p.name, "cut": True, "source": "", "credits": 330}
+            print(f"sticker '{query}': generated image unusable (clean={clean}) -> search")
+            spent = 330
+        except Exception as e:  # noqa: BLE001
+            print(f"sticker '{query}' generation failed: {str(e)[:160]}")
+            spent = 0
+    else:
+        spent = 0
     cands = [(x["img"], x["credit"]) for x in openverse_images(query)[:6]]
     for it in brave_images(f"{query} site:commons.wikimedia.org")[:4]:
         if any(h in host(it["img"]) for h in SAFE_PHOTO_HOSTS):
             cands.append((it["img"], "Wikimedia Commons"))
+    tries = 0
     for img, credit in cands:
+        if tries >= 3:  # each try costs a Claude check; stop after 3 clean candidates
+            break
         hdrs = WIKI_UA if any(h in host(img) for h in ("wikimedia.org", "flickr.com")) else UA
         try:
             r = requests.get(img, headers=hdrs, timeout=30)
@@ -110,8 +166,13 @@ def sticker(query: str, out: Path) -> dict | None:
         if r.status_code != 200 or not _valid_image(r.content, 300)[0]:
             continue
         p, clean = cutout(r.content, out)
-        return {"src": p.name, "cut": clean, "source": credit}
-    return None
+        if not clean:
+            continue
+        tries += 1
+        if _verified(p, query, strict=True):
+            return {"src": p.name, "cut": True, "source": credit, "credits": spent}
+    print(f"sticker '{query}': no clean, verified cut-out -> skipped")
+    return {"src": None, "credits": spent} if spent else None
 
 
 def pexels_photos(query: str) -> list[dict]:
@@ -416,3 +477,30 @@ def texture(kind: str, out: Path, el=None) -> dict | None:
     except Exception as e:  # noqa: BLE001
         print(f"texture generation failed: {e}")
         return None
+
+
+def single_subject(path: Path) -> bool:
+    """Keep only the largest subject in a cut-out (drops a second person/object); reject group shots."""
+    try:
+        import numpy as np
+        from PIL import Image
+        from scipy import ndimage
+        im = Image.open(path).convert("RGBA")
+        a = np.array(im)
+        mask = a[:, :, 3] > 40
+        lab, n = ndimage.label(mask)
+        if n == 0:
+            return False
+        sizes = ndimage.sum(mask, lab, range(1, n + 1))
+        keep = lab == (int(np.argmax(sizes)) + 1)
+        a[:, :, 3] = np.where(keep, a[:, :, 3], 0)
+        ys, xs = np.where(keep)
+        h, w = ys.max() - ys.min(), xs.max() - xs.min()
+        if w > h * 1.15:  # much wider than tall = likely several people side by side
+            print(f"cut-out rejected as group shot: {path.name}")
+            return False
+        Image.fromarray(a).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)).save(path)
+        return True
+    except Exception as e:  # noqa: BLE001
+        print(f"single_subject check skipped: {e}")
+        return True

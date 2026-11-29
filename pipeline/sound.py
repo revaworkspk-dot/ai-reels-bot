@@ -212,17 +212,23 @@ def even_out(path: Path) -> None:
 
 
 def sticker_times(script: dict, words: list[TimedWord]) -> list[tuple[int, dict, float]]:
-    """(beat index, sticker, start time) for every sticker, timed to its word in the real voiceover."""
+    """(beat index, sticker, start time) for every sticker, timed to its word in the real voiceover.
+    Beat 0 (hook/cover) never gets stickers; list items are matched in order so each pops on its own word."""
     words = strip_tags(words)
     norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())  # noqa: E731
     out, idx = [], 0
     for i, b in enumerate(script["beats"]):
         n = spoken_count(b["text"])
         span = words[idx: idx + n]
-        for st in (b.get("stickers") or [])[:2]:
+        pos = 0
+        for st in (b.get("stickers") or [])[:3]:
+            if i == 0 or not span:
+                continue
             target = norm(st.get("word", ""))
-            hit = next((w for w in span if target and target in norm(w.text)), span[len(span) // 2] if span else None)
-            if hit:
-                out.append((i, st, hit.start))
+            k = next((j for j in range(pos, len(span)) if target and target in norm(span[j].text)), None)
+            if k is None:  # word not found after the previous item: anywhere in the beat, else the middle
+                k = next((j for j, w in enumerate(span) if target and target in norm(w.text)), len(span) // 2)
+            out.append((i, st, span[k].start))
+            pos = k + 1
         idx += n
     return out

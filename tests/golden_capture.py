@@ -203,7 +203,7 @@ sys.modules["playwright.sync_api"] = pw
 mr.ElevenLabs = FakeEL
 mr.R.logo = lambda brand, out: {"src": out.name + ".svg"}
 mr.R.website = lambda url, hl, out, browser: {"src": out.name + ".png", "url": url, "captured": "2026-11-29", "via": "live", "source": "example.com"}
-mr.R.sticker = lambda q, out: {"src": out.name + ".png", "cut": True}
+mr.R.sticker = lambda q, out, el=None: {"src": out.name + ".png", "cut": True}
 mr.R.texture = lambda kind, out, el=None: {"src": out.name + ".png"}
 sound.even_out = lambda p: None
 sound.preview_mix = lambda voice, music, out: voice

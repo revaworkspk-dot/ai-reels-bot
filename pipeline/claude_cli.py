@@ -12,9 +12,17 @@ class ClaudeError(RuntimeError):
     pass
 
 
-def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFetch", timeout: int = 900) -> dict:
-    p = profile.load()
-    system = profile.system_prompt(role, p)  # channel bible + engine role prompt (+ persona, + owner dials)
+def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFetch", timeout: int = 900,
+              system: str | None = None, add_dirs: tuple[str, ...] = (), max_turns: int = 40) -> dict:
+    """system=None -> channel bible + engine role prompt (+ persona, + owner dials) of the active channel.
+    Pass `system` for small utility agents (e.g. vision checks)."""
+    if system is None:
+        system = profile.system_prompt(role, profile.load())
+    return _run(role, task, schema, tools, timeout, system, add_dirs, max_turns)
+
+
+def _run(role: str, task: str, schema: dict, tools: str, timeout: int, system: str, add_dirs: tuple[str, ...],
+         max_turns: int) -> dict:
     cmd = [
         "claude", "-p", task,
         "--output-format", "json",
@@ -22,9 +30,11 @@ def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFet
         "--append-system-prompt", system,
         "--tools", tools,
         "--allowedTools", tools,
-        "--max-turns", "40",
+        "--max-turns", str(max_turns),
     ]
-    model = os.environ.get("CLAUDE_MODEL") or (p.get("claude_models") or {}).get(role)
+    for d in add_dirs:
+        cmd += ["--add-dir", d]
+    model = os.environ.get("CLAUDE_MODEL") or (profile.load().get("claude_models") or {}).get(role)
     if model:
         cmd += ["--model", model]
     if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") and not os.environ.get("ANTHROPIC_API_KEY"):

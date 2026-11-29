@@ -67,7 +67,8 @@ export type Shot = {
 export type CollageElement = {src: string; cut?: boolean; kind?: 'person' | 'logo' | 'photo'; label?: string};
 
 /** Visual punchline: a cut-out that pops over the current shot on a word. */
-export type Sticker = {at: number; dur: number; src: string; cut?: boolean; slot?: number};
+// x/y = centre in the 1080x1920 frame and size in px, chosen by pipeline/sticker_layout.py (old EDLs use slot).
+export type Sticker = {at: number; dur: number; src: string; cut?: boolean; slot?: number; x?: number; y?: number; size?: number; r?: number};
 
 export type SfxType = 'whoosh' | 'hit' | 'riser' | 'bass' | 'glitch' | 'stinger';
 

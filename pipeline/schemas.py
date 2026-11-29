@@ -39,11 +39,16 @@ BEAT = {
                                              "logo", "logo_vs", "website", "photo", "broll", "collage"]},
         "real": {"type": "boolean"},
         "my_take": {"type": "boolean"},
-        "stickers": {"type": "array", "maxItems": 2, "description": "Visual punchlines: literal pop-in cut-outs for vivid words",
+        "stickers": {"type": "array", "maxItems": 3, "description": "Visual punchlines: literal pop-in cut-outs for vivid words. "
+                     "A spoken list ('matches, knives and pills') = one sticker per item, each on its own word. Never on beat 0.",
                      "items": {"type": "object", "properties": {
                          "word": {"type": "string", "description": "exact word from this beat's text where it pops in"},
-                         "query": {"type": "string", "description": "concrete thing to show, 1-3 words, e.g. 'cow', 'money stack', 'black box'"},
-                         "sfx": {"type": "string", "description": "matching sound, e.g. 'cow moo', 'cash register cha-ching'"}},
+                         "query": {"type": "string", "description": "ONE concrete everyday object, 1-3 words, e.g. 'cow', 'box of matches', "
+                                   "'kitchen knife', 'pills' - never a brand, place or person"},
+                         "sfx": {"type": "string", "description": "matching sound, e.g. 'cow moo', 'match strike', 'knife shing'"},
+                         "placement": {"type": "string", "enum": ["free", "on"], "description": "free (default) = empty space, never "
+                                       "covering text or faces; on = deliberately lands ON something in the shot (a FAKE stamp on a headline)"},
+                         "target": {"type": "string", "description": "only for placement 'on': what it lands on, e.g. 'the headline'"}},
                          "required": ["word", "query", "sfx"]}},
         "brand": {"type": "string"},
         "brand_b": {"type": "string"},
@@ -87,7 +92,8 @@ SCRIPT = {
         "sources": {"type": "array", "items": SOURCE, "minItems": 1},
         "cover": {"type": "object", "description": "Thumbnail/cover design", "properties": {
             "text": {"type": "string", "description": "2-4 words, UPPERCASE, one *highlighted* word, e.g. 'DID AI *CHEAT*?'"},
-            "person": {"type": "string", "description": "Full name of the real public figure at the heart of the story, if any"},
+            "object": {"type": "string", "description": "The physical thing the story is about, as a photo query (e.g. 'AI teddy bear toy', 'humanoid robot', 'Nvidia GPU chip') - the default cover hero"},
+            "person": {"type": "string", "description": "ONLY a globally recognisable figure who IS the story (Musk, Altman, Huang...). Leave empty for local officials / lesser-known people"},
             "brand": {"type": "string", "description": "Company/product brand for a logo, if any"},
             "texture": {"type": "string", "enum": list(_P["look"]["cover_textures"])}},
             "required": ["text", "texture"]},

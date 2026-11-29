@@ -68,43 +68,50 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     library for recurring landmarks (with Google attribution). Plan: `docs/MAP_FLIGHTS.md`.
 42. **Map flights: OpenStreetMap-only, proof of concept first** — owner accepts the feature only if the PoC looks good
     (smooth, sharp, on-brand, fast, free). No Earth Studio/manual clips; no Google 3D tiles.
+43. **Stickers: verified clean cut-outs, one per spoken item, smart placement** — "matches" pulled a Matchbox Toys
+    factory photo (first search hit, no check) and it covered the hook text. Now: sticker library in R2
+    (`library/stickers/`) → AI-generated isolated object (paid once, cached) → search only if Claude confirms the image
+    shows the object; no clean cut-out = no sticker (never a framed photo). Spoken lists get one sticker per item,
+    popping on its word, in a row, staying until the beat ends. Placement (`pipeline/sticker_layout.py`) never covers
+    captions/badges/unread text or faces; text may be covered once read, or when the Writer marks `placement: "on"`
+    (covering is the joke). No stickers on the hook beat. Voice tags are stripped from all on-screen text.
 
 ## Channel profiles (refactor done, Nov 2026)
-43. **One engine, channel folders** — everything niche-specific moved to `channels/<id>/` (profile, bible, persona,
+44. **One engine, channel folders** — everything niche-specific moved to `channels/<id>/` (profile, bible, persona,
     formats, scout, look, dials); engine prompts keep `{{variables}}` filled per channel; a channel may replace a whole
     engine prompt with `channels/<id>/prompts/<role>.md`. (Rejected: a copy of the repo per niche — fixes would not
     reach every channel.)
-44. **The AI channel keeps its original storage and secret names** (`reels/<run>/`, `state/`, `data/covered.json`,
+45. **The AI channel keeps its original storage and secret names** (`reels/<run>/`, `state/`, `data/covered.json`,
     unprefixed secrets) — no migration, old Discord buttons keep working, zero risk to the live channel. Only new
     channels are namespaced (`reels/<id>/…`, `state/<id>/…`, `…_<ID>` secrets). (Rejected: moving AI to `reels/ai/…`.)
-45. **A new channel's Discord channel id lives in its `profile.json`, not in a secret** — it is not sensitive, the
+46. **A new channel's Discord channel id lives in its `profile.json`, not in a secret** — it is not sensitive, the
     Worker needs it to route commands, and Claude can edit it. Only the default (AI) channel may fall back to the
     `DISCORD_CHANNEL_ID` secret, so a new channel can never post into `#reels` by mistake. Publishing keys stay
     secrets with a `_<ID>` suffix. (Changed from the plan's `DISCORD_CHANNEL_ID_<CH>` secret.)
-46. **Dials are stored in the repo and change prompts only when set** — `/dial …` commits `dials.json` + a changelog
+47. **Dials are stored in the repo and change prompts only when set** — `/dial …` commits `dials.json` + a changelog
     line; with no dials the agents' prompts are byte-identical to the channel defaults. `/dial focus` counts down
     scouts; `/dial cta` is appended to captions by code (not left to the Writer); `/pause`/`/resume` stay global.
-47. **A golden test guards the AI channel** — `tests/golden/ai.json` (captured before the refactor) pins prompts,
+48. **A golden test guards the AI channel** — `tests/golden/ai.json` (captured before the refactor) pins prompts,
     schemas, models, Discord cards, storage paths and the EDL; engine changes must keep it green or re-capture on purpose.
-48. **Scheduler minutes stay flat** — the slot scheduler publishes the AI queue itself and starts a separate publish
+49. **Scheduler minutes stay flat** — the slot scheduler publishes the AI queue itself and starts a separate publish
     job for another channel only when that channel has something queued.
 
 ## Channel #2 build (Shortlist, Nov 2026)
-49. **Shortlist is committed as a draft channel (`"enabled": false`)** — no scout, no slots, not in the Discord Worker,
+50. **Shortlist is committed as a draft channel (`"enabled": false`)** — no scout, no slots, not in the Discord Worker,
     no extra GitHub minutes until the owner supplies a Discord channel and picks a narrator. Its cron lines sit
     commented in `daily.yml` / `scheduler.yml`.
-50. **UAE rules live in the bible + Critic variables, not in a dial** — strictness is this channel's default, so
+51. **UAE rules live in the bible + Critic variables, not in a dial** — strictness is this channel's default, so
     `/dial sensitivity` cannot loosen it by accident. "My take" becomes **"From our desk:"** (we, not I).
-51. **CTA and disclaimers are added to captions by code** (rotating CTA, footer `shortlist.ae`, "Educational content,
+52. **CTA and disclaimers are added to captions by code** (rotating CTA, footer `shortlist.ae`, "Educational content,
     not financial/legal advice." on money pillars) — never left to the Writer. `/dial cta` overrides the rotation.
-52. **Look is theme-driven**: fonts (Cormorant Garamond + Inter bundled, OFL), calm background, low grain, no scanlines,
+53. **Look is theme-driven**: fonts (Cormorant Garamond + Inter bundled, OFL), calm background, low grain, no scanlines,
     no glitch cuts are options in `look.json`; the AI channel's frames are pixel-identical to before.
-53. **Scout sources are Google-News RSS queries restricted to official and major UAE outlets** plus two outlet feeds —
+54. **Scout sources are Google-News RSS queries restricted to official and major UAE outlets** plus two outlet feeds —
     stable URLs, covers WAM / media offices / regulators. The breaking watcher only alerts on fresh *official* items.
-54. **Narrator: shortlist of 7 library voices, owner picks by ear**; free previews first, paid like-for-like test only
+55. **Narrator: shortlist of 7 library voices, owner picks by ear**; free previews first, paid like-for-like test only
     after the owner's OK. Provisional voice: Patrick International Narration.
-55. **Shortlist narrator = Titan** (same library voice as the AI channel) — owner's choice; no paid voice test run.
-    Premium tone comes from the Shortlist bible's delivery rules. (Supersedes the provisional pick in 54.)
-56. **`#shortlist` lives in the Reva Reels server** (created by the owner; the bot has no Manage Channels permission).
-57. **Shortlist switched on and everything merged to `main`** (owner: "merge and switch on") — daily scout 8:47 AM
+56. **Shortlist narrator = Titan** (same library voice as the AI channel) — owner's choice; no paid voice test run.
+    Premium tone comes from the Shortlist bible's delivery rules. (Supersedes the provisional pick in 55.)
+57. **`#shortlist` lives in the Reva Reels server** (created by the owner; the bot has no Manage Channels permission).
+58. **Shortlist switched on and everything merged to `main`** (owner: "merge and switch on") — daily scout 8:47 AM
     Dubai, slots UAE lunch / UAE evening / India-Pakistan evening, breaking watcher on official announcements.

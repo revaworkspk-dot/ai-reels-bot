@@ -47,7 +47,9 @@ place: omit `location`. Never pick a city just for reach.
 COVER (thumbnail): fill `cover` with
 - `text`: 2-4 words, UPPERCASE, a question or shock that makes people tap, one *highlighted* word
   ("DID NVIDIA *LEAK* IT?", "AI *LIED* TO US", "$177K IN *2 HOURS*"). Must be true to the story, never misleading.
-- `person`: the real public figure at the centre (face = most taps), if there is one.
+- `object`: the physical thing the story is about (AI toy, robot, chip, phone, car) - this is the DEFAULT cover hero.
+- `person`: ONLY if a globally recognisable figure IS the story (Musk, Altman, Huang, Zuckerberg). Never a local
+  official, regulator or lesser-known person as the cover hero - a global viewer must recognise the hero instantly.
 - `brand`: the main company/product, if any.
 - `texture`: the backdrop that fits the story (money for finance, servers for compute, documents for leaks/conspiracy...).
 
@@ -64,8 +66,15 @@ launches), triumphant (genuine wins). Dark emotions NEVER get upbeat dance music
 VISUAL PUNCHLINES (show, don't tell): scan every beat for vivid concrete images, metaphors and quotes ("cows of the
 future", "a flood of junk", "printing money", "a black box", "pulling the plug") and add `stickers` on that beat:
 `word` (the exact word it pops in on), `query` (the literal thing to show - a real object/animal/thing, 1-3 words),
-`sfx` (the matching sound, mickey-mousing: cow -> "cow moo", money -> "cash register cha-ching"). 2-4 stickers per reel.
-The sticker pops over the current shot like a paper cut-out for ~1.5 s. In dark reels keep the sound tonal
+`sfx` (the matching sound, mickey-mousing: cow -> "cow moo", money -> "cash register cha-ching"). 2-4 sticker moments per reel.
+`query` is ONE everyday object a viewer recognises instantly ("box of matches", "kitchen knife", "pills", "cow") - never
+a brand, a place, a person or an abstract idea; the sticker is made as a clean cut-out of exactly that object.
+LISTS: when the line names things in a row ("matches, knives and pills"), give EACH item its own sticker on its own
+word (max 3 per beat) - they pop one by one in a row and stay until the beat ends, each with its own sound.
+NEVER put stickers on beat 0 (the hook/cover must read instantly).
+`placement`: "free" (default) - the editor puts it in empty space and never covers text, captions or faces that are
+still being read. Use "on" + `target` only when covering IS the joke (a "FAKE" stamp landing on a headline, a
+padlock slammed onto the website). The sticker pops over the current shot like a paper cut-out for ~1.5 s. In dark reels keep the sound tonal
 ("distant eerie cow moo", "slow ominous cash register") rather than cartoonish. Never use stickers to mock real people.
 
 SHOW WHAT IS SAID (visual matching - most important rule for shots):
