@@ -2,6 +2,7 @@
   "default": "ai",
   "channels": {
     "ai": {
+      "live": true,
       "name": "AI Reels",
       "discord_channel_id": "",
       "storage": "",
@@ -15,6 +16,23 @@
         "dark_side",
         "explainer",
         "conspiracy"
+      ]
+    },
+    "shortlist": {
+      "live": false,
+      "name": "Shortlist Consultancy",
+      "discord_channel_id": "1576571926720159924",
+      "storage": "shortlist/",
+      "slots": {
+        "uae_lunch": "at the next UAE lunch slot",
+        "uae_evening": "at the next UAE evening slot",
+        "south_asia_evening": "at the next India / Pakistan evening slot"
+      },
+      "pillars": [
+        "gulf_magnet",
+        "setup_nuances",
+        "wealth_structuring",
+        "culture_facts"
       ]
     }
   }

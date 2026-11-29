@@ -43,8 +43,12 @@ async function gh(env, path, method = "POST", body) {
 
 const dispatch = (env, wf, inputs) => gh(env, `/actions/workflows/${wf}/dispatches`, "POST", { ref: "main", inputs });
 
+// A drafted channel ("enabled": false in its profile) has a Discord channel but must not start any job yet.
+const notLive = (ch) => reply(`⏳ **${ch.name}** is set up but not switched on yet. Ask Claude to take it live (narrator pick first).`);
+
 async function onCommand(i, env, ctx) {
   const ch = channelOf(i);
+  if (ch.live === false) return notLive(ch);
   // Every job is started for this Discord channel's profile; files live under reels/<storage><run>/ and state/<storage>.
   const run = (env, inputs) => dispatch(env, "make-reel.yml", { ...inputs, channel: ch.id });
   const media = (env, rid, f) => `${env.MEDIA_BASE}/reels/${ch.storage}${rid}/${f}`;
@@ -117,6 +121,7 @@ async function onCommand(i, env, ctx) {
 
 async function onButton(i, env, ctx) {
   const ch = channelOf(i);
+  if (ch.live === false) return notLive(ch);
   const run = (env, inputs) => dispatch(env, "make-reel.yml", { ...inputs, channel: ch.id });
   const media = (env, rid, f) => `${env.MEDIA_BASE}/reels/${ch.storage}${rid}/${f}`;
   const [action, rid, arg] = i.data.custom_id.split("|");

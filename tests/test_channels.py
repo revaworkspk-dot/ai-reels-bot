@@ -204,7 +204,8 @@ def test_dials_reach_scout_task_caption_and_series(chans):
 def test_shortlist_profile():
     p = profile.load("shortlist")
     assert not profile.live(p), "stays a draft until the owner gives it a Discord channel"
-    assert "shortlist" not in profile.worker_map()["channels"] and "shortlist" not in profile.due("scout") + profile.due("breaking")
+    assert profile.worker_map()["channels"]["shortlist"]["live"] is False  # the Worker knows the channel but starts nothing
+    assert "shortlist" not in profile.due("scout") + profile.due("breaking")
     assert (profile.reels_prefix(p), profile.state_prefix(p), profile.secret_suffix(p)) == ("reels/shortlist", "state/shortlist", "_SHORTLIST")
     assert {k: v["percent"] for k, v in p["pillars"].items()} == {"gulf_magnet": 40, "setup_nuances": 30, "wealth_structuring": 20, "culture_facts": 10}
     assert p["look"]["theme"]["bgBottom"] == "#0F1E3D" and p["look"]["theme"]["accent"] == "#B08D57"
@@ -226,7 +227,7 @@ def test_shortlist_pipeline_paths_caption_and_look():
     """The whole faked pipeline as channel 'shortlist': own storage, no Discord posts (draft), CTA + notes in captions."""
     out = _capture({"CHANNEL_FOR_CAPTURE": "shortlist"})
     assert all("/reels/shortlist/" in u or "/state/shortlist/" in u or "/library/" in u for u in out["get"]), out["get"]
-    assert out["discord"] == [], "a draft channel without a Discord channel id must not post anywhere"
+    assert out["discord"] and all(d["url"].endswith("/channels/1576571926720159924/messages") for d in out["discord"])  # own channel only
     assert "shortlist.ae" in out["caption"] and any(c in out["caption"] for c in ("DM 'SETUP'", "Full guide", "Comment your industry"))
     assert out["edl"]["theme"]["displayFont"] == "Cormorant Garamond" and out["edl"]["cutoutStyle"] == "neon"
     assert all(s.get("transitionIn") != "glitch" for s in out["edl"]["shots"])

@@ -87,4 +87,17 @@ r = await send(cmd("dial", [{ name: "series", type: 1, options: [{ name: "state"
 assert.deepEqual(dispatched(r)[0].inputs, { channel: "ai", action: "set", dial: "series", value: "off", value2: "AI vs JOBS", who: "fahad" });
 r = await send(cmd("dial", [{ name: "reset", type: 1 }]));
 assert.deepEqual(dispatched(r)[0].inputs, { channel: "ai", action: "reset", who: "fahad" });
+// --- a drafted channel answers politely and starts nothing (and never falls through to the AI channel)
+map.channels.draft = { live: false, name: "Draft", discord_channel_id: "555", storage: "draft/", slots: {}, pillars: [] };
+writeFileSync(file.replace("index.mjs", "index2.mjs"), readFileSync(join(root, "worker/src/index.js"), "utf8").replace('import MAP from "./channels.json";', `const MAP = ${JSON.stringify(map)};`));
+const worker2 = (await import(file.replace("index.mjs", "index2.mjs"))).default;
+{
+  calls = [];
+  const body = JSON.stringify(cmd("scout", [], "555")), ts = "1700000000", pending = [];
+  const sig = hex(await crypto.subtle.sign("Ed25519", keys.privateKey, new TextEncoder().encode(ts + body)));
+  const res = await worker2.fetch(new Request("https://x", { method: "POST", body, headers: { "X-Signature-Ed25519": sig, "X-Signature-Timestamp": ts } }), env, { waitUntil: (p) => pending.push(p) });
+  await Promise.all(pending);
+  assert.match((await res.json()).data.content, /not switched on yet/);
+  assert.equal(calls.length, 0);
+}
 console.log("worker ok");

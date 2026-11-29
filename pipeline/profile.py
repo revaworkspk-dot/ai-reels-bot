@@ -194,9 +194,9 @@ def worker_map() -> dict:
     chans, default = {}, None
     for cid in list_channels():
         p = load(cid)
-        if not live(p):
-            continue
-        chans[cid] = {"name": p["name"], "discord_channel_id": p.get("discord_channel_id", ""), "storage": storage_prefix(p),
+        if not live(p) and not p.get("discord_channel_id"):
+            continue  # a draft without a Discord channel is unknown to the Worker
+        chans[cid] = {"live": live(p), "name": p["name"], "discord_channel_id": p.get("discord_channel_id", ""), "storage": storage_prefix(p),
                       "slots": {k: v.get("say") or v["label"] for k, v in (p.get("slots") or {}).items()},
                       "pillars": list(p["pillars"])}
         if p.get("discord_default"):

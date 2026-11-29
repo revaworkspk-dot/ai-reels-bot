@@ -4,7 +4,7 @@
   "language": "en",
   "enabled": false,
   "notes": "Channel #2 (spec: docs/channels/shortlist-dubai.md). DRAFT: enabled=false keeps it out of every schedule and out of the Discord Worker until go-live (docs/NEW_CHANNEL.md 'Go-live'). To go live: put the Discord channel id in discord_channel_id, set enabled=true, uncomment this channel's cron lines in daily.yml / scheduler.yml, regenerate worker/src/channels.json. Storage: reels/shortlist/<run>/, state/shortlist/, data/shortlist/covered.json. Publishing secrets: META_PAGE_TOKEN_SHORTLIST, META_PAGE_ID_SHORTLIST, IG_USER_ID_SHORTLIST (YouTube later). voice_id is PROVISIONAL (first of the voice_test shortlist) until the owner picks by ear.",
-  "discord_channel_id": "",
+  "discord_channel_id": "1576571926720159924",
   "discord_default": false,
   "daily_scout_utc": "47 4 * * *",
   "slots": {
