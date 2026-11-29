@@ -68,3 +68,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     library for recurring landmarks (with Google attribution). Plan: `docs/MAP_FLIGHTS.md`.
 42. **Map flights: OpenStreetMap-only, proof of concept first** — owner accepts the feature only if the PoC looks good
     (smooth, sharp, on-brand, fast, free). No Earth Studio/manual clips; no Google 3D tiles.
+43. **Stickers: verified clean cut-outs, one per spoken item, smart placement** — "matches" pulled a Matchbox Toys
+    factory photo (first search hit, no check) and it covered the hook text. Now: sticker library in R2
+    (`library/stickers/`) → AI-generated isolated object (paid once, cached) → search only if Claude confirms the image
+    shows the object; no clean cut-out = no sticker (never a framed photo). Spoken lists get one sticker per item,
+    popping on its word, in a row, staying until the beat ends. Placement (`pipeline/sticker_layout.py`) never covers
+    captions/badges/unread text or faces; text may be covered once read, or when the Writer marks `placement: "on"`
+    (covering is the joke). No stickers on the hook beat. Voice tags are stripped from all on-screen text.

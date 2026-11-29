@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import sys
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from pipeline import script_engine as se  # noqa: E402
 from pipeline import assets as A  # noqa: E402
 from pipeline import real_assets as R  # noqa: E402
-from pipeline.build_edl import build  # noqa: E402
+from pipeline.build_edl import build, no_tags  # noqa: E402
 from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts  # noqa: E402
 from pipeline import discord  # noqa: E402
 from pipeline import sound  # noqa: E402
@@ -254,6 +255,8 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
         browser.close()
 
     cover = cover_assets(script)
+    if cover:
+        spent += cover.pop("_credits", 0)
     if not (GEN / "music.mp3").exists():
         m, mcost = sound.make_music(el, script, words, GEN / "music.mp3")
         spent += mcost
@@ -261,22 +264,15 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     music = "gen/music.mp3" if (GEN / "music.mp3").exists() else lib_music
     reel_sfx, stingers, scost = sound.make_sfx(el, script, words, GEN)
     spent += scost
-    # Visual punchlines: literal pop-in cut-outs on vivid words, each with its own matching sound
-    stickers, sticker_cues = [], []
-    dark = sound.profile_for(script) in sound.DARK
-    for j, (bi, st, at) in enumerate(sound.sticker_times(script, words)[:4]):
+    # Visual punchlines: verified cut-outs (sticker library -> AI -> checked search) popping on their words
+    stickers = []
+    for j, (bi, st, at) in enumerate(sound.sticker_times(script, words)[:6]):
         try:
-            r = R.sticker(st["query"], GEN / f"sticker{j}")
-            if not r:
-                continue
-            stickers.append({"at": round(at - 0.05, 3), "dur": 1.6, "src": f"gen/{r['src']}", "cut": r["cut"], "slot": j % 3})
-            prompt = st.get("sfx") or st["query"]
-            if dark and "eerie" not in prompt and "ominous" not in prompt:
-                prompt = f"distant, tonal, slightly eerie {prompt}"
-            (GEN / f"sticker{j}.mp3").write_bytes(el.sound_effect(prompt[:120], 1.2, prompt_influence=0.7))
-            sticker_cues.append({"at": round(at, 3), "type": "stinger", "src": f"gen/sticker{j}.mp3", "volume": 0.6})
-            spent += sound.COST["sfx"]
-            print(f"sticker '{st['query']}' on '{st.get('word')}' at {at:.1f}s (cut={r['cut']})")
+            r = R.sticker(st["query"], GEN / f"sticker{j}", el=el)
+            spent += (r or {}).get("credits", 0)
+            if r and r.get("src"):
+                stickers.append({"at": round(at - 0.05, 3), "beat": bi, "src": f"gen/{r['src']}", "cut": True,
+                                 "placement": st.get("placement") or "free", "query": st["query"], "sfx": st.get("sfx")})
         except Exception as e:  # noqa: BLE001
             print(f"sticker {st.get('query')} failed: {e}")
     sfx_files = {**lib_sfx, **reel_sfx}
@@ -286,7 +282,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     if script.get("takeaways"):  # closing "SAVE THIS" card (saves + rewatch), loops back into the hook
         end = edl["durationSec"]
         edl["shots"].append({"type": "takeaway", "start": end, "end": round(end + 2.8, 3), "hideCaptions": True,
-                             "takeaways": script["takeaways"][:4], "text": script.get("lesson", "")})
+                             "takeaways": [no_tags(t) for t in script["takeaways"][:4]], "text": no_tags(script.get("lesson", ""))})
         edl["durationSec"] = round(end + 2.8, 3)
     if script.get("series"):
         edl["series"] = script["series"]
@@ -303,6 +299,8 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     summary(f"Real-world shots: **{real}/{len(edl['shots'])}**\n")
     if sfx_files:
         edl["sfxFiles"] = sfx_files
+    stickers, sticker_cues, scost = place_stickers(edl, stickers, el, dark=sound.profile_for(script) in sound.DARK)
+    spent += scost
     edl["sfx"] = edl.get("sfx", []) + stingers + sticker_cues
     if stickers:
         edl["stickers"] = stickers
@@ -316,19 +314,61 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     return edl
 
 
+def place_stickers(edl: dict, stickers: list[dict], el: ElevenLabs, dark: bool) -> tuple[list[dict], list[dict], int]:
+    """Smart placement (no covering of unread text/captions/faces) + one matching sound per placed sticker."""
+    from pipeline import sticker_layout, vision
+    if not stickers:
+        return [], [], 0
+    zones: dict[int, list[dict]] = {}
+    for si, sh in enumerate(edl["shots"]):  # what's baked into full-frame pictures that carry a sticker
+        if sh["type"] not in ("image", "video", "hook") or not str(sh.get("src", "")).startswith("gen/"):
+            continue
+        if not any(sh["start"] <= st["at"] < sh["end"] for st in stickers):
+            continue
+        src = ROOT / "render" / "public" / sh["src"]
+        if sh["type"] == "video":
+            frame = GEN / f"frame{si}.png"
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1", "-i", str(src), "-frames:v", "1", str(frame)],
+                           check=False)
+            src = frame
+        if src.exists():
+            zones[si] = vision.zones(src)
+            print(f"shot {si} zones: {[(z['kind'], z['label']) for z in zones[si]]}")
+    placed = sticker_layout.layout(edl, stickers, zones)
+    beats = [st["beat"] for st in placed]
+    cues, spent = [], 0
+    for j, st in enumerate(placed):
+        listed = beats.count(st["beat"]) > 1
+        prompt = st.get("sfx") or st["query"]
+        if dark and "eerie" not in prompt and "ominous" not in prompt:
+            prompt = f"distant, tonal, slightly eerie {prompt}"
+        try:
+            (GEN / f"sticker{j}.mp3").write_bytes(el.sound_effect(prompt[:120], 0.8 if listed else 1.2, prompt_influence=0.7))
+            cues.append({"at": round(st["at"] + 0.05, 3), "type": "stinger", "src": f"gen/sticker{j}.mp3",
+                         "volume": 0.5 if listed else 0.6})
+            spent += sound.COST["sfx"]
+        except Exception as e:  # noqa: BLE001
+            print(f"sticker sound '{prompt}' failed: {str(e)[:120]}")
+        print(f"sticker '{st['query']}' at {st['at']:.1f}s -> ({st['x']},{st['y']}) size {st['size']}"
+              f"{' [list]' if listed else ''}{' [on]' if st.get('placement') == 'on' else ''}")
+    return [{k: st[k] for k in ("at", "dur", "src", "cut", "x", "y", "size", "r")} for st in placed], cues, spent
+
+
 def cover_assets(script: dict) -> dict | None:
     c = script.get("cover") or {}
     if not c.get("text"):
         return None
-    out = {"text": c["text"]}
+    out = {"text": no_tags(c["text"])}
     try:
         if c.get("person"):  # globally famous figure who IS the story
             r = A.person_photo(c["person"], GEN / "cover_person")
             if r and R.single_subject(GEN / Path(r["src"]).name):
                 out["person"] = f"gen/{r['src']}"
         if not out.get("person") and c.get("object"):  # default hero: the thing the story is about
-            r = R.sticker(c["object"], GEN / "cover_object")
-            if r and r.get("cut"):
+            r = R.sticker(c["object"], GEN / "cover_object", el=ElevenLabs())
+            if r:
+                out["_credits"] = r.get("credits", 0)
+            if r and r.get("src"):
                 out["person"] = f"gen/{r['src']}"
         if c.get("brand"):
             r = R.logo(c["brand"], GEN / "cover_logo")

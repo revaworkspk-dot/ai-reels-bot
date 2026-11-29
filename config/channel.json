@@ -9,6 +9,7 @@
   "claude_models": {
     "scout": "opus",
     "writer": "opus",
-    "critic": "opus"
+    "critic": "opus",
+    "checker": "opus"
   }
 }

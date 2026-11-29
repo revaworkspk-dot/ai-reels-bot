@@ -68,8 +68,15 @@ launches), triumphant (genuine wins). Dark emotions NEVER get upbeat dance music
 VISUAL PUNCHLINES (show, don't tell): scan every beat for vivid concrete images, metaphors and quotes ("cows of the
 future", "a flood of junk", "printing money", "a black box", "pulling the plug") and add `stickers` on that beat:
 `word` (the exact word it pops in on), `query` (the literal thing to show - a real object/animal/thing, 1-3 words),
-`sfx` (the matching sound, mickey-mousing: cow -> "cow moo", money -> "cash register cha-ching"). 2-4 stickers per reel.
-The sticker pops over the current shot like a paper cut-out for ~1.5 s. In dark reels keep the sound tonal
+`sfx` (the matching sound, mickey-mousing: cow -> "cow moo", money -> "cash register cha-ching"). 2-4 sticker moments per reel.
+`query` is ONE everyday object a viewer recognises instantly ("box of matches", "kitchen knife", "pills", "cow") - never
+a brand, a place, a person or an abstract idea; the sticker is made as a clean cut-out of exactly that object.
+LISTS: when the line names things in a row ("matches, knives and pills"), give EACH item its own sticker on its own
+word (max 3 per beat) - they pop one by one in a row and stay until the beat ends, each with its own sound.
+NEVER put stickers on beat 0 (the hook/cover must read instantly).
+`placement`: "free" (default) - the editor puts it in empty space and never covers text, captions or faces that are
+still being read. Use "on" + `target` only when covering IS the joke (a "FAKE" stamp landing on a headline, a
+padlock slammed onto the website). The sticker pops over the current shot like a paper cut-out for ~1.5 s. In dark reels keep the sound tonal
 ("distant eerie cow moo", "slow ominous cash register") rather than cartoonish. Never use stickers to mock real people.
 
 SHOW WHAT IS SAID (visual matching - most important rule for shots):

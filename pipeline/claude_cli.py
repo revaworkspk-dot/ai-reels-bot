@@ -13,11 +13,20 @@ class ClaudeError(RuntimeError):
     pass
 
 
-def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFetch", timeout: int = 900) -> dict:
+def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFetch", timeout: int = 900,
+              system: str | None = None, add_dirs: tuple[str, ...] = (), max_turns: int = 40) -> dict:
+    """system=None -> channel bible + prompts/<role>.md (+ persona). Pass `system` for small utility agents (e.g. vision checks)."""
+    if system is not None:
+        return _run(role, task, schema, tools, timeout, system, add_dirs, max_turns)
     system = (PROMPTS / "channel.md").read_text() + "\n\n" + (PROMPTS / f"{role}.md").read_text()
     persona = PROMPTS.parent.parent / "config" / "persona.md"
     if persona.exists() and role in ("writer", "critic"):
         system += "\n\n" + persona.read_text()
+    return _run(role, task, schema, tools, timeout, system, add_dirs, max_turns)
+
+
+def _run(role: str, task: str, schema: dict, tools: str, timeout: int, system: str, add_dirs: tuple[str, ...],
+         max_turns: int) -> dict:
     cmd = [
         "claude", "-p", task,
         "--output-format", "json",
@@ -25,8 +34,10 @@ def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFet
         "--append-system-prompt", system,
         "--tools", tools,
         "--allowedTools", tools,
-        "--max-turns", "40",
+        "--max-turns", str(max_turns),
     ]
+    for d in add_dirs:
+        cmd += ["--add-dir", d]
     model = os.environ.get("CLAUDE_MODEL")
     cfg = PROMPTS.parent.parent / "config" / "channel.json"
     if not model and cfg.exists():

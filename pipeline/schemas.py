@@ -35,11 +35,16 @@ BEAT = {
                                              "logo", "logo_vs", "website", "photo", "broll", "collage"]},
         "real": {"type": "boolean"},
         "my_take": {"type": "boolean"},
-        "stickers": {"type": "array", "maxItems": 2, "description": "Visual punchlines: literal pop-in cut-outs for vivid words",
+        "stickers": {"type": "array", "maxItems": 3, "description": "Visual punchlines: literal pop-in cut-outs for vivid words. "
+                     "A spoken list ('matches, knives and pills') = one sticker per item, each on its own word. Never on beat 0.",
                      "items": {"type": "object", "properties": {
                          "word": {"type": "string", "description": "exact word from this beat's text where it pops in"},
-                         "query": {"type": "string", "description": "concrete thing to show, 1-3 words, e.g. 'cow', 'money stack', 'black box'"},
-                         "sfx": {"type": "string", "description": "matching sound, e.g. 'cow moo', 'cash register cha-ching'"}},
+                         "query": {"type": "string", "description": "ONE concrete everyday object, 1-3 words, e.g. 'cow', 'box of matches', "
+                                   "'kitchen knife', 'pills' - never a brand, place or person"},
+                         "sfx": {"type": "string", "description": "matching sound, e.g. 'cow moo', 'match strike', 'knife shing'"},
+                         "placement": {"type": "string", "enum": ["free", "on"], "description": "free (default) = empty space, never "
+                                       "covering text or faces; on = deliberately lands ON something in the shot (a FAKE stamp on a headline)"},
+                         "target": {"type": "string", "description": "only for placement 'on': what it lands on, e.g. 'the headline'"}},
                          "required": ["word", "query", "sfx"]}},
         "brand": {"type": "string"},
         "brand_b": {"type": "string"},

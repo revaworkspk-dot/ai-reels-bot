@@ -10,6 +10,11 @@ MOTIONS = ["kenBurns", "punchIn", "pan"]
 TWIST = re.compile(r"\[whispers\]|weird|but here|the twist|nobody|actually", re.I)
 
 
+def no_tags(text: str) -> str:
+    """Remove voice directions like [shocked] from text that goes on screen."""
+    return re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", " ", text or "")).strip()
+
+
 def strip_tags(words: list[TimedWord]) -> list[TimedWord]:
     out, inside = [], False
     for w in words:
@@ -58,7 +63,7 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
         kind = b["shot"]
         shot: dict = {"start": start, "end": end}
         if kind in ("hook",):
-            shot.update(type="hook", text=(b.get("headline") or b["text"]).upper(), hideCaptions=True,
+            shot.update(type="hook", text=no_tags(b.get("headline") or b["text"]).upper(), hideCaptions=True,
                         motion="punchIn", **({"src": a["src"]} if a.get("src") else {}))
         elif kind == "ai_video" and a.get("src", "").endswith(".mp4"):
             shot.update(type="video", src=a["src"])
@@ -94,7 +99,7 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
         elif a.get("src"):
             shot.update(type="image", src=a["src"], motion=MOTIONS[mi % 3]); mi += 1
         else:  # last-resort: stat-less text hook so the reel never breaks
-            shot.update(type="hook", text=b["text"].upper()[:40], hideCaptions=True)
+            shot.update(type="hook", text=no_tags(b["text"]).upper()[:40], hideCaptions=True)
         if i > 0:
             twist = bool(TWIST.search(b["text"]))
             shot["transitionIn"] = "glitch" if twist else TRANSITIONS[ti % len(TRANSITIONS)]

@@ -17,7 +17,9 @@ Check:
 8. Distinctiveness: exactly one `my_take` line in the creator's voice; the requested FORMAT and HOOK STYLE are
    actually followed (rewrite if the script fell back to the generic skeleton).
 9. Visual punchlines: 2-4 `stickers` across the reel; every strong metaphor/vivid image is visualised literally;
-   sticker `word` must appear in that beat's text; sfx tone matches the reel's energy. Music `energy` matches the
+   sticker `word` must appear in that beat's text; sfx tone matches the reel's energy. Each `query` is ONE everyday
+   object (no brands/places/people/abstract words - "matches" must be "box of matches"); spoken lists get one sticker per
+   item on its own word; no stickers on beat 0; `placement: "on"` only when covering is the joke. Music `energy` matches the
    emotion of the finding (dark findings never get upbeat music).
 10. Visual matching: for EVERY beat ask "would a viewer instantly understand what this shot shows in relation to
    this line?" Rewrite any symbolic or off-topic shot (e.g. a creepy door for 'the board voted unanimously') into a
