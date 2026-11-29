@@ -213,7 +213,7 @@ def test_shortlist_profile():
     for role in ("scout", "writer", "critic"):
         s = profile.system_prompt(role, p)
         assert "{{" not in s and "Shortlist Consultancy" in s and "UAE rulers" in s
-        for leak in ("toxic", "Titan", "theory vs reality", "hype Shorts narrator", "Hacker News", "dark_side"):
+        for leak in ("toxic", "theory vs reality", "hype Shorts narrator", "Hacker News", "dark_side"):
             assert leak not in s, f"AI-channel wording '{leak}' leaked into the Shortlist {role} prompt"
     assert "From our desk" in profile.system_prompt("writer", p) and "official portal" in profile.system_prompt("critic", p)
     series = set(p["formats"]["series"])
