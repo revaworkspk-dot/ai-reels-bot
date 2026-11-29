@@ -198,3 +198,38 @@ def test_dials_reach_scout_task_caption_and_series(chans):
     assert "DM 'AI' for the list" in out["caption"]
     assert all("AI vs JOBS" not in c["task"] for c in out["claude"][1:6])
     assert any("🎚️ **Dials:**" in json.dumps(d["body"], ensure_ascii=False) for d in out["discord"])
+
+
+# ---------------------------------------------------------------- channel #2: Shortlist Consultancy
+def test_shortlist_profile():
+    p = profile.load("shortlist")
+    assert not profile.live(p), "stays a draft until the owner gives it a Discord channel"
+    assert "shortlist" not in profile.worker_map()["channels"] and "shortlist" not in profile.due("scout") + profile.due("breaking")
+    assert (profile.reels_prefix(p), profile.state_prefix(p), profile.secret_suffix(p)) == ("reels/shortlist", "state/shortlist", "_SHORTLIST")
+    assert {k: v["percent"] for k, v in p["pillars"].items()} == {"gulf_magnet": 40, "setup_nuances": 30, "wealth_structuring": 20, "culture_facts": 10}
+    assert p["look"]["theme"]["bgBottom"] == "#0F1E3D" and p["look"]["theme"]["accent"] == "#B08D57"
+    assert (p["look"]["theme"]["displayFont"], p["look"]["theme"]["bodyFont"]) == ("Cormorant Garamond", "Inter")
+    for role in ("scout", "writer", "critic"):
+        s = profile.system_prompt(role, p)
+        assert "{{" not in s and "Shortlist Consultancy" in s and "UAE rulers" in s
+        for leak in ("toxic", "Titan", "theory vs reality", "hype Shorts narrator", "Hacker News", "dark_side"):
+            assert leak not in s, f"AI-channel wording '{leak}' leaked into the Shortlist {role} prompt"
+    assert "From our desk" in profile.system_prompt("writer", p) and "official portal" in profile.system_prompt("critic", p)
+    series = set(p["formats"]["series"])
+    assert series == {"SETUP IN 60 SECONDS", "DUBAI vs THE WORLD", "MEGA PROJECT WATCH", "TAX TRUTH", "GULF BREAKING", "FOUNDER MISTAKES"}
+    for f in p["formats"]["formats"].values():
+        assert set(f["pillars"]) <= set(p["pillars"])
+    assert 5 <= len(p["voice_test"]["candidates"]) <= 8 and p["voice_id"] in p["voice_test"]["candidates"].values()
+
+
+def test_shortlist_pipeline_paths_caption_and_look():
+    """The whole faked pipeline as channel 'shortlist': own storage, no Discord posts (draft), CTA + notes in captions."""
+    out = _capture({"CHANNEL_FOR_CAPTURE": "shortlist"})
+    assert all("/reels/shortlist/" in u or "/state/shortlist/" in u or "/library/" in u for u in out["get"]), out["get"]
+    assert out["discord"] == [], "a draft channel without a Discord channel id must not post anywhere"
+    assert "shortlist.ae" in out["caption"] and any(c in out["caption"] for c in ("DM 'SETUP'", "Full guide", "Comment your industry"))
+    assert out["edl"]["theme"]["displayFont"] == "Cormorant Garamond" and out["edl"]["cutoutStyle"] == "neon"
+    assert all(s.get("transitionIn") != "glitch" for s in out["edl"]["shots"])
+    assert next(s for s in out["edl"]["shots"] if s["type"] == "takeaway")["follow"] == "DM 'SETUP' · SHORTLIST.AE"
+    assert out["tts"]["voice"] == "9Ft9sm9dzvprPILZmLJl"
+    assert all(c["model"] == "opus" for c in out["claude"])

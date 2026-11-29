@@ -1,0 +1,64 @@
+{
+  "notes": "Scout sources for the UAE / Gulf business niche. rss = any RSS/Atom feed; Google News queries restricted to official and major outlets are used because they are stable and cover WAM, the media offices and regulators. 'breaking': true feeds drive the breaking watcher (fresh items that also match keywords_regex). Test what the Scout sees: Actions -> Breaking news watcher -> channel=shortlist, dry_run=true.",
+  "sources": [
+    {
+      "type": "rss",
+      "name": "Official UAE news (WAM / media offices)",
+      "section": "Official announcements (WAM, Dubai Media Office, Abu Dhabi Media Office)",
+      "url": "https://news.google.com/rss/search?hl=en-AE&gl=AE&ceid=AE:en&q=site:wam.ae+OR+site:mediaoffice.ae+OR+site:mediaoffice.abudhabi+when:2d",
+      "limit": 10,
+      "filter": true,
+      "breaking": true
+    },
+    {
+      "type": "rss",
+      "name": "UAE business press",
+      "section": "UAE business press (The National, Gulf News, Khaleej Times, Arabian Business, Zawya, Gulf Business)",
+      "url": "https://news.google.com/rss/search?hl=en-AE&gl=AE&ceid=AE:en&q=(UAE+OR+Dubai+OR+%22Abu+Dhabi%22)+(business+OR+economy+OR+visa+OR+tax+OR+%22free+zone%22)+(site:thenationalnews.com+OR+site:gulfnews.com+OR+site:khaleejtimes.com+OR+site:arabianbusiness.com+OR+site:zawya.com+OR+site:gulfbusiness.com)+when:2d",
+      "limit": 12
+    },
+    {
+      "type": "rss",
+      "name": "Regulators and free zones",
+      "section": "Regulators and free zones (DIFC, ADGM, DMCC, IFZA, RAKEZ, VARA, FTA, MoF, ICP)",
+      "url": "https://news.google.com/rss/search?hl=en-AE&gl=AE&ceid=AE:en&q=(DIFC+OR+ADGM+OR+DMCC+OR+IFZA+OR+RAKEZ+OR+VARA+OR+%22Federal+Tax+Authority%22+OR+%22Ministry+of+Finance%22+UAE+OR+%22golden+visa%22)+when:7d",
+      "limit": 10
+    },
+    {
+      "type": "rss",
+      "name": "Megaprojects and Gulf comparisons",
+      "section": "Megaprojects, infrastructure and Gulf comparisons",
+      "url": "https://news.google.com/rss/search?hl=en-AE&gl=AE&ceid=AE:en&q=(Dubai+OR+%22Abu+Dhabi%22+OR+Riyadh+OR+Doha)+(megaproject+OR+masterplan+OR+metro+OR+airport+OR+%22economic+agenda%22+OR+ranking)+when:7d",
+      "limit": 8
+    },
+    {
+      "type": "rss",
+      "name": "Gulf Business",
+      "section": "Gulf Business (latest)",
+      "url": "https://gulfbusiness.com/feed/",
+      "limit": 6,
+      "filter": true
+    },
+    {
+      "type": "rss",
+      "name": "Arabian Business",
+      "section": "Arabian Business (latest)",
+      "url": "https://www.arabianbusiness.com/feed",
+      "limit": 6,
+      "filter": true
+    }
+  ],
+  "keywords_regex": "\\b(UAE|Emirates|Dubai|Abu Dhabi|Sharjah|Ras Al Khaimah|RAK|Ajman|Fujairah|Gulf|GCC|DIFC|ADGM|DMCC|IFZA|RAKEZ|DAFZA|JAFZA|VARA|free zone|freezone|mainland|licen[cs]e|visa|golden visa|residency|corporate tax|VAT|FTA|decree|law|regulation|fee|fees|launch|launches|announce[sd]?|approve[sd]?|masterplan|megaproject|metro|airport|foundation|trust|family office|crypto|virtual asset|investor|startup|SME|economy|GDP|trade|D33)\\b",
+  "spike_thresholds": {
+    "rss_max_age_h": 4
+  },
+  "breaking": {
+    "enabled": true,
+    "cron": "23 */3 * * *",
+    "max_alerts": 2,
+    "pillar": "gulf_magnet",
+    "intro": "🚨 **Fresh official UAE announcement.** Worth a fast, verified reel?"
+  },
+  "search_hints": "official announcements (WAM, Dubai Media Office, Abu Dhabi Media Office, u.ae), major UAE outlets (The National,\nGulf News, Khaleej Times, Arabian Business, Zawya, Gulf Business), regulator and free-zone news pages (DET, DIFC, ADGM,\nDMCC, IFZA, RAKEZ, DAFZA, VARA, SCA, MoF, FTA for tax, ICP / GDRFA for visas, MOHRE), megaproject and infrastructure\nupdates, Dubai / Abu Dhabi vs other cities (Singapore, London, Riyadh, Doha) on tax, setup time and visas, what people\nask on Google Trends UAE, r/dubai, r/UAE, YouTube (\"Dubai business setup\") and LinkedIn - and always one evergreen\n\"how to set up X in the UAE\" idea per scout (restaurant, e-commerce, consultancy, trading, tech, crypto / VASP,\nhealthcare, real-estate brokerage).",
+  "trend_hint": "an official announcement that major outlets picked up within hours, or a rule / fee /\nvisa change on a regulator's page, is exactly what founders search for the same day - being first with a clear,\ncorrect explanation is our edge."
+}

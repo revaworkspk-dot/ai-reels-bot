@@ -1,0 +1,234 @@
+{
+  "id": "shortlist",
+  "name": "Shortlist Consultancy",
+  "language": "en",
+  "enabled": false,
+  "notes": "Channel #2 (spec: docs/channels/shortlist-dubai.md). DRAFT: enabled=false keeps it out of every schedule and out of the Discord Worker until go-live (docs/NEW_CHANNEL.md 'Go-live'). To go live: put the Discord channel id in discord_channel_id, set enabled=true, uncomment this channel's cron lines in daily.yml / scheduler.yml, regenerate worker/src/channels.json. Storage: reels/shortlist/<run>/, state/shortlist/, data/shortlist/covered.json. Publishing secrets: META_PAGE_TOKEN_SHORTLIST, META_PAGE_ID_SHORTLIST, IG_USER_ID_SHORTLIST (YouTube later). voice_id is PROVISIONAL (first of the voice_test shortlist) until the owner picks by ear.",
+  "discord_channel_id": "",
+  "discord_default": false,
+  "daily_scout_utc": "47 4 * * *",
+  "slots": {
+    "uae_lunch": {
+      "cron": "28 8 * * *",
+      "label": "UAE lunch (≈12:30 PM Dubai)",
+      "button": "🗓️ UAE lunch",
+      "say": "at the next UAE lunch slot"
+    },
+    "uae_evening": {
+      "cron": "2 16 * * *",
+      "label": "UAE evening (≈8 PM Dubai)",
+      "button": "🗓️ UAE evening",
+      "say": "at the next UAE evening slot"
+    },
+    "south_asia_evening": {
+      "cron": "7 15 * * *",
+      "label": "India / Pakistan evening (≈8 PM PKT, 8:30 PM IST)",
+      "button": "🗓️ India/PK evening",
+      "say": "at the next India / Pakistan evening slot"
+    }
+  },
+  "publish": {
+    "platforms": [
+      "instagram",
+      "facebook"
+    ],
+    "youtube_category_id": "27"
+  },
+  "claude_models": {
+    "scout": "opus",
+    "writer": "opus",
+    "critic": "opus"
+  },
+  "voice_id": "9Ft9sm9dzvprPILZmLJl",
+  "voice_name": "Patrick International Narration (ElevenLabs library) - PROVISIONAL",
+  "tts_model": "eleven_v3",
+  "narrator_name": "the narrator",
+  "voice_test": {
+    "notes": "Shortlist of premium narrators for the owner to pick from (Actions -> Voice test, channel=shortlist, mode=voices). About 330 credits per voice. Free previews: docs/channels/shortlist-voices.md.",
+    "stability": 0.5,
+    "line": "[curious] Free zone, or mainland? [confident] In Dubai, that one choice decides who you can sell to. A free-zone company owns one hundred percent of itself… but it can't trade directly on the mainland. [serious] Corporate tax is nine percent. Not zero. [warm] From our desk: choose the bank first, then the zone.",
+    "candidates": {
+      "1_Patrick_International": "9Ft9sm9dzvprPILZmLJl",
+      "2_Julian_British": "7p1Ofvcwsv7UBPoFNcpI",
+      "3_Michael_C_Vincent": "uju3wxzG5OhpWcoi3SMy",
+      "4_Russ_Baritone": "HKFOb9iktHA85uKXydRT",
+      "5_Aaditya_Kapur": "xMagNCpMgZ83QOEsHNre",
+      "6_Charlotte_Australian": "aRlmTYIQo6Tlg5SlulGC",
+      "7_Riya_K_Rao": "vYENaCJHl4vFKNDYPr8y"
+    }
+  },
+  "music_pool": [],
+  "pillars": {
+    "gulf_magnet": {
+      "percent": 40,
+      "emoji": "🌆"
+    },
+    "setup_nuances": {
+      "percent": 30,
+      "emoji": "🧾"
+    },
+    "wealth_structuring": {
+      "percent": 20,
+      "emoji": "🏛️"
+    },
+    "culture_facts": {
+      "percent": 10,
+      "emoji": "🌴"
+    }
+  },
+  "default_pillar": "gulf_magnet",
+  "caption": {
+    "notes": "Added to every caption by code: one rotating CTA (unless /dial cta is set), the footer, and a note for the pillars listed.",
+    "cta_rotation": [
+      "📩 DM 'SETUP' for a free shortlist of your options.",
+      "📘 Full guide at shortlist.ae",
+      "💬 Comment your industry and we'll tell you the best zone."
+    ],
+    "footer": "Shortlist Consultancy · shortlist.ae",
+    "pillar_notes": {
+      "wealth_structuring": "Educational content, not financial/legal advice.",
+      "setup_nuances": "Fees and rules change - confirm on the official portal. Educational content, not legal advice."
+    }
+  },
+  "audio": {
+    "pillar_energy": {},
+    "dark_keywords": [],
+    "dark_energy": "ominous",
+    "default_energy": "curious",
+    "default_sfx_style": "soft cinematic",
+    "dark_library_categories": [],
+    "music_profiles_override": {
+      "curious": {
+        "genre": "lo-fi electronic",
+        "bpm": "92-104 bpm",
+        "hook": [
+          "warm, elegant pulse and soft piano motif from the first second"
+        ],
+        "groove": [
+          "refined, understated groove",
+          "warm keys and soft plucks",
+          "clean sub bass",
+          "premium and calm, clearly audible"
+        ],
+        "drop": [
+          "gentle lift",
+          "fuller chords",
+          "confident, never loud"
+        ],
+        "outro": [
+          "resolves into the opening motif",
+          "seamless loop"
+        ],
+        "neg": [
+          "dark",
+          "aggressive",
+          "sad",
+          "hard drums",
+          "distorted bass",
+          "phonk",
+          "trap",
+          "glitch"
+        ]
+      },
+      "triumphant": {
+        "genre": "deep house",
+        "bpm": "112-118 bpm",
+        "hook": [
+          "warm, classy groove from the first second"
+        ],
+        "groove": [
+          "uplifting warm chords",
+          "rolling soft bassline",
+          "elegant and optimistic"
+        ],
+        "drop": [
+          "tasteful lift",
+          "wide chords",
+          "full but smooth"
+        ],
+        "outro": [
+          "resolves into the opening groove",
+          "seamless loop"
+        ],
+        "neg": [
+          "dark",
+          "sad",
+          "aggressive",
+          "hard drums",
+          "phonk",
+          "trap"
+        ]
+      },
+      "hype": {
+        "genre": "deep house",
+        "bpm": "116-122 bpm",
+        "hook": [
+          "confident, punchy but polished groove from the first second"
+        ],
+        "groove": [
+          "driving but elegant beat",
+          "tight bass",
+          "modern and premium"
+        ],
+        "drop": [
+          "bigger groove",
+          "bright chords",
+          "energetic, never aggressive"
+        ],
+        "outro": [
+          "returns to the opening groove",
+          "seamless loop"
+        ],
+        "neg": [
+          "sad",
+          "ambient",
+          "distorted 808s",
+          "phonk",
+          "trap",
+          "aggressive"
+        ]
+      },
+      "tense": {
+        "genre": "cinematic tension",
+        "bpm": "95-105 bpm",
+        "hook": [
+          "restrained cinematic pulse from the first second"
+        ],
+        "groove": [
+          "steady, serious pulse",
+          "low strings-like synth",
+          "focused, not frightening"
+        ],
+        "drop": [
+          "weight arrives",
+          "deeper low end",
+          "resolute"
+        ],
+        "outro": [
+          "settles back to the opening pulse",
+          "seamless loop"
+        ],
+        "neg": [
+          "happy",
+          "dance party",
+          "horror",
+          "distorted",
+          "aggressive"
+        ]
+      }
+    }
+  },
+  "prompt_vars": {
+    "image_prompt_look": "warm natural light, premium editorial feel",
+    "audio_genre_palette": "lo-fi electronic (warm, elegant, understated) for setup explainers, wealth structuring and culture;\n  deep house (polished, optimistic) for megaprojects, launches and city comparisons; cinematic tension (restrained)\n  for big policy, tax or regulatory changes. Always refined and modern - never phonk, trap, dark synth, industrial\n  or eerie glitch. On this channel `energy` is almost always curious, triumphant or (for a serious rule change) tense.",
+    "prompt_grade_note": "The template applies the navy-and-gold channel grade - don't ask for colour tints, neon or glow.",
+    "critic_rules": "no invented quotes; no religion; no criticism of UAE rulers, government or institutions; no opinions on regional or international politics; no rumours or conspiracy framing; no financial, legal or tax advice and no promised outcomes (education only); regulator names correct (VARA / SCA / DFSA / FSRA / FTA). Every fee, timeline and threshold must be on an official portal or regulator page among the sources and dated - delete any number that is not.",
+    "critic_energy": "the narration must sound like a premium, warm, assured adviser (3–5 v3 tags from the bible's list, at most one \"!\"). Rewrite anything that sounds hyped, alarmist, salesy or flat. Also check the reel really teaches: after 45 seconds, what exactly does the viewer now know, and is it correct and useful? If the answer is vague, rewrite around a specific `lesson`.",
+    "critic_prompt_cleanup": "remove clichés (gold coins raining, sheikh stereotypes, supercars, cash stacks) and any colour-tint or neon wording from prompts."
+  },
+  "feedback": {
+    "hook": "The hook is weak. Write a stronger first line: the exact question a founder would ask, or one precise official number, under 10 words. No hype.",
+    "polish": "Polish it: sharper hook, clearer lesson, tighter sentences, a more useful From-our-desk line. Keep the premium, assured tone (no hype, no alarm) and remove ANY hedges or disclaimers from the narration. Keep every fact and its date.",
+    "facts": "Re-verify every fee, timeline, threshold and rule against the official portal or regulator page; delete anything not confirmed there; make sure numbers are dated."
+  }
+}

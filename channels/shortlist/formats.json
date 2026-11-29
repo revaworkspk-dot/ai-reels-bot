@@ -1,0 +1,105 @@
+{
+  "formats": {
+    "myth_reality": {
+      "pillars": [
+        "setup_nuances",
+        "wealth_structuring",
+        "gulf_magnet"
+      ],
+      "brief": "'Everyone thinks X. The rule actually says Y.' Correct one or two common beliefs with the official source, end on the practical consequence."
+    },
+    "countdown": {
+      "pillars": [
+        "setup_nuances",
+        "gulf_magnet",
+        "culture_facts"
+      ],
+      "brief": "3 numbered points, most useful last ('…and the third one decides your licence')."
+    },
+    "before_after": {
+      "pillars": [
+        "gulf_magnet",
+        "wealth_structuring",
+        "setup_nuances"
+      ],
+      "brief": "A policy or rule change: how it was, how it is now, what it means for a founder or resident. Dated."
+    },
+    "breaking": {
+      "pillars": [
+        "gulf_magnet"
+      ],
+      "brief": "Calm news-flash: 'This was announced today.' What was announced (official source), who it affects, what to do or expect next. No urgency theatre."
+    },
+    "nobody_tells_you": {
+      "pillars": [
+        "setup_nuances",
+        "wealth_structuring"
+      ],
+      "brief": "'Things nobody tells you about X' - 3 specific, verifiable details a first-time founder misses, each with its number or rule."
+    },
+    "comparison": {
+      "pillars": [
+        "gulf_magnet",
+        "setup_nuances",
+        "wealth_structuring"
+      ],
+      "brief": "Side by side: two zones, two licence types or two cities on the same 3 measures (cost, time, what you can do). Facts only, no winner by insult."
+    },
+    "story": {
+      "pillars": [
+        "gulf_magnet",
+        "culture_facts"
+      ],
+      "brief": "A short true story (a project, a place, a record): how it started, the turning point, what it means today."
+    }
+  },
+  "hook_styles": {
+    "question": "Open with the exact question a founder would type into Google.",
+    "specific_number": "Open with one precise, official number that surprises.",
+    "common_mistake": "Open with the mistake most people make ('Most founders choose the zone first.').",
+    "contrarian": "Open by calmly contradicting a common belief, then prove it.",
+    "comparison": "Open with a sharp side-by-side ('Dubai: about 3 weeks. London: …').",
+    "did_you_know": "Open with a short, true, surprising fact about the UAE."
+  },
+  "series": {
+    "SETUP IN 60 SECONDS": {
+      "pillars": [
+        "setup_nuances"
+      ],
+      "when": "the reel walks through how to set up one specific kind of business"
+    },
+    "DUBAI vs THE WORLD": {
+      "pillars": [
+        "gulf_magnet",
+        "wealth_structuring"
+      ],
+      "when": "the reel compares Dubai / the UAE with another city or country on facts"
+    },
+    "MEGA PROJECT WATCH": {
+      "pillars": [
+        "gulf_magnet"
+      ],
+      "when": "the story is a megaproject, masterplan or major infrastructure update"
+    },
+    "TAX TRUTH": {
+      "pillars": [
+        "wealth_structuring",
+        "setup_nuances"
+      ],
+      "when": "the reel explains corporate tax, VAT, substance or another tax rule"
+    },
+    "GULF BREAKING": {
+      "pillars": [
+        "gulf_magnet"
+      ],
+      "when": "an official announcement from the last 72 hours"
+    },
+    "FOUNDER MISTAKES": {
+      "pillars": [
+        "setup_nuances",
+        "wealth_structuring"
+      ],
+      "when": "the reel is built around a mistake to avoid"
+    }
+  }
+}

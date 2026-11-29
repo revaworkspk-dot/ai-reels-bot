@@ -82,6 +82,9 @@ FEEDBACK = {
 }
 
 
+FEEDBACK.update(PROFILE.get("feedback") or {})  # a channel can reword the revise buttons for its own tone
+
+
 def revise(script: dict, feedback: str) -> dict:
     note = FEEDBACK.get(feedback, feedback)
     out = run_agent("writer", f"Revise this reel script. Creator feedback: {note}\nKeep its FORMAT ({script.get('format')}) "

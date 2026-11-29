@@ -7,18 +7,22 @@ to change for a new niche.
 Fastest way: in a Claude Code session run **`/newchannel <id> <one-line niche>`** - it drafts the six files below
 for you to review. Or do it by hand:
 
+A drafted channel can sit in the repo safely: `"enabled": false` in its `profile.json` keeps it out of every schedule
+and out of the Discord Worker (it can still be run by hand with the workflow input `channel=<id>`).
+`channels/shortlist/` is a worked second example (different look, tone, rules, sources, CTA).
+
 ## Checklist
 1. **Copy** `channels/ai/` to `channels/<id>/` (`<id>`: lowercase letters/digits/underscore, e.g. `shortlist`).
    Empty `dials.json` to `{}` and `CHANGELOG.md` to its heading.
 2. **Edit the 6 files**
    | File | What to change |
    |---|---|
-   | `profile.json` | `id`, `name`, **`discord_channel_id`** (step 3), `discord_default: false`, delete `storage_prefix` and `secret_suffix` (they default to the id), `daily_scout_utc`, `slots` (cron + label + button + say), `voice_id` / `voice_name` / `narrator_name`, `claude_models`, `pillars` (must add up to 100, each with an emoji), `default_pillar`, `audio` (which pillars are dark, keywords, library categories), `publish` (platforms, YouTube category), `prompt_vars` (the niche-specific sentences inside the engine prompts) |
+   | `profile.json` | `id`, `name`, **`discord_channel_id`** (step 3), `discord_default: false`, delete `storage_prefix` and `secret_suffix` (they default to the id), `daily_scout_utc`, `slots` (cron + label + button + say), `voice_id` / `voice_name` / `narrator_name`, `claude_models`, `pillars` (must add up to 100, each with an emoji), `default_pillar`, `audio` (which pillars are dark, keywords, library categories), `publish` (platforms, YouTube category), `prompt_vars` (the niche-specific sentences inside the engine prompts); optional: `enabled`, `caption` (rotating CTAs, footer, per-pillar notes), `voice_test` (narrator shortlist + test line), `feedback` (wording of the revise buttons) |
    | `bible.md` | The channel bible: goal, pillars + mix, hard rules, teaching rule, narration rules, my-take style, reel structure, voice delivery |
    | `persona.md` | Who is speaking: attitude, values, catchphrases, never-dos |
    | `formats.json` | `formats` (per pillar), `hook_styles`, `series` (per pillar + when to use) |
    | `scout.json` | `sources` (plugins: `hn`, `hf_papers`, `hf_models`, `github`, **`rss`** `{url, name, limit, filter, breaking}`), `keywords_regex`, `spike_thresholds`, `breaking` (`enabled`, `cron`, `pillar`, `intro`), `search_hints`, `trend_hint` |
-   | `look.json` | `theme` colours, `cutout_styles` per pillar, `caption_styles`, `image_style` / `image_style_dark`, `cover_textures`, `follow_line` |
+   | `look.json` | `theme` colours, `cutout_styles` per pillar, `caption_styles`, `image_style` / `image_style_dark`, `cover_textures`, `follow_line`; optional in `theme`: `displayFont` / `bodyFont` (bundled: Anton, Montserrat, Cormorant Garamond, Inter), `displayScale` / `coverScale`, `background` (`grid` or `soft`), `grain`, `scanlines`, `coverBg`; optional `transitions` / `twist_transition` |
    If the engine prompts don't fit the niche at all, add `channels/<id>/prompts/scout.md` / `writer.md` / `critic.md`
    - they replace the engine prompt for that channel only.
 3. **Discord**: create a channel in the server (e.g. `#shortlist`), make sure the bot can post there, copy its
@@ -63,6 +67,8 @@ With no dials set (`dials.json` = `{}`) prompts and cards are exactly the channe
 🎚️ line only when a dial is active.
 
 ## Not yet per channel (do these when a channel needs them)
-Fonts, the flash-transition colours and the dark outline colour are still the template's; word-count limits
-(80–100 words) and the emotion list for music are engine-wide. Channel #2 (Shortlist) needs fonts + a calmer
-background - see `docs/channels/shortlist-dubai.md`.
+The dark outline colour and the paper/evidence-board collage colours are still the template's; word-count limits
+(80–100 words), the music genre list and the emotion list are engine-wide. A new font must be added to
+`render/public/fonts` and registered in `render/src/components/Fonts.ts`.
+Test a channel's scout sources without spending anything: **Actions → Breaking news watcher** → `channel=<id>`,
+`dry_run=true` (lists the live signals the Scout would see).

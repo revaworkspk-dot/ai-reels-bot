@@ -30,7 +30,7 @@ export const TransitionIn: React.FC<{type: Transition; children: React.ReactNode
         {/* light leak */}
         <AbsoluteFill style={{
           opacity: o, mixBlendMode: 'screen',
-          background: 'radial-gradient(circle at 20% 30%, #ffffff 0%, #ccff00 25%, #39ff14 50%, transparent 75%)',
+          background: 'radial-gradient(circle at 20% 30%, #ffffff 0%, var(--flash-accent, #ccff00) 25%, var(--flash-primary, #39ff14) 50%, transparent 75%)',
         }} />
       </AbsoluteFill>
     );

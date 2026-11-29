@@ -1,16 +1,17 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {Theme} from '../types';
 
 /** Final "colorist" layer: film grain, scanlines, vignette. */
-export const Finish: React.FC = () => {
+export const Finish: React.FC<{theme?: Theme}> = ({theme}) => {
   const f = useCurrentFrame();
   const seed = f % 12;
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
-      <AbsoluteFill style={{
+      {theme?.scanlines === false ? null : <AbsoluteFill style={{
         background: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 2px, transparent 4px)',
-      }} />
-      <svg width="1080" height="1920" style={{position: 'absolute', opacity: 0.09, mixBlendMode: 'overlay'}}>
+      }} />}
+      <svg width="1080" height="1920" style={{position: 'absolute', opacity: theme?.grain ?? 0.09, mixBlendMode: 'overlay'}}>
         <filter id={`grain-${seed}`}>
           <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed={seed} stitchTiles="stitch" />
           <feColorMatrix type="saturate" values="0" />

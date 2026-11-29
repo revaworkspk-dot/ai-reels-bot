@@ -153,7 +153,7 @@ pub.load_queue()
 OUT["reel_meta"] = pub.reel_meta("555")
 pub.save_queue([{"run": "1", "slot": "us_prime", "added": 1}])
 OUT["slots"] = pub.SLOTS
-sys.argv = ["x", "--run", "555", "--when", "uk_evening"]
+sys.argv = ["x", "--run", "555", "--when", "uk_evening" if not _CH else list(pub.SLOTS)[1]]
 pub.main()
 sys.argv = ["x", "--run", "555", "--when", "now"]
 pub.main()

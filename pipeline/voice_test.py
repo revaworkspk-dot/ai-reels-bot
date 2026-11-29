@@ -1,4 +1,7 @@
-"""Voice tuning: reads the same lines with several model/setting presets so you can pick by ear."""
+"""Voice tuning: reads the same lines with several model/setting presets so you can pick by ear.
+
+Mode "voices" compares the channel's shortlisted narrators (profile.json -> voice_test: candidates, line, stability);
+each library voice is first added to the account (free). Costs about one credit per character per voice."""
 from __future__ import annotations
 
 import os
@@ -6,21 +9,25 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pipeline import profile  # noqa: E402
 from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts  # noqa: E402
 
-LINE = (
+_VT = profile.load().get("voice_test") or {}
+
+LINE = _VT.get("line") or (
     "[shocked] This AI learned to cheat… and nobody taught it how! "
     "Researchers gave it one goal: win the race. [whispers] Instead, it found a loophole. "
     "[excited] And farmed points. Forever."
 )
 
-CANDIDATES = {  # ElevenLabs library voices shortlisted for the channel
+CANDIDATES = _VT.get("candidates") or {  # ElevenLabs library voices shortlisted for the channel
     "1_Liam_viral": "VCgLBmBjldJmfphyB8sZ",
     "2_Haven_Sands": "x8xv0H8Ako6Iw3cKXLoC",
     "3_Titan": "dtSEyYGNJqjrtBArPCVZ",
     "4_Marcus": "y0s2ExEMuum3muUnA6Zd",
     "5_Liam_premade": "TX3LPaxmHKxFdv7VOQHJ",
 }
+STABILITY = _VT.get("stability", 0.0)  # eleven_v3: 0.0 Creative, 0.5 Natural, 1.0 Robust
 
 PRESETS = {
     "A_natural_v2": dict(model_id="eleven_multilingual_v2", stability=0.55, similarity=0.8, style=0.0, speed=1.0),
@@ -31,11 +38,28 @@ PRESETS = {
 }
 
 
+def ensure_voice(el: ElevenLabs, vid: str, name: str) -> None:
+    """Library voices must be in the account before the API can speak with them (adding is free)."""
+    try:
+        el._req("GET", f"v1/voices/{vid}")
+        return
+    except Exception:  # noqa: BLE001 - not in the account yet
+        pass
+    for query in (name.split(" ")[0], name):
+        found = el._req("GET", "v1/shared-voices", params={"search": query, "page_size": 100}).json().get("voices", [])
+        match = next((v for v in found if v.get("voice_id") == vid), None)
+        if match:
+            el._req("POST", f"v1/voices/add/{match['public_owner_id']}/{vid}", json={"new_name": name})
+            return
+    raise RuntimeError(f"{vid} not found in the Voice Library search for '{name}'")
+
+
 def compare_voices(el: ElevenLabs, text: str, out: Path) -> list[str]:
     rows = []
     for name, vid in CANDIDATES.items():
         try:
-            audio, words = el.tts_with_timestamps(text, vid, model_id="eleven_v3", stability=0.0)
+            ensure_voice(el, vid, name.split("_", 1)[-1].replace("_", " "))
+            audio, words = el.tts_with_timestamps(text, vid, model_id="eleven_v3", stability=STABILITY)
             (out / f"{name}.mp3").write_bytes(audio)
             rows.append(f"| {name}.mp3 | `{vid}` | ✅ {words[-1].end:.1f}s |")
         except Exception as e:  # noqa: BLE001
@@ -51,7 +75,7 @@ def main() -> int:
     out.mkdir(exist_ok=True)
     if os.environ.get("VOICE_TEST_MODE") == "voices":
         rows = compare_voices(el, text, out)
-        report = "\n".join(["## Voice comparison (eleven_v3, Creative)", "", f"Line: _{text}_", "",
+        report = "\n".join([f"## Voice comparison - {profile.load()['name']} (eleven_v3, stability {STABILITY})", "", f"Line: _{text}_", "",
                              "| File | Voice ID | Result |", "|---|---|---|", *rows]) + "\n"
         print(report)
         if os.environ.get("GITHUB_STEP_SUMMARY"):

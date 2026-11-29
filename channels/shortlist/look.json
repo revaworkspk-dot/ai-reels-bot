@@ -1,0 +1,54 @@
+{
+  "notes": "Shortlist brand look from shortlist.ae (extracted Nov 2026): deep navy + warm gold on ivory, Cormorant Garamond headlines + Inter body. theme goes to the renderer in every EDL and cover. background 'soft' = calm navy gradient with slow gold glows (no neon grid); low grain, no scanlines. Brand palette for reference - navy #0F1E3D / #1B2D55 / #22304D / #2E3A55; gold #B08D57, deep #8A6A3A / #7A6033, light #D9BE8C / #E3CCA2 / #C9B48A; ivory #FBFAF7 / #FBF7EE / #F4EFE4; sand #D8D2C4 / #ECE8DF / #E3D9C4; slate #44506A / #5C667D; grey #C8CEDB. transitions / twist_transition: cut styles used (no glitch on this channel).",
+  "theme": {
+    "primary": "#D9BE8C",
+    "secondary": "#E3CCA2",
+    "accent": "#B08D57",
+    "bgTop": "#1B2D55",
+    "bgBottom": "#0F1E3D",
+    "emphasisText": "#0F1E3D",
+    "brightness": 1.04,
+    "displayFont": "Cormorant Garamond",
+    "bodyFont": "Inter",
+    "displayScale": 0.86,
+    "coverScale": 0.72,
+    "background": "soft",
+    "grain": 0.04,
+    "scanlines": false,
+    "coverBg": "#0F1E3D"
+  },
+  "cutout_styles": {
+    "default": "neon"
+  },
+  "caption_styles": [
+    "lower",
+    "block"
+  ],
+  "image_style": ", realistic editorial photograph, warm natural light, premium and clean, sharp detail, vertical 9:16 composition, no text, no logos, no watermark",
+  "image_style_dark": ", realistic editorial photograph, soft evening light, premium and calm, sharp detail, vertical 9:16 composition, no text, no logos, no watermark",
+  "cover_textures": {
+    "skyline": "Dubai skyline towers at dusk",
+    "dunes": "desert sand dunes",
+    "marble": "white and gold marble surface",
+    "blueprints": "architectural blueprints and plans",
+    "contracts": "business contracts and a fountain pen",
+    "passports": "passports and visa stamps",
+    "dirhams": "UAE dirham banknotes",
+    "port": "shipping containers at a port",
+    "cranes": "construction cranes and new towers",
+    "towers": "glass office towers from below",
+    "map": "map of the Arabian Gulf",
+    "coffee": "Arabic coffee pot and cups",
+    "palms": "palm trees"
+  },
+  "default_texture": "skyline",
+  "follow_line": "DM 'SETUP' · SHORTLIST.AE",
+  "transitions": [
+    "zoom",
+    "whip",
+    "flash",
+    "zoom",
+    "whip"
+  ],
+  "twist_transition": "flash"
+}

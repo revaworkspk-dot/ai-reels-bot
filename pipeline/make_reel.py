@@ -54,10 +54,15 @@ def full_caption(script: dict) -> str:
         if name and name not in names:
             names.append(name)
     tk = "\n".join(f"✅ {t}" for t in script.get("takeaways", []))
-    cta = (profile.load().get("dials") or {}).get("cta", "")  # /dial cta - empty unless the owner set one
+    cap = PROFILE.get("caption") or {}  # optional per channel: rotating CTAs, a footer line, a note per pillar
+    rotation = cap.get("cta_rotation") or []
+    # /dial cta wins; otherwise the channel's CTAs rotate (stable per reel: picked by the title)
+    cta = (profile.load().get("dials") or {}).get("cta", "") or (
+        rotation[sum(map(ord, script.get("title", ""))) % len(rotation)] if rotation else "")
+    note = (cap.get("pillar_notes") or {}).get(script.get("pillar"), "")
     parts = [script["caption"], (f"🔖 Save this:\n{tk}" if tk else ""), script.get("share_line", ""),
-             (f"💬 {script['comment_prompt']}" if script.get("comment_prompt") else ""), cta, " ".join(script["hashtags"]),
-             f"Sources: {', '.join(names[:5])}"]
+             (f"💬 {script['comment_prompt']}" if script.get("comment_prompt") else ""), cta, cap.get("footer", ""),
+             " ".join(script["hashtags"]), f"Sources: {', '.join(names[:5])}", note]
     return "\n\n".join(p for p in parts if p).strip()
 
 

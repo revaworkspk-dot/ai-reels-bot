@@ -3,9 +3,13 @@ from __future__ import annotations
 
 import re
 
+from pipeline import profile
 from pipeline.elevenlabs_client import TimedWord
 
-TRANSITIONS = ["whip", "zoom", "glitch", "whip", "flash", "zoom", "whip", "glitch"]
+_LOOK = profile.load()["look"]
+# Cut styles rotate in this order; a channel can choose its own set in look.json (e.g. no glitch for a premium look).
+TRANSITIONS = _LOOK.get("transitions") or ["whip", "zoom", "glitch", "whip", "flash", "zoom", "whip", "glitch"]
+TWIST_TRANSITION = _LOOK.get("twist_transition", "glitch")
 MOTIONS = ["kenBurns", "punchIn", "pan"]
 TWIST = re.compile(r"\[whispers\]|weird|but here|the twist|nobody|actually", re.I)
 
@@ -97,7 +101,7 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
             shot.update(type="hook", text=b["text"].upper()[:40], hideCaptions=True)
         if i > 0:
             twist = bool(TWIST.search(b["text"]))
-            shot["transitionIn"] = "glitch" if twist else TRANSITIONS[ti % len(TRANSITIONS)]
+            shot["transitionIn"] = TWIST_TRANSITION if twist else TRANSITIONS[ti % len(TRANSITIONS)]
             ti += 1
             if twist:
                 sfx += [{"at": round(max(0, start - 1.9), 3), "type": "riser", "volume": 0.6}, {"at": start, "type": "bass", "volume": 1}]

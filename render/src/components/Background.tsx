@@ -7,7 +7,7 @@ export const Background: React.FC<{theme: Theme}> = ({theme}) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 30%, ${theme.bgTop} 0%, ${theme.bgBottom} 75%)`, overflow: 'hidden'}}>
-      <div
+      {theme.background === 'soft' ? null : <div
         style={{
           position: 'absolute', left: -1080, right: -1080, top: 1050, height: 1600,
           transform: 'perspective(700px) rotateX(62deg)', transformOrigin: 'top center',
@@ -17,7 +17,7 @@ export const Background: React.FC<{theme: Theme}> = ({theme}) => {
           maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 85%)',
           WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 85%)',
         }}
-      />
+      />}
       {[0, 1, 2].map((i) => {
         const x = 540 + Math.sin(f / (70 + i * 25) + i * 2) * 380;
         const y = 600 + Math.cos(f / (90 + i * 20) + i) * 420;
@@ -25,7 +25,7 @@ export const Background: React.FC<{theme: Theme}> = ({theme}) => {
         return (
           <div key={i} style={{
             position: 'absolute', left: x - 350, top: y - 350, width: 700, height: 700, borderRadius: '50%',
-            background: `radial-gradient(circle, ${c}40 0%, transparent 65%)`, filter: 'blur(20px)',
+            background: `radial-gradient(circle, ${c}${theme.background === 'soft' ? '1f' : '40'} 0%, transparent 65%)`, filter: 'blur(20px)',
           }} />
         );
       })}

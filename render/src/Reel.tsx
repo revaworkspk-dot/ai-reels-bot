@@ -9,6 +9,7 @@ import {SourceTag} from './components/SourceTag';
 import {TransitionIn} from './components/TransitionIn';
 import {ShotView} from './components/Shots';
 import {Captions} from './components/Captions';
+import {themeVars} from './components/Fonts';
 import {SeriesBadge} from './components/SeriesBadge';
 import {Stickers} from './components/Stickers';
 
@@ -54,7 +55,7 @@ export const Reel: React.FC<EDL> = (edl) => {
   const hiddenCaptions = (tt: number) => edl.shots.some((s) => s.hideCaptions && tt >= s.start && tt < s.end);
 
   return (
-    <AbsoluteFill style={{background: theme.bgBottom}}>
+    <AbsoluteFill style={{background: theme.bgBottom, ...themeVars(theme)}}>
       <AbsoluteFill style={{transform: `translate(${sx}px, ${sy}px)`, filter: `contrast(1.06) saturate(1.15) brightness(${theme.brightness})`}}>
         <Background theme={theme} />
         {edl.shots.map((s, i) => {
@@ -73,7 +74,7 @@ export const Reel: React.FC<EDL> = (edl) => {
         <Captions words={edl.words} theme={theme} hidden={hiddenCaptions} variant={edl.captionStyle ?? 'block'} />
       </AbsoluteFill>
       {edl.series ? <SeriesBadge text={edl.series} theme={theme} /> : null}
-      <Finish />
+      <Finish theme={theme} />
       <ProgressBar theme={theme} />
 
       {edl.voiceover ? <Audio src={asset(edl.voiceover.src)} volume={edl.voiceover.volume ?? 1} /> : null}

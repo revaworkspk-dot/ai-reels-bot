@@ -81,6 +81,15 @@ export type Theme = {
   bgBottom: string; // background gradient edge
   emphasisText: string; // text colour on top of the accent box for emphasis words
   brightness: number; // global grade brightness (1 = neutral)
+  // Optional per-channel look (all default to the AI channel's neon look):
+  displayFont?: string; // headline font family bundled in public/fonts ('Anton' | 'Cormorant Garamond')
+  bodyFont?: string; // caption/body font family ('Montserrat' | 'Inter')
+  displayScale?: number; // size multiplier for big headlines when the display font is wider than Anton (default 1)
+  background?: 'grid' | 'soft'; // 'grid' = moving neon grid, 'soft' = calm gradient with slow glows (premium look)
+  grain?: number; // film grain opacity (default 0.09)
+  scanlines?: boolean; // default true
+  coverScale?: number; // same for the cover's huge words (default: displayScale)
+  coverBg?: string; // cover base colour (default near-black green)
 };
 
 export type EDL = {

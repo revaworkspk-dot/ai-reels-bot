@@ -15,9 +15,13 @@ import re
 import time
 from datetime import datetime, timedelta, timezone
 
+import sys
+from pathlib import Path
+
 import requests
 
-from pipeline import profile
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # so `python pipeline/trends.py` works on its own
+from pipeline import profile  # noqa: E402
 
 UA = {"User-Agent": "ai-reels-bot/0.3 (https://github.com/revaworkspk-dot/ai-reels-bot) python-requests"}
 _CFG = profile.load()["scout"]

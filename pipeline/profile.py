@@ -161,10 +161,18 @@ def system_prompt(role: str, p: dict | None = None) -> str:
 
 
 # ---------------------------------------------------------------- schedules / worker
+def live(p: dict) -> bool:
+    """`"enabled": false` in profile.json = a drafted channel: nothing is scheduled for it and it is not in the Worker map,
+    but it can still be run by hand (workflow input channel=<id>)."""
+    return p.get("enabled", True)
+
+
 def due(kind: str, cron: str = "") -> list[str]:
     out = []
     for cid in list_channels():
         p = load(cid)
+        if not live(p):
+            continue
         if kind == "scout":
             c = p.get("daily_scout_utc", "")
         else:
@@ -177,7 +185,8 @@ def due(kind: str, cron: str = "") -> list[str]:
 
 def due_slots(cron: str) -> list[tuple[str, str]]:
     """(channel, slot) pairs whose posting slot fires on this cron."""
-    return [(cid, name) for cid in list_channels() for name, s in (load(cid).get("slots") or {}).items() if s["cron"] == cron]
+    return [(cid, name) for cid in list_channels() if live(load(cid))
+            for name, s in (load(cid).get("slots") or {}).items() if s["cron"] == cron]
 
 
 def worker_map() -> dict:
@@ -185,6 +194,8 @@ def worker_map() -> dict:
     chans, default = {}, None
     for cid in list_channels():
         p = load(cid)
+        if not live(p):
+            continue
         chans[cid] = {"name": p["name"], "discord_channel_id": p.get("discord_channel_id", ""), "storage": storage_prefix(p),
                       "slots": {k: v.get("say") or v["label"] for k, v in (p.get("slots") or {}).items()},
                       "pillars": list(p["pillars"])}
@@ -207,6 +218,8 @@ def check() -> list[str]:
             problems.append(str(e))
             continue
         defaults += bool(p.get("discord_default"))
+        if not live(p):  # drafted channel: files must be valid, schedules and Discord come at go-live
+            continue
         if not p.get("discord_default") and not p.get("discord_channel_id"):
             problems.append(f"{cid}: set discord_channel_id in profile.json (only the default channel may leave it blank)")
         need = [("daily.yml", p.get("daily_scout_utc"))] + [("scheduler.yml", s["cron"]) for s in (p.get("slots") or {}).values()]

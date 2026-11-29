@@ -8,10 +8,14 @@ on:
         required: false
         default: ''
       mode:
-        description: 'voices = compare 5 shortlisted library voices; settings = compare settings on your current voice'
+        description: 'voices = compare the channel''s shortlisted library voices; settings = compare settings on your current voice'
         type: choice
         options: [voices, settings]
         default: voices
+      channel:
+        description: 'Channel profile (its shortlist + test line are in channels/<id>/profile.json -> voice_test)'
+        required: false
+        default: 'ai'
 
 jobs:
   voice-test:
@@ -22,6 +26,7 @@ jobs:
       ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
       VOICE_TEST_LINE: ${{ inputs.line }}
       VOICE_TEST_MODE: ${{ inputs.mode }}
+      CHANNEL: ${{ inputs.channel || 'ai' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,7 +41,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh voice-tests/${{ github.run_id }} voice-test/*.mp3
+        run: scripts/publish-to-r2.sh voice-tests/${{ github.run_id }} voice-test/*.mp3   # one folder per test run
       - uses: actions/upload-artifact@v4
         with:
           name: voice-test

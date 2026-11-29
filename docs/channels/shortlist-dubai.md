@@ -1,5 +1,18 @@
 # Channel spec: Shortlist Consultancy (Dubai / Gulf) — second channel profile
 
+> **Status (Nov 2026): built as a draft profile in `channels/shortlist/`** (`"enabled": false` - nothing is scheduled
+> and Discord does not know it yet). Bible, persona, formats/series, scouting sources, look (palette + fonts),
+> rotating CTA + disclaimers, music palette and the voice shortlist (`docs/channels/shortlist-voices.md`) follow this spec.
+>
+> **Go-live checklist** (owner → Claude): 1) pick the narrator (voice shortlist); 2) create `#shortlist` in Discord and
+> give Claude the channel ID; 3) Claude sets `discord_channel_id`, `enabled: true`, uncomments the Shortlist cron lines
+> in `daily.yml` / `scheduler.yml`, regenerates `worker/src/channels.json`; 4) `/profile` then `/scout` in `#shortlist`,
+> make one reel to the video; 5) add `META_PAGE_TOKEN_SHORTLIST`, `META_PAGE_ID_SHORTLIST`, `IG_USER_ID_SHORTLIST`;
+> 6) legal check on UAE Media Council licensing before the first promotional post.
+>
+> Not built yet from this spec: ivory paper/collage variant of the cut-out style, map shots, Google-Trends/Reddit/
+> YouTube signals as live sources (the Scout searches them itself), Arabic/Hindi versions, lead tracking.
+
 Build AFTER the channel-profile refactor (`docs/MULTI_CHANNEL_PLAN.md`) as `channels/shortlist/`.
 Owner: Shortlist Consultancy FZE · website shortlist.ae · Instagram + Facebook: shortlist.consultancy.
 

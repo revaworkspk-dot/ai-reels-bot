@@ -88,3 +88,18 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     schemas, models, Discord cards, storage paths and the EDL; engine changes must keep it green or re-capture on purpose.
 48. **Scheduler minutes stay flat** — the slot scheduler publishes the AI queue itself and starts a separate publish
     job for another channel only when that channel has something queued.
+
+## Channel #2 build (Shortlist, Nov 2026)
+49. **Shortlist is committed as a draft channel (`"enabled": false`)** — no scout, no slots, not in the Discord Worker,
+    no extra GitHub minutes until the owner supplies a Discord channel and picks a narrator. Its cron lines sit
+    commented in `daily.yml` / `scheduler.yml`.
+50. **UAE rules live in the bible + Critic variables, not in a dial** — strictness is this channel's default, so
+    `/dial sensitivity` cannot loosen it by accident. "My take" becomes **"From our desk:"** (we, not I).
+51. **CTA and disclaimers are added to captions by code** (rotating CTA, footer `shortlist.ae`, "Educational content,
+    not financial/legal advice." on money pillars) — never left to the Writer. `/dial cta` overrides the rotation.
+52. **Look is theme-driven**: fonts (Cormorant Garamond + Inter bundled, OFL), calm background, low grain, no scanlines,
+    no glitch cuts are options in `look.json`; the AI channel's frames are pixel-identical to before.
+53. **Scout sources are Google-News RSS queries restricted to official and major UAE outlets** plus two outlet feeds —
+    stable URLs, covers WAM / media offices / regulators. The breaking watcher only alerts on fresh *official* items.
+54. **Narrator: shortlist of 7 library voices, owner picks by ear**; free previews first, paid like-for-like test only
+    after the owner's OK. Provisional voice: Patrick International Narration.

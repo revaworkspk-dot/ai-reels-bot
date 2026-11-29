@@ -12,6 +12,10 @@ on:
         description: 'Channel id (blank = every channel with the watcher on)'
         required: false
         default: ''
+      dry_run:
+        description: 'Only list the live trend signals the Scout would see (tests the sources in scout.json; no alerts, nothing saved)'
+        type: boolean
+        default: false
 
 jobs:
   watch:
@@ -36,6 +40,10 @@ jobs:
           ONLY: ${{ inputs.channel }}
           CRON: ${{ github.event.schedule }}
         run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            CHANNEL="${ONLY:-ai}" python pipeline/trends.py | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           CHANNELS="${ONLY:-$(python3 pipeline/profile.py due breaking "$CRON")}"
           rc=0
           for c in $CHANNELS; do

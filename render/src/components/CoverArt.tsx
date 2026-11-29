@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Theme} from '../types';
 import {asset} from '../util';
-import {DISPLAY_FONT} from './Fonts';
+import {DISPLAY_FONT, themeVars} from './Fonts';
 
 export type CoverProps = {
   text: string; // 2-4 words; *word* = highlighted
@@ -28,7 +28,7 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
   const zoom = animated ? interpolate(f, [0, 60], [1.12, 1.02], {extrapolateRight: 'clamp'}) : 1.05;
   const left = layout === 'left';
   return (
-    <AbsoluteFill style={{background: '#020703', overflow: 'hidden'}}>
+    <AbsoluteFill style={{background: theme.coverBg ?? '#020703', overflow: 'hidden', ...themeVars(theme)}}>
       {texture ? (
         <AbsoluteFill style={{transform: `scale(${zoom})`}}>
           <Img src={asset(texture)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'grayscale(1) contrast(1.35) brightness(0.55)'}} />
@@ -36,7 +36,7 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
           <AbsoluteFill style={{background: `radial-gradient(circle at ${left ? '30%' : '50%'} 60%, ${theme.primary}55, transparent 60%)`, mixBlendMode: 'screen'}} />
         </AbsoluteFill>
       ) : (
-        <AbsoluteFill style={{background: `radial-gradient(circle at 50% 55%, ${theme.primary}55, #020703 70%)`}} />
+        <AbsoluteFill style={{background: `radial-gradient(circle at 50% 55%, ${theme.primary}55, ${theme.coverBg ?? '#020703'} 70%)`}} />
       )}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.75) 100%)'}} />
 
@@ -66,7 +66,7 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
           const hot = w.includes('*');
           const clean = w.replace(/\*/g, '');
           return (
-            <span key={i} style={{fontFamily: DISPLAY_FONT, fontSize: left ? (clean.length > 7 ? 150 : 190) : (clean.length > 7 ? 140 : 170), lineHeight: 0.98,
+            <span key={i} style={{fontFamily: DISPLAY_FONT, fontSize: (left ? (clean.length > 7 ? 150 : 190) : (clean.length > 7 ? 140 : 170)) * (theme.coverScale ?? theme.displayScale ?? 1), lineHeight: 0.98,
               textAlign: left ? 'right' : 'center',
               ...(hot ? {background: theme.accent, color: theme.emphasisText, padding: '0 18px', boxShadow: `0 0 40px ${theme.accent}99, 8px 10px 0 #000`}
                 : {color: 'white', WebkitTextStroke: '10px #000', paintOrder: 'stroke fill', textShadow: '8px 10px 0 #000'})}}>{clean}</span>
