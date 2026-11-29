@@ -27,12 +27,10 @@ REAL-WORLD SHOTS (connect the story to the physical world):
   pages, e.g. aboutamazon.com, corporate.bestbuy.com, openai.com/index/...) and optional `highlight_text` (exact phrase).
 - `photo`: a real object, product, building or place (warehouse, store, data center, robot, device, HQ).
   `query` (what to find, e.g. "Amazon fulfillment center robots"), `domain` (the company's official site if any).
-- `broll`: real stock footage of a generic real-world scene. `query` (2-4 words, e.g. "warehouse robots",
-  "data center servers", "crowded city street", "phone scrolling").
 - `collage`: 2-4 real elements arranged like a paper cut-out collage (a person + their company logo + a building/product).
   `elements`: [{kind: person|logo|photo, name, domain?, query?, label?}].
 Set `real: true` on every beat whose visual is a real thing (screenshot, website, logo, logo_vs, person, versus, photo,
-broll, collage, stat). AT LEAST HALF of the beats must be real. If the script names a real company, product, person or
+collage, stat). Do NOT use `broll` (generic stock footage breaks the channel's feel). AT LEAST HALF of the beats must be real. If the script names a real company, product, person or
 place, its beat MUST use a real shot - never `image`/`ai_video` for real brands, products or people.
 `image` / `ai_video` prompts must never contain real brand names, logos or real people.
 

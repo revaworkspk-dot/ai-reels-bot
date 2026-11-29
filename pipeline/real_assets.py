@@ -20,9 +20,12 @@ import requests
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
 WIKI_UA = {"User-Agent": "ai-reels-bot/0.2 (https://github.com/revaworkspk-dot/ai-reels-bot; educational shorts) python-requests"}
 SI_VERSION = "16.38.1"
-SAFE_PHOTO_HOSTS = ("wikimedia.org", "wikipedia.org", "pexels.com", "pixabay.com", "unsplash.com", "staticflickr.com")
+SAFE_PHOTO_HOSTS = ("wikimedia.org", "wikipedia.org", "pexels.com", "unsplash.com", "staticflickr.com")
 BLOCK_WORDS = re.compile(r"captcha|robot check|are you a robot|access denied|verify you are human|unusual traffic|"
-                         r"pardon our interruption|request blocked|403 forbidden|enable javascript and cookies", re.I)
+                         r"pardon our interruption|request blocked|403 forbidden|enable javascript and cookies|"
+                         r"performing security verification|security check|checking your browser|just a moment|"
+                         r"attention required|cloudflare ray id|ddos protection|please wait while we verify|"
+                         r"subscribe to continue|sign in to continue|you have reached your limit", re.I)
 
 
 def host(url: str) -> str:
@@ -90,18 +93,12 @@ def openverse_images(query: str) -> list[dict]:
              f"CC {x.get('license', '').upper()} {x.get('license_version', '')}".strip()} for x in r.json().get("results", [])]
 
 
-def pixabay_photos(query: str) -> list[dict]:
-    key = os.environ.get("PIXABAY_API_KEY")
-    if not key:
-        return []
-    r = _get("https://pixabay.com/api/", params={"key": key, "q": query, "image_type": "photo", "safesearch": "true", "per_page": 10})
-    return [{"img": h["largeImageURL"], "credit": "Pixabay"} for h in (r.json().get("hits", []) if r else [])]
-
-
 def sticker(query: str, out: Path) -> dict | None:
-    """Generic object/animal cut-out for visual punchlines: Pixabay -> Openverse -> Pexels, background removed."""
-    cands = [(x["img"], x["credit"]) for x in pixabay_photos(query)[:5]] + \
-            [(x["img"], x["credit"]) for x in openverse_images(query)[:4]] + [(x["img"], x["credit"]) for x in pexels_photos(query)[:3]]
+    """Generic object/animal cut-out for visual punchlines: Openverse -> Wikimedia, background removed."""
+    cands = [(x["img"], x["credit"]) for x in openverse_images(query)[:6]]
+    for it in brave_images(f"{query} site:commons.wikimedia.org")[:4]:
+        if any(h in host(it["img"]) for h in SAFE_PHOTO_HOSTS):
+            cands.append((it["img"], "Wikimedia Commons"))
     for img, credit in cands:
         hdrs = WIKI_UA if any(h in host(img) for h in ("wikimedia.org", "flickr.com")) else UA
         try:
@@ -377,13 +374,6 @@ def broll(query: str, out: Path) -> dict | None:
                 break
     if not picks and SPACE_RE.search(query):
         picks += [(v["url"], True, v["credit"]) for v in nasa_media(query, "video")[:3]]
-    pkey = os.environ.get("PIXABAY_API_KEY")
-    if not picks and pkey:
-        r = _get("https://pixabay.com/api/videos/", params={"key": pkey, "q": query, "per_page": 10, "safesearch": "true"})
-        for h in (r.json().get("hits", []) if r else []):
-            v = (h.get("videos") or {}).get("large") or (h.get("videos") or {}).get("medium")
-            if v and v.get("url"):
-                picks.append((v["url"], (v.get("width") or 0) > (v.get("height") or 0), "Pixabay"))
     for link, landscape, credit in picks[:4]:
         r = _get(link, headers=UA, timeout=90)
         if r and len(r.content) < 60_000_000:
@@ -399,23 +389,31 @@ TEXTURE_QUERY = {"money": "dollar bills cash", "servers": "server room data cent
                  "factory": "factory industry", "stock market": "stock market chart", "newspaper": "newspaper headlines"}
 
 
-def texture(kind: str, out: Path) -> dict | None:
-    """Full-bleed backdrop photo for covers (tinted green in the template). Pixabay -> Openverse."""
-    import random
-    q = TEXTURE_QUERY.get(kind, kind)
-    urls = []
-    key = os.environ.get("PIXABAY_API_KEY")
-    if key:
-        r = _get("https://pixabay.com/api/", params={"key": key, "q": q, "image_type": "photo", "orientation": "vertical",
-                                                     "safesearch": "true", "per_page": 20})
-        urls = [h["largeImageURL"] for h in (r.json().get("hits", []) if r else [])]
-    if not urls:
-        urls = [x["img"] for x in openverse_images(q)]
-    random.shuffle(urls)
-    for u in urls[:5]:
-        r = _get(u, headers=WIKI_UA if "flickr" in u or "wiki" in u else UA)
-        if r:
-            p = save_image(r.content, out, 700)
-            if p:
-                return {"src": p.name}
-    return None
+def texture(kind: str, out: Path, el=None) -> dict | None:
+    """Cover backdrop from the channel's AI texture library (generated once per kind, cached in R2)."""
+    media = os.environ.get("R2_PUBLIC_BASE", "https://media.reva-works.com")
+    kind = kind if kind in TEXTURE_QUERY else "servers"
+    url = f"{media}/library/textures/{kind.replace(' ', '_')}.png"
+    r = _get(url)
+    if r and _valid_image(r.content, 500)[0]:
+        p = out.with_suffix(".png")
+        p.write_bytes(r.content)
+        return {"src": p.name}
+    if el is None:
+        return None
+    try:  # first use of this texture: generate it once in the channel style and cache it in the library
+        data, _ = el.image(f"full-frame close-up texture of {TEXTURE_QUERY[kind]}, high detail, dramatic contrast, "
+                           f"no people, no text, no logos, vertical 9:16 background")
+        p = out.with_suffix(".png")
+        p.write_bytes(data)
+        import subprocess
+        lib = out.parent / "textures"
+        lib.mkdir(exist_ok=True)
+        (lib / f"{kind.replace(' ', '_')}.png").write_bytes(data)
+        subprocess.run(["scripts/publish-to-r2.sh", "library/textures", str(lib / f"{kind.replace(' ', '_')}.png")], check=False,
+                       env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"}, stdout=subprocess.DEVNULL)
+        print(f"texture '{kind}' generated and cached in the library")
+        return {"src": p.name, "generated": True}
+    except Exception as e:  # noqa: BLE001
+        print(f"texture generation failed: {e}")
+        return None

@@ -184,7 +184,8 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     res = A.ai_video(el, b["visual_prompt"], out)
                     spent += COST["video6s"]
                 elif kind == "screenshot" and b.get("url"):
-                    res = A.screenshot(b["url"], b.get("highlight_text", ""), out, browser)
+                    # same protected capture as websites: bot walls detected -> Internet Archive -> skip
+                    res = R.website(b["url"], b.get("highlight_text", ""), out, browser)
                 elif kind == "person" and b.get("person_name"):
                     res = A.person_photo(b["person_name"], out)
                 elif kind == "versus" and b.get("person_name") and b.get("person_name_b"):
@@ -205,7 +206,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                 elif kind == "photo" and (b.get("query") or b.get("text")):
                     res = R.real_photo(b.get("query") or se.TAG.sub("", b["text"]), b.get("domain", ""), out)
                 elif kind == "broll" and b.get("query"):
-                    res = R.broll(b["query"], out)
+                    res = R.broll(b["query"], out)  # Pexels only (Pixabay removed); usually falls back below
                 elif kind == "collage" and b.get("elements"):
                     els = []
                     for j, e in enumerate(b["elements"][:4]):
@@ -311,7 +312,7 @@ def cover_assets(script: dict) -> dict | None:
             r = R.logo(c["brand"], GEN / "cover_logo")
             if r:
                 out["logo"] = f"gen/{r['src']}"
-        r = R.texture(c.get("texture", "servers"), GEN / "cover_texture")
+        r = R.texture(c.get("texture", "servers"), GEN / "cover_texture", el=ElevenLabs())
         if r:
             out["texture"] = f"gen/{r['src']}"
     except Exception as e:  # noqa: BLE001
