@@ -323,3 +323,30 @@ def test_logo_fallback_uses_the_lines_connector(monkeypatch, tmp_path):
     b = {"shot": "logo_vs", "brand": "DIFC", "brand_b": "ADGM", "text": "DIFC and ADGM"}
     res = mr.logo_fallback(b, 2, tmp_path / "beat2")
     assert b["shot"] == "collage" and [e["label"] for e in res["elements"]] == ["DIFC", "ADGM"]
+
+
+def test_frame_review_builds_one_task_for_all_frames(monkeypatch, tmp_path):
+    import shutil as sh
+    from pipeline import frame_review as fr
+    import pipeline.claude_cli as cc
+    edl = {"words": [{"text": "DIFC", "start": 3.3, "end": 3.6}, {"text": "&", "start": 3.6, "end": 3.7},
+                     {"text": "ADGM", "start": 3.7, "end": 4.0}],
+           "shots": [{"type": "cover", "start": 0, "end": 3.2, "cover": {"text": "MAINLAND *OPEN*"}},
+                     {"type": "hook", "start": 3.2, "end": 6.0, "text": "DIFC VS ADGM"},
+                     {"type": "takeaway", "start": 6.0, "end": 8.8}]}
+    shots = fr.shot_lines(edl)
+    assert [s["line"] for s in shots] == ["(no voice)", "DIFC & ADGM", "(closing SAVE THIS card)"]
+    assert all(s["start"] < s["at"] < s["end"] for s in shots)
+    monkeypatch.setattr(fr, "FRAMES", tmp_path)
+    monkeypatch.setattr(fr, "grab", lambda video, sh_: [{**s, "file": str(tmp_path / f"shot{s['n']}.jpg")} for s in sh_])
+    monkeypatch.setattr(sh, "which", lambda x: "/usr/bin/ffmpeg")
+    calls = []
+
+    def fake(role, task, schema, **kw):
+        calls.append((role, task, kw))
+        return {"verdict": "fix before publishing", "notes": [{"shot": 2, "issue": "Says VS but the voice says and."}]}
+    monkeypatch.setattr(cc, "run_agent", fake)
+    notes = fr.review(tmp_path / "reel.mp4", edl, {"title": "T", "lesson": "L"})
+    assert len(calls) == 1 and calls[0][0] == "checker" and calls[0][2]["tools"] == "Read"
+    assert "Shot 2 (hook, 3.2-6.0s)" in calls[0][1] and 'Voice during this shot: "DIFC & ADGM"' in calls[0][1]
+    assert notes == ["👁️ 3s: Says VS but the voice says and."]

@@ -166,6 +166,13 @@ jobs:
           for c in a b; do
             [ -f public/gen/cover-$c.json ] && npx remotion still Cover out/cover-$c.png --props=public/gen/cover-$c.json || true
           done
+      - name: Frame review (Claude checks one frame per shot - Max subscription, no credits)
+        if: (inputs.mode == 'full' || inputs.resume_run_id != '') && hashFiles('render/out/reel.mp4') != ''
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          python pipeline/frame_review.py
       - name: Publish links (R2)
         if: always()
         env:

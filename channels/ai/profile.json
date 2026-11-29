@@ -102,5 +102,6 @@
     "critic_rules": "no invented quotes, no religion, conspiracy content framed as theory vs reality, no medical/financial advice.",
     "critic_energy": "the narration must sound like a hype Shorts narrator (5–8 v3 tags, punchy punctuation). Rewrite flat lines.",
     "critic_prompt_cleanup": "remove horror clichés and neon/green from prompts."
-  }
+  },
+  "frame_review": true
 }

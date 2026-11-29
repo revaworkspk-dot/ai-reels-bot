@@ -289,5 +289,6 @@
         "replace": "\\1 dirhams"
       }
     ]
-  }
+  },
+  "frame_review": true
 }
