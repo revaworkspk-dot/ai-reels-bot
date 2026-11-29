@@ -93,5 +93,14 @@
     "hook_style": "contrarian",
     "caption_style": null,
     "series": "AI vs JOBS"
+  },
+  {
+    "title": "Meta's AI is phoning restaurants, and owners are hanging up",
+    "pillar": "dark_side",
+    "date": "2026-11-29",
+    "format": "investigation",
+    "hook_style": "question",
+    "caption_style": null,
+    "series": "AI FAIL OF THE WEEK"
   }
 ]
