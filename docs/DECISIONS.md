@@ -142,3 +142,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     the mainland?") and "Talk to Shortlist · shortlist.ae", with a sonic logo (generated once, cached at
     `library/brand/shortlist/sting.mp3`) while the reel's music fades out. The last spoken line is a bridge to it.
     No "DM us SETUP", no keywords, no "link in bio". Takeaways stay in the caption. AI channel unchanged.
+65. **Highlighted text must be readable** (owner: the zoom left the highlight far away and tiny) — website captures are
+    taken at 2x pixels, the highlight box is the exact phrase (not its whole paragraph), and after the highlighter
+    starts the page zooms (up to 3.2x) onto the phrase and straightens, inside the browser frame. Both channels.

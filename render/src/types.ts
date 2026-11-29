@@ -34,6 +34,7 @@ export type Shot = {
   // screenshot: highlight box in % of the screenshot (0-100)
   highlight?: {x: number; y: number; w: number; h: number; delay?: number};
   tilt?: 'left' | 'right';
+  aspect?: number; // screenshot: image height / width (default 0.75 = 1200x900 capture)
   // cutout
   name?: string;
   role?: string;

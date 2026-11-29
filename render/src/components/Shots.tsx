@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Shot, Theme} from '../types';
-import {asset} from '../util';
+import {asset, highlightZoom} from '../util';
 import {CameraMotion} from './Motion';
 import {CollageShot, LogoShot, LogoVsShot, PhotoShot, WebsiteShot} from './RealShots';
 import {CoverArt} from './CoverArt';
@@ -76,6 +76,8 @@ export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
   const dir = shot.tilt === 'right' ? -1 : 1;
   const hl = shot.highlight;
   const hlP = hl ? interpolate(f, [(hl.delay ?? 0.4) * fps, (hl.delay ?? 0.4) * fps + 12], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}) : 0;
+  const zoom = highlightZoom(hl, 1000, 1000 * (shot.aspect ?? 0.75), f, fps);
+  const tilt = 1 - zoom.p; // straighten the page while zooming in, so the phrase reads flat
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
       <Img src={asset(shot.src!)} style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(50px) brightness(0.32) saturate(1.6)', transform: 'scale(1.3)'}} />
@@ -83,9 +85,10 @@ export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', perspective: 1800}}>
         <div style={{
           width: 1000, marginTop: -300, borderRadius: 22, overflow: 'hidden', position: 'relative',
-          transform: `translateY(${(1 - enter) * 900}px) rotateY(${dir * -13 * (0.6 + 0.4 * enter)}deg) rotateX(7deg) rotateZ(${dir * -2}deg) scale(${push})`,
+          transform: `translateY(${(1 - enter) * 900}px) rotateY(${dir * -13 * (0.6 + 0.4 * enter) * tilt}deg) rotateX(${7 * tilt}deg) rotateZ(${dir * -2 * tilt}deg) scale(${push})`,
           boxShadow: `0 0 0 3px ${theme.primary}aa, 0 0 60px ${theme.primary}66, 0 60px 120px rgba(0,0,0,0.8)`,
         }}>
+          <div style={{position: 'relative', ...zoom.style}}>
           <Img src={asset(shot.src!)} style={{width: '100%', display: 'block'}} />
           {hl ? (
             <div style={{
@@ -99,6 +102,7 @@ export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
               border: `4px solid ${theme.secondary}`, borderRadius: 10, boxShadow: `0 0 24px ${theme.secondary}`, opacity: hlP,
             }} />
           ) : null}
+          </div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

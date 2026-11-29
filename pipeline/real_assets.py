@@ -305,6 +305,41 @@ def _blocked(page) -> bool:
     return len(text.strip()) < 300 or bool(BLOCK_WORDS.search(page.title() + " " + text[:1500]))
 
 
+_PHRASE_JS = """(phrase) => {
+  const words = phrase.trim().split(/\\s+/).map(w => w.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'));
+  if (!words.length) return null;
+  const re = new RegExp(words.join('\\\\s+'), 'i');
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = walker.nextNode())) {
+    const m = re.exec(n.textContent);
+    if (!m) continue;
+    const el = n.parentElement;
+    if (!el || !el.offsetParent) continue;
+    el.scrollIntoView({block: 'center'});
+    const r = document.createRange();
+    r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+    const b = r.getBoundingClientRect();
+    if (b.width < 4 || b.height < 4) continue;
+    return {x: b.left, y: b.top, width: b.width, height: b.height};
+  }
+  return null;
+}"""
+
+
+def _phrase_box(page, phrase: str) -> dict | None:
+    """Viewport box of exactly the phrase's words (not its whole paragraph), scrolled to the middle of the screen."""
+    try:
+        box = page.evaluate(_PHRASE_JS, phrase)
+        if box:
+            page.wait_for_timeout(400)
+            box = page.evaluate(_PHRASE_JS, phrase) or box  # re-measure after the scroll settled
+        return box
+    except Exception as e:  # noqa: BLE001
+        print(f"phrase box failed: {str(e)[:120]}")
+        return None
+
+
 def website(url: str, phrase: str, out: Path, browser) -> dict | None:
     """Capture the real page; if blocked (captcha/error/empty) fall back to the Internet Archive copy."""
     captured = datetime.now(timezone.utc).strftime("%b %d, %Y")
@@ -314,7 +349,9 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
     if ts:
         attempts.append(("archive", f"https://web.archive.org/web/{ts}if_/{url}"))
     for via, target in attempts:
-        ctx = browser.new_context(viewport={"width": 1200, "height": 1500}, user_agent=UA["User-Agent"], locale="en-US")
+        # 2x pixels: the template zooms into the highlighted phrase, so the capture must stay sharp at 3x
+        ctx = browser.new_context(viewport={"width": 1200, "height": 1500}, device_scale_factor=2, user_agent=UA["User-Agent"],
+                                  locale="en-US")
         page = ctx.new_page()
         try:
             resp = page.goto(target, wait_until="domcontentloaded", timeout=35000)
@@ -328,9 +365,9 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
             if (resp and resp.status >= 400) or _blocked(page):
                 print(f"website {via} blocked/empty: {target}")
                 continue
-            box = None
-            if phrase:
-                try:
+            box = _phrase_box(page, phrase) if phrase else None  # tight box around just the phrase
+            if phrase and not box:
+                try:  # fallback: the element that contains the phrase (can be a whole paragraph)
                     loc = page.get_by_text(phrase, exact=False).first
                     loc.scroll_into_view_if_needed(timeout=4000)
                     page.wait_for_timeout(500)

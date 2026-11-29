@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {CollageElement, Shot, Theme} from '../types';
-import {asset} from '../util';
+import {asset, highlightZoom} from '../util';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 
 type Style = 'paper' | 'neon';
@@ -109,11 +109,12 @@ export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
   const hl = shot.highlight;
   const hlP = hl ? interpolate(f, [(hl.delay ?? 0.5) * fps, (hl.delay ?? 0.5) * fps + 12], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}) : 0;
   const host = (shot.url || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  const zoom = highlightZoom(hl, 980, 980 * 0.75, f, fps); // page capture is 1200x900 -> 980 wide in the window
   return (
     <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', perspective: 1800}}>
       <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 35%, ${theme.primary}2a, transparent 60%)`}} />
       <div style={{width: 980, marginTop: -280, borderRadius: 20, overflow: 'hidden', background: '#1e1f22',
-        transform: `translateY(${(1 - enter) * 900}px) rotateX(6deg) rotateY(-8deg) scale(${push})`,
+        transform: `translateY(${(1 - enter) * 900}px) rotateX(${6 * (1 - zoom.p)}deg) rotateY(${-8 * (1 - zoom.p)}deg) scale(${push})`,
         boxShadow: `0 0 0 3px ${theme.primary}99, 0 0 60px ${theme.primary}55, 0 60px 120px rgba(0,0,0,.8)`}}>
         <div style={{height: 70, display: 'flex', alignItems: 'center', gap: 14, padding: '0 22px', background: '#2b2d31'}}>
           {['#ff5f57', '#febc2e', '#28c840'].map((c) => <div key={c} style={{width: 18, height: 18, borderRadius: 9, background: c}} />)}
@@ -122,9 +123,11 @@ export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
             <span style={{color: theme.primary}}>🔒</span>{host}
           </div>
         </div>
-        <div style={{position: 'relative'}}>
-          <Img src={asset(shot.src!)} style={{width: '100%', display: 'block'}} />
-          {hl ? <div style={{position: 'absolute', left: `${hl.x}%`, top: `${hl.y}%`, width: `${hl.w * hlP}%`, height: `${hl.h}%`, background: `${theme.accent}99`, mixBlendMode: 'multiply', borderRadius: 6}} /> : null}
+        <div style={{position: 'relative', overflow: 'hidden'}}>
+          <div style={{position: 'relative', ...zoom.style}}>
+            <Img src={asset(shot.src!)} style={{width: '100%', display: 'block'}} />
+            {hl ? <div style={{position: 'absolute', left: `${hl.x}%`, top: `${hl.y}%`, width: `${hl.w * hlP}%`, height: `${hl.h}%`, background: `${theme.accent}99`, mixBlendMode: 'multiply', borderRadius: 6}} /> : null}
+          </div>
         </div>
       </div>
       <div style={{position: 'absolute', top: 1110, fontFamily: BODY_FONT, fontWeight: 800, fontSize: 26, color: '#ffffffaa', letterSpacing: 2, opacity: enter}}>
