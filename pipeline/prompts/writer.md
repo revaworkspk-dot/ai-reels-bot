@@ -47,7 +47,9 @@ place: omit `location`. Never pick a city just for reach.
 COVER (thumbnail): fill `cover` with
 - `text`: 2-4 words, UPPERCASE, a question or shock that makes people tap, one *highlighted* word
   ("DID NVIDIA *LEAK* IT?", "AI *LIED* TO US", "$177K IN *2 HOURS*"). Must be true to the story, never misleading.
-- `person`: the real public figure at the centre (face = most taps), if there is one.
+- `object`: the physical thing the story is about (AI toy, robot, chip, phone, car) - this is the DEFAULT cover hero.
+- `person`: ONLY if a globally recognisable figure IS the story (Musk, Altman, Huang, Zuckerberg). Never a local
+  official, regulator or lesser-known person as the cover hero - a global viewer must recognise the hero instantly.
 - `brand`: the main company/product, if any.
 - `texture`: the backdrop that fits the story (money for finance, servers for compute, documents for leaks/conspiracy...).
 

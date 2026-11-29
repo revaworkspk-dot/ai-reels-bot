@@ -198,6 +198,8 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     res = R.website(b["url"], b.get("highlight_text", ""), out, browser)
                 elif kind == "person" and b.get("person_name"):
                     res = A.person_photo(b["person_name"], out)
+                    if res and not R.single_subject(GEN / res["src"]):
+                        res = None
                 elif kind == "versus" and b.get("person_name") and b.get("person_name_b"):
                     ra = A.person_photo(b["person_name"], GEN / f"beat{i}a")
                     rb = A.person_photo(b["person_name_b"], GEN / f"beat{i}b")
@@ -320,9 +322,13 @@ def cover_assets(script: dict) -> dict | None:
         return None
     out = {"text": c["text"]}
     try:
-        if c.get("person"):
+        if c.get("person"):  # globally famous figure who IS the story
             r = A.person_photo(c["person"], GEN / "cover_person")
-            if r:
+            if r and R.single_subject(GEN / Path(r["src"]).name):
+                out["person"] = f"gen/{r['src']}"
+        if not out.get("person") and c.get("object"):  # default hero: the thing the story is about
+            r = R.sticker(c["object"], GEN / "cover_object")
+            if r and r.get("cut"):
                 out["person"] = f"gen/{r['src']}"
         if c.get("brand"):
             r = R.logo(c["brand"], GEN / "cover_logo")

@@ -83,7 +83,8 @@ SCRIPT = {
         "sources": {"type": "array", "items": SOURCE, "minItems": 1},
         "cover": {"type": "object", "description": "Thumbnail/cover design", "properties": {
             "text": {"type": "string", "description": "2-4 words, UPPERCASE, one *highlighted* word, e.g. 'DID AI *CHEAT*?'"},
-            "person": {"type": "string", "description": "Full name of the real public figure at the heart of the story, if any"},
+            "object": {"type": "string", "description": "The physical thing the story is about, as a photo query (e.g. 'AI teddy bear toy', 'humanoid robot', 'Nvidia GPU chip') - the default cover hero"},
+            "person": {"type": "string", "description": "ONLY a globally recognisable figure who IS the story (Musk, Altman, Huang...). Leave empty for local officials / lesser-known people"},
             "brand": {"type": "string", "description": "Company/product brand for a logo, if any"},
             "texture": {"type": "string", "enum": ["money", "servers", "documents", "code", "city", "chips", "robots", "space",
                                                     "crowd", "phone", "factory", "stock market", "newspaper"]}},

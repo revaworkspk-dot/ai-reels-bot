@@ -417,3 +417,30 @@ def texture(kind: str, out: Path, el=None) -> dict | None:
     except Exception as e:  # noqa: BLE001
         print(f"texture generation failed: {e}")
         return None
+
+
+def single_subject(path: Path) -> bool:
+    """Keep only the largest subject in a cut-out (drops a second person/object); reject group shots."""
+    try:
+        import numpy as np
+        from PIL import Image
+        from scipy import ndimage
+        im = Image.open(path).convert("RGBA")
+        a = np.array(im)
+        mask = a[:, :, 3] > 40
+        lab, n = ndimage.label(mask)
+        if n == 0:
+            return False
+        sizes = ndimage.sum(mask, lab, range(1, n + 1))
+        keep = lab == (int(np.argmax(sizes)) + 1)
+        a[:, :, 3] = np.where(keep, a[:, :, 3], 0)
+        ys, xs = np.where(keep)
+        h, w = ys.max() - ys.min(), xs.max() - xs.min()
+        if w > h * 1.15:  # much wider than tall = likely several people side by side
+            print(f"cut-out rejected as group shot: {path.name}")
+            return False
+        Image.fromarray(a).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)).save(path)
+        return True
+    except Exception as e:  # noqa: BLE001
+        print(f"single_subject check skipped: {e}")
+        return True

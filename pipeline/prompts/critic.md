@@ -25,7 +25,9 @@ Check:
 11. Teaching + growth gate: `lesson` is specific, correct and actually delivered in the narration; `takeaways` are
    2-4 facts, max 8 words, all supported; `share_line` and `comment_prompt` are strong. If the viewer learns nothing
    concrete, rewrite.
-12. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
+12. Cover hero: `cover.object` names the physical thing the story is about; `cover.person` only for a globally
+   recognisable figure who IS the story (remove local officials/lesser-known people from the cover).
+13. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
 
 Never fix a weak source by adding a caveat or "according to" to the narration - remove such hedges if present.
 Instead set `verification`:
