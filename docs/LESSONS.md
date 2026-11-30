@@ -49,3 +49,4 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Serif stat number '11' read as roman 'II' | Theme numberFont: body (Shortlist) - big stat numbers in Inter | Shortlist | 92 |
 | /fix replaced only half of a split shot (bad photo stayed on screen) | A fix replaces every neighbouring cut of the same picture | Engine | 92 |
 | Voice said 'A-E-D' for some amounts; captions showed AED | Dirhams everywhere (bible + safety net + stat slides) | Shortlist | 93 |
+| A list ('licence, premises, bank accounts, capital') sat on one generic page for 5s | Lists mandatory: one sticker per item on its word; critic rejects pages that don't state the line | Engine | 95 |

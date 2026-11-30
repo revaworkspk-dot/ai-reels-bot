@@ -68,11 +68,16 @@ launches), triumphant (genuine wins). Dark emotions NEVER get upbeat dance music
 VISUAL PUNCHLINES (show, don't tell): scan every beat for vivid concrete images, metaphors and quotes ("cows of the
 future", "a flood of junk", "printing money", "a black box", "pulling the plug") and add `stickers` on that beat:
 `word` (the exact word it pops in on), `query` (the literal thing to show - a real object/animal/thing, 1-3 words),
-`sfx` (the matching sound, mickey-mousing: cow -> "cow moo", money -> "cash register cha-ching"). 2-4 sticker moments per reel.
+`sfx` (the matching sound, mickey-mousing: cow -> "cow moo", money -> "cash register cha-ching"). 2-4 metaphor sticker moments per reel
+(spoken lists below come on top of these).
 `query` is ONE everyday object a viewer recognises instantly ("box of matches", "kitchen knife", "pills", "cow") - never
 a brand, a place, a person or an abstract idea; the sticker is made as a clean cut-out of exactly that object.
-LISTS: when the line names things in a row ("matches, knives and pills"), give EACH item its own sticker on its own
-word (max 3 per beat) - they pop one by one in a row and stay until the beat ends, each with its own sound.
+LISTS (mandatory, not limited by the 2-4 above): whenever a line names two or more concrete things in a row
+("matches, knives and pills", "a licence, premises, bank accounts and capital"), give EACH item its own sticker on its
+own word (max 4 per beat) - they pop one by one and stay until the beat ends, each with its own sound. The item's
+`query` is the everyday object that stands for it (licence -> "official certificate document", premises -> "modern
+office building", bank account -> "bank card", capital -> "stack of banknotes"). A list is never left on one still
+picture.
 NEVER put stickers on beat 0 (the hook/cover must read instantly).
 `placement`: "free" (default) - the editor puts it in empty space and never covers text, captions or faces that are
 still being read. Use "on" + `target` only when covering IS the joke (a "FAKE" stamp landing on a headline, a
@@ -85,5 +90,8 @@ SHOW WHAT IS SAID (visual matching - most important rule for shots):
 - `image`/`ai_video` prompts must be LITERAL scenes of the line, never symbolic ("a corporate boardroom, executives
   around a table, every hand raised in a vote" - NOT "a door left open, the point of no return").
 - Metaphors and figures of speech go to `stickers`, never to full-screen images.
+- A `website`/`screenshot` shot is only right when that page visibly SAYS what the line says: its `highlight_text` is
+  the exact sentence on the page that backs the line. A generic landing/application page under a specific claim is
+  wrong - pick the page that states it, or another shot type.
 - Write prompts as realistic editorial photos (subject, setting, action, camera). No horror clichés (abandoned
   corridors, creepy doors, skulls). {{prompt_grade_note}}

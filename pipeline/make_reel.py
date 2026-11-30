@@ -323,7 +323,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     spent += scost
     # Visual punchlines: verified cut-outs (sticker library -> AI -> checked search) popping on their words
     stickers = []
-    for j, (bi, st, at) in enumerate(sound.sticker_times(script, words)[:6]):
+    for j, (bi, st, at) in enumerate(sound.sticker_times(script, words)[:10]):  # lists (up to 4 a beat) + metaphors
         try:
             r = R.sticker(st["query"], GEN / f"sticker{j}", el=el)
             spent += (r or {}).get("credits", 0)

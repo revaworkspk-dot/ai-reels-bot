@@ -39,7 +39,7 @@ BEAT = {
                                              "logo", "logo_vs", "website", "photo", "broll", "collage"]},
         "real": {"type": "boolean"},
         "my_take": {"type": "boolean"},
-        "stickers": {"type": "array", "maxItems": 3, "description": "Visual punchlines: literal pop-in cut-outs for vivid words. "
+        "stickers": {"type": "array", "maxItems": 4, "description": "Visual punchlines: literal pop-in cut-outs for vivid words. "
                      "A spoken list ('matches, knives and pills') = one sticker per item, each on its own word. Never on beat 0.",
                      "items": {"type": "object", "properties": {
                          "word": {"type": "string", "description": "exact word from this beat's text where it pops in"},

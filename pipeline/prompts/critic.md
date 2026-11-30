@@ -32,12 +32,15 @@ Check:
    actually followed (rewrite if the script fell back to the generic skeleton).
 9. Visual punchlines: 2-4 `stickers` across the reel; every strong metaphor/vivid image is visualised literally;
    sticker `word` must appear in that beat's text; sfx tone matches the reel's energy. Each `query` is ONE everyday
-   object (no brands/places/people/abstract words - "matches" must be "box of matches"); spoken lists get one sticker per
-   item on its own word; no stickers on beat 0; `placement: "on"` only when covering is the joke. Music `energy` matches the
+   object (no brands/places/people/abstract words - "matches" must be "box of matches"); EVERY spoken list of two or
+   more concrete things gets one sticker per item on its own word (max 4, on top of the 2-4 metaphor stickers) - a
+   list left on one still picture is an error you must fix; no stickers on beat 0; `placement: "on"` only when covering is the joke. Music `energy` matches the
    emotion of the finding (dark findings never get upbeat music).
 10. Visual matching: for EVERY beat ask "would a viewer instantly understand what this shot shows in relation to
    this line?" Rewrite any symbolic or off-topic shot (e.g. a creepy door for 'the board voted unanimously') into a
-   real shot or a literal scene; move metaphors to stickers; {{critic_prompt_cleanup}}
+   real shot or a literal scene; move metaphors to stickers; a `website`/`screenshot` whose page does not visibly state
+   the line (generic landing or application page, `highlight_text` that is a different claim or a different date) is
+   wrong - change the page, the highlight or the shot type; {{critic_prompt_cleanup}}
 11. Teaching + growth gate: `lesson` is specific, correct and actually delivered in the narration; `takeaways` are
    2-4 facts, max 8 words, all supported; `share_line` and `comment_prompt` are strong. If the viewer learns nothing
    concrete, rewrite.

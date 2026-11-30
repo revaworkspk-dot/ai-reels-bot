@@ -233,3 +233,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 94. **Owner's quiz answers (Nov 30)**: acronyms - test "A D G M" (spaces) in one clip before changing reels; lists
     become picture sequences + checker rejects pages that don't show what is said; storyboard = one card per shot
     in a Discord thread; Claude-made graphics = plan + mock frames first; Shortlist own ElevenLabs key skipped.
+95. **Spoken lists are never one still picture** (owner: "ADGM premises could have been an office cut-out"). Writer:
+    every list of 2+ concrete things gets one sticker per item on its word (max 4 a line, on top of the 2-4 metaphor
+    stickers; up to 10 a reel). Writer + critic: a website/screenshot must visibly state the line (no generic landing
+    or application page, highlight = the exact backing sentence). Engine prompts - AI golden re-captured.
