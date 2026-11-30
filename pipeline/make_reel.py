@@ -357,7 +357,9 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
         if cover.get("person") or cover.get("logo"):
             first = edl["shots"][0]
             edl["shots"][0] = {k: first[k] for k in ("start", "end")} | {"type": "cover", "hideCaptions": True,
-                                                                          "cover": {**cover, "layout": "left"}}
+                                                                          "cover": {**cover, "layout": "left"},
+                                                                          # kept so a long opening can cut to it (split_long_shots)
+                                                                          **({"beatShot": first} if first.get("src") and look.get("hook_seconds") else {})}
     real = sum(1 for s_ in edl["shots"] if s_["type"] in ("screenshot", "website", "logo", "logovs", "cutout", "vs", "photo", "collage", "stat")
                or (s_["type"] == "video" and s_.get("source")))
     summary(f"Real-world shots: **{real}/{len(edl['shots'])}**\n")

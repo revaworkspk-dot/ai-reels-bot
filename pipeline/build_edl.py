@@ -81,6 +81,25 @@ def split_long_shots(shots: list[dict], word_starts: list[float], look: dict | N
     added, i, mi = 0, 0, 0
     while i < len(shots):
         sh = shots[i]
+        if sh.get("type") == "cover" and hook_s and sh["end"] - sh["start"] > hook_s + 1.2:
+            cut = next((round(t - 0.05, 3) for t in word_starts if t - 0.05 >= sh["start"] + hook_s), None)
+            c = sh.get("cover") or {}
+            nxt = dict(sh.pop("beatShot", None) or {})  # the first beat's own picture, else the cover's hero
+            if not nxt.get("src"):
+                nxt = ({"type": "photo", "src": c["person"], "cut": True} if c.get("person") else
+                       {"type": "logo", "src": c["logo"], "name": ""} if c.get("logo") else
+                       {"type": "image", "src": c["texture"], "motion": "kenBurns"} if c.get("texture") else {})
+            if cut and nxt.get("src") and sh["end"] - cut >= 1.2:
+                for k in ("text", "hideCaptions", "entry", "transitionIn"):
+                    nxt.pop(k, None)
+                if nxt["type"] == "hook":
+                    nxt["type"] = "image"
+                nxt.update(start=cut, end=sh["end"], transitionIn="zoom")
+                sh["end"] = cut
+                shots.insert(i + 1, nxt)
+                added += 1
+            i += 1
+            continue
         limit = hook_s if sh.get("type") == "hook" else max_s
         if limit and sh.get("type") in SPLITTABLE and sh.get("src") and not sh.get("cut") \
                 and sh["end"] - sh["start"] > limit + 1.2:
