@@ -7,9 +7,15 @@ import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 
 type P = {shot: Shot; theme: Theme; dur: number};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-
-const Head: React.FC<{kicker?: string; title?: string; theme: Theme}> = ({kicker, title, theme}) => {
+// frame within the graphic: a continued half (shot.offset) picks up where the first half stopped
+const useF = (shot?: Shot): number => {
   const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  return f + Math.round((shot?.offset ?? 0) * fps);
+};
+
+const Head: React.FC<{kicker?: string; title?: string; theme: Theme; shot?: Shot}> = ({kicker, title, theme, shot}) => {
+  const f = useF(shot);
   const {fps} = useVideoConfig();
   const p = spring({frame: f, fps, config: {damping: 16}});
   return (
@@ -51,12 +57,12 @@ const Icon: React.FC<{d: string; size?: number}> = ({d, size = 84}) => (
 
 /** Items tick in one by one, each on the word that names it (shot.reveal = seconds from the shot start). */
 export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
-  const f = useCurrentFrame();
+  const f = useF(shot);
   const {fps} = useVideoConfig();
   const items = shot.items ?? [];
   return (
     <AbsoluteFill style={{padding: '230px 90px 0'}}>
-      <Head kicker={shot.kicker} title={shot.title} theme={theme} />
+      <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       {items.map((it, k) => {
         const at = (shot.reveal?.[k] ?? 0.5 + k * 0.6) * fps;
         const p = spring({frame: f - at, fps, config: {damping: 14, stiffness: 160}});
@@ -79,13 +85,13 @@ export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
 
 /** Numbered steps; each lights up on its word, the connecting line fills as they do. */
 export const StepsShot: React.FC<P> = ({shot, theme}) => {
-  const f = useCurrentFrame();
+  const f = useF(shot);
   const {fps} = useVideoConfig();
   const steps = shot.steps ?? [];
   const lit = steps.filter((_, k) => f >= (shot.reveal?.[k] ?? 0.5 + k * 0.8) * fps).length;
   return (
     <AbsoluteFill style={{padding: '230px 90px 0'}}>
-      <Head kicker={shot.kicker} title={shot.title} theme={theme} />
+      <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       <div style={{position: 'relative'}}>
         <div style={{position: 'absolute', left: 58, top: 60, width: 6, height: Math.max(0, steps.length - 1) * 212, background: `${theme.primary}30`}} />
         <div style={{position: 'absolute', left: 58, top: 60, width: 6, height: Math.max(0, lit - 1) * 212, background: theme.primary}} />
@@ -113,12 +119,12 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
 
 /** Two columns side by side; the recommended side (shot.pick) is filled. */
 export const CompareShot: React.FC<P> = ({shot, theme}) => {
-  const f = useCurrentFrame();
+  const f = useF(shot);
   const {fps} = useVideoConfig();
   const cols = [shot.left, shot.right];
   return (
     <AbsoluteFill style={{padding: '230px 70px 0'}}>
-      <Head kicker={shot.kicker} title={shot.title} theme={theme} />
+      <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       <div style={{display: 'flex', gap: 30, position: 'relative'}}>
         {cols.map((c, k) => {
           const p = spring({frame: f - 6 - k * 8, fps, config: {damping: 14}});
@@ -145,7 +151,7 @@ export const CompareShot: React.FC<P> = ({shot, theme}) => {
 
 /** A clean paper document (no fake text - grey lines) with an optional stamp that lands on its word. */
 export const DocumentShot: React.FC<P> = ({shot, theme}) => {
-  const f = useCurrentFrame();
+  const f = useF(shot);
   const {fps} = useVideoConfig();
   const enter = spring({frame: f, fps, config: {damping: 15}});
   const at = (shot.reveal?.[0] ?? 1.0) * fps;
@@ -154,12 +160,12 @@ export const DocumentShot: React.FC<P> = ({shot, theme}) => {
   const lines = [60, 100, 88, 94, 70, 0, 90, 80, 55];
   return (
     <AbsoluteFill style={{padding: '230px 90px 0'}}>
-      <Head kicker={shot.kicker} title={shot.title} theme={theme} />
+      <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       <div style={{margin: '0 auto', width: 640, height: 760, background: '#FFF9EC', borderRadius: 10, padding: '64px 64px', position: 'relative',
         color: theme.bgBottom ?? '#22345E', boxShadow: `0 50px 120px #000a, 0 0 0 14px ${theme.primary}33`,
         transform: `translateY(${(1 - enter) * 500}px) rotate(${-3 + (1 - enter) * 8}deg)`}}>
         <div style={{font: `700 56px ${DISPLAY_FONT}`, textAlign: 'center', letterSpacing: 4, textTransform: 'uppercase'}}>{shot.docTitle ?? 'Document'}</div>
-        {lines.map((w, k) => <div key={k} style={{height: w ? 16 : 30, width: `${w || 0}%`, margin: k === 0 ? '30px auto 44px' : '24px 0', background: w ? '#22345E22' : 'transparent', borderRadius: 8}} />)}
+        {lines.map((w, k) => <div key={k} style={{height: w ? 16 : 30, width: `${w || 0}%`, margin: k === 0 ? '30px auto 44px' : '24px 0', background: w ? '#22345E40' : 'transparent', borderRadius: 8}} />)}
         {shot.stamp ? (
           <div style={{position: 'absolute', left: 50, top: 330, font: `900 68px ${BODY_FONT}`, color: ink, border: `8px solid ${ink}`, padding: '6px 24px',
             borderRadius: 14, transform: `rotate(-14deg) scale(${f < at ? 0 : 2.2 - 1.2 * stamp})`, opacity: f < at ? 0 : Math.min(1, stamp * 1.5) * 0.92,

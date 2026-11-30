@@ -135,7 +135,19 @@ def twin_cuts(edl: dict, i: int, old_src) -> None:
 
 
 SHOT_SCHEMA = {"type": "object", "properties": {
-    "action": {"type": "string", "enum": ["image", "photo", "logo", "page"]},
+    "action": {"type": "string", "enum": ["image", "photo", "logo", "page", "graphic"]},
+    "graphic": {"type": "object", "description": "graphic only: a designed graphic drawn in the channel look (free)",
+                "properties": {"kind": {"type": "string", "enum": ["document", "checklist", "steps", "compare"]},
+                               "headline": {"type": "string", "description": "2-5 word title"},
+                               "kicker": {"type": "string", "description": "2-5 word small line above the title"},
+                               "doc_title": {"type": "string"}, "stamp": {"type": "string"}, "seal": {"type": "string"},
+                               "items": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+                               "steps": {"type": "array", "maxItems": 3, "items": {"type": "object", "properties": {
+                                   "title": {"type": "string"}, "sub": {"type": "string"}}, "required": ["title"]}},
+                               "left": {"type": "object", "properties": {"title": {"type": "string"}, "rows": {"type": "array", "items": {"type": "string"}}}},
+                               "right": {"type": "object", "properties": {"title": {"type": "string"}, "rows": {"type": "array", "items": {"type": "string"}}}},
+                               "pick": {"type": "string", "enum": ["left", "right", "none"]}},
+                "required": ["kind"]},
     "text": {"type": "string", "description": "image: full literal prompt; photo: search words; logo: organisation name; page: url"},
     "highlight": {"type": "string", "description": "page only: exact sentence on the page to highlight"},
     "note": {"type": "string", "description": "one short line for the owner: what will be shown now"}},
@@ -177,8 +189,11 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
                 f"Owner's comment: \"{feedback}\"\n\n"
                 f"Choose ONE action: 'image' (write a full literal AI picture prompt: realistic editorial photo, subject, "
                 f"setting, people's nationality as the story says, no readable text, no passports unless asked), 'photo' "
-                f"(search words for a real photo of the exact place/thing), 'logo' (organisation name) or 'page' (a url "
-                f"whose page states the line, plus the exact sentence to highlight). Follow the comment literally.")
+                f"(search words for a real photo of the exact place/thing), 'logo' (organisation name), 'page' (a url "
+                f"whose page states the line, plus the exact sentence to highlight) or 'graphic' (a designed graphic: "
+                f"document = a named paper with doc_title 1-2 words, stamp = the word said when it lands, seal = issuer; "
+                f"checklist = items 1-3 words each in the order said; steps = 2-3 steps; compare = left/right columns; "
+                f"always a short headline and kicker; use only facts said in the line). Follow the comment literally.")
         out = run_agent("checker", task, SHOT_SCHEMA, tools="Read", timeout=300,
                         system="You turn a video owner's comment into one precise visual instruction.", max_turns=4)
         kind, feedback = out.get("action", "image"), out.get("text", feedback)
@@ -187,6 +202,30 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
             b = {**b, "url": feedback, "highlight_text": out.get("highlight", "")}
     else:
         note = ""
+    if kind == "graphic":
+        from pipeline.build_edl import GRAPHICS, graphic, graphic_ok
+        g = dict(out.get("graphic") or {})
+        g["shot"] = g.pop("kind", "document")
+        if g["shot"] not in GRAPHICS or not graphic_ok(g):
+            return {"_note": "the graphic was incomplete - try again with the items / steps / document name in your comment"}
+
+        class _W:  # words with attributes, as build_edl expects
+            def __init__(self, w): self.text, self.start, self.end = w["text"], w["start"], w["end"]
+        end = sh["end"]
+        j = i + 1
+        while j < len(edl["shots"]) and edl["shots"][j].get("src") and edl["shots"][j].get("src") == sh.get("src"):
+            end = edl["shots"][j]["end"]
+            j += 1
+        beat_words = [_W(w) for w in words if sh["start"] <= w["start"] < end]
+        _set_picture(edl, i, {**graphic(g, g["shot"], beat_words, sh["start"]), "src": None, "motion": None})
+        for k in ("src", "motion"):
+            edl["shots"][i].pop(k, None)
+        for k2 in range(i + 1, j):  # a split shot's later halves continue the same graphic (shot numbers stay stable
+            #                           for the storyboard's buttons): no cut, the animation carries on via `offset`
+            edl["shots"][k2] = {**{x: y for x, y in edl["shots"][i].items() if x not in ("start", "end", "transitionIn", "offset")},
+                                "start": edl["shots"][k2]["start"], "end": edl["shots"][k2]["end"], "transitionIn": "none",
+                                "offset": round(edl["shots"][k2]["start"] - sh["start"], 3)}
+        return {str(i): note or f"{g['shot']} graphic (free)"}
     if kind == "redo":
         if sh.get("type") in ("image", "hook"):
             prompt = b.get("visual_prompt") or f"realistic editorial photo of: {mr.se.TAG.sub('', line)}"

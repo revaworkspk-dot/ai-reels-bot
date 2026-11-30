@@ -248,3 +248,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     filled), `document` (stamp lands on its word, no fake text). Profile flag `graphics`; schema adds them only for
     channels that opt in, so the AI channel is unchanged. Bible: use instead of AI pictures for information lines, max
     3 a reel, never beat 0 or two in a row. Acronyms stay hyphenated (owner: spaces sounded the same - leave it).
+98. **Storyboard comment can make a graphic** (owner: "add the document graphic option to the comment box"). ✏️ Redo
+    with my comment can now turn a shot into a document (stamp + seal), checklist, steps or comparison graphic - free.
+    A split shot keeps its numbering (later halves continue the same graphic via `offset`, no cut).

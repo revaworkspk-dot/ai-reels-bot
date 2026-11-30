@@ -19,6 +19,7 @@ export type Shot = {
   kicker?: string; title?: string; items?: string[]; steps?: {title: string; sub?: string}[];
   left?: {title: string; rows: string[]}; right?: {title: string; rows: string[]}; pick?: 'left' | 'right' | 'none';
   docTitle?: string; stamp?: string; seal?: string; reveal?: number[];
+  offset?: number; // graphics: seconds already played (the 2nd half of a split shot continues the animation)
   start: number;
   end: number;
   transitionIn?: Transition;
