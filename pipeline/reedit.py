@@ -223,6 +223,11 @@ def main() -> int:
         notes.append("SAVE THIS card removed")
     edl["durationSec"] = round(max(s["end"] for s in edl["shots"]), 3)
     out = next((s for s in edl["shots"] if s["type"] == "outro"), None)
+    if out and look.get("outro"):  # current slate details (button, website, contact line); keep the reel's own question
+        cfg = look["outro"]
+        for k in ("icon", "wordmark", "action", "url", "contact"):
+            if cfg.get(k):
+                out["outro"][k] = cfg[k]
     if out:  # the end slate's blurred background follows the (possibly replaced) last picture
         last = next((s for s in reversed(edl["shots"]) if s.get("src") and s["type"] not in ("outro", "takeaway")), None)
         if last:
