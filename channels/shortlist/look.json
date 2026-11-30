@@ -22,7 +22,8 @@
       "tint": "#4A6290",
       "tintOpacity": 0.55,
       "vignette": 0.45
-    }
+    },
+    "numberFont": "body"
   },
   "cutout_styles": {
     "default": "neon"

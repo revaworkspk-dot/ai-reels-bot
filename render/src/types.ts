@@ -97,6 +97,7 @@ export type Theme = {
   background?: 'grid' | 'soft'; // 'grid' = moving neon grid, 'soft' = calm gradient with slow glows (premium look)
   grain?: number; // film grain opacity (default 0.09)
   scanlines?: boolean; // default true
+  numberFont?: 'display' | 'body'; // big stat numbers: 'body' when the display serif makes 11 read as II
   coverScale?: number; // same for the cover's huge words (default: displayScale)
   coverBg?: string; // cover base colour (default near-black green)
   coverPhoto?: {brightness?: number; grayscale?: number; tint?: string; tintOpacity?: number; vignette?: number}; // cover backdrop (defaults = AI look)

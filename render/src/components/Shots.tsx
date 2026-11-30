@@ -202,7 +202,7 @@ export const StatShot: React.FC<P> = ({shot, theme}) => {
         <div style={{fontFamily: BODY_FONT, fontWeight: 900, fontSize: (shot.label?.length ?? 0) > 22 ? 36 : 48, color: theme.primary,
           letterSpacing: (shot.label?.length ?? 0) > 22 ? 3 : 6, textTransform: 'uppercase', opacity: lab, transform: `translateY(${(1 - lab) * 30}px)`,
           maxWidth: 900, margin: '0 auto', padding: '0 20px', textAlign: 'center', lineHeight: 1.2, textWrap: 'balance'} as React.CSSProperties}>{shot.label}</div>
-        <div style={{fontFamily: DISPLAY_FONT, fontSize: 300, color: 'white', lineHeight: 1.05, transform: `scale(${1 + land * 0.06 - (land > 0.99 ? 0 : 0)})`,
+        <div style={{fontFamily: theme.numberFont === 'body' ? BODY_FONT : DISPLAY_FONT, fontWeight: theme.numberFont === 'body' ? 900 : undefined, fontSize: theme.numberFont === 'body' ? 260 : 300, color: 'white', lineHeight: 1.05, transform: `scale(${1 + land * 0.06 - (land > 0.99 ? 0 : 0)})`,
           WebkitTextStroke: '6px #031005', paintOrder: 'stroke fill', textShadow: `0 0 40px ${theme.primary}, 0 0 90px ${theme.secondary}aa`}}>{txt}</div>
       </div>
     </AbsoluteFill>

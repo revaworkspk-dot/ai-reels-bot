@@ -46,3 +46,4 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Owner needed Claude to repair single shots | `/fix` command in Discord (new AI picture / real photo / redo) on the latest reel | Engine | 90 |
 | Page shots dim all over, no highlight, barely moving ("dead frames") | Cookie/newsletter pop-ups + dark backdrops were captured over the page; the new contrast check then dropped the highlight. Captures now remove fixed overlays, wait for fade-ins and retry once; pages without a highlight glide slowly. `/fix change:pages` re-captures all pages of a reel for free | Engine | 92 |
 | "ADGM" photo search returned Agdam (a ruined town in Azerbaijan) | Channel `search_aliases` expand acronyms in every photo/logo search (ADGM → Abu Dhabi Global Market, DIFC, DMCC, FSRA…) | Engine + Shortlist | 92 |
+| Serif stat number '11' read as roman 'II' | Theme numberFont: body (Shortlist) - big stat numbers in Inter | Shortlist | 92 |

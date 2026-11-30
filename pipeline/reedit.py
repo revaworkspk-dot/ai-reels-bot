@@ -124,14 +124,21 @@ def recapture_pages(edl: dict, script: dict) -> str:
     """Capture every website/article shot again with the current capture rules (pop-ups cleared, highlight checked).
     Free - no credits. Shots whose page can't be captured keep their old picture."""
     from playwright.sync_api import sync_playwright
-    phrase = {b.get("url"): b.get("highlight_text", "") for b in script.get("beats", []) if b.get("url")}
+    beats = script.get("beats", [])
+    phrase = {b.get("url"): b.get("highlight_text", "") for b in beats if b.get("url")}
+
+    def url_of(sh: dict) -> str:  # article screenshots don't keep their url: take it from the beat the picture came from
+        m = re.match(r"(?:gen/)?beat(\d+)", str(sh.get("src", "")).split("/")[-1])
+        b = beats[int(m.group(1))] if m and int(m.group(1)) < len(beats) else {}
+        return sh.get("url") or b.get("url", "")
     done = kept = 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         for i, sh in enumerate(edl["shots"]):
-            if sh.get("type") not in ("website", "screenshot") or not sh.get("url"):
+            url = url_of(sh) if sh.get("type") in ("website", "screenshot") else ""
+            if not url:
                 continue
-            r = R.website(sh["url"], phrase.get(sh["url"], ""), GEN / f"beat{i}_page", browser)
+            r = R.website(url, phrase.get(url, ""), GEN / f"beat{i}_page", browser)
             if not r:
                 kept += 1
                 continue
@@ -230,6 +237,14 @@ def main() -> int:
             notes.append(f"{t:.0f}s: new picture from your prompt (~330 credits)")
         elif kind == "photo":
             r = R.real_photo(text, "", GEN / f"beat{i}_fix")
+            r = r if r and r.get("src") else None
+            lg = None if r else R.logo(text, GEN / f"beat{i}_fixlogo")
+            if lg:  # no usable photo: the organisation's logo beats keeping a wrong picture
+                for k in ("elements", "name", "role", "url", "highlight", "captured", "via", "motion", "src", "srcB", "cut"):
+                    sh.pop(k, None)
+                sh.update(type="logo", src=f"gen/{lg['src']}", name=lg.get("name") or text)
+                notes.append(f"{t:.0f}s: no photo for '{text}' - its logo instead")
+                continue
             if not r:
                 notes.append(f"{t:.0f}s: no usable real photo found for '{text}' - kept the old shot")
                 continue

@@ -546,6 +546,8 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
             clip_h, pad = round(vw * 0.75), 60  # the template expects a 4:3 capture
             # centre the highlighted phrase in the capture so the zoom never cuts it at an edge
             top = max(0, box["y"] + box["height"] / 2 - clip_h / 2) if box else 0
+            vh = (page.viewport_size or {}).get("height") or 1500
+            top = min(top, max(0, vh - clip_h))  # the clip must stay inside the viewport (else Playwright fails)
             if not box:
                 page.evaluate("window.scrollTo(0,0)")
             clear_overlays(page)
