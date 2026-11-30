@@ -49,6 +49,27 @@ def fix_cover(c: dict) -> dict:
     return c
 
 
+def relayout(edl: dict, shots: list[int]) -> None:
+    """Stickers on a replaced picture were placed for the OLD picture (a bank card landed on a face like a hat).
+    Place them again around the new picture's text, faces and subject (Claude looks once; no sound regeneration)."""
+    from pipeline import sticker_layout, vision
+    for si in shots:
+        sh = edl["shots"][si]
+        on = [st for st in edl["stickers"] if sh["start"] <= st["at"] < sh["end"]]
+        if not on:
+            continue
+        try:
+            zones = {si: vision.zones(PUB / sh["src"])}
+        except Exception as e:  # noqa: BLE001
+            print(f"zones for shot {si} skipped: {e}")
+            zones = {}
+        others = [st for st in edl["stickers"] if st not in on]
+        items = [{**{k: v for k, v in st.items() if k not in ("x", "y", "size", "r")}, "beat": si} for st in on]
+        placed = sticker_layout.layout(edl, items, zones)
+        edl["stickers"] = sorted(others + [{k: p[k] for k in ("at", "dur", "src", "cut", "x", "y", "size", "r")}
+                                           for p in placed], key=lambda s: s["at"])
+
+
 def main() -> int:
     edl = json.loads((GEN / "edl.json").read_text())
     script = json.loads((WORK / "script.json").read_text())
@@ -136,6 +157,12 @@ def main() -> int:
                 sh.pop(k, None)
             sh.update(type="photo", src=f"gen/{r['src']}", cut=r.get("cut", False))
             notes.append(f"{t:.0f}s: real photo of '{text}'")
+
+    replaced = [i for i, s in enumerate(edl["shots"]) if str(s.get("src", "")).split("/")[-1].startswith(f"beat{i}_")
+                and any(x in s["src"] for x in ("_redo", "_fix"))]
+    if replaced and edl.get("stickers"):
+        relayout(edl, replaced)
+        notes.append("stickers re-placed on the new picture(s)")
 
     from pipeline.build_edl import assign_entries
     assign_entries(edl["shots"], script)  # varied cut-out entrances for older reels too

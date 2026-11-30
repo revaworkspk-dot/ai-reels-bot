@@ -366,3 +366,37 @@ def test_blank_box_stickers_are_rejected(tmp_path):
     im.save(tmp_path / "coin.png")
     assert R.blank_box(tmp_path / "opaque.png") and R.blank_box(tmp_path / "blank_card.png")
     assert not R.blank_box(tmp_path / "bank_card.png") and not R.blank_box(tmp_path / "coin.png")
+
+
+def test_video_card_attaches_cover_previews(tmp_path, monkeypatch):
+    """Covers go to Discord as attached JPEGs (a bare link sometimes showed as an empty 'Cover A' card)."""
+    from PIL import Image
+    out = ROOT / "render" / "out"
+    out.mkdir(parents=True, exist_ok=True)
+    made = []
+    for c in "ab":
+        p = out / f"cover-{c}.png"
+        if not p.exists():
+            Image.new("RGB", (1080, 1920), (40, 60, 120)).save(p)
+            made.append(p)
+    import requests
+    from pipeline import discord
+    sent = {}
+    monkeypatch.setenv("DISCORD_BOT_TOKEN", "t")
+    monkeypatch.setenv("DISCORD_CHANNEL_ID", "1")
+    monkeypatch.setattr(requests, "post", lambda url, **kw: sent.update(kw) or type("R", (), {"status_code": 200})())
+    try:
+        discord.reel("T", "https://x/reel.mp4", 40, 100, None, ["a", "b"], None)
+    finally:
+        for p in made + [out / "cover-a-preview.jpg", out / "cover-b-preview.jpg"]:
+            p.unlink(missing_ok=True)
+    body = json.loads(sent["data"]["payload_json"])
+    assert [e["image"]["url"] for e in body["embeds"]] == ["attachment://cover-a-preview.jpg", "attachment://cover-b-preview.jpg"]
+    assert sorted(v[0] for v in sent["files"].values()) == ["cover-a-preview.jpg", "cover-b-preview.jpg"]
+
+
+def test_qa_counts_numbers_said_in_words():
+    from pipeline import qa
+    script = {"narration": "Six thousand six hundred fifty, by the end of September.", "beats": []}
+    edl = {"shots": [{"type": "stat", "start": 26, "value": 6650, "label": "members"}]}
+    assert not any("isn't said" in n for n in qa.check(script, edl))

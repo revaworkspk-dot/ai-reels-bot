@@ -49,7 +49,9 @@ def _rows(buttons: list[dict]) -> list[dict]:
     return [{"type": 1, "components": buttons[i:i + 5]} for i in range(0, len(buttons), 5)]
 
 
-def post(content: str = "", embeds: list | None = None, buttons: list[dict] | None = None, file=None) -> None:
+def post(content: str = "", embeds: list | None = None, buttons: list[dict] | None = None, file=None,
+         files: list | None = None) -> None:
+    """files: extra attachments [(path, mime)]; embeds can show them with image.url = attachment://<file name>."""
     if not enabled():
         print("[discord] not configured, skipping post")
         return
@@ -57,11 +59,17 @@ def post(content: str = "", embeds: list | None = None, buttons: list[dict] | No
             "allowed_mentions": {"parse": []}}
     url = f"{API}/channels/{channel()}/messages"
     headers = {"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"}
-    if file:
+    attach = ([(file, "audio/mpeg")] if file else []) + list(files or [])
+    if attach:
         import json as _json
-        with open(file, "rb") as fh:
-            r = requests.post(url, headers=headers, timeout=60, data={"payload_json": _json.dumps(body)},
-                              files={"files[0]": (os.path.basename(str(file)), fh, "audio/mpeg")})
+        handles = [open(p, "rb") for p, _ in attach]
+        try:
+            r = requests.post(url, headers=headers, timeout=90, data={"payload_json": _json.dumps(body)},
+                              files={f"files[{i}]": (os.path.basename(str(p)), h, mime)
+                                     for i, ((p, mime), h) in enumerate(zip(attach, handles))})
+        finally:
+            for h in handles:
+                h.close()
     else:
         r = requests.post(url, json=body, timeout=20, headers=headers)
     if r.status_code >= 300:
@@ -141,7 +149,15 @@ def reel(title: str, video_url: str, duration: float, credits: int, location: di
     rid = run_id()
     loc = f"\n📍 {location['city']}, {location.get('region') or location['country']}" if location else ""
     covers = covers or []
-    embeds = [{"title": f"Cover {c.upper()}", "image": {"url": media_url(f"cover-{c}.png")}, "color": GREEN} for c in covers]
+    # covers are attached as small JPEGs (a link alone sometimes shows as an empty card in Discord)
+    files, embeds = [], []
+    for c in covers:
+        jpg = _cover_jpg(c)
+        if jpg:
+            files.append((jpg, "image/jpeg"))
+            embeds.append({"title": f"Cover {c.upper()}", "image": {"url": f"attachment://{jpg.name}"}, "color": GREEN})
+        else:
+            embeds.append({"title": f"Cover {c.upper()}", "image": {"url": media_url(f"cover-{c}.png")}, "color": GREEN})
     btns = [_btn(f"🖼️ Use cover {c.upper()}", f"cover|{rid}|{c}", 1) for c in covers]
     if qa:  # pre-publish checks (pipeline/qa.py): what to look at before publishing
         embeds = [{"title": "🔍 Check before publishing", "description": "\n".join(f"• {n}" for n in qa)[:4000],
@@ -149,7 +165,24 @@ def reel(title: str, video_url: str, duration: float, credits: int, location: di
     post(content=f"🎬 **{title}**\n{video_url}\n`{duration:.0f}s · {credits:,} ElevenLabs credits`{loc}", embeds=embeds,
          buttons=btns + [_btn("🚀 Publish now", f"publish|{rid}|now", 3)]
          + [_btn(s.get("button") or f"🗓️ {s['label']}", f"publish|{rid}|{name}") for name, s in (PROFILE.get("slots") or {}).items()]
-         + [_btn("🎨 Redo visuals", f"redo|{rid}"), _btn("❌ Kill", f"kill|{rid}", 4)])
+         + [_btn("🎨 Redo visuals", f"redo|{rid}"), _btn("❌ Kill", f"kill|{rid}", 4)], files=files)
+
+
+def _cover_jpg(c: str):
+    from pathlib import Path
+    src = Path(__file__).resolve().parent.parent / "render" / "out" / f"cover-{c}.png"
+    if not src.exists():
+        return None
+    try:
+        from PIL import Image
+        out = src.with_name(f"cover-{c}-preview.jpg")
+        im = Image.open(src).convert("RGB")
+        im.thumbnail((720, 1280))
+        im.save(out, quality=85)
+        return out
+    except Exception as e:  # noqa: BLE001
+        print(f"[discord] cover preview failed: {e}")
+        return None
 
 
 def caption(title: str, text: str) -> None:

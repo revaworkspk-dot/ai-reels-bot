@@ -174,3 +174,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 77. **Targeted re-edit fixes** (`fix` input): "35=image:<prompt>" replaces one picture with the owner's prompt (~330
     credits), "39=photo:<search>" swaps in a real photo (free); the end slate background follows the new last picture.
     The Shortlist "people match the story" rule means the story's subject (Chinese founders here), not locals.
+78. **Covers are attached to the video card** (small JPEG previews) instead of linked - a link alone sometimes showed
+    as an empty "Cover A/B" card. Re-edits re-place stickers on a replaced picture (a sticker had landed on a face);
+    QA counts numbers said in words ("six thousand six hundred fifty" = 6650).

@@ -30,11 +30,39 @@ def _num(w: str) -> str:
     return re.sub(r"[^0-9.]", "", w).rstrip(".")
 
 
+UNITS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                                     "fifteen sixteen seventeen eighteen nineteen".split())}
+TENS = {w: 10 * i for i, w in enumerate("_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()) if w != "_"}
+SCALES = {"hundred": 100, "thousand": 1000, "million": 10**6, "billion": 10**9}
+
+
+def spoken_numbers(text: str) -> set[str]:
+    """Numbers written in words in the narration ("six thousand six hundred fifty" -> "6650")."""
+    out, total, cur, active = set(), 0, 0, False
+    for w in re.findall(r"[a-z]+", text.lower().replace("-", " ")) + ["."]:
+        if w in UNITS or w in TENS:
+            cur += UNITS.get(w, 0) + TENS.get(w, 0)
+            active = True
+        elif w in SCALES and active:
+            if w == "hundred":
+                cur *= 100
+            else:
+                total += cur * SCALES[w]
+                cur = 0
+        elif w == "and" and active:
+            continue
+        else:
+            if active:
+                out.add(str(total + cur))
+            total, cur, active = 0, 0, False
+    return out
+
+
 def check(script: dict, edl: dict) -> list[str]:
     notes: list[str] = []
     beats = script.get("beats") or []
     spoken = {_norm(w) for w in _words(script.get("narration", ""))}
-    spoken_nums = {_num(w) for w in spoken if _num(w)}
+    spoken_nums = {_num(w) for w in spoken if _num(w)} | spoken_numbers(script.get("narration", ""))
     t = lambda s: f"{s.get('start', 0):.0f}s"  # noqa: E731
 
     for i, b in enumerate(beats):
