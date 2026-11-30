@@ -169,3 +169,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     passports/IDs/visas/flags get their own library key (`*_generic`), a prompt with no country name/emblem/flag, and
     the sticker checker rejects country-specific ones unless the line names that country. Re-edit `regen_at` removes a
     sticker that is on screen at that moment.
+76. **Varied cut-out entrances** — cut-outs, photos and collages arrive with slide up / roll in / drop in / swing in
+    (rotating, per channel in look.json `entries`), and a hard "slam" (bang) only on twist beats. Re-edits add them too.
+77. **Targeted re-edit fixes** (`fix` input): "35=image:<prompt>" replaces one picture with the owner's prompt (~330
+    credits), "39=photo:<search>" swaps in a real photo (free); the end slate background follows the new last picture.
+    The Shortlist "people match the story" rule means the story's subject (Chinese founders here), not locals.

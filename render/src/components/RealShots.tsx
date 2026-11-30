@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {CollageElement, Shot, Theme} from '../types';
-import {asset, highlightZoom} from '../util';
+import {asset, Entry, entrySpring, entryStyle, highlightZoom} from '../util';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 
 type Style = 'paper' | 'neon';
@@ -136,21 +136,27 @@ export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
 };
 
 /** One real-world element: cut-out with sticker border, or a taped polaroid when the cut-out isn't clean. */
-const Element: React.FC<{el: CollageElement; theme: Theme; style: Style; delay: number; seed: string; height: number; color: string; maxWidth?: number}> =
-  ({el, theme, style, delay, seed, height, color, maxWidth = 1000}) => {
+const Element: React.FC<{el: CollageElement; theme: Theme; style: Style; delay: number; seed: string; height: number; color: string; maxWidth?: number;
+  entry?: Entry; side?: number}> =
+  ({el, theme, style, delay, seed, height, color, maxWidth = 1000, entry, side = 1}) => {
     const f = useCurrentFrame();
     const {fps} = useVideoConfig();
-    const pop = spring({frame: f - delay, fps, config: {damping: 8, stiffness: 220}});
+    const kind = el.entry ?? entry;
+    const pop = spring({frame: f - delay, fps, config: entrySpring(kind)});
     const w = useWobble(seed, style === 'paper' ? 3.5 : 2);
-    const t = `translate(${w.x}px, ${w.y + (1 - pop) * 120}px) rotate(${w.rot + (1 - pop) * -14}deg) scale(${0.4 + 0.6 * pop})`;
+    const e = entryStyle(kind, pop, side);
+    // the wobble (paper life) wraps the entrance, so every entrance keeps the stop-motion feel once it has landed
+    const t = `translate(${w.x}px, ${w.y}px) rotate(${w.rot}deg) ${e.transform ?? ''}`;
+    const origin = e.transformOrigin;
+    const op = e.opacity as number;
     if (el.kind === 'logo') {
-      return <div style={{transform: t, opacity: pop}}><Img src={asset(el.src)} style={{height: height * 0.6, width: Math.min(height * 1.1, maxWidth), objectFit: 'contain', filter: neonLogo(color)}} /></div>;
+      return <div style={{transform: t, transformOrigin: origin, opacity: op}}><Img src={asset(el.src)} style={{height: height * 0.6, width: Math.min(height * 1.1, maxWidth), objectFit: 'contain', filter: neonLogo(color)}} /></div>;
     }
     if (el.cut) {
-      return <div style={{transform: t, opacity: pop}}><Img src={asset(el.src)} style={{height, maxWidth, objectFit: 'contain', filter: sticker(color, style)}} /></div>;
+      return <div style={{transform: t, transformOrigin: origin, opacity: op}}><Img src={asset(el.src)} style={{height, maxWidth, objectFit: 'contain', filter: sticker(color, style)}} /></div>;
     }
     return (
-      <div style={{transform: t, opacity: pop, background: '#f4f1ea', padding: '18px 18px 70px', boxShadow: '12px 16px 0 rgba(0,0,0,.5)', position: 'relative'}}>
+      <div style={{transform: t, transformOrigin: origin, opacity: op, background: '#f4f1ea', padding: '18px 18px 70px', boxShadow: '12px 16px 0 rgba(0,0,0,.5)', position: 'relative'}}>
         <Img src={asset(el.src)} style={{height: height * 0.72, maxWidth: Math.min(height * 0.95, maxWidth - 36), objectFit: 'cover', display: 'block'}} />
         <div style={{position: 'absolute', top: -18, left: '35%', width: 130, height: 40, background: '#e9e1c8cc', transform: 'rotate(-6deg)'}} />
       </div>
@@ -162,7 +168,8 @@ export const PhotoShot: React.FC<P> = ({shot, theme, style}) => (
   <AbsoluteFill>
     <PaperBg theme={theme} style={style} />
     <AbsoluteFill style={{alignItems: 'center', justifyContent: 'flex-start', paddingTop: 260}}>
-      <Element el={{src: shot.src!, cut: shot.cut, kind: 'photo'}} theme={theme} style={style} delay={0} seed={shot.src!} height={760} color={theme.primary} />
+      <Element el={{src: shot.src!, cut: shot.cut, kind: 'photo'}} theme={theme} style={style} delay={0} seed={shot.src!} height={760} color={theme.primary}
+        entry={shot.entry} />
     </AbsoluteFill>
     <div style={{position: 'absolute', top: 1110, left: 0, right: 0, textAlign: 'center'}}>
       <Label text={shot.name} color={theme.primary} delay={8} style={style} />
@@ -205,6 +212,7 @@ export const CollageShot: React.FC<P> = ({shot, theme, style}) => {
           <div key={i} style={{position: 'absolute', left: s.x, top: s.y, transform: 'translate(-50%, -50%)', zIndex: el.kind === 'logo' ? 3 : i === 0 ? 2 : 1,
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14}}>
             <Element el={el} theme={theme} style={style} delay={i * 5} seed={`${el.src}${i}`} height={s.h} color={colors[i]}
+              entry={shot.entry} side={s.x < 540 ? -1 : 1}
               maxWidth={Math.min(s.w, 2 * Math.min(s.x, 1080 - s.x) - 40)} />
             {el.label ? <Label text={el.label} color={colors[i]} delay={i * 5 + 8} style={style}
               maxWidth={Math.min(s.w, 2 * Math.min(s.x, 1080 - s.x) - 40)} /> : null}

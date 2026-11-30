@@ -60,6 +60,10 @@ on:
         description: 'Optional: re-edit/re-render an earlier reel from its saved voice + visuals with the current rules (no new credits)'
         required: false
         default: ''
+      fix:
+        description: 'Re-edit only: "35=image:<prompt>" (new AI picture) or "39=photo:<search>" (real photo); separate with ;'
+        required: false
+        default: ''
       regen_at:
         description: 'Re-edit only: regenerate the AI picture at these seconds, e.g. "31" or "12,31" (~330 credits each)'
         required: false
@@ -146,6 +150,7 @@ jobs:
         if: inputs.resume_run_id != ''
         env:
           REGEN_AT: ${{ inputs.regen_at }}
+          FIX: ${{ inputs.fix }}
         run: python pipeline/reedit.py
       - name: Script (Scout → Writer → Critic)${{ inputs.mode == 'full' && ' + voice + visuals' || '' }}
         if: inputs.resume_run_id == ''

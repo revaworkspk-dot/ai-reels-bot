@@ -36,3 +36,35 @@ export const highlightZoom = (
   const ty = Math.max(-maxY, Math.min(maxY, (height / 2 - cy) * k)) * (p > 0 ? 1 : 0);
   return {style: {transformOrigin: 'center center', transform: `translate(${tx}px, ${ty}px) scale(${k})`}, p};
 };
+
+export type Entry = 'slideUp' | 'rollIn' | 'dropIn' | 'swingIn' | 'slam';
+
+/**
+ * How a cut-out / photo / collage element arrives. p = spring progress 0..1 (the caller picks the spring), f = frame.
+ * slideUp: rises in; rollIn: rolls in from the side; dropIn: falls from above and bounces; swingIn: swings down like a
+ * hung picture; slam: lands big and hard (the "bang", for twists).
+ */
+export const entryStyle = (entry: Entry | undefined, p: number, side = 1): React.CSSProperties => {
+  const q = 1 - p;
+  switch (entry) {
+    case 'rollIn':
+      return {transform: `translateX(${q * 760 * side}px) rotate(${q * 140 * side}deg)`, opacity: Math.min(1, p * 2)};
+    case 'dropIn':
+      return {transform: `translateY(${q * -1100}px) rotate(${q * -6 * side}deg)`, opacity: Math.min(1, p * 3)};
+    case 'swingIn':
+      return {transform: `rotate(${q * -38 * side}deg)`, transformOrigin: '50% -10%', opacity: Math.min(1, p * 2.5)};
+    case 'slam': {
+      const k = Math.max(-0.06, q); // land hard with a small bounce, never shrink far below full size
+      return {transform: `scale(${1 + k * 1.4}) rotate(${k * -8 * side}deg)`, opacity: Math.min(1, p * 4)};
+    }
+    case 'slideUp':
+    default:
+      return {transform: `translateY(${q * 160}px) scale(${0.55 + 0.45 * p})`, opacity: p};
+  }
+};
+
+/** Spring settings per entry: a drop bounces, a slam hits fast and hard. */
+export const entrySpring = (entry: Entry | undefined) =>
+  entry === 'dropIn' ? {damping: 9, stiffness: 120} : entry === 'slam' ? {damping: 14, stiffness: 420}
+    : entry === 'rollIn' ? {damping: 15, stiffness: 110} : entry === 'swingIn' ? {damping: 7, stiffness: 140}
+    : {damping: 8, stiffness: 220};

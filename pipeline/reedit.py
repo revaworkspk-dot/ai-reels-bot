@@ -8,6 +8,9 @@ Used by "Make reel" with resume_run_id (after the old run's media is restored in
 The only possible spend is the channel's sonic logo, once, if it is not in the library yet (~100 credits), and
 REGEN_AT (env, e.g. "31" or "12,31"): regenerate the AI picture shown at those seconds with the channel's current image
 rules (~330 credits each) - for one bad picture without redoing the whole reel.
+FIX (env, ';'-separated, times as seen in the video player):
+  "35=image:<prompt>"   new AI picture for the shot on screen at 35 s, from exactly this prompt (~330 credits)
+  "39=photo:<search>"   real photo instead (official site / Wikimedia / Openverse search, free)
 """
 from __future__ import annotations
 
@@ -104,11 +107,50 @@ def main() -> int:
             edl["shots"][i]["src"] = f"gen/{r['src']}"
             notes.append(f"{t:.0f}s: picture regenerated (~330 credits)")
 
+    for item in [x for x in os.environ.get("FIX", "").split(";") if "=" in x and ":" in x]:
+        when, rest = item.split("=", 1)
+        kind, text = rest.split(":", 1)
+        t, kind, text = float(when.strip().rstrip("s")), kind.strip().lower(), text.strip()
+        i = next((k for k, s in enumerate(edl["shots"]) if s["start"] <= t < s["end"]), None)
+        if i is None or edl["shots"][i]["type"] in ("cover", "outro", "takeaway"):
+            notes.append(f"{t:.0f}s: nothing to replace")
+            continue
+        sh = edl["shots"][i]
+        if kind == "image":
+            from pipeline import assets as A
+            from pipeline.elevenlabs_client import ElevenLabs
+            base = A.STYLE.split(", any documents")[0]  # the owner's prompt decides what documents/people appear
+            data, mime = ElevenLabs().image(text + base)
+            p = GEN / f"beat{i}_fix.{'png' if 'png' in mime else 'jpg'}"
+            p.write_bytes(data)
+            for k in ("cut", "elements", "name", "role", "url", "highlight", "captured", "via", "entry"):
+                sh.pop(k, None)
+            sh.update(type="image", src=f"gen/{p.name}", motion=sh.get("motion") or "kenBurns")
+            notes.append(f"{t:.0f}s: new picture from your prompt (~330 credits)")
+        elif kind == "photo":
+            r = R.real_photo(text, "", GEN / f"beat{i}_fix")
+            if not r:
+                notes.append(f"{t:.0f}s: no usable real photo found for '{text}' - kept the old shot")
+                continue
+            for k in ("elements", "name", "role", "url", "highlight", "captured", "via", "motion", "src", "srcB"):
+                sh.pop(k, None)
+            sh.update(type="photo", src=f"gen/{r['src']}", cut=r.get("cut", False))
+            notes.append(f"{t:.0f}s: real photo of '{text}'")
+
+    from pipeline.build_edl import assign_entries
+    assign_entries(edl["shots"], script)  # varied cut-out entrances for older reels too
+
     if not look.get("takeaway_card", True) and any(s["type"] == "takeaway" for s in edl["shots"]):
         edl["shots"] = [s for s in edl["shots"] if s["type"] != "takeaway"]
         notes.append("SAVE THIS card removed")
     edl["durationSec"] = round(max(s["end"] for s in edl["shots"]), 3)
-    if look.get("outro") and not any(s["type"] == "outro" for s in edl["shots"]):
+    out = next((s for s in edl["shots"] if s["type"] == "outro"), None)
+    if out:  # the end slate's blurred background follows the (possibly replaced) last picture
+        last = next((s for s in reversed(edl["shots"]) if s.get("src") and s["type"] not in ("outro", "takeaway")), None)
+        if last:
+            out["outro"].pop("bg", None), out["outro"].pop("bgVideo", None)
+            out["outro"]["bgVideo" if last["type"] == "video" else "bg"] = last["src"]
+    if look.get("outro") and not out:
         from pipeline.elevenlabs_client import ElevenLabs
         try:
             el = ElevenLabs()

@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Shot, Theme} from '../types';
-import {asset, highlightZoom} from '../util';
+import {asset, highlightZoom, entrySpring, entryStyle} from '../util';
 import {CameraMotion} from './Motion';
 import {CollageShot, LogoShot, LogoVsShot, PhotoShot, WebsiteShot} from './RealShots';
 import {CoverArt} from './CoverArt';
@@ -129,9 +129,10 @@ const NameTag: React.FC<{name?: string; role?: string; color: string; delay?: nu
 export const CutoutShot: React.FC<P> = ({shot, dur, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const enter = spring({frame: f, fps, config: {damping: 13, stiffness: 140}});
+  const enter = spring({frame: f, fps, config: shot.entry ? entrySpring(shot.entry) : {damping: 13, stiffness: 140}});
   const s = interpolate(f, [0, dur], [1.0, 1.08]);
   const bgX = interpolate(f, [0, dur], [0, -60]);
+  const e = shot.entry ? entryStyle(shot.entry, enter, 1) : null;
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
       <AbsoluteFill style={{transform: `translateX(${bgX}px) scale(1.1)`}}>
@@ -141,7 +142,8 @@ export const CutoutShot: React.FC<P> = ({shot, dur, theme}) => {
         </div>
       </AbsoluteFill>
       <div style={{position: 'absolute', left: 0, right: 0, top: 170, height: 900, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
-        transform: `translateY(${(1 - enter) * 300}px) scale(${s})`, opacity: enter}}>
+        transform: e ? `${e.transform} scale(${s})` : `translateY(${(1 - enter) * 300}px) scale(${s})`,
+        transformOrigin: e?.transformOrigin, opacity: e ? (e.opacity as number) : enter}}>
         <Img src={asset(shot.src!)} style={{height: '100%', objectFit: 'contain', filter: neonOutline(theme.primary)}} />
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 1060}}>

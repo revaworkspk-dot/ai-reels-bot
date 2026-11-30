@@ -35,6 +35,8 @@ export type Shot = {
   highlight?: {x: number; y: number; w: number; h: number; delay?: number};
   tilt?: 'left' | 'right';
   aspect?: number; // screenshot: image height / width (default 0.75 = 1200x900 capture)
+  // cutout / photo / collage: how the element arrives (pipeline varies it per shot; slam = the "bang" on twists)
+  entry?: 'slideUp' | 'rollIn' | 'dropIn' | 'swingIn' | 'slam';
   // cutout
   name?: string;
   role?: string;
@@ -68,7 +70,8 @@ export type Shot = {
   decimals?: number;
 };
 
-export type CollageElement = {src: string; cut?: boolean; kind?: 'person' | 'logo' | 'photo'; label?: string};
+export type CollageElement = {src: string; cut?: boolean; kind?: 'person' | 'logo' | 'photo'; label?: string;
+  entry?: 'slideUp' | 'rollIn' | 'dropIn' | 'swingIn' | 'slam'};
 
 /** Visual punchline: a cut-out that pops over the current shot on a word. */
 // x/y = centre in the 1080x1920 frame and size in px, chosen by pipeline/sticker_layout.py (old EDLs use slot).

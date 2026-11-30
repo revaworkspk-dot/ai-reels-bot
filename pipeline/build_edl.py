@@ -45,6 +45,27 @@ def norm(w: str) -> str:
     return re.sub(r"[^a-z0-9%$]", "", w.lower())
 
 
+ENTRY_TYPES = ("cutout", "photo", "collage")
+
+
+def assign_entries(shots: list[dict], script: dict | None = None) -> None:
+    """Different entrances for cut-outs / photos / collages, so they don't all slide up the same way. The channel
+    lists the calm ones it allows (look.json -> entries); the 'slam' (bang) only lands on a twist beat, if allowed."""
+    calm = _LOOK.get("entries") or ["slideUp", "rollIn", "dropIn", "swingIn"]
+    slam_ok = _LOOK.get("slam_on_twist", True)
+    beats = (script or {}).get("beats") or []
+    k = 0
+    for i, s in enumerate(shots):
+        if s.get("type") not in ENTRY_TYPES or s.get("entry"):
+            continue
+        twist = i < len(beats) and bool(TWIST.search(beats[i].get("text", "")))
+        if twist and slam_ok:
+            s["entry"] = "slam"
+        else:
+            s["entry"] = calm[k % len(calm)]
+            k += 1
+
+
 def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_src: str, music_src: str) -> dict:
     words = strip_tags(words)
     emph = {norm(e) for e in script.get("emphasis_words", [])}
@@ -112,6 +133,7 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
                 sfx += [{"at": round(max(0, start - 1.9), 3), "type": "riser", "volume": 0.6}, {"at": start, "type": "bass", "volume": 1}]
         shots.append({k: v for k, v in shot.items() if v not in (None, "")})
 
+    assign_entries(shots, script)
     return {
         "title": script["title"],
         "durationSec": duration,
