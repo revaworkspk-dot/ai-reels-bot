@@ -59,26 +59,20 @@
       "7_Riya_K_Rao": "vYENaCJHl4vFKNDYPr8y"
     },
     "tones": {
-      "notes": "Short tone test in the channel's own voice (Actions -> Voice test, channel=shortlist, mode=tones). ~250 credits each.",
-      "A_old_calm_speed1.0": {
+      "notes": "Short tone test in the channel's own voice (Actions -> Voice test, channel=shortlist, mode=tones). ~250 credits each. Round 2 (E/F): eleven_v4 = what the owner's other bot uses (ElevenLabs history: eleven_v4, stability 0.5, voice defaults).",
+      "E_v4_like_other_bot": {
+        "model": "eleven_v4",
         "line": "[curious] Thirty Chinese tech firms. One room in Beijing. [confident] And one question: how do you set up in Dubai? [warm] From our desk: map the licence, the bank and the visas before you land.",
         "stability": 0.5,
+        "similarity": 0.75,
         "speed": 1.0
       },
-      "B_energetic_speed1.1": {
+      "F_v4_energetic_lines": {
+        "model": "eleven_v4",
         "line": "[excited] Thirty Chinese tech firms! One room in Beijing. [emphatic] And one big question: how do you set up in Dubai? [confident] Here's the answer. [warm] From our desk: map the licence, the bank and the visas… before you land!",
         "stability": 0.5,
-        "speed": 1.1
-      },
-      "C_energetic_speed1.15": {
-        "line": "[excited] Thirty Chinese tech firms! One room in Beijing. [emphatic] And one big question: how do you set up in Dubai? [confident] Here's the answer. [warm] From our desk: map the licence, the bank and the visas… before you land!",
-        "stability": 0.5,
-        "speed": 1.15
-      },
-      "D_energetic_livelier_speed1.1": {
-        "line": "[excited] Thirty Chinese tech firms! One room in Beijing. [emphatic] And one big question: how do you set up in Dubai? [confident] Here's the answer. [warm] From our desk: map the licence, the bank and the visas… before you land!",
-        "stability": 0.35,
-        "speed": 1.1
+        "similarity": 0.75,
+        "speed": 1.0
       }
     }
   },

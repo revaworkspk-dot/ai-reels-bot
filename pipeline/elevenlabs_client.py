@@ -15,6 +15,7 @@ import requests
 BASE = "https://api.elevenlabs.io"
 
 # Non-secret channel settings (voice, model) live in channels/<id>/profile.json and override GitHub variables.
+_MODEL = ""  # channel TTS model (profile.json -> tts_model); empty = eleven_v3
 _PRON: dict = {}  # channel pronunciation rules (profile.json -> pronunciation), applied to every TTS call
 try:
     from pipeline import profile as _profile
@@ -23,6 +24,7 @@ try:
     if _c.get("voice_id"):
         os.environ["ELEVENLABS_VOICE_ID"] = _c["voice_id"]
     if _c.get("tts_model"):
+        _MODEL = _c["tts_model"]
         os.environ["ELEVENLABS_TTS_MODEL"] = _c["tts_model"]
 except ImportError:  # used standalone (no pipeline package on the path): keep the environment's values
     pass
@@ -77,7 +79,7 @@ class ElevenLabs:
         self,
         text: str,
         voice_id: str,
-        model_id: str = "eleven_v3",  # chosen by ear in the voice test (preset D)
+        model_id: str = "",  # "" = the channel's tts_model, else eleven_v3 (chosen by ear in the voice test, preset D)
         stability: float = 0.5,  # v3 "Natural"
         similarity: float = 0.8,
         style: float = 0.0,
@@ -88,7 +90,7 @@ class ElevenLabs:
         text, back = speakable(text)
         body = {
             "text": text,
-            "model_id": model_id,
+            "model_id": model_id or _MODEL or "eleven_v3",
             "voice_settings": {
                 "stability": stability,
                 "similarity_boost": similarity,

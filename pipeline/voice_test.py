@@ -78,10 +78,11 @@ def main() -> int:
         rows = []
         for name, t in tones.items():
             try:
-                audio, words = el.tts_with_timestamps(clean_for_tts(t["line"]), voice, model_id="eleven_v3",
-                                                      stability=t.get("stability", 0.5), speed=t.get("speed", 1.0))
+                audio, words = el.tts_with_timestamps(clean_for_tts(t["line"]), voice, model_id=t.get("model", ""),
+                                                      stability=t.get("stability", 0.5), speed=t.get("speed", 1.0),
+                                                      similarity=t.get("similarity", 0.8))
                 (out / f"{name}.mp3").write_bytes(audio)
-                rows.append(f"| {name}.mp3 | speed {t.get('speed', 1.0)} · stability {t.get('stability', 0.5)} | ✅ {words[-1].end:.1f}s |")
+                rows.append(f"| {name}.mp3 | {t.get('model') or 'channel model'} · speed {t.get('speed', 1.0)} · stability {t.get('stability', 0.5)} | ✅ {words[-1].end:.1f}s |")
             except Exception as e:  # noqa: BLE001
                 rows.append(f"| {name}.mp3 | - | ❌ {str(e)[:120]} |")
         report = "\n".join([f"## Tone test - {profile.load()['name']} (voice {voice})", "", "| File | Settings | Result |",
