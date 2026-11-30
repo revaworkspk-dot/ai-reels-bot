@@ -1,0 +1,11 @@
+{
+  "notes": "Brighter palette options for the mock-up sheet (Actions -> Palette preview). Each one overrides look.json -> theme.",
+  "royal_navy_bright": {"bgTop": "#3A5BA8", "bgBottom": "#1A2F66", "primary": "#F0CF86", "secondary": "#F7E6BF", "accent": "#E0AE52",
+                        "emphasisText": "#0F1E3D", "brightness": 1.12, "coverBg": "#1A2F66"},
+  "ivory_daylight": {"bgTop": "#FFFDF8", "bgBottom": "#E9DFC9", "primary": "#B08D57", "secondary": "#1B2D55", "accent": "#B08D57",
+                     "emphasisText": "#FFFFFF", "brightness": 1.0, "coverBg": "#E9DFC9"},
+  "dubai_sky_teal": {"bgTop": "#2A8FA3", "bgBottom": "#0D4560", "primary": "#F5C85A", "secondary": "#A8ECE6", "accent": "#F5C85A",
+                     "emphasisText": "#0B2A3A", "brightness": 1.12, "coverBg": "#0D4560"},
+  "desert_sunset": {"bgTop": "#F0B27A", "bgBottom": "#A4553A", "primary": "#FFF3DC", "secondary": "#FFD9A0", "accent": "#1B2D55",
+                    "emphasisText": "#FFFFFF", "brightness": 1.06, "coverBg": "#A4553A"}
+}
