@@ -10,7 +10,7 @@ on:
       mode:
         description: 'voices = compare the channel''s shortlisted library voices; settings = compare settings on your current voice'
         type: choice
-        options: [voices, settings, tones]
+        options: [voices, settings, tones, history]
         default: voices
       channel:
         description: 'Channel profile (its shortlist + test line are in channels/<id>/profile.json -> voice_test)'
@@ -33,7 +33,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r pipeline/requirements.txt
-      - run: python pipeline/voice_test.py
+      - name: Run
+        run: |
+          if [ "$VOICE_TEST_MODE" = "history" ]; then python pipeline/voice_history.py --limit 60
+          else python pipeline/voice_test.py; fi
       - name: Publish links (R2)
         if: always()
         env:
