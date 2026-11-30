@@ -25,7 +25,24 @@ def main() -> int:
     params = {"page_size": min(100, a.limit)}
     if a.voice:
         params["voice_id"] = a.voice
-    items = el._req("GET", "v1/history", params=params).json().get("history", [])
+    head = []
+    if a.voice:
+        try:
+            d = el._req("GET", f"v1/voices/{a.voice}/settings").json()
+            head = [f"## Saved default settings of voice {a.voice}", "", f"`{d}`", "",
+                    "(Used whenever a bot sends no settings of its own.)", ""]
+        except Exception as e:  # noqa: BLE001
+            head = [f"Could not read voice default settings: {e}", ""]
+        print("\n".join(head))
+    try:
+        items = el._req("GET", "v1/history", params=params).json().get("history", [])
+    except Exception as e:  # noqa: BLE001
+        msg = "\n".join(head + [f"History not readable with this key: {str(e)[:300]}",
+                                 "Fix: ElevenLabs > Developers > API keys > edit the bot's key > turn on Speech history: Read."])
+        print(msg)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(msg + "\n")
+        return 0
     rows, combos = [], Counter()
     for it in items:
         s = it.get("settings") or {}
@@ -36,7 +53,7 @@ def main() -> int:
         text = (it.get("text") or "").replace("\n", " ")[:70]
         rows.append(f"| {when} | {it.get('model_id')} | {s.get('stability')} | {s.get('similarity_boost')} | {s.get('style')} | "
                     f"{s.get('speed')} | {s.get('use_speaker_boost')} | {it.get('source', '')} | {text} |")
-    md = [f"## ElevenLabs history - voice {a.voice or 'all'} ({len(items)} takes)", "",
+    md = head + [f"## ElevenLabs history - voice {a.voice or 'all'} ({len(items)} takes)", "",
           "| When (UTC) | Model | Stability | Similarity | Style | Speed | Speaker boost | Source | Text |",
           "|---|---|---|---|---|---|---|---|---|", *rows, "", "### Settings used, most common first", ""]
     md += [f"- {n}x model={k[0]} stability={k[1]} similarity={k[2]} style={k[3]} speed={k[4]} speaker_boost={k[5]}"
