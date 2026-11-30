@@ -67,7 +67,7 @@ def main() -> int:
     if a.post:
         return post(p)
     edl = json.loads(Path(a.edl).read_text())
-    base = {**p["look"]["theme"], **(edl.get("theme") or {})}
+    base = {**(edl.get("theme") or {}), **p["look"]["theme"]}  # the channel's CURRENT look (what a re-render would use)
     f = Path(p["dir"]) / "palettes.json"
     options = {"current": {}, **(json.loads(f.read_text()) if f.exists() else {})}
     options.pop("notes", None)
