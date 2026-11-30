@@ -27,18 +27,20 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
   const tIn = a(4);
   const zoom = animated ? interpolate(f, [0, 60], [1.12, 1.02], {extrapolateRight: 'clamp'}) : 1.05;
   const left = layout === 'left';
+  const cp = theme.coverPhoto ?? {};
   return (
     <AbsoluteFill style={{background: theme.coverBg ?? '#020703', overflow: 'hidden', ...themeVars(theme)}}>
       {texture ? (
         <AbsoluteFill style={{transform: `scale(${zoom})`}}>
-          <Img src={asset(texture)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'grayscale(1) contrast(1.35) brightness(0.55)'}} />
-          <AbsoluteFill style={{background: theme.primary, mixBlendMode: 'multiply', opacity: 0.85}} />
+          <Img src={asset(texture)} style={{width: '100%', height: '100%', objectFit: 'cover',
+            filter: `grayscale(${cp.grayscale ?? 1}) contrast(1.35) brightness(${cp.brightness ?? 0.55})`}} />
+          <AbsoluteFill style={{background: cp.tint ?? theme.primary, mixBlendMode: 'multiply', opacity: cp.tintOpacity ?? 0.85}} />
           <AbsoluteFill style={{background: `radial-gradient(circle at ${left ? '30%' : '50%'} 60%, ${theme.primary}55, transparent 60%)`, mixBlendMode: 'screen'}} />
         </AbsoluteFill>
       ) : (
         <AbsoluteFill style={{background: `radial-gradient(circle at 50% 55%, ${theme.primary}55, ${theme.coverBg ?? '#020703'} 70%)`}} />
       )}
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.75) 100%)'}} />
+      <AbsoluteFill style={{background: `radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,${cp.vignette ?? 0.75}) 100%)`}} />
 
       {person ? (
         <div style={{position: 'absolute', bottom: left ? 180 : 60, left: left ? -60 : 90, width: left ? 820 : 900, height: left ? 1180 : 1040,

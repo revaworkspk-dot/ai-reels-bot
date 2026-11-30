@@ -213,7 +213,7 @@ jobs:
         if: always()
         run: |
           if [ "${{ job.status }}" = "success" ] && [ -f render/out/reel.mp4 ]; then python pipeline/notify.py reel
-          elif [ "${{ job.status }}" != "success" ]; then python pipeline/notify.py error "Make reel (${{ inputs.mode }})"; fi
+          elif [ "${{ job.status }}" = "failure" ]; then python pipeline/notify.py error "Make reel (${{ inputs.mode }})"; fi
       - name: Remember covered topic
         if: success() && inputs.mode == 'full' && inputs.resume_run_id == ''
         run: |

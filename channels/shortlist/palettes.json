@@ -99,5 +99,32 @@
     "emphasisText": "#0F3A40",
     "brightness": 1.1,
     "coverBg": "#136B78"
+  },
+  "cover_soft_bright": {
+    "coverPhoto": {
+      "brightness": 0.85,
+      "grayscale": 1,
+      "tint": "#4A6290",
+      "tintOpacity": 0.55,
+      "vignette": 0.45
+    }
+  },
+  "cover_bright_colour": {
+    "coverPhoto": {
+      "brightness": 0.95,
+      "grayscale": 0.35,
+      "tint": "#4A6290",
+      "tintOpacity": 0.35,
+      "vignette": 0.35
+    }
+  },
+  "cover_champagne_glow": {
+    "coverPhoto": {
+      "brightness": 0.9,
+      "grayscale": 1,
+      "tint": "#E9D29E",
+      "tintOpacity": 0.45,
+      "vignette": 0.4
+    }
   }
 }

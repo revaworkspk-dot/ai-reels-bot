@@ -95,6 +95,7 @@ export type Theme = {
   scanlines?: boolean; // default true
   coverScale?: number; // same for the cover's huge words (default: displayScale)
   coverBg?: string; // cover base colour (default near-black green)
+  coverPhoto?: {brightness?: number; grayscale?: number; tint?: string; tintOpacity?: number; vignette?: number}; // cover backdrop (defaults = AI look)
 };
 
 export type EDL = {
