@@ -66,6 +66,40 @@ def assign_entries(shots: list[dict], script: dict | None = None) -> None:
             k += 1
 
 
+SPLITTABLE = ("hook", "image", "photo")
+
+
+def split_long_shots(shots: list[dict], word_starts: list[float], look: dict | None = None) -> int:
+    """Retention: no picture sits on screen too long. A channel sets look.json -> hook_seconds (the opening text card)
+    and max_shot_seconds (any other picture). A longer shot is cut at the next word after the limit into a second
+    shot of the same picture with a different camera move (the hook's second half drops the text card and shows
+    captions). Unset = off (AI channel unchanged). Returns the number of cuts added."""
+    look = _LOOK if look is None else look
+    hook_s, max_s = look.get("hook_seconds"), look.get("max_shot_seconds")
+    if not hook_s and not max_s:
+        return 0
+    added, i, mi = 0, 0, 0
+    while i < len(shots):
+        sh = shots[i]
+        limit = hook_s if sh.get("type") == "hook" else max_s
+        if limit and sh.get("type") in SPLITTABLE and sh.get("src") and not sh.get("cut") \
+                and sh["end"] - sh["start"] > limit + 1.2:
+            cut = next((round(t - 0.05, 3) for t in word_starts if t - 0.05 >= sh["start"] + limit), None)
+            if cut and sh["end"] - cut >= 1.2:
+                nxt = {k: v for k, v in sh.items() if k not in ("text", "hideCaptions", "entry", "transitionIn")}
+                motion = sh.get("motion", "punchIn")
+                nxt.update(start=cut, transitionIn="zoom",
+                           motion=[m for m in MOTIONS if m != motion][mi % 2])
+                if sh["type"] == "hook":
+                    nxt["type"] = "image"
+                mi += 1
+                sh["end"] = cut
+                shots.insert(i + 1, nxt)
+                added += 1
+        i += 1
+    return added
+
+
 def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_src: str, music_src: str) -> dict:
     words = strip_tags(words)
     emph = {norm(e) for e in script.get("emphasis_words", [])}
@@ -133,6 +167,7 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
                 sfx += [{"at": round(max(0, start - 1.9), 3), "type": "riser", "volume": 0.6}, {"at": start, "type": "bass", "volume": 1}]
         shots.append({k: v for k, v in shot.items() if v not in (None, "")})
 
+    split_long_shots(shots, [w["start"] for w in edl_words])
     assign_entries(shots, script)
     return {
         "title": script["title"],

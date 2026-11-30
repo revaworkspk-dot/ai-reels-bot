@@ -76,5 +76,7 @@
     "dropIn",
     "swingIn"
   ],
-  "slam_on_twist": true
+  "slam_on_twist": true,
+  "hook_seconds": 2.6,
+  "max_shot_seconds": 4.0
 }

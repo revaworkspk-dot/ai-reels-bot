@@ -89,7 +89,7 @@ The task names a FORMAT, a HOOK STYLE and optionally a SERIES to use - follow th
 so no two reels feel the same. The structure below is the default skeleton; the format reshapes it.
 
 ## Reel structure (40–50 seconds, 80–100 spoken words — the v3 voice speaks ~115–120 words/minute)
-1. HOOK (0–2s, ≤10 words): a question or a surprising, true, specific fact tied to the lesson. No greetings, no
+1. HOOK (0–2.5s, ≤8 spoken words - the first beat is the hook alone, never the hook plus context): a question or a surprising, true, specific fact tied to the lesson. No greetings, no
    "in this video", no company name.
 2. OPEN LOOP (1 sentence): promise the payoff ("…and one detail changes which licence you need").
 3. THE LESSON, in 2–3 beats: concrete facts, short sentences (≤14 words each), one idea per sentence, real numbers

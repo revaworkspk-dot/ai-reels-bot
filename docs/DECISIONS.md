@@ -206,3 +206,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     US-office shot after the China reel). Cause: an example in Shortlist's image_style was appended to every prompt.
     Same for passports: image_style now says no passports/IDs/flags unless the prompt asks. Examples never go into image_style; the critic makes each people-prompt name its own nationality. AI golden
     re-captured for the critic rule (intended).
+88. **No 6-second opening** (owner: "the first slide remains 6 seconds"). Shortlist: the hook card lasts ~2.6s, then
+    cuts to the same picture with a new camera move; any other picture over 4s is split the same way; the hook beat
+    is ≤8 spoken words. Per channel in look.json (hook_seconds, max_shot_seconds); re-edits apply it too (free).
