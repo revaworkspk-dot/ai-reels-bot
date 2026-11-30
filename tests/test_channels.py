@@ -350,3 +350,19 @@ def test_frame_review_builds_one_task_for_all_frames(monkeypatch, tmp_path):
     assert len(calls) == 1 and calls[0][0] == "checker" and calls[0][2]["tools"] == "Read"
     assert "Shot 2 (hook, 3.2-6.0s)" in calls[0][1] and 'Voice during this shot: "DIFC & ADGM"' in calls[0][1]
     assert notes == ["👁️ 3s: Says VS but the voice says and."]
+
+
+def test_blank_box_stickers_are_rejected(tmp_path):
+    from PIL import Image, ImageDraw
+    from pipeline import real_assets as R
+    Image.new("RGB", (400, 300), "white").save(tmp_path / "opaque.png")  # failed cut-out: no transparency
+    im = Image.new("RGBA", (400, 300), (0, 0, 0, 0)); ImageDraw.Draw(im).rectangle([20, 20, 380, 280], fill=(250, 250, 250, 255))
+    im.save(tmp_path / "blank_card.png")  # a blank white card
+    im = Image.new("RGBA", (400, 300), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle([20, 20, 380, 280], fill=(30, 60, 140, 255)); d.rectangle([40, 200, 200, 240], fill=(230, 190, 60, 255))
+    d.text((60, 60), "BANK", fill="white")
+    im.save(tmp_path / "bank_card.png")  # a real card: rectangular but with detail
+    im = Image.new("RGBA", (400, 300), (0, 0, 0, 0)); ImageDraw.Draw(im).ellipse([60, 40, 340, 260], fill=(180, 140, 40, 255))
+    im.save(tmp_path / "coin.png")
+    assert R.blank_box(tmp_path / "opaque.png") and R.blank_box(tmp_path / "blank_card.png")
+    assert not R.blank_box(tmp_path / "bank_card.png") and not R.blank_box(tmp_path / "coin.png")

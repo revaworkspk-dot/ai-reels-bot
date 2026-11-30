@@ -116,6 +116,28 @@ def _verified(path: Path, query: str, strict: bool) -> bool:
         return not strict
 
 
+def blank_box(path: Path) -> bool:
+    """True if a 'cut-out' would show on screen as a plain rectangle: no transparency at all, or a solid block with
+    no detail inside (a failed background removal, a blank white card). The template draws a white edge + glow around
+    stickers, so these become glowing white boxes."""
+    try:
+        import numpy as np
+        from PIL import Image
+        a = np.asarray(Image.open(path).convert("RGBA")).astype(float)
+        m = a[..., 3] > 128
+        if m.mean() < 0.005:
+            return True
+        if (a[..., 3] < 250).mean() < 0.02:  # nothing transparent: it's a rectangle
+            return True
+        ys, xs = np.where(m)
+        fill = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1].mean()
+        lum = (a[..., :3] @ [0.299, 0.587, 0.114])[m]
+        return bool(fill > 0.9 and lum.std() < 16)
+    except Exception as e:  # noqa: BLE001
+        print(f"blank-box check skipped for {Path(path).name}: {str(e)[:100]}")
+        return False
+
+
 def sticker(query: str, out: Path, el=None) -> dict | None:
     """Clean cut-out of an everyday object for a visual punchline. Never a framed photo: no clean, verified cut-out -> None.
     1) channel sticker library in R2 (library/stickers/<slug>.png, already verified, free)
@@ -128,13 +150,15 @@ def sticker(query: str, out: Path, el=None) -> dict | None:
     if r and _valid_image(r.content, 200)[0]:
         p = out.with_suffix(".png")
         p.write_bytes(r.content)
-        print(f"sticker '{query}': from library")
-        return {"src": p.name, "cut": True, "source": "", "credits": 0}
+        if not blank_box(p):
+            print(f"sticker '{query}': from library")
+            return {"src": p.name, "cut": True, "source": "", "credits": 0}
+        print(f"sticker '{query}': library copy is a blank box - ignored")
     if el is not None:
         try:  # one paid generation, never retried blindly
             data, _ = el.image(STICKER_PROMPT.format(q=query))
             p, clean = cutout(data, out)
-            if clean and _verified(p, query, strict=False):
+            if clean and not blank_box(p) and _verified(p, query, strict=False):
                 import subprocess
                 lib = out.parent / "stickers"
                 lib.mkdir(exist_ok=True)
@@ -166,7 +190,7 @@ def sticker(query: str, out: Path, el=None) -> dict | None:
         if r.status_code != 200 or not _valid_image(r.content, 300)[0]:
             continue
         p, clean = cutout(r.content, out)
-        if not clean:
+        if not clean or blank_box(p):
             continue
         tries += 1
         if _verified(p, query, strict=True):

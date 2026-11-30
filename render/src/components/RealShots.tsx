@@ -39,14 +39,15 @@ const PaperBg: React.FC<{theme: Theme; style: Style}> = ({theme, style}) =>
     <AbsoluteFill style={{background: `radial-gradient(circle at 50% 38%, ${theme.primary}33, transparent 60%)`}} />
   );
 
-const Label: React.FC<{text?: string; color: string; delay: number; style: Style}> = ({text, color, delay, style}) => {
+const Label: React.FC<{text?: string; color: string; delay: number; style: Style; maxWidth?: number}> = ({text, color, delay, style, maxWidth}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const s = spring({frame: f - delay, fps, config: {damping: 14}});
   if (!text) return null;
   return (
     <div style={{display: 'inline-block', transform: `translateY(${(1 - s) * 30}px) rotate(${style === 'paper' ? -2 : 0}deg)`, opacity: s,
-      fontFamily: DISPLAY_FONT, fontSize: 52, textTransform: 'uppercase', padding: '4px 22px',
+      fontFamily: DISPLAY_FONT, fontSize: maxWidth && (text?.length ?? 0) * 26 > maxWidth * 1.6 ? 40 : 52, textTransform: 'uppercase', padding: '4px 22px',
+      maxWidth, boxSizing: 'border-box', textAlign: 'center', lineHeight: 1.1,
       background: style === 'paper' ? '#f4f1ea' : '#031005cc', color: style === 'paper' ? '#111' : 'white',
       borderLeft: `8px solid ${color}`, boxShadow: style === 'paper' ? '6px 8px 0 rgba(0,0,0,.5)' : `0 0 26px ${color}66`}}>{text}</div>
   );
@@ -173,11 +174,12 @@ export const PhotoShot: React.FC<P> = ({shot, theme, style}) => (
 );
 
 // Layout slots (centre x/y, element height). Kept above the caption band (y ~1290).
+// w = the width an element AND its label may use, so nothing leaves the frame or runs over its neighbour.
 const SLOTS = [
-  [{x: 540, y: 640, h: 820}],
-  [{x: 330, y: 600, h: 640}, {x: 790, y: 820, h: 460}],
-  [{x: 560, y: 600, h: 640}, {x: 230, y: 1020, h: 300}, {x: 860, y: 330, h: 320}],
-  [{x: 560, y: 640, h: 600}, {x: 220, y: 330, h: 300}, {x: 870, y: 360, h: 300}, {x: 250, y: 1030, h: 280}],
+  [{x: 540, y: 640, h: 820, w: 960}],
+  [{x: 285, y: 560, h: 560, w: 490}, {x: 805, y: 880, h: 440, w: 470}],
+  [{x: 560, y: 600, h: 640, w: 560}, {x: 230, y: 1020, h: 300, w: 400}, {x: 860, y: 330, h: 320, w: 380}],
+  [{x: 560, y: 640, h: 600, w: 520}, {x: 220, y: 330, h: 300, w: 380}, {x: 870, y: 360, h: 300, w: 360}, {x: 250, y: 1030, h: 280, w: 400}],
 ];
 
 /** Paper cut-out collage of up to 4 real elements with staggered pops and (paper style) red string. */
@@ -206,8 +208,9 @@ export const CollageShot: React.FC<P> = ({shot, theme, style}) => {
           <div key={i} style={{position: 'absolute', left: s.x, top: s.y, transform: 'translate(-50%, -50%)', zIndex: el.kind === 'logo' ? 3 : i === 0 ? 2 : 1,
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14}}>
             <Element el={el} theme={theme} style={style} delay={i * 5} seed={`${el.src}${i}`} height={s.h} color={colors[i]}
-              maxWidth={2 * Math.min(s.x, 1080 - s.x) - 60} />
-            {el.label ? <Label text={el.label} color={colors[i]} delay={i * 5 + 8} style={style} /> : null}
+              maxWidth={Math.min(s.w, 2 * Math.min(s.x, 1080 - s.x) - 40)} />
+            {el.label ? <Label text={el.label} color={colors[i]} delay={i * 5 + 8} style={style}
+              maxWidth={Math.min(s.w, 2 * Math.min(s.x, 1080 - s.x) - 40)} /> : null}
           </div>
         );
       })}

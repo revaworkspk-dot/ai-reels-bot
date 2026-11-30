@@ -57,7 +57,11 @@ on:
         required: false
         default: ''
       resume_run_id:
-        description: 'Optional: ID of a failed run to reuse its voice + visuals (no new credits), then just render'
+        description: 'Optional: re-edit/re-render an earlier reel from its saved voice + visuals with the current rules (no new credits)'
+        required: false
+        default: ''
+      regen_at:
+        description: 'Re-edit only: regenerate the AI picture at these seconds, e.g. "31" or "12,31" (~330 credits each)'
         required: false
         default: ''
       ai_video:
@@ -140,6 +144,8 @@ jobs:
           echo "Reusing media from run ${{ inputs.resume_run_id }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Re-edit with the channel's current rules (ending, logos, caption)
         if: inputs.resume_run_id != ''
+        env:
+          REGEN_AT: ${{ inputs.regen_at }}
         run: python pipeline/reedit.py
       - name: Script (Scout → Writer → Critic)${{ inputs.mode == 'full' && ' + voice + visuals' || '' }}
         if: inputs.resume_run_id == ''

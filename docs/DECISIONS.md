@@ -154,3 +154,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     No new voice/music/pictures; doesn't add a second "covered" entry; never overwrites newer topic state.
 69. **Solid-badge logos** (white text on a coloured block) keep their lettering instead of becoming a blank white box;
     logos that would still render blank are skipped.
+70. **No glowing white boxes** — stickers that are a plain rectangle (failed cut-out, blank card) are rejected,
+    including bad copies already in the sticker library; re-edits drop them from old reels.
+71. **Collage slots have fixed widths** — elements and their labels never leave the frame or run over the neighbour;
+    long labels wrap and shrink; long stat labels wrap.
+72. **Shortlist AI images: no foreign documents** — passports/IDs closed and generic, no country name/emblem/flag,
+    people match the story's setting. Re-edits can regenerate a single bad picture (`regen_at`, ~330 credits each).

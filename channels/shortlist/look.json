@@ -24,8 +24,8 @@
     "lower",
     "block"
   ],
-  "image_style": ", realistic editorial photograph, warm natural light, premium and clean, sharp detail, vertical 9:16 composition, no text, no logos, no watermark",
-  "image_style_dark": ", realistic editorial photograph, soft evening light, premium and calm, sharp detail, vertical 9:16 composition, no text, no logos, no watermark",
+  "image_style": ", realistic editorial photograph, warm natural light, premium and clean, sharp detail, vertical 9:16 composition, no text, no logos, no watermark, any documents (passports, ID cards, licences) shown closed or generic with no country name, emblem or flag, people match the story's setting (the UAE / the nationality in the story)",
+  "image_style_dark": ", realistic editorial photograph, soft evening light, premium and calm, sharp detail, vertical 9:16 composition, no text, no logos, no watermark, any documents (passports, ID cards, licences) shown closed or generic with no country name, emblem or flag, people match the story's setting (the UAE / the nationality in the story)",
   "cover_textures": {
     "skyline": "Dubai skyline towers at dusk",
     "dunes": "desert sand dunes",
