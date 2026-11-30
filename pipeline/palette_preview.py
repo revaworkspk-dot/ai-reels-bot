@@ -71,6 +71,11 @@ def main() -> int:
     f = Path(p["dir"]) / "palettes.json"
     options = {"current": {}, **(json.loads(f.read_text()) if f.exists() else {})}
     options.pop("notes", None)
+    only = [x.strip() for x in os.environ.get("PALETTES", "").split(",") if x.strip()]
+    if only:  # a subset (current always stays first, as the reference)
+        options = {k: v for k, v in options.items() if k == "current" or k in only}
+    (ROOT / "work").mkdir(exist_ok=True)
+    (ROOT / "work" / "palette_names.json").write_text(json.dumps(list(options)))
     picks = frames(edl)
     out_dir = ROOT / "work" / "palettes"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -90,8 +95,7 @@ def main() -> int:
 
 def post(p: dict) -> int:
     from pipeline import discord
-    f = Path(p["dir"]) / "palettes.json"
-    names = ["current"] + [k for k in (json.loads(f.read_text()) if f.exists() else {}) if k != "notes"]
+    names = json.loads((ROOT / "work" / "palette_names.json").read_text())
     lines = "\n".join(f"**{i + 1}.** {n.replace('_', ' ')}" for i, n in enumerate(names))
     discord.post(content=f"🎨 **Palette mock-ups** - the same frames of this reel in {len(names)} palettes (one per row). "
                          f"Tell Claude the number you like; nothing is re-rendered until then.\n{lines}",

@@ -7,6 +7,7 @@ on:
     inputs:
       run_id: {description: 'Reel run id (the number in its media.reva-works.com link)', required: true}
       channel: {description: 'Channel profile', required: false, default: 'ai'}
+      palettes: {description: 'Optional: only these palette names, comma-separated (blank = all)', required: false, default: ''}
 
 jobs:
   preview:
@@ -15,6 +16,7 @@ jobs:
     env:
       CHANNEL: ${{ inputs.channel || 'ai' }}
       RUN: ${{ inputs.run_id }}
+      PALETTES: ${{ inputs.palettes }}
       DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
       DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}

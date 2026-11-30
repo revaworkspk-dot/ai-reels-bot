@@ -1,11 +1,103 @@
 {
   "notes": "Brighter palette options for the mock-up sheet (Actions -> Palette preview). Each one overrides look.json -> theme.",
-  "royal_navy_bright": {"bgTop": "#3A5BA8", "bgBottom": "#1A2F66", "primary": "#F0CF86", "secondary": "#F7E6BF", "accent": "#E0AE52",
-                        "emphasisText": "#0F1E3D", "brightness": 1.12, "coverBg": "#1A2F66"},
-  "ivory_daylight": {"bgTop": "#FFFDF8", "bgBottom": "#E9DFC9", "primary": "#B08D57", "secondary": "#1B2D55", "accent": "#B08D57",
-                     "emphasisText": "#FFFFFF", "brightness": 1.0, "coverBg": "#E9DFC9"},
-  "dubai_sky_teal": {"bgTop": "#2A8FA3", "bgBottom": "#0D4560", "primary": "#F5C85A", "secondary": "#A8ECE6", "accent": "#F5C85A",
-                     "emphasisText": "#0B2A3A", "brightness": 1.12, "coverBg": "#0D4560"},
-  "desert_sunset": {"bgTop": "#F0B27A", "bgBottom": "#A4553A", "primary": "#FFF3DC", "secondary": "#FFD9A0", "accent": "#1B2D55",
-                    "emphasisText": "#FFFFFF", "brightness": 1.06, "coverBg": "#A4553A"}
+  "royal_navy_bright": {
+    "bgTop": "#3A5BA8",
+    "bgBottom": "#1A2F66",
+    "primary": "#F0CF86",
+    "secondary": "#F7E6BF",
+    "accent": "#E0AE52",
+    "emphasisText": "#0F1E3D",
+    "brightness": 1.12,
+    "coverBg": "#1A2F66"
+  },
+  "ivory_daylight": {
+    "bgTop": "#FFFDF8",
+    "bgBottom": "#E9DFC9",
+    "primary": "#B08D57",
+    "secondary": "#1B2D55",
+    "accent": "#B08D57",
+    "emphasisText": "#FFFFFF",
+    "brightness": 1.0,
+    "coverBg": "#E9DFC9"
+  },
+  "dubai_sky_teal": {
+    "bgTop": "#2A8FA3",
+    "bgBottom": "#0D4560",
+    "primary": "#F5C85A",
+    "secondary": "#A8ECE6",
+    "accent": "#F5C85A",
+    "emphasisText": "#0B2A3A",
+    "brightness": 1.12,
+    "coverBg": "#0D4560"
+  },
+  "desert_sunset": {
+    "bgTop": "#F0B27A",
+    "bgBottom": "#A4553A",
+    "primary": "#FFF3DC",
+    "secondary": "#FFD9A0",
+    "accent": "#1B2D55",
+    "emphasisText": "#FFFFFF",
+    "brightness": 1.06,
+    "coverBg": "#A4553A"
+  },
+  "marina_azure": {
+    "bgTop": "#2F86D6",
+    "bgBottom": "#123E7A",
+    "primary": "#FFD27A",
+    "secondary": "#CDE8FF",
+    "accent": "#FFC24D",
+    "emphasisText": "#0F1E3D",
+    "brightness": 1.12,
+    "coverBg": "#123E7A"
+  },
+  "emerald_gold": {
+    "bgTop": "#1F8A6B",
+    "bgBottom": "#0B4536",
+    "primary": "#F2D27C",
+    "secondary": "#C9F2E2",
+    "accent": "#E8B84E",
+    "emphasisText": "#0B2A22",
+    "brightness": 1.1,
+    "coverBg": "#0B4536"
+  },
+  "sapphire_coral": {
+    "bgTop": "#3355C4",
+    "bgBottom": "#18266B",
+    "primary": "#FFB199",
+    "secondary": "#FFE3D6",
+    "accent": "#FF7A59",
+    "emphasisText": "#FFFFFF",
+    "brightness": 1.1,
+    "coverBg": "#18266B"
+  },
+  "champagne_navy": {
+    "bgTop": "#4A6290",
+    "bgBottom": "#22345E",
+    "primary": "#F3E3BE",
+    "secondary": "#FFF6E0",
+    "accent": "#E9D29E",
+    "emphasisText": "#22345E",
+    "brightness": 1.14,
+    "coverBg": "#22345E"
+  },
+  "burgundy_gold": {
+    "bgTop": "#A33A4E",
+    "bgBottom": "#5A1726",
+    "primary": "#F2C879",
+    "secondary": "#FBE3B5",
+    "accent": "#E7B45A",
+    "emphasisText": "#4A1220",
+    "brightness": 1.08,
+    "coverBg": "#5A1726"
+  },
+  "turquoise_sand": {
+    "bgTop": "#3BB2B8",
+    "bgBottom": "#136B78",
+    "primary": "#FFE2A8",
+    "secondary": "#F6F0DC",
+    "accent": "#F4B860",
+    "emphasisText": "#0F3A40",
+    "brightness": 1.1,
+    "coverBg": "#136B78"
+  }
 }
