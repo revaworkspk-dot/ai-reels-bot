@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Shot, Theme} from '../types';
-import {asset, highlightZoom, entrySpring, entryStyle} from '../util';
+import {asset, highlightZoom, entrySpring, entryStyle, spotlightStyle} from '../util';
 import {CameraMotion} from './Motion';
 import {CollageShot, LogoShot, LogoVsShot, PhotoShot, WebsiteShot} from './RealShots';
 import {CoverArt} from './CoverArt';
@@ -72,7 +72,7 @@ export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const enter = spring({frame: f, fps, config: {damping: 15, stiffness: 120}});
-  const push = interpolate(f, [0, dur], [0.98, 1.2], {easing: Easing.inOut(Easing.sin)});
+  const push = interpolate(f, [0, dur], [0.98, 1.05], {easing: Easing.inOut(Easing.sin)}); // 1000px page: stays inside the 1080 frame, no cut-off text
   const dir = shot.tilt === 'right' ? -1 : 1;
   const hl = shot.highlight;
   const hlP = hl ? interpolate(f, [(hl.delay ?? 0.4) * fps, (hl.delay ?? 0.4) * fps + 12], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}) : 0;
@@ -90,7 +90,8 @@ export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
         }}>
           <div style={{position: 'relative', ...zoom.style}}>
           <Img src={asset(shot.src!)} style={{width: '100%', display: 'block'}} />
-          {hl ? (
+          {hl ? <div style={spotlightStyle(hl, zoom.p)} /> : null}
+          {hl && hl.mode !== 'outline' ? (
             <div style={{
               position: 'absolute', left: `${hl.x}%`, top: `${hl.y}%`, width: `${hl.w * hlP}%`, height: `${hl.h}%`,
               background: `${theme.accent}99`, mixBlendMode: 'multiply', borderRadius: 6,

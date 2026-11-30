@@ -209,6 +209,16 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_NO_STAMP: '1'
         run: scripts/publish-to-r2.sh "$R2_REELS/${{ github.run_id }}" render/out/reel.mp4 render/out/cover-a.png render/out/cover-b.png work/script.json work/scout.json render/public/gen/edl.json render/public/gen/voice.mp3 render/public/gen/words.json render/public/gen/music.mp3 work/inputs.json
+      - name: Remember the latest reel (for /fix)
+        if: success() && hashFiles('render/out/reel.mp4') != ''
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_NO_STAMP: '1'
+        run: |
+          jq -n --arg id "${{ github.run_id }}" --arg t "$(jq -r '.title // ""' work/script.json)" '{run_id: $id, title: $t}' > work/last_reel.json
+          scripts/publish-to-r2.sh "$R2_STATE" work/last_reel.json > /dev/null
       - name: Save topic log
         if: always() && hashFiles('work/topics.json') != ''
         env:

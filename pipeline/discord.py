@@ -161,7 +161,8 @@ def reel(title: str, video_url: str, duration: float, credits: int, location: di
     btns = [_btn(f"🖼️ Use cover {c.upper()}", f"cover|{rid}|{c}", 1) for c in covers]
     if qa:  # pre-publish checks (pipeline/qa.py): what to look at before publishing
         embeds = [{"title": "🔍 Check before publishing", "description": "\n".join(f"• {n}" for n in qa)[:4000],
-                   "color": 0xFFB020}] + embeds
+                   "color": 0xFFB020,
+                   "footer": {"text": "Fix one shot: /fix at:<second> change:<new AI picture | real photo | redo> - voice, music and the other shots stay"}}] + embeds
     post(content=f"🎬 **{title}**\n{video_url}\n`{duration:.0f}s · {credits:,} ElevenLabs credits`{loc}", embeds=embeds,
          buttons=btns + [_btn("🚀 Publish now", f"publish|{rid}|now", 3)]
          + [_btn(s.get("button") or f"🗓️ {s['label']}", f"publish|{rid}|{name}") for name, s in (PROFILE.get("slots") or {}).items()]

@@ -367,5 +367,47 @@
         "description": "Put every dial back to the channel defaults"
       }
     ]
+  },
+  {
+    "name": "fix",
+    "description": "Fix one shot of the latest reel (new picture or real photo); everything else stays",
+    "options": [
+      {
+        "type": 4,
+        "name": "at",
+        "description": "Second where you see the problem (as shown in the video player)",
+        "required": true
+      },
+      {
+        "type": 3,
+        "name": "change",
+        "description": "What to put there",
+        "required": true,
+        "choices": [
+          {
+            "name": "new AI picture - describe it in text (~330 credits)",
+            "value": "image"
+          },
+          {
+            "name": "real photo - search words in text (free)",
+            "value": "photo"
+          },
+          {
+            "name": "redo the same idea with today's rules (~330 credits)",
+            "value": "redo"
+          }
+        ]
+      },
+      {
+        "type": 3,
+        "name": "text",
+        "description": "Picture description, or search words for the real photo"
+      },
+      {
+        "type": 3,
+        "name": "reel",
+        "description": "Optional: reel number from the video link (default: the latest reel in this channel)"
+      }
+    ]
   }
 ]

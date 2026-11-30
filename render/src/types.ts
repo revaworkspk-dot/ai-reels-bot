@@ -32,7 +32,8 @@ export type Shot = {
   // image / screenshot / cutout / hook background
   src?: string;
   // screenshot: highlight box in % of the screenshot (0-100)
-  highlight?: {x: number; y: number; w: number; h: number; delay?: number};
+  // mode 'outline': light text on a photo/dark page - a colour wash would hide it, so only a frame is drawn
+  highlight?: {x: number; y: number; w: number; h: number; delay?: number; mode?: 'marker' | 'outline'};
   tilt?: 'left' | 'right';
   aspect?: number; // screenshot: image height / width (default 0.75 = 1200x900 capture)
   // cutout / photo / collage: how the element arrives (pipeline varies it per shot; slam = the "bang" on twists)

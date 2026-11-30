@@ -41,3 +41,6 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Invented AI people shown at a named real signing | Critic: real events use their own photo/page/logos, or an AI detail without faces | Engine | 89 |
 | AI picture showed the wrong region for the line (Gulf map for "selling into America") + garbled labels | Critic: place match per beat; AI prompts never ask for readable writing; Shortlist image style bans signs/labels/maps with writing | Engine + Shortlist | 89 |
 | Every reel cut the same way | Named edit styles chosen by format, owner override with /dial edit and /dial pace | Engine + Shortlist | 89 |
+| Website / article text cut off at both edges | Push-in capped so the page never grows past the frame; pages wider than 1200px captured at their own width | Engine | 90 |
+| Highlighted headline washed out on a pale photo | Highlight mode chosen from the capture's pixels: marker (dark on light), outline (light on photo), none (no contrast); spotlight dims the rest of the page | Engine | 90 |
+| Owner needed Claude to repair single shots | `/fix` command in Discord (new AI picture / real photo / redo) on the latest reel | Engine | 90 |

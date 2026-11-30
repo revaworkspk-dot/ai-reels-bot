@@ -37,6 +37,13 @@ export const highlightZoom = (
   return {style: {transformOrigin: 'center center', transform: `translate(${tx}px, ${ty}px) scale(${k})`}, p};
 };
 
+/** Spotlight for a highlighted phrase: everything else on the page dims as the zoom lands, so cropped neighbours read as
+ * intentionally out of focus and the phrase stays the brightest thing on screen. Place inside the zoomed wrapper. */
+export const spotlightStyle = (hl: {x: number; y: number; w: number; h: number}, p: number): React.CSSProperties => ({
+  position: 'absolute', left: `${hl.x - 0.8}%`, top: `${hl.y - 0.8}%`, width: `${hl.w + 1.6}%`, height: `${hl.h + 1.6}%`,
+  borderRadius: 8, boxShadow: `0 0 0 4000px rgba(0,0,0,${0.5 * p})`, pointerEvents: 'none',
+});
+
 export type Entry = 'slideUp' | 'rollIn' | 'dropIn' | 'swingIn' | 'slam';
 
 /**

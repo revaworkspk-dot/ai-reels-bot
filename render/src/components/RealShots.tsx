@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {CollageElement, Shot, Theme} from '../types';
-import {asset, Entry, entrySpring, entryStyle, highlightZoom} from '../util';
+import {asset, Entry, entrySpring, entryStyle, highlightZoom, spotlightStyle} from '../util';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 
 type Style = 'paper' | 'neon';
@@ -106,7 +106,7 @@ export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const enter = spring({frame: f, fps, config: {damping: 15, stiffness: 120}});
-  const push = interpolate(f, [0, dur], [0.97, 1.13], {easing: Easing.inOut(Easing.sin)});
+  const push = interpolate(f, [0, dur], [0.97, 1.07], {easing: Easing.inOut(Easing.sin)}); // 980px window: stays inside the 1080 frame
   const hl = shot.highlight;
   const hlP = hl ? interpolate(f, [(hl.delay ?? 0.5) * fps, (hl.delay ?? 0.5) * fps + 12], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}) : 0;
   const host = (shot.url || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
@@ -127,7 +127,9 @@ export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
         <div style={{position: 'relative', overflow: 'hidden'}}>
           <div style={{position: 'relative', ...zoom.style}}>
             <Img src={asset(shot.src!)} style={{width: '100%', display: 'block'}} />
-            {hl ? <div style={{position: 'absolute', left: `${hl.x}%`, top: `${hl.y}%`, width: `${hl.w * hlP}%`, height: `${hl.h}%`, background: `${theme.accent}99`, mixBlendMode: 'multiply', borderRadius: 6}} /> : null}
+            {hl ? <div style={spotlightStyle(hl, zoom.p)} /> : null}
+            {hl && hl.mode !== 'outline' ? <div style={{position: 'absolute', left: `${hl.x}%`, top: `${hl.y}%`, width: `${hl.w * hlP}%`, height: `${hl.h}%`, background: `${theme.accent}99`, mixBlendMode: 'multiply', borderRadius: 6}} /> : null}
+            {hl && hl.mode === 'outline' ? <div style={{position: 'absolute', left: `${hl.x - 0.6}%`, top: `${hl.y - 0.6}%`, width: `${(hl.w + 1.2) * hlP}%`, height: `${hl.h + 1.2}%`, border: `3px solid ${theme.accent}`, borderRadius: 8, opacity: hlP}} /> : null}
           </div>
         </div>
       </div>

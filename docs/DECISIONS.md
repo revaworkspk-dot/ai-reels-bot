@@ -216,3 +216,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `/dial visuals` (real/balanced/illustrated), `/dial length` (short/standard/long). Critic (engine, AI golden
     re-captured): named real events never get invented AI people; pictures show the place the line says; AI prompts
     never ask for readable writing. Shortlist image style: no signs/labels/maps with writing, natural not glossy.
+90. **`/fix` in Discord + readable page shots** (owner: "build the /fix command and the other two").
+    `/fix at:<second> change:<image|photo|redo> [text] [reel]` re-edits the channel's latest reel (run id kept in R2
+    `state/<ch>/last_reel.json`) and replaces one shot; one fix at a time so fixes build on each other. Page shots
+    (website/article) now always stay inside the frame (push-in capped), wide pages are captured at their own width,
+    the highlighted phrase gets a spotlight (the rest dims), light text on photos gets a frame instead of a colour wash,
+    and a phrase that is unreadable on its own background is shown without a highlight. Applies to both channels
+    (renderer); AI golden re-captured for the new footer on the check card.

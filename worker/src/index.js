@@ -96,6 +96,26 @@ async function onCommand(i, env, ctx) {
     case "profile":
       ctx.waitUntil(dispatch(env, "dial.yml", { channel: ch.id, action: "show" }));
       return reply(`🎛️ Fetching the **${ch.name}** profile… the card lands here in ~30 s.`, false);
+    case "fix": {
+      // /fix at:<seconds> change:<image|photo|redo> [text] [reel]: repair ONE shot of a finished reel, keep everything else.
+      const at = Number(opts.at), kind = String(opts.change || ""), text = String(opts.text || "").replace(/\s*[;\n]+\s*/g, ", ").trim().slice(0, 400);
+      if (!(at >= 0 && at < 180)) return reply("Give the second you see the problem at, e.g. `/fix at:37 change:photo text:Dubai Chamber of Commerce building`.");
+      if ((kind === "image" || kind === "photo") && !text) {
+        return reply(kind === "image" ? "Describe the new picture in `text`, e.g. `an American port with containers at sunrise`."
+          : "Give search words for the real photo in `text`, e.g. `Dubai Chamber of Commerce building`.");
+      }
+      let rid = String(opts.reel || "").replace(/\D/g, ""), title = "";
+      if (!rid) {
+        const last = await (await fetch(`${env.MEDIA_BASE}/state/${ch.storage}last_reel.json?t=${Date.now()}`)).json().catch(() => ({}));
+        rid = String(last.run_id || ""), title = last.title || "";
+      }
+      if (!rid) return reply("I don't know which reel to fix yet. Add `reel:` with the number from the video link (…/reels/…/**46422719749**/reel.mp4).");
+      const inputs = { mode: "full", resume_run_id: rid, ...(kind === "redo" ? { regen_at: String(at) } : { fix: `${at}=${kind}:${text}` }) };
+      ctx.waitUntil(run(env, inputs));
+      const what = { image: `a new AI picture (${text}) · ~330 credits`, photo: `a real photo of "${text}" · free`, redo: "the same idea drawn again with today's rules · ~330 credits" }[kind];
+      return reply(`🛠️ **${who}** is fixing **${at}s**${title ? ` of “${title}”` : ""}: ${what}. Voice, music and the other shots stay. `
+        + "The new video lands here in ~12 min - wait for it before the next `/fix`, so fixes build on each other.", false);
+    }
     case "dial": {
       // /dial <sub> ...: Discord sends the subcommand as the first option, with its own options inside.
       const sub = (i.data.options || [])[0] || {};

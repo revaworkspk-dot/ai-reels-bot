@@ -23,6 +23,7 @@ let calls = [];
 globalThis.fetch = async (url, init = {}) => {
   calls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : null });
   if (String(url).includes("topics.json")) return new Response(JSON.stringify({ topics: [{ id: 142, title: "T", status: "suggested", scout_run: "55", idx: 2 }] }));
+  if (String(url).includes("last_reel.json")) return new Response(JSON.stringify({ run_id: "777", title: "Reel T" }));
   if (String(url).includes("inputs.json")) return new Response(JSON.stringify({ mode: "voice", channel: "ai", topic: "", script_url: "u" }));
   return new Response("{}", { status: 200 });
 };
@@ -91,6 +92,14 @@ r = await send(cmd("dial", [{ name: "reset", type: 1 }]));
 assert.deepEqual(dispatched(r)[0].inputs, { channel: "ai", action: "reset", who: "fahad" });
 // --- a drafted channel answers politely and starts nothing (and never falls through to the AI channel)
 map.channels.draft = { live: false, name: "Draft", discord_channel_id: "555", storage: "draft/", slots: {}, pillars: [] };
+// --- /fix: one shot of the latest reel
+r = await send(cmd("fix", [{ name: "at", value: 37 }, { name: "change", value: "photo" }, { name: "text", value: "Dubai Chamber; building" }]));
+assert.deepEqual(dispatched(r)[0], { wf: "make-reel.yml", ref: "main", inputs: { mode: "full", resume_run_id: "777", fix: "37=photo:Dubai Chamber, building", channel: "ai" } });
+assert.match(r.json.data.content, /Reel T/);
+r = await send(cmd("fix", [{ name: "at", value: 12 }, { name: "change", value: "redo" }, { name: "reel", value: "run 4642" }]));
+assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "4642", regen_at: "12", channel: "ai" });
+r = await send(cmd("fix", [{ name: "at", value: 12 }, { name: "change", value: "image" }]));
+assert.equal(dispatched(r).length, 0);
 writeFileSync(file.replace("index.mjs", "index2.mjs"), readFileSync(join(root, "worker/src/index.js"), "utf8").replace('import MAP from "./channels.json";', `const MAP = ${JSON.stringify(map)};`));
 const worker2 = (await import(file.replace("index.mjs", "index2.mjs"))).default;
 {

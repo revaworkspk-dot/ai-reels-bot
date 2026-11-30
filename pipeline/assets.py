@@ -78,7 +78,10 @@ def screenshot(url: str, phrase: str, out: Path, browser) -> dict | None:
         out.write_bytes(png)
         shot = {"src": out.name, "source": domain(url)}
         if hl and hl["h"] < 60:
-            shot["highlight"] = hl
+            from pipeline.real_assets import highlight_mode
+            mode = highlight_mode(png, hl)
+            if mode:
+                shot["highlight"] = {**hl, **({"mode": mode} if mode != "marker" else {})}
         return shot
     except Exception as e:  # noqa: BLE001
         print(f"screenshot failed for {url}: {e}")

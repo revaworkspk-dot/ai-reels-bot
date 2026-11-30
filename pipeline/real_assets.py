@@ -415,6 +415,43 @@ _PHRASE_JS = """(phrase) => {
 }"""
 
 
+def highlight_mode(png: bytes, hl: dict) -> str | None:
+    """How a highlighted phrase can be marked so it stays readable, judged from the capture's own pixels:
+    'marker'  dark text on a light page - the classic colour wash works
+    'outline' light text on a photo / dark page - a wash would hide it, draw only a frame
+    None      text and background are too close (e.g. white headline on a pale sky): no highlight at all."""
+    try:
+        import numpy as np
+        from PIL import Image
+        im = Image.open(io.BytesIO(png)).convert("L")
+        w, h = im.size
+        box = (int(hl["x"] / 100 * w), int(hl["y"] / 100 * h), int((hl["x"] + hl["w"]) / 100 * w), int((hl["y"] + hl["h"]) / 100 * h))
+        a = np.asarray(im.crop(box), dtype=float)
+        if a.size < 50:
+            return "marker"
+        lo, mid, hi = np.percentile(a, [3, 50, 97])
+        if hi - lo < 70:
+            return None
+        return "marker" if mid > 175 and lo < 110 else "outline"
+    except Exception as e:  # noqa: BLE001
+        print(f"highlight mode check failed: {str(e)[:100]}")
+        return "marker"
+
+
+def fit_width(page, base: int = 1200, most: int = 1600) -> int:
+    """Pages wider than the capture get cut at both edges (nav bars, long lines): widen the viewport to the page."""
+    try:
+        sw = int(page.evaluate("Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0)"))
+    except Exception:  # noqa: BLE001
+        return base
+    if sw <= base + 8:
+        return base
+    vw = min(most, sw)
+    page.set_viewport_size({"width": vw, "height": int(vw * 1.25)})
+    page.wait_for_timeout(600)
+    return vw
+
+
 def _phrase_box(page, phrase: str) -> dict | None:
     """Viewport box of exactly the phrase's words (not its whole paragraph), scrolled to the middle of the screen."""
     try:
@@ -453,6 +490,7 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
             if (resp and resp.status >= 400) or _blocked(page):
                 print(f"website {via} blocked/empty: {target}")
                 continue
+            vw = fit_width(page)
             box = _phrase_box(page, phrase) if phrase else None  # tight box around just the phrase
             if phrase and not box:
                 try:  # fallback: the element that contains the phrase (can be a whole paragraph)
@@ -462,7 +500,7 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
                     box = loc.bounding_box()
                 except Exception:  # noqa: BLE001
                     box = None
-            clip_h, vw, pad = 900, 1200, 60
+            clip_h, pad = round(vw * 0.75), 60  # the template expects a 4:3 capture
             # centre the highlighted phrase in the capture so the zoom never cuts it at an edge
             top = max(0, box["y"] + box["height"] / 2 - clip_h / 2) if box else 0
             if not box:
@@ -478,6 +516,12 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
                 shot["highlight"] = {"x": round(max(0, box["x"] - 6) / vw * 100, 1), "y": round((box["y"] - top - 4) / clip_h * 100, 1),
                                      "w": round(min(100, (box["width"] + 12) / vw * 100), 1), "h": round((box["height"] + 8) / clip_h * 100, 1),
                                      "delay": 0.5}
+                mode = highlight_mode(png, shot["highlight"])
+                if mode is None:
+                    print("website: phrase is unreadable on its own background - shown without highlight")
+                    shot.pop("highlight")
+                elif mode != "marker":
+                    shot["highlight"]["mode"] = mode
             return shot
         except Exception as e:  # noqa: BLE001
             print(f"website {via} failed {target}: {e}")
