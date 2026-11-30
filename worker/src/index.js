@@ -213,7 +213,10 @@ async function onButton(i, env, ctx) {
     case "sbp":
       return json({ type: MODAL, data: { custom_id: `${action}m|${rid}|${arg}`, title: action === "sbc" ? "What should change in this shot?" : "Real photo of…",
         components: [{ type: 1, components: [{ type: 4, custom_id: "text", style: action === "sbc" ? 2 : 1, required: true, max_length: 400,
-          label: action === "sbc" ? "Your comment (e.g. make him American, no passport)" : "Search words (e.g. Al Maryah Island Abu Dhabi)" }] }] } });
+          // Discord limits: label <= 45 chars, placeholder <= 100 (a longer label makes the box fail to open)
+          label: action === "sbc" ? "What should change?" : "Search words",
+          placeholder: action === "sbc" ? "e.g. make it a document graphic: Financial Services Permission, stamp Granted"
+            : "e.g. Al Maryah Island Abu Dhabi" }] }] } });
     case "sbgo":
       ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: "render" }));
       return stamp(`🎬 **${who}** is rendering the video from the storyboard (~10 min). It lands in the channel as usual.`);

@@ -113,6 +113,10 @@ assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", 
 r = await send(btn("sbc|900|3"));
 assert.equal(r.json.type, 9);
 assert.equal(r.json.data.custom_id, "sbcm|900|3");
+for (const a of ["sbc", "sbp"]) {  // Discord rejects a modal whose title/label/placeholder is too long
+  const m = (await send(btn(`${a}|900|3`))).json.data, t = m.components[0].components[0];
+  assert.ok(m.title.length <= 45 && t.label.length <= 45 && (t.placeholder || "").length <= 100, `${a} modal too long`);
+}
 r = await send({ type: 5, channel_id: "123", member: { user: { username: "fahad" } }, message: { content: "Shot 2" },
   data: { custom_id: "sbcm|900|3", components: [{ type: 1, components: [{ custom_id: "text", value: "make him American;\nno passport" }] }] } });
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "shot:3:comment", feedback: "make him American no passport", channel: "ai" });
