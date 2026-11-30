@@ -99,7 +99,10 @@ def main() -> int:
     if os.environ.get("VOICE_TEST_MODE") == "tones":  # same voice, different delivery (tags, speed, stability)
         tones = {k: v for k, v in (_VT.get("tones") or {}).items() if k != "notes"}
         rows = []
+        import pipeline.elevenlabs_client as _ec
+        base_pron = dict(_ec._PRON)
         for name, t in tones.items():
+            _ec._PRON = {**base_pron, **(t.get("pronunciation") or {})}  # e.g. {"spell_join": " "} to test acronyms
             try:
                 audio, words = el.tts_with_timestamps(clean_for_tts(t["line"]), voice, model_id=t.get("model", ""),
                                                       stability=t.get("stability", 0.5), speed=t.get("speed", 1.0),

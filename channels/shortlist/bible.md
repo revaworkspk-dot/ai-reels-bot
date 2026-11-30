@@ -18,7 +18,7 @@ to avoid. Reach without learning is a failed reel on this channel.
 - Shape: hook (a question or surprise tied to the lesson) → **the lesson, specific** (real numbers, the name of the
   authority, the steps) → one concrete example → takeaway recap.
 - `takeaways`: 2-4 ultra-short facts (max 8 words each) - they go into the caption as the save-worthy summary.
-- Specific beats vague: "AED 12,500 licence, about 3 weeks" beats "cheap and fast".
+- Specific beats vague: "a 12,500 dirham licence, about 3 weeks" beats "cheap and fast".
 - Magnet topics teach too: a megaproject reel says what it means for residents and businesses (new zone, visa route,
   cost, timeline); a "Dubai vs Singapore" reel gives the actual differences (tax, setup time, visas).
 - `share_line`: one caption line that makes people send it ("Send this to the friend planning a Dubai company").
@@ -111,5 +111,6 @@ hyped. The voice model already brings the energy - don't push it. No hype words,
   punch ("Nine percent. Not zero."). Mostly short sentences (6–12 words).
 - Vary rhythm: a quick run of short lines, then one fuller sentence.
 - Never put tags inside a word or at the very end. Tags don't count toward the word limit.
-- Say currency and numbers the way an adviser would: "twelve thousand five hundred dirhams" may be written
-  "AED 12,500"; write "nine percent", "three weeks".
+- Money is ALWAYS "dirhams", never "AED" or "Dh" - in the narration, on screen, in headlines, stat slides and cover
+  words (owner rule): write "12,500 dirhams", "1.2 billion dirhams". Write "nine percent", "three weeks". Any "AED"
+  in a script is an error the critic must fix.

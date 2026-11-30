@@ -91,5 +91,8 @@
       "nobody_tells_you": "explainer",
       "story": "documentary"
     }
+  },
+  "currency_words": {
+    "AED": "dirhams"
   }
 }

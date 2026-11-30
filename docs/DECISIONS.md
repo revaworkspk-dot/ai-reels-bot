@@ -228,3 +228,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 92. **Dead page shots fixed at the capture** (owner: "the frames are dead"). Pop-ups/backdrops removed before every
     capture, fade-ins waited for, one retry; no-highlight pages glide. Free page re-capture: `/fix change:pages`
     (workflow input `recapture`). Acronyms expanded in photo/logo searches via profile `search_aliases`.
+93. **Money is "dirhams", never AED** (owner). Shortlist bible: narration, screen, stat slides, covers all say
+    "dirhams"; voice safety net rewrites any AED form; stat slides drop an AED prefix (look.json currency_words).
+94. **Owner's quiz answers (Nov 30)**: acronyms - test "A D G M" (spaces) in one clip before changing reels; lists
+    become picture sequences + checker rejects pages that don't show what is said; storyboard = one card per shot
+    in a Discord thread; Claude-made graphics = plan + mock frames first; Shortlist own ElevenLabs key skipped.

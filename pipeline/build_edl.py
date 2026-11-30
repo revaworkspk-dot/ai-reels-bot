@@ -192,8 +192,13 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
                         nameB=b.get("label_b") or b.get("person_name_b", ""))
             sfx.append({"at": round(start + 0.3, 3), "type": "hit", "volume": 0.9})
         elif kind == "stat" and b.get("value") is not None:
-            shot.update(type="stat", value=b["value"], prefix=b.get("prefix", ""), suffix=b.get("suffix", ""),
-                        label=b.get("label", ""))
+            prefix, suffix, label = b.get("prefix", ""), b.get("suffix", ""), b.get("label", "")
+            for code, word in (_LOOK.get("currency_words") or {}).items():  # e.g. Shortlist: AED -> "dirhams"
+                if code.lower() in (prefix + " " + suffix).lower().split():
+                    prefix = prefix.replace(code, "").strip()
+                    suffix = suffix.replace(code, "").strip()
+                    label = f"{label} (in {word})".strip() if word.lower() not in label.lower() else label
+            shot.update(type="stat", value=b["value"], prefix=prefix, suffix=suffix, label=label)
             sfx.append({"at": round(start + 0.85, 3), "type": "hit", "volume": 0.9})
         elif kind == "logo" and a.get("src"):
             shot.update(type="logo", src=a["src"], name=a.get("name") or b.get("brand", ""))

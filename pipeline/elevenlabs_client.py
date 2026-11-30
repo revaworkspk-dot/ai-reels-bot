@@ -210,7 +210,9 @@ def speakable(text: str, rules: dict | None = None) -> tuple[str, dict[str, str]
         text = re.sub(r["pattern"], sub, text, flags=re.I)
     for acro in sorted(rules.get("spell") or [], key=len, reverse=True):  # "FZ-LLC" before "LLC"
         def spell(m: re.Match, acro=acro) -> str:
-            spoken = "-".join(re.sub(r"\W", "", acro.upper())) + m.group(1)
+            # spell_join "-" (default) or " " - spaces sound more natural on eleven_v4 ("A D G M"); captions are merged
+            # back to "ADGM" by restore_written
+            spoken = rules.get("spell_join", "-").join(re.sub(r"\W", "", acro.upper())) + m.group(1)
             back[spoken.lower()] = acro + m.group(1)
             return spoken
         text = re.sub(rf"\b{re.escape(acro)}(s?)\b", spell, text, flags=re.I)
@@ -223,6 +225,26 @@ def restore_written(words: list["TimedWord"], back: dict[str, str]) -> list["Tim
     """Put the written form back into the word timings (captions show "DIFC", not "D-I-F-C" or "difc")."""
     if not back:
         return words
+    spaced = {k: v for k, v in back.items() if " " in k}
+    if spaced:  # "A D G M" came back as 4 words: merge them into one timed word "ADGM"
+        merged, i = [], 0
+        while i < len(words):
+            hit = None
+            for key, val in sorted(spaced.items(), key=lambda kv: -len(kv[0])):
+                n = len(key.split())
+                parts = [re.sub(r"\W", "", w.text).lower() for w in words[i:i + n]]
+                if " ".join(parts) == key:
+                    trail = re.match(r"^.*?(\W*)$", words[i + n - 1].text).group(1)
+                    lead = re.match(r"^(\W*)", words[i].text).group(1)
+                    hit = (TimedWord(lead + val + trail, words[i].start, words[i + n - 1].end), n)
+                    break
+            if hit:
+                merged.append(hit[0])
+                i += hit[1]
+            else:
+                merged.append(words[i])
+                i += 1
+        words = merged
     out = []
     for w in words:
         m = re.match(r"^(\W*)(.*?)(\W*)$", w.text)

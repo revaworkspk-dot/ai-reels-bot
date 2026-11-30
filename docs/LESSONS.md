@@ -48,3 +48,4 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | "ADGM" photo search returned Agdam (a ruined town in Azerbaijan) | Channel `search_aliases` expand acronyms in every photo/logo search (ADGM → Abu Dhabi Global Market, DIFC, DMCC, FSRA…) | Engine + Shortlist | 92 |
 | Serif stat number '11' read as roman 'II' | Theme numberFont: body (Shortlist) - big stat numbers in Inter | Shortlist | 92 |
 | /fix replaced only half of a split shot (bad photo stayed on screen) | A fix replaces every neighbouring cut of the same picture | Engine | 92 |
+| Voice said 'A-E-D' for some amounts; captions showed AED | Dirhams everywhere (bible + safety net + stat slides) | Shortlist | 93 |

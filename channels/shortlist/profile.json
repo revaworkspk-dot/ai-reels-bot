@@ -60,12 +60,15 @@
     },
     "tones": {
       "notes": "Short tone test in the channel's own voice (Actions -> Voice test, channel=shortlist, mode=tones). ~250 credits each. Round 2 (E/F): eleven_v4 = what the owner's other bot uses (ElevenLabs history: eleven_v4, stability 0.5, voice defaults).",
-      "G_v4_calmer_lines": {
+      "H_acronyms_spaced": {
         "model": "eleven_v4",
-        "line": "[curious] Thirty Chinese tech firms. One room in Beijing. [confident] And one question: how do you set up in Dubai? [warm] From our desk: map the licence, the bank and the visas… before you land.",
+        "line": "[confident] ADGM and DIFC both license banks, but DMCC is for traders.",
         "stability": 0.5,
         "similarity": 0.75,
-        "speed": 1.0
+        "speed": 1.0,
+        "pronunciation": {
+          "spell_join": " "
+        }
       }
     }
   },
@@ -295,8 +298,12 @@
     ],
     "say": [
       {
-        "pattern": "\\bAED\\s?([\\d][\\d,.]*)\\b",
-        "replace": "\\1 dirhams"
+        "pattern": "\\bAED\\s?([\\d][\\d,.]*)(\\s?(?:billion|million|thousand|bn|m|k))?\\b",
+        "replace": "\\1\\2 dirhams"
+      },
+      {
+        "pattern": "\\bAED\\b",
+        "replace": "dirhams"
       }
     ]
   },
