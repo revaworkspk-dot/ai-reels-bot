@@ -141,6 +141,12 @@ def main() -> int:
         notes = review(video, edl, script)
     except Exception as e:  # noqa: BLE001 - a failed review must never block the reel
         print(f"frame review skipped: {str(e)[:300]}")
+        if not a.run:  # the free QA notes still go to the lessons log
+            m = WORK / "media.json"
+            try:
+                record_lessons(json.loads(m.read_text()) if m.exists() else {})
+            except Exception:  # noqa: BLE001
+                pass
         return 0
     if notes:
         md = "## 👁️ Frame review\n\n" + "\n".join(f"- {n}" for n in notes) + "\n"
@@ -155,7 +161,28 @@ def main() -> int:
         if notes:
             media["qa"] = (media.get("qa") or []) + notes
             m.write_text(json.dumps(media, indent=2, ensure_ascii=False))
+        record_lessons(media)
     return 0
+
+
+def record_lessons(media: dict) -> None:
+    """Append this reel's QA + frame-review notes to the channel's central lessons log (state/<ch>/lessons.jsonl in R2,
+    uploaded by the workflow) so problems that keep coming back can be spotted and turned into rules."""
+    import os
+    import time
+    import requests
+    from pipeline import discord
+    if not media.get("qa"):
+        return
+    try:
+        r = requests.get(f"{discord.STATE}/lessons.jsonl", timeout=20)
+        log = r.text if r.status_code == 200 else ""
+    except Exception:  # noqa: BLE001
+        log = ""
+    row = {"at": int(time.time()), "channel": profile.load()["id"], "run": os.environ.get("GITHUB_RUN_ID", "local"),
+           "title": media.get("title", ""), "notes": media["qa"]}
+    lines = (log.strip().splitlines() + [json.dumps(row, ensure_ascii=False)])[-2000:]
+    (WORK / "lessons.jsonl").write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":

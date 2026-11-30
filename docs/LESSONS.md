@@ -1,0 +1,34 @@
+# Lessons: problems seen in real reels and how they were fixed
+
+Every problem the owner or the automatic checks found in a real reel, with its fix and who it applies to.
+**Engine** = fixed in shared code, every channel (AI, Shortlist, future ones) gets it automatically.
+**Channel** = a choice in `channels/<id>/`, only that channel. Read this before changing visuals, captions or prompts.
+Per-reel QA + frame-review notes are also appended automatically to `state/<channel>/lessons.jsonl` in R2
+(AI channel: `state/lessons.jsonl`) so recurring problems can be spotted and turned into rules.
+
+| Problem seen | Fix | Scope | Decision |
+|---|---|---|---|
+| Voice read "DIFC"/"ADGM" as words; captions showed "difc" | Per-channel pronunciation list (spell / word / say), captions keep written form | Engine + Shortlist list | 59 |
+| "DM US SETUP" read as "D.M. U.S." | "US" after a verb is the pronoun | Engine | — |
+| Text slide said "DIFC VS ADGM" while voice said "and" | Logo fallback: real photos first; text joined like the line | Engine | 61 |
+| Logos for acronyms (DIFC) not found | Match the full Wikipedia name | Engine | 61 |
+| Mistakes only noticed after watching | Pre-publish QA + Claude frame review on every reel, notes on the video card | Engine | 60, 62 |
+| Sticker covered a title / article text | Stickers never cover text (only `placement: on` jokes) | Engine | 62 |
+| "GULF BREAKING" badge twice on the cover | Overlay badge waits until the cover is gone | Engine | 63 |
+| Wide logo cut off at the frame edge; labels off screen, overlapping photos | Collage slots with fixed widths; labels wrap/shrink | Engine | 63, 71 |
+| Generic stock AI images (café hands, law books) | Real visuals first; literal UAE scenes only | Shortlist | 63 |
+| "Save this" end card + "DM us SETUP" felt like nonsense | Brand end slate (blurred last picture, logo animation, reel-specific question, Talk to Shortlist), bridge line in narration | Shortlist (engine supports any channel) | 64 |
+| Highlighted text too small to read | 2x captures, tight phrase box, zoom onto the phrase | Engine | 65 |
+| Redo visuals re-recorded the approved voice | Redo keeps voice + music | Engine | 66 |
+| Logo with solid background = white box | Background keyed out; blank badges skipped | Engine | 67, 69 |
+| Old reels stuck with old mistakes | Free re-edit from saved media with current rules; targeted `fix` per shot | Engine | 68, 77 |
+| Glowing white/yellow boxes (failed sticker cut-outs) | Blank-box stickers rejected, also from the library | Engine | 70 |
+| "British passport" in a China-Dubai story (picture + sticker) | Document stickers generic; Shortlist pictures: story's own subjects, no foreign documents | Engine (stickers) + Shortlist (pictures) | 72, 75, 77 |
+| Fix aimed at the wrong shot (frame-review times are rounded) | Re-edit searches around the time | Engine | — |
+| Picture replaced but sticker stayed on the new face | Stickers re-placed after a picture swap | Engine | 78 |
+| Source labels on screen | Sources only in the caption | Engine (both channels) | 73 |
+| Palette too dark | Palette mock-ups before choosing; Shortlist = champagne navy | Engine tool + Shortlist choice | 74 |
+| All cut-outs arrived the same way | Slide up / roll in / drop in / swing in, slam on twists | Engine | 76 |
+| Cover cards empty in Discord | Covers attached as images | Engine | 78 |
+| QA flagged numbers said in words | QA understands spoken numbers | Engine | 78 |
+| Cancelled run posted "failed" | Only real failures post | Engine | — |

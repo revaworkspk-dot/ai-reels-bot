@@ -3,6 +3,8 @@
 Read this first. It records decisions and conventions so any new session continues seamlessly.
 Architecture/compute detail: `docs/ARCHITECTURE.md`. Publishing keys: `docs/PUBLISHING_SETUP.md`.
 All owner decisions with reasons: `docs/DECISIONS.md` (keep it updated). Adding a channel: `docs/NEW_CHANNEL.md`.
+Problems seen in real reels and their fixes (engine vs channel): `docs/LESSONS.md` - add a row for every fix.
+Per-reel QA/frame-review notes accumulate in R2 `state/<channel>/lessons.jsonl` (read via a workflow log).
 
 ## What this is
 A **private** (never open the repo - the playbook must not be copied) cloud-only bot that makes retention-optimised

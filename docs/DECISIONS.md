@@ -177,3 +177,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 78. **Covers are attached to the video card** (small JPEG previews) instead of linked - a link alone sometimes showed
     as an empty "Cover A/B" card. Re-edits re-place stickers on a replaced picture (a sticker had landed on a face);
     QA counts numbers said in words ("six thousand six hundred fifty" = 6650).
+79. **Lessons are recorded centrally** — `docs/LESSONS.md` lists every problem seen in real reels, its fix and
+    whether it is engine-wide (all channels) or channel-only; every reel's QA + frame-review notes are appended to
+    `state/<channel>/lessons.jsonl` in R2 so recurring problems can be turned into rules.

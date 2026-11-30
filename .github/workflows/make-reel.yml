@@ -144,7 +144,7 @@ jobs:
           cp -r resume/render/public/gen render/public/gen
           cp -r resume/work/. work/ 2>/dev/null || true
           mv resume-inputs.json work/inputs.json   # Retry on this run must repeat THIS run, not the old one
-          rm -f work/topics.json work/suggested.json work/scout.json  # old state files must not overwrite newer ones
+          rm -f work/topics.json work/suggested.json work/scout.json work/lessons.jsonl  # old state must not overwrite newer
           echo "Reusing media from run ${{ inputs.resume_run_id }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Re-edit with the channel's current rules (ending, logos, caption)
         if: inputs.resume_run_id != ''
@@ -206,6 +206,14 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_NO_STAMP: '1'
         run: scripts/publish-to-r2.sh "$R2_STATE" work/topics.json > /dev/null
+      - name: Save lessons log (QA + frame-review notes, per channel)
+        if: always() && hashFiles('work/lessons.jsonl') != ''
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_NO_STAMP: '1'
+        run: scripts/publish-to-r2.sh "$R2_STATE" work/lessons.jsonl > /dev/null
       - name: Remember suggested topics
         if: always() && hashFiles('work/suggested.json') != ''
         env:
