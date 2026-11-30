@@ -196,3 +196,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 85. **Shortlist delivery: energetic, confident, credible** (owner: his voice sounded asleep under the calm rules
     written to tame Titan) — 5–7 tags incl. [excited]/[emphatic], 2–3 "!", short punchy lines; channel voice speed 1.1
     (`profile.json -> voice_settings`). Tone is tested on short clips first (Voice test, mode=tones) before whole reels.
+86. **Shortlist voice model = eleven_v4, voice defaults, calmer tags** (owner: "the voice works great now but too
+    energetic"). ElevenLabs history showed the owner's well-performing other bot uses eleven_v4 with the voice's own
+    settings (stability 0.5, similarity 0.75, speed 1.0); Shortlist had inherited eleven_v3 from the AI channel. On v4
+    the energetic tags of #85 overshoot, so delivery is now 2–4 calm tags (confident/curious/serious/warm), at most
+    one "!". Supersedes the tag/speed part of #85. Model is per channel (profile `tts_model`); AI stays on v3.
+    Optional own key per channel: secret ELEVENLABS_API_KEY_SHORTLIST, used only if it is a real sk_ key.

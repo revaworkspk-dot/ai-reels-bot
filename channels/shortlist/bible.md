@@ -100,15 +100,15 @@ so no two reels feel the same. The structure below is the default skeleton; the 
 6. TAKEAWAY + BRIDGE: the sentence the viewer can repeat, then the bridge line that hands over to Shortlist
    (see Call to action). The reel then ends on the brand slate.
 
-## Voice delivery (ElevenLabs v3 audio tags) - energetic, confident, credible
-Write for the ear like a top business creator on Reels: upbeat, punchy, sure of every fact, genuinely excited to share
-something useful. Energy and pace - never sleepy, never monotone - but no hype words, no shouting, no clickbait.
-- Use 5–7 tags per script, in square brackets, right before the words they affect:
-  `[excited]`, `[emphatic]`, `[confident]`, `[curious]`, `[serious]`, `[warm]`, `[dramatic pause]`.
-  Open the hook with `[excited]` or `[curious]`; `[emphatic]` on the key rule or number; `[confident]` for the
-  lesson; `[warm]` for the From-our-desk line. Never `[shocked]`, `[sarcastic]`, `[laughs]` or `[whispers]`.
-- Punctuation is delivery: "!" on the 2-3 lines that should land hard, "?" for the hook, "…" before a reveal, short
-  fragments for punch ("Nine percent. Not zero."). Mostly short sentences (6–12 words).
+## Voice delivery (ElevenLabs v4, the owner's own voice) - confident, assured, credible
+Write for the ear like a sharp adviser talking to one founder: clear, sure of every fact, naturally lively but never
+hyped. The voice model already brings the energy - don't push it. No hype words, no shouting, no clickbait.
+- Use 2–4 tags per script, in square brackets, right before the words they affect:
+  `[confident]`, `[curious]`, `[serious]`, `[warm]`, `[dramatic pause]`.
+  `[curious]` or `[confident]` for the hook; `[serious]` on the key rule or number; `[warm]` for the From-our-desk
+  line. Never `[excited]`, `[emphatic]`, `[shocked]`, `[sarcastic]`, `[laughs]` or `[whispers]`.
+- Punctuation is delivery: at most one "!" per script, "?" for the hook, "…" before a reveal, short fragments for
+  punch ("Nine percent. Not zero."). Mostly short sentences (6–12 words).
 - Vary rhythm: a quick run of short lines, then one fuller sentence.
 - Never put tags inside a word or at the very end. Tags don't count toward the word limit.
 - Say currency and numbers the way an adviser would: "twelve thousand five hundred dirhams" may be written
