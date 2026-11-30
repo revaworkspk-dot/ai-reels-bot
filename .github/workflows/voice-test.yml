@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ (inputs.channel == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST) || secrets.ELEVENLABS_API_KEY }}  # own key per channel if set (credit tracking only)
       ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
       VOICE_TEST_LINE: ${{ inputs.line }}
       VOICE_TEST_MODE: ${{ inputs.mode }}

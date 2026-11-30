@@ -93,7 +93,7 @@ jobs:
     env:
       CHANNEL: ${{ inputs.channel || 'ai' }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ (inputs.channel == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST) || secrets.ELEVENLABS_API_KEY }}  # own key per channel if set (credit tracking only)
       ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
       ELEVENLABS_TTS_MODEL: ${{ vars.ELEVENLABS_TTS_MODEL }}
       CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
