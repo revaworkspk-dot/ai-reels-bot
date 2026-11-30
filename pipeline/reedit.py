@@ -88,14 +88,18 @@ def main() -> int:
                 edl["stickers"] = [st for st in edl["stickers"] if st not in gone]
                 notes.append(f"{t:.0f}s: sticker removed")
                 continue
-            i = next((k for k, s in enumerate(edl["shots"]) if s["start"] <= t < s["end"]), None)
-            if i is None or edl["shots"][i]["type"] not in ("image", "hook") or i >= len(script.get("beats", [])):
+            # frame-review times are shot starts rounded to whole seconds ("31s" = a shot starting 30.5-31.5s), so
+            # look at every shot on screen between t-0.5 and t+1 and take the AI picture among them
+            near = [k for k, s in enumerate(edl["shots"]) if s["start"] < t + 1.0 and s["end"] > t - 0.5]
+            i = next((k for k in near if edl["shots"][k]["type"] in ("image", "hook") and edl["shots"][k].get("src")), None)
+            if i is None or i >= len(script.get("beats", [])):
                 notes.append(f"{t:.0f}s: not an AI picture - not regenerated")
                 continue
             b = script["beats"][i]
             prompt = b.get("visual_prompt") or f"realistic editorial photo of: {mr.se.TAG.sub('', b['text'])}"
             # documents never carry a nationality the story isn't about ("British passport" in a China/Dubai story)
             prompt = re.sub(r"\b[A-Z][a-z]+ (passport|ID card|id card|identity card|flag)", r"closed generic \1", prompt)
+            prompt += ", no passports or ID documents visible, no handwriting or readable text anywhere"
             r = A.ai_image(el, prompt, GEN / f"beat{i}_redo", dark=mr.sound.profile_for(script) in mr.sound.DARK)
             edl["shots"][i]["src"] = f"gen/{r['src']}"
             notes.append(f"{t:.0f}s: picture regenerated (~330 credits)")
