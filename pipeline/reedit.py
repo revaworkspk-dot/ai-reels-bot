@@ -120,6 +120,20 @@ def relayout(edl: dict, shots: list[int]) -> None:
                                            for p in placed], key=lambda s: s["at"])
 
 
+def twin_cuts(edl: dict, i: int, old_src) -> None:
+    """A long shot is cut in two showing the same picture (split_long_shots): a fix replaces every neighbouring cut of
+    that picture, not just the one on screen at the given second."""
+    if not old_src:
+        return
+    new = {k: v for k, v in edl["shots"][i].items() if k not in ("start", "end", "transitionIn", "entry")}
+    for step in (-1, 1):
+        j = i + step
+        while 0 <= j < len(edl["shots"]) and edl["shots"][j].get("src") == old_src:
+            keep = {k: edl["shots"][j][k] for k in ("start", "end", "transitionIn", "entry") if k in edl["shots"][j]}
+            edl["shots"][j] = {**new, **keep}
+            j += step
+
+
 def recapture_pages(edl: dict, script: dict) -> str:
     """Capture every website/article shot again with the current capture rules (pop-ups cleared, highlight checked).
     Free - no credits. Shots whose page can't be captured keep their old picture."""
@@ -224,6 +238,7 @@ def main() -> int:
             notes.append(f"{t:.0f}s: nothing to replace")
             continue
         sh = edl["shots"][i]
+        old_src = sh.get("src")
         if kind == "image":
             from pipeline import assets as A
             from pipeline.elevenlabs_client import ElevenLabs
@@ -235,6 +250,7 @@ def main() -> int:
                 sh.pop(k, None)
             sh.update(type="image", src=f"gen/{p.name}", motion=sh.get("motion") or "kenBurns")
             notes.append(f"{t:.0f}s: new picture from your prompt (~330 credits)")
+            twin_cuts(edl, i, old_src)
         elif kind == "photo":
             r = R.real_photo(text, "", GEN / f"beat{i}_fix")
             r = r if r and r.get("src") else None
@@ -244,6 +260,7 @@ def main() -> int:
                     sh.pop(k, None)
                 sh.update(type="logo", src=f"gen/{lg['src']}", name=lg.get("name") or text)
                 notes.append(f"{t:.0f}s: no photo for '{text}' - its logo instead")
+                twin_cuts(edl, i, old_src)
                 continue
             if not r:
                 notes.append(f"{t:.0f}s: no usable real photo found for '{text}' - kept the old shot")
@@ -252,6 +269,7 @@ def main() -> int:
                 sh.pop(k, None)
             sh.update(type="photo", src=f"gen/{r['src']}", cut=r.get("cut", False))
             notes.append(f"{t:.0f}s: real photo of '{text}'")
+        twin_cuts(edl, i, old_src)
 
     replaced = [i for i, s in enumerate(edl["shots"]) if str(s.get("src", "")).split("/")[-1].startswith(f"beat{i}_")
                 and any(x in s["src"] for x in ("_redo", "_fix"))]
