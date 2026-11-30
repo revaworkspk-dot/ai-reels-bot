@@ -56,6 +56,10 @@ on:
         description: 'Internal (Discord): voice retake keeps the music from this run id'
         required: false
         default: ''
+      prev_voice_run:
+        description: 'Internal (Discord): the take this retake replaces - its card gets a "use the previous take" button'
+        required: false
+        default: ''
       resume_run_id:
         description: 'Optional: re-edit/re-render an earlier reel from its saved voice + visuals with the current rules (no new credits)'
         required: false
@@ -178,6 +182,7 @@ jobs:
           [ -n "$REVISE_URL" ] && ARGS="$ARGS --revise-url $REVISE_URL"
           [ -n "${{ inputs.voice_run }}" ] && ARGS="$ARGS --voice-run ${{ inputs.voice_run }}"
           [ -n "${{ inputs.music_run }}" ] && ARGS="$ARGS --music-run ${{ inputs.music_run }}"
+          [ -n "${{ inputs.prev_voice_run }}" ] && ARGS="$ARGS --prev-voice-run ${{ inputs.prev_voice_run }}"
           ARGS="$ARGS --voice-style ${{ inputs.voice_style || 'default' }}"
           if [ -n "$SCRIPT_URL" ]; then
             mkdir -p work && curl -fsSL "$SCRIPT_URL" -o work/approved.json && ARGS="$ARGS --script-file work/approved.json"

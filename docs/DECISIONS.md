@@ -223,3 +223,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     the highlighted phrase gets a spotlight (the rest dims), light text on photos gets a frame instead of a colour wash,
     and a phrase that is unreadable on its own background is shown without a highlight. Applies to both channels
     (renderer); AI golden re-captured for the new footer on the check card.
+91. **Voice retakes keep a way back** (owner preferred the older take after "Redo voice + music"): every re-recorded
+    voice preview has "⏪ Use the previous take → make video", which renders on the replaced take's own voice + music.

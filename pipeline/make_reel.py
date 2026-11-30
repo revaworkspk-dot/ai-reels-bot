@@ -179,7 +179,7 @@ def reuse_music(music_run: str, new_len: float) -> tuple[bool, str]:
     return True, "same music kept"
 
 
-def voice_stage(script: dict, style: str = "default", music_run: str = "") -> int:
+def voice_stage(script: dict, style: str = "default", music_run: str = "", prev_run: str = "") -> int:
     """Generate only the voiceover + word timings, post it to Discord for approval. Returns credits spent.
     music_run: keep the music of that earlier voice run (Redo voice / More energy / Calmer) unless the take no longer fits."""
     el = ElevenLabs()
@@ -206,7 +206,7 @@ def voice_stage(script: dict, style: str = "default", music_run: str = "") -> in
     summary(f"## 🎙️ Voice preview ({style})\n\n{dur:.1f}s · **credits: {spent:,}**\n")
     save("voice.json", {"style": style, "credits": spent, "duration": dur})
     genre = (script.get("audio") or {}).get("genre", "") if music else ""
-    discord.voice(script["title"], preview, dur, spent, style + (f" · 🎵 {genre}" if genre else ""), note=note)
+    discord.voice(script["title"], preview, dur, spent, style + (f" · 🎵 {genre}" if genre else ""), note=note, prev=prev_run)
     T.set_status(script.get("topic_id"), "voiced", discord.run_id())
     return spent
 
@@ -565,6 +565,7 @@ def main() -> int:
     ap.add_argument("--voice-style", default="default", choices=list(VOICE_STYLES))
     ap.add_argument("--voice-run", default="", help="reuse the approved voice from this run id")
     ap.add_argument("--music-run", default="", help="voice mode: keep the music from this earlier voice run")
+    ap.add_argument("--prev-voice-run", default="", help="voice mode: the take this one replaces (button to go back to it)")
     ap.add_argument("--scout-url", default="", help="pick a topic from a previous scout.json")
     ap.add_argument("--pick", type=int, default=0)
     ap.add_argument("--revise-url", default="", help="revise a previous script.json using --feedback")
@@ -596,7 +597,7 @@ def main() -> int:
     if a.mode == "voice":
         if GEN.exists():
             shutil.rmtree(GEN)
-        voice_stage(script, a.voice_style, music_run=a.music_run)
+        voice_stage(script, a.voice_style, music_run=a.music_run, prev_run=a.prev_voice_run)
     if a.mode == "full":
         if GEN.exists():
             shutil.rmtree(GEN)

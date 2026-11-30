@@ -159,13 +159,14 @@ async function onButton(i, env, ctx) {
       return stamp(`✅ **${who}** approved the script. Recording the voice preview (~2 min, ~800 credits)…`);
     case "voiceok":
       ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json"), voice_run: rid }));
-      return stamp(`✅ **${who}** approved the voice. Generating visuals + rendering on this voice (~12 min)…`);
+      return stamp(arg === "prev" ? `⏪ **${who}** chose the previous take. Generating visuals + rendering on that voice and its music (~12 min)…`
+        : `✅ **${who}** approved the voice. Generating visuals + rendering on this voice (~12 min)…`);
     case "voicere":
     {
       // extra: "keep" = keep this take's music (new voice only), "new" = new voice + new music; old buttons have none -> new
       const keep = extra === "keep";
       ctx.waitUntil(run(env, { mode: "voice", script_url: media(env, rid, "script.json"), voice_style: arg,
-        ...(keep ? { music_run: rid } : {}) }));
+        ...(keep ? { music_run: rid } : {}), prev_voice_run: rid }));
       const what = arg === "energy" ? "a more energetic take" : arg === "calm" ? "a calmer take" : "a fresh take";
       return stamp(`🎙️ **${who}** asked for ${what}${keep ? " (same music, ~600 credits)" : " + new music (~1,100 credits)"}. Re-recording…`);
     }
