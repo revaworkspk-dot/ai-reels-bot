@@ -312,5 +312,9 @@
     "similarity": 0.75,
     "style": 0.0,
     "speed": 1.0
+  },
+  "voice_tag_map": {
+    "excited": "confident",
+    "emphatic": "serious"
   }
 }

@@ -10,12 +10,20 @@ on:
       mode:
         description: 'voices = compare the channel''s shortlisted library voices; settings = compare settings on your current voice'
         type: choice
-        options: [voices, settings, tones, history]
+        options: [voices, settings, tones, history, reel]
         default: voices
+      run_id:
+        description: 'mode=reel: the make-reel run whose script to re-voice (voice only, ~1 credit/character)'
+        required: false
+        default: ''
       channel:
         description: 'Channel profile (its shortlist + test line are in channels/<id>/profile.json -> voice_test)'
         required: false
         default: 'ai'
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   voice-test:
@@ -39,6 +47,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r pipeline/requirements.txt
+      - name: Get the reel's script (mode=reel)
+        if: inputs.mode == 'reel'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ inputs.run_id }}" -n reel -D resume
       - name: Run
         run: |
           if [ "$VOICE_TEST_MODE" = "history" ]; then python pipeline/voice_history.py --limit 60 --voice "$(python3 -c "import sys;sys.path.insert(0,'.');from pipeline.profile import load;print(load()['voice_id'])")"

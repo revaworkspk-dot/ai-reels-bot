@@ -16,11 +16,13 @@ BASE = "https://api.elevenlabs.io"
 
 # Non-secret channel settings (voice, model) live in channels/<id>/profile.json and override GitHub variables.
 _MODEL = ""  # channel TTS model (profile.json -> tts_model); empty = eleven_v3
+_TAGMAP: dict = {}  # channel voice-tag swaps (profile.json -> voice_tag_map), e.g. older scripts' [excited] -> [confident]
 _PRON: dict = {}  # channel pronunciation rules (profile.json -> pronunciation), applied to every TTS call
 try:
     from pipeline import profile as _profile
     _c = _profile.load()
     _PRON = _c.get("pronunciation") or {}
+    _TAGMAP = {k.lower(): v for k, v in (_c.get("voice_tag_map") or {}).items()}
     if _c.get("voice_id"):
         os.environ["ELEVENLABS_VOICE_ID"] = _c["voice_id"]
     if _c.get("tts_model"):
@@ -87,6 +89,8 @@ class ElevenLabs:
     ) -> tuple[bytes, list[TimedWord]]:
         """Returns (mp3 bytes, word timings). Word timings come from the character alignment.
         The channel's pronunciation rules are applied to the text sent; the returned words show the written form."""
+        if _TAGMAP:
+            text = re.sub(r"\[([a-z ]+)\]", lambda m: f"[{_TAGMAP.get(m.group(1).strip().lower(), m.group(1))}]", text, flags=re.I)
         text, back = speakable(text)
         body = {
             "text": text,

@@ -73,6 +73,28 @@ def main() -> int:
     text = clean_for_tts(os.environ.get("VOICE_TEST_LINE") or LINE)
     out = Path("voice-test")
     out.mkdir(exist_ok=True)
+    if os.environ.get("VOICE_TEST_MODE") == "reel":  # voice only: a past reel's script with the channel's CURRENT voice
+        import json
+        import subprocess
+        from pipeline.make_reel import VOICE_STYLES
+        script = json.loads(Path("resume/work/script.json").read_text())
+        audio, words = el.tts_with_timestamps(clean_for_tts(script["narration"]), voice, **VOICE_STYLES["default"])
+        (out / "reel_voice.mp3").write_bytes(audio)
+        music = Path("resume/render/public/gen/music.mp3")
+        note = ""
+        if music.exists():  # same bed as the voice preview: music looped under the voice, voice on top
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out / "reel_voice.mp3"), "-stream_loop", "-1",
+                            "-i", str(music), "-filter_complex",
+                            "[1:a]volume=0.18[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]", "-map", "[a]",
+                            str(out / "reel_voice_music.mp3")], check=True)
+            note = " + reel_voice_music.mp3"
+        c = profile.load()
+        report = (f"## Reel voice - {script.get('title', '')}\n\nModel {c.get('tts_model')} · settings {VOICE_STYLES['default']}"
+                  f" · {words[-1].end:.1f}s\n\nFiles: reel_voice.mp3{note}\n")
+        print(report)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(report)
+        return 0
     if os.environ.get("VOICE_TEST_MODE") == "tones":  # same voice, different delivery (tags, speed, stability)
         tones = {k: v for k, v in (_VT.get("tones") or {}).items() if k != "notes"}
         rows = []
