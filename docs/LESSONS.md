@@ -50,3 +50,4 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | /fix replaced only half of a split shot (bad photo stayed on screen) | A fix replaces every neighbouring cut of the same picture | Engine | 92 |
 | Voice said 'A-E-D' for some amounts; captions showed AED | Dirhams everywhere (bible + safety net + stat slides) | Shortlist | 93 |
 | A list ('licence, premises, bank accounts, capital') sat on one generic page for 5s | Lists mandatory: one sticker per item on its word; critic rejects pages that don't state the line | Engine | 95 |
+| Storyboard commit left a stray quote in make-reel.yml - GitHub rejected the file (every run would fail) | tests/test_workflows.py checks quotes/brackets in every workflow expression + the 25-input limit | Engine | 96 |

@@ -209,7 +209,7 @@ jobs:
           [ "${{ inputs.ai_video }}" = "false" ] && ARGS="$ARGS --no-ai-video"
           python pipeline/make_reel.py $ARGS --topic "$TOPIC" --focus "$FOCUS" --feedback "$FEEDBACK" --count "${{ inputs.count || '5' }}"
       - name: Render
-        if: (inputs.mode == 'full' || inputs.resume_run_id != '') && (inputs.board == '' || inputs.board == 'render')'
+        if: (inputs.mode == 'full' || inputs.resume_run_id != '') && (inputs.board == '' || inputs.board == 'render')
         working-directory: render
         run: |
           npm ci
