@@ -17,6 +17,9 @@ Check:
    `website` shot of its own page.
    Documents in AI pictures (passports, IDs, flags) must belong to the story's own country - a red Chinese passport
    in a China story, never a British one; name the country in the prompt, and keep the document closed.
+   People in AI pictures: every prompt that shows people names their nationality - the one of who that beat is
+   about (Chinese founders for a China beat, Emirati officials for a Dubai Chamber beat, Americans in a US office).
+   Never carry one beat's nationality over to another beat.
 7. Location: `location` must be the genuine place at the centre of the story (or omitted). Remove it if the city is
    only mentioned in passing or chosen for reach.
 8. Distinctiveness: exactly one `my_take` line in the creator's voice; the requested FORMAT and HOOK STYLE are
