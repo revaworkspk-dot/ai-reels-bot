@@ -100,8 +100,12 @@ STICKER_PROMPT = ("a single {q}, isolated studio product photograph on a plain s
                   "no text, no labels, no logos, no people, no hands")
 
 
+DOCUMENTS = re.compile(r"\b(passports?|id cards?|identity cards?|visas?|licen[cs]es?|residence cards?|emirates id|flags?)\b", re.I)
+
+
 def sticker_slug(query: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "_", query.lower()).strip("_")[:40] or "object"
+    slug = re.sub(r"[^a-z0-9]+", "_", query.lower()).strip("_")[:40] or "object"
+    return slug + "_generic" if DOCUMENTS.search(query) else slug  # never reuse an old country-specific copy
 
 
 def _verified(path: Path, query: str, strict: bool) -> bool:
@@ -156,7 +160,10 @@ def sticker(query: str, out: Path, el=None) -> dict | None:
         print(f"sticker '{query}': library copy is a blank box - ignored")
     if el is not None:
         try:  # one paid generation, never retried blindly
-            data, _ = el.image(STICKER_PROMPT.format(q=query))
+            prompt = STICKER_PROMPT.format(q=query)
+            if DOCUMENTS.search(query):  # a passport/ID must not show a country the story isn't about
+                prompt += ", a plain generic design with no country name, no national emblem, no flag, cover closed"
+            data, _ = el.image(prompt)
             p, clean = cutout(data, out)
             if clean and not blank_box(p) and _verified(p, query, strict=False):
                 import subprocess

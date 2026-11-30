@@ -83,6 +83,11 @@ def main() -> int:
         from pipeline.elevenlabs_client import ElevenLabs
         el = ElevenLabs()
         for t in regen:
+            gone = [st for st in edl.get("stickers") or [] if st["at"] - 0.2 <= t <= st["at"] + st.get("dur", 1.5) + 0.2]
+            if gone:  # the problem at this moment is a pop-up sticker: drop it (no new picture needed)
+                edl["stickers"] = [st for st in edl["stickers"] if st not in gone]
+                notes.append(f"{t:.0f}s: sticker removed")
+                continue
             i = next((k for k, s in enumerate(edl["shots"]) if s["start"] <= t < s["end"]), None)
             if i is None or edl["shots"][i]["type"] not in ("image", "hook") or i >= len(script.get("beats", [])):
                 notes.append(f"{t:.0f}s: not an AI picture - not regenerated")

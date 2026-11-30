@@ -165,3 +165,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     The caption's "Sources:" line is the attribution; web captures still show the real page and address bar.
 74. **Shortlist palette: champagne navy** (owner pick from the palette mock-ups) — navy lifted to #4A6290/#22345E,
     champagne gold #F3E3BE/#E9D29E, brightness 1.14. Other options stay in `channels/shortlist/palettes.json`.
+75. **Document stickers are always generic** (a library "passport" sticker was a British passport in a China story) —
+    passports/IDs/visas/flags get their own library key (`*_generic`), a prompt with no country name/emblem/flag, and
+    the sticker checker rejects country-specific ones unless the line names that country. Re-edit `regen_at` removes a
+    sticker that is on screen at that moment.

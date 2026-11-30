@@ -40,7 +40,9 @@ def check_sticker(path: Path, query: str) -> tuple[bool, str]:
     task = (f"Image file: {path}\n\nThis cut-out will pop on screen while the narrator says '{query}'. "
             f"Is the main subject clearly and literally '{query}' (the everyday object/animal/thing), recognisable at a glance? "
             "Answer ok=false for: a building, a shop, a brand/product box with a different name, a poster, text, a logo, a person, "
-            "a scene with many things, or anything a viewer would not instantly read as that object.")
+            "a scene with many things, or anything a viewer would not instantly read as that object. "
+            "Also ok=false if it shows a specific country's name, emblem or flag (e.g. a 'British passport') unless the "
+            f"request itself names that country ('{query}').")
     out = run_agent("checker", task, STICKER_SCHEMA, tools="Read", timeout=240, system=SYSTEM,
                     add_dirs=(str(path.parent),), max_turns=4)
     return bool(out.get("ok")), str(out.get("what", ""))[:80]
