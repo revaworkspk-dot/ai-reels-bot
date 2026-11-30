@@ -338,5 +338,6 @@
     "JAFZA": "Jebel Ali Free Zone",
     "DED": "Dubai Department of Economy and Tourism"
   },
-  "storyboard": true
+  "storyboard": true,
+  "graphics": true
 }

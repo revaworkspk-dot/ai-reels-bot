@@ -289,11 +289,11 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                                         "label": e.get("label") or (e["name"] if e["kind"] != "logo" else "")})
                     if len(els) >= 2:
                         res = {"elements": els}
-                elif kind == "stat":
-                    res = {}
+                elif kind in ("stat", "checklist", "steps", "compare", "document"):
+                    res = {}  # drawn by the renderer - no picture needed
                 if res is None and kind in ("logo", "logo_vs"):
                     res = logo_fallback(b, i, out)  # real photos of the brands; else their names, joined as the line says
-                elif res is None and kind not in ("stat",):
+                elif res is None and kind not in ("stat", "checklist", "steps", "compare", "document"):
                     prompt = b.get("visual_prompt") or f"cinematic visual metaphor for: {se.TAG.sub('', b['text'])}"
                     if kind != "hook" or b.get("visual_prompt"):
                         res = A.ai_image(el, prompt, out, dark=sound.profile_for(script) in sound.DARK)

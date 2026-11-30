@@ -154,6 +154,53 @@ def split_long_shots(shots: list[dict], word_starts: list[float], look: dict | N
     return added
 
 
+GRAPHICS = ("checklist", "steps", "compare", "document")
+
+
+def graphic_ok(b: dict) -> bool:
+    k = b["shot"]
+    return bool((k == "checklist" and b.get("items")) or (k == "steps" and b.get("steps"))
+                or (k == "compare" and b.get("left") and b.get("right")) or k == "document")
+
+
+def _norm(t: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", t.lower())
+
+
+def reveal_times(labels: list[str], beat_words: list, start: float) -> list[float]:
+    """Seconds (from the shot start) at which each label is said: its first matching word after the previous one."""
+    out, j = [], 0
+    for k, lab in enumerate(labels):
+        keys = [_norm(x) for x in re.findall(r"[\w']+", lab) if len(_norm(x)) > 2] or [_norm(lab)]
+        hit = next((n for n in range(j, len(beat_words)) if _norm(beat_words[n].text) in keys), None)  # exact word first
+        if hit is None:  # then the same stem ("licence" / "licences", "approve" / "approved")
+            hit = next((n for n in range(j, len(beat_words))
+                        if any(_norm(beat_words[n].text).startswith(kk[:5]) for kk in keys if len(kk) >= 5)), None)
+        if hit is None:
+            t = (out[-1] + 0.7) if out else 0.4
+        else:
+            t, j = max(0.15, beat_words[hit].start - start - 0.1), hit + 1
+        out.append(round(t, 2))
+    return out
+
+
+def graphic(b: dict, kind: str, beat_words: list, start: float) -> dict:
+    g = {"type": kind, **({"kicker": b["kicker"]} if b.get("kicker") else {}), **({"title": b["headline"]} if b.get("headline") else {})}
+    if kind == "checklist":
+        g["items"] = [str(x)[:40] for x in b["items"][:5]]
+        g["reveal"] = reveal_times(g["items"], beat_words, start)
+    elif kind == "steps":
+        g["steps"] = [{"title": str(x.get("title", ""))[:40], **({"sub": str(x["sub"])[:60]} if x.get("sub") else {})} for x in b["steps"][:3]]
+        g["reveal"] = reveal_times([x["title"] for x in g["steps"]], beat_words, start)
+    elif kind == "compare":
+        g.update(left=b["left"], right=b["right"], pick=b.get("pick", "none"))
+    else:
+        g.update(docTitle=b.get("doc_title") or "Approval", **({"stamp": b["stamp"]} if b.get("stamp") else {}),
+                 **({"seal": b["seal"]} if b.get("seal") else {}))
+        g["reveal"] = reveal_times([b.get("stamp") or g["docTitle"]], beat_words, start)
+    return g
+
+
 def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_src: str, music_src: str) -> dict:
     words = strip_tags(words)
     emph = {norm(e) for e in script.get("emphasis_words", [])}
@@ -191,6 +238,9 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
             shot.update(type="vs", src=a["src"], srcB=a["srcB"], name=b.get("label_a") or b.get("person_name", ""),
                         nameB=b.get("label_b") or b.get("person_name_b", ""))
             sfx.append({"at": round(start + 0.3, 3), "type": "hit", "volume": 0.9})
+        elif kind in GRAPHICS and graphic_ok(b):
+            beat_words = [w for w in words[starts[i]:(starts[i + 1] if i + 1 < len(starts) else len(words))]]
+            shot.update(graphic(b, kind, beat_words, start), hideCaptions=False)
         elif kind == "stat" and b.get("value") is not None:
             prefix, suffix, label = b.get("prefix", ""), b.get("suffix", ""), b.get("label", "")
             for code, word in (_LOOK.get("currency_words") or {}).items():  # e.g. Shortlist: AED -> "dirhams"

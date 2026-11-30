@@ -13,7 +13,12 @@ export type Word = {
 };
 
 export type Shot = {
-  type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage' | 'cover' | 'takeaway' | 'outro';
+  type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage' | 'cover' | 'takeaway' | 'outro'
+    | 'checklist' | 'steps' | 'compare' | 'document';
+  // designed graphics (components/Graphics.tsx): heading, items/steps/columns/document, reveal = seconds from shot start
+  kicker?: string; title?: string; items?: string[]; steps?: {title: string; sub?: string}[];
+  left?: {title: string; rows: string[]}; right?: {title: string; rows: string[]}; pick?: 'left' | 'right' | 'none';
+  docTitle?: string; stamp?: string; seal?: string; reveal?: number[];
   start: number;
   end: number;
   transitionIn?: Transition;

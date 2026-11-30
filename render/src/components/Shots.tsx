@@ -1,4 +1,5 @@
 import React from 'react';
+import {ChecklistShot, CompareShot, DocumentShot, StepsShot} from './Graphics';
 import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Shot, Theme} from '../types';
 import {asset, highlightZoom, entrySpring, entryStyle, spotlightStyle} from '../util';
@@ -224,6 +225,10 @@ export const ShotView: React.FC<P> = (p) => {
     case 'collage': return <CollageShot {...p} style={p.style ?? 'neon'} />;
     case 'takeaway': return <TakeawayShot shot={p.shot} theme={p.theme} />;
     case 'outro': return <OutroShot shot={p.shot} theme={p.theme} />;
+    case 'checklist': return <ChecklistShot shot={p.shot} theme={p.theme} dur={p.dur} />;
+    case 'steps': return <StepsShot shot={p.shot} theme={p.theme} dur={p.dur} />;
+    case 'compare': return <CompareShot shot={p.shot} theme={p.theme} dur={p.dur} />;
+    case 'document': return <DocumentShot shot={p.shot} theme={p.theme} dur={p.dur} />;
     case 'cover': return <CoverArt {...(p.shot.cover ?? {text: p.shot.text ?? ''})} theme={p.theme} animated />;
     default: return <ImageShot {...p} />;
   }

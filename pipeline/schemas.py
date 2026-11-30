@@ -74,6 +74,22 @@ BEAT = {
     },
     "required": ["text", "shot"],
 }
+if _P.get("graphics"):  # designed graphics drawn in code (free) - channels opt in with "graphics": true
+    BEAT["properties"]["shot"]["enum"] = BEAT["properties"]["shot"]["enum"] + ["checklist", "steps", "compare", "document"]
+    BEAT["properties"].update({
+        "kicker": {"type": "string", "description": "graphics: small caps line above the title, 2-5 words"},
+        "items": {"type": "array", "maxItems": 5, "items": {"type": "string"}, "description": "checklist: 2-5 items, 1-3 words each, in the order spoken"},
+        "steps": {"type": "array", "maxItems": 3, "items": {"type": "object", "properties": {
+            "title": {"type": "string"}, "sub": {"type": "string"}}, "required": ["title"]}, "description": "steps: 2-3 steps in order"},
+        "left": {"type": "object", "properties": {"title": {"type": "string"}, "rows": {"type": "array", "maxItems": 4, "items": {"type": "string"}}},
+                 "required": ["title", "rows"]},
+        "right": {"type": "object", "properties": {"title": {"type": "string"}, "rows": {"type": "array", "maxItems": 4, "items": {"type": "string"}}},
+                  "required": ["title", "rows"]},
+        "pick": {"type": "string", "enum": ["left", "right", "none"]},
+        "doc_title": {"type": "string", "description": "document: the paper's name, 1-2 words, e.g. 'Approval', 'Trade licence'"},
+        "stamp": {"type": "string", "description": "document: stamp word that lands when it is said, e.g. 'Approved'"},
+        "seal": {"type": "string", "description": "document: issuer on the round seal, e.g. 'FSRA ADGM'"},
+    })
 
 SCRIPT = {
     "type": "object",

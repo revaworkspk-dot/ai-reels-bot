@@ -114,3 +114,18 @@ hyped. The voice model already brings the energy - don't push it. No hype words,
 - Money is ALWAYS "dirhams", never "AED" or "Dh" - in the narration, on screen, in headlines, stat slides and cover
   words (owner rule): write "12,500 dirhams", "1.2 billion dirhams". Write "nine percent", "three weeks". Any "AED"
   in a script is an error the critic must fix.
+
+## Designed graphics (free - drawn in code, in the channel's look)
+Use them instead of AI pictures whenever the line is information rather than a scene. Max 3 per reel, never on beat 0,
+never two in a row. They don't count as real-world shots, so the at-least-half-real rule still applies to the rest.
+- `checklist`: a spoken list of 2-5 things to have or do. `items` = 1-3 words each, in the order and words SAID
+  (each ticks in on its word). `headline` = 2-5 word title ("Four things to have ready"), `kicker` = context in 2-5
+  words ("Before ADGM says yes"). A list line is a checklist OR one sticker per item - never one still picture.
+- `steps`: an order of events/process. 2-3 `steps` [{title (2-4 words, as said), sub (≤7 words)}], `headline`, `kicker`.
+- `compare`: two options side by side (mainland vs free zone, DIFC vs ADGM). `left`/`right` = {title, rows (2-4
+  rows, ≤5 words each)}; `pick` = the side the line recommends, else "none". Only facts that are in the sources.
+- `document`: a named paper that matters (an approval, a licence, a contract). `doc_title` (1-2 words), `stamp` (the
+  word said when it lands, e.g. "Approved"), `seal` (the issuer, e.g. "FSRA ADGM"), `headline`, `kicker`. The page
+  shows no fake text.
+A single striking number stays a `stat`.
+

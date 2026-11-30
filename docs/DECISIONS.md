@@ -243,3 +243,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     🔁 Redo / ✏️ Redo with my comment (Claude turns the comment into a prompt, photo search, logo or page) / 📷 Real
     photo; each change is a short no-render job that resumes from the board's latest run (serialised per board; pointer
     in R2 state/<ch>/boards/<board>.json) and edits its card; 🎬 Render makes the video. Profile flag `storyboard`.
+97. **Designed graphics, free (Shortlist)** (owner approved the mock frames; "build a reel to find out"). New shot types
+    drawn in code in the channel look: `checklist` (items tick in on their words), `steps`, `compare` (recommended side
+    filled), `document` (stamp lands on its word, no fake text). Profile flag `graphics`; schema adds them only for
+    channels that opt in, so the AI channel is unchanged. Bible: use instead of AI pictures for information lines, max
+    3 a reel, never beat 0 or two in a row. Acronyms stay hyphenated (owner: spaces sounded the same - leave it).

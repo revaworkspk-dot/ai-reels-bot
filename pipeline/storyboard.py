@@ -31,7 +31,8 @@ STILLS = WORK / "board"
 SKIP = ("outro", "takeaway")
 ICON = {"image": "🎨 AI picture", "hook": "🎨 AI picture", "photo": "📷 real photo", "website": "🌐 web page",
         "screenshot": "📰 article", "logo": "🏷️ logo", "logovs": "🏷️ logos", "cutout": "🧍 person", "vs": "🆚 versus",
-        "collage": "🧩 collage", "stat": "🔢 number", "video": "🎞️ clip", "cover": "🖼️ cover (same design as the thumbnail)"}
+        "collage": "🧩 collage", "stat": "🔢 number", "checklist": "☑️ checklist graphic", "steps": "🪜 steps graphic",
+        "compare": "⚖️ comparison graphic", "document": "📄 document graphic", "video": "🎞️ clip", "cover": "🖼️ cover (same design as the thumbnail)"}
 
 
 def board_shots(edl: dict) -> list[int]:
