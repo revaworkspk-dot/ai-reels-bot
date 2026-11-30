@@ -204,7 +204,7 @@ def test_shortlist_profile():
     assert ("shortlist", "south_asia_evening") in profile.due_slots("7 15 * * *") and ("ai", "pk_evening") in profile.due_slots("7 15 * * *")
     assert (profile.reels_prefix(p), profile.state_prefix(p), profile.secret_suffix(p)) == ("reels/shortlist", "state/shortlist", "_SHORTLIST")
     assert {k: v["percent"] for k, v in p["pillars"].items()} == {"gulf_magnet": 40, "setup_nuances": 30, "wealth_structuring": 20, "culture_facts": 10}
-    assert p["look"]["theme"]["bgBottom"] == "#0F1E3D" and p["look"]["theme"]["accent"] == "#B08D57"
+    assert p["look"]["theme"]["bgBottom"] == "#22345E" and p["look"]["theme"]["accent"] == "#E9D29E"  # champagne navy
     assert (p["look"]["theme"]["displayFont"], p["look"]["theme"]["bodyFont"]) == ("Cormorant Garamond", "Inter")
     for role in ("scout", "writer", "critic"):
         s = profile.system_prompt(role, p)

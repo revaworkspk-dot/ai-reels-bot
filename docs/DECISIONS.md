@@ -163,3 +163,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 73. **Sources in the caption only, never on screen** (owner, Nov 30 2026; changes #18's on-screen attribution) — no
     "SOURCE …" tags on pictures and no "CAPTURED … / VIA INTERNET ARCHIVE" line under web pages, on both channels.
     The caption's "Sources:" line is the attribution; web captures still show the real page and address bar.
+74. **Shortlist palette: champagne navy** (owner pick from the palette mock-ups) — navy lifted to #4A6290/#22345E,
+    champagne gold #F3E3BE/#E9D29E, brightness 1.14. Other options stay in `channels/shortlist/palettes.json`.
