@@ -186,3 +186,4 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 81. **Owner answers (Nov 30 2026)**: #T-106 left as is; Shortlist covers = "soft bright"; weekly quality digest on
     Mondays (Claude groups the week's QA/frame-review notes per channel into top recurring issues + suggested fixes,
     posted to Discord); the end slate gets a WhatsApp/phone line (`look.json -> outro.contact`) once the owner sends it.
+82. **Shortlist contact: +971 52 845 5919** (WhatsApp / call) — on the end slate under shortlist.ae and as a caption line.
