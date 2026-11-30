@@ -22,13 +22,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      ELEVENLABS_API_KEY: ${{ (inputs.channel == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST) || secrets.ELEVENLABS_API_KEY }}  # own key per channel if set (credit tracking only)
+      EL_KEY_SHARED: ${{ secrets.ELEVENLABS_API_KEY }}
+      EL_KEY_CHANNEL: ${{ inputs.channel == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST || '' }}  # own key per channel if set (credit tracking only)
       ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
       VOICE_TEST_LINE: ${{ inputs.line }}
       VOICE_TEST_MODE: ${{ inputs.mode }}
       CHANNEL: ${{ inputs.channel || 'ai' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Pick ElevenLabs key (channel's own if it is a real sk_ key, else the shared one)
+        run: |
+          if [[ "$EL_KEY_CHANNEL" == sk_* ]]; then K="$EL_KEY_CHANNEL"; echo "Using the channel's own ElevenLabs key"
+          else K="$EL_KEY_SHARED"; [ -n "$EL_KEY_CHANNEL" ] && echo "::warning::Channel ElevenLabs key is not an sk_ key (key ID pasted?) - using the shared key"; fi
+          echo "::add-mask::$K"; echo "ELEVENLABS_API_KEY=$K" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
