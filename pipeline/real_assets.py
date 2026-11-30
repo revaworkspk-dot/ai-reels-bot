@@ -462,15 +462,19 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
                     box = loc.bounding_box()
                 except Exception:  # noqa: BLE001
                     box = None
-            clip_h, vw = 900, 1200
-            top = max(0, box["y"] - clip_h * 0.35) if box else 0
+            clip_h, vw, pad = 900, 1200, 60
+            # centre the highlighted phrase in the capture so the zoom never cuts it at an edge
+            top = max(0, box["y"] + box["height"] / 2 - clip_h / 2) if box else 0
             if not box:
                 page.evaluate("window.scrollTo(0,0)")
             png = page.screenshot(clip={"x": 0, "y": top, "width": vw, "height": clip_h})
             p = out.with_suffix(".png")
             p.write_bytes(png)
             shot = {"src": p.name, "url": url, "captured": captured, "via": via, "source": host(url)}
-            if box and box["height"] < clip_h * 0.5:
+            fits = box and box["height"] < clip_h * 0.5 and box["y"] - top >= pad / 2 and box["y"] + box["height"] - top <= clip_h - pad / 2
+            if box and not fits:
+                print(f"website: highlight would touch the capture edge or is too big - shown without highlight")
+            if fits:
                 shot["highlight"] = {"x": round(max(0, box["x"] - 6) / vw * 100, 1), "y": round((box["y"] - top - 4) / clip_h * 100, 1),
                                      "w": round(min(100, (box["width"] + 12) / vw * 100), 1), "h": round((box["height"] + 8) / clip_h * 100, 1),
                                      "delay": 0.5}

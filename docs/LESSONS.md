@@ -32,3 +32,6 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Cover cards empty in Discord | Covers attached as images | Engine | 78 |
 | QA flagged numbers said in words | QA understands spoken numbers | Engine | 78 |
 | Cancelled run posted "failed" | Only real failures post | Engine | — |
+| Picture showed a sister organisation (Dubai Chamber of Commerce for Dubai International Chamber) | Writer + critic: every brand/person/place shot names EXACTLY what the line says, else the org's own website | Engine | 83 |
+| AI-drawn passports/IDs/emblems with fake text | AI pictures never draw official documents (removed from prompts + forbidden in the style); critic swaps them for real pages/photos | Engine | 83 |
+| Highlighted article line cut off at the capture edge | Capture centred on the phrase; highlight dropped if it would touch an edge | Engine | 83 |

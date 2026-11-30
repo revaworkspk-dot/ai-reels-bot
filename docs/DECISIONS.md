@@ -187,3 +187,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Mondays (Claude groups the week's QA/frame-review notes per channel into top recurring issues + suggested fixes,
     posted to Discord); the end slate gets a WhatsApp/phone line (`look.json -> outro.contact`) once the owner sends it.
 82. **Shortlist contact: +971 52 845 5919** (WhatsApp / call) — on the end slate under shortlist.ae and as a caption line.
+83. **From the first weekly digest (owner: "build"), both channels**: exact-name rule for real shots (no parent/sister
+    organisations), AI pictures never draw official documents (fake text) - removed from prompts and forbidden in the
+    style, critic swaps them; website captures centre the highlighted phrase and drop a highlight that would touch an
+    edge. Golden re-captured on purpose (writer/critic wording, AI image prompt suffix).

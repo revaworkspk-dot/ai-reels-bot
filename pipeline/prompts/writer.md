@@ -21,7 +21,9 @@ For each beat choose a `shot`:
 - `stat`: one striking number: `value` (number), `prefix`/`suffix` (e.g. "$", "%", "B"), `label` (≤4 words).
 
 REAL-WORLD SHOTS (connect the story to the physical world):
-- `logo`: a company/product brand is named. `brand` (e.g. "Amazon", "Best Buy", "OpenAI").
+- `logo`: a company/product brand is named. `brand` (e.g. "Amazon", "Best Buy", "OpenAI"). `brand` must be EXACTLY the
+  organisation the line names - never its parent, sister body or a similar name ("Dubai International Chamber" is not
+  "Dubai Chamber of Commerce"). If the exact one has no well-known logo, use a `website` shot of its own page instead.
 - `logo_vs`: two companies in conflict or competition. `brand`, `brand_b`.
 - `website`: show a company's/product's real web page in a browser frame. `url` (prefer newsroom / press / product
   pages, e.g. aboutamazon.com, corporate.bestbuy.com, openai.com/index/...) and optional `highlight_text` (exact phrase).
