@@ -109,7 +109,7 @@ export type EDL = {
   sfx?: SfxCue[];
   /** Automatically add a whoosh/glitch sound to every transition. Default true. */
   autoSfx?: boolean;
-  music?: {src: string; volume?: number; duckVolume?: number};
+  music?: {src: string; volume?: number; duckVolume?: number; loop?: boolean}; // loop: composed tracks loop seamlessly
   /** Override the bundled SFX files (e.g. ElevenLabs-generated ones). */
   sfxFiles?: Partial<Record<SfxType, string>>;
   voiceover?: {src: string; volume?: number};

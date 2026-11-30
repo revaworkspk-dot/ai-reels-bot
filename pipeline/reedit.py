@@ -93,6 +93,8 @@ def revoice(edl: dict, script: dict) -> str:
     edl["words"] = [{"text": w.text, "start": round(w.start, 3), "end": round(w.end, 3),
                      **({"emphasis": True} if i < len(emph) and emph[i] else {})} for i, w in enumerate(new)]
     edl["voiceover"] = {**(edl.get("voiceover") or {}), "src": "gen/voice.mp3"}
+    if edl.get("music"):  # music was composed for the old length; the composed tracks loop seamlessly
+        edl["music"]["loop"] = True
     edl["durationSec"] = round(max(s["end"] for s in edl["shots"]), 3)
     return f"voice re-recorded with the channel's voice ({len(text)} credits), timing re-fitted"
 
@@ -242,6 +244,16 @@ def main() -> int:
         mr.add_outro(edl, script, look["outro"], el)
         notes.append("brand end slate added")
     edl["theme"] = look["theme"]
+    if edl.get("music") and str(edl["music"].get("src", "")).startswith("gen/"):
+        import subprocess as sp
+        try:  # a re-voiced reel can be longer than its composed music: loop it (seamless by design)
+            secs = float(sp.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                 str(PUB / edl["music"]["src"])], capture_output=True, text=True).stdout.strip() or 0)
+            if secs and secs < edl["durationSec"] - 0.5:
+                edl["music"]["loop"] = True
+                notes.append(f"music looped ({secs:.0f}s track, {edl['durationSec']:.0f}s reel)")
+        except Exception:  # noqa: BLE001
+            pass
 
     script["caption_full"] = mr.full_caption(script)
     (WORK / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False))

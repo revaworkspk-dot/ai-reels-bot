@@ -79,7 +79,7 @@ export const Reel: React.FC<EDL> = (edl) => {
 
       {edl.voiceover ? <Audio src={asset(edl.voiceover.src)} volume={edl.voiceover.volume ?? 1} /> : null}
       {edl.music ? (
-        <Audio src={asset(edl.music.src)} volume={(fr) => {
+        <Audio src={asset(edl.music.src)} loop={edl.music.loop} volume={(fr) => {
           const v = edl.voiceover && speakingAt(fr) ? edl.music!.duckVolume ?? 0.12 : edl.music!.volume ?? 0.35;
           // the brand end slate has its own sound: the reel's music fades out under it
           const out = edl.shots.find((s) => s.type === 'outro');
