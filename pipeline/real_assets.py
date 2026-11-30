@@ -302,26 +302,49 @@ def logo(brand: str, out: Path) -> dict | None:
 
 
 def clean_logo(p: Path) -> Path | None:
-    """Logos are drawn white (filter brightness 0 + invert), so a solid background would become a white rectangle.
-    Raster logos without transparency get their plain background keyed out; a busy background = not usable (None)."""
+    """Logos are drawn as a white silhouette (filter brightness 0 + invert), so every opaque pixel turns white:
+    - a plain background (JPG/opaque PNG) would become a white rectangle -> keyed out;
+    - a logo that is itself a solid block (white text on a coloured badge) would become a blank white box -> the
+      block's colour is keyed out so the lettering is what remains;
+    - if neither works (busy photo-like background, nothing left) -> None (next candidate / fallback)."""
     if p.suffix.lower() == ".svg":
         return p
     try:
         import numpy as np
         from PIL import Image
-        im = Image.open(p).convert("RGBA")
-        a = np.asarray(im).astype(float)
-        if (a[..., 3] < 250).mean() > 0.05:  # already has real transparency
+
+        def key(a, colour):
+            dist = np.sqrt(((a[..., :3] - colour) ** 2).sum(-1))
+            a = a.copy()
+            a[..., 3] = np.minimum(a[..., 3], np.clip((dist - 18) / 50, 0, 1) * 255)
+            return a
+
+        def fill(a):  # share of the logo's bounding box that is solid (1.0 = a blank block once drawn white)
+            m = a[..., 3] > 128
+            if m.mean() < 0.005:
+                return 0.0
+            ys, xs = np.where(m)
+            box = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            return float(box.mean())
+
+        a = np.asarray(Image.open(p).convert("RGBA")).astype(float)
+        changed = False
+        if (a[..., 3] < 250).mean() <= 0.05:  # no real transparency: key out the plain background
+            edge = np.concatenate([a[0, :, :3], a[-1, :, :3], a[:, 0, :3], a[:, -1, :3]])
+            bg = np.median(edge, axis=0)
+            if np.abs(edge - bg).max(axis=1).mean() > 18:
+                print(f"logo {p.name}: busy background - skipped")
+                return None
+            a, changed = key(a, bg), True
+        if fill(a) > 0.8:  # a solid badge: drop the badge colour, keep the lettering
+            solid = a[a[..., 3] > 128][:, :3]
+            a, changed = key(a, np.median(solid, axis=0)), True
+        f = fill(a)
+        if not 0.02 <= f <= 0.8:
+            print(f"logo {p.name}: would render as a blank box (fill {f:.2f}) - skipped")
+            return None
+        if not changed:
             return p
-        edge = np.concatenate([a[0, :, :3], a[-1, :, :3], a[:, 0, :3], a[:, -1, :3]])
-        bg = np.median(edge, axis=0)
-        if np.abs(edge - bg).max(axis=1).mean() > 18:  # border is not one plain colour: can't key it out cleanly
-            print(f"logo {p.name}: solid busy background - skipped")
-            return None
-        dist = np.sqrt(((a[..., :3] - bg) ** 2).sum(-1))
-        a[..., 3] = np.clip((dist - 18) / 50, 0, 1) * 255
-        if (a[..., 3] > 128).mean() < 0.01:
-            return None
         out = p.with_name(p.stem + "_clean.png")
         Image.fromarray(a.astype("uint8"), "RGBA").save(out)
         return out

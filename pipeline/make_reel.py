@@ -441,10 +441,15 @@ def brand_sting(el, cfg: dict) -> str | None:
     if not cfg.get("sting"):
         return None
     rel = f"library/brand/{PROFILE['id']}/sting.mp3"
-    r = requests.get(f"{discord.MEDIA}/{rel}", timeout=20) if not os.environ.get("NO_NETWORK") else None
+    try:
+        r = requests.get(f"{discord.MEDIA}/{rel}", timeout=20)
+    except Exception:  # noqa: BLE001
+        r = None
     if r is not None and r.status_code == 200 and len(r.content) > 5000:
         (GEN / "sting.mp3").write_bytes(r.content)
         return "gen/sting.mp3"
+    if el is None:
+        return None
     try:
         (GEN / "sting.mp3").write_bytes(el.sound_effect(cfg["sting"][:400], float(cfg.get("sting_seconds", 4)), prompt_influence=0.8))
         lib = GEN / "brand"

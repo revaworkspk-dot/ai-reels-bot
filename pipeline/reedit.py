@@ -1,0 +1,98 @@
+"""Re-edit a finished reel from its saved media with the channel's CURRENT rules - no new voice, music or pictures.
+
+Used by "Make reel" with resume_run_id (after the old run's media is restored into render/public/gen + work/):
+  - ending: drop the SAVE THIS card / add the brand end slate, as the channel's look.json says now
+  - logos: re-clean every logo file (solid backgrounds / blank badges no longer render as white boxes)
+  - caption: rebuilt with the current caption rules (CTA, footer, disclaimers)
+  - QA notes recomputed for the video card
+The only possible spend is the channel's sonic logo, once, if it is not in the library yet (~100 credits).
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from pipeline import make_reel as mr  # noqa: E402
+from pipeline import qa  # noqa: E402
+from pipeline import real_assets as R  # noqa: E402
+
+GEN, WORK = mr.GEN, mr.WORK
+PUB = ROOT / "render" / "public"
+
+
+def _logo(src: str | None) -> str | None:
+    """Re-clean one logo file (path like gen/cover_logo.png). None = drop it."""
+    if not src or not src.startswith("gen/") or not (PUB / src).exists():
+        return src
+    p = R.clean_logo(PUB / src)
+    return f"gen/{p.relative_to(GEN)}" if p else None
+
+
+def fix_cover(c: dict) -> dict:
+    if c.get("logo"):
+        new = _logo(c["logo"])
+        if new:
+            c["logo"] = new
+        else:
+            print(f"cover logo {c['logo']} dropped (would show as a blank box)")
+            c.pop("logo")
+    return c
+
+
+def main() -> int:
+    edl = json.loads((GEN / "edl.json").read_text())
+    script = json.loads((WORK / "script.json").read_text())
+    look = mr.PROFILE["look"]
+    notes = []
+
+    for s in edl["shots"]:  # logos everywhere in the edit
+        if s.get("cover"):
+            fix_cover(s["cover"])
+        if s["type"] in ("logo", "logovs"):
+            for k in ("src", "srcB"):
+                if s.get(k):
+                    s[k] = _logo(s[k]) or s[k]
+        for el in s.get("elements") or []:
+            if el.get("kind") == "logo":
+                el["src"] = _logo(el["src"]) or el["src"]
+    for lay in ("a", "b"):
+        f = GEN / f"cover-{lay}.json"
+        if f.exists():
+            c = fix_cover(json.loads(f.read_text()))
+            c["theme"] = look["theme"]
+            f.write_text(json.dumps(c))
+    if not look.get("takeaway_card", True) and any(s["type"] == "takeaway" for s in edl["shots"]):
+        edl["shots"] = [s for s in edl["shots"] if s["type"] != "takeaway"]
+        notes.append("SAVE THIS card removed")
+    edl["durationSec"] = round(max(s["end"] for s in edl["shots"]), 3)
+    if look.get("outro") and not any(s["type"] == "outro" for s in edl["shots"]):
+        from pipeline.elevenlabs_client import ElevenLabs
+        try:
+            el = ElevenLabs()
+        except Exception:  # noqa: BLE001 - no key: the slate still works, just without its sound
+            el = None
+        mr.add_outro(edl, script, look["outro"], el)
+        notes.append("brand end slate added")
+    edl["theme"] = look["theme"]
+
+    script["caption_full"] = mr.full_caption(script)
+    (WORK / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False))
+    (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
+    m = WORK / "media.json"
+    media = json.loads(m.read_text()) if m.exists() else {"credits": 0, "title": script["title"]}
+    found = qa.check(script, edl)
+    media.update(duration=edl["durationSec"], caption=script["caption_full"], credits=0, title=script["title"])
+    media.pop("qa", None)
+    if found:
+        media["qa"] = found
+    m.write_text(json.dumps(media, indent=2, ensure_ascii=False))
+    mr.summary(f"## ✂️ Re-edit (no new voice, music or pictures)\n\n{'; '.join(notes) or 'logos re-cleaned, caption rebuilt'}"
+               f" · {edl['durationSec']}s\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

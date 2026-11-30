@@ -132,9 +132,15 @@ jobs:
         run: |
           gh run download "${{ inputs.resume_run_id }}" -n reel -D resume
           mkdir -p render/public work
+          cp work/inputs.json resume-inputs.json
           cp -r resume/render/public/gen render/public/gen
           cp -r resume/work/. work/ 2>/dev/null || true
+          mv resume-inputs.json work/inputs.json   # Retry on this run must repeat THIS run, not the old one
+          rm -f work/topics.json work/suggested.json work/scout.json  # old state files must not overwrite newer ones
           echo "Reusing media from run ${{ inputs.resume_run_id }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Re-edit with the channel's current rules (ending, logos, caption)
+        if: inputs.resume_run_id != ''
+        run: python pipeline/reedit.py
       - name: Script (Scout → Writer → Critic)${{ inputs.mode == 'full' && ' + voice + visuals' || '' }}
         if: inputs.resume_run_id == ''
         env:
@@ -203,7 +209,7 @@ jobs:
           if [ "${{ job.status }}" = "success" ] && [ -f render/out/reel.mp4 ]; then python pipeline/notify.py reel
           elif [ "${{ job.status }}" != "success" ]; then python pipeline/notify.py error "Make reel (${{ inputs.mode }})"; fi
       - name: Remember covered topic
-        if: success() && (inputs.mode == 'full' || inputs.resume_run_id != '')
+        if: success() && inputs.mode == 'full' && inputs.resume_run_id == ''
         run: |
           git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
           for i in 1 2 3; do

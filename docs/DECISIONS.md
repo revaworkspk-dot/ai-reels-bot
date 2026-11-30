@@ -149,3 +149,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     and covers are regenerated; saves ~1,000 credits per redo and never replaces a take the owner approved.
 67. **Logos with a solid background are cleaned** — logos are drawn white, so an opaque logo became a white rectangle
     (seen on a Shortlist cover). Plain backgrounds are keyed out; busy ones are skipped (next candidate / fallback).
+68. **Old reels can be re-edited for free** — Make reel with `resume_run_id` now re-applies the channel's current
+    rules to the saved media (ending: SAVE THIS -> brand slate, logos re-cleaned, caption rebuilt, QA) and renders.
+    No new voice/music/pictures; doesn't add a second "covered" entry; never overwrites newer topic state.
+69. **Solid-badge logos** (white text on a coloured block) keep their lettering instead of becoming a blank white box;
+    logos that would still render blank are skipped.
