@@ -72,6 +72,10 @@ on:
         description: 'Re-edit only: "35=image:<prompt>" (new AI picture) or "39=photo:<search>" (real photo); separate with ;'
         required: false
         default: ''
+      replan:
+        description: 'With script_url: keep the narration, re-plan the pictures under the current rules (new script card)'
+        type: boolean
+        default: false
       board:
         description: 'Internal (Discord storyboard): make | shot:<index>:<redo|comment|photo> | render (resume_run_id = the board)'
         required: false
@@ -207,6 +211,7 @@ jobs:
             mkdir -p work && curl -fsSL "$SCRIPT_URL" -o work/approved.json && ARGS="$ARGS --script-file work/approved.json"
           fi
           [ "${{ inputs.ai_video }}" = "false" ] && ARGS="$ARGS --no-ai-video"
+          [ "${{ inputs.replan }}" = "true" ] && ARGS="$ARGS --replan"
           python pipeline/make_reel.py $ARGS --topic "$TOPIC" --focus "$FOCUS" --feedback "$FEEDBACK" --count "${{ inputs.count || '5' }}"
       - name: Render
         if: (inputs.mode == 'full' || inputs.resume_run_id != '') && (inputs.board == '' || inputs.board == 'render')

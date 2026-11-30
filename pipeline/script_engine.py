@@ -100,6 +100,24 @@ def critique(script: dict) -> tuple[dict, dict]:
     return final, out
 
 
+REPLAN = ("RE-PLAN THE VISUALS ONLY. The owner approved this narration word for word: keep `narration` and the words "
+          "of every beat exactly as they are (you may move beat boundaries, but the beats must still join to the same "
+          "narration, tags included). Re-plan every beat's shot, prompts, pages, highlights, stickers and graphics under "
+          "the CURRENT channel rules - lists, designed graphics, real pages that state the line, literal pictures, "
+          "nationalities, no fake writing. Leave title, caption, sources, lesson and takeaways as they are.\n")
+
+
+def replan(script: dict) -> tuple[dict, dict]:
+    """New shot plan for an approved script; the narration (and so the voice text) never changes."""
+    out = run_agent("critic", REPLAN + "Script:\n" + json.dumps(script, indent=2), schemas.CRITIC)
+    new = out.get("script") if out.get("script") else script
+    fixed = {**script, "beats": new.get("beats", script["beats"]), "audio": script.get("audio", new.get("audio"))}
+    if spoken_words(" ".join(b["text"] for b in fixed["beats"])) != spoken_words(script["narration"]):
+        out.setdefault("notes", []).append("re-plan changed the words - kept the original shot plan")
+        fixed["beats"] = script["beats"]
+    return fixed, out
+
+
 def spoken_words(text: str) -> list[str]:
     return TAG.sub(" ", text).split()
 

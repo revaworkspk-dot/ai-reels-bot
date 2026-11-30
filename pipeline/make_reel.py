@@ -133,6 +133,21 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
     return final
 
 
+def replan_stage(script: dict, music_run: str = "") -> dict:
+    """Same script, new pictures: the critic re-plans the shots under today's rules (narration locked), then the usual
+    script card. Approve records a new voice over the kept music (music_run) - see voice_stage."""
+    final, critic = se.replan(script)
+    if music_run:
+        final["_music_run"] = music_run
+    final["caption_full"] = full_caption(final)
+    save("script.json", final)
+    beats = "\n".join(f"| {i+1} | `{b['shot']}` | {b['text']} |" for i, b in enumerate(final["beats"]))
+    summary(f"## 🔁 Re-planned visuals: {final['title']}\n\n| # | Shot | Line |\n|---|---|---|\n{beats}\n")
+    discord.script(final, {**critic, "verification": script.get("verification", "confirmed"),
+                           "verification_note": script.get("verification_note", "")}, se.validate(final))
+    return final
+
+
 VOICE_STYLES = {  # eleven_v3 stability: 0.0 Creative (most expressive), 0.5 Natural, 1.0 Robust (steadiest)
     "default": dict(stability=0.5, similarity=0.8, style=0.0, speed=1.0),  # your pick from the voice test
     # Creative (0.0) made takes random/whispery, not energetic: energy now comes from the tags (energize) on Natural.
@@ -193,6 +208,7 @@ def voice_stage(script: dict, style: str = "default", music_run: str = "", prev_
     (GEN / "words.json").write_text(json.dumps([w.__dict__ for w in words]))
     # ElevenLabs' usage counter lags; TTS is billed per character, so report the characters sent.
     spent = len(text)  # TTS bills per character; the shared balance double-counts parallel runs
+    music_run = music_run or script.get("_music_run", "")  # a re-planned script keeps its reel's music
     kept, note = reuse_music(music_run, words[-1].end if words else 0) if music_run else (False, "")
     if kept:
         music = GEN / "music.mp3"
@@ -574,6 +590,7 @@ def main() -> int:
     ap.add_argument("--focus", default="")
     ap.add_argument("--count", type=int, default=5)
     ap.add_argument("--script-file", default="", help="reuse an approved script.json instead of writing a new one")
+    ap.add_argument("--replan", action="store_true", help="with --script-file: same narration, new shot plan (current rules)")
     ap.add_argument("--no-ai-video", action="store_true")
     ap.add_argument("--remember", action="store_true", help="only record the covered topic (run after a successful render)")
     a = ap.parse_args()
@@ -587,6 +604,9 @@ def main() -> int:
     if a.script_file:
         script = json.loads(Path(a.script_file).read_text())
         save("script.json", script)
+        if a.replan:
+            replan_stage(script, music_run=a.music_run)
+            return 0
     elif a.revise_url:
         script = script_stage(None, "", revise=requests.get(a.revise_url, timeout=30).json(), feedback=a.feedback)
     elif a.scout_url:
