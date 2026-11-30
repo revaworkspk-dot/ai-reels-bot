@@ -92,7 +92,11 @@ def task_text(p: dict, script: dict, shots: list[dict]) -> str:
         f"4. Anything off-brand for this channel or inappropriate (for this channel's rules), e.g. an AI image of a real "
         f"person, a logo that is the wrong company.\n\n"
         f"Report at most {MAX_NOTES} notes, most important first, each tied to its shot number. Skip shots that are fine. "
-        f"Do not comment on taste or suggest improvements that are not problems. If everything is fine return no notes.\n\n"
+        f"Do not comment on taste or suggest improvements that are not problems. If everything is fine return no notes.\n"
+        f"Intended, never a problem: a web page or article zoomed into one highlighted phrase with the rest of the page "
+        f"dimmed (neighbouring words and the site menu being cropped or dark is the design - only flag it when the "
+        f"HIGHLIGHTED phrase itself is cut or unreadable); two shots in a row showing the same picture with a different "
+        f"camera move (long lines are cut in two on purpose).\n\n"
         f"{lines}")
 
 
