@@ -3,7 +3,7 @@
   "name": "Shortlist Consultancy",
   "language": "en",
   "enabled": true,
-  "notes": "Channel #2 (spec: docs/channels/shortlist-dubai.md). LIVE since Nov 2026 (set enabled=false to pause everything for this channel). Storage: reels/shortlist/<run>/, state/shortlist/, data/shortlist/covered.json. Publishing secrets: META_PAGE_TOKEN_SHORTLIST, META_PAGE_ID_SHORTLIST, IG_USER_ID_SHORTLIST (YouTube later). Voice: Titan, the same library voice as the AI channel (owner's choice); the voice_test shortlist stays for a later comparison.",
+  "notes": "Channel #2 (spec: docs/channels/shortlist-dubai.md). LIVE since Nov 2026 (set enabled=false to pause everything for this channel). Storage: reels/shortlist/<run>/, state/shortlist/, data/shortlist/covered.json. Publishing secrets: META_PAGE_TOKEN_SHORTLIST, META_PAGE_ID_SHORTLIST, IG_USER_ID_SHORTLIST (YouTube later). Voice: the owner's own cloned voice (7fG9SDkQA4X1OmQsITpL, owner's choice Nov 30 2026; was Titan).",
   "discord_channel_id": "1576571926720159924",
   "discord_default": false,
   "daily_scout_utc": "47 4 * * *",
@@ -40,10 +40,10 @@
     "critic": "opus",
     "checker": "opus"
   },
-  "voice_id": "dtSEyYGNJqjrtBArPCVZ",
-  "voice_name": "Titan - ContentAI (ElevenLabs library)",
+  "voice_id": "7fG9SDkQA4X1OmQsITpL",
+  "voice_name": "Owner's own cloned voice (ElevenLabs)",
   "tts_model": "eleven_v3",
-  "narrator_name": "Titan",
+  "narrator_name": "the narrator",
   "voice_test": {
     "notes": "Shortlist of premium narrators for the owner to pick from (Actions -> Voice test, channel=shortlist, mode=voices). About 330 credits per voice. Free previews: docs/channels/shortlist-voices.md.",
     "stability": 0.5,

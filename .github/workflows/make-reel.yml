@@ -60,6 +60,10 @@ on:
         description: 'Optional: re-edit/re-render an earlier reel from its saved voice + visuals with the current rules (no new credits)'
         required: false
         default: ''
+      revoice:
+        description: 'Re-edit only: record the narration again with the channel''s current voice, keep pictures + music (~1 credit/character)'
+        type: boolean
+        default: false
       fix:
         description: 'Re-edit only: "35=image:<prompt>" (new AI picture) or "39=photo:<search>" (real photo); separate with ;'
         required: false
@@ -151,6 +155,7 @@ jobs:
         env:
           REGEN_AT: ${{ inputs.regen_at }}
           FIX: ${{ inputs.fix }}
+          REVOICE: ${{ inputs.revoice }}
         run: python pipeline/reedit.py
       - name: Script (Scout → Writer → Critic)${{ inputs.mode == 'full' && ' + voice + visuals' || '' }}
         if: inputs.resume_run_id == ''

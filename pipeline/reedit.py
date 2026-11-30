@@ -8,6 +8,8 @@ Used by "Make reel" with resume_run_id (after the old run's media is restored in
 The only possible spend is the channel's sonic logo, once, if it is not in the library yet (~100 credits), and
 REGEN_AT (env, e.g. "31" or "12,31"): regenerate the AI picture shown at those seconds with the channel's current image
 rules (~330 credits each) - for one bad picture without redoing the whole reel.
+REVOICE=1 (env): record the narration again with the channel's CURRENT voice (profile.json voice_id, ~1 credit per
+character) and stretch the edit's timing (cuts, stickers, SFX, captions) to the new take; pictures and music stay.
 FIX (env, ';'-separated, times as seen in the video player):
   "35=image:<prompt>"   new AI picture for the shot on screen at 35 s, from exactly this prompt (~330 credits)
   "39=photo:<search>"   real photo instead (official site / Wikimedia / Openverse search, free)
@@ -47,6 +49,52 @@ def fix_cover(c: dict) -> dict:
             print(f"cover logo {c['logo']} dropped (would show as a blank box)")
             c.pop("logo")
     return c
+
+
+def remap(old: list[tuple[float, float]]):
+    """Piecewise-linear time map through (old time, new time) anchors; past the last anchor it keeps the offset."""
+    pts = sorted(set(old))
+
+    def f(t: float) -> float:
+        if t <= pts[0][0]:
+            return round(max(0.0, t + pts[0][1] - pts[0][0]), 3)
+        for (a0, b0), (a1, b1) in zip(pts, pts[1:]):
+            if a0 <= t <= a1:
+                return round(b0 + (t - a0) * (b1 - b0) / ((a1 - a0) or 1), 3)
+        return round(t + pts[-1][1] - pts[-1][0], 3)
+    return f
+
+
+def revoice(edl: dict, script: dict) -> str:
+    """New voice, same pictures: record the narration with the current voice and move every timed thing in the edit
+    from the old word timings to the new ones."""
+    from pipeline.build_edl import strip_tags
+    from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts
+    text = clean_for_tts(script["narration"])
+    audio, words = ElevenLabs().tts_with_timestamps(text, os.environ["ELEVENLABS_VOICE_ID"], **mr.VOICE_STYLES["default"])
+    (GEN / "voice.mp3").write_bytes(audio)
+    (GEN / "words.json").write_text(json.dumps([w.__dict__ for w in words]))
+    new = strip_tags(words)
+    old = edl.get("words") or []
+    if not old or not new:
+        return "voice re-recorded (no word timings to align)"
+    n = min(len(old), len(new))
+    step = max(1, n // 40)  # anchors every few words keep the map smooth
+    idx = sorted(set(list(range(0, n, step)) + [n - 1]))
+    anchors = [(0.0, 0.0)] + [(old[round(i * (len(old) - 1) / (n - 1)) if n > 1 else 0]["start"], new[round(i * (len(new) - 1) / (n - 1)) if n > 1 else 0].start) for i in idx]
+    anchors.append((old[-1]["end"], new[-1].end))
+    f = remap(anchors)
+    for s in edl["shots"]:
+        s["start"], s["end"] = f(s["start"]), f(s["end"])
+    for k in ("stickers", "sfx"):
+        for c in edl.get(k) or []:
+            c["at"] = f(c["at"])
+    emph = [w.get("emphasis") for w in old]
+    edl["words"] = [{"text": w.text, "start": round(w.start, 3), "end": round(w.end, 3),
+                     **({"emphasis": True} if i < len(emph) and emph[i] else {})} for i, w in enumerate(new)]
+    edl["voiceover"] = {**(edl.get("voiceover") or {}), "src": "gen/voice.mp3"}
+    edl["durationSec"] = round(max(s["end"] for s in edl["shots"]), 3)
+    return f"voice re-recorded with the channel's voice ({len(text)} credits), timing re-fitted"
 
 
 def relayout(edl: dict, shots: list[int]) -> None:
@@ -128,6 +176,9 @@ def main() -> int:
             edl["shots"][i]["src"] = f"gen/{r['src']}"
             notes.append(f"{t:.0f}s: picture regenerated (~330 credits)")
 
+    if os.environ.get("REVOICE", "").lower() in ("1", "true", "yes"):
+        notes.append(revoice(edl, script))
+
     for item in [x for x in os.environ.get("FIX", "").split(";") if "=" in x and ":" in x]:
         when, rest = item.split("=", 1)
         kind, text = rest.split(":", 1)
@@ -198,7 +249,7 @@ def main() -> int:
     if found:
         media["qa"] = found
     m.write_text(json.dumps(media, indent=2, ensure_ascii=False))
-    mr.summary(f"## ✂️ Re-edit (no new voice, music or pictures)\n\n{'; '.join(notes) or 'logos re-cleaned, caption rebuilt'}"
+    mr.summary(f"## ✂️ Re-edit (reuses saved media; anything new is listed)\n\n{'; '.join(notes) or 'logos re-cleaned, caption rebuilt'}"
                f" · {edl['durationSec']}s\n")
     return 0
 

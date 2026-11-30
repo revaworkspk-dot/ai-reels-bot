@@ -216,7 +216,7 @@ def test_shortlist_profile():
     assert series == {"SETUP IN 60 SECONDS", "DUBAI vs THE WORLD", "MEGA PROJECT WATCH", "TAX TRUTH", "GULF BREAKING", "FOUNDER MISTAKES"}
     for f in p["formats"]["formats"].values():
         assert set(f["pillars"]) <= set(p["pillars"])
-    assert 5 <= len(p["voice_test"]["candidates"]) <= 9 and p["voice_id"] in p["voice_test"]["candidates"].values()
+    assert 5 <= len(p["voice_test"]["candidates"]) <= 9 and p["voice_id"] == "7fG9SDkQA4X1OmQsITpL"  # owner's own voice
 
 
 def test_shortlist_pipeline_paths_caption_and_look():
@@ -234,7 +234,7 @@ def test_shortlist_pipeline_paths_caption_and_look():
     assert o["outro"]["bg"] == "gen/beat4.png"  # the reel's last real picture, blurred by the template
     assert o["outro"]["cta"] == "Setting up in the UAE?"  # fixture script has no cta_hook: channel default
     assert abs(o["end"] - o["start"] - 3.8) < 0.01 and out["edl"]["durationSec"] == o["end"] and o["sound"] == "gen/sting.mp3"
-    assert out["tts"]["voice"] == "dtSEyYGNJqjrtBArPCVZ"  # Titan (owner's choice)
+    assert out["tts"]["voice"] == "7fG9SDkQA4X1OmQsITpL"  # owner's own cloned voice
     assert all(c["model"] == "opus" for c in out["claude"])
 
 
@@ -400,3 +400,29 @@ def test_qa_counts_numbers_said_in_words():
     script = {"narration": "Six thousand six hundred fifty, by the end of September.", "beats": []}
     edl = {"shots": [{"type": "stat", "start": 26, "value": 6650, "label": "members"}]}
     assert not any("isn't said" in n for n in qa.check(script, edl))
+
+
+def test_revoice_refits_the_edit_to_the_new_take(tmp_path, monkeypatch):
+    """New voice, same pictures: cuts, stickers, SFX and captions move to the new word timings."""
+    import pipeline.reedit as r
+    from pipeline.elevenlabs_client import TimedWord
+    monkeypatch.setattr(r, "GEN", tmp_path)
+    monkeypatch.setenv("ELEVENLABS_VOICE_ID", "v")
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "k")
+
+    class FakeEL:
+        def tts_with_timestamps(self, text, voice, **kw):  # the new voice is 20% slower
+            return b"mp3", [TimedWord(w, round(i * 0.6, 2), round(i * 0.6 + 0.5, 2)) for i, w in enumerate(text.split())]
+    import pipeline.elevenlabs_client as ec
+    monkeypatch.setattr(ec, "ElevenLabs", FakeEL)
+    words = "One two three four five six seven eight nine ten".split()
+    edl = {"words": [{"text": w, "start": i * 0.5, "end": i * 0.5 + 0.4, **({"emphasis": True} if i == 3 else {})} for i, w in enumerate(words)],
+           "shots": [{"type": "cover", "start": 0, "end": 2.5}, {"type": "image", "start": 2.5, "end": 5.1},
+                     {"type": "outro", "start": 5.1, "end": 8.9}],
+           "stickers": [{"at": 3.0, "dur": 1}], "sfx": [{"at": 2.5, "type": "hit"}], "voiceover": {"src": "gen/voice.mp3"}}
+    msg = r.revoice(edl, {"narration": " ".join(words)})
+    assert "re-recorded" in msg and (tmp_path / "voice.mp3").read_bytes() == b"mp3"
+    assert edl["shots"][1]["start"] == 3.0 and edl["stickers"][0]["at"] == 3.6 and edl["sfx"][0]["at"] == 3.0
+    assert edl["words"][3]["start"] == 1.8 and edl["words"][3].get("emphasis")
+    assert abs((edl["shots"][2]["end"] - edl["shots"][2]["start"]) - 3.8) < 0.01  # the end slate keeps its length
+    assert edl["durationSec"] == edl["shots"][-1]["end"]
