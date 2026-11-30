@@ -33,7 +33,8 @@ Platforms distribute on SAVES, SHARES/SENDS, COMMENTS, REWATCHES/COMPLETION and 
 ## Narration is clean - sourcing lives on screen and in the caption
 - NEVER put hedges or disclaimers in the narration: no "according to", "reportedly", "allegedly", "sources say",
   "not peer reviewed", "it's unclear whether", "the report doesn't say". The voice sounds certain and confident.
-- Sources are shown on screen (source tags, website captures) and listed in the caption - that is our attribution.
+- Sources are listed in the caption ("Sources:" line) - that is our attribution. No source labels on screen; real page
+  captures still show the real page.
 - Only exception: when the story itself IS someone's claim (a company's benchmark, a CEO's prediction), frame it as
   part of the story with energy - "OpenAI claims its new model beats doctors" - never as a disclaimer.
 - Never state something as fact that the sources don't support; if a story is shaky, the Critic flags it to the

@@ -46,7 +46,7 @@ my-take, 🎵 emotion, 🐄 stickers, 📍 location) → ✅ Approve → **voice
 
 ## Owner's decisions (keep these)
 - Approval gates at topic, script, voice, video. Owner approves; nothing publishes without a tap.
-- Narration is clean and confident: **no hedges / "according to"** in voiceover. Sources go on screen + caption.
+- Narration is clean and confident: **no hedges / "according to"** in voiceover. Sources go in the caption only (never on screen - decision #73).
   Shaky stories are flagged to the owner (⚠️ single source), not hedged in the script.
 - One first-person **"my take"** line per reel (persona in `channels/ai/persona.md`).
 - **Every reel teaches**: one concrete `lesson`, closing **SAVE THIS** takeaway card, share line + comment prompt in

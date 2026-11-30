@@ -160,3 +160,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     long labels wrap and shrink; long stat labels wrap.
 72. **Shortlist AI images: no foreign documents** — passports/IDs closed and generic, no country name/emblem/flag,
     people match the story's setting. Re-edits can regenerate a single bad picture (`regen_at`, ~330 credits each).
+73. **Sources in the caption only, never on screen** (owner, Nov 30 2026; changes #18's on-screen attribution) — no
+    "SOURCE …" tags on pictures and no "CAPTURED … / VIA INTERNET ARCHIVE" line under web pages, on both channels.
+    The caption's "Sources:" line is the attribution; web captures still show the real page and address bar.

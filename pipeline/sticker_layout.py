@@ -36,8 +36,6 @@ def zones_for(shot: dict, edl: dict, vision: list[dict] | None = None) -> list[d
         z.append(_box(40, 1230, 1040, 1600, "captions"))
     if edl.get("series"):
         z.append(_box(620, 40, 1050, 140, "ui"))
-    if shot.get("source"):
-        z.append(_box(40, 130, 720, 215, "ui"))
     if t == "stat":
         z.append(_box(60, 400, 1020, 860, "text", 3 + len(str(shot.get("label", "")).split())))
     elif t == "logo":

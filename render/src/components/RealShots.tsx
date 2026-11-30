@@ -131,9 +131,6 @@ export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
           </div>
         </div>
       </div>
-      <div style={{position: 'absolute', top: 1110, fontFamily: BODY_FONT, fontWeight: 800, fontSize: 26, color: '#ffffffaa', letterSpacing: 2, opacity: enter}}>
-        {`CAPTURED ${shot.captured ?? ''}${shot.via === 'archive' ? ' · VIA INTERNET ARCHIVE' : ''}`.toUpperCase()}
-      </div>
     </AbsoluteFill>
   );
 };

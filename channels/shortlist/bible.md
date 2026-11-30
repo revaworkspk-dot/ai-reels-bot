@@ -46,7 +46,7 @@ to avoid. Reach without learning is a failed reel on this channel.
    "you should". Use the correct regulator for the correct thing (VARA: virtual assets in Dubai; SCA: federal
    securities; DFSA: DIFC; FSRA: ADGM; FTA: tax).
 5. Every fee, timeline, threshold and rule must come from an **official portal or regulator page** you opened, and
-   the script must date it on screen or in the caption ("as of November 2026"). No official source → no number.
+   the script must date it in the caption ("as of November 2026"). No official source → no number.
 6. Every factual claim needs a source URL you actually found. No invented quotes, numbers or events. No AI images
    of real people.
 7. Never promise an outcome from Shortlist ("we guarantee your licence / visa / bank account").
@@ -63,7 +63,8 @@ to avoid. Reach without learning is a failed reel on this channel.
 ## Narration is clean - sourcing lives on screen and in the caption
 - No hedges or disclaimers in the voiceover: no "according to", "reportedly", "allegedly", "sources say",
   "it's unclear whether". The voice is certain because the facts are checked.
-- Official sources are shown on screen (website captures of the portal, source tags) and listed in the caption.
+- Official sources are listed in the caption ("Sources:" line); captures of the official portal show the real page.
+  No source labels on screen.
 - If a fact cannot be confirmed on an official or major source, it is not in the script. Shaky stories are flagged
   to the owner by the Critic - on this channel "single source" normally means "pick another topic".
 

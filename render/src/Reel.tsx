@@ -5,7 +5,6 @@ import {asset, FPS} from './util';
 import {Background} from './components/Background';
 import {Finish} from './components/Finish';
 import {ProgressBar} from './components/ProgressBar';
-import {SourceTag} from './components/SourceTag';
 import {TransitionIn} from './components/TransitionIn';
 import {ShotView} from './components/Shots';
 import {Captions} from './components/Captions';
@@ -66,7 +65,7 @@ export const Reel: React.FC<EDL> = (edl) => {
               <TransitionIn type={s.transitionIn ?? 'none'}>
                 <ShotView shot={s} dur={dur} theme={theme} style={edl.cutoutStyle ?? 'neon'} />
               </TransitionIn>
-              {s.source ? <SourceTag label={s.source} theme={theme} /> : null}
+              {/* Sources are credited in the caption only - never on screen (owner decision #73). */}
             </Sequence>
           );
         })}
