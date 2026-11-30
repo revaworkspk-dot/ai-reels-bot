@@ -24,16 +24,8 @@ def domain(url: str) -> str:
 
 
 # ---------- AI generations ----------
-NO_DOCS = ", no passports, visas, ID cards, licences, seals, flags or government emblems in the picture"
-DOC_WORDS = re.compile(r"(,?\s*(?:with |and |next to |beside |holding )?(?:a |an |the )?(?:closed |open |generic |red |blue |green )*"
-                       r"(?:[A-Z][a-z]+ )?(?:passports?|visas?|id cards?|identity cards?|residence cards?|national flags?|flags?|"
-                       r"official seals?|government emblems?|emblems?)\b)", re.I)
-
-
 def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False) -> dict:
-    """AI never draws official documents (they come out with fake text and emblems) - they are removed from the prompt."""
-    prompt = DOC_WORDS.sub("", prompt)
-    data, mime = el.image(prompt + (STYLE_DARK if dark else STYLE) + NO_DOCS)
+    data, mime = el.image(prompt + (STYLE_DARK if dark else STYLE))
     out = out.with_suffix(".png" if "png" in mime else ".jpg")
     out.write_bytes(data)
     return {"src": out.name}

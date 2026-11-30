@@ -15,8 +15,8 @@ Check:
    Exact match: every `brand`, `person_name`, photo `query` and collage element names EXACTLY the organisation, person
    or place said in that beat - not a parent, sister body or look-alike. Swap mismatches for the exact one or a
    `website` shot of its own page.
-   No AI documents: `image`/`ai_video` prompts never show passports, visas, ID cards, licences, seals, flags or
-   government emblems (AI draws fake text); show the official page, a real photo, or leave the document out.
+   Documents in AI pictures (passports, IDs, flags) must belong to the story's own country - a red Chinese passport
+   in a China story, never a British one; name the country in the prompt, and keep the document closed.
 7. Location: `location` must be the genuine place at the centre of the story (or omitted). Remove it if the city is
    only mentioned in passing or chosen for reach.
 8. Distinctiveness: exactly one `my_take` line in the creator's voice; the requested FORMAT and HOOK STYLE are

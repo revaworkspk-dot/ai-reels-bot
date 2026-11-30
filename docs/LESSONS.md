@@ -33,5 +33,5 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | QA flagged numbers said in words | QA understands spoken numbers | Engine | 78 |
 | Cancelled run posted "failed" | Only real failures post | Engine | — |
 | Picture showed a sister organisation (Dubai Chamber of Commerce for Dubai International Chamber) | Writer + critic: every brand/person/place shot names EXACTLY what the line says, else the org's own website | Engine | 83 |
-| AI-drawn passports/IDs/emblems with fake text | AI pictures never draw official documents (removed from prompts + forbidden in the style); critic swaps them for real pages/photos | Engine | 83 |
+| Passport of the wrong country | Documents in AI pictures are allowed (owner liked the red Chinese passport) but must belong to the story's own country, closed | Engine + Shortlist | 84 |
 | Highlighted article line cut off at the capture edge | Capture centred on the phrase; highlight dropped if it would touch an edge | Engine | 83 |

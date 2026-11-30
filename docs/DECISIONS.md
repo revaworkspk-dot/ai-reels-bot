@@ -191,3 +191,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     organisations), AI pictures never draw official documents (fake text) - removed from prompts and forbidden in the
     style, critic swaps them; website captures centre the highlighted phrase and drop a highlight that would touch an
     edge. Golden re-captured on purpose (writer/critic wording, AI image prompt suffix).
+84. **AI pictures may show passports/IDs again** (owner: the red Chinese passport was good; supersedes the document
+    ban in #83) — the rule is only that a document belongs to the story's own country, named in the prompt, closed.
