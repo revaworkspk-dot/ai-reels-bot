@@ -57,6 +57,29 @@
       "5_Aaditya_Kapur": "xMagNCpMgZ83QOEsHNre",
       "6_Charlotte_Australian": "aRlmTYIQo6Tlg5SlulGC",
       "7_Riya_K_Rao": "vYENaCJHl4vFKNDYPr8y"
+    },
+    "tones": {
+      "notes": "Short tone test in the channel's own voice (Actions -> Voice test, channel=shortlist, mode=tones). ~250 credits each.",
+      "A_old_calm_speed1.0": {
+        "line": "[curious] Thirty Chinese tech firms. One room in Beijing. [confident] And one question: how do you set up in Dubai? [warm] From our desk: map the licence, the bank and the visas before you land.",
+        "stability": 0.5,
+        "speed": 1.0
+      },
+      "B_energetic_speed1.1": {
+        "line": "[excited] Thirty Chinese tech firms! One room in Beijing. [emphatic] And one big question: how do you set up in Dubai? [confident] Here's the answer. [warm] From our desk: map the licence, the bank and the visas… before you land!",
+        "stability": 0.5,
+        "speed": 1.1
+      },
+      "C_energetic_speed1.15": {
+        "line": "[excited] Thirty Chinese tech firms! One room in Beijing. [emphatic] And one big question: how do you set up in Dubai? [confident] Here's the answer. [warm] From our desk: map the licence, the bank and the visas… before you land!",
+        "stability": 0.5,
+        "speed": 1.15
+      },
+      "D_energetic_livelier_speed1.1": {
+        "line": "[excited] Thirty Chinese tech firms! One room in Beijing. [emphatic] And one big question: how do you set up in Dubai? [confident] Here's the answer. [warm] From our desk: map the licence, the bank and the visas… before you land!",
+        "stability": 0.35,
+        "speed": 1.1
+      }
     }
   },
   "music_pool": [],
@@ -296,5 +319,11 @@
       "type": "string",
       "description": "End-slate line under the Shortlist logo, 4-9 words: the viewer's next question about THIS story, which Shortlist answers (e.g. 'Moving your DIFC firm onto the mainland?', 'Opening a restaurant in Dubai?'). No 'DM', no hashtags, no emoji."
     }
+  },
+  "voice_settings": {
+    "stability": 0.5,
+    "similarity": 0.8,
+    "style": 0.0,
+    "speed": 1.1
   }
 }

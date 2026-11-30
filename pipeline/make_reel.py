@@ -141,6 +141,11 @@ VOICE_STYLES = {  # eleven_v3 stability: 0.0 Creative (most expressive), 0.5 Nat
     "same": dict(stability=0.5, similarity=0.8, style=0.0, speed=1.0),
     "calm_robust": dict(stability=1.0, similarity=0.85, style=0.0, speed=1.0),
 }
+# A channel can set its own voice settings (profile.json -> voice_settings), e.g. a faster pace for a calmer voice.
+if PROFILE.get("voice_settings"):
+    _vs = {**VOICE_STYLES["default"], **PROFILE["voice_settings"]}
+    VOICE_STYLES.update(default=_vs, same=dict(_vs), calm=dict(_vs, speed=max(0.9, _vs["speed"] - 0.05)),
+                        energy=dict(_vs, speed=min(1.2, _vs["speed"] + 0.08)))
 
 
 CALM_TAGS = {"whispers": "urgent", "whispering": "urgent", "whisper": "urgent", "mysterious": "excited", "calm": "excited",

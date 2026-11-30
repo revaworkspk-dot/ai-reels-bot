@@ -73,6 +73,23 @@ def main() -> int:
     text = clean_for_tts(os.environ.get("VOICE_TEST_LINE") or LINE)
     out = Path("voice-test")
     out.mkdir(exist_ok=True)
+    if os.environ.get("VOICE_TEST_MODE") == "tones":  # same voice, different delivery (tags, speed, stability)
+        tones = {k: v for k, v in (_VT.get("tones") or {}).items() if k != "notes"}
+        rows = []
+        for name, t in tones.items():
+            try:
+                audio, words = el.tts_with_timestamps(clean_for_tts(t["line"]), voice, model_id="eleven_v3",
+                                                      stability=t.get("stability", 0.5), speed=t.get("speed", 1.0))
+                (out / f"{name}.mp3").write_bytes(audio)
+                rows.append(f"| {name}.mp3 | speed {t.get('speed', 1.0)} · stability {t.get('stability', 0.5)} | ✅ {words[-1].end:.1f}s |")
+            except Exception as e:  # noqa: BLE001
+                rows.append(f"| {name}.mp3 | - | ❌ {str(e)[:120]} |")
+        report = "\n".join([f"## Tone test - {profile.load()['name']} (voice {voice})", "", "| File | Settings | Result |",
+                            "|---|---|---|", *rows]) + "\n"
+        print(report)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(report)
+        return 0
     if os.environ.get("VOICE_TEST_MODE") == "voices":
         rows = compare_voices(el, text, out)
         report = "\n".join([f"## Voice comparison - {profile.load()['name']} (eleven_v3, stability {STABILITY})", "", f"Line: _{text}_", "",

@@ -193,3 +193,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     edge. Golden re-captured on purpose (writer/critic wording, AI image prompt suffix).
 84. **AI pictures may show passports/IDs again** (owner: the red Chinese passport was good; supersedes the document
     ban in #83) — the rule is only that a document belongs to the story's own country, named in the prompt, closed.
+85. **Shortlist delivery: energetic, confident, credible** (owner: his voice sounded asleep under the calm rules
+    written to tame Titan) — 5–7 tags incl. [excited]/[emphatic], 2–3 "!", short punchy lines; channel voice speed 1.1
+    (`profile.json -> voice_settings`). Tone is tested on short clips first (Voice test, mode=tones) before whole reels.

@@ -10,7 +10,7 @@ on:
       mode:
         description: 'voices = compare the channel''s shortlisted library voices; settings = compare settings on your current voice'
         type: choice
-        options: [voices, settings]
+        options: [voices, settings, tones]
         default: voices
       channel:
         description: 'Channel profile (its shortlist + test line are in channels/<id>/profile.json -> voice_test)'
