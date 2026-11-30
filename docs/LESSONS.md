@@ -51,3 +51,4 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Voice said 'A-E-D' for some amounts; captions showed AED | Dirhams everywhere (bible + safety net + stat slides) | Shortlist | 93 |
 | A list ('licence, premises, bank accounts, capital') sat on one generic page for 5s | Lists mandatory: one sticker per item on its word; critic rejects pages that don't state the line | Engine | 95 |
 | Storyboard commit left a stray quote in make-reel.yml - GitHub rejected the file (every run would fail) | tests/test_workflows.py checks quotes/brackets in every workflow expression + the 25-input limit | Engine | 96 |
+| Storyboard Redo ran as the AI channel and crashed | Buttons in a thread report the thread id - Worker now maps a thread to its parent channel; shot spec 'shot:<i>:<kind>' parsed | Engine | 96 |

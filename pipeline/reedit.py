@@ -172,7 +172,10 @@ def _set_picture(edl: dict, i: int, new: dict) -> None:
 def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     """Storyboard change for ONE shot (by index): redo / comment / photo. Returns {shot index: what changed}."""
     from pipeline import assets as A
-    i_s, kind = (spec.split(":") + [""])[:2]
+    parts = spec.split(":")
+    if parts and parts[0] == "shot":  # the workflow passes the board input as is: "shot:<index>:<kind>"
+        parts = parts[1:]
+    i_s, kind = (parts + [""])[:2]
     i = int(i_s)
     if not 0 <= i < len(edl["shots"]):
         return {"_note": "that shot no longer exists"}

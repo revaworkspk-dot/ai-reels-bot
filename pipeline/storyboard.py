@@ -200,7 +200,7 @@ def update() -> int:
         _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(i)]}", _msg(text, btns),
              [files[i]] if i in files else [])
     if not idx:  # nothing could be changed: say so on the card that was asked about
-        shot = os.environ.get("SHOT", "").split(":")[0]
+        shot = os.environ.get("SHOT", "").removeprefix("shot:").split(":")[0]
         if shot in state.get("cards", {}):
             _api("POST", f"/channels/{state['thread']}/messages", _msg(
                 f"⚠️ Shot {order.index(int(shot)) + 1 if int(shot) in order else shot}: "

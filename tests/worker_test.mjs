@@ -117,6 +117,9 @@ r = await send({ type: 5, channel_id: "123", member: { user: { username: "fahad"
   data: { custom_id: "sbcm|900|3", components: [{ type: 1, components: [{ custom_id: "text", value: "make him American;\nno passport" }] }] } });
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "shot:3:comment", feedback: "make him American no passport", channel: "ai" });
 assert.equal(r.json.type, 7);
+// a button inside the storyboard thread: the thread's parent decides the channel
+r = await send({ ...btn("sbr|900|3", "thread-1"), channel: { id: "thread-1", parent_id: "999", type: 11 } });
+assert.equal(dispatched(r)[0].inputs.channel, "demo");
 r = await send(btn("sbgo|900"));
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "render", channel: "ai" });
 r = await send(btn("sbk|900|3"));

@@ -5,7 +5,9 @@ import MAP from "./channels.json";
 
 // Which profile does this interaction belong to? -> {id, name, storage, slots, pillars}
 export function channelOf(i, map = MAP) {
-  const id = Object.keys(map.channels).find((c) => map.channels[c].discord_channel_id && map.channels[c].discord_channel_id === i.channel_id) || map.default;
+  // buttons inside a thread (storyboard) report the thread's id: the thread's parent is the channel
+  const ids = [i.channel_id, i.channel?.parent_id].filter(Boolean);
+  const id = Object.keys(map.channels).find((c) => map.channels[c].discord_channel_id && ids.includes(map.channels[c].discord_channel_id)) || map.default;
   return { id, ...map.channels[id] };
 }
 const PING = 1, COMMAND = 2, COMPONENT = 3, MODAL_SUBMIT = 5;
