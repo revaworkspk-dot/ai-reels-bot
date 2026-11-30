@@ -31,8 +31,8 @@
     "lower",
     "block"
   ],
-  "image_style": ", realistic editorial photograph, warm natural light, premium and clean, sharp detail, vertical 9:16 composition, no text, no logos, no watermark, any passport or ID shown is closed and belongs to the story's own country, people match the nationality of who the story is about (as named in the prompt); if the prompt names no nationality, show Dubai's mixed international business community",
-  "image_style_dark": ", realistic editorial photograph, soft evening light, premium and calm, sharp detail, vertical 9:16 composition, no text, no logos, no watermark, any passport or ID shown is closed and belongs to the story's own country, people match the nationality of who the story is about (as named in the prompt); if the prompt names no nationality, show Dubai's mixed international business community",
+  "image_style": ", realistic editorial photograph, warm natural light, premium and clean, sharp detail, vertical 9:16 composition, no text, no logos, no watermark, no passports, IDs or flags unless asked for in this prompt, people match the nationality of who the story is about (as named in the prompt); if the prompt names no nationality, show Dubai's mixed international business community",
+  "image_style_dark": ", realistic editorial photograph, soft evening light, premium and calm, sharp detail, vertical 9:16 composition, no text, no logos, no watermark, no passports, IDs or flags unless asked for in this prompt, people match the nationality of who the story is about (as named in the prompt); if the prompt names no nationality, show Dubai's mixed international business community",
   "cover_textures": {
     "skyline": "Dubai skyline towers at dusk",
     "dunes": "desert sand dunes",

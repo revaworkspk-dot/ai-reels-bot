@@ -204,5 +204,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Optional own key per channel: secret ELEVENLABS_API_KEY_SHORTLIST, used only if it is a real sk_ key.
 87. **People in AI pictures reflect the nationality of who each beat is about** (owner: Chinese people appeared in a
     US-office shot after the China reel). Cause: an example in Shortlist's image_style was appended to every prompt.
-    Examples never go into image_style; the critic makes each people-prompt name its own nationality. AI golden
+    Same for passports: image_style now says no passports/IDs/flags unless the prompt asks. Examples never go into image_style; the critic makes each people-prompt name its own nationality. AI golden
     re-captured for the critic rule (intended).
