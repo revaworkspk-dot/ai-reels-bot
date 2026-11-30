@@ -43,6 +43,26 @@ class DialError(ValueError):
     pass
 
 
+# Simple choice dials: name -> (choices, the default that clears the dial). edit/pace steer the editor (build_edl),
+# visuals/length steer the writer + critic.
+CHOICE_DIALS = {
+    "edit": (("crisp", "newsroom", "punchy", "explainer", "documentary"), "auto"),
+    "pace": (("fast", "relaxed"), "normal"),
+    "visuals": (("real", "illustrated"), "balanced"),
+    "length": (("short", "long"), "standard"),
+}
+VISUALS = {
+    "real": "REAL-FIRST - at least 70% of beats are real-world shots (website, photo, logo, person, stat); an AI "
+            "picture only when nothing real exists for that beat",
+    "illustrated": "ILLUSTRATED - up to half the beats may be AI pictures when they explain the idea better; real "
+                   "brands, people and places still always get real visuals",
+}
+LENGTH = {
+    "short": "SHORT - 55-70 spoken words, 6-7 beats (about 25-30 seconds). This replaces the usual word count",
+    "long": "LONG - 105-125 spoken words, 10-12 beats (about 50-58 seconds). This replaces the usual word count",
+}
+
+
 def _d(p: dict) -> dict:
     return p.get("dials") or {}
 
@@ -76,6 +96,7 @@ def active(p: dict) -> list[str]:
         out.append(f"focus: {focus_text(p)} ({d['focus']['scouts_left']} scouts left)")
     if d.get("series_off"):
         out.append("series off: " + ", ".join(d["series_off"]))
+    out += [f"{k}: {d[k]}" for k in CHOICE_DIALS if d.get(k)]
     return out
 
 
@@ -95,6 +116,10 @@ def prompt_block(p: dict, role: str) -> str:
                      "share line / last spoken line lead into it; do not repeat it in `caption`.")
     if d.get("series_off") and role in ("writer", "critic"):
         lines.append("- Series switched off (never use): " + ", ".join(d["series_off"]))
+    if d.get("visuals") in VISUALS and role in ("writer", "critic"):
+        lines.append(f"- Visual mix: {VISUALS[d['visuals']]}.")
+    if d.get("length") in LENGTH and role in ("writer", "critic"):
+        lines.append(f"- Length: {LENGTH[d['length']]}.")
     if not lines:
         return ""
     return ("# Owner dials (set by the owner from Discord - they override the channel bible where they differ)\n"
@@ -180,7 +205,15 @@ def change(p: dict, dial: str, value: str = "", value2: str = "") -> tuple[dict,
             off.append(name)
         d.pop("series_off", None) if not off else d.__setitem__("series_off", off)
         return d, f"series {name}", before, state
-    raise DialError(f"Unknown dial `{dial}`. Dials: pillar, tone, cta, focus, series, sensitivity.")
+    if dial in CHOICE_DIALS:
+        opts, default = CHOICE_DIALS[dial]
+        v = value.lower()
+        if v not in (*opts, default):
+            raise DialError(f"{dial.capitalize()} must be one of: {', '.join(opts)}, {default}.")
+        before = d.get(dial) or default
+        d.pop(dial, None) if v == default else d.__setitem__(dial, v)
+        return d, dial, before, v
+    raise DialError(f"Unknown dial `{dial}`. Dials: pillar, tone, cta, focus, series, sensitivity, edit, pace, visuals, length.")
 
 
 def _write(p: dict, d: dict) -> None:
@@ -248,6 +281,8 @@ def card(p: dict) -> dict:
         {"name": "🎯 Pillar mix", "value": pill, "inline": True},
         {"name": "📺 Series", "value": series[:1000], "inline": True},
         {"name": "🎚️ Tone · sensitivity", "value": f"{d.get('tone') or 'channel default'} · {d.get('sensitivity') or 'standard'}"},
+        {"name": "✂️ Edit · pace · visuals · length",
+         "value": " · ".join(d.get(k) or default for k, (_, default) in CHOICE_DIALS.items())},
         {"name": "📣 CTA", "value": d.get("cta") or "off", "inline": True},
         {"name": "🔎 Focus", "value": active_focus(p), "inline": True},
         {"name": "🔭 Scout sources", "value": "\n".join(f"• {s.get('section') or s['type']}" for s in p["scout"]["sources"])[:1000] or "web search only"},
@@ -259,7 +294,7 @@ def card(p: dict) -> dict:
         {"name": "🧾 Last changes", "value": ("\n".join(recent) or "No dial changes yet.")[:1000]},
     ]
     return {"title": f"🎛️ Profile: {p['name']}", "color": int(theme["primary"].lstrip("#"), 16), "fields": fields,
-            "footer": {"text": "Change with /dial pillar · tone · cta · focus · series · sensitivity · reset"}}
+            "footer": {"text": "Change with /dial pillar · tone · cta · focus · series · sensitivity · edit · pace · visuals · length · reset"}}
 
 
 def active_focus(p: dict) -> str:

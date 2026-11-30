@@ -217,8 +217,8 @@ def main() -> int:
         relayout(edl, replaced)
         notes.append("stickers re-placed on the new picture(s)")
 
-    from pipeline.build_edl import assign_entries, split_long_shots
-    n = split_long_shots(edl["shots"], [w["start"] for w in edl.get("words") or []], look)
+    from pipeline.build_edl import assign_entries, edit_style, split_long_shots
+    n = split_long_shots(edl["shots"], [w["start"] for w in edl.get("words") or []], {**look, **edit_style(script)})
     if n:
         notes.append(f"{n} long shot(s) split into two cuts (opening hook card shortened)")
     assign_entries(edl["shots"], script)  # varied cut-out entrances for older reels too

@@ -103,8 +103,9 @@ async function onCommand(i, env, ctx) {
       const args = {
         pillar: [o.name, o.percent], tone: [o.tone], cta: [o.text], focus: [o.topic, o.scouts],
         series: [o.state, o.name], sensitivity: [o.level], reset: [],
+        edit: [o.style], pace: [o.pace], visuals: [o.mix], length: [o.length],
       }[sub.name];
-      if (!args) return reply("Unknown dial. Try /dial pillar, tone, cta, focus, series, sensitivity or reset.");
+      if (!args) return reply("Unknown dial. Try /dial pillar, tone, cta, focus, series, sensitivity, edit, pace, visuals, length or reset.");
       if (sub.name === "pillar" && !ch.pillars.includes(String(o.name).toLowerCase())) {
         return reply(`Unknown pillar \`${o.name}\`. **${ch.name}** pillars: ${ch.pillars.map((p) => `\`${p}\``).join(", ")}`);
       }

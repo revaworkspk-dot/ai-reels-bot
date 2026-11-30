@@ -11,6 +11,41 @@ _LOOK = profile.load()["look"]
 TRANSITIONS = _LOOK.get("transitions") or ["whip", "zoom", "glitch", "whip", "flash", "zoom", "whip", "glitch"]
 TWIST_TRANSITION = _LOOK.get("twist_transition", "glitch")
 MOTIONS = ["kenBurns", "punchIn", "pan"]
+# Named edit styles: cut rhythm + camera language. A channel maps its formats to styles in look.json -> edit_styles
+# ({"default": "crisp", "by_format": {"breaking": "newsroom"}}); the owner can force one with /dial edit and scale
+# the pace with /dial pace. Channels without edit_styles and without these dials keep their own look untouched.
+EDIT_STYLES = {
+    "crisp": {"transitions": ["none", "zoom", "none", "whip", "none", "zoom"], "hook_seconds": 2.4, "max_shot_seconds": 3.6,
+              "motions": ["punchIn", "kenBurns", "pan"], "about": "mostly hard cuts, clean and natural"},
+    "newsroom": {"transitions": ["flash", "none", "zoom", "none", "whip"], "hook_seconds": 2.2, "max_shot_seconds": 3.2,
+                 "motions": ["punchIn", "pan", "kenBurns"], "about": "fast bulletin rhythm for breaking stories"},
+    "punchy": {"transitions": ["whip", "zoom", "flash", "whip", "zoom"], "hook_seconds": 2.0, "max_shot_seconds": 2.8,
+               "motions": ["punchIn", "punchIn", "pan"], "about": "quick, energetic cuts for lists and myths"},
+    "explainer": {"transitions": ["zoom", "none", "none", "whip", "none"], "hook_seconds": 2.8, "max_shot_seconds": 4.4,
+                  "motions": ["kenBurns", "punchIn", "kenBurns"], "about": "calmer, lets each point land"},
+    "documentary": {"transitions": ["none", "none", "zoom", "none"], "hook_seconds": 3.0, "max_shot_seconds": 5.0,
+                    "motions": ["kenBurns", "pan", "kenBurns"], "about": "slow pushes and hard cuts for stories"},
+}
+PACE = {"fast": 0.8, "normal": 1.0, "relaxed": 1.25}
+
+
+def edit_style(script: dict | None = None, p: dict | None = None) -> dict:
+    """The edit settings for this reel: {} = the channel's own look (nothing changes)."""
+    p = p or profile.load()
+    look, d = p["look"], p.get("dials") or {}
+    cfg = look.get("edit_styles") or {}
+    name = d.get("edit") or (cfg.get("by_format") or {}).get((script or {}).get("format") or "") or cfg.get("default")
+    st = dict(EDIT_STYLES.get(name) or {})
+    if st:
+        st["name"] = name
+    k = PACE.get(d.get("pace") or "normal", 1.0)
+    if k != 1.0:
+        for key in ("hook_seconds", "max_shot_seconds"):
+            base = st.get(key) or look.get(key) or {"hook_seconds": 2.6, "max_shot_seconds": 4.0}[key]
+            st[key] = round(base * k, 2)
+    return st
+
+
 TWIST = re.compile(r"\[whispers\]|weird|but here|the twist|nobody|actually", re.I)
 
 
@@ -134,6 +169,8 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
 
     shots, sfx = [], [{"at": 0.0, "type": "hit", "volume": 0.9}]
     ti, mi = 0, 0
+    st = edit_style(script)
+    TRANSITIONS, MOTIONS = st.get("transitions") or globals()["TRANSITIONS"], st.get("motions") or globals()["MOTIONS"]
     for i, b in enumerate(script["beats"]):
         start = 0.0 if i == 0 else round(words[starts[i]].start - 0.05, 3)
         end = duration if i == len(script["beats"]) - 1 else round(words[starts[i + 1]].start - 0.05, 3)
@@ -186,7 +223,7 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
                 sfx += [{"at": round(max(0, start - 1.9), 3), "type": "riser", "volume": 0.6}, {"at": start, "type": "bass", "volume": 1}]
         shots.append({k: v for k, v in shot.items() if v not in (None, "")})
 
-    split_long_shots(shots, [w["start"] for w in edl_words])
+    split_long_shots(shots, [w["start"] for w in edl_words], {**_LOOK, **st} if st else None)
     assign_entries(shots, script)
     return {
         "title": script["title"],

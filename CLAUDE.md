@@ -33,8 +33,10 @@ Nothing runs on the owner's PC. English only for now (multilingual parked for la
   `discord_channel_id` in their profile, publishing secrets with `_<ID>` suffix.
 - The Worker maps Discord channel → profile via `worker/src/channels.json` (generated: `python3 pipeline/profile.py
   worker-map`); commands/buttons act on the channel they're used in.
-- **Dials**: `/profile`, `/dial pillar|tone|cta|focus|series|sensitivity|reset` → workflow `dial.yml` commits
+- **Dials**: `/profile`, `/dial pillar|tone|cta|focus|series|sensitivity|edit|pace|visuals|length|reset` → workflow `dial.yml` commits
   `dials.json` + changelog line and echoes in Discord. Empty dials = channel defaults (prompts unchanged).
+  Edit styles (crisp/newsroom/punchy/explainer/documentary) live in `pipeline/build_edl.py`; a channel maps formats to them in
+  `look.json` → `edit_styles` (+ `hook_seconds`, `max_shot_seconds`); AI has none set, so its edit is unchanged.
 - **Before pushing any engine change run `python -m pytest tests -q` and `node tests/worker_test.mjs`** -
   `tests/golden/ai.json` pins the AI channel's prompts, schemas, Discord cards, storage paths and EDL. If a change
   to the AI channel is intended, re-capture with `python tests/golden_capture.py > tests/golden/ai.json` and say so.

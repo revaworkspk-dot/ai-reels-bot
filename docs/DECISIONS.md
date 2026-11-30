@@ -209,3 +209,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 88. **No 6-second opening** (owner: "the first slide remains 6 seconds"). Shortlist: the hook card lasts ~2.6s, then
     cuts to the same picture with a new camera move; any other picture over 4s is split the same way; the hook beat
     is ≤8 spoken words. Per channel in look.json (hook_seconds, max_shot_seconds); re-edits apply it too (free).
+89. **Editing review (owner: natural crisp look, more styles, more Discord control)**: five named edit styles in the
+    engine (crisp, newsroom, punchy, explainer, documentary - cut rhythm, hook length, max shot length, camera moves).
+    Shortlist picks by format (breaking→newsroom, myth/countdown→punchy, comparison/before-after→crisp,
+    nobody-tells-you→explainer, story→documentary; default crisp). New dials: `/dial edit`, `/dial pace`,
+    `/dial visuals` (real/balanced/illustrated), `/dial length` (short/standard/long). Critic (engine, AI golden
+    re-captured): named real events never get invented AI people; pictures show the place the line says; AI prompts
+    never ask for readable writing. Shortlist image style: no signs/labels/maps with writing, natural not glossy.

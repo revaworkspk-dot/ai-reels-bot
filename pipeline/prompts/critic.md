@@ -20,6 +20,12 @@ Check:
    People in AI pictures: every prompt that shows people names their nationality - the one of who that beat is
    about (Chinese founders for a China beat, Emirati officials for a Dubai Chamber beat, Americans in a US office).
    Never carry one beat's nationality over to another beat.
+   Real events stay real: a named signing, launch, meeting or announcement is never shown with invented AI people
+   (viewers read them as the real participants). Use the event's own photo, page (`website`) or the organisations'
+   logos; if only AI is possible, show a detail without faces (hands, documents, the building).
+   Place match: the picture shows the place the beat SAYS (a line about selling into America shows America, not the
+   Gulf). AI prompts never ask for readable writing (signs, labels, maps with names, screens of text) - it comes out
+   garbled.
 7. Location: `location` must be the genuine place at the centre of the story (or omitted). Remove it if the city is
    only mentioned in passing or chosen for reach.
 8. Distinctiveness: exactly one `my_take` line in the creator's voice; the requested FORMAT and HOOK STYLE are
