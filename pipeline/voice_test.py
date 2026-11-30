@@ -82,7 +82,8 @@ def main() -> int:
         (out / "reel_voice.mp3").write_bytes(audio)
         music = Path("resume/render/public/gen/music.mp3")
         note = ""
-        if music.exists():  # same bed as the voice preview: music looped under the voice, voice on top
+        import shutil
+        if music.exists() and shutil.which("ffmpeg"):  # same bed as the voice preview: music looped under the voice, voice on top
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out / "reel_voice.mp3"), "-stream_loop", "-1",
                             "-i", str(music), "-filter_complex",
                             "[1:a]volume=0.18[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]", "-map", "[a]",
