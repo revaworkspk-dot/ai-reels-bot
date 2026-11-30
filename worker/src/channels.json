@@ -33,7 +33,8 @@
         "setup_nuances",
         "wealth_structuring",
         "culture_facts"
-      ]
+      ],
+      "storyboard": true
     }
   }
 }

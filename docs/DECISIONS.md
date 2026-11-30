@@ -237,3 +237,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     every list of 2+ concrete things gets one sticker per item on its word (max 4 a line, on top of the 2-4 metaphor
     stickers; up to 10 a reel). Writer + critic: a website/screenshot must visibly state the line (no generic landing
     or application page, highlight = the exact backing sentence). Engine prompts - AI golden re-captured.
+96. **Storyboard before render (Shortlist)** (owner: "each frame should fall to my discord separately… once all frames
+    are accepted we can render"). After Voice good: pictures are gathered, then a thread under the reel gets one card per
+    shot (real still incl. captions/stickers, the line, the source/prompt, the frame checker's note) with ✅ Keep /
+    🔁 Redo / ✏️ Redo with my comment (Claude turns the comment into a prompt, photo search, logo or page) / 📷 Real
+    photo; each change is a short no-render job that resumes from the board's latest run (serialised per board; pointer
+    in R2 state/<ch>/boards/<board>.json) and edits its card; 🎬 Render makes the video. Profile flag `storyboard`.

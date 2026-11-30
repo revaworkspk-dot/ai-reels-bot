@@ -107,6 +107,20 @@ r = await send(cmd("fix", [{ name: "at", value: 0 }, { name: "change", value: "p
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "777", recapture: "true", channel: "ai" });
 r = await send(cmd("fix", [{ name: "at", value: 12 }, { name: "change", value: "image" }]));
 assert.equal(dispatched(r).length, 0);
+// --- storyboard
+r = await send(btn("sbr|900|3"));
+assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "shot:3:redo", channel: "ai" });
+r = await send(btn("sbc|900|3"));
+assert.equal(r.json.type, 9);
+assert.equal(r.json.data.custom_id, "sbcm|900|3");
+r = await send({ type: 5, channel_id: "123", member: { user: { username: "fahad" } }, message: { content: "Shot 2" },
+  data: { custom_id: "sbcm|900|3", components: [{ type: 1, components: [{ custom_id: "text", value: "make him American;\nno passport" }] }] } });
+assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "shot:3:comment", feedback: "make him American no passport", channel: "ai" });
+assert.equal(r.json.type, 7);
+r = await send(btn("sbgo|900"));
+assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "render", channel: "ai" });
+r = await send(btn("sbk|900|3"));
+assert.equal(dispatched(r).length, 0);
 writeFileSync(file.replace("index.mjs", "index2.mjs"), readFileSync(join(root, "worker/src/index.js"), "utf8").replace('import MAP from "./channels.json";', `const MAP = ${JSON.stringify(map)};`));
 const worker2 = (await import(file.replace("index.mjs", "index2.mjs"))).default;
 {

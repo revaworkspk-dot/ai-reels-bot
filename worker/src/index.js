@@ -8,8 +8,8 @@ export function channelOf(i, map = MAP) {
   const id = Object.keys(map.channels).find((c) => map.channels[c].discord_channel_id && map.channels[c].discord_channel_id === i.channel_id) || map.default;
   return { id, ...map.channels[id] };
 }
-const PING = 1, COMMAND = 2, COMPONENT = 3;
-const MSG = 4, DEFER_UPDATE = 6, UPDATE = 7;
+const PING = 1, COMMAND = 2, COMPONENT = 3, MODAL_SUBMIT = 5;
+const MSG = 4, DEFER_UPDATE = 6, UPDATE = 7, MODAL = 9;
 const EPHEMERAL = 64;
 
 const hex = (h) => new Uint8Array(h.match(/.{1,2}/g).map((b) => parseInt(b, 16)));
@@ -165,7 +165,9 @@ async function onButton(i, env, ctx) {
       ctx.waitUntil(run(env, { mode: "voice", script_url: media(env, rid, "script.json") }));
       return stamp(`✅ **${who}** approved the script. Recording the voice preview (~2 min, ~800 credits)…`);
     case "voiceok":
-      ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json"), voice_run: rid }));
+      // storyboard channels: gather the pictures and post them for approval first (no render yet)
+      ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json"), voice_run: rid, ...(ch.storyboard ? { board: "make" } : {}) }));
+      if (ch.storyboard) return stamp(`${arg === "prev" ? "⏪" : "✅"} **${who}** approved the voice. Gathering the pictures - each one lands in a storyboard thread for you to check before the video is made (~10 min)…`);
       return stamp(arg === "prev" ? `⏪ **${who}** chose the previous take. Generating visuals + rendering on that voice and its music (~12 min)…`
         : `✅ **${who}** approved the voice. Generating visuals + rendering on this voice (~12 min)…`);
     case "voicere":
@@ -199,6 +201,20 @@ async function onButton(i, env, ctx) {
     case "cover":
       ctx.waitUntil(dispatch(env, "set-cover.yml", { run_id: rid, choice: arg, channel: ch.id }));
       return reply(`🖼️ **${who}** picked **Cover ${String(arg).toUpperCase()}** - it'll be used when this reel is published.`, false);
+    // ---- storyboard: one card per shot (custom_id sb*|<board>|<shot index>)
+    case "sbk":
+      return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n✅ **Kept** by ${who}`.slice(0, 2000), components: [] } });
+    case "sbr":
+      ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: `shot:${arg}:redo` }));
+      return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who} asked for a new attempt - this card updates in ~3 min.`.slice(0, 2000) } });
+    case "sbc":
+    case "sbp":
+      return json({ type: MODAL, data: { custom_id: `${action}m|${rid}|${arg}`, title: action === "sbc" ? "What should change in this shot?" : "Real photo of…",
+        components: [{ type: 1, components: [{ type: 4, custom_id: "text", style: action === "sbc" ? 2 : 1, required: true, max_length: 400,
+          label: action === "sbc" ? "Your comment (e.g. make him American, no passport)" : "Search words (e.g. Al Maryah Island Abu Dhabi)" }] }] } });
+    case "sbgo":
+      ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: "render" }));
+      return stamp(`🎬 **${who}** is rendering the video from the storyboard (~10 min). It lands in the channel as usual.`);
     case "kill":
       return stamp(`❌ **${who}** killed this reel.`);
     case "publish": {
@@ -211,6 +227,18 @@ async function onButton(i, env, ctx) {
   return reply("Unknown button.");
 }
 
+async function onModal(i, env, ctx) {
+  const ch = channelOf(i);
+  if (ch.live === false) return notLive(ch);
+  const [action, rid, arg] = i.data.custom_id.split("|");
+  const who = i.member?.user?.username || i.user?.username || "someone";
+  const text = String(i.data.components?.[0]?.components?.[0]?.value || "").replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
+  if (!text || !["sbcm", "sbpm"].includes(action)) return reply("Nothing to do.");
+  const kind = action === "sbcm" ? "comment" : "photo";
+  ctx.waitUntil(dispatch(env, "make-reel.yml", { mode: "full", resume_run_id: rid, board: `shot:${arg}:${kind}`, feedback: text, channel: ch.id }));
+  return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who}: “${text}” - this card updates in ~3 min.`.slice(0, 2000) } });
+}
+
 export default {
   async fetch(req, env, ctx) {
     if (req.method !== "POST") return new Response("reels-bot ok");
@@ -220,6 +248,7 @@ export default {
     if (i.type === PING) return json({ type: 1 });
     if (i.type === COMMAND) return onCommand(i, env, ctx);
     if (i.type === COMPONENT) return onButton(i, env, ctx);
+    if (i.type === MODAL_SUBMIT) return onModal(i, env, ctx);
     return json({ type: DEFER_UPDATE });
   },
 };

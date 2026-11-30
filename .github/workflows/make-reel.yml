@@ -72,6 +72,10 @@ on:
         description: 'Re-edit only: "35=image:<prompt>" (new AI picture) or "39=photo:<search>" (real photo); separate with ;'
         required: false
         default: ''
+      board:
+        description: 'Internal (Discord storyboard): make | shot:<index>:<redo|comment|photo> | render (resume_run_id = the board)'
+        required: false
+        default: ''
       recapture:
         description: 'Re-edit only: capture every website/article shot again with the current rules (free)'
         type: boolean
@@ -90,8 +94,8 @@ permissions:
   actions: read
 
 # Reels run in parallel (each run has its own files in R2 under reels/<run_id>/; other channels: reels/<channel>/<run_id>/).
-concurrency:
-  group: make-reel-${{ github.run_id }}
+concurrency:  # storyboard changes to one reel run one after another, so each builds on the last
+  group: ${{ inputs.board != '' && inputs.resume_run_id != '' && format('board-{0}', inputs.resume_run_id) || format('make-reel-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -156,12 +160,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "${{ inputs.resume_run_id }}" -n reel -D resume
+          RID="${{ inputs.resume_run_id }}"
+          if [ -n "${{ inputs.board }}" ]; then  # a storyboard: continue from its latest version
+            curl -fsS "https://media.reva-works.com/$R2_STATE/boards/$RID.json?t=$(date +%s)" -o work-board.json \
+              && RID=$(jq -r '.latest // empty' work-board.json || echo "$RID") || RID="${{ inputs.resume_run_id }}"
+            [ -n "$RID" ] || RID="${{ inputs.resume_run_id }}"
+            echo "Storyboard ${{ inputs.resume_run_id }}: latest version is run $RID" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          gh run download "$RID" -n reel -D resume
           mkdir -p render/public work
           cp work/inputs.json resume-inputs.json
           cp -r resume/render/public/gen render/public/gen
           cp -r resume/work/. work/ 2>/dev/null || true
           mv resume-inputs.json work/inputs.json   # Retry on this run must repeat THIS run, not the old one
+          [ -f work-board.json ] && mv work-board.json work/board_prev.json || true
           rm -f work/topics.json work/suggested.json work/scout.json work/lessons.jsonl  # old state must not overwrite newer
           echo "Reusing media from run ${{ inputs.resume_run_id }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Re-edit with the channel's current rules (ending, logos, caption)
@@ -171,6 +183,8 @@ jobs:
           RECAPTURE: ${{ inputs.recapture }}
           FIX: ${{ inputs.fix }}
           REVOICE: ${{ inputs.revoice }}
+          SHOT: ${{ startsWith(inputs.board, 'shot:') && inputs.board || '' }}
+          FEEDBACK: ${{ inputs.feedback }}
         run: python pipeline/reedit.py
       - name: Script (Scout → Writer → Critic)${{ inputs.mode == 'full' && ' + voice + visuals' || '' }}
         if: inputs.resume_run_id == ''
@@ -195,7 +209,7 @@ jobs:
           [ "${{ inputs.ai_video }}" = "false" ] && ARGS="$ARGS --no-ai-video"
           python pipeline/make_reel.py $ARGS --topic "$TOPIC" --focus "$FOCUS" --feedback "$FEEDBACK" --count "${{ inputs.count || '5' }}"
       - name: Render
-        if: inputs.mode == 'full' || inputs.resume_run_id != ''
+        if: (inputs.mode == 'full' || inputs.resume_run_id != '') && (inputs.board == '' || inputs.board == 'render')'
         working-directory: render
         run: |
           npm ci
@@ -204,6 +218,24 @@ jobs:
           for c in a b; do
             [ -f public/gen/cover-$c.json ] && npx remotion still Cover out/cover-$c.png --props=public/gen/cover-$c.json || true
           done
+      - name: Storyboard (one card per shot in a Discord thread - no render yet)
+        if: inputs.board == 'make' || startsWith(inputs.board, 'shot:')
+        working-directory: render
+        env:
+          BOARD_ID: ${{ inputs.board == 'make' && github.run_id || inputs.resume_run_id }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_NO_STAMP: '1'
+        run: |
+          npm ci
+          sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 >/dev/null
+          cd ..
+          if [ "${{ inputs.board }}" = "make" ]; then python pipeline/storyboard.py post; else python pipeline/storyboard.py update; fi
+          mkdir -p work/boards && cp work/board.json "work/boards/$BOARD_ID.json"
+          scripts/publish-to-r2.sh "$R2_STATE/boards" "work/boards/$BOARD_ID.json" > /dev/null
       - name: Frame review (Claude checks one frame per shot - Max subscription, no credits)
         if: (inputs.mode == 'full' || inputs.resume_run_id != '') && hashFiles('render/out/reel.mp4') != ''
         continue-on-error: true

@@ -1,0 +1,212 @@
+"""Storyboard: approve every picture in Discord BEFORE the video is rendered.
+
+After "Voice good" (channels with `"storyboard": true` in profile.json) the job gathers the pictures as usual but does
+not render. Instead it posts a thread under the reel with one card per shot: a still of the real frame (captions,
+stickers and all), the line it plays under, where the picture comes from, and the frame checker's note. Buttons:
+  ✅ Keep · 🔁 Redo · ✏️ Redo with my comment · 📷 Real photo instead      (+ one 🎬 Render message at the end)
+Each change runs a short job (no render) that resumes from the board's latest run, changes that one shot and edits its
+card in place. 🎬 Render makes the video from the latest version.
+
+  python pipeline/storyboard.py post      after media_stage (board = this run)
+  python pipeline/storyboard.py update    after a shot change (env BOARD_ID = the board, SHOT = "i:kind")
+State: work/board.json -> R2 state/<ch>/boards/<board>.json  {board, latest, thread, cards: {shot: message id}, final}
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pipeline import discord, profile  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+GEN = ROOT / "render" / "public" / "gen"
+WORK = ROOT / "work"
+STILLS = WORK / "board"
+SKIP = ("outro", "takeaway")
+ICON = {"image": "🎨 AI picture", "hook": "🎨 AI picture", "photo": "📷 real photo", "website": "🌐 web page",
+        "screenshot": "📰 article", "logo": "🏷️ logo", "logovs": "🏷️ logos", "cutout": "🧍 person", "vs": "🆚 versus",
+        "collage": "🧩 collage", "stat": "🔢 number", "video": "🎞️ clip", "cover": "🖼️ cover (same design as the thumbnail)"}
+
+
+def board_shots(edl: dict) -> list[int]:
+    """Shot indexes that get a card: every shot except the closing cards; a split shot's second half is shown with
+    its first half (one card per picture)."""
+    out, prev = [], None
+    for i, s in enumerate(edl["shots"]):
+        if s.get("type") in SKIP or s["end"] - s["start"] < 0.4:
+            continue
+        if prev is not None and s.get("src") and s.get("src") == edl["shots"][prev].get("src"):
+            continue
+        out.append(i)
+        prev = i
+    return out
+
+
+def describe(i: int, edl: dict, script: dict) -> tuple[str, str]:
+    """(line spoken during the shot, where the picture comes from)."""
+    s = edl["shots"][i]
+    end = s["end"]
+    j = i + 1
+    while j < len(edl["shots"]) and edl["shots"][j].get("src") and edl["shots"][j].get("src") == s.get("src"):
+        end = edl["shots"][j]["end"]
+        j += 1
+    line = " ".join(w["text"] for w in edl.get("words") or [] if s["start"] <= w["start"] < end)
+    src = ICON.get(s.get("type"), s.get("type", "shot"))
+    import re
+    m = re.match(r"(?:gen/)?beat(\d+)", str(s.get("src", "")).split("/")[-1])
+    b = (script.get("beats") or [])[int(m.group(1))] if m and int(m.group(1)) < len(script.get("beats") or []) else {}
+    if s.get("type") in ("image", "hook") and (b.get("visual_prompt")):
+        src += f" - prompt: _{b['visual_prompt'][:300]}_"
+    elif s.get("type") in ("website", "screenshot"):
+        src += f" - {s.get('url') or b.get('url', '')}" + (f" · highlight: _{b['highlight_text'][:120]}_" if b.get("highlight_text") else "")
+    elif s.get("type") == "photo":
+        src += f" - {s.get('source') or b.get('query', '')}"
+    elif s.get("type") == "logo":
+        src += f" - {s.get('name', '')}"
+    return line, src
+
+
+def stills(edl: dict, idx: list[int]) -> dict[int, Path]:
+    """Real frames from the renderer (one bundle, fast): the moment a viewer sees, captions and stickers included."""
+    STILLS.mkdir(parents=True, exist_ok=True)
+    jobs, out = [], {}
+    for i in idx:
+        s = edl["shots"][i]
+        at = s["start"] + min(max((s["end"] - s["start"]) * 0.6, 0.4), s["end"] - s["start"] - 0.1)
+        p = STILLS / f"shot{i:02d}.png"
+        jobs.append({"props": edl, "frame": int(at * 30), "out": str(p.resolve()), "scale": 0.5})
+        out[i] = p
+    (STILLS / "jobs.json").write_text(json.dumps(jobs))
+    subprocess.run(["node", "scripts/stills.mjs", str((STILLS / "jobs.json").resolve())], cwd=ROOT / "render", check=True)
+    return {i: p for i, p in out.items() if p.exists()}
+
+
+def review(edl: dict, script: dict, files: dict[int, Path]) -> dict[int, str]:
+    """The frame checker on the stills (before any render). {shot index: note}. Never fails the board."""
+    try:
+        from pipeline import frame_review as fr
+        from pipeline.claude_cli import run_agent
+        if profile.load().get("frame_review") is False:
+            return {}
+        shots = []
+        for n, (i, f) in enumerate(files.items(), 1):
+            s = edl["shots"][i]
+            line, _ = describe(i, edl, script)
+            shots.append({"n": n, "i": i, "type": s.get("type"), "start": s["start"], "end": s["end"], "file": str(f.resolve()),
+                          "line": line or "(no voice)", "text": s.get("text") or (s.get("cover") or {}).get("text") or ""})
+        out = run_agent("checker", fr.task_text(profile.load(), script, shots), fr.SCHEMA, tools="Read", timeout=600,
+                        system=fr.SYSTEM, add_dirs=(str(STILLS.resolve()),), max_turns=len(shots) + 6)
+        by_n = {s["n"]: s["i"] for s in shots}
+        notes: dict[int, str] = {}
+        for n in out.get("notes") or []:
+            if n.get("shot") in by_n:
+                notes[by_n[n["shot"]]] = str(n.get("issue", "")).strip()
+        return notes
+    except Exception as e:  # noqa: BLE001
+        print(f"storyboard review skipped: {str(e)[:200]}")
+        return {}
+
+
+def card(board: str, i: int, n: int, edl: dict, script: dict, note: str = "", changed: str = "") -> tuple[str, list]:
+    s = edl["shots"][i]
+    line, src = describe(i, edl, script)
+    text = (f"**Shot {n}** · {s['start']:.1f}s · {src}\n> {line or '(no voice)'}"
+            + (f"\n⚠️ **Checker:** {note}" if note else "\n✅ Checker: looks fine")
+            + (f"\n🔄 {changed}" if changed else ""))
+    if s.get("type") in ("cover",):
+        return text[:2000], [discord._btn("✅ Keep", f"sbk|{board}|{i}", 3)]
+    return text[:2000], [discord._btn("✅ Keep", f"sbk|{board}|{i}", 3), discord._btn("🔁 Redo", f"sbr|{board}|{i}"),
+                         discord._btn("✏️ Redo with my comment", f"sbc|{board}|{i}", 1),
+                         discord._btn("📷 Real photo instead", f"sbp|{board}|{i}")]
+
+
+def _api(method: str, path: str, body: dict, files: list[Path] = ()) -> dict:
+    url = f"{discord.API}{path}"
+    headers = {"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"}
+    if files:
+        body = {**body, "attachments": [{"id": k, "filename": p.name} for k, p in enumerate(files)]}
+        handles = [open(p, "rb") for p in files]
+        try:
+            r = requests.request(method, url, headers=headers, timeout=90, data={"payload_json": json.dumps(body)},
+                                 files={f"files[{k}]": (p.name, h, "image/png") for k, (p, h) in enumerate(zip(files, handles))})
+        finally:
+            for h in handles:
+                h.close()
+    else:
+        r = requests.request(method, url, headers=headers, json=body, timeout=30)
+    if r.status_code >= 300:
+        print(f"[storyboard] {method} {path} -> {r.status_code}: {r.text[:300]}")
+        return {}
+    return r.json() if r.text else {}
+
+
+def _msg(content: str, buttons: list) -> dict:
+    return {"content": content, "components": discord._rows(buttons), "allowed_mentions": {"parse": []}}
+
+
+def post() -> int:
+    edl = json.loads((GEN / "edl.json").read_text())
+    script = json.loads((WORK / "script.json").read_text())
+    board = discord.run_id()
+    idx = board_shots(edl)
+    files = stills(edl, idx)
+    notes = review(edl, script, files)
+    state = {"board": board, "latest": board, "title": script.get("title", ""), "cards": {}, "order": idx}
+    if not discord.enabled():
+        print("[storyboard] Discord not configured")
+        (WORK / "board.json").write_text(json.dumps(state))
+        return 0
+    head = _api("POST", f"/channels/{discord.channel()}/messages", _msg(
+        f"🎞️ **Storyboard: {state['title']}**\n{len(idx)} shots to check before the video is made. Open the thread 👇 "
+        f"- keep, redo, or tell me what to change on each picture, then tap 🎬 Render.", []))
+    thread = _api("POST", f"/channels/{discord.channel()}/messages/{head.get('id')}/threads",
+                  {"name": f"Storyboard · {state['title']}"[:95], "auto_archive_duration": 1440}) if head.get("id") else {}
+    where = thread.get("id") or discord.channel()
+    state["thread"] = where
+    for n, i in enumerate(idx, 1):
+        text, btns = card(board, i, n, edl, script, notes.get(i, ""))
+        m = _api("POST", f"/channels/{where}/messages", _msg(text, btns), [files[i]] if i in files else [])
+        state["cards"][str(i)] = m.get("id", "")
+    flagged = sum(1 for i in idx if notes.get(i))
+    fin = _api("POST", f"/channels/{where}/messages", _msg(
+        f"🎬 When the pictures look right, render the video (~10 min).\n⚠️ {flagged} shot(s) flagged by the checker." if flagged
+        else "🎬 When the pictures look right, render the video (~10 min).", [discord._btn("🎬 Render the video", f"sbgo|{board}", 3)]))
+    state["final"] = fin.get("id", "")
+    (WORK / "board.json").write_text(json.dumps(state))
+    return 0
+
+
+def update() -> int:
+    """After a shot change: refresh the cards of the shots whose picture changed, point the board at this run."""
+    board = os.environ["BOARD_ID"]
+    state = json.loads((WORK / "board_prev.json").read_text())
+    edl = json.loads((GEN / "edl.json").read_text())
+    script = json.loads((WORK / "script.json").read_text())
+    changed = json.loads((WORK / "changed.json").read_text()) if (WORK / "changed.json").exists() else {}
+    state["latest"] = discord.run_id()
+    idx = [int(k) for k in changed if k in state.get("cards", {})]
+    files = stills(edl, idx) if idx else {}
+    notes = review(edl, script, files) if files else {}
+    order = state.get("order") or [int(k) for k in state["cards"]]
+    for i in idx:
+        text, btns = card(board, i, order.index(i) + 1 if i in order else i + 1, edl, script, notes.get(i, ""), changed[str(i)])
+        _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(i)]}", _msg(text, btns),
+             [files[i]] if i in files else [])
+    if not idx:  # nothing could be changed: say so on the card that was asked about
+        shot = os.environ.get("SHOT", "").split(":")[0]
+        if shot in state.get("cards", {}):
+            _api("POST", f"/channels/{state['thread']}/messages", _msg(
+                f"⚠️ Shot {order.index(int(shot)) + 1 if int(shot) in order else shot}: "
+                + (changed.get("_note") or "nothing could be changed - try ✏️ with a comment or 📷 with search words."), []))
+    (WORK / "board.json").write_text(json.dumps(state))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(post() if sys.argv[1:2] == ["post"] else update())

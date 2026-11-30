@@ -134,6 +134,98 @@ def twin_cuts(edl: dict, i: int, old_src) -> None:
             j += step
 
 
+SHOT_SCHEMA = {"type": "object", "properties": {
+    "action": {"type": "string", "enum": ["image", "photo", "logo", "page"]},
+    "text": {"type": "string", "description": "image: full literal prompt; photo: search words; logo: organisation name; page: url"},
+    "highlight": {"type": "string", "description": "page only: exact sentence on the page to highlight"},
+    "note": {"type": "string", "description": "one short line for the owner: what will be shown now"}},
+    "required": ["action", "text", "note"]}
+
+
+def _beat_of(sh: dict, script: dict) -> dict:
+    m = re.match(r"(?:gen/)?beat(\d+)", str(sh.get("src", "")).split("/")[-1])
+    beats = script.get("beats") or []
+    return beats[int(m.group(1))] if m and int(m.group(1)) < len(beats) else {}
+
+
+def _set_picture(edl: dict, i: int, new: dict) -> None:
+    sh, old_src = edl["shots"][i], edl["shots"][i].get("src")
+    for k in ("cut", "elements", "name", "role", "url", "highlight", "captured", "via", "entry", "srcB", "source", "text",
+              "hideCaptions", "cover", "value", "prefix", "suffix", "label"):
+        sh.pop(k, None)
+    sh.update(new)
+    twin_cuts(edl, i, old_src)
+
+
+def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
+    """Storyboard change for ONE shot (by index): redo / comment / photo. Returns {shot index: what changed}."""
+    from pipeline import assets as A
+    i_s, kind = (spec.split(":") + [""])[:2]
+    i = int(i_s)
+    if not 0 <= i < len(edl["shots"]):
+        return {"_note": "that shot no longer exists"}
+    sh = edl["shots"][i]
+    b = _beat_of(sh, script)
+    words = edl.get("words") or []
+    line = " ".join(w["text"] for w in words if sh["start"] <= w["start"] < sh["end"])
+    dark = mr.sound.profile_for(script) in mr.sound.DARK
+    if kind == "comment":
+        from pipeline.claude_cli import run_agent
+        task = (f"A short-form video shot needs changing. The owner's comment decides what changes.\n"
+                f"Voice during the shot: \"{line}\"\nCurrent shot: {sh.get('type')} - prompt: {b.get('visual_prompt', '')} "
+                f"url: {sh.get('url') or b.get('url', '')} photo query: {b.get('query', '')}\n"
+                f"Owner's comment: \"{feedback}\"\n\n"
+                f"Choose ONE action: 'image' (write a full literal AI picture prompt: realistic editorial photo, subject, "
+                f"setting, people's nationality as the story says, no readable text, no passports unless asked), 'photo' "
+                f"(search words for a real photo of the exact place/thing), 'logo' (organisation name) or 'page' (a url "
+                f"whose page states the line, plus the exact sentence to highlight). Follow the comment literally.")
+        out = run_agent("checker", task, SHOT_SCHEMA, tools="Read", timeout=300,
+                        system="You turn a video owner's comment into one precise visual instruction.", max_turns=4)
+        kind, feedback = out.get("action", "image"), out.get("text", feedback)
+        note = f"from your comment: {out.get('note', '')}"
+        if kind == "page":
+            b = {**b, "url": feedback, "highlight_text": out.get("highlight", "")}
+    else:
+        note = ""
+    if kind == "redo":
+        if sh.get("type") in ("image", "hook"):
+            prompt = b.get("visual_prompt") or f"realistic editorial photo of: {mr.se.TAG.sub('', line)}"
+            r = A.ai_image(mr.ElevenLabs(), prompt, GEN / f"beat{i}_redo", dark=dark)
+            _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": sh.get("motion") or "kenBurns"})
+            return {str(i): "new attempt of the same picture (~330 credits)"}
+        if sh.get("type") in ("website", "screenshot"):
+            kind, feedback = "page", sh.get("url") or b.get("url", "")
+        else:
+            return {"_note": "🔁 only redoes AI pictures and web pages - use ✏️ with a comment or 📷 with search words."}
+    if kind == "image":
+        r = A.ai_image(mr.ElevenLabs(), feedback, GEN / f"beat{i}_fix", dark=dark)
+        _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": "kenBurns"})
+        return {str(i): note or "new AI picture from your words (~330 credits)"}
+    if kind == "page" and feedback:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            br = pw.chromium.launch()
+            r = R.website(feedback, b.get("highlight_text", ""), GEN / f"beat{i}_fix", br)
+            br.close()
+        if r:
+            _set_picture(edl, i, {"type": "website", "src": f"gen/{r['src']}", "url": feedback,
+                                  **({"highlight": r["highlight"]} if r.get("highlight") else {})})
+            return {str(i): note or "page captured again"}
+        return {"_note": f"the page {feedback} could not be captured - try 📷 with search words."}
+    if kind in ("photo", "logo"):
+        r = R.real_photo(feedback, "", GEN / f"beat{i}_fix") if kind == "photo" else None
+        r = r if r and r.get("src") else None
+        if r:
+            _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": r.get("cut", False), "source": r.get("source")})
+            return {str(i): note or f"real photo of '{feedback}'"}
+        lg = R.logo(feedback, GEN / f"beat{i}_fixlogo")
+        if lg:
+            _set_picture(edl, i, {"type": "logo", "src": f"gen/{lg['src']}", "name": lg.get("name") or ""})
+            return {str(i): note or f"no photo found - the '{feedback}' logo"}
+        return {"_note": f"no real photo or logo found for '{feedback}' - try other search words or ✏️ with a comment."}
+    return {"_note": "unknown change"}
+
+
 def recapture_pages(edl: dict, script: dict) -> str:
     """Capture every website/article shot again with the current capture rules (pop-ups cleared, highlight checked).
     Free - no credits. Shots whose page can't be captured keep their old picture."""
@@ -270,6 +362,11 @@ def main() -> int:
             sh.update(type="photo", src=f"gen/{r['src']}", cut=r.get("cut", False))
             notes.append(f"{t:.0f}s: real photo of '{text}'")
         twin_cuts(edl, i, old_src)
+
+    if os.environ.get("SHOT"):  # storyboard: change one shot by index (no render follows)
+        changed = apply_shot(edl, script, os.environ["SHOT"], os.environ.get("FEEDBACK", ""))
+        (WORK / "changed.json").write_text(json.dumps(changed))
+        notes.append("storyboard: " + "; ".join(f"shot {k}: {v}" for k, v in changed.items()))
 
     replaced = [i for i, s in enumerate(edl["shots"]) if str(s.get("src", "")).split("/")[-1].startswith(f"beat{i}_")
                 and any(x in s["src"] for x in ("_redo", "_fix"))]
