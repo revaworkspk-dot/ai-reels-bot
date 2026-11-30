@@ -103,6 +103,8 @@ assert.deepEqual(dispatched(r)[0], { wf: "make-reel.yml", ref: "main", inputs: {
 assert.match(r.json.data.content, /Reel T/);
 r = await send(cmd("fix", [{ name: "at", value: 12 }, { name: "change", value: "redo" }, { name: "reel", value: "run 4642" }]));
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "4642", regen_at: "12", channel: "ai" });
+r = await send(cmd("fix", [{ name: "at", value: 0 }, { name: "change", value: "pages" }]));
+assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "777", recapture: "true", channel: "ai" });
 r = await send(cmd("fix", [{ name: "at", value: 12 }, { name: "change", value: "image" }]));
 assert.equal(dispatched(r).length, 0);
 writeFileSync(file.replace("index.mjs", "index2.mjs"), readFileSync(join(root, "worker/src/index.js"), "utf8").replace('import MAP from "./channels.json";', `const MAP = ${JSON.stringify(map)};`));

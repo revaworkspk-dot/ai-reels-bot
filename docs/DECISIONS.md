@@ -225,3 +225,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     (renderer); AI golden re-captured for the new footer on the check card.
 91. **Voice retakes keep a way back** (owner preferred the older take after "Redo voice + music"): every re-recorded
     voice preview has "⏪ Use the previous take → make video", which renders on the replaced take's own voice + music.
+92. **Dead page shots fixed at the capture** (owner: "the frames are dead"). Pop-ups/backdrops removed before every
+    capture, fade-ins waited for, one retry; no-highlight pages glide. Free page re-capture: `/fix change:pages`
+    (workflow input `recapture`). Acronyms expanded in photo/logo searches via profile `search_aliases`.

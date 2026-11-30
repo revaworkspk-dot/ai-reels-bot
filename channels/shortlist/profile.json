@@ -316,5 +316,19 @@
   "voice_tag_map": {
     "excited": "confident",
     "emphatic": "serious"
+  },
+  "search_aliases": {
+    "ADGM": "Abu Dhabi Global Market",
+    "DIFC": "Dubai International Financial Centre",
+    "DMCC": "Dubai Multi Commodities Centre",
+    "FSRA": "Financial Services Regulatory Authority Abu Dhabi",
+    "DFSA": "Dubai Financial Services Authority",
+    "RAKEZ": "Ras Al Khaimah Economic Zone",
+    "IFZA": "International Free Zone Authority Dubai",
+    "VARA": "Virtual Assets Regulatory Authority Dubai",
+    "FTA": "Federal Tax Authority UAE",
+    "ICP": "Federal Authority for Identity Citizenship UAE",
+    "JAFZA": "Jebel Ali Free Zone",
+    "DED": "Dubai Department of Economy and Tourism"
   }
 }

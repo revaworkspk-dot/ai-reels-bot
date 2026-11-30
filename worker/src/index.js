@@ -99,7 +99,14 @@ async function onCommand(i, env, ctx) {
     case "fix": {
       // /fix at:<seconds> change:<image|photo|redo> [text] [reel]: repair ONE shot of a finished reel, keep everything else.
       const at = Number(opts.at), kind = String(opts.change || ""), text = String(opts.text || "").replace(/\s*[;\n]+\s*/g, ", ").trim().slice(0, 400);
-      if (!(at >= 0 && at < 180)) return reply("Give the second you see the problem at, e.g. `/fix at:37 change:photo text:Dubai Chamber of Commerce building`.");
+      if (kind !== "pages" && !(at >= 0 && at < 180)) return reply("Give the second you see the problem at, e.g. `/fix at:37 change:photo text:Dubai Chamber of Commerce building`.");
+      if (kind === "pages") {
+        let rid0 = String(opts.reel || "").replace(/\D/g, "");
+        if (!rid0) rid0 = String((await (await fetch(`${env.MEDIA_BASE}/state/${ch.storage}last_reel.json?t=${Date.now()}`)).json().catch(() => ({}))).run_id || "");
+        if (!rid0) return reply("I don't know which reel to fix yet. Add `reel:` with the number from the video link.");
+        ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid0, recapture: "true" }));
+        return reply(`🛠️ **${who}** asked to capture every web page in the reel again (free). The new video lands here in ~12 min.`, false);
+      }
       if ((kind === "image" || kind === "photo") && !text) {
         return reply(kind === "image" ? "Describe the new picture in `text`, e.g. `an American port with containers at sunrise`."
           : "Give search words for the real photo in `text`, e.g. `Dubai Chamber of Commerce building`.");

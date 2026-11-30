@@ -395,6 +395,10 @@
           {
             "name": "redo the same idea with today's rules (~330 credits)",
             "value": "redo"
+          },
+          {
+            "name": "re-capture all web pages in the reel (free, 'at' ignored)",
+            "value": "pages"
           }
         ]
       },

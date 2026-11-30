@@ -268,8 +268,24 @@ def _logo_score(filename: str, brand: str) -> tuple:
     return (len(extra), -(max(years) if years else 0), ext != "svg", "symbol" in stem or "icon" in stem)
 
 
+def expand_aliases(text: str) -> str:
+    """Acronyms searched as-is find the wrong thing ("ADGM" -> Agdam, a ruined town): a channel lists the full names in
+    profile.json -> search_aliases and every photo/logo search uses them."""
+    for short, full in (profile.load().get("search_aliases") or {}).items():
+        if full.lower() not in text.lower():
+            text = re.sub(rf"\b{re.escape(short)}\b", full, text)
+    return text
+
+
 def logo(brand: str, out: Path) -> dict | None:
     """Brand logo: Simple Icons (CC0 vectors) -> Wikipedia infobox logo -> Wikimedia Commons search."""
+    full = expand_aliases(brand)
+    if full != brand:
+        return logo_exact(full, out) or logo_exact(brand, out)
+    return logo_exact(brand, out)
+
+
+def logo_exact(brand: str, out: Path) -> dict | None:
     slug = _simple_icons_slug(brand)
     if slug:
         r = _get(f"https://cdn.jsdelivr.net/npm/simple-icons@{SI_VERSION}/icons/{slug}.svg")
@@ -415,6 +431,32 @@ _PHRASE_JS = """(phrase) => {
 }"""
 
 
+_OVERLAYS_JS = """() => {
+  const vw = innerWidth, vh = innerHeight; let n = 0;
+  for (const el of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(el);
+    if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+    const r = el.getBoundingClientRect();
+    const big = r.width * r.height > vw * vh * 0.25, bottomBar = r.height < vh * 0.4 && r.bottom >= vh - 2;
+    const modal = /cookie|consent|gdpr|modal|popup|newsletter|overlay|backdrop|subscribe|banner/i.test((el.id || '') + ' ' + (el.className && el.className.baseVal === undefined ? el.className : ''));
+    if (big || bottomBar || modal) { el.remove(); n++; }
+  }
+  for (const e of [document.documentElement, document.body]) { if (e) { e.style.overflow = 'auto'; e.style.filter = 'none'; } }
+  return n;
+}"""
+
+
+def clear_overlays(page) -> None:
+    """Cookie/newsletter pop-ups and their dark backdrops dim the whole capture: remove fixed layers that cover the
+    page, bottom consent bars and anything named like a modal, then unlock scrolling."""
+    try:
+        n = page.evaluate(_OVERLAYS_JS)
+        if n:
+            print(f"website: removed {n} overlay(s)")
+    except Exception as e:  # noqa: BLE001
+        print(f"overlay clean-up failed: {str(e)[:100]}")
+
+
 def highlight_mode(png: bytes, hl: dict) -> str | None:
     """How a highlighted phrase can be marked so it stays readable, judged from the capture's own pixels:
     'marker'  dark text on a light page - the classic colour wash works
@@ -481,12 +523,13 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
         try:
             resp = page.goto(target, wait_until="domcontentloaded", timeout=35000)
             page.wait_for_timeout(3000)
-            for label in ("Accept all", "Accept All", "Accept", "I agree", "Agree", "Got it", "OK", "Close", "No thanks", "Continue"):
+            for label in ("Accept all", "Accept All", "Accept all cookies", "Accept All Cookies", "Accept Cookies", "Allow all", "Allow All", "Allow all cookies", "I Accept", "Accept", "I agree", "Agree", "Got it", "OK", "Close", "No thanks", "Continue"):
                 try:
                     page.get_by_role("button", name=label, exact=True).first.click(timeout=600)
                 except Exception:  # noqa: BLE001
                     pass
             page.keyboard.press("Escape")
+            clear_overlays(page)
             if (resp and resp.status >= 400) or _blocked(page):
                 print(f"website {via} blocked/empty: {target}")
                 continue
@@ -505,6 +548,8 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
             top = max(0, box["y"] + box["height"] / 2 - clip_h / 2) if box else 0
             if not box:
                 page.evaluate("window.scrollTo(0,0)")
+            clear_overlays(page)
+            page.wait_for_timeout(1200)  # scroll-triggered fade-ins finish before the capture
             png = page.screenshot(clip={"x": 0, "y": top, "width": vw, "height": clip_h})
             p = out.with_suffix(".png")
             p.write_bytes(png)
@@ -517,6 +562,12 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
                                      "w": round(min(100, (box["width"] + 12) / vw * 100), 1), "h": round((box["height"] + 8) / clip_h * 100, 1),
                                      "delay": 0.5}
                 mode = highlight_mode(png, shot["highlight"])
+                if mode is None:  # often a late pop-up or a fade-in: clear, wait, capture once more
+                    clear_overlays(page)
+                    page.wait_for_timeout(1500)
+                    png = page.screenshot(clip={"x": 0, "y": top, "width": vw, "height": clip_h})
+                    p.write_bytes(png)
+                    mode = highlight_mode(png, shot["highlight"])
                 if mode is None:
                     print("website: phrase is unreadable on its own background - shown without highlight")
                     shot.pop("highlight")
@@ -562,6 +613,7 @@ def cutout(data: bytes, out: Path, model: str = "isnet-general-use") -> tuple[Pa
 
 def real_photo(query: str, domain: str, out: Path, cut: bool = True) -> dict | None:
     """Official site first (Brave site: search), then Wikimedia, Openverse, Pexels. Never unfiltered web photos."""
+    query = expand_aliases(query)
     candidates: list[tuple[str, str]] = []
     if domain:
         for it in brave_images(f"{query} site:{domain}"):

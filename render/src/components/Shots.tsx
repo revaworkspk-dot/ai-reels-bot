@@ -72,7 +72,8 @@ export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const enter = spring({frame: f, fps, config: {damping: 15, stiffness: 120}});
-  const push = interpolate(f, [0, dur], [0.98, 1.05], {easing: Easing.inOut(Easing.sin)}); // 1000px page: stays inside the 1080 frame, no cut-off text
+  const push = interpolate(f, [0, dur], shot.highlight ? [0.98, 1.05] : [0.94, 1.07], {easing: Easing.inOut(Easing.sin)}); // stays inside the 1080 frame
+  const drift = shot.highlight ? 0 : interpolate(f, [0, dur], [40, -40]); // no highlight: a slow glide keeps the page alive
   const dir = shot.tilt === 'right' ? -1 : 1;
   const hl = shot.highlight;
   const hlP = hl ? interpolate(f, [(hl.delay ?? 0.4) * fps, (hl.delay ?? 0.4) * fps + 12], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}) : 0;
@@ -85,7 +86,7 @@ export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', perspective: 1800}}>
         <div style={{
           width: 1000, marginTop: -300, borderRadius: 22, overflow: 'hidden', position: 'relative',
-          transform: `translateY(${(1 - enter) * 900}px) rotateY(${dir * -13 * (0.6 + 0.4 * enter) * tilt}deg) rotateX(${7 * tilt}deg) rotateZ(${dir * -2 * tilt}deg) scale(${push})`,
+          transform: `translateY(${(1 - enter) * 900 + drift}px) rotateY(${dir * -13 * (0.6 + 0.4 * enter) * tilt}deg) rotateX(${7 * tilt}deg) rotateZ(${dir * -2 * tilt}deg) scale(${push})`,
           boxShadow: `0 0 0 3px ${theme.primary}aa, 0 0 60px ${theme.primary}66, 0 60px 120px rgba(0,0,0,0.8)`,
         }}>
           <div style={{position: 'relative', ...zoom.style}}>

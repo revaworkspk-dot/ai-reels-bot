@@ -106,7 +106,8 @@ export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const enter = spring({frame: f, fps, config: {damping: 15, stiffness: 120}});
-  const push = interpolate(f, [0, dur], [0.97, 1.07], {easing: Easing.inOut(Easing.sin)}); // 980px window: stays inside the 1080 frame
+  const push = interpolate(f, [0, dur], shot.highlight ? [0.97, 1.07] : [0.94, 1.08], {easing: Easing.inOut(Easing.sin)}); // stays inside the 1080 frame
+  const drift = shot.highlight ? 0 : interpolate(f, [0, dur], [40, -40]); // no highlight: a slow glide keeps the page alive
   const hl = shot.highlight;
   const hlP = hl ? interpolate(f, [(hl.delay ?? 0.5) * fps, (hl.delay ?? 0.5) * fps + 12], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}) : 0;
   const host = (shot.url || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
@@ -115,7 +116,7 @@ export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
     <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', perspective: 1800}}>
       <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 35%, ${theme.primary}2a, transparent 60%)`}} />
       <div style={{width: 980, marginTop: -280, borderRadius: 20, overflow: 'hidden', background: '#1e1f22',
-        transform: `translateY(${(1 - enter) * 900}px) rotateX(${6 * (1 - zoom.p)}deg) rotateY(${-8 * (1 - zoom.p)}deg) scale(${push})`,
+        transform: `translateY(${(1 - enter) * 900 + drift}px) rotateX(${6 * (1 - zoom.p)}deg) rotateY(${-8 * (1 - zoom.p)}deg) scale(${push})`,
         boxShadow: `0 0 0 3px ${theme.primary}99, 0 0 60px ${theme.primary}55, 0 60px 120px rgba(0,0,0,.8)`}}>
         <div style={{height: 70, display: 'flex', alignItems: 'center', gap: 14, padding: '0 22px', background: '#2b2d31'}}>
           {['#ff5f57', '#febc2e', '#28c840'].map((c) => <div key={c} style={{width: 18, height: 18, borderRadius: 9, background: c}} />)}

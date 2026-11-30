@@ -120,6 +120,30 @@ def relayout(edl: dict, shots: list[int]) -> None:
                                            for p in placed], key=lambda s: s["at"])
 
 
+def recapture_pages(edl: dict, script: dict) -> str:
+    """Capture every website/article shot again with the current capture rules (pop-ups cleared, highlight checked).
+    Free - no credits. Shots whose page can't be captured keep their old picture."""
+    from playwright.sync_api import sync_playwright
+    phrase = {b.get("url"): b.get("highlight_text", "") for b in script.get("beats", []) if b.get("url")}
+    done = kept = 0
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for i, sh in enumerate(edl["shots"]):
+            if sh.get("type") not in ("website", "screenshot") or not sh.get("url"):
+                continue
+            r = R.website(sh["url"], phrase.get(sh["url"], ""), GEN / f"beat{i}_page", browser)
+            if not r:
+                kept += 1
+                continue
+            sh["src"] = f"gen/{r['src']}"
+            sh.pop("highlight", None)
+            if r.get("highlight"):
+                sh["highlight"] = r["highlight"]
+            done += 1
+        browser.close()
+    return f"{done} page shot(s) captured again" + (f", {kept} kept (page unavailable)" if kept else "")
+
+
 def main() -> int:
     edl = json.loads((GEN / "edl.json").read_text())
     script = json.loads((WORK / "script.json").read_text())
@@ -180,6 +204,9 @@ def main() -> int:
 
     if os.environ.get("REVOICE", "").lower() in ("1", "true", "yes"):
         notes.append(revoice(edl, script))
+
+    if os.environ.get("RECAPTURE", "").lower() in ("1", "true", "yes"):
+        notes.append(recapture_pages(edl, script))
 
     for item in [x for x in os.environ.get("FIX", "").split(";") if "=" in x and ":" in x]:
         when, rest = item.split("=", 1)
