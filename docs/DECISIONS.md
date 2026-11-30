@@ -183,3 +183,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 80. **Shortlist voice = the owner's own clone** `7fG9SDkQA4X1OmQsITpL` (owner, Nov 30 2026; supersedes #55 Titan).
     The AI channel stays on Titan. Re-edits can re-voice a finished reel (`revoice`): new take with the channel's
     current voice, cuts/stickers/SFX/captions re-fitted to the new timing, pictures and music kept (~1 credit/char).
+81. **Owner answers (Nov 30 2026)**: #T-106 left as is; Shortlist covers = "soft bright"; weekly quality digest on
+    Mondays (Claude groups the week's QA/frame-review notes per channel into top recurring issues + suggested fixes,
+    posted to Discord); the end slate gets a WhatsApp/phone line (`look.json -> outro.contact`) once the owner sends it.

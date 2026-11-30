@@ -43,6 +43,7 @@ export const OutroShot: React.FC<{shot: Shot; theme: Theme}> = ({shot, theme}) =
           <div style={{fontFamily: BODY_FONT, fontWeight: 800, fontSize: 40, letterSpacing: 2, color: theme.emphasisText,
             background: theme.accent, padding: '12px 34px', borderRadius: 999}}>{o.action}</div>
           {o.url ? <div style={{fontFamily: BODY_FONT, fontWeight: 700, fontSize: 34, letterSpacing: 4, color: theme.secondary}}>{o.url}</div> : null}
+          {o.contact ? <div style={{fontFamily: BODY_FONT, fontWeight: 700, fontSize: 32, letterSpacing: 2, color: theme.secondary}}>{o.contact}</div> : null}
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

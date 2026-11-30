@@ -1,0 +1,38 @@
+name: Weekly quality digest
+
+# Mondays: the top recurring QA / frame-review problems per channel (from state/<ch>/lessons.jsonl), posted to each
+# channel's Discord with a suggested permanent fix. Claude subscription only, no ElevenLabs credits.
+on:
+  schedule:
+    - cron: '41 4 * * 1'   # Monday 04:41 UTC = 9:41 AM PKT / 8:41 AM Dubai
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel id (blank = every channel)', required: false, default: ''}
+      days: {description: 'How many days back', required: false, default: '7'}
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
+      - run: pip install -q -r pipeline/requirements.txt
+      - name: Digest per channel
+        env:
+          ONLY: ${{ inputs.channel }}
+          DAYS: ${{ inputs.days || '7' }}
+        run: |
+          for c in ${ONLY:-$(python3 pipeline/profile.py list)}; do
+            CHANNEL="$c" python pipeline/lessons_digest.py --days "$DAYS" || echo "digest for $c failed"
+          done

@@ -56,7 +56,7 @@ export type Shot = {
   cover?: {text: string; layout?: 'left' | 'center'; person?: string; logo?: string; texture?: string; series?: string};
   // outro: brand end slate on the blurred last picture (look.json -> outro)
   sound?: string; // outro: the channel's sonic logo
-  outro?: {icon: string; wordmark: string; cta: string; action: string; url?: string; bg?: string; bgVideo?: string};
+  outro?: {icon: string; wordmark: string; cta: string; action: string; url?: string; contact?: string; bg?: string; bgVideo?: string};
   // takeaway: closing SAVE THIS card (+ the channel's follow line under it)
   takeaways?: string[];
   follow?: string;
