@@ -1,0 +1,27 @@
+name: Meta keys check
+
+# Read-only: which page / Instagram account each channel's Meta secrets point to, and when tokens expire.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+      META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      META_PAGE_TOKEN_SHORTLIST: ${{ secrets.META_PAGE_TOKEN_SHORTLIST }}
+      META_PAGE_ID_SHORTLIST: ${{ secrets.META_PAGE_ID_SHORTLIST }}
+      IG_USER_ID_SHORTLIST: ${{ secrets.IG_USER_ID_SHORTLIST }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q requests
+      - run: python pipeline/meta_check.py
