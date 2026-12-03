@@ -255,3 +255,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     for word replacements"). In the Claude session: workflow make-reel, mode script, `script_url` + `edits` JSON -
     `{"replace": [["old", "new"]]}` (each old text must appear exactly once) or `{"narration": "<full script with
     [tags]>"}`. No writer/critic rewrites words; beats are patched in place, or re-split around the locked words.
+100. **One reel never shows the same photo twice** (owner: "three repetitive cards"). Real-photo searches skip images
+    already used in the reel (URL + 64-bit perceptual hash), and 🔁 Redo on a real-photo card returns the next
+    different photo from that shot's search (free).

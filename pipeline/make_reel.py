@@ -269,6 +269,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
         spent += len(text)
 
     assets: dict[int, dict] = {}
+    used_photos: set = set()  # urls + fingerprints of real photos already in this reel (never the same photo twice)
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -302,7 +303,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                 elif kind == "website" and b.get("url"):
                     res = R.website(b["url"], b.get("highlight_text", ""), out, browser)
                 elif kind == "photo" and (b.get("query") or b.get("text")):
-                    res = R.real_photo(b.get("query") or se.TAG.sub("", b["text"]), b.get("domain", ""), out)
+                    res = R.real_photo(b.get("query") or se.TAG.sub("", b["text"]), b.get("domain", ""), out, used=used_photos)
                 elif kind == "broll" and b.get("query"):
                     res = R.broll(b["query"], out)  # Pexels only (Pixabay removed); usually falls back below
                 elif kind == "collage" and b.get("elements"):
@@ -311,7 +312,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                         o = GEN / f"beat{i}_{j}"
                         r = (A.person_photo(e["name"], o) if e["kind"] == "person" else
                              R.logo(e["name"], o) if e["kind"] == "logo" else
-                             R.real_photo(e.get("query") or e["name"], e.get("domain", ""), o))
+                             R.real_photo(e.get("query") or e["name"], e.get("domain", ""), o, used=used_photos))
                         if r:
                             els.append({"src": f"gen/{r['src']}", "cut": r.get("cut", e["kind"] == "person"), "kind": e["kind"],
                                         "label": e.get("label") or (e["name"] if e["kind"] != "logo" else "")})

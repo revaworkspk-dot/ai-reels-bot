@@ -613,7 +613,29 @@ def cutout(data: bytes, out: Path, model: str = "isnet-general-use") -> tuple[Pa
     return p, False
 
 
-def real_photo(query: str, domain: str, out: Path, cut: bool = True) -> dict | None:
+def dhash(data: bytes) -> int | None:
+    """Perceptual fingerprint (64-bit difference hash): the same photo from two URLs, or resized, gives (almost) the
+    same number. Used so one reel never shows the same photo twice."""
+    try:
+        from PIL import Image
+        im = Image.open(io.BytesIO(data))
+        if im.mode in ("RGBA", "LA", "P"):
+            im = im.convert("RGBA")
+            bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+            bg.alpha_composite(im)
+            im = bg
+        g = im.convert("L").resize((9, 8))
+        px = list(g.getdata())
+        return sum(1 << k for k in range(64) if px[(k // 8) * 9 + k % 8] > px[(k // 8) * 9 + k % 8 + 1])
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def same_photo(h: int | None, used: set) -> bool:
+    return h is not None and any(bin(h ^ u).count("1") <= 8 for u in used if u is not None)
+
+
+def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set | None = None) -> dict | None:
     """Official site first (Brave site: search), then Wikimedia, Openverse, Pexels. Never unfiltered web photos."""
     query = expand_aliases(query)
     candidates: list[tuple[str, str]] = []
@@ -629,7 +651,10 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True) -> dict | N
     candidates += [(x["img"], x["credit"]) for x in openverse_images(query)[:6]]
     candidates += [(x["img"], x["credit"]) for x in pexels_photos(query)[:4]]
     print(f"photo '{query}': {len(candidates)} candidates")
+    used = used if used is not None else set()
     for img, credit in candidates:
+        if img in used:
+            continue
         hdrs = WIKI_UA if any(h in host(img) for h in ("wikimedia.org", "wikipedia.org", "flickr.com")) else UA
         try:
             r = requests.get(img, headers=hdrs, timeout=30)
@@ -642,12 +667,17 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True) -> dict | N
         if not _valid_image(r.content, 500)[0]:
             print(f"  too small/invalid: {img[:100]}")
             continue
+        h = dhash(r.content)
+        if same_photo(h, {u for u in used if isinstance(u, int)}):
+            print(f"  already used in this reel: {img[:100]}")
+            continue
+        used.update({img, h})  # the caller's set: the next search in this reel skips this photo
         if cut:
             p, clean = cutout(r.content, out)
-            return {"src": p.name, "cut": clean, "source": credit}
+            return {"src": p.name, "cut": clean, "source": credit, "img": img}
         p = save_image(r.content, out, 500)
         if p:
-            return {"src": p.name, "cut": False, "source": credit}
+            return {"src": p.name, "cut": False, "source": credit, "img": img}
     return None
 
 

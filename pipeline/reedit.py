@@ -154,6 +154,19 @@ SHOT_SCHEMA = {"type": "object", "properties": {
     "required": ["action", "text", "note"]}
 
 
+def used_photos(edl: dict, but: int | None = None) -> set:
+    """Fingerprints of the photos/pictures already in the reel (except shot `but` and its split halves), so a new
+    search never brings back a picture that is on another card."""
+    skip = edl["shots"][but].get("src") if but is not None else None
+    out = set()
+    for sh in edl["shots"]:
+        for el in [sh] + list(sh.get("elements") or []):
+            src = el.get("src")
+            if src and src != skip and (PUB / src).exists():
+                out.add(R.dhash((PUB / src).read_bytes()))
+    return out
+
+
 def _beat_of(sh: dict, script: dict) -> dict:
     m = re.match(r"(?:gen/)?beat(\d+)", str(sh.get("src", "")).split("/")[-1])
     beats = script.get("beats") or []
@@ -237,8 +250,17 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
             return {str(i): "new attempt of the same picture (~330 credits)"}
         if sh.get("type") in ("website", "screenshot"):
             kind, feedback = "page", sh.get("url") or b.get("url", "")
+        elif sh.get("type") == "photo":  # a different real photo from the same search (this one and the reel's skipped)
+            used = used_photos(edl, but=i)
+            if sh.get("src") and (PUB / sh["src"]).exists():
+                used.add(R.dhash((PUB / sh["src"]).read_bytes()))
+            r = R.real_photo(b.get("query") or mr.se.TAG.sub("", line), b.get("domain", ""), GEN / f"beat{i}_redo", used=used)
+            if r and r.get("src"):
+                _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": r.get("cut", False), "source": r.get("source")})
+                return {str(i): "a different real photo from the same search (free)"}
+            return {"_note": "no other usable photo for this search - try 📷 with new search words or ✏️ with a comment."}
         else:
-            return {"_note": "🔁 only redoes AI pictures and web pages - use ✏️ with a comment or 📷 with search words."}
+            return {"_note": "🔁 redoes AI pictures, web pages and real photos - for this shot use ✏️ with a comment or 📷 with search words."}
     if kind == "image":
         r = A.ai_image(mr.ElevenLabs(), feedback, GEN / f"beat{i}_fix", dark=dark)
         _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": "kenBurns"})
@@ -255,7 +277,7 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
             return {str(i): note or "page captured again"}
         return {"_note": f"the page {feedback} could not be captured - try 📷 with search words."}
     if kind in ("photo", "logo"):
-        r = R.real_photo(feedback, "", GEN / f"beat{i}_fix") if kind == "photo" else None
+        r = R.real_photo(feedback, "", GEN / f"beat{i}_fix", used=used_photos(edl, but=i)) if kind == "photo" else None
         r = r if r and r.get("src") else None
         if r:
             _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": r.get("cut", False), "source": r.get("source")})
@@ -386,7 +408,7 @@ def main() -> int:
             notes.append(f"{t:.0f}s: new picture from your prompt (~330 credits)")
             twin_cuts(edl, i, old_src)
         elif kind == "photo":
-            r = R.real_photo(text, "", GEN / f"beat{i}_fix")
+            r = R.real_photo(text, "", GEN / f"beat{i}_fix", used=used_photos(edl, but=i))
             r = r if r and r.get("src") else None
             lg = None if r else R.logo(text, GEN / f"beat{i}_fixlogo")
             if lg:  # no usable photo: the organisation's logo beats keeping a wrong picture
