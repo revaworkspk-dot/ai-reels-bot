@@ -1,7 +1,8 @@
 import React from 'react';
 import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Theme} from '../types';
-import {DISPLAY_FONT} from './Fonts';
+import {BODY_FONT, DISPLAY_FONT} from './Fonts';
+import {isLight} from '../light';
 
 /** Recurring-series badge (top-right, safe zone). Makes formats recognisable across reels. */
 export const SeriesBadge: React.FC<{text: string; theme: Theme}> = ({text, theme}) => {
@@ -10,8 +11,10 @@ export const SeriesBadge: React.FC<{text: string; theme: Theme}> = ({text, theme
   const s = spring({frame: f - 4, fps, config: {damping: 14}});
   return (
     <div style={{position: 'absolute', top: 60, right: 50, transform: `translateX(${(1 - s) * 400}px) rotate(2deg)`, opacity: s,
-      fontFamily: DISPLAY_FONT, fontSize: 38, letterSpacing: 2, color: theme.emphasisText, background: theme.accent,
-      padding: '8px 20px', boxShadow: `0 0 30px ${theme.accent}88, 6px 8px 0 #031005`}}>
+      ...(isLight(theme) ? {fontFamily: BODY_FONT, fontWeight: 800, fontSize: 26, letterSpacing: 5, textTransform: 'uppercase'}
+        : {fontFamily: DISPLAY_FONT, fontSize: 38, letterSpacing: 2}),
+      color: theme.emphasisText, background: theme.accent,
+      padding: isLight(theme) ? '12px 20px' : '8px 20px', boxShadow: isLight(theme) ? 'none' : `0 0 30px ${theme.accent}88, 6px 8px 0 #031005`}}>
       {text}
     </div>
   );

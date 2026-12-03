@@ -136,6 +136,10 @@ SCRIPT = {
     },
     "required": ["title", "pillar", "narration", "beats", "emphasis_words", "lesson", "takeaways", "caption", "hashtags", "sources"],
 }
+if _P["look"].get("cover_style") == "photo":  # bright real photo behind the cover words (Swiss editorial look)
+    SCRIPT["properties"]["cover"]["properties"]["place"] = {"type": "string", "description": (
+        "The real, photographable place the story is about, as a photo search - e.g. 'Jebel Ali Port', 'DIFC Gate "
+        "Building', 'Abu Dhabi Global Market Square', 'Dubai Marina daytime'. Shown bright behind the cover words.")}
 SCRIPT["properties"].update(_P.get("script_fields") or {})  # channel-only fields (e.g. Shortlist's end-slate hook)
 
 CRITIC = {

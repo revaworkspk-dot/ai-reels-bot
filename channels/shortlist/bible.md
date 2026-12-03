@@ -129,3 +129,9 @@ never two in a row. They don't count as real-world shots, so the at-least-half-r
   shows no fake text.
 A single striking number stays a `stat`.
 
+## Look: Swiss editorial (light)
+White and light-grey backgrounds, ink-black text, navy and amber accents, bold clean sans for titles; the classic serif
+only for the cover words. Covers show a BRIGHT real photo of the story's place (`cover.place`, e.g. "Jebel Ali Port",
+"DIFC Gate Building") with the words on a white card - never dark, moody or aged textures. AI pictures are bright
+daylight scenes.
+

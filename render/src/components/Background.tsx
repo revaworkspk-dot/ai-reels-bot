@@ -1,10 +1,12 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {Theme} from '../types';
+import {card, isLight, paper} from '../light';
 
 /** Animated neon perspective grid + drifting glow orbs. Sits behind every shot. */
 export const Background: React.FC<{theme: Theme}> = ({theme}) => {
   const f = useCurrentFrame();
+  if (isLight(theme)) return <AbsoluteFill style={{background: `linear-gradient(180deg, ${paper(theme)} 0%, ${card(theme)} 100%)`}} />;
   return (
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 30%, ${theme.bgTop} 0%, ${theme.bgBottom} 75%)`, overflow: 'hidden'}}>
       {theme.background === 'soft' ? null : <div

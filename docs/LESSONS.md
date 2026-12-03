@@ -57,3 +57,5 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Owner's quick storyboard taps silently cancelled (GitHub keeps one waiting run per concurrency group) | Storyboard jobs named "board <id> · <change>" and wait for earlier ones themselves - nothing is dropped | Engine | 101 |
 | 🎬 Render button got lost in the thread after changes | After every change the Render message is deleted and re-posted at the bottom with the change count | Engine | 101 |
 | Cover hero was a blank paper sheet with a wax seal; storyboard cover card had only Keep | Cover card gets New cut-out / Change with my comment / No cut-out; paper/document objects are never a cover hero | Engine | 103 |
+| Shortlist felt dark and dated ("old classic corroded surfaces") | Swiss editorial light mode in the renderer + bright real place photo on covers | Shortlist (+ engine light mode) | 104 |
+| "11,000+" ran off both edges | Stat numbers shrink to fit the frame by length | Engine | 104 |

@@ -204,7 +204,7 @@ def test_shortlist_profile():
     assert ("shortlist", "south_asia_evening") in profile.due_slots("7 15 * * *") and ("ai", "pk_evening") in profile.due_slots("7 15 * * *")
     assert (profile.reels_prefix(p), profile.state_prefix(p), profile.secret_suffix(p)) == ("reels/shortlist", "state/shortlist", "_SHORTLIST")
     assert {k: v["percent"] for k, v in p["pillars"].items()} == {"gulf_magnet": 40, "setup_nuances": 30, "wealth_structuring": 20, "culture_facts": 10}
-    assert p["look"]["theme"]["bgBottom"] == "#22345E" and p["look"]["theme"]["accent"] == "#E9D29E"  # champagne navy
+    assert p["look"]["theme"]["mode"] == "light" and p["look"]["theme"]["accent"] == "#E8B04B"  # Swiss editorial (decision 104)
     assert (p["look"]["theme"]["displayFont"], p["look"]["theme"]["bodyFont"]) == ("Cormorant Garamond", "Inter")
     for role in ("scout", "writer", "critic"):
         s = profile.system_prompt(role, p)
@@ -222,7 +222,8 @@ def test_shortlist_profile():
 def test_shortlist_pipeline_paths_caption_and_look():
     """The whole faked pipeline as channel 'shortlist': own storage, no Discord posts (draft), CTA + notes in captions."""
     out = _capture({"CHANNEL_FOR_CAPTURE": "shortlist"})
-    assert all("/reels/shortlist/" in u or "/state/shortlist/" in u or "/library/" in u for u in out["get"]), out["get"]
+    ours = [u for u in out["get"] if "media.reva-works.com" in u]  # own storage only (photo searches go to photo libraries)
+    assert ours and all("/reels/shortlist/" in u or "/state/shortlist/" in u or "/library/" in u for u in ours), ours
     assert out["discord"] and all(d["url"].endswith("/channels/1576571926720159924/messages") for d in out["discord"])  # own channel only
     assert "shortlist.ae" in out["caption"] and "DM" not in out["caption"]
     assert out["edl"]["theme"]["displayFont"] == "Cormorant Garamond" and out["edl"]["cutoutStyle"] == "neon"

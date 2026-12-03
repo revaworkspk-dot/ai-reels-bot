@@ -9,10 +9,12 @@ import {CoverArt} from './CoverArt';
 import {TakeawayShot} from './Takeaway';
 import {OutroShot} from './Outro';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
+import {card, ink, isLight, line, paper, softShadow, textOn} from '../light';
 
 type P = {shot: Shot; dur: number; theme: Theme; style?: 'paper' | 'neon'};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
+const printOutline = 'drop-shadow(0 0 0 #fff) drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 24px 30px rgba(17,20,24,0.25))';
 const neonOutline = (c: string) =>
   `drop-shadow(0 0 2px ${c}) drop-shadow(0 0 3px ${c}) drop-shadow(0 0 22px ${c}) drop-shadow(0 30px 40px rgba(0,0,0,0.6))`;
 
@@ -22,8 +24,9 @@ export const ImageShot: React.FC<P> = ({shot, dur, theme}) => (
     <CameraMotion type={shot.motion ?? 'kenBurns'} dur={dur}>
       <Img src={asset(shot.src!)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
     </CameraMotion>
+    {isLight(theme) ? <AbsoluteFill style={{background: 'linear-gradient(to bottom, transparent 62%, rgba(17,20,24,0.22))'}} /> : <>
     <AbsoluteFill style={{mixBlendMode: 'overlay', opacity: 0.35, background: `linear-gradient(160deg, ${theme.primary}, transparent 45%, ${theme.secondary})`}} />
-    <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,0.2), transparent 25%, transparent 55%, rgba(0,0,0,0.5))'}} />
+    <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,0.2), transparent 25%, transparent 55%, rgba(0,0,0,0.5))'}} /></>}
   </AbsoluteFill>
 );
 
@@ -33,8 +36,9 @@ export const VideoShot: React.FC<P> = ({shot, dur, theme}) => (
     <CameraMotion type={shot.motion ?? (shot.landscape ? 'pan' : 'none')} dur={dur}>
       <OffthreadVideo src={asset(shot.src!)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
     </CameraMotion>
+    {isLight(theme) ? <AbsoluteFill style={{background: 'linear-gradient(to bottom, transparent 62%, rgba(17,20,24,0.22))'}} /> : <>
     <AbsoluteFill style={{mixBlendMode: 'overlay', opacity: 0.3, background: `linear-gradient(160deg, ${theme.primary}, transparent 45%, ${theme.secondary})`}} />
-    <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,0.2), transparent 25%, transparent 55%, rgba(0,0,0,0.5))'}} />
+    <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,0.2), transparent 25%, transparent 55%, rgba(0,0,0,0.5))'}} /></>}
   </AbsoluteFill>
 );
 
@@ -46,7 +50,7 @@ export const HookShot: React.FC<P> = ({shot, dur, theme}) => {
   return (
     <AbsoluteFill>
       {shot.src ? <ImageShot shot={{...shot, motion: shot.motion ?? 'punchIn'}} dur={dur} theme={theme} /> : null}
-      <AbsoluteFill style={{background: 'rgba(3,10,5,0.2)'}} />
+      <AbsoluteFill style={{background: isLight(theme) ? 'transparent' : 'rgba(3,10,5,0.2)'}} />
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: 70}}>
         <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 44px', marginTop: -120}}>
           {words.map((w, i) => {
@@ -56,9 +60,11 @@ export const HookShot: React.FC<P> = ({shot, dur, theme}) => {
             return (
               <span key={i} style={{
                 fontFamily: DISPLAY_FONT, fontSize: 150 * (theme.displayScale ?? 1), lineHeight: 1.02, textTransform: 'uppercase',
-                color: hot ? theme.accent : 'white', transform: `scale(${0.4 + s * 0.6}) rotate(${(1 - s) * -8}deg)`, opacity: s,
-                display: 'inline-block', WebkitTextStroke: '6px #031005', paintOrder: 'stroke fill',
-                textShadow: `0 0 30px ${hot ? theme.accent : theme.primary}aa, 0 8px 0 #031005`,
+                transform: `scale(${0.4 + s * 0.6}) rotate(${(1 - s) * -8}deg)`, opacity: s, display: 'inline-block',
+                ...(isLight(theme)
+                  ? {color: hot ? theme.emphasisText : ink(theme), background: hot ? theme.accent : paper(theme), padding: '0 20px', marginBottom: 12, boxShadow: softShadow}
+                  : {color: hot ? theme.accent : 'white', WebkitTextStroke: '6px #031005', paintOrder: 'stroke fill',
+                     textShadow: `0 0 30px ${hot ? theme.accent : theme.primary}aa, 0 8px 0 #031005`}),
               }}>{clean}</span>
             );
           })}
@@ -82,13 +88,14 @@ export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
   const tilt = 1 - zoom.p; // straighten the page while zooming in, so the phrase reads flat
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
+      {isLight(theme) ? <AbsoluteFill style={{background: `linear-gradient(180deg, ${paper(theme)}, ${card(theme)})`}} /> : <>
       <Img src={asset(shot.src!)} style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(50px) brightness(0.32) saturate(1.6)', transform: 'scale(1.3)'}} />
-      <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 35%, ${theme.primary}33, transparent 60%), linear-gradient(to bottom, ${theme.secondary}22, #031005cc)`}} />
+      <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 35%, ${theme.primary}33, transparent 60%), linear-gradient(to bottom, ${theme.secondary}22, #031005cc)`}} /></>}
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', perspective: 1800}}>
         <div style={{
           width: 1000, marginTop: -300, borderRadius: 22, overflow: 'hidden', position: 'relative',
           transform: `translateY(${(1 - enter) * 900 + drift}px) rotateY(${dir * -13 * (0.6 + 0.4 * enter) * tilt}deg) rotateX(${7 * tilt}deg) rotateZ(${dir * -2 * tilt}deg) scale(${push})`,
-          boxShadow: `0 0 0 3px ${theme.primary}aa, 0 0 60px ${theme.primary}66, 0 60px 120px rgba(0,0,0,0.8)`,
+          boxShadow: isLight(theme) ? `0 0 0 2px ${line(theme)}, ${softShadow}` : `0 0 0 3px ${theme.primary}aa, 0 0 60px ${theme.primary}66, 0 60px 120px rgba(0,0,0,0.8)`,
         }}>
           <div style={{position: 'relative', ...zoom.style}}>
           <Img src={asset(shot.src!)} style={{width: '100%', display: 'block'}} />
@@ -112,7 +119,7 @@ export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
   );
 };
 
-const NameTag: React.FC<{name?: string; role?: string; color: string; delay?: number; align?: 'center' | 'left' | 'right'}> = ({name, role, color, delay = 6}) => {
+const NameTag: React.FC<{name?: string; role?: string; color: string; delay?: number; align?: 'center' | 'left' | 'right'; theme?: Theme}> = ({name, role, color, delay = 6, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const s = spring({frame: f - delay, fps, config: {damping: 14}});
@@ -120,8 +127,10 @@ const NameTag: React.FC<{name?: string; role?: string; color: string; delay?: nu
   return (
     <div style={{textAlign: 'center', transform: `translateY(${(1 - s) * 40}px)`, opacity: s}}>
       <div style={{
-        display: 'inline-block', fontFamily: DISPLAY_FONT, fontSize: 64, color: 'white', textTransform: 'uppercase',
-        padding: '6px 28px', background: '#031005cc', borderLeft: `8px solid ${color}`, boxShadow: `0 0 30px ${color}66`,
+        display: 'inline-block', fontFamily: theme && isLight(theme) ? BODY_FONT : DISPLAY_FONT, fontWeight: theme && isLight(theme) ? 800 : undefined,
+        fontSize: theme && isLight(theme) ? 54 : 64, color: theme && isLight(theme) ? ink(theme) : 'white', textTransform: 'uppercase',
+        padding: '6px 28px', background: theme && isLight(theme) ? paper(theme) : '#031005cc', borderLeft: `8px solid ${color}`,
+        boxShadow: theme && isLight(theme) ? softShadow : `0 0 30px ${color}66`,
       }}>{name}</div>
       {role ? <div style={{fontFamily: BODY_FONT, fontWeight: 800, fontSize: 32, color, marginTop: 8, letterSpacing: 2, textTransform: 'uppercase'}}>{role}</div> : null}
     </div>
@@ -147,10 +156,10 @@ export const CutoutShot: React.FC<P> = ({shot, dur, theme}) => {
       <div style={{position: 'absolute', left: 0, right: 0, top: 170, height: 900, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
         transform: e ? `${e.transform} scale(${s})` : `translateY(${(1 - enter) * 300}px) scale(${s})`,
         transformOrigin: e?.transformOrigin, opacity: e ? (e.opacity as number) : enter}}>
-        <Img src={asset(shot.src!)} style={{height: '100%', objectFit: 'contain', filter: neonOutline(theme.primary)}} />
+        <Img src={asset(shot.src!)} style={{height: '100%', objectFit: 'contain', filter: isLight(theme) ? printOutline : neonOutline(theme.primary)}} />
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 1060}}>
-        <NameTag name={shot.name} role={shot.role} color={theme.primary} />
+        <NameTag name={shot.name} role={shot.role} color={theme.primary} theme={theme} />
       </div>
     </AbsoluteFill>
   );
@@ -167,18 +176,19 @@ export const VsShot: React.FC<P> = ({shot, theme}) => {
   const side = (src: string, x: number, color: string, p: number, name?: string) => (
     <div style={{position: 'absolute', top: 260, width: 560, height: 820, left: x, transform: `translateX(${(1 - p) * (x < 300 ? -700 : 700)}px)`}}>
       <div style={{position: 'absolute', inset: 0, background: `radial-gradient(circle at 50% 60%, ${color}55, transparent 65%)`}} />
-      <Img src={asset(src)} style={{position: 'absolute', bottom: 0, left: 0, width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom', filter: neonOutline(color)}} />
-      <div style={{position: 'absolute', top: 840, left: 0, right: 0}}><NameTag name={name} color={color} delay={10} /></div>
+      <Img src={asset(src)} style={{position: 'absolute', bottom: 0, left: 0, width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom', filter: isLight(theme) ? printOutline : neonOutline(color)}} />
+      <div style={{position: 'absolute', top: 840, left: 0, right: 0}}><NameTag name={name} color={color} delay={10} theme={theme} /></div>
     </div>
   );
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
       <AbsoluteFill style={{background: `linear-gradient(100deg, ${theme.primary}22 0%, transparent 48%, transparent 52%, ${theme.secondary}22 100%)`}} />
-      <div style={{position: 'absolute', left: 535, top: 150, width: 10, height: 1050, background: 'white', transform: 'skewX(-12deg)', boxShadow: `0 0 30px white, 0 0 60px ${theme.accent}`}} />
+      <div style={{position: 'absolute', left: 535, top: 150, width: 10, height: 1050, background: isLight(theme) ? ink(theme) : 'white', transform: 'skewX(-12deg)', boxShadow: isLight(theme) ? 'none' : `0 0 30px white, 0 0 60px ${theme.accent}`}} />
       {side(shot.src!, -10, theme.primary, a, shot.name)}
       {side(shot.srcB ?? shot.src!, 530, theme.secondary, b, shot.nameB)}
       <div style={{position: 'absolute', left: 0, right: 0, top: 520, textAlign: 'center', transform: `scale(${(0.2 + v * 0.8) * pulse})`, opacity: Math.min(1, v * 1.5)}}>
-        <span style={{fontFamily: DISPLAY_FONT, fontSize: 230, color: theme.accent, WebkitTextStroke: '8px #031005', paintOrder: 'stroke fill', textShadow: `0 0 50px ${theme.accent}, 0 0 100px ${theme.secondary}`}}>VS</span>
+        <span style={isLight(theme) ? {fontFamily: BODY_FONT, fontWeight: 900, fontSize: 200, color: theme.emphasisText, background: theme.accent, padding: '0 30px'}
+          : {fontFamily: DISPLAY_FONT, fontSize: 230, color: theme.accent, WebkitTextStroke: '8px #031005', paintOrder: 'stroke fill', textShadow: `0 0 50px ${theme.accent}, 0 0 100px ${theme.secondary}`}}>VS</span>
       </div>
     </AbsoluteFill>
   );
@@ -197,14 +207,17 @@ export const StatShot: React.FC<P> = ({shot, theme}) => {
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
       {[0, 1, 2].map((i) => {
         const r = ((f * 6 + i * 160) % 480) + 100;
-        return <div key={i} style={{position: 'absolute', top: 700 - r, left: 540 - r, width: r * 2, height: r * 2, borderRadius: '50%', border: `3px solid ${theme.primary}`, opacity: 1 - (r - 100) / 480}} />;
+        return <div key={i} style={{position: 'absolute', top: 700 - r, left: 540 - r, width: r * 2, height: r * 2, borderRadius: '50%', border: `3px solid ${theme.primary}`, opacity: (1 - (r - 100) / 480) * (isLight(theme) ? 0.25 : 1)}} />;
       })}
       <div style={{position: 'absolute', top: 430, left: 0, right: 0, textAlign: 'center'}}>
         <div style={{fontFamily: BODY_FONT, fontWeight: 900, fontSize: (shot.label?.length ?? 0) > 22 ? 36 : 48, color: theme.primary,
           letterSpacing: (shot.label?.length ?? 0) > 22 ? 3 : 6, textTransform: 'uppercase', opacity: lab, transform: `translateY(${(1 - lab) * 30}px)`,
           maxWidth: 900, margin: '0 auto', padding: '0 20px', textAlign: 'center', lineHeight: 1.2, textWrap: 'balance'} as React.CSSProperties}>{shot.label}</div>
-        <div style={{fontFamily: theme.numberFont === 'body' ? BODY_FONT : DISPLAY_FONT, fontWeight: theme.numberFont === 'body' ? 900 : undefined, fontSize: theme.numberFont === 'body' ? 260 : 300, color: 'white', lineHeight: 1.05, transform: `scale(${1 + land * 0.06 - (land > 0.99 ? 0 : 0)})`,
-          WebkitTextStroke: '6px #031005', paintOrder: 'stroke fill', textShadow: `0 0 40px ${theme.primary}, 0 0 90px ${theme.secondary}aa`}}>{txt}</div>
+        <div style={{fontFamily: theme.numberFont === 'body' ? BODY_FONT : DISPLAY_FONT, fontWeight: theme.numberFont === 'body' ? 900 : undefined,
+          // long numbers ('11,000+', '1.2B') shrink to fit the 1080 frame with a margin
+          fontSize: Math.min(theme.numberFont === 'body' ? 260 : 300, Math.floor(960 / Math.max(1, txt.length * (theme.numberFont === 'body' ? 0.62 : 0.5)))),
+          color: textOn(theme), lineHeight: 1.05, letterSpacing: isLight(theme) ? -6 : undefined, whiteSpace: 'nowrap', transform: `scale(${1 + land * 0.06 - (land > 0.99 ? 0 : 0)})`,
+          ...(isLight(theme) ? {} : {WebkitTextStroke: '6px #031005', paintOrder: 'stroke fill', textShadow: `0 0 40px ${theme.primary}, 0 0 90px ${theme.secondary}aa`})}}>{txt}</div>
       </div>
     </AbsoluteFill>
   );

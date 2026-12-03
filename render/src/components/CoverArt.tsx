@@ -2,7 +2,8 @@ import React from 'react';
 import {AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Theme} from '../types';
 import {asset} from '../util';
-import {DISPLAY_FONT, themeVars} from './Fonts';
+import {BODY_FONT, DISPLAY_FONT, themeVars} from './Fonts';
+import {card, ink, isLight, paper, softShadow} from '../light';
 
 export type CoverProps = {
   text: string; // 2-4 words; *word* = highlighted
@@ -28,6 +29,42 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
   const zoom = animated ? interpolate(f, [0, 60], [1.12, 1.02], {extrapolateRight: 'clamp'}) : 1.05;
   const left = layout === 'left';
   const cp = theme.coverPhoto ?? {};
+  if (isLight(theme)) {
+    // Swiss editorial cover: a bright real photo (or the texture) in natural colour, words on a white card at the
+    // bottom (serif cover words, one amber-highlighted), optional natural-colour cut-out above the card.
+    return (
+      <AbsoluteFill style={{background: paper(theme), overflow: 'hidden', ...themeVars(theme)}}>
+        {texture ? (
+          <AbsoluteFill style={{transform: `scale(${zoom})`}}>
+            <Img src={asset(texture)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: `brightness(${cp.brightness ?? 1.05}) saturate(1.05)`}} />
+          </AbsoluteFill>
+        ) : <AbsoluteFill style={{background: `linear-gradient(180deg, ${card(theme)}, ${paper(theme)})`}} />}
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, transparent 50%, rgba(17,20,24,0.28) 100%)'}} />
+        {person ? (
+          <div style={{position: 'absolute', bottom: 560, left: 90, right: 90, height: 900, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+            transform: `translateY(${(1 - pIn) * 200}px)`, opacity: pIn}}>
+            <Img src={asset(person)} style={{height: '100%', maxWidth: '100%', objectFit: 'contain', objectPosition: 'bottom',
+              filter: 'drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 24px 30px rgba(17,20,24,0.3))'}} />
+          </div>
+        ) : null}
+        {series ? (
+          <div style={{position: 'absolute', top: 120, left: 70, fontFamily: BODY_FONT, fontWeight: 800, fontSize: 26, letterSpacing: 5,
+            textTransform: 'uppercase', color: theme.emphasisText, background: theme.accent, padding: '12px 20px', opacity: tIn}}>{series}</div>
+        ) : null}
+        <div style={{position: 'absolute', left: 70, right: 70, bottom: 230, background: paper(theme), padding: '54px 58px 50px',
+          boxShadow: softShadow, transform: `translateY(${(1 - tIn) * 140}px)`, opacity: tIn}}>
+          {logo ? <Img src={asset(logo)} style={{height: 90, maxWidth: 360, objectFit: 'contain', marginBottom: 26}} /> : null}
+          <div style={{fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: text.length > 22 ? 128 : 150, lineHeight: 0.96, color: ink(theme)}}>
+            {text.split(/\s+/).filter(Boolean).map((w, i) => {
+              const hot = w.includes('*');
+              const clean = w.replace(/\*/g, '');
+              return <span key={i}>{i ? ' ' : ''}<span style={hot ? {background: theme.accent, color: theme.emphasisText, padding: '0 12px'} : {}}>{clean}</span></span>;
+            })}
+          </div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill style={{background: theme.coverBg ?? '#020703', overflow: 'hidden', ...themeVars(theme)}}>
       {texture ? (

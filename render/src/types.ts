@@ -103,6 +103,9 @@ export type Theme = {
   background?: 'grid' | 'soft'; // 'grid' = moving neon grid, 'soft' = calm gradient with slow glows (premium look)
   grain?: number; // film grain opacity (default 0.09)
   scanlines?: boolean; // default true
+  mode?: 'dark' | 'light'; // light = Swiss editorial: paper backgrounds, ink text, no glows (src/light.ts)
+  ink?: string; paper?: string; card?: string; line?: string; muted?: string; // light-mode colours
+  headFont?: 'display' | 'body'; // graphic/shot titles: 'body' = bold sans (Swiss), default the display serif
   numberFont?: 'display' | 'body'; // big stat numbers: 'body' when the display serif makes 11 read as II
   coverScale?: number; // same for the cover's huge words (default: displayScale)
   coverBg?: string; // cover base colour (default near-black green)

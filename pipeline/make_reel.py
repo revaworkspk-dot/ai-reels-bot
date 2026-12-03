@@ -555,7 +555,13 @@ def cover_assets(script: dict) -> dict | None:
             r = R.logo(c["brand"], GEN / "cover_logo")
             if r:
                 out["logo"] = f"gen/{r['src']}"
-        r = R.texture(c.get("texture", PROFILE["look"].get("default_texture", "servers")), GEN / "cover_texture", el=ElevenLabs())
+        r = None
+        if PROFILE["look"].get("cover_style") == "photo":  # bright real photo of the story's place behind the words
+            loc = script.get("location") or {}
+            q = c.get("place") or (f"{loc.get('city')} skyline daytime" if loc.get("city") else "Dubai skyline daytime")
+            r = R.real_photo(q, "", GEN / "cover_photo", cut=False)
+            r = r if r and r.get("src") else None
+        r = r or R.texture(c.get("texture", PROFILE["look"].get("default_texture", "servers")), GEN / "cover_texture", el=ElevenLabs())
         if r:
             out["texture"] = f"gen/{r['src']}"
     except Exception as e:  # noqa: BLE001

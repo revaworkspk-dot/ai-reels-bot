@@ -3,19 +3,21 @@ import {AbsoluteFill, Easing, Img, interpolate, random, spring, useCurrentFrame,
 import {CollageElement, Shot, Theme} from '../types';
 import {asset, Entry, entrySpring, entryStyle, highlightZoom, spotlightStyle} from '../util';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
+import {ink, isLight, line, paper, softShadow, textOn} from '../light';
 
 type Style = 'paper' | 'neon';
 type P = {shot: Shot; dur: number; theme: Theme; style: Style};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 // Logos are recoloured to white + neon glow so every brand fits the channel look.
-const neonLogo = (c: string) => `brightness(0) invert(1) drop-shadow(0 0 6px ${c}) drop-shadow(0 0 26px ${c})`;
+const neonLogo = (c: string, t?: Theme) => (t && isLight(t) ? 'drop-shadow(0 10px 24px rgba(17,20,24,0.18))' // light: the brand's own colours
+  : `brightness(0) invert(1) drop-shadow(0 0 6px ${c}) drop-shadow(0 0 26px ${c})`);
 // White sticker border around a cut-out (8-direction outline) + shadow.
-const sticker = (glow: string, style: Style) => {
+const sticker = (glow: string, style: Style, light = false) => {
   const o = 5;
   const dirs = [[o, 0], [-o, 0], [0, o], [0, -o], [o, o], [-o, -o], [o, -o], [-o, o]];
   return dirs.map(([x, y]) => `drop-shadow(${x}px ${y}px 0 #f4f1ea)`).join(' ') +
-    (style === 'paper' ? ' drop-shadow(10px 14px 0 rgba(0,0,0,0.55))' : ` drop-shadow(0 0 22px ${glow}) drop-shadow(0 26px 30px rgba(0,0,0,0.6))`);
+    (light ? ' drop-shadow(0 20px 28px rgba(17,20,24,0.22))' : style === 'paper' ? ' drop-shadow(10px 14px 0 rgba(0,0,0,0.55))' : ` drop-shadow(0 0 22px ${glow}) drop-shadow(0 26px 30px rgba(0,0,0,0.6))`);
 };
 
 /** Stop-motion "on twos" wobble: changes every 2 frames, like paper animation. */
@@ -36,20 +38,22 @@ const PaperBg: React.FC<{theme: Theme; style: Style}> = ({theme, style}) =>
         background: 'repeating-radial-gradient(circle at 30% 20%, #fff 0 1px, transparent 1px 4px)'}} />
     </AbsoluteFill>
   ) : (
-    <AbsoluteFill style={{background: `radial-gradient(circle at 50% 38%, ${theme.primary}33, transparent 60%)`}} />
+    <AbsoluteFill style={{background: isLight(theme) ? 'transparent' : `radial-gradient(circle at 50% 38%, ${theme.primary}33, transparent 60%)`}} />
   );
 
-const Label: React.FC<{text?: string; color: string; delay: number; style: Style; maxWidth?: number}> = ({text, color, delay, style, maxWidth}) => {
+const Label: React.FC<{text?: string; color: string; delay: number; style: Style; maxWidth?: number; theme?: Theme}> = ({text, color, delay, style, maxWidth, theme}) => {
+  const light = !!theme && isLight(theme);
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const s = spring({frame: f - delay, fps, config: {damping: 14}});
   if (!text) return null;
   return (
     <div style={{display: 'inline-block', transform: `translateY(${(1 - s) * 30}px) rotate(${style === 'paper' ? -2 : 0}deg)`, opacity: s,
-      fontFamily: DISPLAY_FONT, fontSize: maxWidth && (text?.length ?? 0) * 26 > maxWidth * 1.6 ? 40 : 52, textTransform: 'uppercase', padding: '4px 22px',
+      fontFamily: light ? BODY_FONT : DISPLAY_FONT, fontWeight: light ? 800 : undefined,
+      fontSize: (maxWidth && (text?.length ?? 0) * 26 > maxWidth * 1.6 ? 40 : 52) * (light ? 0.85 : 1), textTransform: 'uppercase', padding: '4px 22px',
       maxWidth, boxSizing: 'border-box', textAlign: 'center', lineHeight: 1.1,
-      background: style === 'paper' ? '#f4f1ea' : '#031005cc', color: style === 'paper' ? '#111' : 'white',
-      borderLeft: `8px solid ${color}`, boxShadow: style === 'paper' ? '6px 8px 0 rgba(0,0,0,.5)' : `0 0 26px ${color}66`}}>{text}</div>
+      background: light ? paper(theme!) : style === 'paper' ? '#f4f1ea' : '#031005cc', color: light ? ink(theme!) : style === 'paper' ? '#111' : 'white',
+      borderLeft: `8px solid ${color}`, boxShadow: light ? softShadow : style === 'paper' ? '6px 8px 0 rgba(0,0,0,.5)' : `0 0 26px ${color}66`}}>{text}</div>
   );
 };
 
@@ -62,9 +66,9 @@ export const LogoShot: React.FC<P> = ({shot, dur, theme}) => {
   const drift = interpolate(f, [0, dur], [1, 1.08]);
   return (
     <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
-      <AbsoluteFill style={{background: `radial-gradient(circle at 50% 42%, ${theme.primary}44, transparent 55%)`}} />
+      <AbsoluteFill style={{background: isLight(theme) ? 'transparent' : `radial-gradient(circle at 50% 42%, ${theme.primary}44, transparent 55%)`}} />
       <div style={{marginTop: -260, transform: `scale(${(0.3 + 0.7 * s) * drift})`, opacity: Math.min(1, s * 1.4) * flicker, textAlign: 'center'}}>
-        <Img src={asset(shot.src!)} style={{width: 720, height: 420, objectFit: 'contain', filter: neonLogo(theme.primary)}} />
+        <Img src={asset(shot.src!)} style={{width: 720, height: 420, objectFit: 'contain', filter: neonLogo(theme.primary, theme)}} />
       </div>
       {shot.name ? (
         <div style={{position: 'absolute', top: 1080, fontFamily: BODY_FONT, fontWeight: 900, fontSize: 40, letterSpacing: 8,
@@ -84,18 +88,19 @@ export const LogoVsShot: React.FC<P> = ({shot, theme}) => {
   const logo = (src: string, x: number, p: number, color: string, name?: string) => (
     <div style={{position: 'absolute', left: x, top: 380, width: 440, height: 560, display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center', gap: 40, transform: `translateX(${(1 - p) * (x < 300 ? -600 : 600)}px)`}}>
-      <Img src={asset(src)} style={{width: 380, height: 300, objectFit: 'contain', filter: neonLogo(color)}} />
-      <div style={{fontFamily: DISPLAY_FONT, fontSize: 52, color: 'white', textTransform: 'uppercase'}}>{name}</div>
+      <Img src={asset(src)} style={{width: 380, height: 300, objectFit: 'contain', filter: neonLogo(color, theme)}} />
+      <div style={{fontFamily: isLight(theme) ? BODY_FONT : DISPLAY_FONT, fontWeight: isLight(theme) ? 800 : undefined, fontSize: 52, color: textOn(theme), textTransform: 'uppercase'}}>{name}</div>
     </div>
   );
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{background: `linear-gradient(100deg, ${theme.primary}26 0%, transparent 48%, transparent 52%, ${theme.secondary}26 100%)`}} />
-      <div style={{position: 'absolute', left: 535, top: 220, width: 10, height: 920, background: 'white', transform: 'skewX(-12deg)', boxShadow: `0 0 30px white, 0 0 60px ${theme.accent}`}} />
+      <div style={{position: 'absolute', left: 535, top: 220, width: 10, height: 920, background: isLight(theme) ? ink(theme) : 'white', transform: 'skewX(-12deg)', boxShadow: isLight(theme) ? 'none' : `0 0 30px white, 0 0 60px ${theme.accent}`}} />
       {logo(shot.src!, 40, a, theme.primary, shot.name)}
       {logo(shot.srcB ?? shot.src!, 600, b, theme.secondary, shot.nameB)}
       <div style={{position: 'absolute', left: 0, right: 0, top: 560, textAlign: 'center', transform: `scale(${0.2 + v * 0.8})`, opacity: Math.min(1, v * 1.5)}}>
-        <span style={{fontFamily: DISPLAY_FONT, fontSize: 200, color: theme.accent, WebkitTextStroke: '8px #031005', paintOrder: 'stroke fill', textShadow: `0 0 50px ${theme.accent}`}}>VS</span>
+        <span style={isLight(theme) ? {fontFamily: BODY_FONT, fontWeight: 900, fontSize: 180, color: theme.emphasisText, background: theme.accent, padding: '0 26px'}
+          : {fontFamily: DISPLAY_FONT, fontSize: 200, color: theme.accent, WebkitTextStroke: '8px #031005', paintOrder: 'stroke fill', textShadow: `0 0 50px ${theme.accent}`}}>VS</span>
       </div>
     </AbsoluteFill>
   );
@@ -114,10 +119,10 @@ export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
   const zoom = highlightZoom(hl, 980, 980 * 0.75, f, fps); // page capture is 1200x900 -> 980 wide in the window
   return (
     <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', perspective: 1800}}>
-      <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 35%, ${theme.primary}2a, transparent 60%)`}} />
+      <AbsoluteFill style={{background: isLight(theme) ? 'transparent' : `radial-gradient(ellipse at 50% 35%, ${theme.primary}2a, transparent 60%)`}} />
       <div style={{width: 980, marginTop: -280, borderRadius: 20, overflow: 'hidden', background: '#1e1f22',
         transform: `translateY(${(1 - enter) * 900 + drift}px) rotateX(${6 * (1 - zoom.p)}deg) rotateY(${-8 * (1 - zoom.p)}deg) scale(${push})`,
-        boxShadow: `0 0 0 3px ${theme.primary}99, 0 0 60px ${theme.primary}55, 0 60px 120px rgba(0,0,0,.8)`}}>
+        boxShadow: isLight(theme) ? `0 0 0 2px ${line(theme)}, ${softShadow}` : `0 0 0 3px ${theme.primary}99, 0 0 60px ${theme.primary}55, 0 60px 120px rgba(0,0,0,.8)`}}>
         <div style={{height: 70, display: 'flex', alignItems: 'center', gap: 14, padding: '0 22px', background: '#2b2d31'}}>
           {['#ff5f57', '#febc2e', '#28c840'].map((c) => <div key={c} style={{width: 18, height: 18, borderRadius: 9, background: c}} />)}
           <div style={{flex: 1, marginLeft: 18, height: 42, borderRadius: 21, background: '#1e1f22', display: 'flex', alignItems: 'center', padding: '0 20px',
@@ -153,10 +158,10 @@ const Element: React.FC<{el: CollageElement; theme: Theme; style: Style; delay: 
     const origin = e.transformOrigin;
     const op = e.opacity as number;
     if (el.kind === 'logo') {
-      return <div style={{transform: t, transformOrigin: origin, opacity: op}}><Img src={asset(el.src)} style={{height: height * 0.6, width: Math.min(height * 1.1, maxWidth), objectFit: 'contain', filter: neonLogo(color)}} /></div>;
+      return <div style={{transform: t, transformOrigin: origin, opacity: op}}><Img src={asset(el.src)} style={{height: height * 0.6, width: Math.min(height * 1.1, maxWidth), objectFit: 'contain', filter: neonLogo(color, theme)}} /></div>;
     }
     if (el.cut) {
-      return <div style={{transform: t, transformOrigin: origin, opacity: op}}><Img src={asset(el.src)} style={{height, maxWidth, objectFit: 'contain', filter: sticker(color, style)}} /></div>;
+      return <div style={{transform: t, transformOrigin: origin, opacity: op}}><Img src={asset(el.src)} style={{height, maxWidth, objectFit: 'contain', filter: sticker(color, style, isLight(theme))}} /></div>;
     }
     return (
       <div style={{transform: t, transformOrigin: origin, opacity: op, background: '#f4f1ea', padding: '18px 18px 70px', boxShadow: '12px 16px 0 rgba(0,0,0,.5)', position: 'relative'}}>
@@ -175,7 +180,7 @@ export const PhotoShot: React.FC<P> = ({shot, theme, style}) => (
         entry={shot.entry} />
     </AbsoluteFill>
     <div style={{position: 'absolute', top: 1110, left: 0, right: 0, textAlign: 'center'}}>
-      <Label text={shot.name} color={theme.primary} delay={8} style={style} />
+      <Label text={shot.name} color={theme.primary} delay={8} style={style} theme={theme} />
     </div>
   </AbsoluteFill>
 );
@@ -217,7 +222,7 @@ export const CollageShot: React.FC<P> = ({shot, theme, style}) => {
             <Element el={el} theme={theme} style={style} delay={i * 5} seed={`${el.src}${i}`} height={s.h} color={colors[i]}
               entry={shot.entry} side={s.x < 540 ? -1 : 1}
               maxWidth={Math.min(s.w, 2 * Math.min(s.x, 1080 - s.x) - 40)} />
-            {el.label ? <Label text={el.label} color={colors[i]} delay={i * 5 + 8} style={style}
+            {el.label ? <Label text={el.label} color={colors[i]} delay={i * 5 + 8} style={style} theme={theme}
               maxWidth={Math.min(s.w, 2 * Math.min(s.x, 1080 - s.x) - 40)} /> : null}
           </div>
         );

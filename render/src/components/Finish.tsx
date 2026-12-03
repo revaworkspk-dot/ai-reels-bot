@@ -1,11 +1,13 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {Theme} from '../types';
+import {isLight} from '../light';
 
 /** Final "colorist" layer: film grain, scanlines, vignette. */
 export const Finish: React.FC<{theme?: Theme}> = ({theme}) => {
   const f = useCurrentFrame();
   const seed = f % 12;
+  if (isLight(theme)) return null; // clean print look: no grain, scanlines or vignette
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       {theme?.scanlines === false ? null : <AbsoluteFill style={{

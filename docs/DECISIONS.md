@@ -266,3 +266,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     🔁 New cut-out (a different hero object, never paper), ✏️ Change with my comment (words / cut-out / backdrop),
     🖼️ No cut-out (words on the backdrop). The first beat and the A/B cover images change together. New reels never
     use a sheet of paper/document as the cover hero (it reads as an empty white panel).
+104. **Shortlist look = Swiss editorial (light)** (owner: "too dark… brighten the channel"; quiz: Swiss editorial,
+    light backgrounds, bright real Dubai photo behind the cover words, serif for cover words only). Renderer light
+    mode (theme.mode = "light", src/light.ts): white/grey paper, ink text, navy #1E3A8A + amber #E8B04B, no glows,
+    grain or vignette, captions on white chips, bold sans titles (headFont body), cover = bright real photo of
+    `cover.place` with the words on a white card, light end slate with a dark logo. Old champagne-navy theme kept in
+    look.json -> previous_theme_dark. AI channel unchanged (no mode set). Long stat numbers now shrink to fit (all channels).

@@ -78,7 +78,7 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
 - **Channel #2 Shortlist Consultancy (Dubai/Gulf) is LIVE** in `channels/shortlist/` (Discord `#shortlist`): UAE-safe
   bible, "From our desk" persona, navy/gold look with Cormorant + Inter, RSS scout sources, rotating CTA + disclaimers.
   Voice: **the owner's own cloned voice** `7fG9SDkQA4X1OmQsITpL` (was Titan; alternatives in `docs/channels/shortlist-voices.md`).
-  Discord `#shortlist` is connected. Palette: champagne navy.
+  Discord `#shortlist` is connected. Look: **Swiss editorial (light)** - renderer light mode (`render/src/light.ts`, theme.mode), bright place photo on covers (decision 104; old champagne navy in look.json `previous_theme_dark`).
   **Waiting for the owner**: first reel review, Meta keys (`…_SHORTLIST`), legal check on UAE Media Council licensing. Go-live checklist at the top of `docs/channels/shortlist-dubai.md`.
 - Also planned: **map flights** (`docs/MAP_FLIGHTS.md`) - OpenStreetMap-based zoom-to-place shots ONLY, and only
   after a proof of concept the owner approves (no Earth Studio, no Google 3D tiles).
