@@ -272,3 +272,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     grain or vignette, captions on white chips, bold sans titles (headFont body), cover = bright real photo of
     `cover.place` with the words on a white card, light end slate with a dark logo. Old champagne-navy theme kept in
     look.json -> previous_theme_dark. AI channel unchanged (no mode set). Long stat numbers now shrink to fit (all channels).
+105. **Repository made public** (owner, 2026-12-03: "lets open our repos for better processing"), reversing the earlier
+    "never open the repo" rule after the risks were explained (playbook + run logs + history become public). Before:
+    full-history scan found no committed keys; no workflow can be triggered by outsiders (only dispatch/schedule/push).
+    Gains: 4-core GitHub runners (renders use all cores) and unlimited Actions minutes. Rule from now on: never commit
+    a key, never print one in a log.

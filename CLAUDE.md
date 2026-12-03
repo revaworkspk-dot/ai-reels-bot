@@ -7,12 +7,13 @@ Problems seen in real reels and their fixes (engine vs channel): `docs/LESSONS.m
 Per-reel QA/frame-review notes accumulate in R2 `state/<channel>/lessons.jsonl` (read via a workflow log).
 
 ## What this is
-A **private** (never open the repo - the playbook must not be copied) cloud-only bot that makes retention-optimised
+A **public** repo (owner opened it on 2026-12-03 for 4-core runners + unlimited minutes - decision 105; keys stay in GitHub Secrets, never commit one) cloud-only bot that makes retention-optimised
 AI-topic Shorts/Reels, controlled from Discord `#reels` (server "Reva Reels"). Owner is in Pakistan (PKT).
 Nothing runs on the owner's PC. English only for now (multilingual parked for later).
 
 ## Stack (all cloud)
-- GitHub Actions (private repo, 2-core runners, ~2,000 free min/month) runs every job.
+- GitHub Actions (public repo: 4-core runners, unlimited free minutes) runs every job. Renders use `--concurrency=$(nproc)`.
+  Run logs are public: never print secrets, tokens or unpublished private data in a log.
 - Claude Code headless on the owner's **Max subscription** via `CLAUDE_CODE_OAUTH_TOKEN` (no API key).
   Models per agent in `channels/ai/profile.json` → `claude_models` (currently **opus** for scout, writer, critic).
 - ElevenLabs Pro (credits): voice `eleven_v3`, **Titan** library voice (`channels/ai/profile.json`), images
