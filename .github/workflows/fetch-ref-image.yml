@@ -1,0 +1,61 @@
+name: Fetch reference image (Wikimedia)
+
+# Downloads one freely licensed Wikimedia Commons image on GitHub's runner and commits it,
+# with its licence + author, under brand/<...>/ref/. Used for mocks (Claude's sandbox is
+# rate-limited by Wikimedia). Free: no ElevenLabs credits.
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: 'Commons file name, e.g. Seneca-berliner-antikensammlung-1.jpg'
+        required: true
+      dest:
+        description: 'Folder under brand/ to save into'
+        required: false
+        default: 'brand/mindonion/ref'
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch + commit
+        env:
+          FILE: ${{ inputs.file }}
+          DEST: ${{ inputs.dest }}
+        run: |
+          case "$DEST" in brand/*) ;; *) echo "dest must be under brand/"; exit 1;; esac
+          case "$DEST" in *..*) echo "bad dest"; exit 1;; esac
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          mkdir -p "$DEST"
+          python3 - <<'PY'
+          import json, os, re, urllib.parse, urllib.request
+          f, dest = os.environ["FILE"].removeprefix("File:"), os.environ["DEST"]
+          ua = {"User-Agent": "ReelsBot/1.0 (https://github.com/revaworkspk-dot/ai-reels-bot)"}
+          q = urllib.parse.urlencode({"action": "query", "format": "json", "titles": "File:" + f, "prop": "imageinfo",
+                                      "iiprop": "url|extmetadata|size", "iiurlwidth": 1600})
+          d = json.load(urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + q, headers=ua)))
+          ii = next(iter(d["query"]["pages"].values()))["imageinfo"][0]
+          m = ii.get("extmetadata", {})
+          strip = lambda s: re.sub(r"<[^>]+>", "", s or "").strip()
+          lic = strip(m.get("LicenseShortName", {}).get("value"))
+          if not re.search(r"public domain|^pd|cc0|cc by", lic, re.I):
+              raise SystemExit(f"Licence not allowed: {lic!r}")
+          url = ii.get("thumburl") or ii["url"]
+          safe = re.sub(r"[^A-Za-z0-9._-]", "_", f)
+          data = urllib.request.urlopen(urllib.request.Request(url, headers=ua)).read()
+          open(os.path.join(dest, safe), "wb").write(data)
+          info = {"file": f, "licence": lic, "author": strip(m.get("Artist", {}).get("value")),
+                  "credit": strip(m.get("Credit", {}).get("value")), "source": ii.get("descriptionurl"), "image_url": url}
+          json.dump(info, open(os.path.join(dest, safe + ".json"), "w"), indent=2)
+          print(json.dumps(info, indent=2), f"\nsaved {len(data)} bytes")
+          PY
+          for i in 1 2 3; do
+            git add "$DEST" && git commit -qm "Reference image: $FILE (Wikimedia, licence in .json)" || break
+            git push -q origin HEAD:main && break
+            git fetch -q origin main && git rebase -q origin/main
+          done
