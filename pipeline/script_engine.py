@@ -118,6 +118,43 @@ def replan(script: dict) -> tuple[dict, dict]:
     return fixed, out
 
 
+def apply_edits(script: dict, spec: dict) -> tuple[dict, list[str]]:
+    """The owner's exact wording, applied in code - no agent rewrites anything.
+      {"replace": [["old text", "new text"], ...]}  each old text must appear exactly once in the narration
+      {"narration": "full new narration, [tags] included"}  replaces the whole voiceover
+    Beats are patched in place when every change sits inside one beat; otherwise the critic re-splits the beats
+    around the locked narration (replan). Returns (script, notes)."""
+    import copy
+    out, notes = copy.deepcopy(script), []
+    if spec.get("narration"):
+        out["narration"] = spec["narration"].strip()
+        notes.append("whole narration replaced word for word")
+        need_split = True
+    else:
+        need_split = False
+        for old, new in spec.get("replace") or []:
+            n = out["narration"].count(old)
+            if n != 1:
+                raise ValueError(f"'{old[:60]}' appears {n} times in the narration - it must appear exactly once")
+            out["narration"] = out["narration"].replace(old, new)
+            hits = [b for b in out["beats"] if old in b["text"]]
+            if len(hits) == 1:
+                hits[0]["text"] = hits[0]["text"].replace(old, new)
+            else:
+                need_split = True
+            notes.append(f"replaced '{old[:60]}' -> '{new[:60]}'")
+            if out.get("lesson") and old in out["lesson"]:
+                out["lesson"] = out["lesson"].replace(old, new)
+    if need_split or spoken_words(" ".join(b["text"] for b in out["beats"])) != spoken_words(out["narration"]):
+        locked = out["narration"]
+        out, critic = replan({**out})
+        out["narration"] = locked
+        if spoken_words(" ".join(b["text"] for b in out["beats"])) != spoken_words(locked):
+            raise ValueError("could not fit the new narration into beats without changing words")
+        notes.append("beats re-split around the new wording (words locked)")
+    return out, notes
+
+
 def spoken_words(text: str) -> list[str]:
     return TAG.sub(" ", text).split()
 

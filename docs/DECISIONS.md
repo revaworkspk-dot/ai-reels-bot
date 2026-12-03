@@ -251,3 +251,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 98. **Storyboard comment can make a graphic** (owner: "add the document graphic option to the comment box"). ✏️ Redo
     with my comment can now turn a shot into a document (stamp + seal), checklist, steps or comparison graphic - free.
     A split shot keeps its numbering (later halves continue the same graphic via `offset`, no cut).
+99. **Owner's exact words, applied in code** (owner: "we should literally be able to paste a whole script… exact word
+    for word replacements"). In the Claude session: workflow make-reel, mode script, `script_url` + `edits` JSON -
+    `{"replace": [["old", "new"]]}` (each old text must appear exactly once) or `{"narration": "<full script with
+    [tags]>"}`. No writer/critic rewrites words; beats are patched in place, or re-split around the locked words.

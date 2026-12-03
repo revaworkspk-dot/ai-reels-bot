@@ -133,6 +133,18 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
     return final
 
 
+def edit_stage(script: dict, spec: dict) -> dict:
+    """Owner's exact wording (pasted here in the Claude session): apply it in code, post the script card."""
+    final, notes = se.apply_edits(script, spec)
+    final["caption_full"] = full_caption(final)
+    save("script.json", final)
+    summary("## ✍️ Owner edit\n\n" + "\n".join(f"- {n}" for n in notes) + f"\n\n> {final['narration']}\n")
+    discord.script(final, {"verdict": "owner edit (exact words)", "notes": notes,
+                           "verification": script.get("verification", "confirmed"),
+                           "verification_note": script.get("verification_note", "")}, se.validate(final))
+    return final
+
+
 def replan_stage(script: dict, music_run: str = "") -> dict:
     """Same script, new pictures: the critic re-plans the shots under today's rules (narration locked), then the usual
     script card. Approve records a new voice over the kept music (music_run) - see voice_stage."""
@@ -590,6 +602,7 @@ def main() -> int:
     ap.add_argument("--focus", default="")
     ap.add_argument("--count", type=int, default=5)
     ap.add_argument("--script-file", default="", help="reuse an approved script.json instead of writing a new one")
+    ap.add_argument("--edits", default="", help="with --script-file: JSON of the owner's exact edits (replace pairs or a whole narration)")
     ap.add_argument("--replan", action="store_true", help="with --script-file: same narration, new shot plan (current rules)")
     ap.add_argument("--no-ai-video", action="store_true")
     ap.add_argument("--remember", action="store_true", help="only record the covered topic (run after a successful render)")
@@ -606,6 +619,9 @@ def main() -> int:
         save("script.json", script)
         if a.replan:
             replan_stage(script, music_run=a.music_run)
+            return 0
+        if a.edits:
+            edit_stage(script, json.loads(a.edits))
             return 0
     elif a.revise_url:
         script = script_stage(None, "", revise=requests.get(a.revise_url, timeout=30).json(), feedback=a.feedback)
