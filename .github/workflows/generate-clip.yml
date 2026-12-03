@@ -21,6 +21,10 @@ on:
         type: choice
         options: ['4', '6', '8']
         default: '6'
+      start_frame:
+        description: 'Video only: repo path of an image to use as the first frame (blank = none)'
+        required: false
+        default: ''
       audio:
         description: 'Let the video model add its own sound'
         type: boolean
@@ -42,10 +46,12 @@ jobs:
         env:
           PROMPT: ${{ inputs.prompt }}
           MODEL: ${{ inputs.model }}
+          START_FRAME: ${{ inputs.start_frame }}
         run: |
           ARGS="--kind ${{ inputs.kind }} --duration ${{ inputs.duration }}"
           [ -n "$MODEL" ] && ARGS="$ARGS --model $MODEL"
           [ "${{ inputs.audio }}" = "true" ] && ARGS="$ARGS --audio"
+          [ -n "$START_FRAME" ] && ARGS="$ARGS --start-frame $START_FRAME"
           python pipeline/gen_clip.py $ARGS --prompt "$PROMPT"
       - name: Publish links (R2)
         if: always()
