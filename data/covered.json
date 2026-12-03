@@ -111,5 +111,14 @@
     "hook_style": "pov",
     "caption_style": null,
     "series": "AI vs JOBS"
+  },
+  {
+    "title": "Nvidia + SpaceX: AI data centers in orbit",
+    "pillar": "news",
+    "date": "2026-12-03",
+    "format": "countdown",
+    "hook_style": "bold_claim",
+    "caption_style": null,
+    "series": ""
   }
 ]
