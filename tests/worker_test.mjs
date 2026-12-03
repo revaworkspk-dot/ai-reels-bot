@@ -24,6 +24,7 @@ globalThis.fetch = async (url, init = {}) => {
   calls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : null });
   if (String(url).includes("topics.json")) return new Response(JSON.stringify({ topics: [{ id: 142, title: "T", status: "suggested", scout_run: "55", idx: 2 }] }));
   if (String(url).includes("last_reel.json")) return new Response(JSON.stringify({ run_id: "777", title: "Reel T" }));
+  if (String(url).includes("script.json")) return new Response(JSON.stringify({ narration: "[curious] Old words here for the test script." }));
   if (String(url).includes("inputs.json")) return new Response(JSON.stringify({ mode: "voice", channel: "ai", topic: "", script_url: "u" }));
   return new Response("{}", { status: 200 });
 };
@@ -128,6 +129,16 @@ r = await send(btn("sbgo|900"));
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "render", channel: "ai" });
 r = await send(btn("sbk|900|3"));
 assert.equal(dispatched(r).length, 0);
+// --- ✍️ Edit words: pre-filled box, exact words dispatched
+r = await send(btn("edit|777"));
+assert.equal(r.json.type, 9);
+{ const t = r.json.data.components[0].components[0];
+  assert.equal(t.value, "[curious] Old words here for the test script.");
+  assert.ok(r.json.data.title.length <= 45 && t.label.length <= 45 && t.placeholder.length <= 100); }
+r = await send({ type: 5, channel_id: "123", member: { user: { username: "fahad" } },
+  data: { custom_id: "editm|777", components: [{ type: 1, components: [{ custom_id: "text", value: "[warm] New\nexact   words for the reel." }] }] } });
+assert.deepEqual(dispatched(r)[0].inputs, { mode: "script", script_url: "https://m/reels/777/script.json",
+  edits: JSON.stringify({ narration: "[warm] New exact words for the reel." }), channel: "ai" });
 writeFileSync(file.replace("index.mjs", "index2.mjs"), readFileSync(join(root, "worker/src/index.js"), "utf8").replace('import MAP from "./channels.json";', `const MAP = ${JSON.stringify(map)};`));
 const worker2 = (await import(file.replace("index.mjs", "index2.mjs"))).default;
 {

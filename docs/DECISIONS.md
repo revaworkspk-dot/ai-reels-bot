@@ -259,3 +259,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     already used in the reel (URL + 64-bit perceptual hash), and 🔁 Redo on a real-photo card returns the next
     different photo from that shot's search (free).
 101. **Storyboard taps are queued, never dropped; Render stays at the bottom** (owner: "fix both and render").
+102. **✍️ Edit words button on every script card** (owner: "how do I use your version from Discord"). Opens a text box
+    pre-filled with the narration (tags included); the submitted text becomes the script word for word (same `edits`
+    path as the Claude session). Both channels - AI golden re-captured for the extra button.

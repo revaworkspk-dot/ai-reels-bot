@@ -47,7 +47,7 @@ permanent numbers **#T-101…** → pick → script card (verification badge ✅
 my-take, 🎵 emotion, 🐄 stickers, 📍 location) → ✅ Approve → **voice preview with composed music** →
 ✅ Voice good → (channels with `"storyboard": true`, i.e. Shortlist: a Discord thread with one card per shot - Keep / Redo / Redo with my comment / Real photo, then 🎬 Render; `pipeline/storyboard.py`, workflow input `board`) → video (covers A/B) → 🚀 Publish now / 🗓️ US prime / UK evening / PK evening.
 `/topics [status]`, `/pick <n>`, `/pause`, `/resume`, `/status`, `/profile`, `/dial …`. `/fix at:<s> change:<image|photo|redo> [text] [reel]` repairs one shot of the latest reel (R2 `state/<ch>/last_reel.json`). Retry re-runs with saved inputs on latest code.
-Owner's exact wording (paste a whole script, or word-for-word replacements) is applied in code: make-reel `mode=script`, `script_url=<reel>/script.json`, `edits={"replace":[["old","new"]]}` or `{"narration":"..."}` - never send exact edits as `feedback` (the writer/critic rewrite other lines).
+Owner's exact wording - from Discord via the ✍️ Edit words button on a script card, or pasted here (a whole script or word-for-word replacements) - is applied in code: make-reel `mode=script`, `script_url=<reel>/script.json`, `edits={"replace":[["old","new"]]}` or `{"narration":"..."}` - never send exact edits as `feedback` (the writer/critic rewrite other lines).
 
 ## Owner's decisions (keep these)
 - Approval gates at topic, script, voice, video. Owner approves; nothing publishes without a tap.

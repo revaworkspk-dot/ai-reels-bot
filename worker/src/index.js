@@ -203,6 +203,15 @@ async function onButton(i, env, ctx) {
     case "cover":
       ctx.waitUntil(dispatch(env, "set-cover.yml", { run_id: rid, choice: arg, channel: ch.id }));
       return reply(`🖼️ **${who}** picked **Cover ${String(arg).toUpperCase()}** - it'll be used when this reel is published.`, false);
+    case "edit": {
+      // ✍️ Edit words: a text box pre-filled with the script's narration (tags included); the owner's text is used word for word
+      const sc = await (await fetch(media(env, rid, "script.json"))).json().catch(() => null);
+      if (!sc?.narration) return reply("I couldn't load this script - try again in a minute.");
+      return json({ type: MODAL, data: { custom_id: `editm|${rid}`, title: "Edit the script (exact words)",
+        components: [{ type: 1, components: [{ type: 4, custom_id: "text", style: 2, required: true, min_length: 20, max_length: 4000,
+          label: "Narration - change anything", value: String(sc.narration).slice(0, 4000),
+          placeholder: "Keep voice tags like [curious] [serious] [warm] where you want them" }] }] } });
+    }
     // ---- storyboard: one card per shot (custom_id sb*|<board>|<shot index>)
     case "sbk":
       return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n✅ **Kept** by ${who}`.slice(0, 2000), components: [] } });
@@ -237,7 +246,15 @@ async function onModal(i, env, ctx) {
   if (ch.live === false) return notLive(ch);
   const [action, rid, arg] = i.data.custom_id.split("|");
   const who = i.member?.user?.username || i.user?.username || "someone";
-  const text = String(i.data.components?.[0]?.components?.[0]?.value || "").replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
+  const raw = String(i.data.components?.[0]?.components?.[0]?.value || "");
+  if (action === "editm") {  // exact words: one line, nothing else rewritten
+    const narration = raw.replace(/\s+/g, " ").trim().slice(0, 4000);
+    if (narration.length < 20) return reply("That script is empty - nothing changed.");
+    ctx.waitUntil(dispatch(env, "make-reel.yml", { mode: "script", script_url: `${env.MEDIA_BASE}/reels/${ch.storage}${rid}/script.json`,
+      edits: JSON.stringify({ narration }), channel: ch.id }));
+    return reply(`✍️ **${who}** edited the script. A new card with exactly these words lands here in ~3 min - nothing else is rewritten.`, false);
+  }
+  const text = raw.replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
   if (!text || !["sbcm", "sbpm"].includes(action)) return reply("Nothing to do.");
   const kind = action === "sbcm" ? "comment" : "photo";
   ctx.waitUntil(dispatch(env, "make-reel.yml", { mode: "full", resume_run_id: rid, board: `shot:${arg}:${kind}`, feedback: text, channel: ch.id }));

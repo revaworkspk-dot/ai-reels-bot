@@ -130,6 +130,7 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
          buttons=[_btn("✅ Approve → voice preview", f"approve|{rid}", 3),
                   _btn("✏️ Weak hook", f"revise|{rid}|hook"), _btn("✏️ Too long", f"revise|{rid}|long"),
                   _btn("✏️ Check facts", f"revise|{rid}|facts"), _btn("✨ Polish", f"revise|{rid}|polish"),
+                  _btn("✍️ Edit words", f"edit|{rid}", 1),
                   _btn("🔄 Different topic", "rescout|0", 4)])
 
 

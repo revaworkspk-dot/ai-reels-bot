@@ -248,6 +248,12 @@
      {
       "components": [
        {
+        "custom_id": "edit|777",
+        "label": "✍️ Edit words",
+        "style": 1,
+        "type": 2
+       },
+       {
         "custom_id": "rescout|0",
         "label": "🔄 Different topic",
         "style": 4,
