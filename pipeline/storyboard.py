@@ -120,8 +120,10 @@ def card(board: str, i: int, n: int, edl: dict, script: dict, note: str = "", ch
     text = (f"**Shot {n}** · {s['start']:.1f}s · {src}\n> {line or '(no voice)'}"
             + (f"\n⚠️ **Checker:** {note}" if note else "\n✅ Checker: looks fine")
             + (f"\n🔄 {changed}" if changed else ""))
-    if s.get("type") in ("cover",):
-        return text[:2000], [discord._btn("✅ Keep", f"sbk|{board}|{i}", 3)]
+    if s.get("type") in ("cover",):  # words + hero cut-out + texture: change the parts, not a picture
+        return text[:2000], [discord._btn("✅ Keep", f"sbk|{board}|{i}", 3), discord._btn("🔁 New cut-out", f"sbr|{board}|{i}"),
+                             discord._btn("✏️ Change with my comment", f"sbc|{board}|{i}", 1),
+                             discord._btn("🖼️ No cut-out", f"sbn|{board}|{i}")]
     return text[:2000], [discord._btn("✅ Keep", f"sbk|{board}|{i}", 3), discord._btn("🔁 Redo", f"sbr|{board}|{i}"),
                          discord._btn("✏️ Redo with my comment", f"sbc|{board}|{i}", 1),
                          discord._btn("📷 Real photo instead", f"sbp|{board}|{i}")]

@@ -182,6 +182,75 @@ def _set_picture(edl: dict, i: int, new: dict) -> None:
     twin_cuts(edl, i, old_src)
 
 
+COVER_SCHEMA = {"type": "object", "properties": {
+    "text": {"type": "string", "description": "new cover words (2-4 words, UPPERCASE, one *highlighted* word) or empty to keep"},
+    "hero": {"type": "string", "enum": ["keep", "new", "none"], "description": "the cut-out: keep it, a new object, or none"},
+    "object": {"type": "string", "description": "hero=new: ONE recognisable physical thing tied to the story, as a photo query - never a sheet of paper, document or letter"},
+    "texture": {"type": "string", "description": "a backdrop from the channel list, or empty to keep"},
+    "note": {"type": "string"}}, "required": ["hero", "note"]}
+
+
+def _cover_files(update: dict) -> None:
+    """The video's first beat and the A/B cover images share the cover design: change them together."""
+    for lay in ("a", "b"):
+        f = GEN / f"cover-{lay}.json"
+        if f.exists():
+            c = json.loads(f.read_text())
+            for k, v in update.items():
+                if v is None:
+                    c.pop(k, None)
+                else:
+                    c[k] = v
+            f.write_text(json.dumps(c))
+
+
+def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> dict:
+    sh = edl["shots"][i]
+    cov = sh.setdefault("cover", {})
+    textures = list(mr.PROFILE["look"].get("cover_textures") or [])
+    if kind == "nohero":
+        plan = {"hero": "none", "note": "cover without the cut-out: words on the backdrop"}
+    elif kind == "redo":
+        plan = {"hero": "new", "object": "", "note": "a different cut-out"}
+    else:
+        from pipeline.claude_cli import run_agent
+        plan = run_agent("checker", (
+            f"A reel cover (thumbnail) needs changing. Story: {script.get('title', '')}. Lesson: {script.get('lesson', '')}\n"
+            f"Current cover words: {cov.get('text', '')}. Hero cut-out: {(script.get('cover') or {}).get('object', '') or 'none'}. "
+            f"Backdrop textures available: {', '.join(textures)}.\nOwner's comment: \"{feedback}\"\n"
+            "Change only what the comment asks for."), COVER_SCHEMA, tools="Read", timeout=300,
+            system="You turn a video owner's comment into a precise cover change.", max_turns=4)
+    upd: dict = {}
+    if plan.get("text"):
+        upd["text"] = mr.no_tags(plan["text"])
+    if plan.get("texture") in textures:
+        r = R.texture(plan["texture"], GEN / f"cover_texture_{plan['texture']}", el=mr.ElevenLabs())
+        if r and r.get("src"):
+            upd["texture"] = f"gen/{r['src']}"
+    if plan.get("hero") == "none":
+        upd["person"] = None
+    elif plan.get("hero") == "new":
+        base = (script.get("cover") or {}).get("object", "")
+        query = plan.get("object") or f"{base} close-up" if base else plan.get("object", "")
+        if not query or R.DOCUMENTS.search(query) or re.search(r"\b(paper|sheet|letter|deed)\b", query, re.I):
+            query = {"marble": "golden key", "dirhams": "stack of dirham banknotes", "port": "shipping container",
+                     "towers": "glass office tower model"}.get(next((t for t in textures if t in str(cov.get("texture", ""))), ""), "golden key")
+        r = R.sticker(query, GEN / f"cover_object_{abs(hash(query)) % 10000}", el=mr.ElevenLabs())
+        if r and r.get("src") and not R.blank_box(PUB / f"gen/{r['src']}"):
+            upd["person"] = f"gen/{r['src']}"
+        else:
+            return {"_note": f"no clean cut-out for '{query}' - try ✏️ with another object, or 🖼️ No cut-out."}
+    if not upd:
+        return {"_note": "nothing to change on the cover - say which words, cut-out or backdrop to change."}
+    for k, v in upd.items():
+        if v is None:
+            cov.pop(k, None)
+        else:
+            cov[k] = v
+    _cover_files(upd)
+    return {str(i): plan.get("note") or "cover changed"}
+
+
 def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     """Storyboard change for ONE shot (by index): redo / comment / photo. Returns {shot index: what changed}."""
     from pipeline import assets as A
@@ -193,6 +262,8 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     if not 0 <= i < len(edl["shots"]):
         return {"_note": "that shot no longer exists"}
     sh = edl["shots"][i]
+    if sh.get("type") == "cover":
+        return apply_cover(edl, script, i, kind, feedback)
     b = _beat_of(sh, script)
     words = edl.get("words") or []
     line = " ".join(w["text"] for w in words if sh["start"] <= w["start"] < sh["end"])

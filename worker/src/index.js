@@ -218,6 +218,9 @@ async function onButton(i, env, ctx) {
     case "sbr":
       ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: `shot:${arg}:redo` }));
       return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who} asked for a new attempt - queued; this card updates in ~3 min (changes run one after another, none is dropped).`.slice(0, 2000) } });
+    case "sbn":  // cover: words on the texture only
+      ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: `shot:${arg}:nohero` }));
+      return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who}: cover without the cut-out - queued; this card updates in ~3 min.`.slice(0, 2000) } });
     case "sbc":
     case "sbp":
       return json({ type: MODAL, data: { custom_id: `${action}m|${rid}|${arg}`, title: action === "sbc" ? "What should change in this shot?" : "Real photo of…",

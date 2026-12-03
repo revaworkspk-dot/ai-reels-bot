@@ -542,6 +542,9 @@ def cover_assets(script: dict) -> dict | None:
             r = A.person_photo(c["person"], GEN / "cover_person")
             if r and R.single_subject(GEN / Path(r["src"]).name):
                 out["person"] = f"gen/{r['src']}"
+        if c.get("object") and re.search(r"\b(paper|sheet|document|letter|deed|certificate|contract|form)s?\b", c["object"], re.I):
+            print(f"cover hero '{c['object']}' skipped: a sheet of paper looks empty on a cover - words on the backdrop")
+            c = {**c, "object": ""}
         if not out.get("person") and c.get("object"):  # default hero: the thing the story is about
             r = R.sticker(c["object"], GEN / "cover_object", el=ElevenLabs())
             if r:

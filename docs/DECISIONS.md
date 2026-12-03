@@ -262,3 +262,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 102. **✍️ Edit words button on every script card** (owner: "how do I use your version from Discord"). Opens a text box
     pre-filled with the narration (tags included); the submitted text becomes the script word for word (same `edits`
     path as the Claude session). Both channels - AI golden re-captured for the extra button.
+103. **Cover card in the storyboard can be changed** (owner: "why does checker give no option to redo this"). Buttons:
+    🔁 New cut-out (a different hero object, never paper), ✏️ Change with my comment (words / cut-out / backdrop),
+    🖼️ No cut-out (words on the backdrop). The first beat and the A/B cover images change together. New reels never
+    use a sheet of paper/document as the cover hero (it reads as an empty white panel).

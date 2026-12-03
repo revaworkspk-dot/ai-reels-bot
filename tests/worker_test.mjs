@@ -125,6 +125,8 @@ assert.equal(r.json.type, 7);
 // a button inside the storyboard thread: the thread's parent decides the channel
 r = await send({ ...btn("sbr|900|3", "thread-1"), channel: { id: "thread-1", parent_id: "999", type: 11 } });
 assert.equal(dispatched(r)[0].inputs.channel, "demo");
+r = await send(btn("sbn|900|0"));
+assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "shot:0:nohero", channel: "ai" });
 r = await send(btn("sbgo|900"));
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "render", channel: "ai" });
 r = await send(btn("sbk|900|3"));
