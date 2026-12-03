@@ -208,7 +208,7 @@ async function onButton(i, env, ctx) {
       return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n✅ **Kept** by ${who}`.slice(0, 2000), components: [] } });
     case "sbr":
       ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: `shot:${arg}:redo` }));
-      return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who} asked for a new attempt - this card updates in ~3 min.`.slice(0, 2000) } });
+      return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who} asked for a new attempt - queued; this card updates in ~3 min (changes run one after another, none is dropped).`.slice(0, 2000) } });
     case "sbc":
     case "sbp":
       return json({ type: MODAL, data: { custom_id: `${action}m|${rid}|${arg}`, title: action === "sbc" ? "What should change in this shot?" : "Real photo of…",
@@ -241,7 +241,7 @@ async function onModal(i, env, ctx) {
   if (!text || !["sbcm", "sbpm"].includes(action)) return reply("Nothing to do.");
   const kind = action === "sbcm" ? "comment" : "photo";
   ctx.waitUntil(dispatch(env, "make-reel.yml", { mode: "full", resume_run_id: rid, board: `shot:${arg}:${kind}`, feedback: text, channel: ch.id }));
-  return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who}: “${text}” - this card updates in ~3 min.`.slice(0, 2000) } });
+  return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who}: “${text}” - queued; this card updates in ~3 min (changes run one after another, none is dropped).`.slice(0, 2000) } });
 }
 
 export default {

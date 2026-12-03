@@ -258,3 +258,4 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 100. **One reel never shows the same photo twice** (owner: "three repetitive cards"). Real-photo searches skip images
     already used in the reel (URL + 64-bit perceptual hash), and 🔁 Redo on a real-photo card returns the next
     different photo from that shot's search (free).
+101. **Storyboard taps are queued, never dropped; Render stays at the bottom** (owner: "fix both and render").

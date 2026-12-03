@@ -1,4 +1,6 @@
 name: Make reel
+# storyboard jobs carry their board in the run name, so later changes can wait for earlier ones (see 'Wait for earlier')
+run-name: ${{ inputs.board != '' && inputs.resume_run_id != '' && format('Make reel · board {0} · {1}', inputs.resume_run_id, inputs.board) || 'Make reel' }}
 
 on:
   workflow_dispatch:
@@ -102,8 +104,10 @@ permissions:
   actions: read
 
 # Reels run in parallel (each run has its own files in R2 under reels/<run_id>/; other channels: reels/<channel>/<run_id>/).
-concurrency:  # storyboard changes to one reel run one after another, so each builds on the last
-  group: ${{ inputs.board != '' && inputs.resume_run_id != '' && format('board-{0}', inputs.resume_run_id) || format('make-reel-{0}', github.run_id) }}
+# No shared concurrency group: GitHub keeps only ONE waiting run per group and cancels the rest, which dropped owner
+# taps. Storyboard jobs queue themselves instead (step "Wait for earlier changes to this storyboard").
+concurrency:
+  group: make-reel-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -163,6 +167,19 @@ jobs:
           else
             pip install -r pipeline/requirements.txt
           fi
+      - name: Wait for earlier changes to this storyboard (each change builds on the last; none is dropped)
+        if: inputs.board != '' && inputs.resume_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          me=${{ github.run_id }}; tag="board ${{ inputs.resume_run_id }} ·"
+          for i in $(seq 1 120); do
+            older=$(gh api "repos/${{ github.repository }}/actions/workflows/make-reel.yml/runs?per_page=50" \
+              --jq "[.workflow_runs[] | select(.id < $me and .status != \"completed\" and (.display_title | contains(\"$tag\")))] | length")
+            [ "${older:-0}" = "0" ] && exit 0
+            echo "waiting for $older earlier change(s) to this storyboard…"; sleep 15
+          done
+          echo "::warning::waited 30 min for earlier storyboard changes - continuing"
       - name: Reuse media from a previous run
         if: inputs.resume_run_id != ''
         env:

@@ -54,3 +54,5 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Storyboard Redo ran as the AI channel and crashed | Buttons in a thread report the thread id - Worker now maps a thread to its parent channel; shot spec 'shot:<i>:<kind>' parsed | Engine | 96 |
 | Storyboard comment box 'didn't respond' | Discord limits modal labels to 45 chars - label shortened, example moved to the placeholder; test checks the limits | Engine | 96 |
 | Same real photo on three storyboard cards (Jafza searches all fell through to one usable image); 🔁 Redo couldn't change a photo | Photo picker skips any photo already in the reel (URL + perceptual fingerprint); 🔁 Redo on a real photo gives the next different one from the same search | Engine | 100 |
+| Owner's quick storyboard taps silently cancelled (GitHub keeps one waiting run per concurrency group) | Storyboard jobs named "board <id> · <change>" and wait for earlier ones themselves - nothing is dropped | Engine | 101 |
+| 🎬 Render button got lost in the thread after changes | After every change the Render message is deleted and re-posted at the bottom with the change count | Engine | 101 |

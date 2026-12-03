@@ -151,6 +151,20 @@ def _msg(content: str, buttons: list) -> dict:
     return {"content": content, "components": discord._rows(buttons), "allowed_mentions": {"parse": []}}
 
 
+def render_message(board: str, state: dict) -> dict:
+    n = state.get("changes", 0)
+    return _msg("🎬 When the pictures look right, render the video (~10 min)."
+                + (f"\n🔄 {n} shot change(s) so far - the latest version of every card is used." if n else ""),
+                [discord._btn("🎬 Render the video", f"sbgo|{board}", 3)])
+
+
+def move_render_to_bottom(board: str, state: dict) -> None:
+    """Keep the 🎬 Render button as the last message of the thread: delete the old one, post a fresh one."""
+    if state.get("final"):
+        _api("DELETE", f"/channels/{state['thread']}/messages/{state['final']}", {})
+    state["final"] = _api("POST", f"/channels/{state['thread']}/messages", render_message(board, state)).get("id", "")
+
+
 def post() -> int:
     edl = json.loads((GEN / "edl.json").read_text())
     script = json.loads((WORK / "script.json").read_text())
@@ -199,12 +213,14 @@ def update() -> int:
         text, btns = card(board, i, order.index(i) + 1 if i in order else i + 1, edl, script, notes.get(i, ""), changed[str(i)])
         _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(i)]}", _msg(text, btns),
              [files[i]] if i in files else [])
+    state["changes"] = state.get("changes", 0) + len(idx)
     if not idx:  # nothing could be changed: say so on the card that was asked about
         shot = os.environ.get("SHOT", "").removeprefix("shot:").split(":")[0]
         if shot in state.get("cards", {}):
             _api("POST", f"/channels/{state['thread']}/messages", _msg(
                 f"⚠️ Shot {order.index(int(shot)) + 1 if int(shot) in order else shot}: "
                 + (changed.get("_note") or "nothing could be changed - try ✏️ with a comment or 📷 with search words."), []))
+    move_render_to_bottom(board, state)  # last, so the 🎬 Render button is always the newest message
     (WORK / "board.json").write_text(json.dumps(state))
     return 0
 
