@@ -21,8 +21,13 @@ DEFS=f'''<defs>
  <feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0 0.1  0 0 0 0.16 0"/></filter>
 <filter id="fib"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.5" numOctaves="2" seed="9"/>
  <feColorMatrix values="0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0.10 0"/></filter>
-</defs>'''
+<radialGradient id="glow"><stop offset="0" stop-color="#FFF6D6" stop-opacity="1"/><stop offset="0.25" stop-color="#FFD36B" stop-opacity="0.95"/><stop offset="0.6" stop-color="#F2A93B" stop-opacity="0.35"/><stop offset="1" stop-color="#F2A93B" stop-opacity="0"/></radialGradient></defs>'''
 def heart(x,y,s,fill):
+    return (f'<g transform="translate({x},{y+85*s}) scale({1.2*s})">'
+      '<circle cx="0" cy="-70" r="75" fill="url(#glow)" opacity="0.8"/>'
+      '<g filter="url(#cut)"><path d="M0,-104 C10,-86 20,-70 14,-56 C10,-46 -10,-46 -14,-56 C-20,-70 -10,-86 0,-104Z" fill="#F29A2E"/>'
+      '<path d="M0,-84 C5,-74 9,-64 6,-56 C3,-51 -3,-51 -6,-56 C-9,-64 -5,-74 0,-84Z" fill="#FFE08A"/></g></g>')
+def _old(x,y,s,fill):
     return f'<path filter="url(#cut)" fill="{fill}" transform="translate({x},{y}) scale({s})" d="M0,30 C-55,-5 -45,-55 -15,-55 C-5,-55 0,-45 0,-38 C0,-45 5,-55 15,-55 C45,-55 55,-5 0,30Z"/>'
 def sprout(x,y,c1="#5E8F4E",c2="#7DB067"):
     return (f'<path filter="url(#cut)" fill="{c1}" d="M{x},{y} C{x-10},{y-70} {x-70},{y-120} {x-95},{y-150} C{x-40},{y-140} {x+5},{y-90} {x+8},{y}Z"/>'
