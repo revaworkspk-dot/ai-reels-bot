@@ -39,7 +39,18 @@ jobs:
           q = urllib.parse.urlencode({"action": "query", "format": "json", "titles": "File:" + f, "prop": "imageinfo",
                                       "iiprop": "url|extmetadata|size", "iiurlwidth": 1600})
           d = json.load(urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + q, headers=ua)))
-          ii = next(iter(d["query"]["pages"].values()))["imageinfo"][0]
+          page = next(iter(d["query"]["pages"].values()))
+          if "imageinfo" not in page:   # not found: list candidates (treat the input as a search)
+              q = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
+                                          "gsrsearch": re.sub(r"\.\w+$", "", f).replace("-", " ").replace("_", " "), "gsrlimit": 15,
+                                          "prop": "imageinfo", "iiprop": "extmetadata|size"})
+              s = json.load(urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + q, headers=ua)))
+              for p in s.get("query", {}).get("pages", {}).values():
+                  x = p.get("imageinfo", [{}])[0]
+                  print("CANDIDATE |", p["title"], "|", x.get("width"), "x", x.get("height"), "|",
+                        re.sub(r"<[^>]+>", "", x.get("extmetadata", {}).get("LicenseShortName", {}).get("value", "")))
+              raise SystemExit("File not found - candidates listed above")
+          ii = page["imageinfo"][0]
           m = ii.get("extmetadata", {})
           strip = lambda s: re.sub(r"<[^>]+>", "", s or "").strip()
           lic = strip(m.get("LicenseShortName", {}).get("value"))
