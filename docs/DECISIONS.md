@@ -302,3 +302,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     and nobody-tells-you. Engine writer + critic (check 14): never speak the structure (number one, first/second,
     step one, before/after, then/now, myth/reality labels) and no stock AI phrases ("here's the thing", "but here's
     the twist", "let that sink in", "the result?", "buckle up"…); order and contrasts go on screen instead.
+110. **The story picks the format; a free check backs up the human-voice rule** (owner: "put in all the solutions you
+    proposed", follow-up to 109). The format used to be drawn at random before the writer saw the story, forcing a
+    shape onto it; now the writer gets every format that fits the pillar (recently used ones marked, so rotation only
+    breaks ties) and chooses the one that matches the story's real shape, and critic check 8 now asks "does the
+    format fit" instead of "was the requested format followed". AI format briefs no longer quote template lines the
+    model copied ("It started with…", "This just happened."). `script_engine.signposts` counts spoken structure and
+    stock phrases in code (free); a hit goes back to the critic once with the exact phrases, like the other
+    structural checks. Engine change: Shortlist gets the format choice and the check too.

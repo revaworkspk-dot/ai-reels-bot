@@ -427,3 +427,12 @@ def test_revoice_refits_the_edit_to_the_new_take(tmp_path, monkeypatch):
     assert edl["words"][3]["start"] == 1.8 and edl["words"][3].get("emphasis")
     assert abs((edl["shots"][2]["end"] - edl["shots"][2]["start"]) - 3.8) < 0.01  # the end slate keeps its length
     assert edl["durationSec"] == edl["shots"][-1]["end"]
+
+
+def test_signposts_flag_scaffolding_not_natural_speech():
+    from pipeline import script_engine as se
+    assert se.signposts("Number one is the scary one. Here's the thing: it lies.")
+    assert se.signposts("First, he wired it. Second, it talked.")
+    assert se.signposts("Before, cars needed keys. Now, a chatbot starts it.")
+    assert not se.signposts("After the crash he rebuilt the Jeep. [excited] It starts when he buckles up.")
+    assert not se.signposts("The first car he wired was a 1994 Jeep.")

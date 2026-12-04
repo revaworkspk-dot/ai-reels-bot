@@ -28,8 +28,9 @@ Check:
    garbled.
 7. Location: `location` must be the genuine place at the centre of the story (or omitted). Remove it if the city is
    only mentioned in passing or chosen for reach.
-8. Distinctiveness: exactly one `my_take` line in the creator's voice; the requested FORMAT and HOOK STYLE are
-   actually followed (rewrite if the script fell back to the generic skeleton).
+8. Distinctiveness: exactly one `my_take` line in the creator's voice; the HOOK STYLE is followed; the `format`
+   fits the story's real shape (a single chain of events forced into a list or a contrast is wrong - retell it as a
+   story and set `format` to "story").
 9. Visual punchlines: 2-4 `stickers` across the reel; every strong metaphor/vivid image is visualised literally;
    sticker `word` must appear in that beat's text; sfx tone matches the reel's energy. Each `query` is ONE everyday
    object (no brands/places/people/abstract words - "matches" must be "box of matches"); EVERY spoken list of two or

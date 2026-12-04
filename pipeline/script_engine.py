@@ -47,14 +47,19 @@ def pick_style(pillar: str) -> dict:
     recent = json.loads(COVERED.read_text())[-4:] if COVERED.exists() else []
     used = {k: {c.get(k) for c in recent} for k in ("format", "hook_style", "caption_style")}
     fmts = [f for f, v in FORMATS["formats"].items() if pillar in v["pillars"]] or list(FORMATS["formats"])
-    fmt = random.choice([f for f in fmts if f not in used["format"]] or fmts)
+    # The writer picks the format that fits the story's real shape; these are only its options. Formats the last few
+    # reels used come last and are marked, so rotation breaks ties without forcing a list onto a single story.
+    fresh = [f for f in fmts if f not in used["format"]]
+    fmt = random.choice(fresh or fmts)  # fallback if the writer returns no valid choice
+    options = [fmt] + [f for f in fresh if f != fmt] + [f for f in fmts if f not in fresh and f != fmt]
     hooks = list(FORMATS["hook_styles"])
     hook = random.choice([h for h in hooks if h not in used["hook_style"]] or hooks)
     caps = PROFILE["look"]["caption_styles"]
     cap = random.choice([c for c in caps if c not in used["caption_style"]] or caps)
     off = set((profile.load().get("dials") or {}).get("series_off") or [])  # /dial series off <name>
     series = {k: v for k, v in FORMATS["series"].items() if pillar in v["pillars"] and k not in off}
-    return {"format": fmt, "hook_style": hook, "caption_style": cap, "series_options": series}
+    return {"format": fmt, "format_options": options, "recent_formats": used["format"] & set(fmts),
+            "hook_style": hook, "caption_style": cap, "series_options": series}
 
 
 def write(topic: dict | str) -> dict:
@@ -62,13 +67,20 @@ def write(topic: dict | str) -> dict:
     pillar = topic.get("pillar", DEFAULT_PILLAR) if isinstance(topic, dict) else DEFAULT_PILLAR
     st = pick_style(pillar)
     series_txt = "\n".join(f'- "{k}": use when {v["when"]}' for k, v in st["series_options"].items()) or "- none"
+    fmt_txt = "\n".join(f"- {f}: {FORMATS['formats'][f]['brief']}"
+                         + (" (used by a recent reel - pick it only if it clearly fits best)" if f in st["recent_formats"] else "")
+                         for f in st["format_options"])
     task = (f"Write the reel for this topic:\n{t}\n\n"
-            f"FORMAT: {st['format']} - {FORMATS['formats'][st['format']]['brief']}\n"
+            f"FORMAT - research the story first, then choose the ONE format below that matches its real shape. "
+            f"A single chain of events is a story: never invent a numbered list or a before/after that the facts "
+            f"don't have. Set `format` to the name you chose.\n{fmt_txt}\n"
             f"HOOK STYLE: {st['hook_style']} - {FORMATS['hook_styles'][st['hook_style']]}\n"
             f"SERIES (set `series` to one of these only if it genuinely fits, else leave empty):\n{series_txt}\n"
-            f"Set `format` and `hook_style` to the values above.")
+            f"Set `hook_style` to the value above.")
     out = run_agent("writer", task, schemas.SCRIPT)
-    out["format"], out["hook_style"], out["caption_style"] = st["format"], st["hook_style"], st["caption_style"]
+    if out.get("format") not in st["format_options"]:
+        out["format"] = st["format"]
+    out["hook_style"], out["caption_style"] = st["hook_style"], st["caption_style"]
     return out
 
 
@@ -159,6 +171,31 @@ def spoken_words(text: str) -> list[str]:
     return TAG.sub(" ", text).split()
 
 
+# Phrases where the narration announces its own structure instead of telling the story (owner: "pointless before,
+# number one and after - not really human"). Free check in code; a hit sends the script back to the Critic once.
+SIGNPOSTS = [
+    r"\bnumber (one|two|three|four|five|1|2|3|4|5)\b",
+    r"(?:^|[.!?]\s+)(first|second|third|fourth|finally|lastly)\b[,:]",
+    r"\b(firstly|secondly|thirdly)\b",
+    r"\bhere'?s the (thing|twist|kicker|catch|crazy part|wild part|scary part|best part)\b",
+    r"\bhere'?s (why|what|how)\b",
+    r"\b(let'?s|let me) (break (it|this) down|explain|dive in|unpack)\b",
+    r"\b(but )?that'?s not all\b", r"\bplot twist\b", r"\bbuckle up\b", r"\bit (all )?started with\b",
+    r"\bthe (best|craziest|scariest|wildest) part\?", r"\bstep (one|two|three|1|2|3)\b",
+    r"\blet that sink in\b", r"\bthe (result|catch)\?", r"\bgame[- ]changer\b", r"\bin a world where\b",
+    r"(?:^|[.!?]\s+)(myth|reality)\s*[:.,]",
+]
+
+
+def signposts(narration: str) -> list[str]:
+    text = " ".join(spoken_words(narration))
+    hits = [m.group(0).strip(" .!?") for p in SIGNPOSTS for m in re.finditer(p, text, re.I)]
+    starts = {w.lower() for w in re.findall(r"(?:^|[.!?]\s+)(Before|After|Now|Then)\b", text)}
+    if "before" in starts and starts & {"after", "now"}:
+        hits.append("sentences opening with 'Before' ... 'After/Now'")
+    return hits
+
+
 def validate(script: dict) -> list[str]:
     """Cheap structural checks done in code (free) after the Critic."""
     problems = []
@@ -176,4 +213,8 @@ def validate(script: dict) -> list[str]:
         problems.append("more than one stat beat")
     if sum(b["shot"] == "ai_video" for b in script["beats"]) > 1:
         problems.append("more than one ai_video beat")
+    if hits := signposts(script["narration"]):
+        problems.append("narration announces its structure instead of telling the story ("
+                        + "; ".join(f'"{h}"' for h in hits) + ") - rewrite those lines so the content itself moves "
+                        "the story on, as a person would tell it; keep every fact and the word count")
     return problems

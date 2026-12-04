@@ -1,9 +1,9 @@
 {
   "formats": {
-    "story":        {"pillars": ["news", "dark_side", "explainer"], "brief": "Cold open in the middle of the action, then rewind: 'It started with…'. Narrative arc with a twist."},
-    "myth_reality": {"pillars": ["conspiracy", "explainer"], "brief": "Correct a belief everyone has, said naturally ('Everyone thinks X - it's actually Y'), never 'Myth:/Reality:' labels. Bust 2 myths, end on the one thing still unexplained."},
-    "breaking":     {"pillars": ["news"], "brief": "Urgent news-flash energy: 'This just happened.' What, why it matters, what happens next."},
-    "investigation":{"pillars": ["conspiracy", "dark_side", "explainer"], "brief": "Question-led: pose a mystery, follow 2-3 clues with evidence, end on the open question."}
+    "story":        {"pillars": ["news", "dark_side", "explainer"], "brief": "A true story told in the order it happened, the way you'd tell a friend: open on the most gripping moment, fill in how it got there, land the twist. The events carry it - no announced structure."},
+    "myth_reality": {"pillars": ["conspiracy", "explainer"], "brief": "Open on a belief most viewers hold, then show with evidence why it is wrong - in plain speech, never as labels. Bust 1-2 beliefs, end on the one thing still unexplained."},
+    "breaking":     {"pillars": ["news"], "brief": "Something just happened: say what it is straight away, why it matters to the viewer, and what comes next. Urgent but plain."},
+    "investigation":{"pillars": ["conspiracy", "dark_side", "explainer"], "brief": "Open on a mystery the viewer wants solved, follow 2-3 pieces of evidence, end on the open question."}
   },
   "hook_styles": {
     "shock_stat": "Open with a shocking specific number.",
