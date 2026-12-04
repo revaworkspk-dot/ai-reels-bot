@@ -404,7 +404,8 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
             return {str(i): note or "page captured again"}
         return {"_note": f"the page {feedback} could not be captured - try 📷 with search words."}
     if kind in ("photo", "logo"):
-        r = R.real_photo(feedback, "", GEN / f"beat{i}_fix", used=used_photos(edl, but=i)) if kind == "photo" else None
+        r = R.real_photo(feedback, b.get("domain", ""), GEN / f"beat{i}_fix", used=used_photos(edl, but=i),
+                         line=mr.se.TAG.sub("", line)) if kind == "photo" else None  # the beat's official site first
         r = r if r and r.get("src") else None
         if r:
             _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": r.get("cut", False), "source": r.get("source")})
