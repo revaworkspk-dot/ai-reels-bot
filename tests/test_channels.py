@@ -450,3 +450,10 @@ def test_banned_phrases_one_list_in_prompts_and_code():
         import re
         example = label.split('"')[1].split(" / ")[0].split(" … ")[0].rstrip(",:?")
         assert re.search(rx, example + ("?" if rx.endswith("\\?") else ","), re.I) or "Finally" in label, label
+
+
+def test_question_answer_pairs_at_most_one_after_hook():
+    from pipeline import script_engine as se
+    hook_q = "Can you skip the passport desk? Smart Gates take residents. "
+    assert not se.signposts(hook_q + "Planning a trip? Scan your passport first.")
+    assert se.signposts(hook_q + "Unsure? Scan it. Setting up this winter? That's what we map.")

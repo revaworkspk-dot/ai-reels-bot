@@ -182,6 +182,8 @@ def signposts(narration: str) -> list[str]:
     starts = {w.lower() for w in re.findall(r"(?:^|[.!?]\s+)(Before|After|Now|Then)\b", text)}
     if "before" in starts and starts & {"after", "now"}:
         hits.append("sentences opening with 'Before' ... 'After/Now'")
+    if len(qa := voice_rules.qa_pairs(text)) > 1:
+        hits.append(f"{len(qa)} 'Question? Answer.' pairs ({' / '.join(qa)}) - keep at most one after the hook")
     return hits
 
 

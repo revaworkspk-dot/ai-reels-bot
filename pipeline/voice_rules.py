@@ -27,12 +27,23 @@ PHRASES: list[tuple[str, str]] = [
     ('"game-changer"', r"\bgame[- ]changer\b"),
     ('"in a world where"', r"\bin a world where\b"),
 ]
-# Checked separately in code (needs two sentences): one sentence opening "Before…" and another "After…"/"Now…".
+# Checked separately in code (need the whole narration):
 BEFORE_AFTER = '"Before, … After/Now, …" sentence pairs'
+QA_PAIRS = ('more than one short "Question? Answer." pair after the hook ("Unsure? Scan your passport…", '
+            '"Setting up this winter? That\'s what we map…") - the hook may ask, the rest of the script at most once')
+SHORT_QUESTION = r"(?:^|(?<=[.!?…]))\s*([^.!?…]{1,60}\?)(?=\s+\S)"  # a question of up to ~8 words, then more speech
 
 PATTERNS = [rx for _, rx in PHRASES]
 
 
 def prompt_text() -> str:
     """The spoken examples, for the Writer/Critic prompts."""
-    return ", ".join([label for label, _ in PHRASES] + [BEFORE_AFTER])
+    return ", ".join([label for label, _ in PHRASES] + [BEFORE_AFTER, QA_PAIRS])
+
+
+def qa_pairs(text: str) -> list[str]:
+    """Short rhetorical 'Question? Answer.' pairs after the first sentence (the hook may be a question)."""
+    import re
+    qs = [m.group(1).strip() for m in re.finditer(SHORT_QUESTION, text) if len(m.group(1).split()) <= 8]
+    first = re.split(r"(?<=[.!?…])\s+", text.strip(), maxsplit=1)[0].strip()
+    return [q for q in qs if q != first]

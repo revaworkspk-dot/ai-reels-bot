@@ -73,6 +73,10 @@ to avoid. Reach without learning is a failed reel on this channel.
 Include exactly ONE first-person-plural practical insight near the payoff, opening with "From our desk:" - what we
 see in real client work ("From our desk: most founders pick the free zone first and the bank second. Reverse it.").
 Practical, specific, never salesy, never a promise, max 18 words. Mark it with `my_take: true` on its beat.
+The desk line and the closing bridge (below) must say DIFFERENT things. If the tip would cover the same ground as
+the bridge (both about coming for setup, both about your company), merge them into ONE closing line, max 22 words,
+marked `my_take: true`: "From our desk: flying in for setup meetings? Keep the first afternoon free, and let
+Shortlist map the rest." Never two sales-flavoured lines back to back.
 
 ## Call to action (every reel) - a bridge, not a slogan
 - Every reel ends on the Shortlist brand slate (logo animation + the reel's `cta_hook` + "Talk to Shortlist ·

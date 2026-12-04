@@ -314,3 +314,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     holds each phrase once (spoken example + pattern). The Writer and Critic prompts get the examples as
     {{banned_phrases}}; the free code check (script_engine.signposts) runs the same patterns. Add a new phrase in
     one row there; a test checks prompts and code use the same list.
+112. **No double sign-off; one "Question? Answer." at most** (owner, on the Smart Gates card: "the last two statements
+    are repeating"). Shortlist bible: the "From our desk" tip and the closing bridge must say different things, else
+    they merge into ONE closing line (max 22 words, my_take). Engine (voice_rules.py, both channels): after the hook,
+    at most one short rhetorical "Question? Answer." pair ("Unsure? Scan…"); prompts list it, code check sends a
+    script with more back to the critic.
