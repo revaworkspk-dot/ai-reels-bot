@@ -60,3 +60,6 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Shortlist felt dark and dated ("old classic corroded surfaces") | Swiss editorial light mode in the renderer + bright real place photo on covers | Shortlist (+ engine light mode) | 104 |
 | "11,000+" ran off both edges | Stat numbers shrink to fit the frame by length | Engine | 104 |
 | Script read like notes: bare prices ('Seven hundred dirhams.'), spoken Myth/Reality/First-Second labels, unknown acronyms (ORN/BRN) | Shortlist 'Writing for the ear' rules; Polish can't add numbers/labels/acronyms; acronyms spoken in full, shown short on screen | Shortlist | 106 |
+| Publish said "🚀 Published" (green) even when every platform failed; job stayed green | ❌/⚠️ titles, plain reasons, retry button for failed platforms only, job exits red | Engine | 107 |
+| Wrong-place real photos (Festival City / Gulfood stand for Jafza) | Claude checks each real photo against the search + spoken line before use | Engine | 107 |
+| A make-reel run sat 47 min in "Install Python deps" (apt-get ffmpeg hung) | scripts/apt-install.sh: 4-min cap per try, 3 tries; playwright deps install capped | Engine | 107 |

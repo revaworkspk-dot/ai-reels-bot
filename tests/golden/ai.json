@@ -472,9 +472,9 @@
     "content": "",
     "embeds": [
      {
-      "color": 3800852,
+      "color": 16756768,
       "description": "➖ YouTube Shorts: keys not set\n➖ Instagram Reels: keys not set\n➖ Facebook Reels: keys not set",
-      "title": "🚀 Published: The AI That Lied"
+      "title": "➖ Not published (no keys set): The AI That Lied"
      }
     ]
    },
@@ -1090,6 +1090,7 @@
   "HEAD https://media.reva-works.com/reels/555/cover.png",
   "https://media.reva-works.com/reels/555/script.json",
   "HEAD https://media.reva-works.com/reels/555/cover.png",
+  "https://media.reva-works.com/reels/555/published.json",
   "https://media.reva-works.com/state/breaking_seen.json",
   "https://media.reva-works.com/state/topics.json",
   "https://media.reva-works.com/reels/444/voice.mp3",

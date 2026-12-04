@@ -48,6 +48,37 @@ def check_sticker(path: Path, query: str) -> tuple[bool, str]:
     return bool(out.get("ok")), str(out.get("what", ""))[:80]
 
 
+PHOTO_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "ok": {"type": "boolean", "description": "false only if the photo clearly shows something other than what was asked"},
+        "what": {"type": "string", "description": "what the photo actually shows (place / thing / any readable name), max 12 words"},
+    },
+    "required": ["ok", "what"],
+}
+
+
+def check_photo(path: Path, query: str, line: str = "") -> tuple[bool, str]:
+    """(ok, what): is this real photo of `query`, or of somewhere/something else (Festival City or a Gulfood stand
+    for 'Jafza')? Raises if the checker is unavailable - the caller decides."""
+    path = Path(path).resolve()
+    said = f" while the narrator says: \"{line[:300]}\"" if line else ""
+    task = (f"Image file: {path}\n\nThis real photo was found by searching '{query}'. It will be shown full screen{said}.\n"
+            "Answer ok=false if ANY of these is true:\n"
+            "- readable signs, logos, banners or captions name a DIFFERENT place, company, event or product than the search "
+            "(e.g. 'Dubai Festival City' or 'Gulfood' when the search is a free zone);\n"
+            "- it is clearly a different kind of thing (an exhibition stand, a shopping mall, a hotel lobby, a stadium, a "
+            "food stall) than the search names;\n"
+            "- it is not a photo of a real scene: a map, a diagram, a poster, a page of text, a logo, a collage, a "
+            "screenshot, a watermarked stock preview;\n"
+            "- it is mostly blurry, very dark, or a tiny detail nobody could recognise.\n"
+            "Otherwise ok=true: a plausible photo of the searched place/thing passes even if you cannot be sure it is exactly "
+            "that one (many offices and skylines look alike). In 'what', say what is visible and any readable name.")
+    out = run_agent("checker", task, PHOTO_SCHEMA, tools="Read", timeout=240, system=SYSTEM,
+                    add_dirs=(str(path.parent),), max_turns=4)
+    return bool(out.get("ok")), str(out.get("what", ""))[:100]
+
+
 def zones(path: Path) -> list[dict]:
     """Normalised (0-1) boxes of readable text, faces and the key subject in a full-frame background image."""
     path = Path(path).resolve()

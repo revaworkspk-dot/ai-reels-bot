@@ -77,6 +77,7 @@ def post(content: str = "", embeds: list | None = None, buttons: list[dict] | No
 
 
 GREEN = int(PROFILE["look"]["theme"]["primary"].lstrip("#"), 16)  # embed colour = the channel's primary colour
+RED, AMBER = 0xFF3355, 0xFFB020  # failed / partly done
 PILLAR_EMOJI = {k: v.get("emoji", "•") for k, v in PROFILE["pillars"].items()}
 
 

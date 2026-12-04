@@ -282,3 +282,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     ID, where to apply); every fact a full sentence; no spoken Myth/Reality/First-Second labels; little-known acronyms
     spoken in full and shown short on screen only; no empty recaps; critic's "heard once" test. Polish may never add
     numbers, labels or acronyms.
+107. **Honest publish results + photos checked by Claude + no stuck installs** (owner: "lets fix these three and park
+    the reel", 2026-12-04). Publish: Discord title says 🚀 Published / ⚠️ Partly published / ❌ Not published, each
+    failed platform with a plain reason (expired key, missing permission, limit, processing), a 🔁 Try again button
+    that only re-posts the failed platforms (published.json in R2 remembers what is live, so nothing posts twice), and
+    the GitHub job goes red. Real photos: Claude (checker model, Max subscription, ~4s) looks at each candidate before
+    use and skips another place/event/kind of thing, maps, posters, pages of text (up to 4 per search; none left -> the
+    usual AI picture; checker down -> accept as before). apt installs capped at 4 min with retries
+    (`scripts/apt-install.sh`) after a 47-minute hang.

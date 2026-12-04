@@ -1,0 +1,59 @@
+"""Real photos are looked at by Claude before use: a wrong-place photo is skipped, a checker outage never blocks."""
+from __future__ import annotations
+
+import io
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from pipeline import real_assets as R, vision  # noqa: E402
+
+
+def _jpg(color):
+    from PIL import Image
+    b = io.BytesIO()
+    Image.new("RGB", (800, 600), color).save(b, "JPEG")
+    return b.getvalue()
+
+
+class _R:
+    def __init__(self, data):
+        self.status_code, self.content = 200, data
+
+
+def _setup(monkeypatch, verdicts):
+    imgs = {"https://a/1.jpg": _jpg((200, 0, 0)), "https://b/2.jpg": _jpg((0, 0, 200))}
+    monkeypatch.setattr(R, "brave_images", lambda q, count=20: [])
+    monkeypatch.setattr(R, "openverse_images", lambda q: [{"img": u, "credit": "Openverse"} for u in imgs])
+    monkeypatch.setattr(R, "pexels_photos", lambda q: [])
+    monkeypatch.setattr(R.requests, "get", lambda url, **k: _R(imgs[url]))
+    monkeypatch.setattr(R, "dhash", lambda data: hash(data) & 0xFFFF_FFFF_FFFF_FFFF)
+    seen = []
+
+    def check(path, query, line=""):
+        seen.append((Path(path).exists(), query, line))
+        v = verdicts.pop(0)
+        if isinstance(v, Exception):
+            raise v
+        return v, "something"
+    monkeypatch.setattr(vision, "check_photo", check)
+    return seen
+
+
+def test_wrong_place_is_skipped(monkeypatch, tmp_path):
+    seen = _setup(monkeypatch, [False, True])
+    used = set()
+    r = R.real_photo("Jafza", "", tmp_path / "beat1", cut=False, used=used, line="Jafza is a free zone")
+    assert r and r["img"] == "https://b/2.jpg" and "https://a/1.jpg" in used
+    assert seen[0] == (True, "Jafza", "Jafza is a free zone") and len(seen) == 2
+
+
+def test_checker_outage_accepts(monkeypatch, tmp_path):
+    _setup(monkeypatch, [RuntimeError("claude down")])
+    assert R.real_photo("Jafza", "", tmp_path / "beat1", cut=False)["img"] == "https://a/1.jpg"
+
+
+def test_all_rejected_gives_none(monkeypatch, tmp_path):
+    _setup(monkeypatch, [False, False])
+    assert R.real_photo("Jafza", "", tmp_path / "beat1", cut=False) is None

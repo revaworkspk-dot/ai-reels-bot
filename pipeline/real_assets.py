@@ -635,9 +635,35 @@ def same_photo(h: int | None, used: set) -> bool:
     return h is not None and any(bin(h ^ u).count("1") <= 8 for u in used if u is not None)
 
 
-def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set | None = None) -> dict | None:
-    """Official site first (Brave site: search), then Wikimedia, Openverse, Pexels. Never unfiltered web photos."""
+PHOTO_CHECKS = 4  # Claude looks at up to this many candidates per search (~4s each, Max subscription - no credits)
+
+
+def _photo_ok(data: bytes, out: Path, query: str, line: str) -> bool:
+    """Claude looks at the photo before it is used (wrong-place photos: Festival City / Gulfood for 'Jafza').
+    If the checker itself is unavailable the photo is accepted, as before - a check outage never breaks a reel."""
+    from pipeline import vision
+    tmp = out.with_name(out.name + "_check.jpg")
+    try:
+        from PIL import Image
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        im.thumbnail((1280, 1280))
+        im.save(tmp, "JPEG", quality=85)
+        ok, what = vision.check_photo(tmp, query, line)
+        print(f"  photo check '{query}': {'OK' if ok else 'REJECTED'} - shows: {what}")
+        return ok
+    except Exception as e:  # noqa: BLE001
+        print(f"  photo check '{query}' unavailable ({str(e)[:120]}) -> accept")
+        return True
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set | None = None, line: str = "",
+               check: bool = True) -> dict | None:
+    """Official site first (Brave site: search), then Wikimedia, Openverse, Pexels. Never unfiltered web photos.
+    check=True: Claude looks at each candidate (up to PHOTO_CHECKS) and skips photos of another place/thing."""
     query = expand_aliases(query)
+    checks = 0
     candidates: list[tuple[str, str]] = []
     if domain:
         for it in brave_images(f"{query} site:{domain}"):
@@ -671,6 +697,14 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
         if same_photo(h, {u for u in used if isinstance(u, int)}):
             print(f"  already used in this reel: {img[:100]}")
             continue
+        if check and os.environ.get("PHOTO_CHECK", "1") != "0":
+            if checks >= PHOTO_CHECKS:
+                print(f"  photo '{query}': {PHOTO_CHECKS} candidates rejected - no real photo")
+                return None
+            checks += 1
+            if not _photo_ok(r.content, out, query, line):
+                used.add(img)  # never offered again in this reel
+                continue
         used.update({img, h})  # the caller's set: the next search in this reel skips this photo
         if cut:
             p, clean = cutout(r.content, out)

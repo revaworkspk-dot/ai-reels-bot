@@ -26,7 +26,7 @@ jobs:
           node-version: 22
       - run: npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
       - run: pip install -q -r pipeline/requirements.txt
-      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+      - run: command -v ffmpeg >/dev/null || scripts/apt-install.sh ffmpeg
       - name: Review
         run: |
           [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }

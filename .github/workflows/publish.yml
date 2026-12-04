@@ -54,6 +54,10 @@ jobs:
             [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
             python pipeline/publish.py --run "$RUN" --when "$WHEN"
           fi
+      - name: Tell Discord if the job itself broke (platform failures are already posted with ❌)
+        if: failure() && hashFiles('publish-out/reported') == ''
+        run: |
+          python -c "from pipeline import discord; discord.post(embeds=[{'title': '❌ Publish failed', 'color': discord.RED, 'description': 'Nothing was confirmed as posted. [Open run](' + discord.run_url() + ')'}])"
       - name: Save results
         if: always() && hashFiles('publish-out/published.json') != '' && inputs.run_id != ''
         env:

@@ -325,7 +325,8 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
             used = used_photos(edl, but=i)
             if sh.get("src") and (PUB / sh["src"]).exists():
                 used.add(R.dhash((PUB / sh["src"]).read_bytes()))
-            r = R.real_photo(b.get("query") or mr.se.TAG.sub("", line), b.get("domain", ""), GEN / f"beat{i}_redo", used=used)
+            r = R.real_photo(b.get("query") or mr.se.TAG.sub("", line), b.get("domain", ""), GEN / f"beat{i}_redo", used=used,
+                             line=mr.se.TAG.sub("", line))
             if r and r.get("src"):
                 _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": r.get("cut", False), "source": r.get("source")})
                 return {str(i): "a different real photo from the same search (free)"}

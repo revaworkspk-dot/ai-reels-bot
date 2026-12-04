@@ -157,13 +157,51 @@ def facebook(meta: dict) -> dict | None:
 
 
 # ------------------------------------------------------------------ orchestration
+def plain_error(err: str) -> str:
+    """The platform's error in words the owner can act on (the raw text stays in the run log)."""
+    e = err.lower()
+    if '"code": 190' in e or "access token" in e or "session has expired" in e or "invalid_grant" in e:
+        return "the key was refused (expired or wrong) - run the Meta keys check / renew the key"
+    if '"code": 10' in e or '"code": 200' in e or "permission" in e:
+        return "the key is missing a permission for this page/account"
+    if '"code": 4' in e or '"code": 17' in e or '"code": 32' in e or "rate limit" in e or "quota" in e:
+        return "the platform's limit was hit - try again in an hour"
+    if "processing error" in e or "timed out" in e or "timeout" in e:
+        return "the platform could not process the video - try again"
+    if "reel.mp4" in e or "404" in e:
+        return "the video file was not found for this reel"
+    return err[:200]
+
+
+def already_posted(run: str) -> dict:
+    """Platforms this reel is already live on (from an earlier tap), so a retry never posts it twice."""
+    try:
+        r = requests.get(f"{discord.REELS}/{run}/published.json", timeout=15)
+        prev = r.json().get("results", []) if r.status_code == 200 else []
+    except Exception:  # noqa: BLE001
+        prev = []
+    return {x["platform"]: x for x in prev if isinstance(x, dict) and x.get("url")}
+
+
 def publish_now(run: str) -> list[dict]:
-    meta = reel_meta(run)
+    try:
+        meta = reel_meta(run)
+    except Exception as e:  # noqa: BLE001 - e.g. the reel's files are missing
+        discord.post(embeds=[{"title": "❌ Not published", "color": discord.RED,
+                              "description": f"Reel {run}: could not read the reel ({plain_error(str(e))})."}])
+        OUT.mkdir(exist_ok=True)
+        (OUT / "reported").write_text("1")
+        print(f"reel {run}: {e}")
+        return [{"platform": "all", "error": str(e)[:300]}]
     results = []
+    done = already_posted(run)
     wanted = (PROFILE.get("publish") or {}).get("platforms") or ["youtube", "instagram", "facebook"]
     for key, name, fn in (("youtube", "YouTube Shorts", youtube), ("instagram", "Instagram Reels", instagram),
                           ("facebook", "Facebook Reels", facebook)):
         if key not in wanted:
+            continue
+        if name in done:
+            results.append({**done[name], "earlier": True})
             continue
         try:
             r = fn(meta)
@@ -172,18 +210,35 @@ def publish_now(run: str) -> list[dict]:
             results.append({"platform": name, "error": str(e)[:300]})
     OUT.mkdir(exist_ok=True)
     (OUT / "published.json").write_text(json.dumps({"run": run, "at": int(time.time()), "results": results}, indent=2))
+    if any(r.get("url") and not r.get("earlier") for r in results):  # saved now (also for scheduled slots), so a retry skips them
+        subprocess.run(["scripts/publish-to-r2.sh", f"{profile.reels_prefix(PROFILE)}/{run}", str(OUT / "published.json")],
+                       check=False, env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"})
     lines = []
     for r in results:
         if r.get("url"):
             extra = " (private - see setup notes)" if r.get("privacy") == "private" else ""
+            extra += " (already posted earlier)" if r.get("earlier") else ""
             lines.append(f"✅ **{r['platform']}**: {r['url']}{extra}")
         elif r.get("skipped"):
             lines.append(f"➖ {r['platform']}: {r['skipped']}")
         else:
-            lines.append(f"❌ {r['platform']}: {r.get('error')}")
-    if any(r.get("url") for r in results):
-        T.set_status(meta.get("topic_id"), "published", run, links=[r["url"] for r in results if r.get("url")])
-    discord.post(embeds=[{"title": f"🚀 Published: {meta['title'][:200]}", "description": "\n".join(lines), "color": discord.GREEN}])
+            lines.append(f"❌ **{r['platform']}**: {plain_error(r.get('error') or '')}")
+            print(f"{r['platform']} error: {r.get('error')}")
+    ok = [r for r in results if r.get("url")]
+    failed = [r for r in results if r.get("error")]
+    if ok:
+        T.set_status(meta.get("topic_id"), "published", run, links=[r["url"] for r in ok])
+    if failed and ok:
+        title, color = f"⚠️ Partly published: {meta['title'][:180]}", discord.AMBER
+    elif failed:
+        title, color = f"❌ Not published: {meta['title'][:180]}", discord.RED
+    elif ok:
+        title, color = f"🚀 Published: {meta['title'][:200]}", discord.GREEN
+    else:
+        title, color = f"➖ Not published (no keys set): {meta['title'][:180]}", discord.AMBER
+    buttons = [discord._btn("🔁 Try again (failed ones only)", f"publish|{run}|now", 1)] if failed else None
+    discord.post(embeds=[{"title": title, "description": "\n".join(lines), "color": color}], buttons=buttons)
+    (OUT / "reported").write_text("1")
     print("\n".join(lines))
     return results
 
@@ -215,13 +270,14 @@ def main() -> int:
     if a.due:
         q = load_queue()
         due = [i for i in q if i["slot"] == a.due]
+        failed = 0
         for item in due:
-            publish_now(item["run"])
+            failed += any(r.get("error") for r in publish_now(item["run"]))
         save_queue([i for i in q if i["slot"] != a.due])
-        print(f"{len(due)} queued reel(s) published for {a.due}")
-        return 0
+        print(f"{len(due)} queued reel(s) for {a.due}, {failed} with a failed platform")
+        return 1 if failed else 0  # the job shows red (❌) in GitHub too, not a false green
     if a.when == "now":
-        publish_now(a.run)
+        return 1 if any(r.get("error") for r in publish_now(a.run)) else 0
     else:
         q = [i for i in load_queue() if i["run"] != a.run] + [{"run": a.run, "slot": a.when, "added": int(time.time())}]
         save_queue(q)
