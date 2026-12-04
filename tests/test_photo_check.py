@@ -57,3 +57,10 @@ def test_checker_outage_accepts(monkeypatch, tmp_path):
 def test_all_rejected_gives_none(monkeypatch, tmp_path):
     _setup(monkeypatch, [False, False])
     assert R.real_photo("Jafza", "", tmp_path / "beat1", cut=False) is None
+
+
+def test_wikimedia_thumbnail_becomes_full_size():
+    t = "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Almas_Tower.png/60px-Almas_Tower.png?utm_source=x"
+    assert R.full_size(t) == "https://upload.wikimedia.org/wikipedia/commons/e/eb/Almas_Tower.png"
+    assert R.full_size("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/L.svg/120px-L.svg.png").endswith("/1280px-L.svg.png")
+    assert R.full_size("https://example.com/a.jpg") == "https://example.com/a.jpg"

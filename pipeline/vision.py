@@ -71,9 +71,14 @@ def check_photo(path: Path, query: str, line: str = "") -> tuple[bool, str]:
             "food stall) than the search names;\n"
             "- it is not a photo of a real scene: a map, a diagram, a poster, a page of text, a logo, a collage, a "
             "screenshot, a watermarked stock preview;\n"
-            "- it is mostly blurry, very dark, or a tiny detail nobody could recognise.\n"
-            "Otherwise ok=true: a plausible photo of the searched place/thing passes even if you cannot be sure it is exactly "
-            "that one (many offices and skylines look alike). In 'what', say what is visible and any readable name.")
+            "- it is mostly blurry, very dark, or a tiny detail nobody could recognise;\n"
+            "- the search names ONE specific building, tower, landmark or venue (e.g. 'Almas Tower', 'Burj Khalifa', "
+            "'DIFC Gate') and the photo does not clearly show that building as its main subject: an aerial of a whole "
+            "district, a construction site, a different tower, or an indoor scene does not count;\n"
+            "- it shows an event (ribbon-cutting, groundbreaking, signing, handshake, panel, award) and the spoken line "
+            "is not about that event.\n"
+            "Otherwise ok=true: for a general place or thing ('Dubai skyline', 'a free zone office', 'a port'), a plausible "
+            "photo passes. In 'what', say what is visible and any readable name.")
     out = run_agent("checker", task, PHOTO_SCHEMA, tools="Read", timeout=240, system=SYSTEM,
                     add_dirs=(str(path.parent),), max_turns=4)
     return bool(out.get("ok")), str(out.get("what", ""))[:100]

@@ -658,6 +658,22 @@ def _photo_ok(data: bytes, out: Path, query: str, line: str) -> bool:
         tmp.unlink(missing_ok=True)
 
 
+WIKI_THUMB = re.compile(r"^(https://upload\.wikimedia\.org/wikipedia/commons)/thumb/([0-9a-f]/[0-9a-f]{2}/[^/?]+)/\d+px-[^/?]+")
+
+
+def full_size(img: str) -> str:
+    """Wikimedia thumbnail links (".../thumb/e/eb/Almas_Tower.png/60px-Almas_Tower.png") -> the full-size file.
+    Openverse/Brave often hand out the 60px thumb; it failed the size check and the real Almas Tower photo was lost."""
+    img = img.replace("https://thumb.wikimedia.org/", "https://upload.wikimedia.org/")
+    m = WIKI_THUMB.match(img)
+    if not m:
+        return img
+    name = m.group(2).rsplit("/", 1)[1]
+    if name.lower().endswith(".svg"):  # an SVG needs a rendered PNG; 1280px is a standard Wikimedia size
+        return f"{m.group(1)}/thumb/{m.group(2)}/1280px-{name}.png"
+    return f"{m.group(1)}/{m.group(2)}"  # the original file (a bigger-than-original thumb returns 400)
+
+
 def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set | None = None, line: str = "",
                check: bool = True) -> dict | None:
     """Official site first (Brave site: search), then Wikimedia, Openverse, Pexels. Never unfiltered web photos.
@@ -679,6 +695,7 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
     print(f"photo '{query}': {len(candidates)} candidates")
     used = used if used is not None else set()
     for img, credit in candidates:
+        img = full_size(img)
         if img in used:
             continue
         hdrs = WIKI_UA if any(h in host(img) for h in ("wikimedia.org", "wikipedia.org", "flickr.com")) else UA
