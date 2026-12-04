@@ -5,7 +5,7 @@ import json
 import re
 
 from pipeline.claude_cli import run_agent
-from pipeline import dials, profile, schemas
+from pipeline import dials, profile, schemas, voice_rules
 
 PROFILE = profile.load()
 COVERED = profile.covered_file(PROFILE)  # data/covered.json for the AI channel, data/<channel>/covered.json otherwise
@@ -172,19 +172,8 @@ def spoken_words(text: str) -> list[str]:
 
 
 # Phrases where the narration announces its own structure instead of telling the story (owner: "pointless before,
-# number one and after - not really human"). Free check in code; a hit sends the script back to the Critic once.
-SIGNPOSTS = [
-    r"\bnumber (one|two|three|four|five|1|2|3|4|5)\b",
-    r"(?:^|[.!?]\s+)(first|second|third|fourth|finally|lastly)\b[,:]",
-    r"\b(firstly|secondly|thirdly)\b",
-    r"\bhere'?s the (thing|twist|kicker|catch|crazy part|wild part|scary part|best part)\b",
-    r"\bhere'?s (why|what|how)\b",
-    r"\b(let'?s|let me) (break (it|this) down|explain|dive in|unpack)\b",
-    r"\b(but )?that'?s not all\b", r"\bplot twist\b", r"\bbuckle up\b", r"\bit (all )?started with\b",
-    r"\bthe (best|craziest|scariest|wildest) part\?", r"\bstep (one|two|three|1|2|3)\b",
-    r"\blet that sink in\b", r"\bthe (result|catch)\?", r"\bgame[- ]changer\b", r"\bin a world where\b",
-    r"(?:^|[.!?]\s+)(myth|reality)\s*[:.,]",
-]
+# number one and after - not really human"). ONE list in pipeline/voice_rules.py, also shown to the Writer and Critic.
+SIGNPOSTS = voice_rules.PATTERNS
 
 
 def signposts(narration: str) -> list[str]:

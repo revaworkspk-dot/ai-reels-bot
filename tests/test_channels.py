@@ -436,3 +436,17 @@ def test_signposts_flag_scaffolding_not_natural_speech():
     assert se.signposts("Before, cars needed keys. Now, a chatbot starts it.")
     assert not se.signposts("After the crash he rebuilt the Jeep. [excited] It starts when he buckles up.")
     assert not se.signposts("The first car he wired was a 1994 Jeep.")
+
+
+def test_banned_phrases_one_list_in_prompts_and_code():
+    """Writer, Critic and the code check share ONE list (pipeline/voice_rules.py) - they can't drift apart."""
+    from pipeline import script_engine as se, voice_rules
+    assert se.SIGNPOSTS is voice_rules.PATTERNS
+    for ch in ("ai", "shortlist"):
+        p = profile.load(ch)
+        for role in ("writer", "critic"):
+            assert voice_rules.prompt_text() in profile.role_prompt(role, p)
+    for label, rx in voice_rules.PHRASES:  # every shown example is really caught by its pattern
+        import re
+        example = label.split('"')[1].split(" / ")[0].split(" … ")[0].rstrip(",:?")
+        assert re.search(rx, example + ("?" if rx.endswith("\\?") else ","), re.I) or "Finally" in label, label

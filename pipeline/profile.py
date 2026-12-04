@@ -127,8 +127,12 @@ def pillar_mix(p: dict | None = None) -> dict[str, int]:
 
 # ---------------------------------------------------------------- prompts
 def _prompt_vars(p: dict) -> dict:
+    if str(ROOT) not in sys.path:  # profile.py also runs as a plain script in workflows
+        sys.path.insert(0, str(ROOT))
+    from pipeline import voice_rules
     return {**{k: v for k, v in p["scout"].items() if isinstance(v, str)},
-            **{k: v for k, v in p.items() if isinstance(v, str)}, **(p.get("prompt_vars") or {})}
+            **{k: v for k, v in p.items() if isinstance(v, str)}, **(p.get("prompt_vars") or {}),
+            "banned_phrases": voice_rules.prompt_text()}  # engine-wide, one list (voice_rules.py)
 
 
 def render(text: str, p: dict) -> str:

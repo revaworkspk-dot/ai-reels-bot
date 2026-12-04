@@ -48,11 +48,9 @@ Check:
 12. Cover hero: `cover.object` names the physical thing the story is about; `cover.person` only for a globally
    recognisable figure who IS the story (remove local officials/lesser-known people from the cover).
 13. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
-14. Human voice: read the narration aloud in your head. Rewrite any line that speaks the structure ("number one",
-   "first/second/third", "step one", "before/after", "then/now", "myth/reality" used as labels) or uses a stock AI
-   phrase ("here's the thing", "here's the kicker", "but here's the twist", "let that sink in", "the result?", "the
-   catch?", "plot twist", "buckle up", "let's dive in", "game-changer", "in a world where"). Say it the way a person
-   would tell a friend; keep the facts and word count.
+14. Human voice: read the narration aloud in your head. Rewrite any line that speaks the structure as labels or uses
+   a stock AI phrase - none of these: {{banned_phrases}}. Say it the way a person would tell a friend; keep the
+   facts and word count.
 
 Never fix a weak source by adding a caveat or "according to" to the narration - remove such hedges if present.
 Instead set `verification`:

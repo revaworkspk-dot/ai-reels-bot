@@ -310,3 +310,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     model copied ("It started with…", "This just happened."). `script_engine.signposts` counts spoken structure and
     stock phrases in code (free); a hit goes back to the critic once with the exact phrases, like the other
     structural checks. Engine change: Shortlist gets the format choice and the check too.
+111. **One list of banned "AI template" phrases** (owner: "yes do the one list change"). `pipeline/voice_rules.py`
+    holds each phrase once (spoken example + pattern). The Writer and Critic prompts get the examples as
+    {{banned_phrases}}; the free code check (script_engine.signposts) runs the same patterns. Add a new phrase in
+    one row there; a test checks prompts and code use the same list.
