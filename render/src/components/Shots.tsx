@@ -10,13 +10,13 @@ import {TakeawayShot} from './Takeaway';
 import {OutroShot} from './Outro';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 import {card, ink, isLight, line, paper, softShadow, textOn} from '../light';
+import {outline} from './Outline';
 
 type P = {shot: Shot; dur: number; theme: Theme; style?: 'paper' | 'neon'};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
-const printOutline = 'drop-shadow(0 0 0 #fff) drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 24px 30px rgba(17,20,24,0.25))';
-const neonOutline = (c: string) =>
-  `drop-shadow(0 0 2px ${c}) drop-shadow(0 0 3px ${c}) drop-shadow(0 0 22px ${c}) drop-shadow(0 30px 40px rgba(0,0,0,0.6))`;
+// One SVG filter each (Outline.tsx) - chained CSS drop-shadows were ~10x slower to render.
+const cutOutline = (theme: Theme, c: string) => (isLight(theme) ? outline('print') : outline('glow', c));
 
 /** Full-bleed graded image (b-roll, generated visuals). */
 export const ImageShot: React.FC<P> = ({shot, dur, theme}) => (
@@ -156,7 +156,8 @@ export const CutoutShot: React.FC<P> = ({shot, dur, theme}) => {
       <div style={{position: 'absolute', left: 0, right: 0, top: 170, height: 900, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
         transform: e ? `${e.transform} scale(${s})` : `translateY(${(1 - enter) * 300}px) scale(${s})`,
         transformOrigin: e?.transformOrigin, opacity: e ? (e.opacity as number) : enter}}>
-        <Img src={asset(shot.src!)} style={{height: '100%', objectFit: 'contain', filter: isLight(theme) ? printOutline : neonOutline(theme.primary)}} />
+        {cutOutline(theme, theme.primary).defs}
+        <Img src={asset(shot.src!)} style={{height: '100%', objectFit: 'contain', filter: cutOutline(theme, theme.primary).filter}} />
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 1060}}>
         <NameTag name={shot.name} role={shot.role} color={theme.primary} theme={theme} />
@@ -176,7 +177,8 @@ export const VsShot: React.FC<P> = ({shot, theme}) => {
   const side = (src: string, x: number, color: string, p: number, name?: string) => (
     <div style={{position: 'absolute', top: 260, width: 560, height: 820, left: x, transform: `translateX(${(1 - p) * (x < 300 ? -700 : 700)}px)`}}>
       <div style={{position: 'absolute', inset: 0, background: `radial-gradient(circle at 50% 60%, ${color}55, transparent 65%)`}} />
-      <Img src={asset(src)} style={{position: 'absolute', bottom: 0, left: 0, width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom', filter: isLight(theme) ? printOutline : neonOutline(color)}} />
+      {cutOutline(theme, color).defs}
+      <Img src={asset(src)} style={{position: 'absolute', bottom: 0, left: 0, width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom', filter: cutOutline(theme, color).filter}} />
       <div style={{position: 'absolute', top: 840, left: 0, right: 0}}><NameTag name={name} color={color} delay={10} theme={theme} /></div>
     </div>
   );

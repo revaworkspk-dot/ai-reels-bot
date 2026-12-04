@@ -4,6 +4,7 @@ import {Theme} from '../types';
 import {asset} from '../util';
 import {BODY_FONT, DISPLAY_FONT, themeVars} from './Fonts';
 import {card, ink, isLight, paper, softShadow} from '../light';
+import {outline} from './Outline';
 
 export type CoverProps = {
   text: string; // 2-4 words; *word* = highlighted
@@ -44,7 +45,8 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
           <div style={{position: 'absolute', bottom: 560, left: 90, right: 90, height: 900, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
             transform: `translateY(${(1 - pIn) * 200}px)`, opacity: pIn}}>
             <Img src={asset(person)} style={{height: '100%', maxWidth: '100%', objectFit: 'contain', objectPosition: 'bottom',
-              filter: 'drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 24px 30px rgba(17,20,24,0.3))'}} />
+              filter: outline('print', 10, 0.3).filter}} />
+            {outline('print', 10, 0.3).defs}
           </div>
         ) : null}
         {series ? (
@@ -83,7 +85,8 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
         <div style={{position: 'absolute', bottom: left ? 180 : 60, left: left ? -60 : 90, width: left ? 820 : 900, height: left ? 1180 : 1040,
           transform: `translateY(${(1 - pIn) * 300}px)`, opacity: pIn}}>
           <Img src={asset(person)} style={{width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom',
-            filter: `grayscale(1) contrast(1.35) brightness(1.08) drop-shadow(0 0 0 #fff) drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 0 40px ${theme.primary})`}} />
+            filter: `grayscale(1) contrast(1.35) brightness(1.08) ${outline('coverDark', theme.primary).filter}`}} />
+          {outline('coverDark', theme.primary).defs}
         </div>
       ) : logo ? (
         <div style={{position: 'absolute', top: 760, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: pIn,

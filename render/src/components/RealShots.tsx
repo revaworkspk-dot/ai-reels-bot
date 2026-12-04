@@ -3,6 +3,7 @@ import {AbsoluteFill, Easing, Img, interpolate, random, spring, useCurrentFrame,
 import {CollageElement, Shot, Theme} from '../types';
 import {asset, Entry, entrySpring, entryStyle, highlightZoom, spotlightStyle} from '../util';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
+import {outline} from './Outline';
 import {ink, isLight, line, paper, softShadow, textOn} from '../light';
 
 type Style = 'paper' | 'neon';
@@ -12,13 +13,9 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 // Logos are recoloured to white + neon glow so every brand fits the channel look.
 const neonLogo = (c: string, t?: Theme) => (t && isLight(t) ? 'drop-shadow(0 10px 24px rgba(17,20,24,0.18))' // light: the brand's own colours
   : `brightness(0) invert(1) drop-shadow(0 0 6px ${c}) drop-shadow(0 0 26px ${c})`);
-// White sticker border around a cut-out (8-direction outline) + shadow.
-const sticker = (glow: string, style: Style, light = false) => {
-  const o = 5;
-  const dirs = [[o, 0], [-o, 0], [0, o], [0, -o], [o, o], [-o, -o], [o, -o], [-o, o]];
-  return dirs.map(([x, y]) => `drop-shadow(${x}px ${y}px 0 #f4f1ea)`).join(' ') +
-    (light ? ' drop-shadow(0 20px 28px rgba(17,20,24,0.22))' : style === 'paper' ? ' drop-shadow(10px 14px 0 rgba(0,0,0,0.55))' : ` drop-shadow(0 0 22px ${glow}) drop-shadow(0 26px 30px rgba(0,0,0,0.6))`);
-};
+// White sticker border around a cut-out + shadow, as one SVG filter (chained CSS drop-shadows were ~10x slower).
+const sticker = (glow: string, style: Style, light = false) =>
+  light ? outline('light') : style === 'paper' ? outline('paper') : outline('neon', glow);
 
 /** Stop-motion "on twos" wobble: changes every 2 frames, like paper animation. */
 const useWobble = (seed: string, amp = 3) => {
@@ -161,7 +158,8 @@ const Element: React.FC<{el: CollageElement; theme: Theme; style: Style; delay: 
       return <div style={{transform: t, transformOrigin: origin, opacity: op}}><Img src={asset(el.src)} style={{height: height * 0.6, width: Math.min(height * 1.1, maxWidth), objectFit: 'contain', filter: neonLogo(color, theme)}} /></div>;
     }
     if (el.cut) {
-      return <div style={{transform: t, transformOrigin: origin, opacity: op}}><Img src={asset(el.src)} style={{height, maxWidth, objectFit: 'contain', filter: sticker(color, style, isLight(theme))}} /></div>;
+      const o = sticker(color, style, isLight(theme));
+      return <div style={{transform: t, transformOrigin: origin, opacity: op}}>{o.defs}<Img src={asset(el.src)} style={{height, maxWidth, objectFit: 'contain', filter: o.filter}} /></div>;
     }
     return (
       <div style={{transform: t, transformOrigin: origin, opacity: op, background: '#f4f1ea', padding: '18px 18px 70px', boxShadow: '12px 16px 0 rgba(0,0,0,.5)', position: 'relative'}}>

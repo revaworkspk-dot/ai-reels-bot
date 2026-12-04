@@ -63,3 +63,4 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Publish said "🚀 Published" (green) even when every platform failed; job stayed green | ❌/⚠️ titles, plain reasons, retry button for failed platforms only, job exits red | Engine | 107 |
 | Wrong-place real photos (Festival City / Gulfood stand for Jafza) | Claude checks each real photo against the search + spoken line before use | Engine | 107 |
 | A make-reel run sat 47 min in "Install Python deps" (apt-get ffmpeg hung) | scripts/apt-install.sh: 4-min cap per try, 3 tries; playwright deps install capped | Engine | 107 |
+| Render 19 min; one 4-second stretch with a photo cut-out took 8 min | Stacked CSS drop-shadow outlines replaced by one SVG filter (5-7x faster on those shots) | Engine | 108 |

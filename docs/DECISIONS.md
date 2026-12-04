@@ -290,3 +290,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     use and skips another place/event/kind of thing, maps, posters, pages of text (up to 4 per search; none left -> the
     usual AI picture; checker down -> accept as before). apt installs capped at 4 min with retries
     (`scripts/apt-install.sh`) after a 47-minute hang.
+108. **Faster renders: sticker outlines as one SVG filter** (owner: "fix these three"). Measured on 4 CPU cores: the
+    white cut-out border was 8-10 chained CSS drop-shadows whose cost grows exponentially (a photo cut-out: 397s per
+    60 frames dark, 129s light). Now one SVG filter (`render/src/components/Outline.tsx`, same ~10px border + shadow /
+    glow): 57s / 21s; stickers 216 -> 35s dark, 103 -> 20s light. Same look (before/after stills compared). Not done
+    (changes the look, owner's call): dark-theme film grain + colour filter (~3 min per AI reel).
