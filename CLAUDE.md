@@ -86,6 +86,8 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
 - Parked: multilingual channels (Hindi/Urdu + Spanish first), public "engine" repo, analytics loop, TikTok.
 
 ## Conventions
+- **Asset library**: before generating any image/SFX/music, search `python pipeline/library.py find <words>` (index
+  `brand/<channel>/library/index.json`, files in R2 `library/<channel>/`). Add new assets via `library-ingest.yml` (decision 114).
 - Commit with attribution lines; push to `main` (the bot itself also commits `data/covered.json` → always
   `git fetch && git rebase origin/main` before pushing).
 - Trigger workflows with `env -u GH_TOKEN gh api -X POST repos/revaworkspk-dot/ai-reels-bot/actions/workflows/<wf>/dispatches`.

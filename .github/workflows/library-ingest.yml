@@ -1,0 +1,72 @@
+name: Library ingest (to R2)
+
+# Copies staged asset files from a temporary branch (library-ingest-*) into R2 under
+# library/<channel>/..., uploads the index, checks every file is live, then deletes the branch
+# so the files never stay in this public repo's history. Free: no ElevenLabs credits.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Temporary branch holding ingest/ (must start with library-ingest-)'
+        required: true
+      channel:
+        description: 'Channel id'
+        default: 'mindonion'
+
+permissions:
+  contents: write
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch staged files
+        env:
+          BRANCH: ${{ inputs.branch }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          case "$BRANCH" in library-ingest-*) ;; *) echo "branch must start with library-ingest-"; exit 1;; esac
+          case "$CHANNEL" in *[!a-z0-9_-]*|"") echo "bad channel"; exit 1;; esac
+          git fetch -q origin "$BRANCH"
+          git worktree add -q /tmp/stage "origin/$BRANCH"
+          test -d /tmp/stage/ingest
+      - name: Upload to R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_NO_STAMP: '1'
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          cd /tmp/stage/ingest
+          for d in $(find . -type f -printf '%h\n' | sort -u); do
+            d="${d#./}"; case "$d" in *..*) exit 1;; esac
+            "$GITHUB_WORKSPACE/scripts/publish-to-r2.sh" "library/$CHANNEL/$d" $(find "$d" -maxdepth 1 -type f)
+          done
+          "$GITHUB_WORKSPACE/scripts/publish-to-r2.sh" "library/$CHANNEL" "$GITHUB_WORKSPACE/brand/$CHANNEL/library/index.json"
+      - name: Verify every indexed file is live
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          idx = json.load(open(f"brand/{os.environ['CHANNEL']}/library/index.json"))
+          bad = []
+          for a in idx["assets"]:
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(a["url"], method="HEAD"), timeout=20)
+                  ok = r.status == 200 and int(r.headers.get("Content-Length", -1)) == a["bytes"]
+              except Exception:  # noqa: BLE001
+                  ok = False
+              print(("OK  " if ok else "BAD ") + a["file"])
+              ok or bad.append(a["file"])
+          print(f"{len(idx['assets']) - len(bad)}/{len(idx['assets'])} live")
+          raise SystemExit(1 if bad else 0)
+          PY
+      - name: Delete the temporary branch
+        if: success()
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: git push -q origin --delete "$BRANCH"

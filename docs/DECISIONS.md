@@ -325,3 +325,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     deadline, law/vote count); stat cards show the same rounded number; exact figures in the caption only. Cut
     filler and repeats. Free code check (voice_rules.precise_numbers): decimals, "twelve point two", 3+ significant
     digits ("241,000") send the script back to the critic once.
+114. **Asset library per channel, files in R2** (owner, 2026-12-04: "build the library, files in R2"). Every generated
+    image, cut-out, prop, SFX and music track is kept at `library/<channel>/...` in R2 with an index in
+    `brand/<channel>/library/index.json` (desc, tags, character, model, credits, used_in, source flow). Search it first
+    (`python pipeline/library.py find ...`) and only pay for what is missing. Files reach R2 through a temporary
+    `library-ingest-*` branch that `library-ingest.yml` uploads and then deletes, so they don't stay in the public repo.

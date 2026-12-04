@@ -1,0 +1,1144 @@
+{
+ "channel": "mindonion",
+ "updated": "2026-12-04",
+ "base": "https://media.reva-works.com/library/mindonion/",
+ "characters": {
+  "MAN_A": "hook man: grey-brown messy hair, stubble, grey hoodie, worried big eyes (r03_man_kitchen_table). Recraft has no reference input; reuse him via cut-outs or composite his face.",
+  "MAN_B": "brown spiky hair (r03_mirror_man) - differs from MAN_A",
+  "MAN_C": "brown hair, small, head down (r03_shadow_looming)",
+  "MAN_D": "hooded, face hidden by lamp glow (r03_shadow_own_cast)"
+ },
+ "notes": [
+  "Search here before generating anything new (python pipeline/library.py find <words>).",
+  "Recraft v4.1 Flash = 48 credits, refuses pills/powder scenes: composite props/ in code.",
+  "Layout C: originals made since r03 leave the bottom ~35-40% empty for text."
+ ],
+ "assets": [
+  {
+   "id": "r01_s1",
+   "kind": "image",
+   "file": "library/mindonion/images/r01_s1.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r01_s1.webp",
+   "desc": "woman lying in bed at night, phone glowing, paper speech bubbles floating above her",
+   "tags": [
+    "woman",
+    "bed",
+    "night",
+    "phone",
+    "texting",
+    "waiting",
+    "lonely",
+    "speech-bubbles"
+   ],
+   "bytes": 2489302,
+   "sha1": "80e55136a92d",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "used_in": [
+    "r01-always-texting-first"
+   ],
+   "source": {
+    "elevenlabs_flow": "L9AydOhUzhc72mulbshg"
+   }
+  },
+  {
+   "id": "r01_s2",
+   "kind": "image",
+   "file": "library/mindonion/images/r01_s2.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r01_s2.webp",
+   "desc": "woman with dark curly hair sitting at a desk, old paper telephone on the desk, back to camera",
+   "tags": [
+    "woman",
+    "desk",
+    "telephone",
+    "waiting",
+    "alone",
+    "back-view"
+   ],
+   "bytes": 2639254,
+   "sha1": "b68ab34a6149",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "used_in": [
+    "r01-always-texting-first"
+   ],
+   "source": {
+    "elevenlabs_flow": "L9AydOhUzhc72mulbshg"
+   }
+  },
+  {
+   "id": "r01_s3",
+   "kind": "image",
+   "file": "library/mindonion/images/r01_s3.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r01_s3.webp",
+   "desc": "woman with glasses pinning sticky notes on a wall covered in notes",
+   "tags": [
+    "woman",
+    "glasses",
+    "sticky-notes",
+    "overthinking",
+    "wall",
+    "effort"
+   ],
+   "bytes": 2761596,
+   "sha1": "b0dd3515ea1d",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "used_in": [
+    "r01-always-texting-first"
+   ],
+   "source": {
+    "elevenlabs_flow": "L9AydOhUzhc72mulbshg"
+   }
+  },
+  {
+   "id": "r01_s4",
+   "kind": "image",
+   "file": "library/mindonion/images/r01_s4.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r01_s4.webp",
+   "desc": "queue of paper people each staring at their phone",
+   "tags": [
+    "crowd",
+    "people",
+    "phones",
+    "scrolling",
+    "disconnected",
+    "queue"
+   ],
+   "bytes": 2555732,
+   "sha1": "71cf0ac5de36",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "used_in": [
+    "r01-always-texting-first"
+   ],
+   "source": {
+    "elevenlabs_flow": "L9AydOhUzhc72mulbshg"
+   }
+  },
+  {
+   "id": "r01_s5",
+   "kind": "image",
+   "file": "library/mindonion/images/r01_s5.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r01_s5.webp",
+   "desc": "Seneca-like Stoic philosopher with laurel wreath holding a scroll, Roman columns",
+   "tags": [
+    "philosopher",
+    "seneca",
+    "stoic",
+    "ancient",
+    "scroll",
+    "wisdom",
+    "old-wisdom"
+   ],
+   "bytes": 2885708,
+   "sha1": "ab8aec399198",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "used_in": [
+    "r01-always-texting-first"
+   ],
+   "source": {
+    "elevenlabs_flow": "L9AydOhUzhc72mulbshg"
+   }
+  },
+  {
+   "id": "r01_s6",
+   "kind": "image",
+   "file": "library/mindonion/images/r01_s6.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r01_s6.webp",
+   "desc": "two small figures on a rope bridge, one climbing toward the other across a gap",
+   "tags": [
+    "bridge",
+    "gap",
+    "effort",
+    "one-sided",
+    "relationship",
+    "reaching"
+   ],
+   "bytes": 2586618,
+   "sha1": "dfc23c074db6",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "used_in": [
+    "r01-always-texting-first"
+   ],
+   "source": {
+    "elevenlabs_flow": "L9AydOhUzhc72mulbshg"
+   }
+  },
+  {
+   "id": "r01_s7",
+   "kind": "image",
+   "file": "library/mindonion/images/r01_s7.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r01_s7.webp",
+   "desc": "pale figure reading a glowing phone on paper steps while another reaches out from the right",
+   "tags": [
+    "phone",
+    "steps",
+    "reaching",
+    "ignored",
+    "relationship",
+    "glow"
+   ],
+   "bytes": 2509906,
+   "sha1": "cabb8d61d28c",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "used_in": [
+    "r01-always-texting-first"
+   ],
+   "source": {
+    "elevenlabs_flow": "L9AydOhUzhc72mulbshg"
+   }
+  },
+  {
+   "id": "r02_r1_silhouettes",
+   "kind": "image",
+   "file": "library/mindonion/images/r02_r1_silhouettes.png",
+   "url": "https://media.reva-works.com/library/mindonion/images/r02_r1_silhouettes.png",
+   "desc": "three cream paper head silhouettes on stands under a warm spotlight, plum backdrop",
+   "tags": [
+    "silhouettes",
+    "faces",
+    "people",
+    "who-came-to-mind",
+    "3-second-test",
+    "anonymous"
+   ],
+   "bytes": 1474760,
+   "sha1": "aa14cfd8a771",
+   "size": [
+    768,
+    1360
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r02-decode-the-guilt-trip"
+   ],
+   "source": {
+    "elevenlabs_flow": "mUmsNBjlg6ti4mZxETbL"
+   }
+  },
+  {
+   "id": "r02_r2_phone",
+   "kind": "image",
+   "file": "library/mindonion/images/r02_r2_phone.png",
+   "url": "https://media.reva-works.com/library/mindonion/images/r02_r2_phone.png",
+   "desc": "paper hand holding a phone with an empty speech bubble on screen (blank, add text in code)",
+   "tags": [
+    "phone",
+    "hand",
+    "message",
+    "text",
+    "blank-screen",
+    "chat"
+   ],
+   "bytes": 1886294,
+   "sha1": "8dcde0f0bb31",
+   "size": [
+    720,
+    1280
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r02-decode-the-guilt-trip"
+   ],
+   "source": {
+    "elevenlabs_flow": "mUmsNBjlg6ti4mZxETbL"
+   }
+  },
+  {
+   "id": "r02_r3_machine",
+   "kind": "image",
+   "file": "library/mindonion/images/r02_r3_machine.png",
+   "url": "https://media.reva-works.com/library/mindonion/images/r02_r3_machine.png",
+   "desc": "cardboard decoder machine with gauges, gears, a crank, paper slip in and out",
+   "tags": [
+    "machine",
+    "decoder",
+    "gears",
+    "crank",
+    "paper-slip",
+    "translation"
+   ],
+   "bytes": 1624591,
+   "sha1": "9ddcb18284fa",
+   "size": [
+    720,
+    1280
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r02-decode-the-guilt-trip"
+   ],
+   "source": {
+    "elevenlabs_flow": "mUmsNBjlg6ti4mZxETbL"
+   }
+  },
+  {
+   "id": "r02_r5_psychologist",
+   "kind": "image",
+   "file": "library/mindonion/images/r02_r5_psychologist.png",
+   "url": "https://media.reva-works.com/library/mindonion/images/r02_r5_psychologist.png",
+   "desc": "psychologist woman with glasses pinning a note to a cork board, blank note",
+   "tags": [
+    "psychologist",
+    "expert",
+    "science",
+    "study",
+    "cork-board",
+    "woman",
+    "glasses"
+   ],
+   "bytes": 2101503,
+   "sha1": "05af5c0ff5cc",
+   "size": [
+    768,
+    1360
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r02-decode-the-guilt-trip"
+   ],
+   "source": {
+    "elevenlabs_flow": "mUmsNBjlg6ti4mZxETbL"
+   }
+  },
+  {
+   "id": "r02_r6_resentment",
+   "kind": "image",
+   "file": "library/mindonion/images/r02_r6_resentment.png",
+   "url": "https://media.reva-works.com/library/mindonion/images/r02_r6_resentment.png",
+   "desc": "young man in cream sweater with a tangled yarn knot in his chest",
+   "tags": [
+    "man",
+    "resentment",
+    "knot",
+    "chest",
+    "feeling",
+    "tension"
+   ],
+   "bytes": 2004617,
+   "sha1": "5ccd52ec14a9",
+   "size": [
+    768,
+    1360
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r02-decode-the-guilt-trip"
+   ],
+   "source": {
+    "elevenlabs_flow": "mUmsNBjlg6ti4mZxETbL"
+   }
+  },
+  {
+   "id": "r02_r7_calm",
+   "kind": "image",
+   "file": "library/mindonion/images/r02_r7_calm.png",
+   "url": "https://media.reva-works.com/library/mindonion/images/r02_r7_calm.png",
+   "desc": "same young man calm, empty speech bubble beside him",
+   "tags": [
+    "man",
+    "calm",
+    "speech-bubble",
+    "saying-no",
+    "boundary",
+    "relief"
+   ],
+   "bytes": 2033647,
+   "sha1": "6c3f99877662",
+   "size": [
+    768,
+    1360
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r02-decode-the-guilt-trip"
+   ],
+   "source": {
+    "elevenlabs_flow": "mUmsNBjlg6ti4mZxETbL"
+   }
+  },
+  {
+   "id": "r03_man_kitchen_table",
+   "kind": "image",
+   "file": "library/mindonion/images/r03_man_kitchen_table.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r03_man_kitchen_table.webp",
+   "desc": "man (grey-brown hair, stubble, grey hoodie) at a kitchen table under a paper lamp, hand raised, worried; glass + bottle; empty table space for props",
+   "tags": [
+    "man",
+    "addiction",
+    "alcohol",
+    "table",
+    "lamp",
+    "denial",
+    "worried",
+    "hand-raised",
+    "hook"
+   ],
+   "bytes": 2581014,
+   "sha1": "6bd4acb282ea",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r03-decode-what-addiction-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   },
+   "character": "MAN_A",
+   "prompt_note": "Recraft refused man+pills; pills composited in code"
+  },
+  {
+   "id": "r03_party_table",
+   "kind": "image",
+   "file": "library/mindonion/images/r03_party_table.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r03_party_table.webp",
+   "desc": "party table from above: cocktail glasses, beer bottles, empty mirror tile, dancing purple crowd behind",
+   "tags": [
+    "party",
+    "drinks",
+    "alcohol",
+    "cocktails",
+    "mirror-tile",
+    "crowd",
+    "nightlife",
+    "drugs-ready"
+   ],
+   "bytes": 2596628,
+   "sha1": "5f71cbe1582e",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r03-decode-what-addiction-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   }
+  },
+  {
+   "id": "r03_props_whiskey_pills",
+   "kind": "image",
+   "file": "library/mindonion/images/r03_props_whiskey_pills.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r03_props_whiskey_pills.webp",
+   "desc": "flat lay on cream: whiskey glass, paper bottle, orange pill bottle, white pills (cut-outs made from it)",
+   "tags": [
+    "props",
+    "whiskey",
+    "bottle",
+    "pills",
+    "pill-bottle",
+    "flat-lay"
+   ],
+   "bytes": 2085836,
+   "sha1": "df757e4f7721",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r03-decode-what-addiction-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   }
+  },
+  {
+   "id": "r03_brain_bulb",
+   "kind": "image",
+   "file": "library/mindonion/images/r03_brain_bulb.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r03_brain_bulb.webp",
+   "desc": "pink paper brain with a lightbulb inside, hand placing a gold spark star",
+   "tags": [
+    "brain",
+    "science",
+    "reward",
+    "dopamine",
+    "lightbulb",
+    "biology"
+   ],
+   "bytes": 2424938,
+   "sha1": "09c43043f746",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r03-decode-what-addiction-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   }
+  },
+  {
+   "id": "r03_two_men_confide",
+   "kind": "image",
+   "file": "library/mindonion/images/r03_two_men_confide.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r03_two_men_confide.webp",
+   "desc": "two men at a table under a lamp, one confiding to the other, bottle and glass",
+   "tags": [
+    "friends",
+    "confide",
+    "support",
+    "talking",
+    "honesty",
+    "help",
+    "two-men"
+   ],
+   "bytes": 2725302,
+   "sha1": "eb5d4cd5a149",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r03-decode-what-addiction-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   }
+  },
+  {
+   "id": "r03_silhouette_spotlight",
+   "kind": "image",
+   "file": "library/mindonion/images/r03_silhouette_spotlight.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r03_silhouette_spotlight.webp",
+   "desc": "single faceless cream paper person in a spotlight in a dark plum room, empty floor (text space)",
+   "tags": [
+    "silhouette",
+    "anonymous",
+    "someone",
+    "who-came-to-mind",
+    "3-second-test",
+    "lonely",
+    "spotlight"
+   ],
+   "bytes": 2191874,
+   "sha1": "1ad6f74431b6",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r03-decode-what-addiction-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   }
+  },
+  {
+   "id": "r03_mirror_man",
+   "kind": "image",
+   "file": "library/mindonion/images/r03_mirror_man.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r03_mirror_man.webp",
+   "desc": "man (brown hair) leaning to a bathroom mirror, tired reflection; empty sink area (text space)",
+   "tags": [
+    "mirror",
+    "reflection",
+    "self",
+    "maybe-its-you",
+    "tired",
+    "bathroom"
+   ],
+   "bytes": 2375752,
+   "sha1": "a89fb1c18d55",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r03-decode-what-addiction-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   },
+   "character": "MAN_B"
+  },
+  {
+   "id": "r03_shadow_looming",
+   "kind": "image",
+   "file": "library/mindonion/images/r03_shadow_looming.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r03_shadow_looming.webp",
+   "desc": "man at table with a separate giant clawed shadow looming on the wall (not his own shadow)",
+   "tags": [
+    "shadow",
+    "monster",
+    "looming",
+    "addiction",
+    "threat",
+    "table"
+   ],
+   "bytes": 2397118,
+   "sha1": "88dff8d93261",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r03-decode-what-addiction-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   },
+   "character": "MAN_C"
+  },
+  {
+   "id": "r03_shadow_own_cast",
+   "kind": "image",
+   "file": "library/mindonion/images/r03_shadow_own_cast.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r03_shadow_own_cast.webp",
+   "desc": "hooded man at a small table lit by a table lamp; HIS OWN shadow grows huge with clawed hands up the magenta wall; empty floor (text space)",
+   "tags": [
+    "shadow",
+    "own-shadow",
+    "addiction",
+    "inner-demon",
+    "lamp",
+    "hooded",
+    "table",
+    "looming"
+   ],
+   "bytes": 2351024,
+   "sha1": "7fbaed6da1c5",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r03-decode-what-addiction-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   },
+   "character": "MAN_D"
+  },
+  {
+   "id": "r03_mirror_man_A_reflection",
+   "kind": "composite",
+   "file": "library/mindonion/images/r03_mirror_man_A_reflection.png",
+   "url": "https://media.reva-works.com/library/mindonion/images/r03_mirror_man_A_reflection.png",
+   "desc": "mirror shot with MAN_A (hook man) face composited as the reflection, front head recoloured to match",
+   "tags": [
+    "mirror",
+    "reflection",
+    "self",
+    "maybe-its-you",
+    "man"
+   ],
+   "bytes": 1258554,
+   "sha1": "4a516cc789d4",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r03_mirror_man",
+    "r03_man_kitchen_table"
+   ],
+   "character": "MAN_A",
+   "style": "paper-craft diorama",
+   "used_in": [
+    "r03-decode-what-addiction-says"
+   ]
+  },
+  {
+   "id": "r03_shadow_own_cast_clean",
+   "kind": "composite",
+   "file": "library/mindonion/images/r03_shadow_own_cast_clean.png",
+   "url": "https://media.reva-works.com/library/mindonion/images/r03_shadow_own_cast_clean.png",
+   "desc": "shadow2 with the blue lens-flare blob painted out (use this one)",
+   "tags": [
+    "shadow",
+    "own-shadow",
+    "addiction",
+    "inner-demon"
+   ],
+   "bytes": 1257840,
+   "sha1": "dc0bd6472b97",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r03_shadow_own_cast"
+   ],
+   "character": "MAN_D",
+   "style": "paper-craft diorama",
+   "used_in": [
+    "r03-decode-what-addiction-says"
+   ]
+  },
+  {
+   "id": "r03_man_kitchen_table__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r03_man_kitchen_table__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r03_man_kitchen_table__fg.png",
+   "desc": "cut-out of man + table + chair (rembg, same canvas as source; use for pop-up parallax)",
+   "tags": [
+    "man",
+    "table"
+   ],
+   "bytes": 855255,
+   "sha1": "569bfa2c3dbe",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r03_man_kitchen_table"
+   ]
+  },
+  {
+   "id": "r03_two_men_confide__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r03_two_men_confide__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r03_two_men_confide__fg.png",
+   "desc": "cut-out of both men (rembg, same canvas as source; use for pop-up parallax)",
+   "tags": [
+    "friends"
+   ],
+   "bytes": 648507,
+   "sha1": "905c1eebc1ac",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r03_two_men_confide"
+   ]
+  },
+  {
+   "id": "r03_brain_bulb__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r03_brain_bulb__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r03_brain_bulb__fg.png",
+   "desc": "cut-out of brain + hand + spark (rembg, same canvas as source; use for pop-up parallax)",
+   "tags": [
+    "brain"
+   ],
+   "bytes": 694418,
+   "sha1": "dc9e393ba14b",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r03_brain_bulb"
+   ]
+  },
+  {
+   "id": "r03_silhouette_spotlight__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r03_silhouette_spotlight__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r03_silhouette_spotlight__fg.png",
+   "desc": "cut-out of paper silhouette person (rembg, same canvas as source; use for pop-up parallax)",
+   "tags": [
+    "silhouette"
+   ],
+   "bytes": 121128,
+   "sha1": "e5dfafe40241",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r03_silhouette_spotlight"
+   ]
+  },
+  {
+   "id": "r03_shadow_own_cast_clean__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r03_shadow_own_cast_clean__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r03_shadow_own_cast_clean__fg.png",
+   "desc": "cut-out of hooded man + table + lamp (rembg, same canvas as source; use for pop-up parallax)",
+   "tags": [
+    "man",
+    "table",
+    "lamp"
+   ],
+   "bytes": 188442,
+   "sha1": "1a25b7d5aaf5",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r03_shadow_own_cast_clean"
+   ]
+  },
+  {
+   "id": "r02_r3_machine__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r02_r3_machine__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r02_r3_machine__fg.png",
+   "desc": "cut-out of decoder machine (rembg, same canvas as source; use for pop-up parallax)",
+   "tags": [
+    "machine"
+   ],
+   "bytes": 727704,
+   "sha1": "26f682be7f2b",
+   "size": [
+    720,
+    1280
+   ],
+   "derived_from": [
+    "r02_r3_machine"
+   ]
+  },
+  {
+   "id": "glass",
+   "kind": "prop",
+   "file": "library/mindonion/props/glass.png",
+   "url": "https://media.reva-works.com/library/mindonion/props/glass.png",
+   "desc": "whiskey glass (transparent cut-out, composite anywhere)",
+   "tags": [
+    "glass",
+    "whiskey",
+    "alcohol"
+   ],
+   "bytes": 119883,
+   "sha1": "9cc6e806bcb2",
+   "size": [
+    240,
+    290
+   ],
+   "derived_from": [
+    "r03_props_whiskey_pills"
+   ]
+  },
+  {
+   "id": "bottle",
+   "kind": "prop",
+   "file": "library/mindonion/props/bottle.png",
+   "url": "https://media.reva-works.com/library/mindonion/props/bottle.png",
+   "desc": "paper liquor bottle (transparent cut-out, composite anywhere)",
+   "tags": [
+    "bottle",
+    "alcohol"
+   ],
+   "bytes": 213518,
+   "sha1": "8542b0d0e04c",
+   "size": [
+    220,
+    600
+   ],
+   "derived_from": [
+    "r03_props_whiskey_pills"
+   ]
+  },
+  {
+   "id": "pillbottle",
+   "kind": "prop",
+   "file": "library/mindonion/props/pillbottle.png",
+   "url": "https://media.reva-works.com/library/mindonion/props/pillbottle.png",
+   "desc": "orange pill bottle (transparent cut-out, composite anywhere)",
+   "tags": [
+    "pills",
+    "pill-bottle",
+    "medication",
+    "drugs"
+   ],
+   "bytes": 82390,
+   "sha1": "0e20be967b45",
+   "size": [
+    190,
+    310
+   ],
+   "derived_from": [
+    "r03_props_whiskey_pills"
+   ]
+  },
+  {
+   "id": "pills",
+   "kind": "prop",
+   "file": "library/mindonion/props/pills.png",
+   "url": "https://media.reva-works.com/library/mindonion/props/pills.png",
+   "desc": "4 white pills/capsules (transparent cut-out, composite anywhere)",
+   "tags": [
+    "pills",
+    "drugs",
+    "medication"
+   ],
+   "bytes": 30513,
+   "sha1": "598abaa40938",
+   "size": [
+    180,
+    220
+   ],
+   "derived_from": [
+    "r03_props_whiskey_pills"
+   ]
+  },
+  {
+   "id": "whoosh",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/whoosh.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/whoosh.mp3",
+   "desc": "soft paper whoosh transition",
+   "tags": [
+    "whoosh"
+   ],
+   "bytes": 29289,
+   "sha1": "48658d7634b2",
+   "model": "eleven_text_to_sound_v2"
+  },
+  {
+   "id": "crank",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/crank.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/crank.mp3",
+   "desc": "mechanical crank turning, ratchet",
+   "tags": [
+    "crank"
+   ],
+   "bytes": 41828,
+   "sha1": "cc7cee4de99a",
+   "model": "eleven_text_to_sound_v2"
+  },
+  {
+   "id": "print",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/print.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/print.mp3",
+   "desc": "machine printing paper slip",
+   "tags": [
+    "print"
+   ],
+   "bytes": 41828,
+   "sha1": "70103c417a7f",
+   "model": "eleven_text_to_sound_v2"
+  },
+  {
+   "id": "pin",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/pin.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/pin.mp3",
+   "desc": "push pin into cork board",
+   "tags": [
+    "pin"
+   ],
+   "bytes": 27618,
+   "sha1": "2d09ecb0a02e",
+   "model": "eleven_text_to_sound_v2"
+  },
+  {
+   "id": "knot",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/knot.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/knot.mp3",
+   "desc": "rope/yarn tightening creak",
+   "tags": [
+    "knot"
+   ],
+   "bytes": 37231,
+   "sha1": "7814525c394f",
+   "model": "eleven_text_to_sound_v2"
+  },
+  {
+   "id": "flip",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/flip.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/flip.mp3",
+   "desc": "paper card flip snap",
+   "tags": [
+    "flip"
+   ],
+   "bytes": 27618,
+   "sha1": "85c437f3ec39",
+   "model": "eleven_text_to_sound_v2"
+  },
+  {
+   "id": "heart",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/heart.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/heart.mp3",
+   "desc": "slow heavy heartbeat (6s)",
+   "tags": [
+    "heart"
+   ],
+   "bytes": 114135,
+   "sha1": "c4ebc67f0d69",
+   "model": "eleven_text_to_sound_v2"
+  },
+  {
+   "id": "party",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/party.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/party.mp3",
+   "desc": "muffled party crowd + bass (3s)",
+   "tags": [
+    "party"
+   ],
+   "bytes": 66070,
+   "sha1": "ec6f04c83af8",
+   "model": "eleven_text_to_sound_v2"
+  },
+  {
+   "id": "pour",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/pour.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/pour.mp3",
+   "desc": "liquor pouring into a glass",
+   "tags": [
+    "pour"
+   ],
+   "bytes": 41828,
+   "sha1": "007ed9cd274a",
+   "model": "eleven_text_to_sound_v2"
+  },
+  {
+   "id": "room",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/room.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/room.mp3",
+   "desc": "quiet room tone, low hum (10s, loops)",
+   "tags": [
+    "room"
+   ],
+   "bytes": 178083,
+   "sha1": "891d00a1f088",
+   "model": "eleven_text_to_sound_v2"
+  },
+  {
+   "id": "slam",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/slam.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/slam.mp3",
+   "desc": "glass slammed on a wooden table",
+   "tags": [
+    "slam"
+   ],
+   "bytes": 41828,
+   "sha1": "d0edade5f37d",
+   "model": "eleven_text_to_sound_v2"
+  },
+  {
+   "id": "r01_reflective_37s",
+   "kind": "music",
+   "file": "library/mindonion/music/r01_reflective_37s.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/music/r01_reflective_37s.mp3",
+   "desc": "37s reflective/melancholic instrumental, used under reels 1-3 (ducked)",
+   "tags": [
+    "music",
+    "melancholic",
+    "reflective",
+    "calm",
+    "loopable"
+   ],
+   "bytes": 906514,
+   "sha1": "947682e8dbd5",
+   "model": "eleven_music",
+   "credits": 555,
+   "used_in": [
+    "r01-always-texting-first",
+    "r02-decode-the-guilt-trip",
+    "r03-decode-what-addiction-says"
+   ]
+  },
+  {
+   "id": "r01_always_texting_first",
+   "kind": "reel",
+   "file": "library/mindonion/reels/r01_always_texting_first.mp4",
+   "url": "https://media.reva-works.com/library/mindonion/reels/r01_always_texting_first.mp4",
+   "desc": "Reel 1 final",
+   "tags": [
+    "finished",
+    "reference"
+   ],
+   "bytes": 13196874,
+   "sha1": "00115e17edef"
+  },
+  {
+   "id": "r02_decode_the_guilt_trip",
+   "kind": "reel",
+   "file": "library/mindonion/reels/r02_decode_the_guilt_trip.mp4",
+   "url": "https://media.reva-works.com/library/mindonion/reels/r02_decode_the_guilt_trip.mp4",
+   "desc": "Reel 2 final (Decoder, machine)",
+   "tags": [
+    "finished",
+    "reference"
+   ],
+   "bytes": 17418947,
+   "sha1": "aac09f270347"
+  },
+  {
+   "id": "r03_decode_what_addiction_says",
+   "kind": "reel",
+   "file": "library/mindonion/reels/r03_decode_what_addiction_says.mp4",
+   "url": "https://media.reva-works.com/library/mindonion/reels/r03_decode_what_addiction_says.mp4",
+   "desc": "Reel 3 v4 (Decoder, card flip, loop)",
+   "tags": [
+    "finished",
+    "reference"
+   ],
+   "bytes": 15676401,
+   "sha1": "e77c96351010"
+  }
+ ]
+}
