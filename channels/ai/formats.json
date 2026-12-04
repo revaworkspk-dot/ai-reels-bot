@@ -1,11 +1,9 @@
 {
   "formats": {
-    "story":        {"pillars": ["news", "dark_side"], "brief": "Cold open in the middle of the action, then rewind: 'It started with…'. Narrative arc with a twist."},
-    "countdown":    {"pillars": ["news", "explainer", "dark_side"], "brief": "3 fast numbered points, building to the craziest one last ('…and number one is the scary one')."},
-    "myth_reality": {"pillars": ["conspiracy", "explainer"], "brief": "'Everyone thinks X. Reality: Y.' Bust 2 myths, end on the one thing still unexplained."},
+    "story":        {"pillars": ["news", "dark_side", "explainer"], "brief": "Cold open in the middle of the action, then rewind: 'It started with…'. Narrative arc with a twist."},
+    "myth_reality": {"pillars": ["conspiracy", "explainer"], "brief": "Correct a belief everyone has, said naturally ('Everyone thinks X - it's actually Y'), never 'Myth:/Reality:' labels. Bust 2 myths, end on the one thing still unexplained."},
     "breaking":     {"pillars": ["news"], "brief": "Urgent news-flash energy: 'This just happened.' What, why it matters, what happens next."},
-    "investigation":{"pillars": ["conspiracy", "dark_side"], "brief": "Question-led: pose a mystery, follow 2-3 clues with evidence, end on the open question."},
-    "before_after": {"pillars": ["explainer", "news"], "brief": "Contrast: how it was vs how it is now (or will be). Visual comparisons."}
+    "investigation":{"pillars": ["conspiracy", "dark_side", "explainer"], "brief": "Question-led: pose a mystery, follow 2-3 clues with evidence, end on the open question."}
   },
   "hook_styles": {
     "shock_stat": "Open with a shocking specific number.",

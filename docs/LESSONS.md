@@ -64,3 +64,4 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Wrong-place real photos (Festival City / Gulfood stand for Jafza) | Claude checks each real photo against the search + spoken line before use | Engine | 107 |
 | A make-reel run sat 47 min in "Install Python deps" (apt-get ffmpeg hung) | scripts/apt-install.sh: 4-min cap per try, 3 tries; playwright deps install capped | Engine | 107 |
 | Render 19 min; one 4-second stretch with a photo cut-out took 8 min | Stacked CSS drop-shadow outlines replaced by one SVG filter (5-7x faster on those shots) | Engine | 108 |
+| Scripts kept saying "number one…", "before… after…" - sounded like AI, not a person | Removed the countdown / before_after formats that asked for it; writer + critic "human voice" rule bans spoken structure labels and stock AI phrases | Engine + both channels | 109 |

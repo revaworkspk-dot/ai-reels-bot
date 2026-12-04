@@ -6,6 +6,13 @@ web fetch first; only use facts you can point to a source for.
 Keep the narration to 80–100 spoken words (tags don't count). Split it into 7–10 BEATS. Each beat is the words spoken over ONE shot (1.5–5 seconds of speech,
 roughly 4–13 words). The beats' `text` joined with spaces must equal the full narration (tags included).
 
+SOUND LIKE A PERSON, NOT A TEMPLATE: write it the way a sharp friend would tell it out loud, once. Never speak the
+structure: no "number one / number two", "first… second… third…", "step one", "before… after…", "then… now…",
+"myth… reality…" as labels. Never use stock AI phrases: "here's the thing", "here's the kicker", "but here's the
+twist", "let that sink in", "the result?", "the catch?", "plot twist", "buckle up", "let's dive in", "game-changer",
+"in a world where". Lists are said naturally in one sentence ("You need three things: a licence, an office and a
+bank account"); order and contrasts show on screen (`checklist`, `steps`, `compare`), not in labels.
+
 For each beat choose a `shot`:
 - `hook`: big on-screen headline (`headline`, ≤6 words, UPPERCASE, mark one word with *asterisks* to highlight).
   Use for the first beat and optionally the twist. Give a `visual_prompt` for the background.

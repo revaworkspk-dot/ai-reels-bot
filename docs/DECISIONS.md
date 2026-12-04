@@ -295,3 +295,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     60 frames dark, 129s light). Now one SVG filter (`render/src/components/Outline.tsx`, same ~10px border + shadow /
     glow): 57s / 21s; stickers 216 -> 35s dark, 103 -> 20s light. Same look (before/after stills compared). Not done
     (changes the look, owner's call): dark-theme film grain + colour filter (~3 min per AI reel).
+109. **Scripts sound like a person, not a template** (owner: "a lot of pointless before and number one and after…
+    not really human"; quiz: delete the formats AND add the rule, both channels, ban AI phrases). `countdown` and
+    `before_after` formats removed from both channels (their briefs asked for "number one…" / "how it was vs now");
+    AI explainer pillar now rotates story / investigation / myth-reality, Shortlist culture_facts adds myth-reality
+    and nobody-tells-you. Engine writer + critic (check 14): never speak the structure (number one, first/second,
+    step one, before/after, then/now, myth/reality labels) and no stock AI phrases ("here's the thing", "but here's
+    the twist", "let that sink in", "the result?", "buckle up"…); order and contrasts go on screen instead.

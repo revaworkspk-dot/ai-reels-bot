@@ -88,9 +88,7 @@
     "by_format": {
       "breaking": "newsroom",
       "myth_reality": "punchy",
-      "countdown": "punchy",
       "comparison": "crisp",
-      "before_after": "crisp",
       "nobody_tells_you": "explainer",
       "story": "documentary"
     }

@@ -4,25 +4,10 @@
       "pillars": [
         "setup_nuances",
         "wealth_structuring",
-        "gulf_magnet"
-      ],
-      "brief": "'Everyone thinks X. The rule actually says Y.' Correct one or two common beliefs with the official source, end on the practical consequence."
-    },
-    "countdown": {
-      "pillars": [
-        "setup_nuances",
         "gulf_magnet",
         "culture_facts"
       ],
-      "brief": "3 numbered points, most useful last ('…and the third one decides your licence')."
-    },
-    "before_after": {
-      "pillars": [
-        "gulf_magnet",
-        "wealth_structuring",
-        "setup_nuances"
-      ],
-      "brief": "A policy or rule change: how it was, how it is now, what it means for a founder or resident. Dated."
+      "brief": "'Everyone thinks X. The rule actually says Y.' Correct one or two common beliefs with the official source, end on the practical consequence."
     },
     "breaking": {
       "pillars": [
@@ -33,7 +18,8 @@
     "nobody_tells_you": {
       "pillars": [
         "setup_nuances",
-        "wealth_structuring"
+        "wealth_structuring",
+        "culture_facts"
       ],
       "brief": "'Things nobody tells you about X' - 3 specific, verifiable details a first-time founder misses, each with its number or rule."
     },

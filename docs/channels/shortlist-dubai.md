@@ -45,7 +45,7 @@ a difference, a mistake to avoid. Reach without learning is a failed reel on thi
 | `culture_facts` | 10 | Lighter reach content: culture, records, surprising facts |
 
 Series: SETUP IN 60 SECONDS · DUBAI vs THE WORLD · MEGA PROJECT WATCH · TAX TRUTH · GULF BREAKING · FOUNDER MISTAKES.
-Formats: myth vs reality, countdown, before/after (policy changes), breaking, "5 things nobody tells you", comparisons.
+Formats: myth vs reality, breaking, "5 things nobody tells you", comparisons.
 
 ## Hard rules (UAE context — stricter than the AI channel)
 - No criticism of UAE rulers, government or state institutions; no content on religion; no sensitive regional/
