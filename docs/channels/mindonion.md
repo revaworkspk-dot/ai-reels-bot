@@ -32,7 +32,12 @@ enough to repeat, but it isn't in the engine yet: reels are made in a Claude ses
   the loop.
 - **Layout C**: images are generated with the bottom ~40% empty for text. Code checks each shot's cut-out mask and
   moves the caption or card to the clearest spot. One text item at a time (caption OR card). Nothing printed on faces.
-- Captions: word-pop cream paper strips, Montserrat 900, orange highlight word. Tags: THE 3-SECOND TEST / THE
+- Captions: word-pop cream paper strips, **about half see-through** (alpha ~135) with a soft shadow and a thin cream outline
+  on the words, so the picture shows through (owner, reel 6: "blocks shouldn't dominate"). Montserrat 900, orange highlight word.
+- **Every image gets a rembg cut-out**, used as the text-placement mask even when the shot stays flat, so captions avoid
+  faces and objects. Caption spots tried in order: 1440, 1600, 1720, 1290, 380, 500, 900 (the top spots sit below the tags).
+- A checklist format also works (reel 6 "5 good signs"): a green SIGN n/5 badge instead of peel cards, ticks drawn in code.
+  Health topics: calm and reassuring, never a diagnosis, sources and "see your doctor" in the post caption. Tags: THE 3-SECOND TEST / THE
   DECODER, top left.
 
 ## Images (cheapest proven: Recraft v4.1 Flash, 48 credits, set aspect_ratio 9:16 after creating the node)

@@ -2119,6 +2119,639 @@
    ],
    "bytes": 17517684,
    "sha1": "f0feae68fed1"
+  },
+  {
+   "id": "r06_watching",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_watching.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_watching.webp",
+   "desc": "parent on the floor, chin on hand, thoughtfully watching a baby play with blocks, lamp",
+   "tags": [
+    "parent",
+    "worry",
+    "baby",
+    "watching",
+    "thoughtful",
+    "hook"
+   ],
+   "bytes": 2676514,
+   "sha1": "b1840fa366de",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_name_call",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_name_call.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_name_call.webp",
+   "desc": "faceless parent calling from a doorway, baby on a play mat turning toward them",
+   "tags": [
+    "baby",
+    "name",
+    "responding",
+    "milestone",
+    "parent",
+    "turn"
+   ],
+   "bytes": 2205856,
+   "sha1": "4fd81caa24e3",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_point",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_point.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_point.webp",
+   "desc": "tiny baby hand pointing at a hanging paper bird, parent hand nearby",
+   "tags": [
+    "baby",
+    "pointing",
+    "joint-attention",
+    "milestone",
+    "hand",
+    "bird"
+   ],
+   "bytes": 2131626,
+   "sha1": "a82b70808904",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_wave",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_wave.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_wave.webp",
+   "desc": "baby in a high chair waving bye-bye, parent silhouette leaving through the door",
+   "tags": [
+    "baby",
+    "wave",
+    "bye-bye",
+    "gesture",
+    "milestone"
+   ],
+   "bytes": 2525542,
+   "sha1": "388171b2347c",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_smile",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_smile.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_smile.webp",
+   "desc": "baby on a lap smiling up at a smiling parent, golden light",
+   "tags": [
+    "baby",
+    "smile",
+    "connection",
+    "parent",
+    "joy",
+    "milestone"
+   ],
+   "bytes": 2617338,
+   "sha1": "700fd62cd32c",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_check_face",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_check_face.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_check_face.webp",
+   "desc": "toddler by a wind-up toy with a parent behind (social referencing)",
+   "tags": [
+    "toddler",
+    "toy",
+    "curious",
+    "parent",
+    "milestone"
+   ],
+   "bytes": 2723130,
+   "sha1": "12859a54e00c",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_show_toy",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_show_toy.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_show_toy.webp",
+   "desc": "proud toddler holding up a red toy truck toward a parent",
+   "tags": [
+    "toddler",
+    "showing",
+    "toy",
+    "proud",
+    "milestone",
+    "sharing"
+   ],
+   "bytes": 2800514,
+   "sha1": "ae6b02bcb500",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_words_tree",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_words_tree.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_words_tree.webp",
+   "desc": "toddler under a paper tree whose leaves are blank speech bubbles",
+   "tags": [
+    "words",
+    "language",
+    "growing",
+    "speech",
+    "toddler",
+    "metaphor"
+   ],
+   "bytes": 2419550,
+   "sha1": "279023ac86ac",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_hug",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_hug.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_hug.webp",
+   "desc": "parent hugging a toddler on a sofa, relieved, lamp light",
+   "tags": [
+    "hug",
+    "relief",
+    "parent",
+    "toddler",
+    "comfort",
+    "reassurance"
+   ],
+   "bytes": 2506778,
+   "sha1": "79f28935b1e8",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_doctor",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_doctor.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_doctor.webp",
+   "desc": "smiling pediatrician with a toddler on a parent lap, bright clinic, blank clipboard",
+   "tags": [
+    "doctor",
+    "pediatrician",
+    "checkup",
+    "screening",
+    "clinic",
+    "calm"
+   ],
+   "bytes": 2786120,
+   "sha1": "7e178ac64fb7",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_crib_smile",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_crib_smile.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_crib_smile.webp",
+   "desc": "parent leaning over a crib smiling at a sleeping baby, night light",
+   "tags": [
+    "baby",
+    "sleep",
+    "parent",
+    "love",
+    "night",
+    "calm"
+   ],
+   "bytes": 2528494,
+   "sha1": "5cefc3e21bbf",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_checklist",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_checklist.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_checklist.webp",
+   "desc": "cream card with blank tick boxes pinned to a plum board, pencil (has 6 boxes: use _5 version for five)",
+   "tags": [
+    "checklist",
+    "list",
+    "boxes",
+    "ticks",
+    "metaphor"
+   ],
+   "bytes": 2771658,
+   "sha1": "c78b3895c0da",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_copy_face_REJECTED",
+   "kind": "image",
+   "file": "library/mindonion/images/r06_copy_face_REJECTED.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_copy_face_REJECTED.webp",
+   "desc": "REJECTED: parent and baby copy-face came out as creepy masks; do not use (kept so it is not regenerated)",
+   "tags": [
+    "rejected"
+   ],
+   "bytes": 2696794,
+   "sha1": "1c7d61aad89c",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r06-five-good-signs"
+   ],
+   "source": {
+    "elevenlabs_flow": "U9BSlU8f8c19o4y8FF33"
+   }
+  },
+  {
+   "id": "r06_checklist5",
+   "kind": "composite",
+   "file": "library/mindonion/images/r06_checklist5.png",
+   "url": "https://media.reva-works.com/library/mindonion/images/r06_checklist5.png",
+   "desc": "checklist card with exactly 5 empty boxes (6th painted out); boxes at y 252/348/446/543/640, x 342-415",
+   "tags": [
+    "checklist",
+    "five",
+    "list",
+    "boxes",
+    "ticks"
+   ],
+   "bytes": 1527362,
+   "sha1": "2fbb139828e5",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_checklist"
+   ],
+   "used_in": [
+    "r06-five-good-signs"
+   ]
+  },
+  {
+   "id": "r06_watching__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r06_watching__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r06_watching__fg.png",
+   "desc": "cut-out from r06_watching (rembg; used as text-placement mask and for parallax)",
+   "tags": [
+    "watching"
+   ],
+   "bytes": 732319,
+   "sha1": "ecae85f12061",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_watching"
+   ]
+  },
+  {
+   "id": "r06_name_call__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r06_name_call__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r06_name_call__fg.png",
+   "desc": "cut-out from r06_name_call (rembg; used as text-placement mask and for parallax)",
+   "tags": [
+    "name-call"
+   ],
+   "bytes": 616519,
+   "sha1": "d14368bf8bbc",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_name_call"
+   ]
+  },
+  {
+   "id": "r06_point__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r06_point__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r06_point__fg.png",
+   "desc": "cut-out from r06_point (rembg; used as text-placement mask and for parallax)",
+   "tags": [
+    "point"
+   ],
+   "bytes": 253120,
+   "sha1": "e014d024efec",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_point"
+   ]
+  },
+  {
+   "id": "r06_wave__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r06_wave__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r06_wave__fg.png",
+   "desc": "cut-out from r06_wave (rembg; used as text-placement mask and for parallax)",
+   "tags": [
+    "wave"
+   ],
+   "bytes": 476516,
+   "sha1": "ddb834051813",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_wave"
+   ]
+  },
+  {
+   "id": "r06_smile__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r06_smile__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r06_smile__fg.png",
+   "desc": "cut-out from r06_smile (rembg; used as text-placement mask and for parallax)",
+   "tags": [
+    "smile"
+   ],
+   "bytes": 1037828,
+   "sha1": "a780d1178196",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_smile"
+   ]
+  },
+  {
+   "id": "r06_check_face__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r06_check_face__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r06_check_face__fg.png",
+   "desc": "cut-out from r06_check_face (rembg; used as text-placement mask and for parallax)",
+   "tags": [
+    "check-face"
+   ],
+   "bytes": 883752,
+   "sha1": "9eb9a228a8f6",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_check_face"
+   ]
+  },
+  {
+   "id": "r06_show_toy__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r06_show_toy__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r06_show_toy__fg.png",
+   "desc": "cut-out from r06_show_toy (rembg; used as text-placement mask and for parallax)",
+   "tags": [
+    "show-toy"
+   ],
+   "bytes": 787607,
+   "sha1": "63b7b699d9fa",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_show_toy"
+   ]
+  },
+  {
+   "id": "r06_words_tree__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r06_words_tree__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r06_words_tree__fg.png",
+   "desc": "cut-out from r06_words_tree (rembg; used as text-placement mask and for parallax)",
+   "tags": [
+    "words-tree"
+   ],
+   "bytes": 179435,
+   "sha1": "e4d6e4c272d5",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_words_tree"
+   ]
+  },
+  {
+   "id": "r06_hug__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r06_hug__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r06_hug__fg.png",
+   "desc": "cut-out from r06_hug (rembg; used as text-placement mask and for parallax)",
+   "tags": [
+    "hug"
+   ],
+   "bytes": 411253,
+   "sha1": "82bf32caf89e",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_hug"
+   ]
+  },
+  {
+   "id": "r06_doctor__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r06_doctor__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r06_doctor__fg.png",
+   "desc": "cut-out from r06_doctor (rembg; used as text-placement mask and for parallax)",
+   "tags": [
+    "doctor"
+   ],
+   "bytes": 577083,
+   "sha1": "e4f8c4f9122c",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_doctor"
+   ]
+  },
+  {
+   "id": "r06_crib_smile__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r06_crib_smile__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r06_crib_smile__fg.png",
+   "desc": "cut-out from r06_crib_smile (rembg; used as text-placement mask and for parallax)",
+   "tags": [
+    "crib-smile"
+   ],
+   "bytes": 753172,
+   "sha1": "782db9052cda",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r06_crib_smile"
+   ]
+  },
+  {
+   "id": "r06_five_good_signs",
+   "kind": "reel",
+   "file": "library/mindonion/reels/r06_five_good_signs.mp4",
+   "url": "https://media.reva-works.com/library/mindonion/reels/r06_five_good_signs.mp4",
+   "desc": "Reel 6 final (5 good signs before 2: checklist format, see-through text strips, cut-out based placement)",
+   "tags": [
+    "finished",
+    "reference",
+    "parenting",
+    "autism",
+    "checklist"
+   ],
+   "bytes": 15773546,
+   "sha1": "eb0ca9e711c6"
   }
  ]
 }

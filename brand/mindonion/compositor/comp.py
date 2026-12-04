@@ -3,7 +3,7 @@ import json, math, random, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops, ImageEnhance
 from multiprocessing import Pool
-W,H,FPS=1080,1920,24; DUR=42.0; N=int(DUR*FPS)
+W,H,FPS=1080,1920,24; DUR=41.9; N=int(DUR*FPS)
 def F(name,size): return ImageFont.truetype('fonts/'+{'black':'montserrat-latin-900-normal','xb':'montserrat-latin-800-normal','b':'montserrat-latin-700-normal','serif':'cormorant-garamond-latin-700-normal'}[name]+'.ttf',size)
 PLUM=(75,29,79); CREAM=(246,238,223); ORANGE=(194,65,12); INK=(43,26,34)
 WT=json.load(open('words.json')); T=lambda i: WT[i][1]
@@ -171,11 +171,11 @@ def caption(tokens,t,hl=(),y=1440,size=70,maxw=860):
         shown=[w for w,tm in ln if tm<=t]
         if not shown: continue
         x0=W/2-f.getlength(' '.join(w for w,_ in ln))/2; vw=f.getlength(' '.join(shown))
-        st=Image.new('RGBA',(int(vw+60),lh-6),(0,0,0,0)); sd=ImageDraw.Draw(st); sd.rectangle([0,6,st.width-1,st.height-1],fill=CREAM+(255,))
+        st=Image.new('RGBA',(int(vw+60),lh-6),(0,0,0,0)); sd=ImageDraw.Draw(st); sd.rectangle([0,6,st.width-1,st.height-1],fill=CREAM+(135,))
         xx=30
-        for w in shown: sd.text((xx,int(size*0.26)),w,font=f,fill=ORANGE if w in hl else PLUM); xx+=f.getlength(w+' ')
+        for w in shown: sd.text((xx,int(size*0.26)),w,font=f,fill=ORANGE if w in hl else PLUM,stroke_width=max(2,size//24),stroke_fill=CREAM); xx+=f.getlength(w+' ')
         st=st.rotate((-1)**li*1.3,expand=True,resample=Image.BICUBIC)
-        sh=Image.new('RGBA',st.size,(20,6,15,0)); sh.putalpha(st.split()[3].point(lambda v:int(v*0.45)).filter(ImageFilter.GaussianBlur(8)))
+        sh=Image.new('RGBA',st.size,(20,6,15,0)); sh.putalpha(st.split()[3].point(lambda v:int(v*0.15)).filter(ImageFilter.GaussianBlur(8)))
         yy=int(y-len(lines)*lh/2+li*lh); lay.alpha_composite(sh,(int(x0-25),yy+10)); lay.alpha_composite(st,(int(x0-30),yy))
     _cc[key]=lay; return lay
 def tag(fr,text,right=False,fill=CREAM,ink=PLUM):
@@ -227,11 +227,7 @@ def draw_peel(fr,front,back,u,pop,cy=1350):
     sh=Image.new('RGBA',c.size,(15,4,12,0)); sh.putalpha(c.split()[3].point(lambda v:int(v*0.45)).filter(ImageFilter.GaussianBlur(14)))
     fr.alpha_composite(sh,(x+10,y+18)); fr.alpha_composite(c,(x,y))
 def ws(i0,i1,strip='"'): return [(WT[i][0].strip(strip).upper(),T(i)) for i in range(i0,i1)]
-DEC=[  # (start,end, quote idx range, peel idx, reveal idx range, hl words, counter)
- (T(32),T(45),(32,36),36,(38,45),('REST.',),'1/3'),
- (T(45),T(62),(45,51),51,(53,62),('RULES',),'2/3'),
- (T(62),T(75),(62,67),67,(69,75),('ALWAYS',),'3/3'),
-]
+DEC=[]
 def decoder(fr,t,sh=None):
     for a,b,(q0,q1),fi,(r0,r1),hl,cnt in DEC:
         if a<=t<b:
@@ -245,57 +241,77 @@ def decoder(fr,t,sh=None):
 
 # ---------------- shots ----------------
 def lerp(a,b,p): return tuple(a[i]+(b[i]-a[i])*p for i in range(len(a)))
-MW=(384,672,1.0)
-# words drawn into the pictures (speech bubble + phone screen), revealed with the voice
-def draw_in(img,box,words,t,size,fill=PLUM):
-    im=img.copy(); d=ImageDraw.Draw(im); centered(d,words,t,box,F('b',size),fill,lh=1.2); return im
-BUB=[(w,T(i)) for w,i in zip(["That's","the","craving,","not","me."],range(111,116))]
-TXT=[(w,T(117)+0.25+0.12*k) for k,w in enumerate("Can you talk? It's loud tonight.".split())]
+MW=(384,640,1.0)
+GREEN=(46,125,50)
+def r6(n,d,fg=False,g=None,imp=None,pre='r06'):
+    p=f'img/{pre}_{n}.webp'
+    sc=Scene(L(p),L(f'img/{pre}_{n}_fg.png').convert('RGBA') if fg else None,d,g)
+    import os
+    # importance = the real cut-out of people/objects (flat scenes too), so text avoids them
+    sc.imp=L(f'img/{pre}_{n}_fg.png').split()[3].point(lambda v:255 if v>60 else 0) if os.path.exists(f'img/{pre}_{n}_fg.png') else boxmask((768,1344),[imp])
+    return sc
+S_WATCH=r6('watching',1,False,None,(0,150,768,800))
+S_CALL=r6('name_call',-1,False,None,(150,100,700,800)); S_POINT=r6('point',1,False,None,(0,0,768,800))
+S_WAVE=r6('wave',-1,False,None,(100,0,700,800)); S_SMILE=r6('smile',1,False,None,(100,0,768,850))
+S_CHECK=r6('check_face',-1,False,None,(0,0,768,850)); S_TOY=r6('show_toy',1,False,None,(0,350,768,1050))
+S_TREE=r6('words_tree',-1,False,None,(0,0,768,900)); S_HUG=r6('hug',1,False,None,(200,250,768,950))
+S_DOC=r6('doctor',-1,False,None,(100,300,768,1000)); S_CRIB6=r6('crib_smile',1,False,'warm',(150,250,768,900))
+S_HANDS6=Scene(L('img/r05_hands.webp'),L('img/r05_hands_fg.png').convert('RGBA'),1); S_HANDS6.imp=S_HANDS6.fg.split()[3]
+S_KNEEL6=Scene(L('img/r05_kneel.webp'),L('img/r05_kneel_fg.png').convert('RGBA'),-1); S_KNEEL6.imp=S_KNEEL6.fg.split()[3]
+CL=L('img/r06_checklist5.png').convert('RGB'); BOXES=[252,348,446,543,640]; LABELS=['NAME','POINT','WAVE','SMILE','SHOW']
+def checklist_at(t,ticks_from,step=0.45,labels=True):
+    im=CL.convert('RGBA'); d=ImageDraw.Draw(im); f=F('xb',34)
+    for i,y in enumerate(BOXES):
+        if labels: d.text((432,y+18),LABELS[i],font=f,fill=PLUM)
+        if t>=ticks_from+i*step:
+            d.line([(352,y+36),(372,y+60),(410,y+6)],fill=GREEN+(255,),width=11,joint='curve')
+    return im
+S_CL=Scene(CL,None,1); S_CL.imp=boxmask((768,1344),[(300,240,560,720)])
 SHOTS=[ # (t0,t1,scene,camA,camB,opts)
- (0.0,T(4),'man',MW,(392,660,1.04),{}),
- (T(4),T(13),'mirror',(452,560,1.2),(452,520,1.35),{}),
- (T(13),T(16),'mirrorc',(452,520,1.5),(452,510,1.65),{}),
- (T(16),T(21),'shadow',(384,672,1.0),(384,660,1.06),{'flicker':True}),
- (T(21),T(25),'who',(400,640,1.0),(410,620,1.08),{}),
- (T(25),T(32),'coin',(420,560,1.1),(410,520,1.25),{}),
- (T(32),T(36),'loom',(384,640,1.03),(384,620,1.1),{}),
- (T(36),T(45),'sofa',(384,820,1.0),(384,790,1.06),{}),
- (T(45),T(51),'props',(384,690,1.0),(384,680,1.06),{}),
- (T(51),T(62),'shot',(470,640,1.1),(470,610,1.2),{}),
- (T(62),T(67),'partyp',(384,640,1.05),(384,660,1.12),{}),
- (T(67),T(75),'dom',(384,600,1.0),(384,560,1.12),{}),
- (T(75),T(80),'brain',(384,620,1.0),(384,600,1.06),{}),
- (T(80),T(85),'threads',(400,560,1.0),(400,540,1.08),{}),
- (T(85),T(87),'partyp',(384,330,1.6),(384,320,1.7),{}),
- (T(87),T(89),'barc',(420,560,1.05),(420,540,1.12),{}),
- (T(89),T(93),'shadowc',(384,560,1.2),(384,540,1.3),{}),
- (T(93),T(103),'brain',(372,560,1.35),(372,550,1.5),{'glow':True}),
- (T(103),T(111),'calm',(384,640,1.05),(384,620,1.12),{}),
- (T(111),T(116),'calm',(470,520,1.3),(470,510,1.4),{}),
- (T(116),T(123),'phone',(440,430,1.4),(442,410,1.55),{}),
- (T(123),DUR,'manend',(392,660,1.04),MW,{}),
+ (0.0,T(6),'man',MW,(384,620,1.05),{}),
+ (T(6),T(14),'cl',(460,520,1.1),(460,500,1.18),{'cl':'empty'}),
+ (T(14),T(20),'call',(420,560,1.0),(420,540,1.08),{}),
+ (T(20),T(27),'call',(330,520,1.35),(330,510,1.45),{}),
+ (T(27),T(30),'hands',(384,600,1.05),(384,580,1.12),{}),
+ (T(30),T(34),'point',(384,560,1.0),(384,540,1.08),{}),
+ (T(34),T(43),'point',(420,420,1.3),(420,400,1.4),{}),
+ (T(43),T(47),'wave',(500,480,1.15),(500,460,1.25),{}),
+ (T(47),T(53),'kneel',(400,620,1.05),(400,600,1.12),{}),
+ (T(53),T(59),'smile',(450,560,1.05),(450,540,1.15),{}),
+ (T(59),T(66),'check',(384,540,1.05),(384,520,1.12),{}),
+ (T(66),T(70),'toy',(384,700,1.0),(384,680,1.06),{}),
+ (T(70),T(78),'toy',(300,720,1.18),(300,710,1.26),{}),
+ (T(78),T(83),'tree',(384,560,1.0),(384,540,1.06),{}),
+ (T(83),T(88),'tree',(250,380,1.3),(250,370,1.4),{}),
+ (T(88),T(91),'cl',(460,520,1.1),(460,500,1.16),{'cl':'tick'}),
+ (T(91),T(96),'hug',(470,600,1.05),(470,580,1.12),{}),
+ (T(96),T(106),'doc',(450,640,1.0),(450,620,1.06),{}),
+ (T(106),T(119),'doc',(420,560,1.3),(420,550,1.4),{}),
+ (T(119),T(122),'hands',(400,560,1.25),(400,550,1.32),{}),
+ (T(122),T(134),'crib6',(450,600,1.05),(450,580,1.12),{}),
+ (T(134),DUR,'manend',(384,620,1.05),MW,{}),
 ]
-SC={'mirrorc':S_MIRRORC,'who':S_WHO,'mirror':S_MIRROR,'shadow':S_SHADOW,'shadowc':S_SHADOWC,'man':S_MAN,'manend':S_MAN,'manc':S_MANC,
-    'props':S_PROPS,'partyp':S_PARTYP,'brain':S_BRAIN,'loom':S_LOOM,'calm':S_CALM,'phone':S_PHONE,'coin':S_COIN,'sofa':S_SOFA,'shot':S_SHOT,'dom':S_DOM,'threads':S_THREADS,'barc':S_BARC}
+SC={'man':S_WATCH,'manend':S_WATCH,'cl':S_CL,'call':S_CALL,'hands':S_HANDS6,'point':S_POINT,'wave':S_WAVE,'kneel':S_KNEEL6,'smile':S_SMILE,
+    'check':S_CHECK,'toy':S_TOY,'tree':S_TREE,'hug':S_HUG,'doc':S_DOC,'crib6':S_CRIB6}
 def tk(words,i0): return [(w,T(i0+k)) for k,w in enumerate(words)]
 CAPS=[ # (t0,t1,tokens,hl,y,size)
- (0.0,T(4),[('“I',0),('DESERVE',0),('ONE',0),('TONIGHT.”',0)],{'TONIGHT.”'},1440,82),
- (T(4),T(13),tk(['QUICK','TEST:','DID','THAT','SOUND','LIKE','YOUR','OWN','VOICE?'],4),{'VOICE?'},1440,66),
- (T(13),T(16),tk(["THAT'S",'THE','PROBLEM.'],13),{'PROBLEM.'},1440,84),
- (T(16),T(21),tk(['RELAPSE','TALKS','IN','YOUR','VOICE.'],16),{'YOUR','VOICE.'},1440,72),
- (T(21),T(25),[('3',T(21)),('THINGS',T(22)),('IT',T(23)),('SAYS',T(24))],{'3'},1440,76),
- (T(25),T(32),[('THE',T(26)),('3RD',T(27)),('SOUNDS',T(29)),('LIKE',T(30)),('RECOVERY.',T(31))],{'RECOVERY.'},1440,68),
- (T(75),T(80),tk(['QUITTING',"DOESN'T",'ERASE','THE','WIRING.'],75),{'WIRING.'},1440,70),
- (T(80),T(85),tk(['YOUR','BRAIN','STILL','LINKS…'],80),{'LINKS…'},1440,74),
- (T(85),T(87),[('PEOPLE,',T(85))],set(),1440,96),
- (T(87),T(89),[('PLACES,',T(87))],set(),1440,96),
- (T(89),T(93),tk(['FEELINGS','TO','THE','HIGH.'],89),{'HIGH.'},1440,80),
- (T(93),T(103),[('CRAVINGS',T(94)),('GET',T(96)),('STRONGER',T(97)),('IN',T(98)),('THE',T(99)),('FIRST',T(100)),('MONTHS',T(101)),('CLEAN.',T(102))],{'STRONGER'},1440,68),
- (T(103),T(111),[('WHEN',T(104)),('IT',T(105)),('TALKS,',T(106)),('SAY',T(107)),('IT',T(108)),('OUT',T(109)),('LOUD:',T(110))],{'LOUD:'},1440,72),
- (T(116),T(123),tk(['THEN','TEXT','ONE','PERSON','BEFORE','YOU','DECIDE.'],116),{'ONE','PERSON'},1440,68),
- (T(123),T(129),tk(['SEND','THIS','TO','SOMEONE','COUNTING','DAYS.'],123),{'SEND'},1440,70),
- (T(129),DUR,tk(['BECAUSE','TONIGHT,',"IT'LL",'SAY…'],129),{'SAY…'},1440,76),
+ (0.0,T(6),[('WORRIED',0),('YOUR',0),('BABY',0),('MIGHT',0),('BE',0),('AUTISTIC?',0)],{'AUTISTIC?'},1440,76),
+ (T(6),T(14),[('5',T(9)),('GOOD',T(10)),('SIGNS',T(11)),('BEFORE',T(12)),('AGE',T(12)),('2',T(13))],{'GOOD'},1440,80),
+ (T(14),T(27),[('QUICK',T(14)),('TEST:',T(15)),('CALL',T(16)),('THEIR',T(17)),('NAME.',T(19)),('DO',T(20)),('THEY',T(21)),('TURN',T(22)),('AND',T(23)),('LOOK?',T(24))],{'LOOK?'},1440,64),
+ (T(27),T(30),tk(["THAT'S",'SIGN','ONE.'],27),{'ONE.'},1440,84),
+ (T(30),T(43),[('BY',T(31)),('12',T(32)),('MONTHS:',T(33)),('THEY',T(34)),('POINT',T(35)),('TO',T(36)),('SHOW',T(37)),('YOU',T(40)),('THINGS',T(42))],{'POINT'},1440,64),
+ (T(43),T(53),[('THEY',T(44)),('WAVE',T(45)),('BYE-BYE',T(46)),('AND',T(47)),('COPY',T(48)),('YOUR',T(49)),('FACES',T(50))],{'WAVE','COPY'},1440,66),
+ (T(53),T(66),[('THEY',T(54)),('SMILE',T(55)),('BACK',T(56)),('AND',T(59)),('CHECK',T(60)),('YOUR',T(61)),('FACE',T(62))],{'SMILE','CHECK'},1440,66),
+ (T(66),T(78),[('BY',T(67)),('18',T(68)),('MONTHS:',T(69)),('THEY',T(70)),('BRING',T(71)),('THINGS',T(73)),('JUST',T(74)),('TO',T(75)),('SHOW',T(76)),('YOU',T(77))],{'SHOW'},1440,62),
+ (T(78),T(88),[('WORDS',T(80)),('AND',T(81)),('SKILLS',T(82)),('KEEP',T(83)),('GROWING,',T(84)),('NEVER',T(85)),('SLIDING',T(86)),('BACK',T(87))],{'GROWING,'},1440,64),
+ (T(88),T(96),[('SEE',T(88)),('ALL',T(89)),('5?',T(90)),('A',T(92)),('REALLY',T(93)),('GOOD',T(94)),('SIGN.',T(95))],{'GOOD'},1440,74),
+ (T(96),T(106),tk(['NO','CHECKLIST','CAN','RULE','AUTISM','OUT.'],96),{'NO'},1440,66),
+ (T(106),T(119),[('MISSING',T(105)),('ONE?',T(105)),('ASK',T(106)),('FOR',T(109)),('THE',T(110)),('FREE',T(111)),('M-CHAT',T(112)),('SCREENING',T(113)),('AT',T(114)),('18',T(115)),('OR',T(116)),('24',T(117)),('MONTHS',T(118))],{'M-CHAT'},1440,58),
+ (T(119),T(122),tk(['ASKING','COSTS','NOTHING.'],119),{'NOTHING.'},1440,80),
+ (T(122),T(134),[('SAVE',T(122)),('THIS.',T(123)),('SEND',T(125)),('IT',T(126)),('TO',T(127)),('A',T(128)),('PARENT',T(129)),("WHO'S",T(130)),('QUIETLY',T(132)),('WORRYING.',T(133))],{'SAVE','SEND'},1440,62),
+ (T(134),DUR,tk(['NOW','GO','CALL','THEIR','NAME…'],134),{'NAME…'},1440,76),
 ]
+BADGE=[(T(14),T(30),'SIGN 1/5'),(T(30),T(43),'SIGN 2/5'),(T(43),T(53),'SIGN 3/5'),(T(53),T(66),'SIGN 4/5'),(T(66),T(88),'SIGN 5/5')]
 def voiced(t): return any(WT[i][1]<=t<WT[i][1]+0.25 for i in range(len(WT)))
 def imp_screen(S,cam,p):
     cx,cy,z=cam; Sc=S.cs*z
@@ -304,7 +320,7 @@ def imp_screen(S,cam,p):
     return np.asarray(S.place(S.imp,k,cx,cy,dx,dy).resize((W//8,H//8)),np.float32)/255.0
 def overlap(m,y0,y1,x0=90,x1=W-90):
     sub=m[max(0,int(y0)//8):int(y1)//8,x0//8:x1//8]; return float(sub.mean()) if sub.size else 1.0
-CAP_Y=[1440,1600,1290,900,430]; CARD_Y=[1350,1500,1200,560]
+CAP_Y=[1440,1600,1720,1290,380,500,900]; CARD_Y=[1350,1500,1200,560]
 _plc={}
 def place_for(sh,kind,h):
     key=(sh[0],kind,h)
@@ -335,8 +351,8 @@ def render(f):
     fgimg=None
     if o.get('glow'):
         lv=ease((t-T(96))/(T(102)-T(96))); fgimg=BRAIN_GLOW[int(round(lv*8))]
-    if name=='calm': S.bg=S._base_calm if t<T(111) else draw_in(S._base_calm,(400,150,650,305),BUB,t,34).convert('RGBA')
-    if name=='phone': S.bg=draw_in(S._base_phone,(312,318,572,462),TXT,t,27).convert('RGBA')
+    if o.get('cl')=='empty': S.bg=checklist_at(t,1e9,labels=False)
+    elif o.get('cl')=='tick': S.bg=checklist_at(t,T(89),0.3)
     fr=S.frame(pp,cam,shake,fgimg)
     if o.get('flicker') and voiced(t):
         random.seed(f*7); fr=ImageEnhance.Brightness(fr).enhance(random.choice((1,1,0.86,1.06,0.92)))
@@ -344,10 +360,12 @@ def render(f):
         fr=ImageEnhance.Brightness(fr.filter(ImageFilter.GaussianBlur(18))).enhance(0.6)
     edge(fr,pp,S.dir)
     # heavy vignette for the dark beats
-    if name in ('manc','props','brain','mirrorc','loom','sofa','dom','barc'):
+    if name in ('crib6',):
         fr.alpha_composite(VIG)
-    if t<T(16): tag(fr,"THE 3-SECOND TEST")
-    elif t<T(75): tag(fr,"THE DECODER")
+    if t<T(14): tag(fr,"THE 3-SECOND TEST")
+    elif t<T(88): tag(fr,"5 GOOD SIGNS")
+    for a_,b_,txt in BADGE:
+        if a_<=t<b_: tag(fr,txt,right=True,fill=GREEN,ink=CREAM)
     cnt=decoder(fr,t,sh)
     if cnt: tag(fr,cnt,right=True,fill=ORANGE,ink=CREAM)
     for a,b,tk,hl,y,sz in CAPS:
@@ -358,13 +376,11 @@ def render(f):
     fr.convert('RGB').save(f'fr/f{f:04d}.png')
 _v=Image.new('L',(W,H),0); ImageDraw.Draw(_v).ellipse([-200,-100,W+200,H+100],fill=255); _v=ImageChops.invert(_v.filter(ImageFilter.GaussianBlur(180)))
 VIG=Image.new('RGBA',(W,H),(8,2,10,0)); VIG.putalpha(_v.point(lambda v:int(v*0.7)))
-S_CALM._base_calm=S_CALM.bg; S_PHONE._base_phone=S_PHONE.bg
+
 if __name__=='__main__':
     os.makedirs('fr',exist_ok=True)
     frames=[int(x) for x in sys.argv[1:]] or list(range(N))
     with Pool(os.cpu_count()) as pool: pool.map(render,frames,chunksize=4)
-    ev=[(0.05,'pour')]
-    for a,b,(q0,q1),fi,_,_,_ in DEC: ev+= [(T(fi)+0.02,'peel'),(T(fi)+0.05,'onion'),(T(q0)-0.08,'pin')]
-    ev+=[(T(62)-0.1,'party'),(T(75),'heart'),(T(117)+0.25,'pin')]
-    ev+=[(s[0]-0.12,'whoosh') for s in SHOTS if s[0] in (T(4),T(16),T(32),T(45),T(62),T(75),T(103),T(123))]
+    ev=[(b0,'pin') for b0,_,_ in BADGE]+[(T(89)+i*0.3,'pin') for i in range(5)]
+    ev+=[(s[0]-0.12,'whoosh') for s in SHOTS if s[0] in (T(6),T(14),T(30),T(43),T(53),T(66),T(78),T(96),T(122))]
     json.dump(ev,open('events.json','w')); print('frames',len(frames),'events',len(ev))
