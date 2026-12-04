@@ -11,7 +11,8 @@
  "notes": [
   "Search here before generating anything new (python pipeline/library.py find <words>).",
   "Recraft v4.1 Flash = 48 credits, refuses pills/powder scenes: composite props/ in code.",
-  "Layout C: originals made since r03 leave the bottom ~35-40% empty for text."
+  "Layout C: originals made since r03 leave the bottom ~35-40% empty for text.",
+  "Format spec: docs/channels/mindonion.md. A new image about every 2.5s, max twice each."
  ],
  "assets": [
   {
@@ -1139,6 +1140,330 @@
    ],
    "bytes": 15676401,
    "sha1": "e77c96351010"
+  },
+  {
+   "id": "r04_coin",
+   "kind": "image",
+   "file": "library/mindonion/images/r04_coin.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r04_coin.webp",
+   "desc": "paper hand holding a bronze recovery coin above a circle of empty folding chairs (support group); empty floor for text",
+   "tags": [
+    "recovery",
+    "coin",
+    "sobriety",
+    "support-group",
+    "chairs",
+    "hope",
+    "milestone"
+   ],
+   "bytes": 2774704,
+   "sha1": "a10abfa76e98",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r04-decode-what-relapse-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   }
+  },
+  {
+   "id": "r04_sofa",
+   "kind": "image",
+   "file": "library/mindonion/images/r04_sofa.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r04_sofa.webp",
+   "desc": "hooded man slumped on a cardboard sofa at night, back view, lit by a blue TV glow, glass on the armrest",
+   "tags": [
+    "tired",
+    "exhausted",
+    "rest",
+    "night",
+    "tv",
+    "alone",
+    "sofa",
+    "back-view"
+   ],
+   "bytes": 2059410,
+   "sha1": "91fe59ff0ea9",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r04-decode-what-relapse-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   }
+  },
+  {
+   "id": "r04_shot_glass",
+   "kind": "image",
+   "file": "library/mindonion/images/r04_shot_glass.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r04_shot_glass.webp",
+   "desc": "paper hand hovering over a full shot glass on a bar counter, pendant lamp, bottle shelves behind",
+   "tags": [
+    "temptation",
+    "alcohol",
+    "bar",
+    "shot",
+    "hand",
+    "control",
+    "relapse"
+   ],
+   "bytes": 2287074,
+   "sha1": "d60944d79f0d",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r04-decode-what-relapse-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   }
+  },
+  {
+   "id": "r04_dominoes",
+   "kind": "image",
+   "file": "library/mindonion/images/r04_dominoes.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r04_dominoes.webp",
+   "desc": "long row of cream paper dominoes, the first tipping into the next, plum surface, long shadows",
+   "tags": [
+    "dominoes",
+    "chain-reaction",
+    "one-starts-it",
+    "consequence",
+    "metaphor"
+   ],
+   "bytes": 2374550,
+   "sha1": "f8884a88e57f",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r04-decode-what-relapse-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   }
+  },
+  {
+   "id": "r04_brain_threads",
+   "kind": "image",
+   "file": "library/mindonion/images/r04_brain_threads.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r04_brain_threads.webp",
+   "desc": "pink paper brain with red threads tied to tiny people, a door, a glass and a balloon (cues/triggers)",
+   "tags": [
+    "brain",
+    "wiring",
+    "triggers",
+    "cues",
+    "links",
+    "science",
+    "memory"
+   ],
+   "bytes": 2740532,
+   "sha1": "8b00d47f26e1",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r04-decode-what-relapse-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   }
+  },
+  {
+   "id": "r04_bar_corner",
+   "kind": "image",
+   "file": "library/mindonion/images/r04_bar_corner.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r04_bar_corner.webp",
+   "desc": "empty night street corner outside a glowing bar, wet pavement (sign reads \"small bar\": use the _clean version)",
+   "tags": [
+    "bar",
+    "street",
+    "night",
+    "places",
+    "temptation",
+    "trigger"
+   ],
+   "bytes": 2731958,
+   "sha1": "4dbf683c704f",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r04-decode-what-relapse-says"
+   ],
+   "source": {
+    "elevenlabs_flow": "vUF4R0FIzYDrx8JCKvmz"
+   }
+  },
+  {
+   "id": "r04_bar_corner_clean",
+   "kind": "composite",
+   "file": "library/mindonion/images/r04_bar_corner_clean.png",
+   "url": "https://media.reva-works.com/library/mindonion/images/r04_bar_corner_clean.png",
+   "desc": "bar corner with the sign repainted to read BAR (use this one)",
+   "tags": [
+    "bar",
+    "street",
+    "night",
+    "places",
+    "temptation",
+    "trigger"
+   ],
+   "bytes": 1448684,
+   "sha1": "e2ce8d2118ad",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r04_bar_corner"
+   ],
+   "style": "paper-craft diorama",
+   "used_in": [
+    "r04-decode-what-relapse-says"
+   ]
+  },
+  {
+   "id": "r04_coin__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r04_coin__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r04_coin__fg.png",
+   "desc": "cut-out of hand + coin (rembg, same canvas as source; for pop-up parallax)",
+   "tags": [
+    "hand",
+    "coin",
+    "recovery"
+   ],
+   "bytes": 434593,
+   "sha1": "2445e746252b",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r04_coin"
+   ]
+  },
+  {
+   "id": "r04_sofa__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r04_sofa__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r04_sofa__fg.png",
+   "desc": "cut-out of man + sofa + TV (rembg, same canvas as source; for pop-up parallax)",
+   "tags": [
+    "man",
+    "sofa",
+    "tv"
+   ],
+   "bytes": 545714,
+   "sha1": "cc199b511a27",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r04_sofa"
+   ]
+  },
+  {
+   "id": "r04_shot_glass__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r04_shot_glass__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r04_shot_glass__fg.png",
+   "desc": "cut-out of hand + shot glass (rembg, same canvas as source; for pop-up parallax)",
+   "tags": [
+    "hand",
+    "shot",
+    "alcohol"
+   ],
+   "bytes": 190922,
+   "sha1": "17234fbabbc9",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r04_shot_glass"
+   ]
+  },
+  {
+   "id": "peel",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/peel.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/peel.mp3",
+   "desc": "sticker slowly peeling off paper, sticky crackle (Decoder \"Peel it\")",
+   "tags": [
+    "peel",
+    "sticker",
+    "decoder",
+    "reveal"
+   ],
+   "bytes": 34305,
+   "sha1": "ce422bad580a",
+   "model": "eleven_text_to_sound_v2",
+   "credits": 3
+  },
+  {
+   "id": "onion",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/onion.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/onion.mp3",
+   "desc": "dry onion-skin crinkle and soft rip (layered with peel on \"Peel it\")",
+   "tags": [
+    "onion",
+    "crinkle",
+    "peel",
+    "decoder",
+    "brand"
+   ],
+   "bytes": 34305,
+   "sha1": "2d1f5b63ffe3",
+   "model": "eleven_text_to_sound_v2",
+   "credits": 3
+  },
+  {
+   "id": "r04_decode_what_relapse_says",
+   "kind": "reel",
+   "file": "library/mindonion/reels/r04_decode_what_relapse_says.mp4",
+   "url": "https://media.reva-works.com/library/mindonion/reels/r04_decode_what_relapse_says.mp4",
+   "desc": "Reel 4 final (format approved: onion-skin peel, 16 images, loop)",
+   "tags": [
+    "finished",
+    "reference",
+    "format"
+   ],
+   "bytes": 17219364,
+   "sha1": "9197d3924fa5"
   }
  ]
 }

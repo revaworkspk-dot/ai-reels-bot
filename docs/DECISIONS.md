@@ -330,3 +330,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `brand/<channel>/library/index.json` (desc, tags, character, model, credits, used_in, source flow). Search it first
     (`python pipeline/library.py find ...`) and only pay for what is missing. Files reach R2 through a temporary
     `library-ingest-*` branch that `library-ingest.yml` uploads and then deletes, so they don't stay in the public repo.
+115. **Mind Onion reel format approved** (owner, 2026-12-04: "pretty much in love with the format", reel 4 "Decode
+    what relapse says"). 3-Second Test + Decoder series: hook quote on screen from frame 0, the "Peel it:" sticker
+    peel with an onion-skin underside revealing a PEELED card, one science beat, one 60-second step, a seamless loop
+    with no end card. Paper-craft parallax, layout C (bottom 40% for text, smart placement), a new image every ~2.5s,
+    Recraft v4.1 Flash with the library searched first, Christopher at 1.2x. Spec in `docs/channels/mindonion.md`,
+    prototype code in `brand/mindonion/compositor/`. Still made in a Claude session; port to the engine + Discord
+    after a few more reels.
