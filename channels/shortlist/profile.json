@@ -243,7 +243,7 @@
   },
   "feedback": {
     "hook": "The hook is weak. Write a stronger first line: the exact question a founder would ask, or one precise official number, under 10 words. No hype.",
-    "polish": "Polish it: sharper hook, clearer lesson, tighter sentences, a more useful From-our-desk line. Keep the premium, assured tone (no hype, no alarm) and remove ANY hedges or disclaimers from the narration. Keep every fact and its date.",
+    "polish": "Polish it: sharper hook, clearer lesson, tighter, more natural sentences, a more useful From-our-desk line. Keep the premium, assured tone (no hype, no alarm) and remove ANY hedges or disclaimers from the narration. Keep every fact and its date, but NEVER add numbers, prices, spoken labels (Myth/Reality/First/Second) or acronyms - follow 'Writing for the ear'.",
     "facts": "Re-verify every fee, timeline, threshold and rule against the official portal or regulator page; delete anything not confirmed there; make sure numbers are dated."
   },
   "pronunciation": {
@@ -294,7 +294,8 @@
       "SHAMS",
       "KIZAD",
       "DWTC",
-      "SETUP"
+      "SETUP",
+      "Trakheesi"
     ],
     "say": [
       {

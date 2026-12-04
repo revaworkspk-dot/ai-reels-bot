@@ -277,3 +277,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     full-history scan found no committed keys; no workflow can be triggered by outsiders (only dispatch/schedule/push).
     Gains: 4-core GitHub runners (renders use all cores) and unlimited Actions minutes. Rule from now on: never commit
     a key, never print one in a log.
+106. **Shortlist writes for the ear** (owner: "seven hundred dirhams vague", "no one would know ORN and BRN… speak the
+    whole words, acronyms on screen"). Bible: no prices unless the cost is the story; practical HOW instead (system,
+    ID, where to apply); every fact a full sentence; no spoken Myth/Reality/First-Second labels; little-known acronyms
+    spoken in full and shown short on screen only; no empty recaps; critic's "heard once" test. Polish may never add
+    numbers, labels or acronyms.

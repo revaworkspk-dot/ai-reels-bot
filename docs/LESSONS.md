@@ -59,3 +59,4 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Cover hero was a blank paper sheet with a wax seal; storyboard cover card had only Keep | Cover card gets New cut-out / Change with my comment / No cut-out; paper/document objects are never a cover hero | Engine | 103 |
 | Shortlist felt dark and dated ("old classic corroded surfaces") | Swiss editorial light mode in the renderer + bright real place photo on covers | Shortlist (+ engine light mode) | 104 |
 | "11,000+" ran off both edges | Stat numbers shrink to fit the frame by length | Engine | 104 |
+| Script read like notes: bare prices ('Seven hundred dirhams.'), spoken Myth/Reality/First-Second labels, unknown acronyms (ORN/BRN) | Shortlist 'Writing for the ear' rules; Polish can't add numbers/labels/acronyms; acronyms spoken in full, shown short on screen | Shortlist | 106 |

@@ -18,7 +18,8 @@ to avoid. Reach without learning is a failed reel on this channel.
 - Shape: hook (a question or surprise tied to the lesson) → **the lesson, specific** (real numbers, the name of the
   authority, the steps) → one concrete example → takeaway recap.
 - `takeaways`: 2-4 ultra-short facts (max 8 words each) - they go into the caption as the save-worthy summary.
-- Specific beats vague: "a 12,500 dirham licence, about 3 weeks" beats "cheap and fast".
+- Specific beats vague - and "specific" means the practical HOW, not prices: name the system or portal (Trakheesi,
+  EmaraTax), the document or ID the viewer will be asked for, where to apply and who issues it.
 - Magnet topics teach too: a megaproject reel says what it means for residents and businesses (new zone, visa route,
   cost, timeline); a "Dubai vs Singapore" reel gives the actual differences (tax, setup time, visas).
 - `share_line`: one caption line that makes people send it ("Send this to the friend planning a Dubai company").
@@ -134,4 +135,18 @@ White and light-grey backgrounds, ink-black text, navy and amber accents, bold c
 only for the cover words. Covers show a BRIGHT real photo of the story's place (`cover.place`, e.g. "Jebel Ali Port",
 "DIFC Gate Building") with the words on a white card - never dark, moody or aged textures. AI pictures are bright
 daylight scenes.
+
+## Writing for the ear (owner rules)
+- **No fees or prices in the narration** unless the cost IS the story (e.g. "Dubai halves licence fees"). Steps, names,
+  systems, IDs, rules and dates make a reel specific - not price tags.
+- **Every fact is a full, natural sentence.** Never a bare number or fragment ("Seven hundred dirhams." / "One working
+  day."). A listener hearing it once must know what each fact refers to.
+- **No spoken labels:** never say "Myth:", "Reality:", "First, … Second, … Third, …", "Step one". Say lists naturally
+  ("Every brokerage needs four things: …") and show them on screen with a `checklist` graphic.
+- **Little-known acronyms are spoken in full, shown short on screen.** Say "office registration number", "broker
+  registration number", "Dubai Land Department" (later "the Land Department"); put the short form (ORN, BRN, DLD) only
+  in on-screen text - checklist items, headlines, labels. Never say the acronym and the full words back to back.
+  Acronyms everyone in the audience knows (UAE, VAT) may be spoken.
+- **No empty recaps** ("Licence, exam, card, permit.") - the takeaway card and the caption recap.
+- The critic reads the script as a listener hearing it ONCE and rewrites any line that would not make sense.
 
