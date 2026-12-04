@@ -72,3 +72,9 @@ def test_page_redo_never_returns_the_same_page(monkeypatch):
                                                                     "highlight_text": "x", "photo_query": "Almas Tower"})
     out = reedit.other_page("line", "https://dmcc.ae/spv")
     assert out["ok"] is False and out["photo_query"] == "Almas Tower"
+
+
+def test_hubspot_previews_become_full_size():
+    u = "https://dmcc.ae/hs-fs/hubfs/Almas%20Tower.jpg?length=800&name=Almas%20Tower.jpg"
+    assert R.full_size(u) == "https://dmcc.ae/hs-fs/hubfs/Almas%20Tower.jpg?name=Almas%20Tower.jpg"
+    assert R.full_size("https://f.hubspotusercontent00.net/hub/1/hubfs/2009.jpg?width=547").endswith("2009.jpg")

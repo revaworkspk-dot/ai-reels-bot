@@ -645,7 +645,13 @@ def _photo_ok(data: bytes, out: Path, query: str, line: str) -> bool:
     tmp = out.with_name(out.name + "_check.jpg")
     try:
         from PIL import Image
-        im = Image.open(io.BytesIO(data)).convert("RGB")
+        im = Image.open(io.BytesIO(data))
+        if im.mode in ("RGBA", "LA", "P"):  # see-through PNGs: on white, else the checker sees a black frame
+            im = im.convert("RGBA")
+            bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
+            bg.alpha_composite(im)
+            im = bg
+        im = im.convert("RGB")
         im.thumbnail((1280, 1280))
         im.save(tmp, "JPEG", quality=85)
         ok, what = vision.check_photo(tmp, query, line)
@@ -665,6 +671,10 @@ def full_size(img: str) -> str:
     """Wikimedia thumbnail links (".../thumb/e/eb/Almas_Tower.png/60px-Almas_Tower.png") -> the full-size file.
     Openverse/Brave often hand out the 60px thumb; it failed the size check and the real Almas Tower photo was lost."""
     img = img.replace("https://thumb.wikimedia.org/", "https://upload.wikimedia.org/")
+    if "/hs-fs/hubfs/" in img or "hubspotusercontent" in img:  # HubSpot CDN previews (?width=600 / ?length=800)
+        base, _, qs = img.partition("?")
+        keep = [kv for kv in qs.split("&") if kv and kv.split("=")[0].lower() not in ("width", "height", "length")]
+        return base + ("?" + "&".join(keep) if keep else "")
     m = WIKI_THUMB.match(img)
     if not m:
         return img
