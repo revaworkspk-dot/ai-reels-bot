@@ -1464,6 +1464,661 @@
    ],
    "bytes": 17219364,
    "sha1": "9197d3924fa5"
+  },
+  {
+   "id": "r05_scream",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_scream.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_scream.webp",
+   "desc": "toddler in cream onesie mid-scream, fists clenched, living room rug with toys, lamp",
+   "tags": [
+    "toddler",
+    "scream",
+    "tantrum",
+    "angry",
+    "no",
+    "child",
+    "hook"
+   ],
+   "bytes": 2748418,
+   "sha1": "017721073cc8",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_chest",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_chest.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_chest.webp",
+   "desc": "clenched adult fist pressed on a grey hoodie chest, dim kitchen behind",
+   "tags": [
+    "anxiety",
+    "chest",
+    "stress",
+    "tension",
+    "body",
+    "parent"
+   ],
+   "bytes": 2633592,
+   "sha1": "14e1c2a9344e",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_alarm",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_alarm.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_alarm.webp",
+   "desc": "paper smoke alarm on a plum ceiling glowing red",
+   "tags": [
+    "alarm",
+    "smoke-alarm",
+    "nervous-system",
+    "panic",
+    "warning",
+    "metaphor"
+   ],
+   "bytes": 2626182,
+   "sha1": "81f97fad004d",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_standing_over",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_standing_over.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_standing_over.webp",
+   "desc": "parent from behind standing over a toddler face-down on the floor, long shadow",
+   "tags": [
+    "parent",
+    "toddler",
+    "tantrum",
+    "overwhelmed",
+    "power",
+    "back-view"
+   ],
+   "bytes": 2666174,
+   "sha1": "1d09a9bd28ad",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_floor_alone",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_floor_alone.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_floor_alone.webp",
+   "desc": "toddler crying alone among paper blocks, low floor-level view",
+   "tags": [
+    "toddler",
+    "crying",
+    "alone",
+    "overwhelmed",
+    "blocks",
+    "sad"
+   ],
+   "bytes": 2442516,
+   "sha1": "f0e73870911d",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_scream_bubbles",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_scream_bubbles.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_scream_bubbles.webp",
+   "desc": "three jagged explosion-shaped paper speech bubbles hanging on threads (blank)",
+   "tags": [
+    "bubbles",
+    "scream",
+    "loud",
+    "three",
+    "list",
+    "metaphor"
+   ],
+   "bytes": 2535808,
+   "sha1": "2dec25d9aa12",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_high_chair",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_high_chair.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_high_chair.webp",
+   "desc": "toddler in a high chair pushing a bowl off the tray, peas flying, bright kitchen",
+   "tags": [
+    "toddler",
+    "food",
+    "refusal",
+    "no",
+    "choice",
+    "defiant",
+    "kitchen"
+   ],
+   "bytes": 2436172,
+   "sha1": "8ca90faca2f5",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_crib",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_crib.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_crib.webp",
+   "desc": "toddler standing in a crib at night looking up toward door light, moon (dark: zoom in)",
+   "tags": [
+    "toddler",
+    "bedtime",
+    "night",
+    "crib",
+    "separation",
+    "fear",
+    "sleep"
+   ],
+   "bytes": 1639192,
+   "sha1": "e43a153cf4c0",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_phone_tug",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_phone_tug.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_phone_tug.webp",
+   "desc": "parent on sofa looking at phone (face hidden by hair) while a crying toddler tugs their sleeve",
+   "tags": [
+    "parent",
+    "phone",
+    "screen-time",
+    "attention",
+    "guilt",
+    "toddler",
+    "technoference"
+   ],
+   "bytes": 2763850,
+   "sha1": "f7048fe9d0d2",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_brain_scaffold",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_brain_scaffold.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_brain_scaffold.webp",
+   "desc": "small pink paper brain inside wooden scaffolding with a crane (under construction)",
+   "tags": [
+    "brain",
+    "development",
+    "prefrontal",
+    "growing",
+    "science",
+    "child-brain"
+   ],
+   "bytes": 2626802,
+   "sha1": "be7ddf8d2731",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_hands",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_hands.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_hands.webp",
+   "desc": "big adult paper hand holding a tiny toddler hand",
+   "tags": [
+    "hands",
+    "support",
+    "co-regulation",
+    "connection",
+    "tender",
+    "borrow-calm"
+   ],
+   "bytes": 2378314,
+   "sha1": "a0b04b4bff40",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_exhale",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_exhale.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_exhale.webp",
+   "desc": "paper parent in profile, eyes closed, breathing out paper wisps",
+   "tags": [
+    "breathe",
+    "exhale",
+    "calm",
+    "breathing",
+    "step",
+    "self-regulation"
+   ],
+   "bytes": 2466224,
+   "sha1": "35b613a52bc2",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_kneel",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_kneel.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_kneel.webp",
+   "desc": "parent kneeling to eye level with a crying toddler, lamp between them, open wall above for a bubble",
+   "tags": [
+    "parent",
+    "toddler",
+    "eye-level",
+    "comfort",
+    "validation",
+    "step"
+   ],
+   "bytes": 2751728,
+   "sha1": "b16bfd93e867",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_asleep",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_asleep.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_asleep.webp",
+   "desc": "toddler asleep on a parent shoulder, back view, warm night light",
+   "tags": [
+    "calm",
+    "sleep",
+    "comfort",
+    "parent",
+    "toddler",
+    "peace"
+   ],
+   "bytes": 2199252,
+   "sha1": "7bbd6494c06a",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_bathroom",
+   "kind": "image",
+   "file": "library/mindonion/images/r05_bathroom.webp",
+   "url": "https://media.reva-works.com/library/mindonion/images/r05_bathroom.webp",
+   "desc": "exhausted parent on a closed toilet lid, head in hands, door shut",
+   "tags": [
+    "parent",
+    "burnout",
+    "hiding",
+    "exhausted",
+    "overwhelmed",
+    "bathroom"
+   ],
+   "bytes": 2791824,
+   "sha1": "e6d686fc5626",
+   "size": [
+    768,
+    1344
+   ],
+   "style": "paper-craft diorama",
+   "model": "recraft-v4.1-flash",
+   "credits": 48,
+   "used_in": [
+    "r05-decode-a-toddlers-scream"
+   ],
+   "source": {
+    "elevenlabs_flow": "jMRmkkJePtZ4WVwjVRY7"
+   }
+  },
+  {
+   "id": "r05_scream__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r05_scream__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r05_scream__fg.png",
+   "desc": "cut-out from r05_scream (rembg, same canvas; for pop-up parallax)",
+   "tags": [
+    "scream"
+   ],
+   "bytes": 440061,
+   "sha1": "1a8fd61f9151",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r05_scream"
+   ]
+  },
+  {
+   "id": "r05_standing_over__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r05_standing_over__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r05_standing_over__fg.png",
+   "desc": "cut-out from r05_standing_over (rembg, same canvas; for pop-up parallax)",
+   "tags": [
+    "standing-over"
+   ],
+   "bytes": 515804,
+   "sha1": "a4e2769321e4",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r05_standing_over"
+   ]
+  },
+  {
+   "id": "r05_high_chair__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r05_high_chair__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r05_high_chair__fg.png",
+   "desc": "cut-out from r05_high_chair (rembg, same canvas; for pop-up parallax)",
+   "tags": [
+    "high-chair"
+   ],
+   "bytes": 297244,
+   "sha1": "35385aefcfdf",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r05_high_chair"
+   ]
+  },
+  {
+   "id": "r05_phone_tug__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r05_phone_tug__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r05_phone_tug__fg.png",
+   "desc": "cut-out from r05_phone_tug (rembg, same canvas; for pop-up parallax)",
+   "tags": [
+    "phone-tug"
+   ],
+   "bytes": 933059,
+   "sha1": "3d02fabbd699",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r05_phone_tug"
+   ]
+  },
+  {
+   "id": "r05_hands__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r05_hands__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r05_hands__fg.png",
+   "desc": "cut-out from r05_hands (rembg, same canvas; for pop-up parallax)",
+   "tags": [
+    "hands"
+   ],
+   "bytes": 782469,
+   "sha1": "528432d9075b",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r05_hands"
+   ]
+  },
+  {
+   "id": "r05_kneel__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r05_kneel__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r05_kneel__fg.png",
+   "desc": "cut-out from r05_kneel (rembg, same canvas; for pop-up parallax)",
+   "tags": [
+    "kneel"
+   ],
+   "bytes": 945778,
+   "sha1": "eeedfa6b279d",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r05_kneel"
+   ]
+  },
+  {
+   "id": "r05_asleep__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r05_asleep__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r05_asleep__fg.png",
+   "desc": "cut-out from r05_asleep (rembg, same canvas; for pop-up parallax)",
+   "tags": [
+    "asleep"
+   ],
+   "bytes": 668092,
+   "sha1": "ca25239d1886",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r05_asleep"
+   ]
+  },
+  {
+   "id": "r05_bathroom__fg",
+   "kind": "cutout",
+   "file": "library/mindonion/cutouts/r05_bathroom__fg.png",
+   "url": "https://media.reva-works.com/library/mindonion/cutouts/r05_bathroom__fg.png",
+   "desc": "cut-out from r05_bathroom (rembg, same canvas; for pop-up parallax)",
+   "tags": [
+    "bathroom"
+   ],
+   "bytes": 327742,
+   "sha1": "c7ada2dfa57f",
+   "size": [
+    768,
+    1344
+   ],
+   "derived_from": [
+    "r05_bathroom"
+   ]
+  },
+  {
+   "id": "toddler_no",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/toddler_no.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/toddler_no.mp3",
+   "desc": "angry toddler shouting a single \"No!\"",
+   "tags": [
+    "toddler",
+    "scream",
+    "no",
+    "child",
+    "tantrum"
+   ],
+   "bytes": 34305,
+   "sha1": "583f4ad3a2d2",
+   "model": "eleven_text_to_sound_v2",
+   "credits": 3
+  },
+  {
+   "id": "alarm",
+   "kind": "sfx",
+   "file": "library/mindonion/sfx/alarm.mp3",
+   "url": "https://media.reva-works.com/library/mindonion/sfx/alarm.mp3",
+   "desc": "single smoke alarm chirp",
+   "tags": [
+    "alarm",
+    "beep",
+    "chirp",
+    "warning"
+   ],
+   "bytes": 34305,
+   "sha1": "f7bcf1c00db4",
+   "model": "eleven_text_to_sound_v2",
+   "credits": 3
+  },
+  {
+   "id": "r05_decode_a_toddlers_scream",
+   "kind": "reel",
+   "file": "library/mindonion/reels/r05_decode_a_toddlers_scream.mp4",
+   "url": "https://media.reva-works.com/library/mindonion/reels/r05_decode_a_toddlers_scream.mp4",
+   "desc": "Reel 5 final (toddler scream decoder, 15 new images)",
+   "tags": [
+    "finished",
+    "reference",
+    "parenting"
+   ],
+   "bytes": 17517684,
+   "sha1": "f0feae68fed1"
   }
  ]
 }
