@@ -51,16 +51,14 @@ jobs:
           CHANNEL: ${{ inputs.channel }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request
+          import json, os, subprocess
           idx = json.load(open(f"brand/{os.environ['CHANNEL']}/library/index.json"))
           bad = []
           for a in idx["assets"]:
-              try:
-                  r = urllib.request.urlopen(urllib.request.Request(a["url"], method="HEAD"), timeout=20)
-                  ok = r.status == 200 and int(r.headers.get("Content-Length", -1)) == a["bytes"]
-              except Exception:  # noqa: BLE001
-                  ok = False
-              print(("OK  " if ok else "BAD ") + a["file"])
+              out = subprocess.run(["curl", "-sL", "-o", "/dev/null", "-A", "reels-bot-library-check",
+                                    "-w", "%{http_code} %{size_download}", a["url"]], capture_output=True, text=True).stdout.split()
+              ok = len(out) == 2 and out[0] == "200" and int(float(out[1])) == a["bytes"]
+              print(("OK  " if ok else f"BAD {' '.join(out)} ") + a["file"])
               ok or bad.append(a["file"])
           print(f"{len(idx['assets']) - len(bad)}/{len(idx['assets'])} live")
           raise SystemExit(1 if bad else 0)
