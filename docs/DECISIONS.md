@@ -337,3 +337,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Recraft v4.1 Flash with the library searched first, Christopher at 1.2x. Spec in `docs/channels/mindonion.md`,
     prototype code in `brand/mindonion/compositor/`. Still made in a Claude session; port to the engine + Discord
     after a few more reels.
+116. **🔁 Redo on a web page finds a different page, else a photo** (owner: "the redos really didn't work"; quiz:
+    other page, then photo). Claude (Max subscription, free) looks for another official page (same organisation or
+    the authority, never a consultancy/blog) that states the line, with a verbatim highlight; the same URL is never
+    accepted. None found -> a real photo of the place/organisation it names. Also: Wikimedia thumbnails are fetched
+    full size, and the photo check now demands a named building be the clear main subject (no district aerials,
+    construction sites, other towers) and rejects event photos unless the line is about the event.

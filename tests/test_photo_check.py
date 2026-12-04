@@ -64,3 +64,11 @@ def test_wikimedia_thumbnail_becomes_full_size():
     assert R.full_size(t) == "https://upload.wikimedia.org/wikipedia/commons/e/eb/Almas_Tower.png"
     assert R.full_size("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/L.svg/120px-L.svg.png").endswith("/1280px-L.svg.png")
     assert R.full_size("https://example.com/a.jpg") == "https://example.com/a.jpg"
+
+
+def test_page_redo_never_returns_the_same_page(monkeypatch):
+    from pipeline import claude_cli, reedit
+    monkeypatch.setattr(claude_cli, "run_agent", lambda *a, **k: {"ok": True, "url": "https://dmcc.ae/spv/?x=1#top",
+                                                                    "highlight_text": "x", "photo_query": "Almas Tower"})
+    out = reedit.other_page("line", "https://dmcc.ae/spv")
+    assert out["ok"] is False and out["photo_query"] == "Almas Tower"
