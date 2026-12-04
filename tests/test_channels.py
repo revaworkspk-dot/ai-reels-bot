@@ -457,3 +457,10 @@ def test_question_answer_pairs_at_most_one_after_hook():
     hook_q = "Can you skip the passport desk? Smart Gates take residents. "
     assert not se.signposts(hook_q + "Planning a trip? Scan your passport first.")
     assert se.signposts(hook_q + "Unsure? Scan it. Setting up this winter? That's what we map.")
+
+
+def test_numbers_rounded_for_the_ear():
+    from pipeline import script_engine as se
+    assert se.signposts("Can you skip it? Dubai expects over twelve point two million passengers.")
+    assert se.signposts("Can you skip it? That's 241,000 people a day.")
+    assert not se.signposts("Can you skip it? Over twelve million people fly through in 2026.")

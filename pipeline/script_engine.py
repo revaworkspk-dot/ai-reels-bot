@@ -184,6 +184,9 @@ def signposts(narration: str) -> list[str]:
         hits.append("sentences opening with 'Before' ... 'After/Now'")
     if len(qa := voice_rules.qa_pairs(text)) > 1:
         hits.append(f"{len(qa)} 'Question? Answer.' pairs ({' / '.join(qa)}) - keep at most one after the hook")
+    if nums := voice_rules.precise_numbers(text):
+        hits.append(f"numbers too precise for the ear ({' / '.join(nums)}) - round them (over twelve million, nearly a "
+                    "quarter of a million) unless the exact figure is the point")
     return hits
 
 

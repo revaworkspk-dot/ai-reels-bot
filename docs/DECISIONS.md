@@ -319,3 +319,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     they merge into ONE closing line (max 22 words, my_take). Engine (voice_rules.py, both channels): after the hook,
     at most one short rhetorical "Question? Answer." pair ("Unsure? Scan…"); prompts list it, code check sends a
     script with more back to the critic.
+113. **Round numbers, short sentences - every channel** (owner: "over twelve million should be fine… numbers should
+    be rounded… succinct and compact… push to all bots"). Engine Writer + Critic: numbers said the way a person says
+    them ("over twelve million", "nearly a quarter of a million") unless the exact figure is the point (fee, date,
+    deadline, law/vote count); stat cards show the same rounded number; exact figures in the caption only. Cut
+    filler and repeats. Free code check (voice_rules.precise_numbers): decimals, "twelve point two", 3+ significant
+    digits ("241,000") send the script back to the critic once.

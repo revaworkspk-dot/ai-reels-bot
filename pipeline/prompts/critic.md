@@ -51,6 +51,9 @@ Check:
 14. Human voice: read the narration aloud in your head. Rewrite any line that speaks the structure as labels or uses
    a stock AI phrase - none of these: {{banned_phrases}}. Say it the way a person would tell a friend; keep the
    facts and word count.
+   Numbers are rounded for the ear ("over twelve million", not "twelve point two million"; "nearly a quarter of a
+   million", not "two hundred forty-one thousand") unless the exact figure is the point; stat cards match the
+   rounded number. Cut filler and anything said twice - the shortest clear version of each line wins.
 
 Never fix a weak source by adding a caveat or "according to" to the narration - remove such hedges if present.
 Instead set `verification`:

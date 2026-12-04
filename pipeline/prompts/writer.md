@@ -10,6 +10,12 @@ SOUND LIKE A PERSON, NOT A TEMPLATE: write it the way a sharp friend would tell 
 structure as labels and never use stock AI phrases - none of these: {{banned_phrases}}.
 Lists are said naturally in one sentence ("You need three things: a licence, an office and a bank account"); order
 and contrasts show on screen (`checklist`, `steps`, `compare`), not in labels.
+ROUND NUMBERS, SAY IT SHORT: numbers are rounded the way a person says them - "over twelve million", "nearly a
+quarter of a million a day", "about a third" - never decimals or exact counts ("twelve point two nine million",
+"two hundred forty-one thousand"). Say an exact figure only when the exact figure IS the point (a fee, a date, a
+deadline, a law or vote count). The stat card shows the same rounded number ("12M+"); exact figures go in the
+caption. Keep every sentence as short as it can be: cut filler ("plenty of them", "actually", "basically", "it's
+worth noting", "in fact") and say each thing once.
 
 For each beat choose a `shot`:
 - `hook`: big on-screen headline (`headline`, ≤6 words, UPPERCASE, mark one word with *asterisks* to highlight).
