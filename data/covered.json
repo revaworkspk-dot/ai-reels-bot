@@ -129,5 +129,14 @@
     "hook_style": "cold_open",
     "caption_style": null,
     "series": ""
+  },
+  {
+    "title": "He wired a 1994 Jeep to ChatGPT, and now it starts when he buckles up",
+    "pillar": "news",
+    "date": "2026-12-04",
+    "format": "before_after",
+    "hook_style": "shock_stat",
+    "caption_style": null,
+    "series": "WAIT, AI CAN DO THAT?"
   }
 ]
