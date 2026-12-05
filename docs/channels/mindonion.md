@@ -40,6 +40,12 @@ enough to repeat, but it isn't in the engine yet: reels are made in a Claude ses
   Health topics: calm and reassuring, never a diagnosis, sources and "see your doctor" in the post caption. Tags: THE 3-SECOND TEST / THE
   DECODER, top left.
 
+## Series: PEEL THE NAME (one condition per reel, from reel 7)
+"You call it… Science calls it…". Hook in everyday words -> peel card (front "YOU CALL IT: <everyday name>", back
+"SCIENCE CALLS IT: <clinical name>") -> quick self-test -> why (one mechanism) -> what helps 1/3-3/3 (green badge) ->
+"see a doctor" line -> save/send -> loop to the hook. Caption: sources, safety note, crisis lines, "not a diagnosis".
+Done: #1 winter blues = Seasonal Affective Disorder. Next: overthinking at night = rumination.
+
 ## Images (cheapest proven: Recraft v4.1 Flash, 48 credits, set aspect_ratio 9:16 after creating the node)
 - **Search the library first** (`python pipeline/library.py find ...`). Generate only what's missing.
 - Prompts of 30-80 words: subject first; the light described as physics ("lamp on the table in front of him casts his
@@ -47,6 +53,8 @@ enough to repeat, but it isn't in the engine yet: reels are made in a Claude ses
   500C"); a mood word. Describe what should be there, not what to avoid.
 - Avoid words that could be printed as signs or labels ("a small bar" came out as a sign reading "small bar").
 - Recraft refuses pills and powder: generate the scene without them, then composite library props in code.
+- Word timings: if the speech status has no `words`, add a speech-to-text node fed by the TTS node and run it
+  (0 credits); skip the [tag] words and divide times by 1.2 after the speed-up.
 - Recraft has no reference image input, so a recurring character changes face. Use hands, backs and silhouettes, or
   paste the same face in code (`mirror_fix.py`). A reference model costs 212+ credits per image.
 
