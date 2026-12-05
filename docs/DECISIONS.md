@@ -343,3 +343,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     accepted. None found -> a real photo of the place/organisation it names. Also: Wikimedia thumbnails are fetched
     full size, and the photo check now demands a named building be the clear main subject (no district aerials,
     construction sites, other towers) and rejects event photos unless the line is about the event.
+117. **Image model per channel; Shortlist tries Recraft v4.1 flash** (owner, 2026-12-05: "let's create a whole reel
+    with recraft and compare cost with old reels"). profile.json `image_model` + `image_credits` (default
+    gemini-3.1-flash-image, 330). ElevenLabs app quotes per picture: gemini-3.1-flash 406, flash-lite 206, krea-2-medium
+    182, seedream-4 152, recraft-v4.1-flash 48 (owner's psychology channel pays ~40). Test reel: repatriation of capital
+    from the UAE. Revert by deleting the two keys.

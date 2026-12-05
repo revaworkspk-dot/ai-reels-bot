@@ -18,11 +18,15 @@ BASE = "https://api.elevenlabs.io"
 _MODEL = ""  # channel TTS model (profile.json -> tts_model); empty = eleven_v3
 _TAGMAP: dict = {}  # channel voice-tag swaps (profile.json -> voice_tag_map), e.g. older scripts' [excited] -> [confident]
 _PRON: dict = {}  # channel pronunciation rules (profile.json -> pronunciation), applied to every TTS call
+IMAGE_MODEL = "gemini-3.1-flash-image"  # channel image model (profile.json -> image_model)
+IMAGE_CREDITS = 330  # what one picture costs on that model (profile.json -> image_credits), for the credit summary
 try:
     from pipeline import profile as _profile
     _c = _profile.load()
     _PRON = _c.get("pronunciation") or {}
     _TAGMAP = {k.lower(): v for k, v in (_c.get("voice_tag_map") or {}).items()}
+    IMAGE_MODEL = _c.get("image_model") or IMAGE_MODEL
+    IMAGE_CREDITS = int(_c.get("image_credits") or IMAGE_CREDITS)
     if _c.get("voice_id"):
         os.environ["ELEVENLABS_VOICE_ID"] = _c["voice_id"]
     if _c.get("tts_model"):
@@ -150,8 +154,8 @@ class ElevenLabs:
                 raise ElevenLabsError(f"{kind} generation {gid} timed out (last status {status})")
             time.sleep(poll_every)
 
-    def image(self, prompt: str, model_id: str = "gemini-3.1-flash-image", aspect_ratio: str = "9:16", **extra) -> tuple[bytes, str]:
-        body = {"model_id": model_id, "prompt": prompt, "aspect_ratio": aspect_ratio, **extra}
+    def image(self, prompt: str, model_id: str | None = None, aspect_ratio: str = "9:16", **extra) -> tuple[bytes, str]:
+        body = {"model_id": model_id or IMAGE_MODEL, "prompt": prompt, "aspect_ratio": aspect_ratio, **extra}
         return self._generate_media("image", body, poll_every=3, max_wait=300)
 
     def video(

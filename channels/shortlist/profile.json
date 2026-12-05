@@ -43,6 +43,9 @@
   "voice_id": "7fG9SDkQA4X1OmQsITpL",
   "voice_name": "Owner's own cloned voice (ElevenLabs)",
   "tts_model": "eleven_v4",
+  "image_model": "recraft-v4.1-flash",
+  "image_credits": 48,
+  "image_model_note": "2026-12-05 owner: try Recraft v4.1 flash (~48 credits/picture vs ~330-406 on gemini-3.1-flash-image); compare a whole reel's cost. Revert: delete image_model + image_credits.",
   "narrator_name": "the narrator",
   "voice_test": {
     "notes": "Shortlist of premium narrators for the owner to pick from (Actions -> Voice test, channel=shortlist, mode=voices). About 330 credits per voice. Free previews: docs/channels/shortlist-voices.md.",

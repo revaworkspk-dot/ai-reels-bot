@@ -23,7 +23,7 @@ from pipeline import script_engine as se  # noqa: E402
 from pipeline import assets as A  # noqa: E402
 from pipeline import real_assets as R  # noqa: E402
 from pipeline.build_edl import build, no_tags  # noqa: E402
-from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts  # noqa: E402
+from pipeline.elevenlabs_client import IMAGE_CREDITS, ElevenLabs, clean_for_tts  # noqa: E402
 from pipeline import discord  # noqa: E402
 from pipeline import sound  # noqa: E402
 from pipeline import topics as T  # noqa: E402
@@ -252,7 +252,7 @@ def load_voice(voice_run: str) -> list:
 
 
 # Per-item ElevenLabs credit costs (measured): reading the shared balance double-counts when reels run in parallel.
-COST = {"image": 330, "video6s": 3636}
+COST = {"image": IMAGE_CREDITS, "video6s": 3636}  # image: the channel's image model (profile image_credits)
 
 
 def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:

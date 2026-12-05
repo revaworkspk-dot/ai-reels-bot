@@ -356,7 +356,7 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
             prompt = b.get("visual_prompt") or f"realistic editorial photo of: {mr.se.TAG.sub('', line)}"
             r = A.ai_image(mr.ElevenLabs(), prompt, GEN / f"beat{i}_redo", dark=dark)
             _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": sh.get("motion") or "kenBurns"})
-            return {str(i): "new attempt of the same picture (~330 credits)"}
+            return {str(i): f"new attempt of the same picture (~{mr.IMAGE_CREDITS} credits)"}
         if sh.get("type") in ("website", "screenshot"):  # a different official page; none -> a real photo (free)
             spoken = mr.se.TAG.sub("", line)
             alt = other_page(spoken, sh.get("url") or b.get("url", ""))
@@ -391,7 +391,7 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     if kind == "image":
         r = A.ai_image(mr.ElevenLabs(), feedback, GEN / f"beat{i}_fix", dark=dark)
         _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": "kenBurns"})
-        return {str(i): note or "new AI picture from your words (~330 credits)"}
+        return {str(i): note or f"new AI picture from your words (~{mr.IMAGE_CREDITS} credits)"}
     if kind == "page" and feedback:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
@@ -505,7 +505,7 @@ def main() -> int:
             prompt += ", no passports or ID documents visible, no handwriting or readable text anywhere"
             r = A.ai_image(el, prompt, GEN / f"beat{i}_redo", dark=mr.sound.profile_for(script) in mr.sound.DARK)
             edl["shots"][i]["src"] = f"gen/{r['src']}"
-            notes.append(f"{t:.0f}s: picture regenerated (~330 credits)")
+            notes.append(f"{t:.0f}s: picture regenerated (~{mr.IMAGE_CREDITS} credits)")
 
     if os.environ.get("REVOICE", "").lower() in ("1", "true", "yes"):
         notes.append(revoice(edl, script))
@@ -533,7 +533,7 @@ def main() -> int:
             for k in ("cut", "elements", "name", "role", "url", "highlight", "captured", "via", "entry"):
                 sh.pop(k, None)
             sh.update(type="image", src=f"gen/{p.name}", motion=sh.get("motion") or "kenBurns")
-            notes.append(f"{t:.0f}s: new picture from your prompt (~330 credits)")
+            notes.append(f"{t:.0f}s: new picture from your prompt (~{mr.IMAGE_CREDITS} credits)")
             twin_cuts(edl, i, old_src)
         elif kind == "photo":
             r = R.real_photo(text, "", GEN / f"beat{i}_fix", used=used_photos(edl, but=i))
