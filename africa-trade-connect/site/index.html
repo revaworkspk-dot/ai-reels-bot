@@ -97,6 +97,10 @@ a{color:inherit}
 .globe-tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .globe-tags span{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;font:500 13px/1 var(--body);color:var(--white);text-shadow:0 1px 6px rgba(2,30,16,.9),0 0 2px rgba(2,30,16,.9);will-change:transform}
 .globe-tags .strong{font-weight:600;background:rgba(4,51,28,.78);padding:5px 9px;border-radius:999px;text-shadow:none}
+#reel{border:0;padding:0;background:transparent;max-width:none;max-height:none;overflow:visible}
+#reel::backdrop{background:rgba(3,30,17,.82)}
+#reel video{display:block;height:min(86vh,1280px);max-width:92vw;aspect-ratio:9/16;border-radius:22px;background:#04331C}
+#reel button{position:absolute;right:10px;top:10px;z-index:2;font:600 15px/1 var(--body);padding:11px 15px;border-radius:999px;border:0;background:var(--white);color:var(--ink);cursor:pointer}
 .hero h1 .w{display:inline-block;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(.45em)}to{opacity:1;transform:none}}
 .hero-stage{position:relative}
@@ -141,6 +145,7 @@ a{color:inherit}
       <div class="hero-cta">
         <a class="btn btn-gold" href="https://wa.me/971505663645" rel="noopener">Message us on WhatsApp</a>
         <a class="btn btn-line" href="#check">Check your deal</a>
+        <button class="btn btn-line" type="button" id="watch"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Watch how it works</button>
       </div>
     </div>
     <div id="globe-box"><canvas id="map" role="img" aria-label="A globe you can turn, showing the shipping lanes that carry goods from Shanghai, Mumbai, Jebel Ali, Rotterdam and Istanbul to Mombasa, Lagos and Djibouti, and inland to Nairobi, Kampala and Addis Ababa. Shading shows where it is night now."></canvas></div>
@@ -161,6 +166,11 @@ a{color:inherit}
     </div>
   </div>
 </section>
+
+<dialog id="reel" aria-label="How an introduction works, a 75 second video">
+  <button type="button" id="reel-x">Close</button>
+  <video src="explainer.mp4" poster="explainer-poster.jpg" controls playsinline preload="none"></video>
+</dialog>
 
 <!-- ============ Facts ============ -->
 <style>
@@ -598,6 +608,11 @@ fetch("countries-110m.json").then(function(r){return r.json();}).then(function(t
     if(steps){var r=steps.getBoundingClientRect();steps.style.setProperty("--p",calm?1:Math.max(0,Math.min(1,(vh*.82-r.top)/(Math.min(r.height,vh*.5)+vh*.12))).toFixed(3));}
     wraps.forEach(function(w){var r=w.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;var m=w.clientWidth*.11;w.firstElementChild.style.setProperty("--s",calm?0:Math.max(-m,Math.min(m,(r.top+r.height/2-vh/2)*-.12)).toFixed(1));});}
   window.addEventListener("scroll",function(){if(!tk)tk=requestAnimationFrame(onScroll);},{passive:true});onScroll();})();
+
+(function(){var d=document.getElementById("reel"),v=d.querySelector("video");
+  document.getElementById("watch").addEventListener("click",function(){d.showModal();var p=v.play();if(p&&p.catch)p.catch(function(){});});
+  function shut(){v.pause();if(d.open)d.close();}
+  document.getElementById("reel-x").addEventListener("click",shut);d.addEventListener("click",function(e){if(e.target===d)shut();});d.addEventListener("close",function(){v.pause();});})();
 
 var film=document.getElementById("film");if(film&&calm){film.removeAttribute("autoplay");film.pause();}
 
