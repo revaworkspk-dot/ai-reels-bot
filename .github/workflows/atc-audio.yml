@@ -1,0 +1,90 @@
+name: ATC explainer audio (ElevenLabs)
+
+# For the Africa Trade Connect explainer video only (branch + folder `africa-trade-connect/explainer`).
+# SPENDS ElevenLabs credits: one narration take (about 1,300 credits) and one music bed (about 1,800). Owner approved 6 Dec 2026.
+# Hand-started. Never regenerates a file that already exists, so a re-run cannot charge twice; delete the file to redo it.
+on:
+  workflow_dispatch:
+    inputs:
+      music:
+        description: 'Also make the music bed (yes/no)'
+        required: false
+        default: 'yes'
+
+permissions:
+  contents: write
+
+concurrency: atc-audio
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: africa-trade-connect
+      - name: Generate
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          WANT_MUSIC: ${{ inputs.music }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, sys, urllib.error, urllib.request
+          from pathlib import Path
+          KEY = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+          if not KEY:
+              sys.exit("ELEVENLABS_API_KEY is not set")
+          D = Path("africa-trade-connect/explainer")
+          VOICE = "7fG9SDkQA4X1OmQsITpL"   # the owner's cloned voice, as in channels/shortlist/profile.json
+
+          def post(path, body, timeout=600):
+              req = urllib.request.Request("https://api.elevenlabs.io/" + path, data=json.dumps(body).encode(),
+                                           headers={"xi-api-key": KEY, "content-type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=timeout) as r:
+                      return r.read()
+              except urllib.error.HTTPError as e:
+                  sys.exit(f"ElevenLabs refused {path.split('?')[0]}: HTTP {e.code} {e.read()[:300].decode('utf-8', 'replace')}")
+
+          voice, words_p, music = D / "voice.mp3", D / "words.json", D / "music.mp3"
+          if voice.exists() and words_p.exists():
+              print("voice.mp3 already exists - not generating again")
+          else:
+              text = (D / "script.txt").read_text().strip()
+              r = json.loads(post(f"v1/text-to-speech/{VOICE}/with-timestamps?output_format=mp3_44100_128", {
+                  "text": text, "model_id": "eleven_v4",
+                  "voice_settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": True, "speed": 1.0}}))
+              voice.write_bytes(base64.b64decode(r["audio_base64"]))
+              al = r.get("alignment") or r.get("normalized_alignment")
+              words, cur, s0 = [], "", None
+              for ch, a, b in zip(al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]):
+                  if ch.isspace():
+                      if cur:
+                          words.append({"w": cur, "s": round(s0, 3), "e": round(last, 3)}); cur, s0 = "", None
+                      continue
+                  if s0 is None:
+                      s0 = a
+                  cur += ch; last = b
+              if cur:
+                  words.append({"w": cur, "s": round(s0, 3), "e": round(last, 3)})
+              words_p.write_text(json.dumps(words))
+              print(f"voice: {len(text)} characters, {words[-1]['e']:.1f} s, {len(words)} words")
+          if os.environ.get("WANT_MUSIC", "yes").lower().startswith("y"):
+              if music.exists():
+                  print("music.mp3 already exists - not generating again")
+              else:
+                  end = json.loads(words_p.read_text())[-1]["e"]
+                  ms = int(min(180, end + 6) * 1000)
+                  music.write_bytes(post("v1/music?output_format=mp3_44100_128", {
+                      "prompt": (D / "music-prompt.txt").read_text().strip(), "music_length_ms": ms, "force_instrumental": True}))
+                  print(f"music: {ms / 1000:.0f} s, {music.stat().st_size // 1024} KB")
+          PY
+      - name: Commit to the ATC branch
+        run: |
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          git add africa-trade-connect/explainer
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "ATC explainer: narration and music from ElevenLabs"
+          git pull -q --rebase origin africa-trade-connect
+          git push -q origin HEAD:africa-trade-connect
