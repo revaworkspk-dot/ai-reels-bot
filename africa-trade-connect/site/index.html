@@ -91,7 +91,14 @@ a{color:inherit}
 
 <!-- ============ Hero ============ -->
 <style>
-.hero{background:var(--green-deep);color:var(--white);position:relative;overflow:hidden}
+.hero{background:radial-gradient(120% 95% at 72% 52%,#0E7F45 0%,#0A6B39 38%,#04331C 100%);color:var(--white);position:relative;overflow:hidden}
+#globe-box{position:relative}
+.globe3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.globe-tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.globe-tags span{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;font:500 13px/1 var(--body);color:var(--white);text-shadow:0 1px 6px rgba(2,30,16,.9),0 0 2px rgba(2,30,16,.9);will-change:transform}
+.globe-tags .strong{font-weight:600;background:rgba(4,51,28,.78);padding:5px 9px;border-radius:999px;text-shadow:none}
+.hero h1 .w{display:inline-block;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(.45em)}to{opacity:1;transform:none}}
 .hero-stage{position:relative}
 .hero-copy{padding:clamp(36px,6vw,64px) var(--gut) 8px;max-width:720px}
 .hero h1{font-size:clamp(38px,6.2vw,74px);font-weight:800;letter-spacing:-.035em;line-height:.98}
@@ -103,8 +110,8 @@ a{color:inherit}
 .hello span{display:block;font-size:14.5px;margin-top:4px;color:#CDE6D5}
 .hero-copy p.hello{margin-top:0;max-width:none}
 .globe-tip{margin:0;padding:0 var(--gut) 14px;font-size:14px;color:#CDE6D5}
-.cloth-wrap{position:relative}
-.cloth-wrap canvas{display:block;width:100%;height:84px}
+.cloth-wrap{position:relative;overflow:hidden}
+.cloth-wrap canvas{display:block;width:124%;margin-left:-12%;height:84px;transform:translateX(calc(var(--s,0)*1px))}
 .cloth-tag{position:absolute;right:var(--gut);bottom:10px;background:var(--white);color:var(--ink);font-size:13.5px;font-weight:600;padding:5px 10px;border-radius:999px}
 .lanes{border-top:1px solid rgba(255,255,255,.22)}
 .lanes .wrap{display:grid;grid-template-columns:auto 1fr;gap:20px 40px;align-items:center;padding-top:22px;padding-bottom:26px}
@@ -136,8 +143,8 @@ a{color:inherit}
         <a class="btn btn-line" href="#check">Check your deal</a>
       </div>
     </div>
-    <canvas id="map" role="img" aria-label="A globe you can turn, showing the shipping lanes that carry goods from Shanghai, Mumbai, Jebel Ali, Rotterdam and Istanbul to Mombasa, Lagos and Djibouti, and inland to Nairobi, Kampala and Addis Ababa. Shading shows where it is night now."></canvas>
-    <p class="globe-tip">Drag to turn the globe. The shaded side is where it is night right now.</p>
+    <div id="globe-box"><canvas id="map" role="img" aria-label="A globe you can turn, showing the shipping lanes that carry goods from Shanghai, Mumbai, Jebel Ali, Rotterdam and Istanbul to Mombasa, Lagos and Djibouti, and inland to Nairobi, Kampala and Addis Ababa. Shading shows where it is night now."></canvas></div>
+    <p class="globe-tip">Drag to turn the globe.</p>
   </div>
   <div class="lanes">
     <div class="wrap">
@@ -196,14 +203,14 @@ a{color:inherit}
 <!-- ============ How it works ============ -->
 <style>
 .steps{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;position:relative}
-.steps::before{content:"";position:absolute;left:0;right:0;top:19px;height:14px;background:linear-gradient(var(--red) 0 4px,transparent 4px 5px,var(--gold) 5px 9px,transparent 9px 10px,var(--green) 10px 14px)}
+.steps::before{content:"";position:absolute;left:0;right:0;top:19px;height:14px;transform-origin:left center;transform:scaleX(var(--p,1));background:linear-gradient(var(--red) 0 4px,transparent 4px 5px,var(--gold) 5px 9px,transparent 9px 10px,var(--green) 10px 14px)}
 .steps li{position:relative;padding-top:68px}
 .steps li::before{content:counter(s);counter-increment:s;position:absolute;top:0;left:0;width:52px;height:52px;border-radius:50%;background:var(--white);border:3px solid var(--ink);display:grid;place-items:center;font:800 22px/1 var(--display)}
 .steps{counter-reset:s}
 .steps p{margin-top:10px;color:var(--muted);font-size:16.5px}
 @media (max-width:860px){
   .steps{grid-template-columns:1fr;gap:30px}
-  .steps::before{left:19px;right:auto;top:0;bottom:0;width:14px;height:auto;background:linear-gradient(90deg,var(--red) 0 4px,transparent 4px 5px,var(--gold) 5px 9px,transparent 9px 10px,var(--green) 10px 14px)}
+  .steps::before{left:19px;right:auto;top:0;bottom:0;width:14px;height:auto;transform-origin:center top;transform:scaleY(var(--p,1));background:linear-gradient(90deg,var(--red) 0 4px,transparent 4px 5px,var(--gold) 5px 9px,transparent 9px 10px,var(--green) 10px 14px)}
   .steps li{padding:4px 0 0 72px;min-height:52px}
 }
 </style>
@@ -435,10 +442,10 @@ var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)")
 
 /* ---------- Country: greeting and cloth ---------- */
 var LAND={
-  kenya:{hello:"Karibu",lang:"sw",says:"Welcome, in Swahili",cloth:"Kanga cloth, Kenya",view:[66,6]},
-  uganda:{hello:"Tukusanyukidde",lang:"lg",says:"Welcome, in Luganda",cloth:"Kitenge print, Uganda",view:[64,4]},
+  kenya:{hello:"Karibu",lang:"sw",says:"Welcome, in Swahili",cloth:"Kanga cloth, Kenya",view:[56,4]},
+  uganda:{hello:"Tukusanyukidde",lang:"lg",says:"Welcome, in Luganda",cloth:"Kitenge print, Uganda",view:[54,3]},
   nigeria:{hello:"Ẹ káàbọ̀, Nnọọ, Barka da zuwa",lang:"yo",says:"Welcome, in Yoruba, Igbo and Hausa",cloth:"Aso-oke weave, Nigeria",view:[8,12]},
-  ethiopia:{hello:"እንኳን ደህና መጡ",lang:"am",says:"Welcome, in Amharic",cloth:"Tibeb border, Ethiopia",view:[70,14]}
+  ethiopia:{hello:"እንኳን ደህና መጡ",lang:"am",says:"Welcome, in Amharic",cloth:"Tibeb border, Ethiopia",view:[58,12]}
 };
 var sel="kenya";
 var CLOTH={
@@ -509,6 +516,7 @@ var PLACE={
 function spline(p,n){var o=[],i,j;for(i=0;i<p.length-1;i++){var a=p[Math.max(i-1,0)],b=p[i],c=p[i+1],d=p[Math.min(i+2,p.length-1)];for(j=0;j<n;j++){var t=j/n,t2=t*t,t3=t2*t;o.push([.5*(2*b[0]+(c[0]-a[0])*t+(2*a[0]-5*b[0]+4*c[0]-d[0])*t2+(3*b[0]-a[0]-3*c[0]+d[0])*t3),.5*(2*b[1]+(c[1]-a[1])*t+(2*a[1]-5*b[1]+4*c[1]-d[1])*t2+(3*b[1]-a[1]-3*c[1]+d[1])*t3)]);}}o.push(p[p.length-1]);return o;}
 var PATH={};Object.keys(LANE).forEach(function(k){var pts=LANE[k].length>2?spline(LANE[k],14):LANE[k].slice(),len=[0],i;for(i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));PATH[k]={p:pts,len:len,total:len[len.length-1]};});
 function at(path,f){var d=f*path.total,L=path.len,i=1;while(i<L.length-1&&L[i]<d)i++;var u=(d-L[i-1])/((L[i]-L[i-1])||1),a=path.p[i-1],b=path.p[i];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}
+window.__atc={PATH:PATH,PLACE:PLACE,HUBS:HUBS,CITY:CITY,LAND:LAND,FOCUS:{kenya:"404",uganda:"800",nigeria:"566",ethiopia:"231"},get sel(){return sel;}};
 var GEO={};Object.keys(PATH).forEach(function(k){GEO[k]=PATH[k].p;});
 var FOCUS={kenya:"404",uganda:"800",nigeria:"566",ethiopia:"231"};
 var cv=document.getElementById("map"),cx=cv.getContext("2d"),W=0,H=0,R=100,mid=[0,0],wide=false,grow=0,born=0,clock=0,seen=true,raf=0;
@@ -560,7 +568,7 @@ function draw(){
   cx.beginPath();path({type:"Sphere"});cx.lineWidth=1.2;cx.strokeStyle="rgba(255,255,255,.4)";cx.stroke();
 }
 function tick(ts){
-  raf=0;if(!born)born=ts;clock=ts/1000;grow=calm?1:Math.min(1,(ts-born)/1300);
+  raf=0;if(window.__gl)return;if(!born)born=ts;clock=ts/1000;grow=calm?1:Math.min(1,(ts-born)/1300);
   if(!drag&&!free){var sway=calm?0:Math.sin(clock*.25)*4,dx=aim[0]+sway-rot[0],dy=aim[1]-rot[1];rot[0]+=dx*(calm?1:.06);rot[1]+=dy*(calm?1:.06);}
   draw();if(seen&&!calm)raf=requestAnimationFrame(tick);
 }
@@ -569,7 +577,7 @@ function choose(c,quiet){if(!LAND[c])return;sel=c;born=0;grow=calm?1:0;free=fals
   [].forEach.call(document.querySelectorAll("#chips .chip"),function(b){b.setAttribute("aria-pressed",b.dataset.c===c?"true":"false");});
   document.getElementById("lane-note").innerHTML=PLACE[c].note;
   var hi=document.getElementById("hello");hi.innerHTML='<b lang="'+LAND[c].lang+'">'+LAND[c].hello+'</b><span>'+LAND[c].says+'</span>';
-  drawCloths();if(!quiet&&window.__sync)window.__sync(c);go();}
+  drawCloths();if(!quiet&&window.__sync)window.__sync(c);try{window.dispatchEvent(new CustomEvent("atc-country",{detail:c}));}catch(x){}go();}
 document.getElementById("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(b)choose(b.dataset.c);});
 cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,r:rot.slice()};free=true;try{cv.setPointerCapture(e.pointerId);}catch(x){}cv.style.cursor="grabbing";});
 cv.addEventListener("pointermove",function(e){if(!drag)return;var k=57.3/R;rot[0]=drag.r[0]+(e.clientX-drag.x)*k;rot[1]=Math.max(-65,Math.min(65,drag.r[1]-(e.clientY-drag.y)*k));if(calm)draw();else go();});
@@ -582,6 +590,14 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
 fetch("countries-110m.json").then(function(r){return r.json();}).then(function(t){
   var all=topojson.feature(t,t.objects.countries).features,focus={};Object.keys(FOCUS).forEach(function(c){focus[c]=all.filter(function(f){return f.id===FOCUS[c];})[0];});
   world={land:topojson.feature(t,t.objects.land),mesh:topojson.mesh(t,t.objects.countries,function(a,b){return a!==b;}),focus:focus};if(calm)draw();else go();}).catch(function(){});
+
+/* ---------- Small motions tied to load and scroll ---------- */
+(function(){var h=document.querySelector(".hero h1");if(h&&!calm){h.innerHTML=h.textContent.split(" ").map(function(w,i){return'<span class="w" style="animation-delay:'+(120+i*55)+'ms">'+w+'</span>';}).join(" ");}
+  var steps=document.querySelector(".steps"),wraps=[].slice.call(document.querySelectorAll(".cloth-wrap")),tk=0;
+  function onScroll(){tk=0;var vh=window.innerHeight;
+    if(steps){var r=steps.getBoundingClientRect();steps.style.setProperty("--p",calm?1:Math.max(0,Math.min(1,(vh*.82-r.top)/(Math.min(r.height,vh*.5)+vh*.12))).toFixed(3));}
+    wraps.forEach(function(w){var r=w.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;var m=w.clientWidth*.11;w.firstElementChild.style.setProperty("--s",calm?0:Math.max(-m,Math.min(m,(r.top+r.height/2-vh/2)*-.12)).toFixed(1));});}
+  window.addEventListener("scroll",function(){if(!tk)tk=requestAnimationFrame(onScroll);},{passive:true});onScroll();})();
 
 var film=document.getElementById("film");if(film&&calm){film.removeAttribute("autoplay");film.pause();}
 
@@ -617,5 +633,6 @@ $("v-copy").addEventListener("click",function(){var b=this,done=function(t){b.te
 check();
 })();
 </script>
+<script type="module" src="globe.js"></script>
 </body>
 </html>
