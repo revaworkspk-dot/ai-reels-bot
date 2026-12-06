@@ -96,6 +96,12 @@ function start(topo) {
   const ball = (lon, lat, r, col) => { const m = new THREE.Mesh(ballG, new THREE.MeshBasicMaterial({ color: col })); m.position.copy(ll(lon, lat, 1.006)); m.scale.setScalar(r); world.add(m); return m; };
   const tag = (txt, strong) => { const t = document.createElement("span"); t.textContent = txt; if (strong) t.className = "strong"; tags.appendChild(t); return t; };
   A.HUBS.forEach((h) => { ball(h[1], h[2], 0.0065, WHITE); places["hub:" + h[0]] = { v: ll(h[1], h[2], 1.02), el: tag(h[0], false), always: true }; });
+  // Other large African trade cities, shown faintly so the four ATC countries have context
+  [["Cairo", 31.24, 30.04], ["Casablanca", -7.59, 33.57], ["Dakar", -17.47, 14.72], ["Abidjan", -4.03, 5.36], ["Kinshasa", 15.27, -4.44],
+   ["Luanda", 13.23, -8.84], ["Johannesburg", 28.05, -26.2], ["Cape Town", 18.42, -33.92]].forEach((h) => {
+    const m = ball(h[1], h[2], 0.0042, WHITE); m.material.transparent = true; m.material.opacity = 0.55;
+    const t = tag(h[0], false); t.className = "ctx"; places["ctx:" + h[0]] = { v: ll(h[1], h[2], 1.02), el: t, always: true, dim: 0.78 };
+  });
   Object.keys(A.CITY).forEach((c) => {
     const [name, lon, lat] = A.CITY[c], port = c === "mombasa" || c === "djibouti";
     const dot = ball(lon, lat, port ? 0.006 : 0.008, port ? WHITE : RED);
@@ -141,7 +147,7 @@ function start(topo) {
       v.copy(p.v).applyEuler(world.rotation); n.copy(v).normalize(); const facing = n.dot(camera.position.clone().sub(v).normalize());
       if (!on || facing < 0.12) { p.el.style.opacity = 0; return; }
       v.project(camera); const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
-      p.el.style.opacity = Math.min(1, (facing - 0.12) * 5) * U.uIn.value; p.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,${p.port ? "45%" : "-135%"})`; });
+      p.el.style.opacity = Math.min(1, (facing - 0.12) * 5) * U.uIn.value * (p.dim || 1); p.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,${p.port ? "45%" : "-135%"})`; });
     dustP.rotation.y = t * 0.01; dustP.rotation.x = cur.lat * RAD * 0.3;
     renderer.render(scene, camera);
     if (seen && !calm) raf = requestAnimationFrame(frame);
