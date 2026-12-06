@@ -1,6 +1,6 @@
 name: ATC explainer images (download)
 
-# Downloads the images listed in africa-trade-connect/explainer/urls.txt (one signed link per line, in scene order)
+# Downloads the images listed in africa-trade-connect/explainer/urls.txt (one signed link per line, in scene order, or 'name link')
 # and commits them as explainer/img/sNN.jpg on the ATC branch. Free: it only downloads images that were already
 # generated. Hand-started. Not part of the reels engine.
 on:
@@ -31,7 +31,10 @@ jobs:
           from PIL import Image
           D = Path("africa-trade-connect/explainer"); (D / "img").mkdir(exist_ok=True)
           ok = 0
-          for i, url in enumerate([u.strip() for u in (D / "urls.txt").read_text().splitlines() if u.strip()], 1):
+          for i, line in enumerate([u.strip() for u in (D / "urls.txt").read_text().splitlines() if u.strip()], 1):
+              name, url = (line.split(None, 1) if not line.startswith("http") else (f"s{i:02d}", line))
+              if not name.isalnum():
+                  sys.exit(f"line {i}: bad name")
               if not url.startswith("https://elevenlabsusercontent.com/"):
                   sys.exit(f"line {i}: not an ElevenLabs content link")
               try:
@@ -40,7 +43,7 @@ jobs:
                   im = Image.open(io.BytesIO(raw)).convert("RGB")
               except Exception as e:
                   print(f"scene {i}: failed ({type(e).__name__} {getattr(e, 'code', '')})"); continue
-              out = D / "img" / f"s{i:02d}.jpg"
+              out = D / "img" / f"{name}.jpg"
               im.save(out, quality=90, optimize=True, progressive=True)
               ok += 1; print(f"scene {i}: {im.width}x{im.height}, {out.stat().st_size // 1024} KB")
           if not ok:
