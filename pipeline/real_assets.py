@@ -143,11 +143,21 @@ def blank_box(path: Path) -> bool:
         return False
 
 
+def _cache_sticker(p: Path, slug: str) -> None:
+    """Every verified cut-out goes into the R2 sticker library, so the same object is free in every later reel."""
+    import subprocess
+    lib = p.parent / "stickers"
+    lib.mkdir(exist_ok=True)
+    (lib / f"{slug}.png").write_bytes(p.read_bytes())
+    subprocess.run(["scripts/publish-to-r2.sh", "library/stickers", str(lib / f"{slug}.png")], check=False,
+                   env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"}, stdout=subprocess.DEVNULL)
+
+
 def sticker(query: str, out: Path, el=None) -> dict | None:
     """Clean cut-out of an everyday object for a visual punchline. Never a framed photo: no clean, verified cut-out -> None.
     1) channel sticker library in R2 (library/stickers/<slug>.png, already verified, free)
-    2) AI-generated isolated object (one paid image, then cached in the library for every future reel)
-    3) Openverse / Wikimedia search, only if the cut-out is clean AND Claude confirms it shows the object.
+    2) Openverse / Wikimedia search (free), only if the cut-out is clean AND Claude confirms it shows the object
+    3) AI-generated isolated object (one paid image, then cached in the library for every future reel)
     Returns {"src", "cut": True, "source", "credits"}; {"src": None, "credits"} if paid work was unusable; or None."""
     slug = sticker_slug(query)
     media = os.environ.get("R2_PUBLIC_BASE", "https://media.reva-works.com")
@@ -159,29 +169,8 @@ def sticker(query: str, out: Path, el=None) -> dict | None:
             print(f"sticker '{query}': from library")
             return {"src": p.name, "cut": True, "source": "", "credits": 0}
         print(f"sticker '{query}': library copy is a blank box - ignored")
-    if el is not None:
-        try:  # one paid generation, never retried blindly
-            prompt = STICKER_PROMPT.format(q=query)
-            if DOCUMENTS.search(query):  # a passport/ID must not show a country the story isn't about
-                prompt += ", a plain generic design with no country name, no national emblem, no flag, cover closed"
-            data, _ = el.image(prompt)
-            p, clean = cutout(data, out)
-            if clean and not blank_box(p) and _verified(p, query, strict=False):
-                import subprocess
-                lib = out.parent / "stickers"
-                lib.mkdir(exist_ok=True)
-                (lib / f"{slug}.png").write_bytes(p.read_bytes())
-                subprocess.run(["scripts/publish-to-r2.sh", "library/stickers", str(lib / f"{slug}.png")], check=False,
-                               env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"}, stdout=subprocess.DEVNULL)
-                print(f"sticker '{query}': generated and cached in the library")
-                return {"src": p.name, "cut": True, "source": "", "credits": IMAGE_CREDITS}
-            print(f"sticker '{query}': generated image unusable (clean={clean}) -> search")
-            spent = IMAGE_CREDITS
-        except Exception as e:  # noqa: BLE001
-            print(f"sticker '{query}' generation failed: {str(e)[:160]}")
-            spent = 0
-    else:
-        spent = 0
+    spent = 0
+    # 2) free search first (owner 2026-12-06: stickers were the biggest picture cost); 3) paid AI only if nothing fits
     cands = [(x["img"], x["credit"]) for x in openverse_images(query)[:6]]
     for it in brave_images(f"{query} site:commons.wikimedia.org")[:4]:
         if any(h in host(it["img"]) for h in SAFE_PHOTO_HOSTS):
@@ -202,7 +191,25 @@ def sticker(query: str, out: Path, el=None) -> dict | None:
             continue
         tries += 1
         if _verified(p, query, strict=True):
-            return {"src": p.name, "cut": True, "source": credit, "credits": spent}
+            _cache_sticker(p, slug)
+            print(f"sticker '{query}': free search cut-out, cached in the library")
+            return {"src": p.name, "cut": True, "source": credit, "credits": 0}
+    if el is not None:
+        try:  # one paid generation, never retried blindly
+            prompt = STICKER_PROMPT.format(q=query)
+            if DOCUMENTS.search(query):  # a passport/ID must not show a country the story isn't about
+                prompt += ", a plain generic design with no country name, no national emblem, no flag, cover closed"
+            data, _ = el.image(prompt)
+            p, clean = cutout(data, out)
+            if clean and not blank_box(p) and _verified(p, query, strict=False):
+                _cache_sticker(p, slug)
+                print(f"sticker '{query}': generated and cached in the library")
+                return {"src": p.name, "cut": True, "source": "", "credits": IMAGE_CREDITS}
+            print(f"sticker '{query}': generated image unusable (clean={clean})")
+            spent = IMAGE_CREDITS
+        except Exception as e:  # noqa: BLE001
+            print(f"sticker '{query}' generation failed: {str(e)[:160]}")
+            spent = 0
     print(f"sticker '{query}': no clean, verified cut-out -> skipped")
     return {"src": None, "credits": spent} if spent else None
 

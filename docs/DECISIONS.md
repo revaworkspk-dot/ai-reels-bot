@@ -348,3 +348,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     gemini-3.1-flash-image, 330). ElevenLabs app quotes per picture: gemini-3.1-flash 406, flash-lite 206, krea-2-medium
     182, seedream-4 152, recraft-v4.1-flash 48 (owner's psychology channel pays ~40). Test reel: repatriation of capital
     from the UAE. Revert by deleting the two keys.
+118. **Stickers: free search before paid AI; every verified cut-out cached** (owner, 2026-12-06: "yes make the sticker
+    swap"). Order: R2 sticker library -> Openverse/Commons cut-out (clean + Claude-verified, free) -> AI generation
+    (one paid image). Free finds are cached in library/stickers too, so each object is paid for at most once.

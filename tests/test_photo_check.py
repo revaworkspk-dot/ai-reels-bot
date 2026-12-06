@@ -78,3 +78,22 @@ def test_hubspot_previews_become_full_size():
     u = "https://dmcc.ae/hs-fs/hubfs/Almas%20Tower.jpg?length=800&name=Almas%20Tower.jpg"
     assert R.full_size(u) == "https://dmcc.ae/hs-fs/hubfs/Almas%20Tower.jpg?name=Almas%20Tower.jpg"
     assert R.full_size("https://f.hubspotusercontent00.net/hub/1/hubfs/2009.jpg?width=547").endswith("2009.jpg")
+
+
+def test_sticker_tries_free_search_before_paid_ai(monkeypatch, tmp_path):
+    class EL:
+        def image(self, prompt):
+            raise AssertionError("paid generation used although a free cut-out was found")
+    monkeypatch.setattr(R, "_get", lambda *a, **k: None)  # not in the library
+    monkeypatch.setattr(R, "openverse_images", lambda q: [{"img": "https://a/1.png", "credit": "Openverse"}])
+    monkeypatch.setattr(R, "brave_images", lambda q, count=20: [])
+    monkeypatch.setattr(R.requests, "get", lambda url, **k: _R(_jpg((10, 200, 10))))
+    def fake_cut(data, out):
+        p = out.with_suffix(".png"); p.write_bytes(data); return p, True
+    monkeypatch.setattr(R, "cutout", fake_cut)
+    monkeypatch.setattr(R, "blank_box", lambda p: False)
+    monkeypatch.setattr(R, "_verified", lambda p, q, strict: True)
+    cached = []
+    monkeypatch.setattr(R, "_cache_sticker", lambda p, slug: cached.append(slug))
+    r = R.sticker("piggy bank", tmp_path / "s0", el=EL())
+    assert r["credits"] == 0 and r["source"] == "Openverse" and cached == ["piggy_bank"]
