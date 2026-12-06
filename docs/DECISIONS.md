@@ -364,3 +364,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     spoken pitch only when the topic is a service Shortlist delivers (setup, licences, structuring, new-company
     banking): one line, fresh words for that story. "That's exactly what we map for clients" (three reels running) is
     on the banned-phrase list for every channel.
+121. **Stock footage is allowed for the Africa Trade Connect website only** (owner, 2026-12-06: "bring in stock for atc").
+    Decision 25 (no stock in reels) is unchanged. The ATC site lives on branch + folder `africa-trade-connect`, apart
+    from the engine; workflow `atc-stock.yml` (hand-started, free, Pixabay) finds and trims clips for its hero collage.

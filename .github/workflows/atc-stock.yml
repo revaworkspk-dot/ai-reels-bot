@@ -1,0 +1,173 @@
+name: ATC stock footage (Pixabay)
+
+# For the Africa Trade Connect website only (branch + folder `africa-trade-connect`). Not part of the reels engine:
+# the reels keep "no stock" (decision 25). Free: Pixabay only, no ElevenLabs credits. Runs only when started by hand.
+#   mode=search : finds landscape clips per query, commits thumbnails' contact sheet + candidates.json (no video files)
+#   mode=fetch  : downloads the chosen clip ids, trims each to a short silent 1080p cut, commits them + credits.json
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'search or fetch'
+        required: true
+        default: 'search'
+      queries:
+        description: 'search: queries separated by | (blank = default list)'
+        required: false
+        default: ''
+      ids:
+        description: 'fetch: Pixabay video ids, comma separated; optional start second as id@start'
+        required: false
+        default: ''
+      seconds:
+        description: 'fetch: length of each cut in seconds'
+        required: false
+        default: '6'
+
+permissions:
+  contents: write
+
+concurrency: atc-stock
+
+jobs:
+  stock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: africa-trade-connect
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: |
+          pip install -q pillow
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+      - name: Run
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          MODE: ${{ inputs.mode }}
+          QUERIES: ${{ inputs.queries }}
+          IDS: ${{ inputs.ids }}
+          SECONDS_EACH: ${{ inputs.seconds }}
+        run: |
+          python3 - <<'PY'
+          import io, json, os, re, subprocess, sys, urllib.parse, urllib.request
+          from pathlib import Path
+
+          KEY = os.environ.get("PIXABAY_API_KEY", "").strip()
+          if not KEY:
+              sys.exit("PIXABAY_API_KEY is not set in this repo's GitHub Secrets - add it, then run again.")
+          OUT = Path("africa-trade-connect/stock"); OUT.mkdir(parents=True, exist_ok=True)
+          UA = {"User-Agent": "ATC-site/1.0 (https://github.com/revaworkspk-dot/ai-reels-bot)"}
+
+          def api(**params):   # the key is never printed: public logs
+              url = "https://pixabay.com/api/videos/?" + urllib.parse.urlencode({"key": KEY, **params})
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+                      return json.load(r)
+              except Exception as e:
+                  sys.exit(f"Pixabay request failed ({type(e).__name__}: {getattr(e, 'code', '')}) for {params}")
+
+          def get(url, limit=80_000_000):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180) as r:
+                      data = r.read(limit + 1)
+              except Exception as e:
+                  print(f"download failed ({type(e).__name__})"); return None
+              return data if len(data) <= limit else None
+
+          def best(videos):    # the rendition closest to 1920 wide, landscape
+              c = [v for v in videos.values() if v.get("url") and (v.get("width") or 0) >= 1280 and v["width"] > (v.get("height") or 0)]
+              return min(c, key=lambda v: abs(v["width"] - 1920)) if c else None
+
+          mode = os.environ.get("MODE", "search").strip()
+          if mode == "search":
+              from PIL import Image, ImageDraw, ImageFont
+              qs = [q.strip() for q in os.environ.get("QUERIES", "").split("|") if q.strip()] or [
+                  "container port africa", "cargo ship containers aerial", "mombasa port", "lagos nigeria aerial",
+                  "nairobi city aerial", "construction site crane africa", "telecom tower", "solar panels africa",
+                  "plastic factory production line", "mining truck", "african business handshake", "addis ababa"]
+              found, seen = [], set()
+              for q in qs:
+                  hits = api(q=q, per_page=12, safesearch="true", order="popular").get("hits", [])
+                  kept = 0
+                  for h in hits:
+                      v = best(h.get("videos", {}))
+                      if not v or h["id"] in seen or not 5 <= h.get("duration", 0) <= 60:
+                          continue
+                      seen.add(h["id"]); kept += 1
+                      found.append({"id": h["id"], "query": q, "duration": h["duration"], "width": v["width"], "height": v["height"],
+                                    "author": h.get("user", ""), "page": h.get("pageURL", ""), "tags": h.get("tags", ""),
+                                    "thumb": v.get("thumbnail") or h["videos"].get("medium", {}).get("thumbnail", "")})
+                      if kept == 5:
+                          break
+                  print(f"{q}: {kept} clips")
+              if not found:
+                  sys.exit("No clips found")
+              TW, TH, PAD, LAB, COLS = 384, 216, 12, 40, 4
+              rows = -(-len(found) // COLS)
+              sheet = Image.new("RGB", (COLS * (TW + PAD) + PAD, rows * (TH + LAB + PAD) + PAD), "white")
+              d = ImageDraw.Draw(sheet)
+              try:
+                  big, small = ImageFont.load_default(size=22), ImageFont.load_default(size=14)
+              except TypeError:
+                  big = small = ImageFont.load_default()
+              for i, f in enumerate(found):
+                  x, y = PAD + (i % COLS) * (TW + PAD), PAD + (i // COLS) * (TH + LAB + PAD)
+                  raw = get(f["thumb"], 3_000_000) if f["thumb"] else None
+                  try:
+                      im = Image.open(io.BytesIO(raw)).convert("RGB").resize((TW, TH))
+                      sheet.paste(im, (x, y))
+                  except Exception:
+                      d.rectangle([x, y, x + TW, y + TH], fill="#dddddd")
+                  d.text((x, y + TH + 2), str(f["id"]), fill="#111111", font=big)
+                  d.text((x + 130, y + TH + 8), f"{f['duration']}s  {f['query'][:26]}", fill="#465049", font=small)
+                  f.pop("thumb")
+              sheet.save(OUT / "contact-sheet.jpg", quality=82)
+              (OUT / "candidates.json").write_text(json.dumps(found, indent=1))
+              print(f"{len(found)} candidates -> {OUT}/contact-sheet.jpg")
+          elif mode == "fetch":
+              secs = max(2, min(15, int(os.environ.get("SECONDS_EACH") or 6)))
+              cred_p = OUT / "credits.json"
+              credits = json.loads(cred_p.read_text()) if cred_p.exists() else {}
+              (OUT / "clips").mkdir(exist_ok=True)
+              wanted = [x.strip() for x in os.environ.get("IDS", "").split(",") if x.strip()]
+              if not wanted:
+                  sys.exit("fetch needs ids")
+              for item in wanted:
+                  m = re.fullmatch(r"(\d+)(?:@(\d+(?:\.\d+)?))?", item)
+                  if not m:
+                      sys.exit(f"bad id: {item!r}")
+                  vid, start = m.group(1), float(m.group(2) or 1)
+                  hits = api(id=vid).get("hits", [])
+                  v = best(hits[0].get("videos", {})) if hits else None
+                  if not v:
+                      print(f"{vid}: not found or no landscape HD file"); continue
+                  raw = get(v["url"])
+                  if not raw:
+                      print(f"{vid}: download failed or too large"); continue
+                  Path("/tmp/in.mp4").write_bytes(raw)
+                  dst = OUT / "clips" / f"{vid}.mp4"
+                  r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(start), "-i", "/tmp/in.mp4", "-t", str(secs), "-an",
+                                      "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30",
+                                      "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(dst)])
+                  if r.returncode or not dst.exists():
+                      print(f"{vid}: ffmpeg failed"); continue
+                  h = hits[0]
+                  credits[vid] = {"author": h.get("user", ""), "page": h.get("pageURL", ""), "licence": "Pixabay Content License",
+                                  "start": start, "seconds": secs}
+                  print(f"{vid}: {dst.stat().st_size // 1024} KB")
+              cred_p.write_text(json.dumps(credits, indent=1))
+          else:
+              sys.exit("mode must be search or fetch")
+          PY
+      - name: Commit to the ATC branch
+        run: |
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          git add africa-trade-connect/stock
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "ATC stock (${{ inputs.mode }}): Pixabay footage for the website"
+          git pull -q --rebase origin africa-trade-connect
+          git push -q origin HEAD:africa-trade-connect
