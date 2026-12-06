@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Space+Grotesk:wght@700&family=Noto+Sans+Ethiopic:wght@700&display=swap" rel="stylesheet">
 <style>
 /* Plan: bright white ground, three sash colours as full fields (green hero, gold tool, red contact).
    One bold element: the live shipping-lane map in the hero. Everything else quiet, left aligned. */
@@ -97,7 +97,15 @@ a{color:inherit}
 .hero h1{font-size:clamp(38px,6.2vw,74px);font-weight:800;letter-spacing:-.035em;line-height:.98}
 .hero-copy p{font-size:clamp(17px,1.5vw,20px);margin-top:20px;max-width:46ch;color:#E4F2E8}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-#map{display:block;width:100%;height:min(92vw,520px)}
+#map{display:block;width:100%;height:min(100vw,600px);touch-action:pan-y;cursor:grab}
+.hello{margin:0 0 14px}
+.hello b{display:block;font:800 clamp(24px,2.6vw,38px)/1.1 var(--display),"Noto Sans Ethiopic",sans-serif;letter-spacing:-.02em;color:var(--gold)}
+.hello span{display:block;font-size:14.5px;margin-top:4px;color:#CDE6D5}
+.hero-copy p.hello{margin-top:0;max-width:none}
+.globe-tip{margin:0;padding:0 var(--gut) 14px;font-size:14px;color:#CDE6D5}
+.cloth-wrap{position:relative}
+.cloth-wrap canvas{display:block;width:100%;height:84px}
+.cloth-tag{position:absolute;right:var(--gut);bottom:10px;background:var(--white);color:var(--ink);font-size:13.5px;font-weight:600;padding:5px 10px;border-radius:999px}
 .lanes{border-top:1px solid rgba(255,255,255,.22)}
 .lanes .wrap{display:grid;grid-template-columns:auto 1fr;gap:20px 40px;align-items:center;padding-top:22px;padding-bottom:26px}
 .lanes fieldset{border:0;margin:0;padding:0;min-width:0}
@@ -110,7 +118,9 @@ a{color:inherit}
 #lane-note b{color:var(--white);font-weight:600}
 @media (max-width:860px){.lanes .wrap{grid-template-columns:1fr}}
 @media (min-width:1320px){
-  #map{height:auto;aspect-ratio:268/98;max-height:740px}
+  #map{height:clamp(560px,44vw,760px)}
+  .globe-tip{position:absolute;right:var(--gut);bottom:14px;padding:6px 12px;border-radius:999px;background:rgba(5,71,38,.82)}
+  .hero-copy p{max-width:40ch}
   .hero-copy{position:absolute;left:max(var(--gut),calc((100vw - 1500px)/2));top:50%;transform:translateY(-50%);width:41%;max-width:600px;padding:0;z-index:2}
   .hero h1{font-size:clamp(46px,4.5vw,76px)}
 }
@@ -118,6 +128,7 @@ a{color:inherit}
 <section class="hero on-dark" id="top">
   <div class="hero-stage">
     <div class="hero-copy">
+      <p class="hello" id="hello"><b lang="sw">Karibu</b><span>Welcome, in Swahili</span></p>
       <h1>Your bank has the LC. We find the partner who’ll accept it.</h1>
       <p>We introduce importers in Kenya, Uganda, Nigeria and Ethiopia to trade finance partners that accept letters of credit running 180 days to 2 years, so your supplier is paid when the goods ship.</p>
       <div class="hero-cta">
@@ -125,7 +136,8 @@ a{color:inherit}
         <a class="btn btn-line" href="#check">Check your deal</a>
       </div>
     </div>
-    <canvas id="map" role="img" aria-label="Map of the shipping lanes that carry goods from Shanghai, Mumbai, Jebel Ali, Rotterdam and Istanbul to Mombasa, Lagos and Djibouti, and inland to Nairobi, Kampala and Addis Ababa."></canvas>
+    <canvas id="map" role="img" aria-label="A globe you can turn, showing the shipping lanes that carry goods from Shanghai, Mumbai, Jebel Ali, Rotterdam and Istanbul to Mombasa, Lagos and Djibouti, and inland to Nairobi, Kampala and Addis Ababa. Shading shows where it is night now."></canvas>
+    <p class="globe-tip">Drag to turn the globe. The shaded side is where it is night right now.</p>
   </div>
   <div class="lanes">
     <div class="wrap">
@@ -208,7 +220,7 @@ a{color:inherit}
   </div>
 </section>
 
-<canvas class="cloth" id="cloth-band" aria-hidden="true" style="display:block;width:100%;height:56px"></canvas>
+<div class="cloth-wrap"><canvas class="cloth" aria-hidden="true"></canvas><span class="cloth-tag">Kanga cloth, Kenya</span></div>
 
 <!-- ============ Check your deal ============ -->
 <style>
@@ -374,6 +386,8 @@ a{color:inherit}
 .way b{display:block;font:800 clamp(20px,2.1vw,26px)/1.15 var(--display);letter-spacing:-.02em;margin-top:8px;overflow-wrap:anywhere}
 @media (max-width:860px){.ways{grid-template-columns:1fr}}
 </style>
+<div class="cloth-wrap"><canvas class="cloth" aria-hidden="true"></canvas><span class="cloth-tag">Kanga cloth, Kenya</span></div>
+
 <section class="band contact on-dark" id="contact">
   <div class="wrap">
     <h2>Tell us about your shipment</h2>
@@ -410,41 +424,61 @@ a{color:inherit}
   </div>
 </footer>
 
+<script src="vendor/d3-array.min.js"></script>
+<script src="vendor/d3-geo.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
 <script>
 (function(){
 "use strict";
 var RED="#D21F26",GOLD="#F2B01E",GREEN="#0E8A4A",INK="#111111",WHITE="#FFFFFF";
 var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
 
-/* ---------- Woven cloth (band and sector tiles) ---------- */
-function rng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
-function cloth(cv){
-  var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
-  var d=Math.min(window.devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;
-  var c=cv.getContext("2d");c.scale(d,d);
-  var r=rng(+cv.dataset.seed||7),lead={red:RED,gold:GOLD,green:GREEN}[cv.dataset.lead]||null;
-  var pal=[RED,GOLD,GREEN,WHITE,GOLD,GREEN,RED,WHITE];
-  function pick(){var p=r()<.05?INK:pal[Math.floor(r()*pal.length)];return (lead&&r()<.42)?lead:p;}
-  var x=0,alt=r()<.5;
-  while(x<w){
-    var sw=[26,34,42][Math.floor(r()*3)],y=0,a=alt;
-    while(y<h){
-      var bh=[26,38,52][Math.floor(r()*3)],c1=pick(),c2=pick();if(c2===c1)c2=(c1===WHITE?GREEN:WHITE);
-      c.fillStyle=c1;c.fillRect(x,y,sw,bh);
-      c.fillStyle=c2;
-      if(a){var n=r()<.5?5:7,t=sw/n;for(var i=1;i<n;i+=2)c.fillRect(x+i*t,y,t,bh);}
-      else{var m=r()<.5?4:6,u=bh/m;for(var j=1;j<m;j+=2)c.fillRect(x,y+j*u,sw,u);}
-      a=!a;y+=bh;
-    }
-    alt=!alt;x+=sw;
+/* ---------- Country: greeting and cloth ---------- */
+var LAND={
+  kenya:{hello:"Karibu",lang:"sw",says:"Welcome, in Swahili",cloth:"Kanga cloth, Kenya",view:[66,6]},
+  uganda:{hello:"Tukusanyukidde",lang:"lg",says:"Welcome, in Luganda",cloth:"Kitenge print, Uganda",view:[64,4]},
+  nigeria:{hello:"Ẹ káàbọ̀, Nnọọ, Barka da zuwa",lang:"yo",says:"Welcome, in Yoruba, Igbo and Hausa",cloth:"Aso-oke weave, Nigeria",view:[8,12]},
+  ethiopia:{hello:"እንኳን ደህና መጡ",lang:"am",says:"Welcome, in Amharic",cloth:"Tibeb border, Ethiopia",view:[70,14]}
+};
+var sel="kenya";
+var CLOTH={
+  kenya:function(c,w,h){ /* kanga: bold border (pindo) around a dotted field (mji) */
+    c.fillStyle=RED;c.fillRect(0,0,w,h);var b=Math.max(10,h*.2),x,y,i;
+    c.fillStyle=GREEN;c.fillRect(0,0,w,b);c.fillRect(0,h-b,w,b);
+    c.fillStyle=WHITE;for(x=0;x<w;x+=b){c.beginPath();c.moveTo(x,b);c.lineTo(x+b/2,2);c.lineTo(x+b,b);c.fill();c.beginPath();c.moveTo(x,h-b);c.lineTo(x+b/2,h-2);c.lineTo(x+b,h-b);c.fill();}
+    c.fillStyle=GOLD;c.fillRect(0,b,w,3);c.fillRect(0,h-b-3,w,3);
+    var s=(h-2*b)/3;for(y=b+s*.75,i=0;y<h-b-4;y+=s,i++)for(x=(i%2?s:s/2);x<w;x+=s){c.fillStyle=WHITE;c.beginPath();c.arc(x,y,s*.17,0,6.2832);c.fill();}
+    for(x=h;x<w;x+=h*2.6){var cy=h/2;[[s*1.25,GOLD],[s*.95,RED],[s*.7,WHITE],[s*.42,GREEN],[s*.18,GOLD]].forEach(function(r){c.fillStyle=r[1];c.beginPath();c.arc(x,cy,r[0],0,6.2832);c.fill();});}
+  },
+  uganda:function(c,w,h){ /* kitenge: large wax-print rosettes */
+    c.fillStyle=GOLD;c.fillRect(0,0,w,h);var d=h*1.05,x,row;
+    for(row=0;row<2;row++)for(x=(row?d/2:0);x<w+d;x+=d){var cy=row?h:0;
+      [[d*.5,GREEN],[d*.42,WHITE],[d*.36,RED],[d*.25,GOLD],[d*.17,GREEN],[d*.08,WHITE]].forEach(function(r){c.fillStyle=r[1];c.beginPath();c.arc(x,cy,r[0],0,6.2832);c.fill();});
+      for(var a=0;a<12;a++){var an=a*Math.PI/6;c.fillStyle=RED;c.beginPath();c.arc(x+Math.cos(an)*d*.455,cy+Math.sin(an)*d*.455,d*.022,0,6.2832);c.fill();}}
+    c.fillStyle=RED;for(x=d/2;x<w+d;x+=d){c.beginPath();c.arc(x,0,d*.06,0,6.2832);c.fill();c.beginPath();c.arc(x-d/2,h,d*.06,0,6.2832);c.fill();}
+  },
+  nigeria:function(c,w,h){ /* aso-oke: narrow hand-woven strips sewn side by side */
+    var r=rng(566),x=0,k=0,cols=[GREEN,WHITE,RED,WHITE,GOLD,WHITE];
+    while(x<w){var sw=44+Math.floor(r()*3)*8,base=cols[k%cols.length];c.fillStyle=base;c.fillRect(x,0,sw,h);
+      var pin=base===WHITE?GREEN:WHITE;c.fillStyle=pin;c.fillRect(x+6,0,2,h);c.fillRect(x+sw-8,0,2,h);
+      if(base!==WHITE){c.fillStyle=GOLD===base?RED:GOLD;c.fillRect(x+sw/2-1.5,0,3,h);}
+      c.fillStyle=base===WHITE?RED:WHITE;for(var y=8+(k%2)*7;y<h-4;y+=14)c.fillRect(x+12,y,sw-24,3);
+      c.fillStyle="rgba(17,17,17,.14)";c.fillRect(x+sw-1,0,1,h);x+=sw;k++;}
+  },
+  ethiopia:function(c,w,h){ /* tibeb: white cotton with a woven geometric border */
+    c.fillStyle="#FBFBF7";c.fillRect(0,0,w,h);c.fillStyle="rgba(17,17,17,.035)";for(var yy=0;yy<h;yy+=3)c.fillRect(0,yy,w,1);
+    var t=h*.2,bh=h-2*t,d=bh,x;c.fillStyle=GREEN;c.fillRect(0,t-6,w,3);c.fillStyle=GOLD;c.fillRect(0,t-2,w,3);c.fillStyle=RED;c.fillRect(0,t+bh-1,w,3);c.fillStyle=GOLD;c.fillRect(0,t+bh+3,w,3);
+    for(x=0;x<w+d;x+=d){var cy=h/2;
+      [[.5,RED],[.36,GOLD],[.22,GREEN],[.09,"#FBFBF7"]].forEach(function(q){var s=d*q[0];c.fillStyle=q[1];c.beginPath();c.moveTo(x,cy-s);c.lineTo(x+s,cy);c.lineTo(x,cy+s);c.lineTo(x-s,cy);c.fill();});
+      c.fillStyle=GREEN;var m=d*.09,px=x+d/2;c.fillRect(px-m/2,cy-m*1.6,m,m*3.2);c.fillRect(px-m*1.6,cy-m/2,m*3.2,m);}
   }
-}
+};
+function rng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
 var cloths=[].slice.call(document.querySelectorAll("canvas.cloth"));
-function drawCloths(){cloths.forEach(cloth);}
+function drawCloths(){cloths.forEach(function(cv){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;var d=Math.min(window.devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;var c=cv.getContext("2d");c.scale(d,d);CLOTH[sel](c,w,h);});
+  [].forEach.call(document.querySelectorAll(".cloth-tag"),function(t){t.textContent=LAND[sel].cloth;});}
 
-/* ---------- Shipping-lane map ---------- */
-var AF=[[-6,36],[3,37],[10,37.3],[10,34],[13,33],[19,30.3],[20,32.5],[24,32],[30,31.2],[32.5,31.2],[34,28],[35.5,24],[37,21],[38.5,18],[40,15],[43,12.5],[43.3,11.5],[45,10.5],[51.3,11.9],[50.5,9],[48,5],[45.3,2],[42,-1],[39.7,-4],[39.3,-7],[40.5,-10.5],[40.7,-15],[37,-18],[35,-20],[35.5,-24],[32.8,-26],[31,-30],[28,-33],[25.6,-34],[20,-34.8],[18.4,-34],[17,-30],[15,-26.5],[14.5,-23],[12,-17],[13.5,-12.5],[13,-9],[12,-5],[9,-1],[9.5,0.4],[9.7,4],[8.3,4.5],[6,4.3],[3.4,6.4],[0,5.5],[-2,4.8],[-4,5.2],[-7.7,4.4],[-10.8,6.3],[-13.2,8.5],[-13.7,9.5],[-16,12],[-17.5,14.7],[-16.5,16],[-16,18],[-17,21],[-16,24],[-13,27.7],[-9.6,30.4],[-7.6,33.6]];
-var MG=[[49.3,-12],[50.5,-15.5],[49,-19],[47.5,-24.5],[45,-25.5],[43.5,-22],[44.5,-16.5],[47,-14.5]];
+/* ---------- Living globe ---------- */
 var HUBS=[["Shanghai",121.5,31.2,"l"],["Mumbai",72.8,19,"r"],["Jebel Ali",55,25,"r"],["Rotterdam",4.5,51.9,"r"],["Istanbul",29,41,"r"]];
 var CITY={nairobi:["Nairobi",36.82,-1.29],kampala:["Kampala",32.58,0.32],lagos:["Lagos",3.38,6.45],addis:["Addis Ababa",38.75,9.0],mombasa:["Mombasa",39.67,-4.05],djibouti:["Djibouti",43.15,11.59]};
 var ASIA=[[121.5,31.2],[118,21],[109,8],[101,3.2],[91,4.6]];
@@ -475,70 +509,79 @@ var PLACE={
 function spline(p,n){var o=[],i,j;for(i=0;i<p.length-1;i++){var a=p[Math.max(i-1,0)],b=p[i],c=p[i+1],d=p[Math.min(i+2,p.length-1)];for(j=0;j<n;j++){var t=j/n,t2=t*t,t3=t2*t;o.push([.5*(2*b[0]+(c[0]-a[0])*t+(2*a[0]-5*b[0]+4*c[0]-d[0])*t2+(3*b[0]-a[0]-3*c[0]+d[0])*t3),.5*(2*b[1]+(c[1]-a[1])*t+(2*a[1]-5*b[1]+4*c[1]-d[1])*t2+(3*b[1]-a[1]-3*c[1]+d[1])*t3)]);}}o.push(p[p.length-1]);return o;}
 var PATH={};Object.keys(LANE).forEach(function(k){var pts=LANE[k].length>2?spline(LANE[k],14):LANE[k].slice(),len=[0],i;for(i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));PATH[k]={p:pts,len:len,total:len[len.length-1]};});
 function at(path,f){var d=f*path.total,L=path.len,i=1;while(i<L.length-1&&L[i]<d)i++;var u=(d-L[i-1])/((L[i]-L[i-1])||1),a=path.p[i-1],b=path.p[i];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}
-
-var cv=document.getElementById("map"),cx=cv.getContext("2d"),W=0,H=0,V={l0:-24,t:42,s:4},wide=false,sel="kenya",grow=0,born=0,clock=0,seen=true,raf=0;
+var GEO={};Object.keys(PATH).forEach(function(k){GEO[k]=PATH[k].p;});
+var FOCUS={kenya:"404",uganda:"800",nigeria:"566",ethiopia:"231"};
+var cv=document.getElementById("map"),cx=cv.getContext("2d"),W=0,H=0,R=100,mid=[0,0],wide=false,grow=0,born=0,clock=0,seen=true,raf=0;
+var proj=d3.geoOrthographic().clipAngle(90).precision(.5),path=d3.geoPath(proj,cx),grat=d3.geoGraticule10();
+var rot=[-LAND.kenya.view[0],-LAND.kenya.view[1]],aim=rot.slice(),free=false,drag=null,world=null;
 function fit(){
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;
   var d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);
   wide=window.matchMedia("(min-width:1320px)").matches;
-  if(wide){V.t=56;V.s=H/98;V.l0=128-W/V.s;}
-  else{V.t=42;V.s=H/82;V.l0=22-W/(2*V.s);}
+  if(wide){R=H*.63;mid=[W*.73,H*.6];}else{R=Math.min(W,H)*.47;mid=[W/2,H/2];}
+  proj.scale(R).translate(mid);
 }
-function X(lo){return(lo-V.l0)*V.s;}function Y(la){return(V.t-la)*V.s;}
-function poly(pts){cx.beginPath();pts.forEach(function(p,i){i?cx.lineTo(X(p[0]),Y(p[1])):cx.moveTo(X(p[0]),Y(p[1]));});cx.closePath();}
-function trace(path,f){var n=path.p.length,stop=f>=1?n:Math.max(2,Math.ceil(f*n)),i;cx.beginPath();for(i=0;i<stop;i++){var p=path.p[i];i?cx.lineTo(X(p[0]),Y(p[1])):cx.moveTo(X(p[0]),Y(p[1]));}cx.stroke();}
-function dot(lo,la,r,fill,ring){cx.beginPath();cx.arc(X(lo),Y(la),r,0,6.2832);cx.fillStyle=fill;cx.fill();if(ring){cx.lineWidth=2.5;cx.strokeStyle=ring;cx.stroke();}}
-function label(txt,lo,la,side,bold){
-  cx.font=(bold?"600 ":"500 ")+(W<600?12:13.5)+"px 'Instrument Sans','Segoe UI',Arial,sans-serif";cx.textBaseline="middle";
-  var x=X(lo),y=Y(la),tw=cx.measureText(txt).width;if(x<-4||x>W+4||y<8||y>H-8)return;
-  if(side==="l"||x+12+tw>W-6){cx.textAlign="right";x-=11;}else{cx.textAlign="left";x+=11;}
-  cx.lineWidth=4;cx.strokeStyle="#0A6B39";cx.lineJoin="round";cx.strokeText(txt,x,y);cx.fillStyle=WHITE;cx.fillText(txt,x,y);
+function sees(p){return d3.geoDistance(p,[-rot[0],-rot[1]])<1.5;}
+function line(pts,f){var n=pts.length,stop=f>=1?n:Math.max(2,Math.ceil(f*n));cx.beginPath();path({type:"LineString",coordinates:stop===n?pts:pts.slice(0,stop)});cx.stroke();}
+function dot(p,r,fill,ring){if(!sees(p))return null;var q=proj(p);cx.beginPath();cx.arc(q[0],q[1],r,0,6.2832);cx.fillStyle=fill;cx.fill();if(ring){cx.lineWidth=2.5;cx.strokeStyle=ring;cx.stroke();}return q;}
+function label(txt,p,side,bold){
+  if(!sees(p))return;var q=proj(p),x=q[0],y=q[1];cx.font=(bold?"600 ":"500 ")+(W<600?12:13.5)+"px 'Instrument Sans','Segoe UI',Arial,sans-serif";cx.textBaseline="middle";
+  var tw=cx.measureText(txt).width;if(side==="l"||x+12+tw>W-6){cx.textAlign="right";x-=11;}else{cx.textAlign="left";x+=11;}
+  cx.lineWidth=4;cx.lineJoin="round";cx.strokeStyle="rgba(6,77,41,.9)";cx.strokeText(txt,x,y);cx.fillStyle=WHITE;cx.fillText(txt,x,y);
 }
+function night(){var n=new Date(),start=Date.UTC(n.getUTCFullYear(),0,0),day=(n-start)/864e5,decl=-23.44*Math.cos(2*Math.PI*(day+10)/365),h=n.getUTCHours()+n.getUTCMinutes()/60;
+  return d3.geoCircle().center([-15*(h-12)+180,-decl]).radius(90)();}
 function draw(){
-  if(!W)return;cx.clearRect(0,0,W,H);var P=PLACE[sel],k,i;
-  /* graticule */
-  cx.fillStyle="rgba(255,255,255,.16)";
-  for(var lo=-180;lo<=180;lo+=15)for(var la=-45;la<=60;la+=5){var gx=X(lo),gy=Y(la);if(gx>-2&&gx<W+2&&gy>-2&&gy<H+2)cx.fillRect(gx-.8,gy-.8,1.6,1.6);}
-  for(la=-45;la<=60;la+=15)for(lo=-180;lo<=180;lo+=5){gx=X(lo);gy=Y(la);if(gx>-2&&gx<W+2)cx.fillRect(gx-.8,gy-.8,1.6,1.6);}
-  /* quiet lanes */
-  cx.lineCap="round";cx.lineJoin="round";cx.lineWidth=1.4;cx.strokeStyle="rgba(255,255,255,.26)";
-  for(k in PATH){if(k.indexOf("_")>2||P.sea.indexOf(k)>-1)continue;if(PATH[k].p.length>2)trace(PATH[k],1);}
-  /* continent with woven threads and the sash */
-  cx.save();poly(AF);cx.fillStyle=WHITE;cx.fill();poly(MG);cx.fill();
-  cx.beginPath();[AF,MG].forEach(function(pts){pts.forEach(function(p,j){j?cx.lineTo(X(p[0]),Y(p[1])):cx.moveTo(X(p[0]),Y(p[1]));});cx.closePath();});cx.clip();
-  cx.strokeStyle="rgba(14,138,74,.13)";cx.lineWidth=1;var y0=Y(40),y1=Y(-38),step=Math.max(4,V.s*.9);
-  cx.beginPath();for(var yy=y0;yy<y1;yy+=step){cx.moveTo(X(-20),yy);cx.lineTo(X(55),yy);}cx.stroke();
-  cx.translate(X(18.96),Y(-.7));cx.rotate(-32*Math.PI/180);var u=V.s/4.6;
-  [RED,GOLD,GREEN].forEach(function(col,n){cx.fillStyle=col;cx.fillRect(-300*u,(-32+n*24)*u,600*u,16*u);});
-  cx.restore();
-  /* chosen lanes */
-  cx.lineWidth=W<600?2.4:3;cx.strokeStyle=GOLD;
-  P.sea.forEach(function(id){trace(PATH[id],grow);});
-  if(grow>=1){cx.setLineDash([2,7]);cx.strokeStyle=INK;cx.lineWidth=3;P.land.forEach(function(id){trace(PATH[id],1);});cx.setLineDash([]);}
-  /* cargo moving along the lanes */
-  if(grow>=1&&!calm){P.sea.forEach(function(id,n){for(i=0;i<2;i++){var f=((clock*.045*(60/PATH[id].total)*1.6)+i*.5+n*.17)%1,p=at(PATH[id],f);dot(p[0],p[1],W<600?3.5:4.5,WHITE);}});}
-  /* places */
-  HUBS.forEach(function(h){dot(h[1],h[2],4,WHITE);label(h[0],h[1],h[2],h[3],false);});
-  ["nairobi","kampala","lagos","addis"].forEach(function(c){var on=P.show.indexOf(c)>-1;dot(CITY[c][1],CITY[c][2],on?7:5,RED,WHITE);});
-  P.show.forEach(function(c){if(c==="mombasa"||c==="djibouti")dot(CITY[c][1],CITY[c][2],5,INK,WHITE);});
-  P.show.forEach(function(c){label(CITY[c][0],CITY[c][1],CITY[c][2],(c==="lagos"||c==="kampala"||c==="addis"||c==="nairobi")?"l":"r",true);});
+  if(!W)return;cx.clearRect(0,0,W,H);proj.rotate(rot);var P=PLACE[sel],k,g;
+  g=cx.createRadialGradient(mid[0],mid[1],R*.96,mid[0],mid[1],R*1.2);g.addColorStop(0,"rgba(255,255,255,.22)");g.addColorStop(1,"rgba(255,255,255,0)");
+  cx.fillStyle=g;cx.beginPath();cx.arc(mid[0],mid[1],R*1.2,0,6.2832);cx.fill();
+  g=cx.createRadialGradient(mid[0]-R*.38,mid[1]-R*.42,R*.05,mid[0],mid[1],R);g.addColorStop(0,"#1FA862");g.addColorStop(.55,"#0C7C43");g.addColorStop(1,"#054726");
+  cx.beginPath();path({type:"Sphere"});cx.fillStyle=g;cx.fill();
+  cx.beginPath();path(grat);cx.lineWidth=.6;cx.strokeStyle="rgba(255,255,255,.12)";cx.stroke();
+  if(world){
+    cx.beginPath();path(world.land);cx.fillStyle="#F4F8F4";cx.fill();
+    ["kenya","uganda","nigeria","ethiopia"].forEach(function(c){cx.beginPath();path(world.focus[c]);cx.fillStyle=c===sel?GOLD:"#F9E3A6";cx.fill();});
+    cx.beginPath();path(world.mesh);cx.lineWidth=.5;cx.strokeStyle="rgba(14,138,74,.35)";cx.stroke();
+  }
+  cx.beginPath();path(night());cx.fillStyle="rgba(2,24,13,.15)";cx.fill();
+  cx.lineCap="round";cx.lineJoin="round";cx.lineWidth=1.2;cx.strokeStyle="rgba(255,255,255,.3)";
+  for(k in GEO){if(k.indexOf("_")>2||P.sea.indexOf(k)>-1)continue;line(GEO[k],1);}
+  cx.strokeStyle="rgba(242,176,30,.3)";cx.lineWidth=W<600?7:9;P.sea.forEach(function(id){line(GEO[id],grow);});
+  cx.strokeStyle=GOLD;cx.lineWidth=W<600?2.2:2.8;P.sea.forEach(function(id){line(GEO[id],grow);});
+  if(grow>=1){cx.setLineDash([2,6]);cx.strokeStyle=INK;cx.lineWidth=2.6;P.land.forEach(function(id){line(GEO[id],1);});cx.setLineDash([]);}
+  if(grow>=1&&!calm){P.sea.forEach(function(id,n){var pa=PATH[id];for(var i=0;i<3;i++){var f=((clock*.03*(100/pa.total))+i/3+n*.13)%1;
+      for(var t=7;t>=0;t--){var ff=f-t*.006;if(ff<0)continue;var p=at(pa,ff);if(!sees(p))continue;var q=proj(p);cx.beginPath();cx.arc(q[0],q[1],(W<600?3.2:4)*(1-t*.09),0,6.2832);cx.fillStyle=t?"rgba(255,255,255,"+(.5-t*.06)+")":WHITE;cx.fill();}}});}
+  HUBS.forEach(function(h){dot([h[1],h[2]],4,WHITE);label(h[0],[h[1],h[2]],h[3],false);});
+  ["nairobi","kampala","lagos","addis"].forEach(function(c){var on=P.show.indexOf(c)>-1,p=[CITY[c][1],CITY[c][2]];
+    if(on&&!calm&&sees(p)){var q=proj(p),u=(clock*.7)%1;cx.beginPath();cx.arc(q[0],q[1],7+u*16,0,6.2832);cx.lineWidth=2;cx.strokeStyle="rgba(210,31,38,"+(1-u)+")";cx.stroke();}
+    dot(p,on?7:5,RED,WHITE);});
+  P.show.forEach(function(c){if(c==="mombasa"||c==="djibouti")dot([CITY[c][1],CITY[c][2]],5,INK,WHITE);});
+  P.show.forEach(function(c){label(CITY[c][0],[CITY[c][1],CITY[c][2]],(c==="mombasa"||c==="djibouti")?"r":"l",true);});
+  cx.beginPath();path({type:"Sphere"});cx.lineWidth=1.2;cx.strokeStyle="rgba(255,255,255,.4)";cx.stroke();
 }
 function tick(ts){
-  raf=0;if(!born)born=ts;clock=ts/1000;
-  grow=calm?1:Math.min(1,(ts-born)/1100);
-  draw();
-  if(seen&&!calm)raf=requestAnimationFrame(tick);
+  raf=0;if(!born)born=ts;clock=ts/1000;grow=calm?1:Math.min(1,(ts-born)/1300);
+  if(!drag&&!free){var sway=calm?0:Math.sin(clock*.25)*4,dx=aim[0]+sway-rot[0],dy=aim[1]-rot[1];rot[0]+=dx*(calm?1:.06);rot[1]+=dy*(calm?1:.06);}
+  draw();if(seen&&!calm)raf=requestAnimationFrame(tick);
 }
 function go(){if(!raf)raf=requestAnimationFrame(tick);}
-function choose(c){sel=c;born=0;grow=calm?1:0;
+function choose(c,quiet){if(!LAND[c])return;sel=c;born=0;grow=calm?1:0;free=false;aim=[-LAND[c].view[0],-LAND[c].view[1]];
   [].forEach.call(document.querySelectorAll("#chips .chip"),function(b){b.setAttribute("aria-pressed",b.dataset.c===c?"true":"false");});
-  document.getElementById("lane-note").innerHTML=PLACE[c].note;go();}
+  document.getElementById("lane-note").innerHTML=PLACE[c].note;
+  var hi=document.getElementById("hello");hi.innerHTML='<b lang="'+LAND[c].lang+'">'+LAND[c].hello+'</b><span>'+LAND[c].says+'</span>';
+  drawCloths();if(!quiet&&window.__sync)window.__sync(c);go();}
 document.getElementById("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(b)choose(b.dataset.c);});
+cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,r:rot.slice()};free=true;try{cv.setPointerCapture(e.pointerId);}catch(x){}cv.style.cursor="grabbing";});
+cv.addEventListener("pointermove",function(e){if(!drag)return;var k=57.3/R;rot[0]=drag.r[0]+(e.clientX-drag.x)*k;rot[1]=Math.max(-65,Math.min(65,drag.r[1]-(e.clientY-drag.y)*k));if(calm)draw();else go();});
+["pointerup","pointercancel"].forEach(function(n){cv.addEventListener(n,function(){drag=null;cv.style.cursor="grab";});});
 function relayout(){fit();drawCloths();go();}
 window.addEventListener("resize",relayout);
 if("IntersectionObserver"in window){new IntersectionObserver(function(en){seen=en[0].isIntersecting;if(seen)go();}).observe(cv);}
 relayout();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
+fetch("countries-110m.json").then(function(r){return r.json();}).then(function(t){
+  var all=topojson.feature(t,t.objects.countries).features,focus={};Object.keys(FOCUS).forEach(function(c){focus[c]=all.filter(function(f){return f.id===FOCUS[c];})[0];});
+  world={land:topojson.feature(t,t.objects.land),mesh:topojson.mesh(t,t.objects.countries,function(a,b){return a!==b;}),focus:focus};if(calm)draw();else go();}).catch(function(){});
 
 var film=document.getElementById("film");if(film&&calm){film.removeAttribute("autoplay");film.pause();}
 
@@ -567,6 +610,8 @@ function check(){
   $("v-wa").href="https://wa.me/971505663645?text="+encodeURIComponent(msg);
 }
 ["c-country","c-goods","c-size","c-tenor","c-bank"].forEach(function(id){$(id).addEventListener("input",check);});
+$("c-country").addEventListener("change",function(){choose(this.value.toLowerCase(),true);});
+window.__sync=function(c){var o=$("c-country");o.value=c.charAt(0).toUpperCase()+c.slice(1);check();};
 $("v-copy").addEventListener("click",function(){var b=this,done=function(t){b.textContent=t;setTimeout(function(){b.textContent="Copy the message";},1800);};
   try{navigator.clipboard.writeText(msg).then(function(){done("Copied");},function(){done("Copy didn’t work here");});}catch(e){done("Copy didn’t work here");}});
 check();

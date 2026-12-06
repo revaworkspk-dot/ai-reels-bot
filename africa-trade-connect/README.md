@@ -6,6 +6,7 @@ Separate from the reels bot. Nothing in this folder is used by the bot's workflo
 - `site/hero.mp4` + `site/hero-poster.jpg`: 37-second silent collage cut from seven Pixabay clips (sources in `stock/credits.json`).
 - `stock/`: Pixabay candidates, contact sheet and trimmed clips, fetched by the hand-started workflow `atc-stock.yml` on main.
 - `site/privacy.html`, `site/404.html`, `site/favicon.svg`; `wrangler.toml` serves `site/` at atc.reva-works.com (temporary; atc.shortlist.ae later) via the hand-started workflow `atc-deploy.yml` on main.
+- Hero: a globe drawn with d3-geo from `site/countries-110m.json` (Natural Earth via world-atlas); libraries are in `site/vendor/`. Picking a country turns the globe, changes the greeting and redraws the cloth bands (kanga, kitenge, aso-oke, tibeb).
 - Still to add: share image, final logo files.
 
 Brand: Sash Red #D21F26, Sash Gold #F2B01E, Sash Green #0E8A4A, Ink #111111 (used rarely), White.
