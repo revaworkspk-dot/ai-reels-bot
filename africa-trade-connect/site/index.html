@@ -289,11 +289,11 @@ a{color:inherit}
     <h2>Goods our partners know well</h2>
     <p class="lede">Partners move fastest on goods they have handled before. These five come up most. Other physical goods are welcome too.</p>
     <div class="sectors">
-      <article class="sector"><canvas class="cloth" data-seed="11" data-lead="red" data-slot="plastics"></canvas><div><h3>Plastics and polymers</h3><p>Resin, granules and packaging machinery for manufacturers.</p></div></article>
-      <article class="sector"><canvas class="cloth" data-seed="23" data-lead="gold" data-slot="construction"></canvas><div><h3>Construction</h3><p>Steel, cement inputs, building materials and fit-out for contractors.</p></div></article>
-      <article class="sector"><canvas class="cloth" data-seed="37" data-lead="green" data-slot="telecom"></canvas><div><h3>Telecom</h3><p>Tower materials, generators and network equipment.</p></div></article>
-      <article class="sector"><canvas class="cloth" data-seed="41" data-lead="red" data-slot="energy"></canvas><div><h3>Energy</h3><p>Solar equipment, power systems and diesel supply.</p></div></article>
-      <article class="sector"><canvas class="cloth" data-seed="59" data-lead="gold" data-slot="mining"></canvas><div><h3>Mining equipment</h3><p>Machinery, vehicles and spares for mine operators.</p></div></article>
+      <article class="sector"><img src="sector-plastics.jpg" alt="Coloured plastic granules" width="960" height="540" loading="lazy"><div><h3>Plastics and polymers</h3><p>Resin, granules and packaging machinery for manufacturers.</p></div></article>
+      <article class="sector"><img src="sector-construction.jpg" alt="Tower cranes against a blue sky" width="960" height="540" loading="lazy"><div><h3>Construction</h3><p>Steel, cement inputs, building materials and fit-out for contractors.</p></div></article>
+      <article class="sector"><img src="sector-telecom.jpg" alt="Telecom tower with a microwave dish" width="960" height="540" loading="lazy"><div><h3>Telecom</h3><p>Tower materials, generators and network equipment.</p></div></article>
+      <article class="sector"><img src="sector-energy.jpg" alt="Rows of solar panels in a field" width="960" height="540" loading="lazy"><div><h3>Energy</h3><p>Solar equipment, power systems and diesel supply.</p></div></article>
+      <article class="sector"><img src="sector-mining.jpg" alt="Mining excavator working at dusk" width="960" height="540" loading="lazy"><div><h3>Mining equipment</h3><p>Machinery, vehicles and spares for mine operators.</p></div></article>
     </div>
   </div>
 </section>
@@ -550,7 +550,7 @@ function judge(a){
   if(a.size<3e5)return["no","Below our minimum","The smallest deal we can introduce is USD 300,000."];
   if(a.bank==="no")return["no","You’ll need an issuing bank first","Partners accept an LC that your bank has issued. Speak to your bank, then come back to us."];
   if(a.tenor<6||a.tenor>24)return["maybe","Tenor is outside the usual range","Our partners accept LCs running 180 days to 2 years. Ask your bank whether the tenor can move."];
-  if(a.size<5e5||a.size>15e6)return["maybe","Possible, and worth a conversation","Most deals our partners take run from USD 0.5 million to USD 15 million. Send us the details and we’ll check."];
+  if(a.size<5e5||a.size>15e6)return["maybe","Possible, and worth a conversation","This size is at the edge of what our partners usually take. Send us the details and we’ll check."];
   if(a.bank==="talks")return["maybe","Close. Confirm the LC with your bank","The deal is the right shape. Once your bank agrees to issue the LC, a partner can look at it."];
   return["yes","This is the kind of deal our partners take.","Send us the details and we’ll confirm within 5 business days."];
 }
