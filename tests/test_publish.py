@@ -79,3 +79,14 @@ def test_exit_code_red_on_failure(world, monkeypatch):
     _platforms(monkeypatch, ig=pub.PublishError("Instagram processing error: ERROR"))
     monkeypatch.setattr(sys, "argv", ["x", "--run", "9", "--when", "now"])
     assert pub.main() == 1
+
+
+def test_cancel_removes_queued_posts(world, monkeypatch):
+    posts, _, _ = world
+    saved = []
+    monkeypatch.setattr(pub, "load_queue", lambda: [{"run": "1", "slot": list(pub.SLOTS)[0]}, {"run": "2", "slot": list(pub.SLOTS)[0]}])
+    monkeypatch.setattr(pub, "save_queue", lambda q: saved.append(q))
+    monkeypatch.setattr(sys, "argv", ["x", "--cancel", "1"])
+    assert pub.main() == 0 and saved[-1] == [{"run": "2", "slot": list(pub.SLOTS)[0]}]
+    monkeypatch.setattr(sys, "argv", ["x", "--cancel", "all"])
+    assert pub.main() == 0 and saved[-1] == [] and "2 queued" in posts[-1]["content"]

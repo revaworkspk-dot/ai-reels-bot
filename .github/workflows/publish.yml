@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id: {description: 'Reel run id', required: false, default: ''}
-      when: {description: 'now / or one of the channel''s slots (us_prime / uk_evening / pk_evening)', required: false, default: 'now'}
+      when: {description: 'now / one of the channel''s slots (us_prime / uk_evening / pk_evening) / cancel (run_id = reel or all)', required: false, default: 'now'}
       channel: {description: 'Channel profile', required: false, default: 'ai'}
       due: {description: 'Scheduler: publish everything queued for this slot', required: false, default: ''}
 
@@ -48,7 +48,10 @@ jobs:
           META_PAGE_ID: ${{ secrets[format('META_PAGE_ID{0}', steps.ch.outputs.suffix)] }}
           IG_USER_ID: ${{ secrets[format('IG_USER_ID{0}', steps.ch.outputs.suffix)] }}
         run: |
-          if [ -n "$DUE" ]; then
+          if [ "$WHEN" = "cancel" ]; then
+            [[ "$RUN" =~ ^([0-9]+|all)$ ]] || { echo "bad run id"; exit 1; }
+            python pipeline/publish.py --cancel "$RUN"
+          elif [ -n "$DUE" ]; then
             python pipeline/publish.py --due "$DUE"
           else
             [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }

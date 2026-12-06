@@ -263,7 +263,17 @@ def main() -> int:
     ap.add_argument("--when", default="now", choices=["now", *SLOTS])
     ap.add_argument("--due", default="", choices=["", *SLOTS])
     ap.add_argument("--count-due", default="", choices=["", *SLOTS], help="print how many reels are queued for a slot")
+    ap.add_argument("--cancel", default="", help="'all' or a reel run id: remove it from the schedule (nothing is posted)")
     a = ap.parse_args()
+    if a.cancel:
+        q = load_queue()
+        keep = [] if a.cancel == "all" else [i for i in q if i["run"] != a.cancel]
+        save_queue(keep)
+        gone = len(q) - len(keep)
+        lines = [f"• reel {i['run']} ({SLOTS.get(i['slot'], i['slot'])})" for i in q if i not in keep]
+        discord.post(content=f"🗓️❌ **Schedule cancelled:** {gone} queued post(s) removed." + ("\n" + "\n".join(lines) if lines else ""))
+        print(f"cancelled {gone} queued post(s)")
+        return 0
     if a.count_due:
         print(sum(i["slot"] == a.count_due for i in load_queue()))
         return 0
