@@ -161,6 +161,24 @@ a{color:inherit}
   </div>
 </section>
 
+<!-- ============ Film ============ -->
+<style>
+.film{position:relative;background:var(--green-deep);color:var(--white);overflow:hidden}
+.film video{display:block;width:100%;height:clamp(280px,44vw,600px);object-fit:cover}
+.film::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,107,57,.88) 0,rgba(10,107,57,.55) 38%,rgba(10,107,57,0) 70%)}
+.film .wrap{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(24px,5vw,56px)}
+.film p{font:800 clamp(26px,4.2vw,54px)/1.04 var(--display);letter-spacing:-.03em;max-width:15ch;text-wrap:balance}
+.film small{display:block;margin-top:12px;font-size:clamp(15px,1.4vw,18px);max-width:40ch;color:#E4F2E8}
+@media (max-width:700px){.film::after{background:linear-gradient(0deg,rgba(10,107,57,.9) 0,rgba(10,107,57,.3) 60%,rgba(10,107,57,0) 100%)}}
+</style>
+<section class="film on-dark" aria-label="Trade in motion">
+  <video id="film" src="hero.mp4" poster="hero-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+  <div class="wrap">
+    <p>Goods move when the supplier is paid.</p>
+    <small>Ports, sites, towers and power plants across Africa run on shipments that someone had to pay for first.</small>
+  </div>
+</section>
+
 <!-- ============ How it works ============ -->
 <style>
 .steps{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;position:relative}
@@ -519,6 +537,8 @@ window.addEventListener("resize",relayout);
 if("IntersectionObserver"in window){new IntersectionObserver(function(en){seen=en[0].isIntersecting;if(seen)go();}).observe(cv);}
 relayout();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
+
+var film=document.getElementById("film");if(film&&calm){film.removeAttribute("autoplay");film.pause();}
 
 /* ---------- Check your deal ---------- */
 var $=function(id){return document.getElementById(id);};
