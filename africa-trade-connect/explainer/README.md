@@ -17,3 +17,9 @@ Full restyle in an African print and cut-paper collage look. The 14 backdrops in
 ElevenLabs (gpt-image-2.5-sunburst, 9:16, 7,252 credits, about USD 1.20) from one reference image; do not regenerate them.
 Same `voice.mp3` and `music.mp3`. `src/build.py` writes the page (one backdrop per narration beat, paper tags, dot map,
 end card); `src/render.py <0-7>` films each segment. Mix as before (voice delayed 0.4 s, music at 0.13).
+
+## Version 3: three colour worlds (7 Dec 2026)
+Owner feedback on v2: the supplier did not look Asian and the reel was one colour throughout. Eight more images, made once
+(4,144 credits, about USD 0.69): `img/a03 a04 a08 a10 a12` (Chinese supplier and port, indigo and red) and `img/b06 b07 b11`
+(bank scenes, cream and gold). The older `s03 s04 s06 s07 s08 s10 s11 s12` are no longer used. `src/build.py` also adds a
+drawn China-to-Kenya route map (voice time 9.3-10.7 s) and diagonal wipes whenever the place changes.
