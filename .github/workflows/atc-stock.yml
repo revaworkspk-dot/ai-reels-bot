@@ -4,11 +4,12 @@ name: ATC stock footage (Pixabay)
 # the reels keep "no stock" (decision 25). Free: Pixabay only, no ElevenLabs credits. Runs only when started by hand.
 #   mode=search : finds landscape clips per query, commits thumbnails' contact sheet + candidates.json (no video files)
 #   mode=fetch  : downloads the chosen clip ids, trims each to a short silent 1080p cut, commits them + credits.json
+#   mode=photo-search / photo-fetch : the same for still photos (photos-sheet.jpg, photo-candidates.json, photos/<id>.jpg)
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'search or fetch'
+        description: 'search, fetch, photo-search or photo-fetch'
         required: true
         default: 'search'
       queries:
@@ -62,8 +63,8 @@ jobs:
           OUT = Path("africa-trade-connect/stock"); OUT.mkdir(parents=True, exist_ok=True)
           UA = {"User-Agent": "ATC-site/1.0 (https://github.com/revaworkspk-dot/ai-reels-bot)"}
 
-          def api(**params):   # the key is never printed: public logs
-              url = "https://pixabay.com/api/videos/?" + urllib.parse.urlencode({"key": KEY, **params})
+          def api(_path="videos/", **params):   # the key is never printed: public logs
+              url = "https://pixabay.com/api/" + _path + "?" + urllib.parse.urlencode({"key": KEY, **params})
               try:
                   with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
                       return json.load(r)
@@ -160,8 +161,80 @@ jobs:
                                   "start": start, "seconds": secs}
                   print(f"{vid}: {dst.stat().st_size // 1024} KB")
               cred_p.write_text(json.dumps(credits, indent=1))
+          elif mode == "photo-search":
+              from PIL import Image, ImageDraw, ImageFont
+              qs = [q.strip() for q in os.environ.get("QUERIES", "").split("|") if q.strip()] or [
+                  "plastic granules", "plastic factory", "construction site steel", "construction workers africa",
+                  "telecom tower", "cell tower antenna", "solar panels field", "power lines", "mining excavator", "mining truck"]
+              found, seen = [], set()
+              for q in qs:
+                  hits = api("", q=q, per_page=12, safesearch="true", image_type="photo", orientation="horizontal",
+                             min_width=1280, order="popular").get("hits", [])
+                  kept = 0
+                  for h in hits:
+                      if h["id"] in seen:
+                          continue
+                      seen.add(h["id"]); kept += 1
+                      found.append({"id": h["id"], "query": q, "author": h.get("user", ""), "page": h.get("pageURL", ""),
+                                    "tags": h.get("tags", ""), "thumb": h.get("webformatURL", "")})
+                      if kept == 6:
+                          break
+                  print(f"{q}: {kept} photos")
+              if not found:
+                  sys.exit("No photos found")
+              TW, TH, PAD, LAB, COLS = 384, 216, 12, 40, 4
+              rows = -(-len(found) // COLS)
+              sheet = Image.new("RGB", (COLS * (TW + PAD) + PAD, rows * (TH + LAB + PAD) + PAD), "white")
+              d = ImageDraw.Draw(sheet)
+              try:
+                  big, small = ImageFont.load_default(size=22), ImageFont.load_default(size=14)
+              except TypeError:
+                  big = small = ImageFont.load_default()
+              for i, f in enumerate(found):
+                  x, y = PAD + (i % COLS) * (TW + PAD), PAD + (i // COLS) * (TH + LAB + PAD)
+                  raw = get(f["thumb"], 3_000_000) if f["thumb"] else None
+                  try:
+                      im = Image.open(io.BytesIO(raw)).convert("RGB")
+                      k = max(TW / im.width, TH / im.height)
+                      im = im.resize((round(im.width * k) + 1, round(im.height * k) + 1))
+                      l, t = (im.width - TW) // 2, (im.height - TH) // 2
+                      sheet.paste(im.crop((l, t, l + TW, t + TH)), (x, y))
+                  except Exception:
+                      d.rectangle([x, y, x + TW, y + TH], fill="#dddddd")
+                  d.text((x, y + TH + 2), str(f["id"]), fill="#111111", font=big)
+                  d.text((x + 130, y + TH + 8), f["query"][:30], fill="#465049", font=small)
+                  f.pop("thumb")
+              sheet.save(OUT / "photos-sheet.jpg", quality=82)
+              (OUT / "photo-candidates.json").write_text(json.dumps(found, indent=1))
+              print(f"{len(found)} candidates -> {OUT}/photos-sheet.jpg")
+          elif mode == "photo-fetch":
+              from PIL import Image
+              cred_p = OUT / "credits.json"
+              credits = json.loads(cred_p.read_text()) if cred_p.exists() else {}
+              (OUT / "photos").mkdir(exist_ok=True)
+              wanted = [x.strip() for x in os.environ.get("IDS", "").split(",") if x.strip()]
+              if not wanted:
+                  sys.exit("photo-fetch needs ids")
+              for vid in wanted:
+                  if not vid.isdigit():
+                      sys.exit(f"bad id: {vid!r}")
+                  hits = api("", id=vid).get("hits", [])
+                  raw = get(hits[0].get("largeImageURL", ""), 15_000_000) if hits else None
+                  if not raw:
+                      print(f"{vid}: not found or download failed"); continue
+                  im = Image.open(io.BytesIO(raw)).convert("RGB")
+                  W, H = 960, 540
+                  k = max(W / im.width, H / im.height)
+                  im = im.resize((round(im.width * k) + 1, round(im.height * k) + 1), Image.LANCZOS)
+                  l, t = (im.width - W) // 2, (im.height - H) // 2
+                  dst = OUT / "photos" / f"{vid}.jpg"
+                  im.crop((l, t, l + W, t + H)).save(dst, quality=80, optimize=True, progressive=True)
+                  credits["photo-" + vid] = {"author": hits[0].get("user", ""), "page": hits[0].get("pageURL", ""),
+                                             "licence": "Pixabay Content License"}
+                  print(f"{vid}: {dst.stat().st_size // 1024} KB")
+              cred_p.write_text(json.dumps(credits, indent=1))
           else:
-              sys.exit("mode must be search or fetch")
+              sys.exit("mode must be search, fetch, photo-search or photo-fetch")
           PY
       - name: Commit to the ATC branch
         run: |
