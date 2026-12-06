@@ -84,6 +84,19 @@ def check_photo(path: Path, query: str, line: str = "") -> tuple[bool, str]:
     return bool(out.get("ok")), str(out.get("what", ""))[:100]
 
 
+def check_reuse(path: Path, line: str, made_for: str) -> tuple[bool, str]:
+    """(ok, what): can this library picture (made for another reel) be the visual for this spoken line?"""
+    path = Path(path).resolve()
+    task = (f"Image file: {path}\n\nThis picture was made earlier for: \"{made_for[:300]}\". A new short video wants "
+            f"to show it full screen while the narrator says: \"{line[:300]}\".\nok=true only if a viewer would instantly "
+            "see it as a literal, fitting picture of THIS line (same kind of place, object, people and situation). "
+            "ok=false if it fits only loosely, shows a different country, nationality or document than the line implies, "
+            "or contains anything specific to the earlier story.")
+    out = run_agent("checker", task, PHOTO_SCHEMA, tools="Read", timeout=240, system=SYSTEM,
+                    add_dirs=(str(path.parent),), max_turns=4)
+    return bool(out.get("ok")), str(out.get("what", ""))[:100]
+
+
 def zones(path: Path) -> list[dict]:
     """Normalised (0-1) boxes of readable text, faces and the key subject in a full-frame background image."""
     path = Path(path).resolve()

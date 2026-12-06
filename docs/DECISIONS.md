@@ -351,3 +351,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 118. **Stickers: free search before paid AI; every verified cut-out cached** (owner, 2026-12-06: "yes make the sticker
     swap"). Order: R2 sticker library -> Openverse/Commons cut-out (clean + Claude-verified, free) -> AI generation
     (one paid image). Free finds are cached in library/stickers too, so each object is paid for at most once.
+119. **Shared asset library across channels** (owner, 2026-12-06: "share assets where applicable between channels";
+    quiz: share real photos + composed music; build it). `pipeline/shared_library.py`, index `data/library.json`
+    (committed by each run like covered.json), files in R2 `library/shared/<kind>/`. Real photos: every photo a
+    reel uses is kept; any channel's search tries the library first (Claude still checks it against the line).
+    Composed music: before composing, a track with the same emotion + genre and about the right length (0.9-1.6x) is
+    reused by any channel - free, but its drop isn't timed to the new reel's twist. AI pictures: reused only within
+    the same channel and look, and only if Claude says it literally fits the new line; 🔁 Redo always makes a new one
+    (still added). Stickers and cover textures were already shared. The Mind Onion index (decision 114) is separate.

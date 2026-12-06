@@ -354,7 +354,7 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     if kind == "redo":
         if sh.get("type") in ("image", "hook"):
             prompt = b.get("visual_prompt") or f"realistic editorial photo of: {mr.se.TAG.sub('', line)}"
-            r = A.ai_image(mr.ElevenLabs(), prompt, GEN / f"beat{i}_redo", dark=dark)
+            r = A.ai_image(mr.ElevenLabs(), prompt, GEN / f"beat{i}_redo", dark=dark, line=mr.se.TAG.sub("", line), reuse=False)
             _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": sh.get("motion") or "kenBurns"})
             return {str(i): f"new attempt of the same picture (~{mr.IMAGE_CREDITS} credits)"}
         if sh.get("type") in ("website", "screenshot"):  # a different official page; none -> a real photo (free)

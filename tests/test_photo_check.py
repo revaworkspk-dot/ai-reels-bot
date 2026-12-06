@@ -7,7 +7,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from pipeline import real_assets as R, vision  # noqa: E402
+from pipeline import real_assets as R, shared_library as SL, vision  # noqa: E402
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _empty_library(monkeypatch, tmp_path):
+    monkeypatch.setattr(SL, "INDEX", tmp_path / "library.json")
+    monkeypatch.setattr(SL, "NEW", tmp_path / "library_new.json")
 
 
 def _jpg(color):

@@ -318,6 +318,19 @@ jobs:
         run: |
           if [ "${{ job.status }}" = "success" ] && [ -f render/out/reel.mp4 ]; then python pipeline/notify.py reel
           elif [ "${{ job.status }}" = "failure" ]; then python pipeline/notify.py error "Make reel (${{ inputs.mode }})"; fi
+      - name: Remember shared library items (photos, AI pictures, music - reused by later reels)
+        if: always() && hashFiles('work/library_new.json') != ''
+        run: |
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          cp work/library_new.json /tmp/library_new.json
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p work && cp /tmp/library_new.json work/library_new.json
+            python pipeline/shared_library.py merge
+            git add data/library.json && git commit -qm "Library: $CHANNEL run ${{ github.run_id }}" || break
+            git push -q origin HEAD:main && break
+            sleep 5
+          done
       - name: Remember covered topic
         if: success() && inputs.mode == 'full' && inputs.resume_run_id == ''
         run: |

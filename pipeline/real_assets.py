@@ -694,10 +694,63 @@ def full_size(img: str) -> str:
 
 def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set | None = None, line: str = "",
                check: bool = True) -> dict | None:
-    """Official site first (Brave site: search), then Wikimedia, Openverse, Pexels. Never unfiltered web photos.
+    """Shared library first (photos any channel already found and Claude checked - decision 119), then the official
+    site (Brave site: search), Wikimedia, Openverse, Pexels. Never unfiltered web photos.
     check=True: Claude looks at each candidate (up to PHOTO_CHECKS) and skips photos of another place/thing."""
+    from pipeline import shared_library as SL
     query = expand_aliases(query)
-    checks = 0
+    used = used if used is not None else set()
+    state = {"checks": 0}
+
+    def take(img: str, credit: str, rec: dict | None):
+        """None = try the next one; "stop" = out of checks; dict = the photo."""
+        img = full_size(img)
+        if img in used:
+            return None
+        hdrs = WIKI_UA if any(h in host(img) for h in ("wikimedia.org", "wikipedia.org", "flickr.com")) else UA
+        try:
+            r = requests.get(img, headers=hdrs, timeout=30)
+        except requests.RequestException as e:
+            print(f"  download error {e}: {img[:100]}")
+            return None
+        if r.status_code != 200:
+            print(f"  download {r.status_code}: {img[:100]}")
+            return None
+        if not _valid_image(r.content, 500)[0]:
+            print(f"  too small/invalid: {img[:100]}")
+            return None
+        h = dhash(r.content)
+        if same_photo(h, {u for u in used if isinstance(u, int)}):
+            print(f"  already used in this reel: {img[:100]}")
+            return None
+        if check and os.environ.get("PHOTO_CHECK", "1") != "0":
+            if state["checks"] >= PHOTO_CHECKS:
+                print(f"  photo '{query}': {PHOTO_CHECKS} candidates rejected - no real photo")
+                return "stop"
+            state["checks"] += 1
+            if not _photo_ok(r.content, out, query, line):
+                used.add(img)  # never offered again in this reel
+                return None
+        used.update({img, h})  # the caller's set: the next search in this reel skips this photo
+        if rec:
+            SL.mark_used(rec)
+            print(f"  photo '{query}': reused from the shared library ({rec['id']}, first found by {rec['channel']})")
+        else:
+            orig = save_image(r.content, out.with_name(out.name + "_orig"), 500)
+            if orig:
+                SL.add("photo", orig, query, source=credit, img=img)
+        if cut:
+            p, clean = cutout(r.content, out)
+            return {"src": p.name, "cut": clean, "source": credit, "img": img}
+        p = save_image(r.content, out, 500)
+        return {"src": p.name, "cut": False, "source": credit, "img": img} if p else None
+
+    for rec in SL.find("photo", query):
+        res = take(f"{SL.MEDIA}/{rec['path']}", rec.get("source", ""), rec)
+        if res == "stop":
+            return None
+        if res:
+            return res
     candidates: list[tuple[str, str]] = []
     if domain:
         for it in brave_images(f"{query} site:{domain}"):
@@ -711,42 +764,12 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
     candidates += [(x["img"], x["credit"]) for x in openverse_images(query)[:6]]
     candidates += [(x["img"], x["credit"]) for x in pexels_photos(query)[:4]]
     print(f"photo '{query}': {len(candidates)} candidates")
-    used = used if used is not None else set()
     for img, credit in candidates:
-        img = full_size(img)
-        if img in used:
-            continue
-        hdrs = WIKI_UA if any(h in host(img) for h in ("wikimedia.org", "wikipedia.org", "flickr.com")) else UA
-        try:
-            r = requests.get(img, headers=hdrs, timeout=30)
-        except requests.RequestException as e:
-            print(f"  download error {e}: {img[:100]}")
-            continue
-        if r.status_code != 200:
-            print(f"  download {r.status_code}: {img[:100]}")
-            continue
-        if not _valid_image(r.content, 500)[0]:
-            print(f"  too small/invalid: {img[:100]}")
-            continue
-        h = dhash(r.content)
-        if same_photo(h, {u for u in used if isinstance(u, int)}):
-            print(f"  already used in this reel: {img[:100]}")
-            continue
-        if check and os.environ.get("PHOTO_CHECK", "1") != "0":
-            if checks >= PHOTO_CHECKS:
-                print(f"  photo '{query}': {PHOTO_CHECKS} candidates rejected - no real photo")
-                return None
-            checks += 1
-            if not _photo_ok(r.content, out, query, line):
-                used.add(img)  # never offered again in this reel
-                continue
-        used.update({img, h})  # the caller's set: the next search in this reel skips this photo
-        if cut:
-            p, clean = cutout(r.content, out)
-            return {"src": p.name, "cut": clean, "source": credit, "img": img}
-        p = save_image(r.content, out, 500)
-        if p:
-            return {"src": p.name, "cut": False, "source": credit, "img": img}
+        res = take(img, credit, None)
+        if res == "stop":
+            return None
+        if res:
+            return res
     return None
 
 

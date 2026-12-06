@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 import requests
 
 from pipeline import profile
-from pipeline.elevenlabs_client import ElevenLabs
+from pipeline.elevenlabs_client import IMAGE_CREDITS, ElevenLabs
 
 UA = {"User-Agent": "ai-reels-bot/0.1 (educational shorts; contact via repository)"}
 OK_LICENSES = re.compile(r"^(CC BY(-SA)? [0-9.]+|CC0|Public domain|PD)", re.I)
@@ -24,11 +24,32 @@ def domain(url: str) -> str:
 
 
 # ---------- AI generations ----------
-def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False) -> dict:
+def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: str = "", reuse: bool = True) -> dict:
+    """AI picture. With `line` (a reel shot): first reuse a picture this channel already paid for, if Claude agrees it
+    fits the line (shared library, decision 119) - returns credits 0; else generate and add it to the library."""
+    from pipeline import shared_library as SL
+    if line and reuse:  # a 🔁 Redo wants a NEW picture: no reuse, but it is still added
+        for rec in SL.find("image", f"{prompt} {line}"):
+            p = SL.fetch(rec, out)
+            if not p:
+                continue
+            try:
+                from pipeline import vision
+                ok, what = vision.check_reuse(p, line, rec.get("text", ""))
+            except Exception as e:  # noqa: BLE001 - no check, no reuse (never show an unchecked picture)
+                print(f"reuse check unavailable: {str(e)[:120]}")
+                ok, what = False, ""
+            print(f"library image {rec['id']} for '{line[:50]}': {'REUSED' if ok else 'no'} - {what}")
+            if ok:
+                SL.mark_used(rec)
+                return {"src": p.name, "credits": 0, "reused": rec["id"]}
+            p.unlink(missing_ok=True)
     data, mime = el.image(prompt + (STYLE_DARK if dark else STYLE))
     out = out.with_suffix(".png" if "png" in mime else ".jpg")
     out.write_bytes(data)
-    return {"src": out.name}
+    if line:
+        SL.add("image", out, f"{prompt} | {line}")
+    return {"src": out.name, "credits": IMAGE_CREDITS}
 
 
 def ai_video(el: ElevenLabs, prompt: str, out: Path, seconds: int = 6, dark: bool = False) -> dict:

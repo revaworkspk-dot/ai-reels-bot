@@ -24,6 +24,7 @@ from pipeline import assets as A  # noqa: E402
 from pipeline import real_assets as R  # noqa: E402
 from pipeline.build_edl import build, no_tags  # noqa: E402
 from pipeline.elevenlabs_client import IMAGE_CREDITS, ElevenLabs, clean_for_tts  # noqa: E402
+from pipeline import shared_library as SL  # noqa: E402
 from pipeline import discord  # noqa: E402
 from pipeline import sound  # noqa: E402
 from pipeline import topics as T  # noqa: E402
@@ -206,6 +207,22 @@ def reuse_music(music_run: str, new_len: float) -> tuple[bool, str]:
     return True, "same music kept"
 
 
+def shared_music(script: dict, need: float) -> tuple[Path | None, str]:
+    """A track any channel already composed for the same emotion + genre and about this length (owner: share composed
+    music between channels). Saves the composition credits; the drop won't be timed to this reel's twist."""
+    energy, genre = sound.profile_for(script), (script.get("audio") or {}).get("genre", "")
+    for rec in SL.find("music", f"{energy} {genre}", limit=5, energy=energy):
+        if not need or not (need * 0.9 <= float(rec.get("secs") or 0) <= need * 1.6):
+            continue
+        p = SL.fetch(rec, GEN / "music_lib")
+        if p:
+            p.replace(GEN / "music.mp3")
+            sound.even_out(GEN / "music.mp3")
+            SL.mark_used(rec)
+            return GEN / "music.mp3", f"reused a {energy} {genre} track from the shared library (free; first made for a {rec['channel']} reel)"
+    return None, ""
+
+
 def voice_stage(script: dict, style: str = "default", music_run: str = "", prev_run: str = "") -> int:
     """Generate only the voiceover + word timings, post it to Discord for approval. Returns credits spent.
     music_run: keep the music of that earlier voice run (Redo voice / More energy / Calmer) unless the take no longer fits."""
@@ -225,8 +242,15 @@ def voice_stage(script: dict, style: str = "default", music_run: str = "", prev_
     if kept:
         music = GEN / "music.mp3"
     else:
-        music, mcost = sound.make_music(el, script, words, GEN / "music.mp3")
-        spent += mcost
+        music, note2 = shared_music(script, words[-1].end if words else 0)
+        if music is None:
+            music, mcost = sound.make_music(el, script, words, GEN / "music.mp3")
+            spent += mcost
+            if music:
+                energy, genre = sound.profile_for(script), (script.get("audio") or {}).get("genre", "")
+                SL.add("music", music, f"{energy} {genre} | {script.get('title', '')}", energy=energy, genre=genre,
+                       secs=round(mcost / sound.COST["music_per_s"], 1))
+        note = note or note2
     if note:
         print(f"music: {note}")
     preview = sound.preview_mix(GEN / "voice.mp3", music, GEN / "voice_mix.mp3") if music else GEN / "voice.mp3"
@@ -327,8 +351,9 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                 elif res is None and kind not in ("stat", "checklist", "steps", "compare", "document"):
                     prompt = b.get("visual_prompt") or f"cinematic visual metaphor for: {se.TAG.sub('', b['text'])}"
                     if kind != "hook" or b.get("visual_prompt"):
-                        res = A.ai_image(el, prompt, out, dark=sound.profile_for(script) in sound.DARK)
-                        spent += COST["image"]
+                        res = A.ai_image(el, prompt, out, dark=sound.profile_for(script) in sound.DARK,
+                                         line=se.TAG.sub("", b["text"]))
+                        spent += res.pop("credits", COST["image"])
                         if kind in ("screenshot", "person", "versus", "ai_video", "website", "photo", "broll", "collage"):
                             b["shot"] = "image"  # fell back
                             b["_fallback"] = f"{kind} not available - used an AI image instead"
