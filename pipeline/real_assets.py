@@ -18,6 +18,7 @@ from urllib.parse import quote, urlparse
 import requests
 
 from pipeline import profile
+from pipeline.elevenlabs_client import IMAGE_CREDITS  # the channel image model's price per picture
 
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
 WIKI_UA = {"User-Agent": "ai-reels-bot/0.2 (https://github.com/revaworkspk-dot/ai-reels-bot; educational shorts) python-requests"}
@@ -173,9 +174,9 @@ def sticker(query: str, out: Path, el=None) -> dict | None:
                 subprocess.run(["scripts/publish-to-r2.sh", "library/stickers", str(lib / f"{slug}.png")], check=False,
                                env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"}, stdout=subprocess.DEVNULL)
                 print(f"sticker '{query}': generated and cached in the library")
-                return {"src": p.name, "cut": True, "source": "", "credits": 330}
+                return {"src": p.name, "cut": True, "source": "", "credits": IMAGE_CREDITS}
             print(f"sticker '{query}': generated image unusable (clean={clean}) -> search")
-            spent = 330
+            spent = IMAGE_CREDITS
         except Exception as e:  # noqa: BLE001
             print(f"sticker '{query}' generation failed: {str(e)[:160]}")
             spent = 0
