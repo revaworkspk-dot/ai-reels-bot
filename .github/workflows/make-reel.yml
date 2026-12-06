@@ -247,7 +247,7 @@ jobs:
             [ -f public/gen/cover-$c.json ] && npx remotion still Cover out/cover-$c.png --props=public/gen/cover-$c.json || true
           done
       - name: Storyboard (one card per shot in a Discord thread - no render yet)
-        if: inputs.board == 'make' || startsWith(inputs.board, 'shot:')
+        if: inputs.board == 'make' || inputs.board == 'check' || startsWith(inputs.board, 'shot:')
         working-directory: render
         env:
           BOARD_ID: ${{ inputs.board == 'make' && github.run_id || inputs.resume_run_id }}
@@ -261,7 +261,9 @@ jobs:
           npm ci
           ../scripts/apt-install.sh libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
           cd ..
-          if [ "${{ inputs.board }}" = "make" ]; then python pipeline/storyboard.py post; else python pipeline/storyboard.py update; fi
+          if [ "${{ inputs.board }}" = "make" ]; then python pipeline/storyboard.py post
+          elif [ "${{ inputs.board }}" = "check" ]; then python pipeline/storyboard.py check
+          else python pipeline/storyboard.py update; fi
           mkdir -p work/boards && cp work/board.json "work/boards/$BOARD_ID.json"
           scripts/publish-to-r2.sh "$R2_STATE/boards" "work/boards/$BOARD_ID.json" > /dev/null
       - name: Frame review (Claude checks one frame per shot - Max subscription, no credits)

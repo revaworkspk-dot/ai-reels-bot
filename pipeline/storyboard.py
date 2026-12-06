@@ -227,5 +227,27 @@ def update() -> int:
     return 0
 
 
+def check() -> int:
+    """Claude looks at every shot of the board as it stands now and reports (free): printed to the run log and posted
+    in the storyboard thread. Changes nothing."""
+    state = json.loads((WORK / "board_prev.json").read_text())
+    edl = json.loads((GEN / "edl.json").read_text())
+    script = json.loads((WORK / "script.json").read_text())
+    order = state.get("order") or board_shots(edl)
+    files = stills(edl, order)
+    notes = review(edl, script, files)
+    lines = []
+    for n, i in enumerate(order, 1):
+        line, what = describe(i, edl, script)
+        verdict = f"⚠️ {notes[i]}" if notes.get(i) else "✅ ok"
+        lines.append(f"Shot {n} ({edl['shots'][i].get('type')}): {verdict}")
+        print(f"board check shot {n} [{edl['shots'][i].get('type')}] '{(line or '')[:70]}': {verdict}")
+    print(f"board check: {sum(1 for i in order if notes.get(i))} of {len(order)} shot(s) flagged")
+    if discord.enabled() and state.get("thread"):
+        _api("POST", f"/channels/{state['thread']}/messages", _msg("🔎 **Picture check (all shots)**\n" + "\n".join(lines)[:1800], []))
+    (WORK / "board.json").write_text(json.dumps(state))
+    return 0
+
+
 if __name__ == "__main__":
-    sys.exit(post() if sys.argv[1:2] == ["post"] else update())
+    sys.exit({"post": post, "check": check}.get((sys.argv[1:2] or [""])[0], update)())
