@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Africa Trade Connect</title>
+<meta name="description" content="Africa Trade Connect by Shortlist introduces importers in Kenya, Uganda, Nigeria and Ethiopia to trade finance partners that accept long-tenor letters of credit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Plan: bright white ground, three sash colours as full fields (green hero, gold tool, red contact).
+   One bold element: the live shipping-lane map in the hero. Everything else quiet, left aligned. */
+:root{
+  --red:#D21F26; --gold:#F2B01E; --green:#0E8A4A; --green-deep:#0A6B39;
+  --ink:#111111; --white:#FFFFFF; --mist:#F2F6F2; --line:#D9E2DA; --muted:#465049;
+  --display:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;
+  --body:"Instrument Sans","Segoe UI",Helvetica,Arial,sans-serif;
+  --wrap:1180px; --gut:clamp(16px,4vw,40px);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--white);color:var(--ink);font:400 17px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.02em;line-height:1.05}
+h2{font-size:clamp(30px,4.4vw,52px);font-weight:800}
+h3{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
+.band{padding:clamp(56px,8vw,104px) 0}
+.lede{font-size:clamp(18px,1.6vw,21px);max-width:60ch;color:var(--muted);margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 16px/1 var(--body);padding:15px 22px;border-radius:999px;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn-gold{background:var(--gold);color:var(--ink)}
+.btn-gold:hover{background:#ffc53d}
+.btn-line{border-color:currentColor;background:transparent;color:inherit}
+.btn-line:hover{background:rgba(255,255,255,.14)}
+.btn-ink{background:var(--ink);color:var(--white)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.on-dark :focus-visible{outline-color:var(--white)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="atc" viewBox="0 0 400 400">
+    <polygon points="85.2,31.2 126.6,26.6 158.8,25.2 158.8,40.4 172.6,45.0 200.2,57.4 204.8,47.3 223.2,49.6 250.8,53.3 262.3,53.3 269.2,68.0 276.1,86.4 283.0,100.2 289.9,114.0 296.8,127.8 310.6,139.3 312.0,143.9 319.8,148.5 348.8,142.1 345.1,155.4 333.6,173.8 321.2,187.6 306.0,201.4 295.4,215.2 293.6,229.0 299.1,245.1 300.0,265.8 283.0,279.6 273.8,288.8 276.1,307.2 263.7,316.4 255.4,334.8 241.6,348.6 230.6,353.2 204.8,356.9 197.4,353.2 191.0,334.8 181.8,318.7 179.5,302.6 168.0,275.0 174.9,254.3 172.6,238.2 168.0,219.8 154.2,201.4 156.5,195.0 157.4,178.4 151.0,176.1 140.4,177.0 128.4,167.4 112.8,171.5 103.6,174.7 94.4,172.9 77.4,176.6 63.1,167.8 52.1,157.7 49.8,153.1 39.2,141.6 32.3,129.2 36.9,123.2 39.2,114.0 34.6,100.2 39.2,86.4 53.0,69.4 68.6,57.0 77.8,42.2" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="339.6,252.0 345.1,268.1 338.2,284.2 331.3,309.5 319.8,314.1 312.9,298.0 317.5,272.7 329.0,263.5" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+    <clipPath id="atc-clip"><polygon points="85.2,31.2 126.6,26.6 158.8,25.2 158.8,40.4 172.6,45.0 200.2,57.4 204.8,47.3 223.2,49.6 250.8,53.3 262.3,53.3 269.2,68.0 276.1,86.4 283.0,100.2 289.9,114.0 296.8,127.8 310.6,139.3 312.0,143.9 319.8,148.5 348.8,142.1 345.1,155.4 333.6,173.8 321.2,187.6 306.0,201.4 295.4,215.2 293.6,229.0 299.1,245.1 300.0,265.8 283.0,279.6 273.8,288.8 276.1,307.2 263.7,316.4 255.4,334.8 241.6,348.6 230.6,353.2 204.8,356.9 197.4,353.2 191.0,334.8 181.8,318.7 179.5,302.6 168.0,275.0 174.9,254.3 172.6,238.2 168.0,219.8 154.2,201.4 156.5,195.0 157.4,178.4 151.0,176.1 140.4,177.0 128.4,167.4 112.8,171.5 103.6,174.7 94.4,172.9 77.4,176.6 63.1,167.8 52.1,157.7 49.8,153.1 39.2,141.6 32.3,129.2 36.9,123.2 39.2,114.0 34.6,100.2 39.2,86.4 53.0,69.4 68.6,57.0 77.8,42.2"/><polygon points="339.6,252.0 345.1,268.1 338.2,284.2 331.3,309.5 319.8,314.1 312.9,298.0 317.5,272.7 329.0,263.5"/></clipPath>
+    <g clip-path="url(#atc-clip)"><g transform="rotate(-32 200 200)"><rect x="-100" y="168" width="600" height="16" fill="#D21F26"/><rect x="-100" y="192" width="600" height="16" fill="#F2B01E"/><rect x="-100" y="216" width="600" height="16" fill="#0E8A4A"/></g></g>
+  </symbol>
+</svg>
+
+<!-- ============ Header ============ -->
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--white);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand svg{width:44px;height:44px;flex:none}
+.brand b{display:block;font:700 18px/1 "Space Grotesk",var(--display);letter-spacing:-.02em;white-space:nowrap}
+.brand small{display:block;font:600 10.5px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.nav{display:flex;align-items:center;gap:26px;font-weight:500;font-size:15.5px}
+.nav a{text-decoration:none}
+.nav a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.nav .btn{padding:11px 18px;font-size:15px}
+.sash-rule{display:grid;grid-template-rows:repeat(3,3px)}
+.sash-rule i:nth-child(1){background:var(--red)}.sash-rule i:nth-child(2){background:var(--gold)}.sash-rule i:nth-child(3){background:var(--green)}
+@media (max-width:860px){.nav a:not(.btn){display:none}}
+@media (max-width:420px){.brand b{font-size:15.5px}.brand svg{width:38px;height:38px}.nav .btn{padding:10px 14px}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Africa Trade Connect by Shortlist, home">
+      <svg><use href="#atc"/></svg>
+      <span><b>Africa Trade Connect</b><small>by Shortlist</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#check">Check your deal</a>
+      <a href="#sectors">Sectors</a>
+      <a href="#questions">Questions</a>
+      <a class="btn btn-ink" href="#contact">Contact us</a>
+    </nav>
+  </div>
+  <div class="sash-rule" aria-hidden="true"><i></i><i></i><i></i></div>
+</header>
+
+<!-- ============ Hero ============ -->
+<style>
+.hero{background:var(--green-deep);color:var(--white);position:relative;overflow:hidden}
+.hero-stage{position:relative}
+.hero-copy{padding:clamp(36px,6vw,64px) var(--gut) 8px;max-width:720px}
+.hero h1{font-size:clamp(38px,6.2vw,74px);font-weight:800;letter-spacing:-.035em;line-height:.98}
+.hero-copy p{font-size:clamp(17px,1.5vw,20px);margin-top:20px;max-width:46ch;color:#E4F2E8}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+#map{display:block;width:100%;height:min(92vw,520px)}
+.lanes{border-top:1px solid rgba(255,255,255,.22)}
+.lanes .wrap{display:grid;grid-template-columns:auto 1fr;gap:20px 40px;align-items:center;padding-top:22px;padding-bottom:26px}
+.lanes fieldset{border:0;margin:0;padding:0;min-width:0}
+.lanes legend{font-weight:600;padding:0;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 15px/1 var(--body);color:var(--white);background:transparent;border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:11px 16px;cursor:pointer}
+.chip:hover{border-color:var(--white)}
+.chip[aria-pressed="true"]{background:var(--white);color:var(--green-deep);border-color:var(--white)}
+#lane-note{font-size:16.5px;color:#E4F2E8;max-width:62ch}
+#lane-note b{color:var(--white);font-weight:600}
+@media (max-width:860px){.lanes .wrap{grid-template-columns:1fr}}
+@media (min-width:1320px){
+  #map{height:auto;aspect-ratio:268/98;max-height:740px}
+  .hero-copy{position:absolute;left:max(var(--gut),calc((100vw - 1500px)/2));top:50%;transform:translateY(-50%);width:41%;max-width:600px;padding:0;z-index:2}
+  .hero h1{font-size:clamp(46px,4.5vw,76px)}
+}
+</style>
+<section class="hero on-dark" id="top">
+  <div class="hero-stage">
+    <div class="hero-copy">
+      <h1>Your bank has the LC. We find the partner who’ll accept it.</h1>
+      <p>We introduce importers in Kenya, Uganda, Nigeria and Ethiopia to trade finance partners that accept letters of credit running 180 days to 2 years, so your supplier is paid when the goods ship.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="https://wa.me/971505663645" rel="noopener">Message us on WhatsApp</a>
+        <a class="btn btn-line" href="#check">Check your deal</a>
+      </div>
+    </div>
+    <canvas id="map" role="img" aria-label="Map of the shipping lanes that carry goods from Shanghai, Mumbai, Jebel Ali, Rotterdam and Istanbul to Mombasa, Lagos and Djibouti, and inland to Nairobi, Kampala and Addis Ababa."></canvas>
+  </div>
+  <div class="lanes">
+    <div class="wrap">
+      <fieldset>
+        <legend>Where do your goods land?</legend>
+        <div class="chips" id="chips">
+          <button class="chip" type="button" data-c="kenya" aria-pressed="true">Kenya</button>
+          <button class="chip" type="button" data-c="uganda" aria-pressed="false">Uganda</button>
+          <button class="chip" type="button" data-c="nigeria" aria-pressed="false">Nigeria</button>
+          <button class="chip" type="button" data-c="ethiopia" aria-pressed="false">Ethiopia</button>
+        </div>
+      </fieldset>
+      <p id="lane-note" aria-live="polite"><b>Kenya.</b> Cargo lands at Mombasa and moves to Nairobi by road or the standard gauge railway. Lanes shown from Shanghai, Mumbai and Jebel Ali.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Facts ============ -->
+<style>
+.facts .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.fact{padding:30px 24px 30px 0;border-right:1px solid var(--line)}
+.fact+.fact{padding-left:24px}
+.fact:last-child{border-right:0}
+.fact b{display:block;font:800 clamp(26px,2.8vw,36px)/1.05 var(--display);letter-spacing:-.025em}
+.fact span{display:block;margin-top:8px;color:var(--muted);font-size:15.5px;max-width:24ch}
+.facts{border-bottom:1px solid var(--line)}
+@media (max-width:860px){.facts .wrap{grid-template-columns:1fr 1fr}.fact{border-right:0;border-bottom:1px solid var(--line);padding:22px 12px 22px 0}.fact+.fact{padding-left:0}.fact:nth-last-child(-n+2){border-bottom:0}}
+</style>
+<section class="facts" aria-label="Key facts">
+  <div class="wrap">
+    <div class="fact"><b>USD 300,000</b><span>Smallest deal we can introduce</span></div>
+    <div class="fact"><b>180 days to 2 years</b><span>LC tenors our partners accept</span></div>
+    <div class="fact"><b>No fee</b><span>Importers pay nothing for the introduction</span></div>
+    <div class="fact"><b>5 business days</b><span>To tell you whether your deal fits</span></div>
+  </div>
+</section>
+
+<!-- ============ How it works ============ -->
+<style>
+.steps{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:19px;height:14px;background:linear-gradient(var(--red) 0 4px,transparent 4px 5px,var(--gold) 5px 9px,transparent 9px 10px,var(--green) 10px 14px)}
+.steps li{position:relative;padding-top:68px}
+.steps li::before{content:counter(s);counter-increment:s;position:absolute;top:0;left:0;width:52px;height:52px;border-radius:50%;background:var(--white);border:3px solid var(--ink);display:grid;place-items:center;font:800 22px/1 var(--display)}
+.steps{counter-reset:s}
+.steps p{margin-top:10px;color:var(--muted);font-size:16.5px}
+@media (max-width:860px){
+  .steps{grid-template-columns:1fr;gap:30px}
+  .steps::before{left:19px;right:auto;top:0;bottom:0;width:14px;height:auto;background:linear-gradient(90deg,var(--red) 0 4px,transparent 4px 5px,var(--gold) 5px 9px,transparent 9px 10px,var(--green) 10px 14px)}
+  .steps li{padding:4px 0 0 72px;min-height:52px}
+}
+</style>
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>How an introduction works</h2>
+    <p class="lede">Your supplier wants payment at shipment. Your bank will issue a letter of credit, but only one that pays out many months later. A trade finance partner bridges that gap. We find the right one and make the introduction.</p>
+    <ol class="steps">
+      <li><h3>Tell us about the deal</h3><p>Call, WhatsApp or email us with the goods, the supplier, the amount, the tenor and the bank issuing your LC.</p></li>
+      <li><h3>We check the fit</h3><p>We acknowledge within 2 business days and tell you within 5 whether the deal fits one of our partners.</p></li>
+      <li><h3>We introduce you</h3><p>With your written consent, we share your deal pack with one partner that accepts LCs from your bank.</p></li>
+      <li><h3>You agree terms directly</h3><p>You and the partner agree terms between you. The partner pays your supplier at shipment, and you settle with your bank when the LC matures.</p></li>
+    </ol>
+  </div>
+</section>
+
+<canvas class="cloth" id="cloth-band" aria-hidden="true" style="display:block;width:100%;height:56px"></canvas>
+
+<!-- ============ Check your deal ============ -->
+<style>
+.check{background:var(--gold)}
+.check .lede{color:#3a2c00}
+.tool{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,56px);margin-top:40px;align-items:start}
+.fields{display:grid;gap:22px}
+.f label,.f .lab{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:8px}
+.f output{font:800 20px/1 var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.f select{width:100%;font:500 16.5px/1.2 var(--body);padding:13px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink)}
+.f input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
+.verdict{background:var(--white);border:2px solid var(--ink);border-radius:18px;padding:clamp(20px,3vw,30px)}
+.pill{display:inline-block;font:600 14px/1 var(--body);padding:8px 12px;border-radius:999px;color:var(--white);background:var(--green)}
+.pill[data-s="maybe"]{background:var(--ink)}
+.pill[data-s="no"]{background:var(--red)}
+.verdict h3{margin-top:14px;font-size:clamp(22px,2.4vw,28px)}
+.verdict p{margin-top:10px;color:var(--muted)}
+.tl{margin:26px 0 6px}
+.tl-bar{position:relative;height:18px;border-radius:9px;background:var(--mist);border:1px solid var(--line)}
+.tl-ok{position:absolute;top:-1px;bottom:-1px;left:20%;width:60%;background:rgba(14,138,74,.22);border-left:2px solid var(--green);border-right:2px solid var(--green)}
+.tl-fill{position:absolute;left:0;top:-1px;bottom:-1px;border-radius:9px;background:var(--ink);width:40%;transition:width .25s ease}
+.tl-fill::after{content:"";position:absolute;right:-9px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--gold);border:3px solid var(--ink)}
+.tl-ends{display:flex;justify-content:space-between;gap:16px;font-size:14.5px;margin-top:12px;color:var(--muted)}
+.tl-ends b{display:block;color:var(--ink);font-weight:600}
+.tl-ends div:last-child{text-align:right}
+.verdict .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.verdict .btn-line{color:var(--ink)}
+.verdict .btn-line:hover{background:var(--mist)}
+.fine{font-size:14.5px;margin-top:16px;color:var(--muted)}
+@media (max-width:860px){.tool{grid-template-columns:1fr}}
+</style>
+<section class="band check" id="check">
+  <div class="wrap">
+    <h2>Check your deal in a minute</h2>
+    <p class="lede">Move the controls to match your shipment. Nothing you enter here is sent or stored. If it looks like a fit, send it to us on WhatsApp with one tap.</p>
+    <div class="tool">
+      <div class="fields">
+        <div class="f"><label for="c-country">Where is your company based?</label>
+          <select id="c-country"><option>Kenya</option><option>Uganda</option><option>Nigeria</option><option>Ethiopia</option><option value="other">Another country</option></select></div>
+        <div class="f"><label for="c-goods">What are you importing?</label>
+          <select id="c-goods"><option>Plastics and polymers</option><option>Construction materials</option><option>Telecom equipment</option><option>Energy equipment or fuel</option><option>Mining equipment</option><option>Other physical goods</option><option value="none">Services, not physical goods</option></select></div>
+        <div class="f"><label for="c-size">Deal size <output id="o-size" for="c-size">USD 2.0 million</output></label>
+          <input type="range" id="c-size" min="0" max="100" step="1" value="54"></div>
+        <div class="f"><label for="c-tenor">LC tenor <output id="o-tenor" for="c-tenor">12 months</output></label>
+          <input type="range" id="c-tenor" min="3" max="30" step="1" value="12"></div>
+        <div class="f"><label for="c-bank">Where are you with your bank?</label>
+          <select id="c-bank"><option value="yes">My bank has agreed to issue the LC</option><option value="talks">I’m in talks with my bank</option><option value="no">I have no bank lined up yet</option></select></div>
+      </div>
+      <div class="verdict" aria-live="polite">
+        <span class="pill" id="v-pill" data-s="yes">Looks like a fit</span>
+        <h3 id="v-head">This is the kind of deal our partners take.</h3>
+        <p id="v-text">Send us the details and we’ll confirm within 5 business days.</p>
+        <div class="tl" aria-hidden="true">
+          <div class="tl-bar"><div class="tl-ok"></div><div class="tl-fill" id="tl-fill"></div></div>
+          <div class="tl-ends"><div><b>Shipment</b>Supplier is paid</div><div><b id="tl-end">Month 12</b>You settle with your bank</div></div>
+        </div>
+        <div class="acts">
+          <a class="btn btn-ink" id="v-wa" href="https://wa.me/971505663645" rel="noopener">Send this on WhatsApp</a>
+          <button class="btn btn-line" id="v-copy" type="button">Copy the message</button>
+        </div>
+        <p class="fine">This is a quick guide, not an offer. Any terms come from the partner after it reviews your deal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Sectors ============ -->
+<style>
+.sectors{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:44px}
+.sector{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--white);display:flex;flex-direction:column}
+.sector canvas,.sector img{display:block;width:100%;height:132px;object-fit:cover}
+.sector div{padding:18px 18px 22px}
+.sector h3{font-size:19px}
+.sector p{font-size:15.5px;color:var(--muted);margin-top:8px}
+@media (max-width:1040px){.sectors{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.sectors{grid-template-columns:1fr}}
+</style>
+<section class="band" id="sectors">
+  <div class="wrap">
+    <h2>Goods our partners know well</h2>
+    <p class="lede">Partners move fastest on goods they have handled before. These five come up most. Other physical goods are welcome too.</p>
+    <div class="sectors">
+      <article class="sector"><canvas class="cloth" data-seed="11" data-lead="red" data-slot="plastics"></canvas><div><h3>Plastics and polymers</h3><p>Resin, granules and packaging machinery for manufacturers.</p></div></article>
+      <article class="sector"><canvas class="cloth" data-seed="23" data-lead="gold" data-slot="construction"></canvas><div><h3>Construction</h3><p>Steel, cement inputs, building materials and fit-out for contractors.</p></div></article>
+      <article class="sector"><canvas class="cloth" data-seed="37" data-lead="green" data-slot="telecom"></canvas><div><h3>Telecom</h3><p>Tower materials, generators and network equipment.</p></div></article>
+      <article class="sector"><canvas class="cloth" data-seed="41" data-lead="red" data-slot="energy"></canvas><div><h3>Energy</h3><p>Solar equipment, power systems and diesel supply.</p></div></article>
+      <article class="sector"><canvas class="cloth" data-seed="59" data-lead="gold" data-slot="mining"></canvas><div><h3>Mining equipment</h3><p>Machinery, vehicles and spares for mine operators.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ What we are ============ -->
+<style>
+.plain{background:var(--mist)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,40px);margin-top:40px}
+.col{background:var(--white);border-radius:18px;padding:clamp(22px,3vw,34px);border-top:8px solid var(--green)}
+.col.not{border-top-color:var(--red)}
+.col ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:14px}
+.col li{padding-left:30px;position:relative}
+.col li::before{content:"";position:absolute;left:0;top:.5em;width:16px;height:4px;background:var(--green)}
+.col.not li::before{background:var(--red)}
+.col li b{font-weight:600}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band plain" id="about">
+  <div class="wrap">
+    <h2>What we do, and what we don’t</h2>
+    <p class="lede">Africa Trade Connect is run by Shortlist, a team with 17+ years in UAE corporate services. We are an introducer. Knowing exactly what that means protects you.</p>
+    <div class="two">
+      <div class="col">
+        <h3>What we do</h3>
+        <ul>
+          <li><b>Match your deal to a partner</b> that accepts LCs from your bank, for your goods and your tenor.</li>
+          <li><b>Help you prepare the deal pack</b> so the partner can decide quickly.</li>
+          <li><b>Answer on time.</b> Acknowledgement in 2 business days, a fit answer in 5.</li>
+          <li><b>Ask before we share.</b> Your documents go to a partner only with your written consent.</li>
+        </ul>
+      </div>
+      <div class="col not">
+        <h3>What we don’t do</h3>
+        <ul>
+          <li><b>We don’t lend</b> or issue letters of credit. Terms come from the partner.</li>
+          <li><b>We don’t hold your money.</b> No payment for the goods passes through us.</li>
+          <li><b>We don’t charge importers</b> for the introduction.</li>
+          <li><b>We don’t give financial advice.</b> You decide whether a partner’s offer suits you.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Questions ============ -->
+<style>
+.qa{margin-top:36px;border-top:2px solid var(--ink);max-width:860px}
+.qa details{border-bottom:1px solid var(--line)}
+.qa summary{cursor:pointer;list-style:none;padding:20px 44px 20px 0;position:relative;font:700 20px/1.25 var(--display);letter-spacing:-.01em}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";position:absolute;right:6px;top:14px;font:500 30px/1 var(--display);color:var(--green)}
+.qa details[open] summary::after{content:"−";color:var(--red)}
+.qa p{padding:0 0 22px;color:var(--muted);max-width:66ch}
+</style>
+<section class="band" id="questions">
+  <div class="wrap">
+    <h2>Questions importers ask</h2>
+    <div class="qa">
+      <details open><summary>What does this cost me?</summary><p>Nothing for the introduction. If a deal goes ahead, the partner sets out its own charges in its offer to you, and you decide whether to accept.</p></details>
+      <details><summary>Which banks’ letters of credit are accepted?</summary><p>That depends on the partner. Tell us which bank is issuing your LC and we’ll say whether a partner accepts it.</p></details>
+      <details><summary>What do you need from me to start?</summary><p>The proforma invoice or supply contract, the LC amount and tenor, the name of your issuing bank and your latest audited accounts.</p></details>
+      <details><summary>Which countries do you cover?</summary><p>Importers and contractors based in Kenya, Uganda, Nigeria and Ethiopia. Suppliers can be anywhere.</p></details>
+      <details><summary>How quickly will I hear back?</summary><p>We acknowledge every enquiry within 2 business days and tell you within 5 whether your deal fits a partner.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Contact ============ -->
+<style>
+.contact{background:var(--red);color:var(--white)}
+.contact .lede{color:#FFE9E9}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.way{display:block;text-decoration:none;background:var(--white);color:var(--ink);border-radius:16px;padding:24px}
+.way:hover{background:#FFF6DD}
+.way span{display:block;font-weight:600;color:var(--muted);font-size:15px}
+.way b{display:block;font:800 clamp(20px,2.1vw,26px)/1.15 var(--display);letter-spacing:-.02em;margin-top:8px;overflow-wrap:anywhere}
+@media (max-width:860px){.ways{grid-template-columns:1fr}}
+</style>
+<section class="band contact on-dark" id="contact">
+  <div class="wrap">
+    <h2>Tell us about your shipment</h2>
+    <p class="lede">A few lines is enough to start: the goods, the amount, the tenor and your bank. We acknowledge within 2 business days.</p>
+    <div class="ways">
+      <a class="way" href="https://wa.me/971505663645" rel="noopener"><span>WhatsApp</span><b>+971 50 566 3645</b></a>
+      <a class="way" href="tel:+971505663645"><span>Call</span><b>+971 50 566 3645</b></a>
+      <a class="way" href="mailto:enquiries@shortlist.ae"><span>Email</span><b>enquiries@shortlist.ae</b></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Footer ============ -->
+<style>
+.foot{padding:44px 0 56px;font-size:15px;color:var(--muted)}
+.foot .wrap{display:grid;grid-template-columns:auto 1fr;gap:20px 48px;align-items:start}
+.foot .brand svg{width:56px;height:56px}
+.foot p{max-width:70ch}
+.foot p+p{margin-top:10px}
+@media (max-width:700px){.foot .wrap{grid-template-columns:1fr}}
+</style>
+<footer class="foot">
+  <div class="sash-rule" aria-hidden="true" style="margin-bottom:44px"><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Back to top">
+      <svg><use href="#atc"/></svg>
+      <span><b>Africa Trade Connect</b><small>by Shortlist</small></span>
+    </a>
+    <div>
+      <p>Africa Trade Connect is a service of Shortlist Consultancy FZE. We introduce importers to independent trade finance partners. We do not lend, issue letters of credit, hold client money or give financial advice.</p>
+      <p>Al Shmookh Business Center, One UAQ, UAQ Free Trade Zone, Umm Al Quwain, UAE</p>
+      <p>© 2026 Shortlist Consultancy FZE</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var RED="#D21F26",GOLD="#F2B01E",GREEN="#0E8A4A",INK="#111111",WHITE="#FFFFFF";
+var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---------- Woven cloth (band and sector tiles) ---------- */
+function rng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function cloth(cv){
+  var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+  var d=Math.min(window.devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;
+  var c=cv.getContext("2d");c.scale(d,d);
+  var r=rng(+cv.dataset.seed||7),lead={red:RED,gold:GOLD,green:GREEN}[cv.dataset.lead]||null;
+  var pal=[RED,GOLD,GREEN,WHITE,GOLD,GREEN,RED,WHITE];
+  function pick(){var p=r()<.05?INK:pal[Math.floor(r()*pal.length)];return (lead&&r()<.42)?lead:p;}
+  var x=0,alt=r()<.5;
+  while(x<w){
+    var sw=[26,34,42][Math.floor(r()*3)],y=0,a=alt;
+    while(y<h){
+      var bh=[26,38,52][Math.floor(r()*3)],c1=pick(),c2=pick();if(c2===c1)c2=(c1===WHITE?GREEN:WHITE);
+      c.fillStyle=c1;c.fillRect(x,y,sw,bh);
+      c.fillStyle=c2;
+      if(a){var n=r()<.5?5:7,t=sw/n;for(var i=1;i<n;i+=2)c.fillRect(x+i*t,y,t,bh);}
+      else{var m=r()<.5?4:6,u=bh/m;for(var j=1;j<m;j+=2)c.fillRect(x,y+j*u,sw,u);}
+      a=!a;y+=bh;
+    }
+    alt=!alt;x+=sw;
+  }
+}
+var cloths=[].slice.call(document.querySelectorAll("canvas.cloth"));
+function drawCloths(){cloths.forEach(cloth);}
+
+/* ---------- Shipping-lane map ---------- */
+var AF=[[-6,36],[3,37],[10,37.3],[10,34],[13,33],[19,30.3],[20,32.5],[24,32],[30,31.2],[32.5,31.2],[34,28],[35.5,24],[37,21],[38.5,18],[40,15],[43,12.5],[43.3,11.5],[45,10.5],[51.3,11.9],[50.5,9],[48,5],[45.3,2],[42,-1],[39.7,-4],[39.3,-7],[40.5,-10.5],[40.7,-15],[37,-18],[35,-20],[35.5,-24],[32.8,-26],[31,-30],[28,-33],[25.6,-34],[20,-34.8],[18.4,-34],[17,-30],[15,-26.5],[14.5,-23],[12,-17],[13.5,-12.5],[13,-9],[12,-5],[9,-1],[9.5,0.4],[9.7,4],[8.3,4.5],[6,4.3],[3.4,6.4],[0,5.5],[-2,4.8],[-4,5.2],[-7.7,4.4],[-10.8,6.3],[-13.2,8.5],[-13.7,9.5],[-16,12],[-17.5,14.7],[-16.5,16],[-16,18],[-17,21],[-16,24],[-13,27.7],[-9.6,30.4],[-7.6,33.6]];
+var MG=[[49.3,-12],[50.5,-15.5],[49,-19],[47.5,-24.5],[45,-25.5],[43.5,-22],[44.5,-16.5],[47,-14.5]];
+var HUBS=[["Shanghai",121.5,31.2,"l"],["Mumbai",72.8,19,"r"],["Jebel Ali",55,25,"r"],["Rotterdam",4.5,51.9,"r"],["Istanbul",29,41,"r"]];
+var CITY={nairobi:["Nairobi",36.82,-1.29],kampala:["Kampala",32.58,0.32],lagos:["Lagos",3.38,6.45],addis:["Addis Ababa",38.75,9.0],mombasa:["Mombasa",39.67,-4.05],djibouti:["Djibouti",43.15,11.59]};
+var ASIA=[[121.5,31.2],[118,21],[109,8],[101,3.2],[91,4.6]];
+var WEST=[[-18,25],[-19,14],[-15,6],[-5,2.5],[3.38,6.45]];
+var LANE={
+  sh_mba:ASIA.concat([[80,4.5],[60,0],[39.67,-4.05]]),
+  mu_mba:[[72.8,19],[62,8],[48,-1],[39.67,-4.05]],
+  ja_mba:[[55,25],[58.2,24.6],[61,16],[54,6],[45,-1],[39.67,-4.05]],
+  ja_dji:[[55,25],[58.6,23.6],[58,17],[51.5,13.2],[43.15,11.59]],
+  sh_dji:ASIA.concat([[80,4.5],[60,10],[51.5,13.2],[43.15,11.59]]),
+  ro_lag:[[4.5,51.9],[1.5,50.8],[-6,48.5],[-11,43],[-12,36]].concat(WEST),
+  is_lag:[[29,41],[26,39.5],[23,35.5],[11.5,37.6],[0,37],[-5.6,36],[-10,35]].concat(WEST),
+  sh_lag:ASIA.concat([[80,-5],[55,-28],[25,-37],[14,-32],[8,-10],[4,3],[3.38,6.45]]),
+  mba_nbo:[[39.67,-4.05],[36.82,-1.29]],
+  nbo_kla:[[36.82,-1.29],[32.58,0.32]],
+  dji_add:[[43.15,11.59],[38.75,9.0]]
+};
+var PLACE={
+  kenya:{sea:["sh_mba","mu_mba","ja_mba"],land:["mba_nbo"],show:["mombasa","nairobi"],
+    note:"<b>Kenya.</b> Cargo lands at Mombasa and moves to Nairobi by road or the standard gauge railway. Lanes shown from Shanghai, Mumbai and Jebel Ali."},
+  uganda:{sea:["sh_mba","mu_mba","ja_mba"],land:["mba_nbo","nbo_kla"],show:["mombasa","kampala"],
+    note:"<b>Uganda.</b> Landlocked, so most cargo lands at Mombasa and travels the Northern Corridor through Kenya to Kampala."},
+  nigeria:{sea:["ro_lag","is_lag","sh_lag"],land:[],show:["lagos"],
+    note:"<b>Nigeria.</b> Cargo lands in Lagos at Apapa, Tin Can Island or Lekki Deep Sea Port. Lanes shown from Rotterdam, Istanbul and Shanghai."},
+  ethiopia:{sea:["ja_dji","sh_dji"],land:["dji_add"],show:["djibouti","addis"],
+    note:"<b>Ethiopia.</b> Landlocked, so most cargo lands at Djibouti and moves to Addis Ababa by road or rail."}
+};
+function spline(p,n){var o=[],i,j;for(i=0;i<p.length-1;i++){var a=p[Math.max(i-1,0)],b=p[i],c=p[i+1],d=p[Math.min(i+2,p.length-1)];for(j=0;j<n;j++){var t=j/n,t2=t*t,t3=t2*t;o.push([.5*(2*b[0]+(c[0]-a[0])*t+(2*a[0]-5*b[0]+4*c[0]-d[0])*t2+(3*b[0]-a[0]-3*c[0]+d[0])*t3),.5*(2*b[1]+(c[1]-a[1])*t+(2*a[1]-5*b[1]+4*c[1]-d[1])*t2+(3*b[1]-a[1]-3*c[1]+d[1])*t3)]);}}o.push(p[p.length-1]);return o;}
+var PATH={};Object.keys(LANE).forEach(function(k){var pts=LANE[k].length>2?spline(LANE[k],14):LANE[k].slice(),len=[0],i;for(i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));PATH[k]={p:pts,len:len,total:len[len.length-1]};});
+function at(path,f){var d=f*path.total,L=path.len,i=1;while(i<L.length-1&&L[i]<d)i++;var u=(d-L[i-1])/((L[i]-L[i-1])||1),a=path.p[i-1],b=path.p[i];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}
+
+var cv=document.getElementById("map"),cx=cv.getContext("2d"),W=0,H=0,V={l0:-24,t:42,s:4},wide=false,sel="kenya",grow=0,born=0,clock=0,seen=true,raf=0;
+function fit(){
+  W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;
+  var d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);
+  wide=window.matchMedia("(min-width:1320px)").matches;
+  if(wide){V.t=56;V.s=H/98;V.l0=128-W/V.s;}
+  else{V.t=42;V.s=H/82;V.l0=22-W/(2*V.s);}
+}
+function X(lo){return(lo-V.l0)*V.s;}function Y(la){return(V.t-la)*V.s;}
+function poly(pts){cx.beginPath();pts.forEach(function(p,i){i?cx.lineTo(X(p[0]),Y(p[1])):cx.moveTo(X(p[0]),Y(p[1]));});cx.closePath();}
+function trace(path,f){var n=path.p.length,stop=f>=1?n:Math.max(2,Math.ceil(f*n)),i;cx.beginPath();for(i=0;i<stop;i++){var p=path.p[i];i?cx.lineTo(X(p[0]),Y(p[1])):cx.moveTo(X(p[0]),Y(p[1]));}cx.stroke();}
+function dot(lo,la,r,fill,ring){cx.beginPath();cx.arc(X(lo),Y(la),r,0,6.2832);cx.fillStyle=fill;cx.fill();if(ring){cx.lineWidth=2.5;cx.strokeStyle=ring;cx.stroke();}}
+function label(txt,lo,la,side,bold){
+  cx.font=(bold?"600 ":"500 ")+(W<600?12:13.5)+"px 'Instrument Sans','Segoe UI',Arial,sans-serif";cx.textBaseline="middle";
+  var x=X(lo),y=Y(la),tw=cx.measureText(txt).width;if(x<-4||x>W+4||y<8||y>H-8)return;
+  if(side==="l"||x+12+tw>W-6){cx.textAlign="right";x-=11;}else{cx.textAlign="left";x+=11;}
+  cx.lineWidth=4;cx.strokeStyle="#0A6B39";cx.lineJoin="round";cx.strokeText(txt,x,y);cx.fillStyle=WHITE;cx.fillText(txt,x,y);
+}
+function draw(){
+  if(!W)return;cx.clearRect(0,0,W,H);var P=PLACE[sel],k,i;
+  /* graticule */
+  cx.fillStyle="rgba(255,255,255,.16)";
+  for(var lo=-180;lo<=180;lo+=15)for(var la=-45;la<=60;la+=5){var gx=X(lo),gy=Y(la);if(gx>-2&&gx<W+2&&gy>-2&&gy<H+2)cx.fillRect(gx-.8,gy-.8,1.6,1.6);}
+  for(la=-45;la<=60;la+=15)for(lo=-180;lo<=180;lo+=5){gx=X(lo);gy=Y(la);if(gx>-2&&gx<W+2)cx.fillRect(gx-.8,gy-.8,1.6,1.6);}
+  /* quiet lanes */
+  cx.lineCap="round";cx.lineJoin="round";cx.lineWidth=1.4;cx.strokeStyle="rgba(255,255,255,.26)";
+  for(k in PATH){if(k.indexOf("_")>2||P.sea.indexOf(k)>-1)continue;if(PATH[k].p.length>2)trace(PATH[k],1);}
+  /* continent with woven threads and the sash */
+  cx.save();poly(AF);cx.fillStyle=WHITE;cx.fill();poly(MG);cx.fill();
+  cx.beginPath();[AF,MG].forEach(function(pts){pts.forEach(function(p,j){j?cx.lineTo(X(p[0]),Y(p[1])):cx.moveTo(X(p[0]),Y(p[1]));});cx.closePath();});cx.clip();
+  cx.strokeStyle="rgba(14,138,74,.13)";cx.lineWidth=1;var y0=Y(40),y1=Y(-38),step=Math.max(4,V.s*.9);
+  cx.beginPath();for(var yy=y0;yy<y1;yy+=step){cx.moveTo(X(-20),yy);cx.lineTo(X(55),yy);}cx.stroke();
+  cx.translate(X(18.96),Y(-.7));cx.rotate(-32*Math.PI/180);var u=V.s/4.6;
+  [RED,GOLD,GREEN].forEach(function(col,n){cx.fillStyle=col;cx.fillRect(-300*u,(-32+n*24)*u,600*u,16*u);});
+  cx.restore();
+  /* chosen lanes */
+  cx.lineWidth=W<600?2.4:3;cx.strokeStyle=GOLD;
+  P.sea.forEach(function(id){trace(PATH[id],grow);});
+  if(grow>=1){cx.setLineDash([2,7]);cx.strokeStyle=INK;cx.lineWidth=3;P.land.forEach(function(id){trace(PATH[id],1);});cx.setLineDash([]);}
+  /* cargo moving along the lanes */
+  if(grow>=1&&!calm){P.sea.forEach(function(id,n){for(i=0;i<2;i++){var f=((clock*.045*(60/PATH[id].total)*1.6)+i*.5+n*.17)%1,p=at(PATH[id],f);dot(p[0],p[1],W<600?3.5:4.5,WHITE);}});}
+  /* places */
+  HUBS.forEach(function(h){dot(h[1],h[2],4,WHITE);label(h[0],h[1],h[2],h[3],false);});
+  ["nairobi","kampala","lagos","addis"].forEach(function(c){var on=P.show.indexOf(c)>-1;dot(CITY[c][1],CITY[c][2],on?7:5,RED,WHITE);});
+  P.show.forEach(function(c){if(c==="mombasa"||c==="djibouti")dot(CITY[c][1],CITY[c][2],5,INK,WHITE);});
+  P.show.forEach(function(c){label(CITY[c][0],CITY[c][1],CITY[c][2],(c==="lagos"||c==="kampala"||c==="addis"||c==="nairobi")?"l":"r",true);});
+}
+function tick(ts){
+  raf=0;if(!born)born=ts;clock=ts/1000;
+  grow=calm?1:Math.min(1,(ts-born)/1100);
+  draw();
+  if(seen&&!calm)raf=requestAnimationFrame(tick);
+}
+function go(){if(!raf)raf=requestAnimationFrame(tick);}
+function choose(c){sel=c;born=0;grow=calm?1:0;
+  [].forEach.call(document.querySelectorAll("#chips .chip"),function(b){b.setAttribute("aria-pressed",b.dataset.c===c?"true":"false");});
+  document.getElementById("lane-note").innerHTML=PLACE[c].note;go();}
+document.getElementById("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(b)choose(b.dataset.c);});
+function relayout(){fit();drawCloths();go();}
+window.addEventListener("resize",relayout);
+if("IntersectionObserver"in window){new IntersectionObserver(function(en){seen=en[0].isIntersecting;if(seen)go();}).observe(cv);}
+relayout();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
+
+/* ---------- Check your deal ---------- */
+var $=function(id){return document.getElementById(id);};
+function usd(v){return v>=1e6?"USD "+(v/1e6).toFixed(v>=1e7?0:1)+" million":"USD "+Math.round(v/1e3)+",000";}
+function sizeOf(n){var v=1e5*Math.pow(250,n/100);return v<1e6?Math.round(v/25e3)*25e3:v<1e7?Math.round(v/1e5)*1e5:Math.round(v/1e6)*1e6;}
+function judge(a){
+  if(a.country==="other")return["no","Outside the countries we cover today","We work with importers based in Kenya, Uganda, Nigeria and Ethiopia. Message us anyway and we’ll tell you if that changes."];
+  if(a.goods==="none")return["no","Partners need physical goods","An LC here is tied to goods that ship. Services on their own don’t fit."];
+  if(a.size<3e5)return["no","Below our minimum","The smallest deal we can introduce is USD 300,000."];
+  if(a.bank==="no")return["no","You’ll need an issuing bank first","Partners accept an LC that your bank has issued. Speak to your bank, then come back to us."];
+  if(a.tenor<6||a.tenor>24)return["maybe","Tenor is outside the usual range","Our partners accept LCs running 180 days to 2 years. Ask your bank whether the tenor can move."];
+  if(a.size<5e5||a.size>15e6)return["maybe","Possible, and worth a conversation","Most deals our partners take run from USD 0.5 million to USD 15 million. Send us the details and we’ll check."];
+  if(a.bank==="talks")return["maybe","Close. Confirm the LC with your bank","The deal is the right shape. Once your bank agrees to issue the LC, a partner can look at it."];
+  return["yes","This is the kind of deal our partners take.","Send us the details and we’ll confirm within 5 business days."];
+}
+var LAB={yes:"Looks like a fit",maybe:"Possible",no:"Not a fit yet"},msg="";
+function check(){
+  var a={country:$("c-country").value,goods:$("c-goods").value,size:sizeOf(+$("c-size").value),tenor:+$("c-tenor").value,bank:$("c-bank").value};
+  $("o-size").textContent=usd(a.size);$("o-tenor").textContent=a.tenor+" months";
+  var v=judge(a);$("v-pill").dataset.s=v[0];$("v-pill").textContent=LAB[v[0]];$("v-head").textContent=v[1];$("v-text").textContent=v[2];
+  $("tl-fill").style.width=(a.tenor/30*100)+"%";$("tl-end").textContent="Month "+a.tenor;
+  var g=$("c-goods"),b=$("c-bank"),c=$("c-country");
+  msg="Hello Africa Trade Connect. I’d like to ask about an introduction.\nCountry: "+(a.country==="other"?"(please ask me)":c.value)+"\nGoods: "+g.options[g.selectedIndex].text+"\nDeal size: about "+usd(a.size)+"\nLC tenor: "+a.tenor+" months\nBank: "+b.options[b.selectedIndex].text;
+  $("v-wa").href="https://wa.me/971505663645?text="+encodeURIComponent(msg);
+}
+["c-country","c-goods","c-size","c-tenor","c-bank"].forEach(function(id){$(id).addEventListener("input",check);});
+$("v-copy").addEventListener("click",function(){var b=this,done=function(t){b.textContent=t;setTimeout(function(){b.textContent="Copy the message";},1800);};
+  try{navigator.clipboard.writeText(msg).then(function(){done("Copied");},function(){done("Copy didn’t work here");});}catch(e){done("Copy didn’t work here");}});
+check();
+})();
+</script>
+</body>
+</html>
