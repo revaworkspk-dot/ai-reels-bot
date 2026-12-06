@@ -26,6 +26,7 @@ PHRASES: list[tuple[str, str]] = [
     ('"the result? / the catch?"', r"\bthe (result|catch)\?"),
     ('"game-changer"', r"\bgame[- ]changer\b"),
     ('"in a world where"', r"\bin a world where\b"),
+    ('"that\'s exactly what we map / do for clients"', r"\bthat'?s exactly what we (map|do|handle|plan)\b"),
 ]
 # Checked separately in code (need the whole narration):
 BEFORE_AFTER = '"Before, … After/Now, …" sentence pairs'

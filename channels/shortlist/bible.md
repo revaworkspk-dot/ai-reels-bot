@@ -73,17 +73,19 @@ to avoid. Reach without learning is a failed reel on this channel.
 Include exactly ONE first-person-plural practical insight near the payoff, opening with "From our desk:" - what we
 see in real client work ("From our desk: most founders pick the free zone first and the bank second. Reverse it.").
 Practical, specific, never salesy, never a promise, max 18 words. Mark it with `my_take: true` on its beat.
-The desk line and the closing bridge (below) must say DIFFERENT things. If the tip would cover the same ground as
-the bridge (both about coming for setup, both about your company), merge them into ONE closing line, max 22 words,
-marked `my_take: true`: "From our desk: flying in for setup meetings? Keep the first afternoon free, and let
-Shortlist map the rest." Never two sales-flavoured lines back to back.
+On most reels the desk line (or the takeaway right after it) is the LAST spoken line - see Call to action. Never two
+sales-flavoured lines back to back.
 
-## Call to action (every reel) - a bridge, not a slogan
+## Call to action (every reel) - the slate carries it, the voice mostly doesn't
 - Every reel ends on the Shortlist brand slate (logo animation + the reel's `cta_hook` + "Talk to Shortlist ·
-  shortlist.ae"). The narration must hand over to it.
-- The LAST spoken line is the bridge: it turns the lesson into the viewer's own next step and points at Shortlist,
-  naturally, max 14 words: "If you're moving a DIFC firm onshore, that's exactly what we map for clients." /
-  "Planning a restaurant licence? Talk to Shortlist before you sign a lease."
+  shortlist.ae"), and the caption adds a CTA automatically. That IS the call to action.
+- **Default: no spoken pitch** (owner, decision 120). The voice ends on value: the "From our desk" tip or the takeaway
+  the viewer can repeat. No "that's what we do for clients", no "talk to Shortlist" in the narration. A pitch in the
+  last seconds makes viewers swipe before the slate.
+- **Spoken pitch only when the reel's topic IS a service Shortlist delivers** (company setup, licences, structuring,
+  banking for a new company) - never on general topics (airports, visas for visitors, culture, news). Then: ONE line,
+  max 14 words, in fresh words written for THIS story - never a stock sentence. Banned as worn out: "that's exactly
+  what we map for clients". If the desk tip already points at Shortlist, that is the pitch - do not add another.
 - `cta_hook`: 4-9 words shown under the logo - the viewer's next question about THIS story ("Moving your DIFC
   firm onto the mainland?"). Specific to the reel, never generic.
 - Never "DM us", never keywords to type ("SETUP"), never "link in bio", never hard selling or promises.
@@ -99,11 +101,11 @@ so no two reels feel the same. The structure below is the default skeleton; the 
 2. OPEN LOOP (1 sentence): promise the payoff ("…and one detail changes which licence you need").
 3. THE LESSON, in 2–3 beats: concrete facts, short sentences (≤14 words each), one idea per sentence, real numbers
    and authority names.
-4. THE EXAMPLE or TURN (1 sentence): a concrete case or the detail most people miss ("But here is the part founders
-   miss.").
+4. THE EXAMPLE or TURN (1 sentence): a concrete case or the detail most people miss - stated straight, never announced
+   ("here is the part founders miss").
 5. FROM OUR DESK: the one practical insight.
-6. TAKEAWAY + BRIDGE: the sentence the viewer can repeat, then the bridge line that hands over to Shortlist
-   (see Call to action). The reel then ends on the brand slate.
+6. TAKEAWAY: the sentence the viewer can repeat. Normally the voice ends here or on the desk tip; a spoken pitch
+   only on service topics (see Call to action). The reel then ends on the brand slate.
 
 ## Voice delivery (ElevenLabs v4, the owner's own voice) - confident, assured, credible
 Write for the ear like a sharp adviser talking to one founder: clear, sure of every fact, naturally lively but never

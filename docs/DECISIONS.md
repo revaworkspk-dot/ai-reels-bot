@@ -359,3 +359,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     reused by any channel - free, but its drop isn't timed to the new reel's twist. AI pictures: reused only within
     the same channel and look, and only if Claude says it literally fits the new line; 🔁 Redo always makes a new one
     (still added). Stickers and cover textures were already shared. The Mind Onion index (decision 114) is separate.
+120. **Shortlist: mostly no spoken pitch** (owner, 2026-12-06: "should the closing always be a CTA?" - quiz answer 1).
+    The brand slate + caption carry the call to action. The voice ends on the "From our desk" tip or the takeaway. A
+    spoken pitch only when the topic is a service Shortlist delivers (setup, licences, structuring, new-company
+    banking): one line, fresh words for that story. "That's exactly what we map for clients" (three reels running) is
+    on the banned-phrase list for every channel.
