@@ -1,4 +1,4 @@
-# The ERP core. No addresses, people or keys in this file: the address is set in Cloudflare, the rest are secrets
+# The ERP core. No people or keys in this file: the address comes from the deploy workflow, the rest are secrets
 # (ACCESS_TEAM_DOMAIN, ACCESS_AUD, OWNER_EMAILS). Without them the system answers "Locked".
 name = "erp-core"
 main = "src/worker.js"

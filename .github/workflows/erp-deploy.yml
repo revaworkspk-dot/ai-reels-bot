@@ -1,0 +1,82 @@
+name: Desk (ERP) deploy
+
+# Deploys the ERP core in erp/ to desk.shortlist.ae and puts Cloudflare Access (one-time code by email, named people
+# only) in front of it. Hand-started. Needs two GitHub Secrets:
+#   CLOUDFLARE_API_TOKEN_SHORTLIST  a key for Shortlist's Cloudflare account (Workers, DNS and Access edit)
+#   ERP_OWNER_EMAILS                the owners' sign-in emails, comma separated (never printed)
+# If the sign-in step fails the system stays locked: it answers "Locked" to everyone.
+on:
+  workflow_dispatch:
+
+concurrency: erp-deploy
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_SHORTLIST }}
+      OWNER_EMAILS: ${{ secrets.ERP_OWNER_EMAILS }}
+      DESK_HOST: desk.shortlist.ae
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        working-directory: erp
+        run: npm test
+      - name: Sign-in (Cloudflare Access)
+        id: access
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN_SHORTLIST is not set"; exit 1; }
+          [ -n "$OWNER_EMAILS" ] || { echo "::error::ERP_OWNER_EMAILS is not set"; exit 1; }
+          python3 - <<'PY'
+          import json, os, sys, urllib.request
+          TOKEN, HOST = os.environ["CLOUDFLARE_API_TOKEN"], os.environ["DESK_HOST"]
+          emails = sorted({e.strip().lower() for e in os.environ["OWNER_EMAILS"].split(",") if "@" in e})
+          if not emails:
+              sys.exit("ERP_OWNER_EMAILS holds no email address")
+          for e in emails:
+              print(f"::add-mask::{e}")
+
+          def cf(method, path, body=None):   # never prints request or response bodies: public logs
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path, method=method,
+                                           data=json.dumps(body).encode() if body is not None else None,
+                                           headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=40) as r:
+                      return json.load(r)["result"]
+              except urllib.error.HTTPError as e:
+                  codes = []
+                  try:
+                      codes = [str(x.get("code")) for x in json.load(e).get("errors", [])]
+                  except Exception:
+                      pass
+                  sys.exit(f"Cloudflare refused {method} {path.split('/access/')[-1].split('/')[0]} (HTTP {e.code}, codes {','.join(codes) or '-'})")
+
+          acct = cf("GET", "/accounts")[0]["id"]
+          base = f"/accounts/{acct}/access"
+          team = cf("GET", base + "/organizations")["auth_domain"]
+          idps = cf("GET", base + "/identity_providers") or []
+          otp = next((i for i in idps if i["type"] == "onetimepin"), None) or cf("POST", base + "/identity_providers", {"type": "onetimepin", "name": "One-time code by email", "config": {}})
+          policy = {"name": "Named people", "decision": "allow", "include": [{"email": {"email": e}} for e in emails]}
+          app = {"name": "Desk", "domain": HOST, "type": "self_hosted", "session_duration": "24h", "allowed_idps": [otp["id"]],
+                 "auto_redirect_to_identity": True, "app_launcher_visible": False, "policies": [policy]}
+          old = next((a for a in cf("GET", base + "/apps") or [] if a.get("domain") == HOST), None)
+          res = cf("PUT", f"{base}/apps/{old['id']}", app) if old else cf("POST", base + "/apps", app)
+          print(f"::add-mask::{res['aud']}")
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"ACCESS_TEAM_DOMAIN={team}\nACCESS_AUD={res['aud']}\n")
+          print(f"Sign-in is in front of the Desk for {len(emails)} named people ({'updated' if old else 'created'}).")
+          PY
+      - name: Deploy
+        working-directory: erp
+        run: |
+          npx --yes wrangler@4.169.0 deploy --domain "$DESK_HOST"
+          printf '%s' "$ACCESS_TEAM_DOMAIN" | npx --yes wrangler@4.169.0 secret put ACCESS_TEAM_DOMAIN
+          printf '%s' "$ACCESS_AUD" | npx --yes wrangler@4.169.0 secret put ACCESS_AUD
+          printf '%s' "$OWNER_EMAILS" | npx --yes wrangler@4.169.0 secret put OWNER_EMAILS
+          echo "Desk deployed behind sign-in: https://$DESK_HOST" >> "$GITHUB_STEP_SUMMARY"

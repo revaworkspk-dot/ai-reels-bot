@@ -33,7 +33,7 @@ People are identified by Cloudflare Access; agents send their key in `x-agent-to
 ## Going live (needs the owner)
 1. A Cloudflare token that may edit Workers and Access, saved as a GitHub Secret.
 2. A Cloudflare Access application in front of the address, one-time code by email, policy = the named people.
-3. Secrets on the Worker: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `OWNER_EMAILS`. The address is set in Cloudflare, not in this repo.
+3. Secrets on the Worker: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `OWNER_EMAILS`. Deploy with the hand-started workflow `erp-deploy.yml` (address desk.shortlist.ae; it sets up the sign-in, then the Worker). Secrets needed: `CLOUDFLARE_API_TOKEN_SHORTLIST`, `ERP_OWNER_EMAILS`.
 
 ## Not in phase 0
 Pipelines and deals (phase 1), reminders by message, Zoho Books link, the agents themselves, file uploads, scheduled off-site backup.

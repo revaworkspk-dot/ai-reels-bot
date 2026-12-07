@@ -1,0 +1,36 @@
+name: Shortlist website LIVE (shortlist.ae)
+
+# Replaces the live site at shortlist.ae with the build of sites/shortlist. Hand-started only, by the owner's decision.
+# Publishes to the existing Cloudflare Pages project, so the previous site stays one click away:
+# Cloudflare > Workers & Pages > shortlistwebsite > Deployments > (older deployment) > Rollback.
+# Needs the GitHub Secret CLOUDFLARE_API_TOKEN_SHORTLIST (a key for Shortlist's own Cloudflare account).
+on:
+  workflow_dispatch:
+
+concurrency: shortlist-site-live
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_SHORTLIST }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        working-directory: sites/shortlist
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN_SHORTLIST is not set in this repo's Secrets"; exit 1; }
+          npm ci --no-audit --no-fund
+          npm run build
+          ! grep -rl 'name="robots" content="noindex' dist || { echo "::error::build is marked noindex"; exit 1; }
+      - name: Publish
+        working-directory: sites/shortlist/dist
+        run: |
+          npx --yes wrangler@4.169.0 pages deploy . --project-name shortlistwebsite --branch main --commit-dirty=true
+          echo "Live: https://shortlist.ae" >> "$GITHUB_STEP_SUMMARY"
