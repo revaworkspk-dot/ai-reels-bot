@@ -186,7 +186,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 81. **Owner answers (Nov 30 2026)**: #T-106 left as is; Shortlist covers = "soft bright"; weekly quality digest on
     Mondays (Claude groups the week's QA/frame-review notes per channel into top recurring issues + suggested fixes,
     posted to Discord); the end slate gets a WhatsApp/phone line (`look.json -> outro.contact`) once the owner sends it.
-82. **Shortlist contact: +971 52 845 5919** (WhatsApp / call) — on the end slate under shortlist.ae and as a caption line.
+82. **Shortlist contact: +971 50 566 3645** (WhatsApp / call; corrected by the owner 7 Dec 2026, was +971 52 845 5919) — on the end slate under shortlist.ae and as a caption line.
 83. **From the first weekly digest (owner: "build"), both channels**: exact-name rule for real shots (no parent/sister
     organisations), AI pictures never draw official documents (fake text) - removed from prompts and forbidden in the
     style, critic swaps them; website captures centre the highlighted phrase and drop a highlight that would touch an
