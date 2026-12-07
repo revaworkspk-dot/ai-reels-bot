@@ -1,0 +1,12 @@
+# Preview of the new shortlist.ae (static files only), served by Cloudflare at the address below.
+# Deployed by hand with the workflow shortlist-site-deploy.yml. The live shortlist.ae is a separate project and is
+# not touched by this. The preview build is marked noindex (PUBLIC_NOINDEX=1 in the workflow).
+name = "shortlist-site-preview"
+compatibility_date = "2026-11-23"
+workers_dev = false
+routes = [{ pattern = "shortlist-preview.reva-works.com", custom_domain = true }]
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"

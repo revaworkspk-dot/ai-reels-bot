@@ -18,6 +18,7 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0f1e3d" />
+    {import.meta.env.PUBLIC_NOINDEX && <meta name="robots" content="noindex, nofollow" />}
   </head>
   <body>
     <header class="site-head">
