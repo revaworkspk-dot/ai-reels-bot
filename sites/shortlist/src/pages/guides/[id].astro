@@ -1,0 +1,33 @@
+---
+import Base from "../../layouts/Base.astro";
+import Enquiry from "../../components/Enquiry.astro";
+import { getCollection, render } from "astro:content";
+export async function getStaticPaths() {
+  return (await getCollection("guides")).map((g) => ({ params: { id: g.id }, props: { g } }));
+}
+const { g } = Astro.props;
+const { Content } = await render(g);
+const date = g.data.updated.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+---
+<Base title={g.data.title} description={g.data.description}>
+  <section class="hero" style="padding-bottom:40px">
+    <div class="wrap">
+      <p class="crumbs"><a href="/">Home</a> / <a href="/guides/">Guides</a> / {g.data.topic}</p>
+      <p class="eyebrow">{g.data.topic} · Guide</p>
+      <h1 style="font-size:clamp(2.3rem,5.6vw,3.7rem);max-width:20ch">{g.data.title}</h1>
+      <p class="lede" style="margin-top:24px">{g.data.lesson}</p>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:18px">Updated {date}</p>
+    </div>
+  </section>
+  <section style="padding-top:8px">
+    <div class="wrap">
+      <article class="prose"><Content /></article>
+      <aside class="takeaways">
+        <h2>In short</h2>
+        <ul class="checks">{g.data.takeaways.map((t) => <li>{t}</li>)}</ul>
+      </aside>
+      <p class="note">General guidance, not legal or tax advice. Rules differ by emirate, zone and activity, and they change. Confirm the position for your activity before relying on it.</p>
+    </div>
+  </section>
+  <Enquiry title="Want this checked for your business?" text="Tell us your activity and where your customers are. An adviser replies the same working day." />
+</Base>

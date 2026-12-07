@@ -1,0 +1,99 @@
+---
+import Base from "../layouts/Base.astro";
+import Enquiry from "../components/Enquiry.astro";
+import { getCollection } from "astro:content";
+const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - +a.data.updated).slice(0, 3);
+---
+<Base description="Company setup, structuring, compliance and succession in the UAE. One boutique firm that sets it up properly, then keeps it in order year after year.">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">UAE corporate services · Mainland · Free zones · DIFC · ADGM</p>
+      <h1>Set up properly.<br />Then kept <em>in order.</em></h1>
+      <p class="lede">Shortlist forms your UAE company, builds the structure around it and keeps it compliant year after year. One firm, from the first licence to succession.</p>
+      <div class="actions">
+        <a class="btn" href="/setup/">Start a company</a>
+        <a class="btn ghost" href="#enquire">Talk to an adviser</a>
+      </div>
+      <div class="proof">
+        <div><b>17+ years</b><span>in UAE corporate services</span></div>
+        <div><b>7 years</b><span>setting up companies inside DMCC</span></div>
+        <div><b>5 jurisdictions</b><span>DIFC · ADGM · DMCC · RAKEZ · SPC</span></div>
+        <div><b>Same day</b><span>reply to every enquiry, on working days</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rule">
+    <div class="wrap">
+      <p class="eyebrow">Where do you want to begin?</p>
+      <h2>Three ways in. One firm behind all of them.</h2>
+      <div class="doors">
+        <a class="door" href="/setup/">
+          <span class="n">01</span><h3>Start a company</h3>
+          <p>The right licence, zone and visas for what you actually plan to do.</p>
+          <ul><li>Mainland and free-zone setup</li><li>Golden visa and residence</li><li>Business bank account</li></ul>
+          <span class="go">Business setup →</span>
+        </a>
+        <a class="door" href="/structuring/">
+          <span class="n">02</span><h3>Structure and protect</h3>
+          <p>Holding companies, foundations and wills, so ownership is clear and passes as you intend.</p>
+          <ul><li>Holding companies and SPVs</li><li>DIFC and ADGM foundations</li><li>Wills and family governance</li></ul>
+          <span class="go">Structuring →</span>
+        </a>
+        <a class="door" href="/compliance/">
+          <span class="n">03</span><h3>Stay compliant</h3>
+          <p>Deadlines, records and filings handled, so the structure stays in good standing.</p>
+          <ul><li>Corporate tax and VAT</li><li>Accounting and reporting</li><li>Renewals and governance</li></ul>
+          <span class="go">Compliance →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tint rule">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Why clients stay</p>
+        <h2>Most firms sell you a licence. The work starts after it.</h2>
+      </div>
+      <div>
+        <p class="lede">A company formed in a week can take a year to untangle if the activity, the zone or the ownership was wrong. We begin with what the business needs to do, then choose the structure that lets it.</p>
+        <ul class="checks">
+          <li>One adviser who knows your whole structure, not a ticket queue.</li>
+          <li>Every licence, visa and filing date tracked, with reminders before they fall due.</li>
+          <li>A licensed corporate service provider. Where legal drafting is needed, qualified counsel reviews it.</li>
+          <li>Discretion as standard. Your documents travel by a secure route only.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark">
+    <div class="wrap">
+      <p class="eyebrow">How we work</p>
+      <h2>Four steps, in this order.</h2>
+      <ol class="steps">
+        <li><h3>Understand</h3><p>Your activity, customers, owners and plans for the next three years.</p></li>
+        <li><h3>Scope</h3><p>The structure, the documents and the dates, in writing before you commit.</p></li>
+        <li><h3>Execute</h3><p>Approvals, licence, visas and bank account, with a status update at each stage.</p></li>
+        <li><h3>Maintain</h3><p>Renewals, tax, accounts and governance, year after year.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">Guides</p>
+      <h2>Plain answers to the questions founders ask first.</h2>
+      <div class="cards">
+        {guides.map((g) => (
+          <a class="card" href={`/guides/${g.id}/`}><span class="tag">{g.data.topic}</span><h3>{g.data.title}</h3><p>{g.data.description}</p></a>
+        ))}
+        <a class="card" href="/setup/#compare"><span class="tag">Business setup</span><h3>Mainland or free zone: the differences that matter</h3><p>Who licenses you, where you may trade, ownership, premises and tax, side by side.</p></a>
+        <a class="card" href="/africa-trade-connect/"><span class="tag">Africa Trade Connect</span><h3>Trading between Africa and the Gulf</h3><p>Our dedicated line for importers and exporters working across African markets.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <Enquiry />
+</Base>

@@ -1,0 +1,59 @@
+---
+import "../styles/global.css";
+import { SITE, NAV } from "../site.js";
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business setup, structuring and succession`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f1e3d" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="logo" href="/" aria-label="Shortlist home"><img src="/brand/shortlist-logo.svg" alt="Shortlist" width="114" height="26" /></a>
+        <nav class="nav" aria-label="Main">
+          {NAV.map((n) => <a href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}>{n.label}</a>)}
+          <a class="btn" href="#enquire">Enquire</a>
+        </nav>
+        <details class="menu">
+          <summary>Menu</summary>
+          <div class="sheet">
+            {NAV.map((n) => <a href={n.href}>{n.label}</a>)}
+            <a href="#enquire">Enquire</a>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="site-foot">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <img class="foot-logo" src="/brand/shortlist-logo.svg" alt="Shortlist" width="105" height="24" />
+            <p style="max-width:34ch">Boutique UAE corporate services firm. Setup, structuring, compliance and succession for founders, families and businesses.</p>
+            <p>Dubai, United Arab Emirates<br /><a href={SITE.whatsapp}>WhatsApp / call {SITE.phone}</a></p>
+          </div>
+          <div><h4>Start</h4><ul><li><a href="/setup/">Business setup</a></li><li><a href="/setup/#compare">Mainland or free zone</a></li><li><a href="/guides/">Guides</a></li></ul></div>
+          <div><h4>Protect</h4><ul><li><a href="/structuring/">Structuring</a></li><li><a href="/wills-succession/">Wills & succession</a></li><li><a href="/compliance/">Compliance</a></li></ul></div>
+          <div><h4>Firm</h4><ul><li><a href="/about/">About</a></li><li><a href="/africa-trade-connect/">Africa Trade Connect</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+        </div>
+        <div class="legal">
+          <span>© {new Date().getFullYear()} {SITE.legal}. A licensed corporate service provider, not a law firm.</span>
+          <span><a href="/privacy-policy/">Privacy</a> · <a href="/terms-of-use/">Terms</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

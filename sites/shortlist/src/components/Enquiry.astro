@@ -1,0 +1,16 @@
+---
+import { SITE, enquiry } from "../site.js";
+const { title = "Tell us what you are planning.", text = "Send a one-minute enquiry and an adviser replies the same working day. Or message us on WhatsApp now.", page = Astro.url.pathname } = Astro.props;
+---
+<section class="dark enquiry" id="enquire">
+  <div class="wrap">
+    <p class="eyebrow">Start here</p>
+    <h2>{title}</h2>
+    <p class="lede" style="margin-top:20px">{text}</p>
+    <div class="actions">
+      <a class="btn gold" href={enquiry(page)}>Send an enquiry</a>
+      <a class="btn ghost" href={SITE.whatsapp}>WhatsApp {SITE.phone}</a>
+    </div>
+    <p style="font-size:.82rem;margin:22px 0 0;opacity:.75">Please do not send passports or financial documents at this stage. We share a secure route once we have spoken.</p>
+  </div>
+</section>

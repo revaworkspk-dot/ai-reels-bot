@@ -1,0 +1,54 @@
+---
+title: Can a free-zone company trade on the UAE mainland?
+description: A free-zone licence does not let you sell directly into the UAE mainland. Here are the routes that do, and how to choose before you set up.
+topic: Business setup
+lesson: A free-zone company cannot sell goods directly to mainland customers without a distributor, a mainland branch or a mainland licence.
+takeaways:
+  - A free-zone licence covers the zone and overseas.
+  - Mainland sales need a distributor, branch or licence.
+  - Choose the route before you choose the zone.
+updated: 2026-12-07
+---
+
+Many founders pick a free zone for the price and the speed, then discover months later that their biggest customers sit on the mainland. The licence they bought was never designed to reach them.
+
+## What a free-zone licence covers
+
+A free-zone company is licensed by the authority of its zone, not by the emirate's economic department. In broad terms the licence lets the company:
+
+- operate inside its own free zone
+- trade with other free zones and with customers outside the UAE
+- hold assets, employ staff and sponsor visas within the limits of its package
+
+What it does not do is make the company a mainland business. Selling goods to a shop in Deira or a contractor in Abu Dhabi is mainland activity.
+
+> The licence decides where you may trade. The zone's price list does not.
+
+## Three routes into the mainland
+
+### 1. A mainland distributor or agent
+
+The free-zone company sells to a mainland-licensed distributor, who clears the goods through customs and sells them on. This keeps your structure simple. The cost is margin, and less control over the end customer.
+
+### 2. A mainland branch of the free-zone company
+
+Several emirates allow a free-zone company to open a branch on the mainland, licensed by the economic department. The branch can invoice mainland customers directly. It needs its own licence, premises and renewals.
+
+### 3. A mainland company
+
+If most of your revenue will come from mainland customers, a mainland company from the start is usually cleaner. Since the 2021 changes to the Commercial Companies Law, most commercial activities allow full foreign ownership on the mainland.
+
+## What about services?
+
+Services are less clear-cut than goods, and the rules differ by zone and by activity. Some zones and emirates now offer permits for free-zone companies to carry out certain activities on the mainland. Check the position for your exact activity with the licensing authority before you rely on it.
+
+## Do not forget tax
+
+A free-zone company can qualify for the 0% corporate tax rate only on qualifying income and only while it meets the conditions. Income from mainland customers is treated differently and can affect that status. Decide the trading route and the tax position together.
+
+## How to choose
+
+1. List your first ten likely customers and where they are licensed.
+2. If most are overseas or in free zones, a free-zone company fits.
+3. If most are on the mainland, start with a mainland company, or plan the branch from day one.
+4. If it is mixed, cost both routes over three years, not just year one.
