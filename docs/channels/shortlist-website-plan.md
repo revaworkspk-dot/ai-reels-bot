@@ -85,3 +85,22 @@ long-term relationship. Three clear entrances on the home page: *Start a company
 2. Africa Trade Connect in his words: who it serves, what Shortlist does in a deal, any limits or licences to state.
 3. Proof that may be published: years, number of companies formed, authorities worked with, team names/photos.
 4. Whether prices or "from" prices may appear on setup pages.
+
+## 9. One repo, one environment (owner's decision, 7 Dec 2026)
+Everything for both brands lives in this repo and one cloud environment, so brand, content and lead flow are shared.
+
+| Folder | What |
+|---|---|
+| `pipeline/`, `render/`, `channels/` | The reels engine, unchanged. Africa Trade Connect becomes a channel beside `ai` and `shortlist` |
+| `sites/shortlist/` | shortlist.ae |
+| `sites/atc/` | Africa Trade Connect website at **atc.shortlist.ae** |
+| `crm/` | One CRM for both brands, moved from the private `reva-bot` branch `atc-crm` |
+| `shared/` | Brand (fonts, colours, logos), the enquiry form, guides content used by the sites and as reel topics |
+
+Conditions, because this repo is public:
+1. **The CRM gets sign-in before its code moves here** (owner agreed). Until then it stays in the private repo.
+2. **No lead or client data in the repo, ever** - the first-prospects data file on the private branch is not copied.
+3. Keys only in GitHub Secrets; the CRM's address and Access settings live in secrets/variables, not in code.
+
+Correct phone / WhatsApp for Shortlist (owner, 7 Dec 2026): **+971 50 566 3645** - the website and the reel
+caption footer both currently show other numbers.
