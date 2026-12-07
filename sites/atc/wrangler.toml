@@ -1,9 +1,9 @@
 # Africa Trade Connect website: static files served by a Cloudflare Worker (no code runs).
-# Deployed by hand with the workflow atc-deploy.yml (from main, this folder). Temporary address until atc.shortlist.ae.
+# Deployed by hand with the workflow atc-deploy.yml (from main, this folder).
 name = "atc-site"
 compatibility_date = "2025-09-01"
 workers_dev = false
-routes = [{ pattern = "atc.reva-works.com", custom_domain = true }]
+routes = [{ pattern = "atc.shortlist.ae", custom_domain = true }]
 
 [assets]
 directory = "./site"
