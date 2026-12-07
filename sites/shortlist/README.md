@@ -22,4 +22,4 @@ wills and succession, compliance, Africa Trade Connect, guides (5), selector, ab
 Owner rules: no generic or AI-looking fonts or visuals; real place photography and drawn diagrams only; no prices.
 Home hero: silent 32 s cut of five Pixabay clips of Dubai (`public/media/hero.mp4`, sources and credits in `stock/`, fetched by workflow `atc-stock.yml` with site=shortlist).
 Privacy and Terms: owner chose (7 Dec) to publish the old site's placeholder wording; the fuller drafts wait in `drafts/` for counsel.
-Still open: owner review of setup facts; counsel review of the legal drafts; more photos; ATC wording follows the rules in the private ATC handover (introducer only).
+**Live on shortlist.ae since 7 Dec 2026** via workflow `shortlist-site-live.yml`. Still open: owner review of setup facts; counsel review of the legal drafts; more photos; ATC wording follows the rules in the private ATC handover (introducer only).
