@@ -1,7 +1,7 @@
 // The Desk: a plain screen over the API. All text is written with textContent, never as HTML.
 const $ = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null && k !== false)); return e; };
 const main = document.getElementById("main"), nav = document.getElementById("nav"), dlg = document.getElementById("dlg"), form = document.getElementById("form");
-let me, people = [];
+let me, people = [], openDeal = null;
 
 async function api(method, path, body) {
   const r = await fetch("/api/" + path, { method, headers: body ? { "content-type": "application/json" } : {}, body: body && JSON.stringify(body) });
@@ -47,13 +47,56 @@ const VIEWS = {
         (p.body || p.payload) && $("pre", { textContent: [p.body, p.payload && Object.entries(p.payload).map(([k, v]) => `${k}: ${v}`).join("\n")].filter(Boolean).join("\n\n") })),
         "Nothing is waiting. Drafts from agents and staff appear here; nothing happens until a person approves.")];
   },
+  Pipeline: async () => {
+    const { pipelines } = await api("GET", "pipelines");
+    if (!pipelines.length) return [head("Pipeline"), $("p", { className: "note", textContent: "No pipeline for your entities." })];
+    const p = pipelines.find((x) => x.id === localStorage.pipeline) || pipelines[0];
+    const label = (k) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+    const w = can("owner", "manager", "staff");
+    const pick = $("select", { ariaLabel: "Pipeline", onchange: (e) => { localStorage.pipeline = e.target.value; openDeal = null; show(); } }, ...pipelines.map((x) => $("option", { value: x.id, textContent: x.name, selected: x.id === p.id })));
+    const coreFields = (d = {}) => [{ key: "title", label: "Who / what (company or person)", required: true, value: d.title }, { key: "next_action", label: "Next step", value: d.next_action },
+      { key: "next_date", label: "Next step date", type: "date", value: d.next_date },
+      { key: "owner_id", label: "Owner", options: [{ value: "", label: "Nobody yet" }, ...people.filter((u) => u.role !== "agent" && u.active).map((u) => ({ value: String(u.id), label: u.name }))], value: String(d.owner_id ?? "") },
+      { key: "source", label: "Source (instagram, website, referral…)", value: d.source }, { key: "notes", label: "Notes", type: "textarea", value: d.notes }];
+    const clean = (v) => ({ ...v, owner_id: v.owner_id ? +v.owner_id : "" });
+
+    if (openDeal) { // one deal's sheet
+      let got; try { got = await api("GET", `deals/${openDeal}`); } catch { openDeal = null; return VIEWS.Pipeline(); }
+      const d = got.deal, today = new Date().toISOString().slice(0, 10);
+      const move = $("select", { ariaLabel: "Stage" }, ...p.all_stages.map((st) => $("option", { value: st, textContent: st, selected: st === d.stage })));
+      const doMove = () => { const stage = move.value; if (stage === d.stage) return;
+        if ((p.reason_for || []).includes(stage)) ask(`${stage}: why?`, [{ key: "lost_reason", label: "Reason", type: "textarea" }], (v) => api("POST", `deals/${d.id}/move`, { stage, ...v }));
+        else act(() => api("POST", `deals/${d.id}/move`, { stage }))(); };
+      const facts = [["Next step", [d.next_action, d.next_date && day(d.next_date)].filter(Boolean).join(" · ")], ["Owner", people.find((u) => u.id === d.owner_id)?.name], ["Source", [d.source, d.reel_id, d.pillar].filter(Boolean).join(" · ")],
+        ["Reason", d.lost_reason], ...p.fields.map((k) => [label(k), d.data[k]]), ["Notes", d.notes]].filter(([, v]) => v);
+      return [head(d.title, btn("← Back", () => { openDeal = null; show(); }, "ghost")),
+        $("p", { className: "m" }, tag(d.entity, d.entity), tag(d.stage), d.next_date && !d.closed_at && d.next_date < today && tag("overdue", "late"), d.ref),
+        w && $("div", { className: "bar", style: "justify-content:start" }, move, btn("Move", doMove), btn("Edit", () => ask("Edit", coreFields(d), (v) => api("PATCH", `deals/${d.id}`, clean(v))), "ghost"),
+          btn("Details", () => ask(p.name + " details", p.fields.map((k) => ({ key: k, label: label(k), value: d.data[k] })), (v) => api("PATCH", `deals/${d.id}`, { data: v })), "ghost"),
+          btn("Add note", () => ask("Add to the record", [{ key: "kind", label: "Kind", options: ["note", "call", "message", "meeting"] }, { key: "text", label: "What happened", type: "textarea" }], (v) => api("POST", `deals/${d.id}/activities`, v)))),
+        $("dl", { className: "facts" }, ...facts.flatMap(([k, v]) => [$("dt", { textContent: k }), $("dd", { textContent: v })])),
+        $("h3", { textContent: "Record" }),
+        list(got.activities, (a) => $("li", {}, $("div", {}, $("div", { className: "t", textContent: a.text || a.kind }), $("div", { className: "m", textContent: `${a.kind} · ${a.actor} · ${new Date(a.at).toLocaleString("en-GB")}` }))), "")];
+    }
+
+    const { deals } = await api("GET", `deals?pipeline=${encodeURIComponent(p.id)}`);
+    const today = new Date().toISOString().slice(0, 10), open = deals.filter((d) => !d.closed_at), shut = deals.filter((d) => d.closed_at);
+    const card = (d) => $("button", { className: "card", type: "button", onclick: () => { openDeal = d.id; show(); } }, $("span", { className: "t", textContent: d.title }),
+      $("span", { className: "m" }, d.next_date && !d.closed_at && d.next_date < today && tag("overdue", "late"), [d.next_action, d.next_date && day(d.next_date)].filter(Boolean).join(" · ") || (d.closed_at ? d.stage : "No next step")));
+    return [head("Pipeline", pick, w && btn("New", () => ask("New in " + p.name, coreFields(), (v) => api("POST", "deals", { ...clean(v), pipeline: p.id })))),
+      $("div", { className: "board" }, ...p.stages.filter((st) => !p.closed.includes(st)).map((st) => { const here = open.filter((d) => d.stage === st);
+        return $("section", {}, $("h3", {}, st, $("span", { textContent: String(here.length) })), ...here.map(card)); }),
+        $("section", { className: "shut" }, $("h3", {}, "Closed", $("span", { textContent: String(shut.length) })), ...shut.slice(0, 30).map(card)))];
+  },
   Due: async () => {
     const d = await api("GET", "due?days=90");
     const late = (x) => x < d.today && tag("overdue", "late");
     return [head("Next 90 days"),
-      list([...d.tasks.map((t) => ({ ...t, when: t.due, what: "task" })), ...d.dated_items.map((i) => ({ ...i, when: i.expires, what: i.kind }))].sort((a, b) => a.when.localeCompare(b.when)),
+      list([...d.tasks.map((t) => ({ ...t, when: t.due, what: "task" })), ...d.dated_items.map((i) => ({ ...i, when: i.expires, what: i.kind })),
+        ...d.deals.map((x) => ({ ...x, title: `${x.title}: ${x.next_action || "next step"}`, when: x.next_date, what: x.ref }))].sort((a, b) => a.when.localeCompare(b.when)),
         (x) => $("li", {}, $("div", {}, $("div", { className: "t", textContent: x.title }), $("div", { className: "m" }, tag(x.entity, x.entity), late(x.when), `${x.what} · ${day(x.when)}`))),
-        "Nothing due or expiring in the next 90 days.")];
+        "Nothing due or expiring in the next 90 days."),
+      d.no_next_step > 0 && $("p", { className: "note", textContent: `${d.no_next_step} open pipeline record(s) have no next step date.` })];
   },
   Tasks: async () => {
     const { tasks } = await api("GET", "tasks?status=open");
@@ -115,7 +158,7 @@ const VIEWS = {
 
 let current = location.hash.slice(1) in VIEWS ? location.hash.slice(1) : "Approvals";
 async function show() {
-  nav.replaceChildren(...Object.keys(VIEWS).map((v) => { const b = $("button", { textContent: v, onclick: () => { current = v; location.hash = v; show(); } }); if (v === current) b.setAttribute("aria-current", "page"); return b; }));
+  nav.replaceChildren(...Object.keys(VIEWS).map((v) => { const b = $("button", { textContent: v, onclick: () => { current = v; openDeal = null; location.hash = v; show(); } }); if (v === current) b.setAttribute("aria-current", "page"); return b; }));
   try { ({ users: people } = await api("GET", "users")); main.replaceChildren(...(await VIEWS[current]())); }
   catch (e) { main.replaceChildren($("p", { className: "err", textContent: e.message })); }
 }

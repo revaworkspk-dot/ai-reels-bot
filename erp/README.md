@@ -1,4 +1,4 @@
-# ERP core ("Desk") - phase 0
+# ERP core ("Desk") - phases 0 and 1
 
 One system for both entities (Shortlist Consultancy and Africa Trade Connect) and every department. Plan: `docs/erp-plan.md`.
 **This repo is public: no people, clients, leads, partner names, addresses or keys in code, tests, commits or run logs.**
@@ -11,6 +11,14 @@ One system for both entities (Shortlist Consultancy and Africa Trade Connect) an
 | Worker + database (Durable Object with built-in SQLite) | `src/worker.js`, `wrangler.toml` |
 | The screen: Approvals, Due, Tasks, Expiries, Contacts, Team, History | `public/` |
 | Tests | `test/` - `npm test` (Node 22+, nothing to install) |
+
+## Phase 1: pipelines (7 Dec 2026)
+Three pipelines in `src/core.js` → `PIPELINES`: **ATC** (New → … → Funded), **Shortlist sales** (New enquiry → … → Paid; Lost needs a
+reason) and **Shortlist delivery** (opened automatically when a sale reaches Paid). Each record has a reference (`ATC-`, `SL-`, `SLD-`),
+a next step with a date (overdue ones show under Due), source / reel / pillar, pipeline-specific details and its own record of notes,
+calls and stage moves. API: `pipelines`, `deals`, `deals/<id>/move`, `deals/<id>/activities`. Agents may propose `deal.create`,
+`deal.move` and `deal.note`; a person approves. Not yet: the public intake from the website forms, message templates per pipeline,
+import of existing records.
 
 ## Rules built in
 - **Locked by default.** Without the sign-in settings every API call answers "Locked". There is no open mode.
@@ -35,5 +43,5 @@ People are identified by Cloudflare Access; agents send their key in `x-agent-to
 2. A Cloudflare Access application in front of the address, one-time code by email, policy = the named people.
 3. Secrets on the Worker: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `OWNER_EMAILS`. Deploy with the hand-started workflow `erp-deploy.yml` (address desk.shortlist.ae; it sets up the sign-in, then the Worker). Secrets needed: `CLOUDFLARE_API_TOKEN_SHORTLIST`, `ERP_OWNER_EMAILS`.
 
-## Not in phase 0
-Pipelines and deals (phase 1), reminders by message, Zoho Books link, the agents themselves, file uploads, scheduled off-site backup.
+## Not built yet
+Website intake and imports (rest of phase 1), reminders by message, Zoho Books link, the agents themselves, file uploads, scheduled off-site backup.

@@ -24,6 +24,13 @@ CREATE TABLE IF NOT EXISTS files (id INTEGER PRIMARY KEY AUTOINCREMENT, entity T
 CREATE TABLE IF NOT EXISTS proposals (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT,
   payload TEXT, status TEXT NOT NULL DEFAULT 'pending', proposed_by INTEGER NOT NULL, decided_by INTEGER, decided_at TEXT, decision_note TEXT,
   result TEXT, created_at TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS deals (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, pipeline TEXT NOT NULL, ref TEXT UNIQUE, stage TEXT NOT NULL,
+  title TEXT NOT NULL, company_id INTEGER, contact_id INTEGER, owner_id INTEGER, next_action TEXT, next_date TEXT, source TEXT, page TEXT, reel_id TEXT,
+  pillar TEXT, lost_reason TEXT, parent_id INTEGER, data TEXT, notes TEXT, closed_at TEXT, created_at TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS activities (id INTEGER PRIMARY KEY AUTOINCREMENT, deal_id INTEGER NOT NULL, entity TEXT NOT NULL, kind TEXT NOT NULL, text TEXT,
+  actor_id INTEGER, actor TEXT, at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS deals_stage ON deals (pipeline, stage);
+CREATE INDEX IF NOT EXISTS activities_deal ON activities (deal_id, id);
 CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, actor_id INTEGER, actor TEXT, action TEXT NOT NULL,
   resource TEXT NOT NULL, record_id INTEGER, entity TEXT, before TEXT, after TEXT);
 CREATE INDEX IF NOT EXISTS events_record ON events (resource, record_id, id);
@@ -44,6 +51,70 @@ const RESOURCES = {
   templates: { fields: ["entity", "channel", "name", "subject", "body"], required: ["channel", "name", "body"], order: "name", write: ["owner", "manager"] },
   files: { fields: ["entity", "name", "kind", "location", "ref_type", "ref_id", "notes"], required: ["name", "location"], order: "name" },
 };
+
+// Pipelines (docs/channels/crm-two-pipelines-plan.md). `closed` stages end a deal; `won` opens the next pipeline, if any.
+export const PIPELINES = {
+  "atc": { entity: "atc", name: "Africa Trade Connect", prefix: "ATC",
+    stages: ["New", "Screened", "Approved for outreach", "Contacted", "Packaging", "Introduced", "Funded"], closed: ["Funded", "Declined", "Parked", "Dropped"],
+    fields: ["sector", "band", "score", "track", "goods", "why", "estimated_deal", "tenor", "bank", "bank_status", "registry", "registry_ref", "adverse", "contact_source"] },
+  "shortlist-sales": { entity: "shortlist", name: "Shortlist sales", prefix: "SL",
+    stages: ["New enquiry", "Contacted", "Qualified", "Consultation done", "Proposal sent", "Engagement signed", "Paid"], closed: ["Paid", "Lost", "No reply"],
+    reason_for: ["Lost"], won: "Paid", next: "shortlist-delivery",
+    fields: ["service_line", "activity", "jurisdiction", "visas", "timeline", "nationality", "residence", "delivery_partner", "whatsapp_consent"] },
+  "shortlist-delivery": { entity: "shortlist", name: "Shortlist delivery", prefix: "SLD",
+    stages: ["KYC collected", "Name and activity approval", "Licence issued", "Establishment card", "Visa and Emirates ID", "Bank account", "Handover complete"],
+    closed: ["Handover complete", "Stopped"], reason_for: ["Stopped"],
+    fields: ["service_line", "activity", "jurisdiction", "visas", "delivery_partner"] },
+};
+const DEAL_FIELDS = ["title", "company_id", "contact_id", "owner_id", "next_action", "next_date", "source", "page", "reel_id", "pillar", "notes"];
+const allStages = (p) => [...new Set([...p.stages, ...p.closed])];
+const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v);
+const shapeDeal = (d) => d && { ...d, data: d.data ? JSON.parse(d.data) : {} };
+
+function dealData(p, input, base = {}) {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(input || {})) { if (!p.fields.includes(k)) continue; if (v === "" || v == null) delete out[k]; else out[k] = String(v).slice(0, 2000); }
+  return out;
+}
+function addActivity(sql, user, deal, kind, text) {
+  sql.run("INSERT INTO activities (deal_id, entity, kind, text, actor_id, actor, at) VALUES (?,?,?,?,?,?,?)", deal.id, deal.entity, kind, text || null, user.id, `${user.name} (${user.role})`, nowIso());
+}
+function createDeal(sql, user, body) {
+  const p = PIPELINES[body.pipeline] || fail(400, "Unknown pipeline");
+  entityOf(user, p.entity);
+  const row = Object.fromEntries(DEAL_FIELDS.filter((f) => body[f] !== undefined && body[f] !== "").map((f) => [f, body[f]]));
+  if (!String(row.title ?? "").trim()) fail(400, "title is needed");
+  if (row.next_date && !isDate(row.next_date)) fail(400, "Next date must be YYYY-MM-DD");
+  const stage = body.stage || p.stages[0];
+  if (!allStages(p).includes(stage)) fail(400, "Unknown stage for this pipeline");
+  const t = nowIso(), cols = [...Object.keys(row), "entity", "pipeline", "stage", "parent_id", "data", "created_at", "updated_at"];
+  sql.run(`INSERT INTO deals (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, ...Object.values(row), p.entity, body.pipeline, stage,
+    body.parent_id ?? null, JSON.stringify(dealData(p, body.data)), t, t);
+  const id = sql.all("SELECT last_insert_rowid() AS id")[0].id;
+  sql.run("UPDATE deals SET ref = ? WHERE id = ?", `${p.prefix}-${t.slice(0, 4)}-${String(id).padStart(4, "0")}`, id);
+  const rec = shapeDeal(sql.all("SELECT * FROM deals WHERE id = ?", id)[0]);
+  logEvent(sql, user, "create", "deals", id, p.entity, null, rec);
+  addActivity(sql, user, rec, "created", `Opened at "${stage}"`);
+  return rec;
+}
+function moveDeal(sql, user, deal, body) {
+  const p = PIPELINES[deal.pipeline], stage = body.stage;
+  if (!allStages(p).includes(stage)) fail(400, "Unknown stage for this pipeline");
+  if (stage === deal.stage) fail(409, "The deal is already at that stage");
+  const reason = String(body.lost_reason || "").trim();
+  if ((p.reason_for || []).includes(stage) && !reason) fail(400, "A reason is needed");
+  const t = nowIso(), closed = p.closed.includes(stage);
+  sql.run("UPDATE deals SET stage = ?, lost_reason = ?, closed_at = ?, updated_at = ? WHERE id = ?", stage, reason || null, closed ? t : null, t, deal.id);
+  const after = shapeDeal(sql.all("SELECT * FROM deals WHERE id = ?", deal.id)[0]);
+  logEvent(sql, user, "move", "deals", deal.id, deal.entity, { stage: deal.stage }, { stage, lost_reason: reason || null });
+  addActivity(sql, user, deal, "stage", `${deal.stage} → ${stage}${reason ? `: ${reason}` : ""}`);
+  let next = null; // a won sale opens the delivery job, once
+  if (p.won === stage && p.next && !sql.all("SELECT 1 FROM deals WHERE parent_id = ? AND pipeline = ?", deal.id, p.next).length) {
+    next = createDeal(sql, user, { pipeline: p.next, title: deal.title, company_id: deal.company_id, contact_id: deal.contact_id, owner_id: deal.owner_id,
+      parent_id: deal.id, data: JSON.parse(deal.data || "{}") });
+  }
+  return { deal: after, next };
+}
 
 // What an approved proposal may do by itself. Anything else is approved for a person to carry out (e.g. send a message).
 const EXECUTABLE = { "task.create": "tasks", "dated-item.create": "dated-items", "contact.create": "contacts", "company.create": "companies" };
@@ -162,7 +233,7 @@ export function handle(sql, user, req) {
   if (name === "export" && m === "GET") {
     if (user.role !== "owner") fail(403, "Only an owner can export");
     const out = { exported_at: nowIso() };
-    for (const t of ["users", "companies", "contacts", "tasks", "dated_items", "templates", "files", "proposals", "events"]) out[t] = sql.all(`SELECT * FROM ${t}`);
+    for (const t of ["users", "companies", "contacts", "tasks", "dated_items", "templates", "files", "deals", "activities", "proposals", "events"]) out[t] = sql.all(`SELECT * FROM ${t}`);
     out.users = out.users.map(({ token_hash, ...u }) => u);
     logEvent(sql, user, "export", "all", null, null, null, null);
     return ok(out);
@@ -172,7 +243,9 @@ export function handle(sql, user, req) {
     const days = Math.min(+q.days || 90, 366), today = nowIso().slice(0, 10), until = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
     return ok({ today,
       tasks: sql.all(`SELECT * FROM tasks WHERE status = 'open' AND due IS NOT NULL AND due <= ? AND entity IN (${marks}) ORDER BY due`, until, ...mine),
-      dated_items: sql.all(`SELECT * FROM dated_items WHERE status = 'active' AND expires <= ? AND entity IN (${marks}) ORDER BY expires`, until, ...mine) });
+      dated_items: sql.all(`SELECT * FROM dated_items WHERE status = 'active' AND expires <= ? AND entity IN (${marks}) ORDER BY expires`, until, ...mine),
+      deals: sql.all(`SELECT * FROM deals WHERE closed_at IS NULL AND next_date IS NOT NULL AND next_date <= ? AND entity IN (${marks}) ORDER BY next_date`, until, ...mine).map(shapeDeal),
+      no_next_step: sql.all(`SELECT COUNT(*) AS n FROM deals WHERE closed_at IS NULL AND next_date IS NULL AND entity IN (${marks})`, ...mine)[0].n });
   }
 
   if (name === "proposals") {
@@ -205,6 +278,19 @@ export function handle(sql, user, req) {
         const payload = { ...(body.payload || (p.payload && JSON.parse(p.payload)) || {}), entity: p.entity };
         const rec = createRecord(sql, user, EXECUTABLE[p.kind], payload);
         result = { resource: EXECUTABLE[p.kind], id: rec.id }; status = "executed";
+      } else if (sub === "approve" && (p.kind === "deal.create" || p.kind === "deal.move" || p.kind === "deal.note")) {
+        const payload = body.payload || (p.payload && JSON.parse(p.payload)) || {};
+        if (p.kind === "deal.create") {
+          if (PIPELINES[payload.pipeline]?.entity !== p.entity) fail(400, "The proposal's pipeline does not belong to its entity");
+          result = { resource: "deals", id: createDeal(sql, user, payload).id };
+        } else {
+          const d = sql.all("SELECT * FROM deals WHERE id = ?", +payload.deal_id)[0];
+          if (!d || d.entity !== p.entity) fail(400, "The deal in this proposal no longer exists");
+          if (p.kind === "deal.move") moveDeal(sql, user, d, payload);
+          else addActivity(sql, user, d, "note", String(payload.text || p.body || "").slice(0, 4000) || fail(400, "A note needs text"));
+          result = { resource: "deals", id: d.id };
+        }
+        status = "executed";
       }
       const t = nowIso();
       sql.run("UPDATE proposals SET status = ?, decided_by = ?, decided_at = ?, decision_note = ?, result = ?, updated_at = ? WHERE id = ?",
@@ -212,6 +298,53 @@ export function handle(sql, user, req) {
       const after = sql.all("SELECT * FROM proposals WHERE id = ?", p.id)[0];
       logEvent(sql, user, sub, "proposals", p.id, p.entity, { status: p.status }, { status, result, note: body.note || null });
       return ok({ proposal: shape(after) });
+    }
+    fail(405, "Not supported");
+  }
+
+  if (name === "pipelines" && m === "GET") {
+    return ok({ pipelines: Object.entries(PIPELINES).filter(([, p]) => mine.includes(p.entity)).map(([id, p]) => ({ id, ...p, all_stages: allStages(p) })) });
+  }
+
+  if (name === "deals") {
+    const one = () => { const d = sql.all("SELECT * FROM deals WHERE id = ?", +id)[0]; if (!d || !mine.includes(d.entity)) fail(404, "Not found"); return d; };
+    if (m === "GET" && !id) {
+      const where = [`entity IN (${marks})`], args = [...mine];
+      if (q.pipeline) { where.push("pipeline = ?"); args.push(q.pipeline); }
+      if (q.stage) { where.push("stage = ?"); args.push(q.stage); }
+      if (q.open === "1") where.push("closed_at IS NULL");
+      if (q.q) { where.push("(title LIKE ? OR ref LIKE ?)"); args.push(`%${q.q}%`, `%${q.q}%`); }
+      return ok({ deals: sql.all(`SELECT * FROM deals WHERE ${where.join(" AND ")} ORDER BY closed_at IS NOT NULL, next_date IS NULL, next_date, id DESC LIMIT 500`, ...args).map(shapeDeal) });
+    }
+    if (m === "GET") { const d = one(); return ok({ deal: shapeDeal(d), activities: sql.all("SELECT * FROM activities WHERE deal_id = ? ORDER BY id DESC LIMIT 200", d.id) }); }
+    canWrite();
+    if (m === "POST" && !id) return ok({ deal: createDeal(sql, user, body) }, 201);
+    if (m === "POST" && sub === "move") return ok(moveDeal(sql, user, one(), body));
+    if (m === "POST" && sub === "activities") {
+      const d = one(), kind = body.kind || "note";
+      if (!["note", "call", "message", "meeting"].includes(kind)) fail(400, "Unknown kind");
+      if (!String(body.text || "").trim()) fail(400, "text is needed");
+      addActivity(sql, user, d, kind, String(body.text).slice(0, 4000));
+      sql.run("UPDATE deals SET updated_at = ? WHERE id = ?", nowIso(), d.id);
+      return ok({ activities: sql.all("SELECT * FROM activities WHERE deal_id = ? ORDER BY id DESC LIMIT 200", d.id) }, 201);
+    }
+    if (m === "PATCH" && id) {
+      const before = one(), p = PIPELINES[before.pipeline];
+      const set = Object.fromEntries(DEAL_FIELDS.filter((f) => body[f] !== undefined).map((f) => [f, body[f] === "" ? null : body[f]]));
+      if ("title" in set && !String(set.title ?? "").trim()) fail(400, "title is needed");
+      if (set.next_date && !isDate(set.next_date)) fail(400, "Next date must be YYYY-MM-DD");
+      if (body.data) set.data = JSON.stringify(dealData(p, body.data, JSON.parse(before.data || "{}")));
+      if (Object.keys(set).length) sql.run(`UPDATE deals SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), nowIso(), +id);
+      const after = one();
+      logEvent(sql, user, "update", "deals", after.id, after.entity, shapeDeal(before), shapeDeal(after));
+      return ok({ deal: shapeDeal(after) });
+    }
+    if (m === "DELETE" && id) {
+      canWrite(["owner"]);
+      const before = one();
+      sql.run("DELETE FROM activities WHERE deal_id = ?", before.id); sql.run("DELETE FROM deals WHERE id = ?", before.id);
+      logEvent(sql, user, "delete", "deals", before.id, before.entity, shapeDeal(before), null);
+      return ok({ deleted: true });
     }
     fail(405, "Not supported");
   }
