@@ -1,5 +1,9 @@
-// Business development: the sales pipelines, and the people and companies behind them.
-import { $, api, state, scoped, head, list, row, etag, tag, day, when, btn, ask, act, writer, entityField, peopleOptions, person, note, label, facts, board, cardBtn, setParams, money, fileLink, today } from "/ui.js";
+// Business development: the sales pipelines, follow-ups, the message writer, reports, and the people and companies behind them.
+import { $, api, state, scoped, head, list, row, etag, tag, day, when, btn, ask, act, writer, entityField, peopleOptions, person, note, label, facts, board, cardBtn, setParams, money, fileLink, today,
+  tiles, table, bars, section, split, can, has, go, toast, dialog, ENTITY } from "/ui.js";
+
+const scoreTag = (q) => q && tag(`score ${q.score} · ${q.band}`, q.band === "hot" ? "green" : q.band === "warm" ? "gold" : "");
+const askAi = (deal_id, job, done) => act(async () => { const r = await api("POST", "sales-ai", { deal_id, job }); toast(r.ai ? done : "Queued. It will run when the AI key is connected."); });
 
 /** A pipeline screen (board + one record's sheet), reused by other departments: pipelineView({ area, title }). */
 export function pipelineView({ area = "sales", title = "Pipeline" } = {}) {
@@ -16,18 +20,22 @@ export function pipelineView({ area = "sales", title = "Pipeline" } = {}) {
 
     if (params.deal) { // one record's sheet
       let got; try { got = await api("GET", `deals/${params.deal}`); } catch { setParams({ deal: "" }); return [note("That record is not there any more.")]; }
-      const d = got.deal, dp = all.find((x) => x.id === d.pipeline) || p;
+      const d = got.deal, dp = all.find((x) => x.id === d.pipeline) || p, sales = dp.area === "sales" && has("sales"), q = d.data.qualify;
       const move = $("select", { ariaLabel: "Stage" }, ...dp.all_stages.map((st) => $("option", { value: st, textContent: st, selected: st === d.stage })));
       const doMove = () => { const stage = move.value; if (stage === d.stage) return;
         if ((dp.reason_for || []).includes(stage)) ask(`${stage}: why?`, [{ key: "lost_reason", label: "Reason", type: "textarea" }], (v) => api("POST", `deals/${d.id}/move`, { stage, ...v }));
+        else if (sales && !dp.closed.includes(stage)) ask(`Moving to "${stage}": what happens next?`, [{ key: "next_action", label: "Next step", required: true, value: d.next_action }, { key: "next_date", label: "On", type: "date", required: true, value: d.next_date && d.next_date >= t ? d.next_date : t }],
+          async (v) => { await api("POST", `deals/${d.id}/move`, { stage }); await api("PATCH", `deals/${d.id}`, v); }, { save: "Move" });
         else act(() => api("POST", `deals/${d.id}/move`, { stage }))(); };
       return [head(d.title, btn("← Back", () => setParams({ deal: "" }), "ghost")),
-        $("p", { className: "m" }, etag(d.entity), tag(d.stage, "navy"), d.next_date && !d.closed_at && d.next_date < t && tag("overdue", "late"), d.ref),
+        $("p", { className: "m" }, etag(d.entity), tag(d.stage, "navy"), d.next_date && !d.closed_at && d.next_date < t && tag("overdue", "late"), !d.next_date && !d.closed_at && tag("no next step", "late"), sales && scoreTag(q), d.ref),
         w && $("div", { className: "bar", style: "justify-content:start" }, move, btn("Move", doMove), btn("Edit", () => ask("Edit", coreFields(d), (v) => api("PATCH", `deals/${d.id}`, clean(v))), "ghost"),
           btn("Details", () => ask(dp.name + " details", dp.fields.map((k) => ({ key: k, label: label(k), value: d.data[k] })), (v) => api("PATCH", `deals/${d.id}`, { data: v })), "ghost"),
-          btn("Add note", () => ask("Add to the record", [{ key: "kind", label: "Kind", options: ["note", "call", "message", "meeting", "email"] }, { key: "text", label: "What happened", type: "textarea" }], (v) => api("POST", `deals/${d.id}/activities`, v)))),
+          btn("Add note", () => ask("Add to the record", [{ key: "kind", label: "Kind", options: ["note", "call", "message", "meeting", "email"] }, { key: "text", label: "What happened", type: "textarea" }], (v) => api("POST", `deals/${d.id}/activities`, v))),
+          sales && btn("Write a message", () => go("sales", "Messages", { deal: d.id }), "ghost"), sales && state.me.ai && btn(q ? "Score again" : "Score with AI", askAi(d.id, "qualify", "The AI is scoring this lead. The result appears on the record in a moment."), "ghost")),
         facts([["Next step", [d.next_action, d.next_date && day(d.next_date)].filter(Boolean).join(" · ")], ["Expected fee", d.value != null && money(d.value, d.currency || "AED")], ["Owner", person(d.owner_id)],
-          ["Source", [d.source, d.reel_id, d.pillar].filter(Boolean).join(" · ")], ["Reason", d.lost_reason], ...dp.fields.map((k) => [label(k), d.data[k]]), ["Notes", d.notes]]),
+          ["Source", [d.source, d.reel_id, d.pillar].filter(Boolean).join(" · ")], ["Reason", d.lost_reason],
+          ["Lead score", q && [`${q.score} of 100 (${q.band})`, ...(q.reasons || []).map((r) => "- " + r), q.next_step && `Suggested next step: ${q.next_step}`, q.service && `Likely service: ${q.service}`].filter(Boolean).join("\n")], ...dp.fields.map((k) => [label(k), d.data[k]]), ["Notes", d.notes]]),
         got.tasks?.length ? $("h3", { textContent: "Steps and tasks" }) : null,
         got.tasks?.length ? list(got.tasks, (x) => row(x.title, [x.status !== "open" && tag(x.status, "green"), x.status === "open" && x.due && x.due < t && tag("overdue", "late"), [x.due && day(x.due), person(x.owner_id), x.role].filter(Boolean).join(" · ")],
           w && x.status === "open" && [btn("Done", act(() => api("PATCH", `tasks/${x.id}`, { status: "done" })), "small")]), "") : null,
@@ -38,7 +46,7 @@ export function pipelineView({ area = "sales", title = "Pipeline" } = {}) {
 
     const { deals } = await api("GET", `deals?pipeline=${encodeURIComponent(p.id)}`);
     const open = deals.filter((d) => !d.closed_at), shut = deals.filter((d) => d.closed_at);
-    const card = (d) => cardBtn(d.title, [d.next_date && !d.closed_at && d.next_date < t && tag("overdue", "late"), [d.value != null && money(d.value, d.currency || "AED"), d.next_action, d.next_date && day(d.next_date)].filter(Boolean).join(" · ") || (d.closed_at ? d.stage : "No next step")], () => setParams({ deal: d.id }));
+    const card = (d) => cardBtn(d.title, [d.next_date && !d.closed_at && d.next_date < t && tag("overdue", "late"), !d.closed_at && scoreTag(d.data?.qualify), [d.value != null && money(d.value, d.currency || "AED"), d.next_action, d.next_date && day(d.next_date)].filter(Boolean).join(" · ") || (d.closed_at ? d.stage : "No next step")], () => setParams({ deal: d.id }));
     return [head(title, pick, w && btn("New", () => ask("New in " + p.name, coreFields(), (v) => api("POST", "deals", { ...clean(v), pipeline: p.id })))),
       board([...p.stages.filter((st) => !p.closed.includes(st)).map((st) => ({ title: st, items: open.filter((d) => d.stage === st) })), { title: "Closed", cls: "shut", items: shut.slice(0, 30) }], card)];
   };
@@ -54,7 +62,103 @@ export const contactsTab = async () => {
   return [head("People and companies", w && btn("New company", () => ask("New company", [...entityField(), { key: "name", label: "Name", required: true }, { key: "country", label: "Country" }, { key: "sector", label: "Sector" }, { key: "website", label: "Website" }], (v) => api("POST", "companies", v)), "ghost"),
       w && btn("New person", () => ask("New person", fields(), (v) => api("POST", "contacts", clean(v))))),
     list(contacts, (c) => row(c.name, [etag(c.entity), [c.role, companies.find((x) => x.id === c.company_id)?.name, c.email, c.phone, c.country].filter(Boolean).join(" · ")],
-      w && [btn("Edit", () => ask("Edit person", fields(c), (v) => api("PATCH", `contacts/${c.id}`, clean(v))), "ghost small")]), "No people yet.")];
+      [has("sales") && (c.phone || c.email) && btn("Message", () => go("sales", "Messages", { contact: c.id }), "ghost small"), w && btn("Edit", () => ask("Edit person", fields(c), (v) => api("PATCH", `contacts/${c.id}`, clean(v))), "ghost small")]),
+      "No people yet. Add someone here, or drop a business card in the Inbox.")];
+};
+// ---------- follow-ups: every open deal has a next step, and nothing goes quiet unnoticed ----------
+const leadFields = () => [...entityField(), { key: "name", label: "Name", required: true }, { key: "phone", label: "Phone / WhatsApp" }, { key: "email", label: "Email", type: "email" }, { key: "company", label: "Company" },
+  { key: "service", label: "What they asked about" }, { key: "message", label: "What they said", type: "textarea" }, { key: "source", label: "Where it came from", options: ["website", "instagram", "whatsapp", "referral", "walk-in", "event", "other"] },
+  { key: "consent", label: "They agreed to be contacted on WhatsApp", type: "checkbox" }];
+const followupsTab = async ({ params }) => {
+  const f = await api("GET", scoped("sales-followups")), w = writer(), c = f.counts, show = params.show || "chase";
+  const kinds = { chase: ["To chase", (d) => d.untouched || d.stale || d.overdue], none: ["No next step", (d) => d.no_next], all: ["All open", () => true] };
+  const rows = f.deals.filter(kinds[show]?.[1] || kinds.chase[1]);
+  const why = (d) => [d.untouched && tag("new lead, not answered", "late"), !d.untouched && d.stale && tag(`quiet for ${d.quiet} days`, "late"), d.overdue && tag("next step overdue", "late"), d.no_next && tag("no next step", "gold"), scoreTag(d.score != null && { score: d.score, band: d.score >= 70 ? "hot" : d.score >= 40 ? "warm" : "cold" })];
+  const touch = (d) => ask(`${d.title}: what happened, and what is next?`, [{ key: "kind", label: "What you did", options: ["call", "message", "email", "meeting", "note"] }, { key: "text", label: "In a line", type: "textarea", rows: 2, required: true },
+    { key: "next_action", label: "Next step", required: true, value: d.next_action }, { key: "next_date", label: "On", type: "date", required: true, value: today() }],
+    async (v) => { if (!v.text.trim()) throw new Error("Say what happened."); await api("POST", `deals/${d.id}/activities`, { kind: v.kind, text: v.text }); await api("PATCH", `deals/${d.id}`, { next_action: v.next_action, next_date: v.next_date }); });
+  const formLink = () => ask("Address for a website enquiry form", [...entityField(), { key: "label", label: "Which form is it for", value: "Website enquiry form" }], async (v) => { const r = await api("POST", "lead-intake/link", v);
+    setTimeout(() => dialog("Give this address to the website", [note("The form posts JSON (name, phone or email, company, service, message, source, page, consent) to this address. It is shown once, works for 90 days and 500 enquiries, and can only add enquiries."),
+      $("pre", { textContent: `${location.origin}/api/public/${r.token}` })]), 300); }, { save: "Make the address" });
+  return [head("Follow-ups", w && btn("Add an enquiry", () => ask("New enquiry", leadFields(), (v) => api("POST", "lead-intake", v), { save: "Add" })), can("owner", "manager") && btn("Website form", formLink, "ghost"),
+      can("owner") && btn("Quiet after…", () => ask("When does a deal count as gone quiet?", [...entityField(), { key: "value", label: "Days without a call, message or note", type: "number", value: Object.values(f.stale_days)[0] }],
+        (v) => api("PUT", "settings", { entity: v.entity || state.me.entities[0], key: "sales.stale_days", value: Math.max(1, Math.round(+v.value) || 7) })), "ghost")),
+    tiles([{ label: "Open deals", value: c.open, hint: `${c.healthy} on track` }, { label: "New, not answered", value: c.untouched, hint: "older than a day", tone: c.untouched ? "red" : "" }, { label: "Gone quiet", value: c.stale, hint: "no call, message or note", tone: c.stale ? "red" : "" },
+      { label: "Next step overdue", value: c.overdue, hint: "the date has passed", tone: c.overdue ? "red" : "" }, { label: "No next step", value: c.no_next, hint: "needs a step and a date", tone: c.no_next ? "gold" : "" }]),
+    $("div", { className: "bar", style: "justify-content:start" }, ...Object.entries(kinds).map(([k, [text]]) => btn(text, () => setParams({ show: k }), k === show ? "" : "ghost"))),
+    list(rows, (d) => row(d.title, [etag(d.entity), ...why(d), [d.stage, d.next_action && `next: ${d.next_action}`, d.next_date && day(d.next_date), person(d.owner_id), d.contact?.name !== d.title && d.contact?.name, `last touched ${day(d.last_touch)}`].filter(Boolean).join(" · ")],
+      [w && btn("Done, set next", () => touch(d), "small"), d.contact && (d.contact.phone || d.contact.email) && btn("Message", () => go("sales", "Messages", { deal: d.id }), "ghost small"),
+        w && f.ai && d.contact && btn("AI draft", askAi(d.id, "draft", "The AI is drafting the message. It will wait for you in Approvals."), "ghost small"), btn("Open", () => go("sales", "Pipeline", { deal: d.id }), "ghost small")]),
+      show === "all" ? "No open deals yet. New enquiries from the website, or added here, appear in this list." : "Nothing here: every open deal in this view is on track. Deals appear when a new lead waits more than a day, a deal goes quiet, or a next step is missing.")];
 };
 
-export default { id: "sales", label: "Sales", group: "Departments", area: "sales", tabs: { Pipeline: pipelineView({ area: "sales", title: "Sales pipeline" }), Contacts: contactsTab } };
+// ---------- messages: pick a deal or a person and a template, check the words, then send it yourself by WhatsApp or email ----------
+const messagesTab = async ({ params }) => {
+  const [{ deals }, { pipelines }, { contacts }, { templates: allT }] = await Promise.all([api("GET", scoped("deals?open=1")), api("GET", "pipelines"), api("GET", scoped("contacts")), api("GET", scoped("templates"))]);
+  const boss = can("owner", "manager"), w = writer(), mine = deals.filter((d) => pipelines.find((p) => p.id === d.pipeline)?.area === "sales");
+  const deal = mine.find((d) => String(d.id) === params.deal), who = deal ? contacts.find((c) => c.id === deal.contact_id) : contacts.find((c) => String(c.id) === params.contact);
+  const entity = deal?.entity || who?.entity, templates = allT.filter((x) => ["whatsapp", "email"].includes(x.channel)), usable = templates.filter((x) => !entity || x.entity === entity), tpl = usable.find((x) => String(x.id) === params.template);
+  const tFields = (x = {}) => [...(x.id ? [] : entityField(entity)), { key: "name", label: "Name", required: true, value: x.name }, { key: "channel", label: "Sent by", options: [{ value: "whatsapp", label: "WhatsApp" }, { value: "email", label: "Email" }], value: x.channel },
+    { key: "subject", label: "Subject (email only)", value: x.subject }, { key: "body", label: "Message", type: "textarea", rows: 8, required: true, value: x.body, hint: "Filled in for you: {{first_name}} {{name}} {{company}} {{service}} {{stage}} {{next_step}} {{next_date}} {{ref}} {{my_name}} {{brand}}" }];
+  const sel = (aria, value, options, onchange) => $("select", { ariaLabel: aria, onchange: (e) => onchange(e.target.value) }, ...options.map((o) => $("option", { value: o.value, textContent: o.label, selected: String(o.value) === String(value ?? "") })));
+  const picks = $("div", { className: "bar", style: "justify-content:start" },
+    sel("Deal", params.deal, [{ value: "", label: "Choose a deal…" }, ...mine.map((d) => ({ value: d.id, label: `${d.title} · ${d.stage}` }))], (v) => setParams({ deal: v, contact: "", template: "" })),
+    !deal && sel("Person", params.contact, [{ value: "", label: "…or a person" }, ...contacts.filter((c) => c.phone || c.email).map((c) => ({ value: c.id, label: c.name }))], (v) => setParams({ contact: v, template: "" })),
+    (deal || who) && sel("Template", params.template, [{ value: "", label: usable.length ? "Choose a template…" : "No templates yet" }, ...usable.map((x) => ({ value: x.id, label: `${x.name} (${x.channel === "email" ? "email" : "WhatsApp"})` }))], (v) => setParams({ template: v })));
+
+  let writerBox = note("Choose a deal (or a person) and a template. The message is filled in for you; you check it and send it from your own WhatsApp or email. Nothing is sent by the Desk.");
+  if (deal || who) {
+    const channel = sel("Sent by", tpl?.channel || (who?.phone ? "whatsapp" : "email"), [{ value: "whatsapp", label: "WhatsApp" }, { value: "email", label: "Email" }], () => check());
+    const subject = $("input", { type: "text", ariaLabel: "Subject", placeholder: "Subject (email)", value: "" }), ta = $("textarea", { rows: 9, ariaLabel: "Message", placeholder: "Write the message, or choose a template." });
+    const warn = $("div", { className: "m" }), open = $("a", { className: "b", target: "_blank", rel: "noopener", textContent: "Open WhatsApp" }), sent = w && deal && btn("I sent it", () => ask("Keep it on the record", [{ key: "next_action", label: "Next step", value: "Follow up on the message", required: true },
+      { key: "next_date", label: "On", type: "date", required: true }], (v) => api("POST", "sales-message", { ...body(), log: true, ...v }), { save: "Save to the record" }), "ghost");
+    const body = () => ({ deal_id: deal?.id, contact_id: who?.id, channel: channel.value, text: ta.value, subject: subject.value });
+    let timer = null, first = true;
+    const check = async () => { // the server fills the blanks, checks the wording and makes the link
+      try {
+        const r = await api("POST", "sales-message", first && tpl ? { deal_id: deal?.id, contact_id: who?.id, template_id: tpl.id, channel: tpl.channel } : body());
+        if (first) { ta.value = r.text; subject.value = r.subject; channel.value = r.channel; first = false; }
+        const mail = channel.value === "email", to = mail ? r.to.email : r.to.phone;
+        subject.hidden = !mail; open.textContent = mail ? "Open email" : "Open WhatsApp";
+        if (r.link) open.href = r.link; else open.removeAttribute("href");
+        open.classList.toggle("ghost", !r.link);
+        warn.replaceChildren(...r.flags.map((x) => tag(x, "late")), ...r.missing.map((k) => tag(`{{${k}}} is empty`, "gold")), !to && tag(mail ? "no email on file for this person" : "no phone number on file for this person", "late"),
+          `To: ${[r.to.name, to && (mail ? to : "+" + to)].filter(Boolean).join(" · ") || "nobody yet: link a person to this deal"}`);
+      } catch (e) { warn.replaceChildren(tag(e.message, "late")); }
+    };
+    ta.oninput = subject.oninput = () => { clearTimeout(timer); timer = setTimeout(check, 450); };
+    if (tpl) check(); else { first = false; check(); }
+    writerBox = section(deal ? `To ${who?.name || deal.title}` : `To ${who.name}`, $("div", { className: "bar", style: "justify-content:start" }, channel), subject, ta, warn,
+      $("div", { className: "bar", style: "justify-content:start" }, open, btn("Copy", async () => { await navigator.clipboard.writeText(ta.value); toast("Copied."); }, "ghost"), sent,
+        w && deal && state.me.ai && btn("Ask the AI for a draft", askAi(deal.id, "draft", "The AI is drafting the message. It will wait for you in Approvals."), "ghost")));
+  }
+  return [head("Messages", boss && btn("New template", () => ask("New template", tFields(), (v) => api("POST", "templates", v), { wide: true }))), picks, writerBox,
+    $("h3", { textContent: "Templates" }),
+    list(usable, (x) => row(x.name, [etag(x.entity), tag(x.channel === "email" ? "email" : "WhatsApp"), x.subject],
+      [(deal || who) && btn("Use", () => setParams({ template: x.id }), "small"), boss && btn("Edit", () => ask("Edit template", tFields(x), (v) => api("PATCH", `templates/${x.id}`, v), { wide: true }), "ghost small"),
+        boss && btn("Remove", act(() => api("DELETE", `templates/${x.id}`)), "no small")], $("pre", { textContent: x.body })),
+      "No message templates yet. A template is a message you send often, with blanks such as {{first_name}} that are filled in for each person."),
+    boss && btn("Add the starter templates", act(async () => { const ents = entity ? [entity] : state.entity ? [state.entity] : state.me.entities; let n = 0; for (const e of ents) n += (await api("POST", "sales-message/starters", { entity: e })).added.length;
+      toast(n ? `${n} template(s) added.` : "The starter templates are already there."); }), "ghost")];
+};
+
+// ---------- reports ----------
+const reportsTab = async ({ params }) => {
+  const days = params.days ?? "90", r = await api("GET", scoped(`sales-report?days=${encodeURIComponent(days)}`)), t = r.totals, cur = r.currency, pct = (n) => (n == null ? "n/a" : `${n}%`);
+  const period = $("select", { ariaLabel: "Period", onchange: (e) => setParams({ days: e.target.value }) }, ...[["30", "Last 30 days"], ["90", "Last 90 days"], ["365", "Last 12 months"], ["0", "All time"]].map(([v, text]) => $("option", { value: v, textContent: text, selected: v === String(days) })));
+  return [head("Sales reports", period, btn("Print", () => window.print(), "ghost")),
+    tiles([{ label: "New leads", value: t.leads, hint: "opened in the period" }, { label: "Open deals", value: t.open, hint: `${money(t.open_value, cur)} expected`, go: "#/sales/Pipeline" },
+      { label: "Forecast", value: Math.round(t.forecast).toLocaleString("en-GB"), hint: `${cur}, weighted by stage` }, { label: "Won", value: t.won, hint: money(t.won_value, cur), tone: "green" },
+      { label: "Win rate", value: pct(t.win_rate), hint: `${t.won} won, ${t.lost} closed without a sale`, tone: "gold" }, { label: "Days to close", value: t.avg_days_to_close ?? "n/a", hint: "average, won deals" },
+      { label: "To chase", value: t.stale, hint: `${t.no_next_step} with no next step`, go: "#/sales/Follow-ups", tone: t.stale ? "red" : "" }]),
+    ...r.funnels.map((f) => section(`${f.name}: how far leads get`, f.leads ? bars(f.stages.map((s) => ({ label: s.stage, value: s.reached, note: `${s.share}% · ${s.now} there now` }))) : note("No leads were opened in this period."))),
+    split(section("Where leads come from", bars(r.sources.map((s) => ({ label: label(s.source), value: s.leads, note: `${s.won} won` }))),
+        table([{ label: "Source", get: (s) => label(s.source) }, { label: "Leads", num: true, get: (s) => s.leads }, { label: "Open", num: true, get: (s) => s.open }, { label: "Won", num: true, get: (s) => s.won },
+          { label: "Win rate", num: true, get: (s) => pct(s.win_rate) }, { label: "Won value", num: true, get: (s) => money(s.won_value, cur) }], r.sources, { empty: "Sources appear once deals carry one (website, instagram, referral…)." })),
+      section("Why deals were not won", r.lost_reasons.length ? bars(r.lost_reasons.map((x) => ({ label: x.reason, value: x.count }))) : note("No deals closed without a sale in this period. Reasons given when a deal is closed appear here."))),
+    section("By owner", table([{ label: "Owner", get: (o) => o.owner }, { label: "Open", num: true, get: (o) => o.open }, { label: "Open value", num: true, get: (o) => money(o.open_value, cur) }, { label: "Won", num: true, get: (o) => o.won },
+      { label: "Won value", num: true, get: (o) => money(o.won_value, cur) }], r.owners, { empty: "Nothing yet: give each deal an owner to see who carries what." }))];
+};
+
+export default { id: "sales", label: "Sales", group: "Departments", area: "sales",
+  tabs: { Pipeline: pipelineView({ area: "sales", title: "Sales pipeline" }), "Follow-ups": followupsTab, Messages: messagesTab, Reports: reportsTab, Contacts: contactsTab } };
