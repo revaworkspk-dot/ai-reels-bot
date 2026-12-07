@@ -1,12 +1,11 @@
-@import "@fontsource-variable/inter";
-@import "@fontsource/cormorant-garamond/500.css";
-@import "@fontsource/cormorant-garamond/600.css";
-@import "@fontsource/cormorant-garamond/500-italic.css";
+@import "@fontsource-variable/bodoni-moda";
+@import "@fontsource-variable/bodoni-moda/wght-italic.css";
+@import "@fontsource-variable/hanken-grotesk";
 
 :root {
   --navy: #0f1e3d; --navy-2: #1b2d55; --gold: #b08d57; --gold-d: #7a6033; --gold-l: #d9be8c;
   --cream: #f4efe4; --cream-2: #fbf7ee; --bg: #fbfaf7; --line: #e4dfd3; --muted: #5c667d; --body: #3a4560;
-  --serif: "Cormorant Garamond", Georgia, serif; --sans: "Inter Variable", system-ui, sans-serif;
+  --serif: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif; --sans: "Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
   --wrap: 1120px; --pad: clamp(20px, 5vw, 40px);
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -16,7 +15,7 @@ img, svg { max-width: 100%; display: block; }
 a { color: var(--navy); text-underline-offset: 3px; text-decoration-color: var(--gold); }
 a:hover { color: var(--gold-d); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
-h1, h2, h3 { font-family: var(--serif); color: var(--navy); font-weight: 500; line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: var(--serif); color: var(--navy); font-weight: 500; line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -0.015em; }
 h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); }
 h2 { font-size: clamp(2rem, 4.4vw, 3rem); }
 h3 { font-size: 1.55rem; line-height: 1.2; }
