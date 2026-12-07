@@ -100,7 +100,7 @@ visas, Emirates IDs, corporate tax and VAT filing dates, UBO and other annual fi
 
 | Phase | When | What | Outcome |
 |---|---|---|---|
-| 0 | Week 1 | Owner answers the questions in section 7; start a Zoho trial on the UAE data centre | Decision confirmed before any spend |
+| 0 | Week 1 | Owner decision recorded in section 7; create the Zoho CRM Free account on the UAE data centre | Decision confirmed, no spend |
 | 1 | Weeks 1–2 | Sales pipeline, fields, web/Jotform intake, WhatsApp + Instagram + Facebook inbox, booking link, import existing contacts | No lead is lost; every lead has an owner and a next step |
 | 2 | Weeks 3–4 | Proposal and engagement templates, e-signature, invoicing, delivery pipeline with checklists | Sale-to-handover runs inside one system |
 | 3 | Month 2 | Entity and document modules, renewal pipeline and reminders, KYC/AML fields | Renewals stop depending on memory |
@@ -111,10 +111,24 @@ visas, Emirates IDs, corporate tax and VAT filing dates, UBO and other annual fi
 Response time to a new enquiry · enquiry → consultation → won conversion · won deals by source and by reel ·
 average days from payment to licence · renewal rate · share of new clients from referrals.
 
-## 7. Questions for the owner (they change the setup, not the recommendation)
-1. How many people will use the CRM in the first year?
-2. Where do leads and clients live today (phones, spreadsheets, an existing tool)? Roughly how many?
-3. Which WhatsApp number is the business line, and is it already on the WhatsApp Business app or the API?
-4. What does the firm use for invoicing/accounting now?
-5. Is delivery done in-house or through partners/PROs who would need limited access?
-6. Monthly budget ceiling for software?
+## 7. Owner's decision (Dec 2026): start free
+
+The owner chose a zero-cost start. Zoho Mail is already in use; Zoho Mail does not include a CRM, so the start is
+Zoho's free editions. Free-tier limits change - check Zoho's pricing page at signup.
+
+| Need | Free-start answer |
+|---|---|
+| CRM | **Zoho CRM Free** (3 users): leads, contacts, deals, tasks, basic reports. Seats go to the people who answer enquiries |
+| WhatsApp | The WhatsApp Business app stays as it is. No inbox inside the free CRM, so each new chat is logged as a lead by hand; app labels and quick replies mirror the CRM stages |
+| Website enquiries | A Jotform enquiry form on shortlist.ae that creates the lead in the CRM with source and reel recorded |
+| Invoicing | **Zoho Invoice** (free) replaces manual invoices |
+| Consultations and engagement letters | Free tiers of Zoho Bookings and Zoho Sign |
+| Renewals | A CRM task with the expiry date for every licence and visa (automatic reminders need a paid plan) |
+| Delivery partners / PROs | No CRM seats. Staff move the deal stage and message the partner; one shared document checklist per client |
+| Existing data | Spreadsheets and phone contacts merged into one import file before anything else |
+
+**Upgrade trigger**: when hand-logging WhatsApp leads or manual renewal tasks start slipping, move to a paid Zoho CRM
+edition (automation, WhatsApp integration, renewal reminders). Price is confirmed with the owner before any purchase.
+
+What changes in the rollout (section 5): phases 1-2 run on the free editions; phase 3 renewals are manual tasks;
+the WhatsApp inbox, automatic cadences and dashboards of phases 1 and 4 wait for the upgrade.
