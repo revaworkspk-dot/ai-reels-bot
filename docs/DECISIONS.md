@@ -367,3 +367,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 121. **Stock footage is allowed for the Africa Trade Connect website only** (owner, 2026-12-06: "bring in stock for atc").
     Decision 25 (no stock in reels) is unchanged. The ATC site lives on branch + folder `africa-trade-connect`, apart
     from the engine; workflow `atc-stock.yml` (hand-started, free, Pixabay) finds and trims clips for its hero collage.
+122. **Weekly digest 2026-12-07: all four fixes** (owner: "do all now"). (1) Claude looks at every web-page capture
+    before use (`pipeline/pages.py`): readable on a phone, no ads / garbled lines, the highlighted sentence states the
+    line with the SAME number/date/name; unfit -> another official page -> a designed graphic (free) -> a real photo ->
+    the usual AI picture. (2) Claude looks at every AI shot picture (garbled lettering, broken shapes, wrong subject):
+    ONE paid retry, then it is kept (owner accepted the retry cost). (3) `versus` / `logo_vs` only for a real rivalry;
+    deals, partnerships and "either works" use a collage. (4) Captions never linger across a cut onto the next shot.
+    Not adopted from the digest: "no AI passports" (decision 84 allows them).

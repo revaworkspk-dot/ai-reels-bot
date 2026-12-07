@@ -81,3 +81,7 @@ Per-reel QA + frame-review notes are also appended automatically to `state/<chan
 | Credit summary counted every generated sticker at a fixed 330 even on the cheaper flash-lite model (DIFC reel: 6 stickers = 1,980 of the 4,004 shown) | Sticker cost uses the channel's image_credits | Engine | — |
 | Every reel paid again for pictures/music/photo searches another reel or channel already had | Shared library: photos + music shared by all channels, AI pictures reused inside their channel; Claude checks each reuse | Engine | 119 |
 | Three Shortlist reels in a row ended on "That's exactly what we map for clients" (the bible's own example, copied) - a pitch even on an airport topic | No spoken pitch by default; slate + caption carry the CTA; pitch only on service topics, fresh words; stock sign-off banned in the phrase list | Shortlist (+ engine list) | 120 |
+| Page captures with tiny/garbled text, ads, or a highlight contradicting the voice ("over 130" vs "146") - top digest note on both channels | Claude checks each capture (highlight drawn in); unfit -> other official page -> graphic -> photo | Engine | 122 |
+| AI shot pictures with garbled lettering / broken shapes | Claude checks each; one paid retry | Engine | 122 |
+| Big 'VS' used for a deal or "either works" | versus/logo_vs only for real rivalry; else collage (writer + critic) | Engine | 122 |
+| A new shot opened on the previous line's caption word | Caption linger ends at the next cut | Engine (renderer) | 122 |

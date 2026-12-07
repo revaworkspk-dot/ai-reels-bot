@@ -51,6 +51,7 @@ export const Reel: React.FC<EDL> = (edl) => {
     const tt = fr / FPS;
     return edl.words.some((w) => tt >= w.start - 0.15 && tt <= w.end + 0.25);
   };
+  const cuts = useMemo(() => edl.shots.map((s) => s.start).sort((x, y) => x - y), [edl.shots]);
   const hiddenCaptions = (tt: number) => edl.shots.some((s) => s.hideCaptions && tt >= s.start && tt < s.end);
 
   return (
@@ -70,7 +71,7 @@ export const Reel: React.FC<EDL> = (edl) => {
           );
         })}
         {edl.stickers ? <Stickers stickers={edl.stickers} theme={theme} /> : null}
-        <Captions words={edl.words} theme={theme} hidden={hiddenCaptions} variant={edl.captionStyle ?? 'block'} />
+        <Captions words={edl.words} theme={theme} hidden={hiddenCaptions} variant={edl.captionStyle ?? 'block'} cuts={cuts} />
       </AbsoluteFill>
       {/* The cover draws its own series badge - don't show a second one on top of it; the end slate has none. */}
       {edl.series && !edl.shots.some((s) => (s.type === 'cover' || s.type === 'outro') && t >= s.start && t < s.end) ? <SeriesBadge text={edl.series} theme={theme} /> : null}

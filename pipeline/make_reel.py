@@ -279,6 +279,37 @@ def load_voice(voice_run: str) -> list:
 COST = {"image": IMAGE_CREDITS, "video6s": 3636}  # image: the channel's image model (profile image_credits)
 
 
+def page_shot(b: dict, i: int, out: Path, browser, script: dict, used_photos: set) -> dict | None:
+    """A web-page shot Claude has looked at (readable, no ads/garble, highlight states the line with the same numbers).
+    Not fit -> another official page -> a designed graphic (free) -> a real photo -> None (the usual AI picture)."""
+    from pipeline import pages
+    from pipeline.build_edl import GRAPHICS
+    line = se.TAG.sub("", b.get("text", ""))
+    was = b["shot"]
+    shot, info = pages.best_page(b["url"], b.get("highlight_text", ""), out, browser, line)
+    if shot:
+        if shot.get("url") and shot["url"] != b["url"]:
+            b["_fallback"] = f"the page {b['url']} was not fit to show - used {shot['url']} instead"
+            b["url"], b["highlight_text"] = shot["url"], shot.pop("highlight_text", b.get("highlight_text", ""))
+        return shot
+    beats = script["beats"]
+    near = [beats[j].get("shot") for j in (i - 1, i + 1) if 0 <= j < len(beats)]
+    if i > 0 and not any(n in GRAPHICS or n == "stat" for n in near):  # never two graphics in a row, never the hook
+        g = pages.graphic_for(line)
+        if g:
+            b.update(g)
+            b["_fallback"] = f"{was}: no page fit to show - a {g['shot']} graphic instead"
+            print(f"beat {i}: {b['_fallback']}")
+            return {}
+    if info.get("photo_query"):
+        r = R.real_photo(info["photo_query"], "", out, used=used_photos, line=line)
+        if r and r.get("src"):
+            b["shot"], b["query"] = "photo", info["photo_query"]
+            b["_fallback"] = f"{was}: no page fit to show - a real photo of '{info['photo_query']}' instead"
+            return r
+    return None
+
+
 def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     el = ElevenLabs()
     GEN.mkdir(parents=True, exist_ok=True)
@@ -306,7 +337,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     spent += COST["video6s"]
                 elif kind == "screenshot" and b.get("url"):
                     # same protected capture as websites: bot walls detected -> Internet Archive -> skip
-                    res = R.website(b["url"], b.get("highlight_text", ""), out, browser)
+                    res = page_shot(b, i, out, browser, script, used_photos)
                 elif kind == "person" and b.get("person_name"):
                     res = A.person_photo(b["person_name"], out)
                     if res and not R.single_subject(GEN / res["src"]):
@@ -325,7 +356,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     if la and lb:
                         res = {"src": la["src"], "srcB": lb["src"]}
                 elif kind == "website" and b.get("url"):
-                    res = R.website(b["url"], b.get("highlight_text", ""), out, browser)
+                    res = page_shot(b, i, out, browser, script, used_photos)
                 elif kind == "photo" and (b.get("query") or b.get("text")):
                     res = R.real_photo(b.get("query") or se.TAG.sub("", b["text"]), b.get("domain", ""), out, used=used_photos,
                                        line=se.TAG.sub("", b.get("text", "")))

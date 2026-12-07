@@ -26,13 +26,16 @@ export const chunkWords = (words: Word[], max = 3): Chunk[] => {
   return chunks;
 };
 
-export const Captions: React.FC<{words: Word[]; theme: Theme; hidden: (t: number) => boolean; variant?: 'block' | 'pop' | 'lower'}> =
-  ({words, theme, hidden, variant = 'block'}) => {
+export const Captions: React.FC<{words: Word[]; theme: Theme; hidden: (t: number) => boolean; variant?: 'block' | 'pop' | 'lower'; cuts?: number[]}> =
+  ({words, theme, hidden, variant = 'block', cuts = []}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = f / fps;
   const chunks = useMemo(() => chunkWords(words), [words]);
-  const idx = chunks.findIndex((c, i) => t >= c.start && t < (chunks[i + 1]?.start ?? c.end + 0.6) && t < c.end + 0.6);
+  // A chunk lingers up to 0.6s after its last word, but never across a cut: the next shot must not open on the
+  // previous line's word (weekly digest: "captions lag behind the voice").
+  const lingerEnd = (c: Chunk) => Math.min(c.end + 0.6, cuts.find((x) => x >= c.end - 0.02) ?? Infinity);
+  const idx = chunks.findIndex((c, i) => t >= c.start && t < (chunks[i + 1]?.start ?? Infinity) && t < Math.max(c.end, lingerEnd(c)));
   if (idx < 0 || hidden(t)) return null;
   const c = chunks[idx];
   const cf = f - Math.round(c.start * fps);

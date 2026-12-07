@@ -42,6 +42,9 @@ Check:
    real shot or a literal scene; move metaphors to stickers; a `website`/`screenshot` whose page does not visibly state
    the line (generic landing or application page, `highlight_text` that is a different claim or a different date) is
    wrong - change the page, the highlight or the shot type; {{critic_prompt_cleanup}}
+   A `versus` / `logo_vs` shot (a big VS on screen) is only for a real rivalry or dispute: a deal, partnership,
+   merger or "either one works" becomes a `collage` of the two. A page `highlight_text` must contain the same
+   number, date or name the line says (line "over 130 treaties", page "146 agreements" is a mismatch).
 11. Teaching + growth gate: `lesson` is specific, correct and actually delivered in the narration; `takeaways` are
    2-4 facts, max 8 words, all supported; `share_line` and `comment_prompt` are strong. If the viewer learns nothing
    concrete, rewrite.

@@ -18,7 +18,8 @@ _CH = os.environ.pop("CHANNEL_FOR_CAPTURE", "")  # tests: run the same capture a
 for k in ("CHANNEL", "CLAUDE_MODEL", "R2_PUBLIC_BASE", "GITHUB_STEP_SUMMARY", "ELEVENLABS_VOICE_ID", "ELEVENLABS_TTS_MODEL"):
     os.environ.pop(k, None)
 os.environ.update(CLAUDE_CODE_OAUTH_TOKEN="x", DISCORD_BOT_TOKEN="tok", DISCORD_CHANNEL_ID="123", GITHUB_RUN_ID="777",
-                  GITHUB_REPOSITORY="o/r", ELEVENLABS_API_KEY="k")
+                  GITHUB_REPOSITORY="o/r", ELEVENLABS_API_KEY="k",
+                  PAGE_CHECK="0", IMAGE_CHECK="0")  # Claude's look at pages / AI pictures has its own tests
 if _CH:
     os.environ["CHANNEL"] = _CH
 

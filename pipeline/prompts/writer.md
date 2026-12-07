@@ -28,14 +28,17 @@ For each beat choose a `shot`:
   (an exact short phrase, 3–12 words, that appears verbatim on that page).
 - `person`: a real public figure the story is about. `person_name` (full name, as on Wikipedia) and `role`
   (e.g. "OpenAI CEO"). Used for a photo cutout.
-- `versus`: two people/companies in conflict: `person_name`, `person_name_b`, short labels.
+- `versus`: two people/companies in real conflict or rivalry: `person_name`, `person_name_b`, short labels.
+  Never for a deal, a partnership, a merger, or two options that both work ("either licence works") - the big VS
+  tells the viewer they are fighting. Those use a `collage` of the two (side by side).
 - `stat`: one striking number: `value` (number), `prefix`/`suffix` (e.g. "$", "%", "B"), `label` (≤4 words).
 
 REAL-WORLD SHOTS (connect the story to the physical world):
 - `logo`: a company/product brand is named. `brand` (e.g. "Amazon", "Best Buy", "OpenAI"). `brand` must be EXACTLY the
   organisation the line names - never its parent, sister body or a similar name ("Dubai International Chamber" is not
   "Dubai Chamber of Commerce"). If the exact one has no well-known logo, use a `website` shot of its own page instead.
-- `logo_vs`: two companies in conflict or competition. `brand`, `brand_b`.
+- `logo_vs`: two companies in real conflict or competition (same rule as `versus`: never for a deal, partnership
+  or "both work" - use a `collage` of the two logos). `brand`, `brand_b`.
 - `website`: show a company's/product's real web page in a browser frame. `url` (prefer newsroom / press / product
   pages, e.g. aboutamazon.com, corporate.bestbuy.com, openai.com/index/...) and optional `highlight_text` (exact phrase).
 - `photo`: a real object, product, building or place (warehouse, store, data center, robot, device, HQ).

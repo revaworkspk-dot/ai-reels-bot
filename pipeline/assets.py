@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import os
 import re
 from pathlib import Path
 from urllib.parse import urlparse
@@ -44,12 +45,26 @@ def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: s
                 SL.mark_used(rec)
                 return {"src": p.name, "credits": 0, "reused": rec["id"]}
             p.unlink(missing_ok=True)
-    data, mime = el.image(prompt + (STYLE_DARK if dark else STYLE))
-    out = out.with_suffix(".png" if "png" in mime else ".jpg")
-    out.write_bytes(data)
+    base, cost = out, 0
+    for attempt in (1, 2):  # owner 2026-12-07: Claude looks at each AI picture; ONE paid retry if it is faulty
+        data, mime = el.image(prompt + (STYLE_DARK if dark else STYLE))
+        cost += IMAGE_CREDITS
+        out = base.with_suffix(".png" if "png" in mime else ".jpg")
+        out.write_bytes(data)
+        if not line or attempt == 2 or os.environ.get("IMAGE_CHECK", "1") == "0":
+            break
+        try:
+            from pipeline import vision
+            ok, what = vision.check_ai_image(out, prompt, line)
+        except Exception as e:  # noqa: BLE001 - checker down: keep the picture
+            print(f"AI picture check unavailable ({str(e)[:120]}) -> keep")
+            break
+        print(f"AI picture check '{line[:50]}': {'OK' if ok else 'FAULTY - one new attempt'} - {what}")
+        if ok:
+            break
     if line:
         SL.add("image", out, f"{prompt} | {line}")
-    return {"src": out.name, "credits": IMAGE_CREDITS}
+    return {"src": out.name, "credits": cost}
 
 
 def ai_video(el: ElevenLabs, prompt: str, out: Path, seconds: int = 6, dark: bool = False) -> dict:

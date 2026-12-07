@@ -154,42 +154,7 @@ SHOT_SCHEMA = {"type": "object", "properties": {
     "required": ["action", "text", "note"]}
 
 
-OTHER_PAGE_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "ok": {"type": "boolean", "description": "true if a different page that states the line was found and opened"},
-        "url": {"type": "string"},
-        "highlight_text": {"type": "string", "description": "3-12 words copied verbatim from that page, stating the line"},
-        "photo_query": {"type": "string", "description": "the one real place/building/organisation to photograph instead"},
-    },
-    "required": ["ok", "url", "highlight_text", "photo_query"],
-}
-
-
-def other_page(line: str, current_url: str) -> dict:
-    """🔁 Redo on a page: Claude finds a DIFFERENT official page that states the line (owner: redo used to capture
-    the same page again). Also names what to photograph if no page fits. Max subscription - no credits."""
-    from urllib.parse import urlparse
-    from pipeline.claude_cli import run_agent
-    host = urlparse(current_url).netloc
-    task = (f"A short video says: \"{line}\"\nIt showed this web page: {current_url} - the owner wants a DIFFERENT page.\n"
-            f"Find another official page (the same organisation's own site {host} or the government authority's site - "
-            "never a consultancy, blog or news aggregator) whose visible text states this line. It must not be the same "
-            "URL (or the same page with another anchor/query). Open it with WebFetch and copy 3-12 words that appear "
-            "verbatim on it and state the line. ok=false if you cannot find one. Always fill photo_query with the one real "
-            "place, building or organisation a photo of which would show this line (e.g. 'Almas Tower Dubai').")
-    try:
-        out = run_agent("checker", task, OTHER_PAGE_SCHEMA, tools="WebSearch,WebFetch", timeout=360, max_turns=14,
-                        system="You find official source pages for a short-video editor. Be literal and brief.")
-    except Exception as e:  # noqa: BLE001
-        print(f"other page search failed: {str(e)[:160]}")
-        return {"ok": False, "url": "", "highlight_text": "", "photo_query": ""}
-    def norm(u: str) -> str:
-        return u.split("#")[0].split("?")[0].rstrip("/").lower()
-    if out.get("ok") and norm(out.get("url", "")) == norm(current_url):
-        out["ok"] = False
-    print(f"other page for '{line[:60]}': {out}")
-    return out
+from pipeline.pages import other_page  # noqa: E402,F401  (moved to pipeline/pages.py)
 
 
 def used_photos(edl: dict, but: int | None = None) -> set:
@@ -366,7 +331,8 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
                     br = pw.chromium.launch()
                     r = R.website(alt["url"], alt.get("highlight_text", ""), GEN / f"beat{i}_redo", br)
                     br.close()
-                if r:
+                from pipeline import pages
+                if r and pages.looks_ok(r, GEN, spoken, alt.get("highlight_text", "")):
                     _set_picture(edl, i, {"type": "website", "src": f"gen/{r['src']}", "url": alt["url"],
                                           **({"highlight": r["highlight"]} if r.get("highlight") else {})})
                     return {str(i): f"a different page: {alt['url']} (free)"}
