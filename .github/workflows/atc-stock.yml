@@ -1,6 +1,6 @@
-name: ATC stock footage (Pixabay)
+name: Website stock footage (Pixabay)
 
-# For the Africa Trade Connect website only (branch + folder `africa-trade-connect`). Not part of the reels engine:
+# For the two websites only (input `site`: atc or shortlist; files go to `sites/<site>/stock/` on main). Not part of the reels engine:
 # the reels keep "no stock" (decision 25). Free: Pixabay only, no ElevenLabs credits. Runs only when started by hand.
 #   mode=search : finds landscape clips per query, commits thumbnails' contact sheet + candidates.json (no video files)
 #   mode=fetch  : downloads the chosen clip ids, trims each to a short silent 1080p cut, commits them + credits.json
@@ -8,6 +8,10 @@ name: ATC stock footage (Pixabay)
 on:
   workflow_dispatch:
     inputs:
+      site:
+        description: 'atc or shortlist'
+        required: true
+        default: 'atc'
       mode:
         description: 'search, fetch, photo-search or photo-fetch'
         required: true
@@ -36,8 +40,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: africa-trade-connect
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -48,6 +50,7 @@ jobs:
       - name: Run
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          SITE: ${{ inputs.site }}
           MODE: ${{ inputs.mode }}
           QUERIES: ${{ inputs.queries }}
           IDS: ${{ inputs.ids }}
@@ -60,8 +63,11 @@ jobs:
           KEY = os.environ.get("PIXABAY_API_KEY", "").strip()
           if not KEY:
               sys.exit("PIXABAY_API_KEY is not set in this repo's GitHub Secrets - add it, then run again.")
-          OUT = Path("africa-trade-connect/stock"); OUT.mkdir(parents=True, exist_ok=True)
-          UA = {"User-Agent": "ATC-site/1.0 (https://github.com/revaworkspk-dot/ai-reels-bot)"}
+          SITE = os.environ.get("SITE", "atc").strip()
+          if SITE not in ("atc", "shortlist"):
+              sys.exit("site must be atc or shortlist")
+          OUT = Path(f"sites/{SITE}/stock"); OUT.mkdir(parents=True, exist_ok=True)
+          UA = {"User-Agent": "site-stock/1.0 (https://github.com/revaworkspk-dot/ai-reels-bot)"}
 
           def api(_path="videos/", **params):   # the key is never printed: public logs
               url = "https://pixabay.com/api/" + _path + "?" + urllib.parse.urlencode({"key": KEY, **params})
@@ -86,10 +92,13 @@ jobs:
           mode = os.environ.get("MODE", "search").strip()
           if mode == "search":
               from PIL import Image, ImageDraw, ImageFont
-              qs = [q.strip() for q in os.environ.get("QUERIES", "").split("|") if q.strip()] or [
+              qs = [q.strip() for q in os.environ.get("QUERIES", "").split("|") if q.strip()] or ([
+                  "dubai skyline sunrise", "dubai aerial downtown", "dubai marina aerial", "dubai creek abra", "abu dhabi skyline",
+                  "difc dubai", "dubai desert dunes aerial", "jebel ali port containers", "dubai old town al fahidi", "sheikh zayed road traffic",
+                  "dubai architecture detail", "arabian gulf coastline aerial"] if SITE == "shortlist" else [
                   "container port africa", "cargo ship containers aerial", "mombasa port", "lagos nigeria aerial",
                   "nairobi city aerial", "construction site crane africa", "telecom tower", "solar panels africa",
-                  "plastic factory production line", "mining truck", "african business handshake", "addis ababa"]
+                  "plastic factory production line", "mining truck", "african business handshake", "addis ababa"])
               found, seen = [], set()
               for q in qs:
                   hits = api(q=q, per_page=12, safesearch="true", order="popular").get("hits", [])
@@ -163,9 +172,11 @@ jobs:
               cred_p.write_text(json.dumps(credits, indent=1))
           elif mode == "photo-search":
               from PIL import Image, ImageDraw, ImageFont
-              qs = [q.strip() for q in os.environ.get("QUERIES", "").split("|") if q.strip()] or [
+              qs = [q.strip() for q in os.environ.get("QUERIES", "").split("|") if q.strip()] or ([
+                  "dubai skyline", "dubai old town", "dubai creek", "abu dhabi", "dubai marina", "dubai architecture",
+                  "dubai desert", "dubai souk", "dubai office tower", "sharjah"] if SITE == "shortlist" else [
                   "plastic granules", "plastic factory", "construction site steel", "construction workers africa",
-                  "telecom tower", "cell tower antenna", "solar panels field", "power lines", "mining excavator", "mining truck"]
+                  "telecom tower", "cell tower antenna", "solar panels field", "power lines", "mining excavator", "mining truck"])
               found, seen = [], set()
               for q in qs:
                   hits = api("", q=q, per_page=12, safesearch="true", image_type="photo", orientation="horizontal",
@@ -236,11 +247,11 @@ jobs:
           else:
               sys.exit("mode must be search, fetch, photo-search or photo-fetch")
           PY
-      - name: Commit to the ATC branch
+      - name: Commit to main
         run: |
           git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
-          git add africa-trade-connect/stock
+          git add sites/${{ inputs.site }}/stock
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
-          git commit -q -m "ATC stock (${{ inputs.mode }}): Pixabay footage for the website"
-          git pull -q --rebase origin africa-trade-connect
-          git push -q origin HEAD:africa-trade-connect
+          git commit -q -m "Site stock (${{ inputs.site }}, ${{ inputs.mode }}): Pixabay footage for the website"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main

@@ -1,7 +1,7 @@
 name: ATC website deploy
 
-# Publishes the Africa Trade Connect website (branch + folder `africa-trade-connect`, static files only) to
-# Cloudflare at the address in africa-trade-connect/wrangler.toml. Hand-started only. Not part of the reels engine.
+# Publishes the Africa Trade Connect website (folder `sites/atc` on main, static files only) to
+# Cloudflare at the address in sites/atc/wrangler.toml. Hand-started only. Not part of the reels engine.
 on:
   workflow_dispatch:
 
@@ -16,13 +16,11 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: africa-trade-connect
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Deploy
-        working-directory: africa-trade-connect
+        working-directory: sites/atc
         run: |
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN is not set"; exit 1; }
           npx --yes wrangler@4.169.0 deploy
