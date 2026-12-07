@@ -44,7 +44,7 @@ const VIEWS = {
         $("div", {}, $("div", { className: "t", textContent: p.title }), $("div", { className: "m" }, tag(p.entity, p.entity), `${p.kind} · from ${p.proposed_by_name} (${p.proposed_by_role}) · ${day(p.created_at)}`)),
         $("div", { className: "a" }, can("owner", "manager") && p.proposed_by !== me.user.id && btn("Approve", act(() => api("POST", `proposals/${p.id}/approve`, {}))),
           can("owner", "manager") && p.proposed_by !== me.user.id && btn("Reject", () => ask("Reject: why?", [{ key: "note", label: "Reason", type: "textarea" }], (v) => api("POST", `proposals/${p.id}/reject`, v)), "no")),
-        (p.body || p.payload) && $("pre", { textContent: [p.body, p.payload && Object.entries(p.payload).map(([k, v]) => `${k}: ${v}`).join("\n")].filter(Boolean).join("\n\n") })),
+        (p.body || p.payload) && $("pre", { textContent: [p.body, p.payload && Object.entries(p.payload).flatMap(([k, v]) => v && typeof v === "object" ? Object.entries(v).map(([k2, v2]) => `${k2.replace(/_/g, " ")}: ${v2}`) : [`${k.replace(/_/g, " ")}: ${v}`]).join("\n")].filter(Boolean).join("\n\n") })),
         "Nothing is waiting. Drafts from agents and staff appear here; nothing happens until a person approves.")];
   },
   Pipeline: async () => {

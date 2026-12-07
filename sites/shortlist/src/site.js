@@ -7,7 +7,7 @@ export const SITE = {
   form: "https://form.jotform.com/263401134378049",
   atc: "https://atc.shortlist.ae/",
   desk: "https://desk.shortlist.ae/", // team sign-in (the ERP). Shown in the top strip only when deskLive is true.
-  deskLive: false,
+  deskLive: true,
 };
 // Enquiry link tagged with the page it was clicked on, so the lead's source is recorded.
 export const enquiry = (page) => `${SITE.form}?utm_source=website&utm_content=${encodeURIComponent(page)}`;
