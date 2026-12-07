@@ -142,5 +142,6 @@ the WhatsApp inbox, automatic cadences and dashboards of phases 1 and 4 wait for
   `https://form.jotform.com/263401134378049?utm_source=instagram&reel_id=T-123&pillar=setup_nuances`
   (`utm_source`: instagram | facebook | whatsapp | website; `reel_id`: the topic number; `pillar`: gulf_magnet |
   setup_nuances | wealth_structuring | culture_facts).
-- Not done yet: visual check of the live form on a phone, prefill test of the hidden fields, embedding on
+- Owner checked the live form on a phone (Dec 7 2026): looks right, tracking fields hidden.
+- Not done yet: a test submission to confirm the hidden fields arrive filled, embedding on
   shortlist.ae, Zoho CRM integration, wiring the tracked link into the bot's captions (code - needs the owner's go).
