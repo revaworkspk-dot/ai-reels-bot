@@ -1,0 +1,18 @@
+{
+ "about": "Shared reel assets - see pipeline/shared_library.py",
+ "assets": [
+  {
+   "id": "f298c13e0972",
+   "kind": "image",
+   "path": "library/shared/image/f298c13e0972.jpg",
+   "text": "Close-up of a tidy desk in a bright modern Dubai bank branch, closed document folders and a pen, Dubai towers softly visible through the window, natural daylight, no people, no readable text, editorial photo, vertical | The tax and paperwork need planning.",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-07",
+   "run": "47752806477",
+   "used_in": [
+    "47752806477"
+   ]
+  }
+ ]
+}
