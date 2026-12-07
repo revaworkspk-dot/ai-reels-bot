@@ -1,6 +1,6 @@
 # One CRM, two pipelines — Shortlist and Africa Trade Connect
 
-> **Status (7 Dec 2026): plan only, awaiting the owners' approval. No CRM code changed.**
+> **Status (7 Dec 2026): absorbed into `docs/erp-plan.md` as its phase 1. Stages and fields below still apply.**
 > Owners' decisions: one CRM for both brands, built by extending the existing Africa Trade Connect (ATC) CRM;
 > sign-in turned on before its code moves into this public repo; everything for both brands in one repo.
 > This supersedes the Zoho route in `shortlist-crm.md` (kept for reference; its pipeline design is reused here).
