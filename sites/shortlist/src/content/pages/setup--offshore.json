@@ -1,0 +1,51 @@
+{
+ "path": "setup/offshore",
+ "title": "Offshore company",
+ "description": "What a UAE offshore company is for, what it cannot do, and when it fits.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Business setup · Offshore",
+   "h1": "An offshore company holds. It does not trade in the UAE.",
+   "lead": "A simple vehicle for owning shares, property or investments. It has no office, sponsors no visas and cannot do business inside the UAE."
+  },
+  {
+   "type": "split",
+   "eyebrow": "What it is for",
+   "h2": "A holding vehicle, registered in the UAE.",
+   "html": "<p>UAE offshore companies are registered with a small number of authorities and are used to hold assets and shareholdings, or as part of a wider structure.</p><ul><li>Owning shares in other companies</li><li>Holding property where the registry allows it</li><li>Keeping investments separate from a trading business</li><li>Succession planning, alongside a will or foundation</li></ul><p class=\"note\">General guidance, not legal or tax advice. Rules differ by emirate, zone and activity, and they change. We confirm the position for your case before you commit.</p>"
+  },
+  {
+   "type": "split",
+   "eyebrow": "What it cannot do",
+   "h2": "Know the limits before you choose it.",
+   "html": "<ul><li>Trade with customers inside the UAE</li><li>Rent an office or sponsor residence visas</li><li>Replace a licence for an operating business</li></ul><p style=\"margin-top:18px\">If you need visas, an office or local customers, a free-zone or mainland company is the right tool. Many structures use both: an operating company that trades, and a holding vehicle above it.</p>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "Related",
+   "h2": "Often considered together.",
+   "cards": [
+    {
+     "h3": "Structuring",
+     "p": "How holding companies and foundations fit.",
+     "href": "/structuring/"
+    },
+    {
+     "h3": "Will or foundation?",
+     "p": "Compare the two for succession.",
+     "href": "/wills-succession/will-or-foundation/"
+    },
+    {
+     "h3": "Find your structure",
+     "p": "A three-minute selector.",
+     "href": "/find-your-structure/"
+    }
+   ]
+  },
+  {
+   "type": "cta",
+   "title": "Ask whether offshore fits"
+  }
+ ]
+}

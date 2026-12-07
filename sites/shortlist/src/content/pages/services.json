@@ -1,0 +1,70 @@
+{
+ "path": "services",
+ "title": "Services",
+ "description": "Corporate structuring, private client advisory, venture readiness, tax, accounting and governance services in the UAE.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Services",
+   "h1": "Connected services across the whole structure.",
+   "lead": "Most clients need more than one thing: a company, a holding layer, tax filings, a will, clean records. We handle them as one relationship."
+  },
+  {
+   "type": "cards",
+   "eyebrow": "",
+   "h2": "",
+   "cards": [
+    {
+     "tag": "New",
+     "h3": "Wills, Succession & Family Governance",
+     "p": "DIFC and ADGM wills, foundations and family charters, so your assets pass the way you intend.",
+     "href": "/wills-succession/"
+    },
+    {
+     "tag": "",
+     "h3": "Corporate Structuring & Migration",
+     "p": "Formation, holding companies, SPVs, redomiciliation and reorganisation.",
+     "href": "/structuring/corporate-structuring/"
+    },
+    {
+     "tag": "",
+     "h3": "Private Client & Family Advisory",
+     "p": "Wealth structures, foundations and long-term continuity.",
+     "href": "/structuring/private-client/"
+    },
+    {
+     "tag": "",
+     "h3": "Venture Readiness & Structuring",
+     "p": "Investor narrative, model, structure and data room.",
+     "href": "/structuring/venture-readiness/"
+    },
+    {
+     "tag": "",
+     "h3": "Tax, Compliance & Regulatory",
+     "p": "Corporate tax, FTA, AML/goAML and ESR.",
+     "href": "/compliance/tax-regulatory/"
+    },
+    {
+     "tag": "",
+     "h3": "Accounting, Bookkeeping & Reporting",
+     "p": "Bookkeeping, accounts, statements and audit support.",
+     "href": "/compliance/accounting/"
+    },
+    {
+     "tag": "",
+     "h3": "Governance, Fiduciary & Administration",
+     "p": "Resolutions, registers, registered agent and annual monitoring.",
+     "href": "/compliance/governance/"
+    }
+   ]
+  },
+  {
+   "type": "prose",
+   "html": "<h2>How we work</h2>01<h3>Understand</h3><p>We review your structure, objectives and obligations.</p>02<h3>Scope</h3><p>We define the work, documents, deadlines and deliverables.</p>03<h3>Execute</h3><p>We prepare filings, records, reports and correspondence.</p>04<h3>Maintain</h3><p>We keep annual compliance and governance on track.</p>"
+  },
+  {
+   "type": "cta",
+   "title": "Talk to us directly."
+  }
+ ]
+}

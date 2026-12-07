@@ -1,0 +1,26 @@
+---
+import Base from "../../layouts/Base.astro";
+import Enquiry from "../../components/Enquiry.astro";
+import { getCollection } from "astro:content";
+const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - +a.data.updated);
+const topics = [...new Set(guides.map((g) => g.data.topic))];
+---
+<Base title="Guides" description="Plain-English guides to UAE business setup, structuring, wills and corporate tax, written for clients rather than lawyers.">
+  <section class="hero"><div class="wrap">
+    <p class="crumbs"><a href="/">Home</a> / Guides</p>
+    <p class="eyebrow">Guides</p>
+    <h1 class="page-h1">Plain-English guidance on UAE structures.</h1>
+    <p class="lede">Business setup, wills, succession, corporate tax and structuring, written for clients rather than lawyers.</p>
+  </div></section>
+  {topics.map((t, i) => (
+    <section class={i % 2 ? "tint rule" : "rule"}><div class="wrap">
+      <p class="eyebrow">{t}</p>
+      <div class="cards" style="margin-top:8px">
+        {guides.filter((g) => g.data.topic === t).map((g) => (
+          <a class="card" href={`/guides/${g.id}/`}><h3>{g.data.title}</h3><p>{g.data.description}</p><span class="go">Read →</span></a>
+        ))}
+      </div>
+    </div></section>
+  ))}
+  <Enquiry title="Have a question we have not answered?" />
+</Base>

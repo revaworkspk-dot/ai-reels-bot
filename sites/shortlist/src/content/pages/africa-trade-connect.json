@@ -1,0 +1,53 @@
+{
+ "path": "africa-trade-connect",
+ "title": "Africa Trade Connect",
+ "description": "Africa Trade Connect by Shortlist introduces African importers who need long-tenor letters of credit to trade finance partners that accept them.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Africa Trade Connect by Shortlist",
+   "h1": "For African importers who need long-tenor letters of credit.",
+   "lead": "We introduce importers in Kenya, Uganda, Nigeria and Ethiopia to trade finance partners that accept letters of credit with tenors from 180 days to two years."
+  },
+  {
+   "type": "split",
+   "eyebrow": "What we do",
+   "h2": "An introduction, properly prepared.",
+   "html": "<p>Africa Trade Connect is an introducer. We review your transaction, prepare it in the form our partners expect, and make the introduction when it fits.</p><ul><li>For importers of goods into Kenya, Uganda, Nigeria and Ethiopia</li><li>Letter of credit tenors from 180 days to two years</li><li>Transactions from USD 300,000</li><li>Importers pay us no fee</li></ul>"
+  },
+  {
+   "type": "steps",
+   "eyebrow": "How it works",
+   "h2": "Four steps, with clear timing.",
+   "steps": [
+    {
+     "h3": "Tell us about the deal",
+     "p": "Goods, supplier, value, tenor and your bank."
+    },
+    {
+     "h3": "We acknowledge",
+     "p": "Within two business days."
+    },
+    {
+     "h3": "We say whether it fits",
+     "p": "Within five business days."
+    },
+    {
+     "h3": "Introduction",
+     "p": "If it fits, we prepare the file and introduce you."
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Contact",
+   "h2": "Start with a short message.",
+   "html": "<p>Call or WhatsApp <a href=\"https://wa.me/971505663645\">+971 50 566 3645</a>, or write to <a href=\"mailto:enquiries@shortlist.ae\">enquiries@shortlist.ae</a>.</p><p>Africa Trade Connect will have its own website at atc.shortlist.ae.</p>"
+  },
+  {
+   "type": "cta",
+   "title": "Tell us about your transaction",
+   "text": "Send a short enquiry with the goods, value and tenor. We acknowledge within two business days."
+  }
+ ]
+}

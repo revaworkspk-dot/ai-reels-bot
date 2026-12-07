@@ -1,0 +1,25 @@
+---
+import Base from "../../layouts/Base.astro";
+import { SITE, enquiry } from "../../site.js";
+---
+<Base title="Contact" description="Talk to Shortlist: send a one-minute enquiry, message us on WhatsApp or email. We reply the same working day.">
+  <section class="hero"><div class="wrap">
+    <p class="crumbs"><a href="/">Home</a> / Contact</p>
+    <p class="eyebrow">Contact</p>
+    <h1 class="page-h1">Talk to us.</h1>
+    <p class="lede">Send a one-minute enquiry and an adviser replies the same working day. If you prefer, message us on WhatsApp or write by email.</p>
+    <div class="actions">
+      <a class="btn" href={enquiry("/contact/")}>Send an enquiry</a>
+      <a class="btn ghost" href={SITE.whatsapp}>WhatsApp {SITE.phone}</a>
+    </div>
+  </div></section>
+  <section class="rule"><div class="wrap">
+    <div class="cards" style="margin-top:0">
+      <div class="card"><span class="tag">Enquiry form</span><h3>One minute, recorded properly</h3><p>Your enquiry reaches the right adviser with the details already in front of them.</p><a class="go" href={enquiry("/contact/")}>Open the form →</a></div>
+      <div class="card"><span class="tag">WhatsApp or call</span><h3>{SITE.phone}</h3><p>The fastest way to reach us during UAE working hours.</p><a class="go" href={SITE.whatsapp}>Open WhatsApp →</a></div>
+      <div class="card"><span class="tag">Email</span><h3 style="font-size:1.3rem">enquiries@shortlist.ae</h3><p>For longer messages. Please do not attach identity or financial documents.</p><a class="go" href="mailto:enquiries@shortlist.ae">Write to us →</a></div>
+      <div class="card"><span class="tag">Office</span><h3>Dubai, United Arab Emirates</h3><p>{SITE.legal}, a licensed corporate service provider.</p></div>
+    </div>
+    <p class="note">Please do not send passports, financial statements or legal documents through the form or by email. Once we have spoken, we share a secure way to send documents.</p>
+  </div></section>
+</Base>

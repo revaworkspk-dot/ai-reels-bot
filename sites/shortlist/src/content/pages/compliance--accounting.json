@@ -1,0 +1,72 @@
+{
+ "path": "compliance/accounting",
+ "title": "Accounting, Bookkeeping & Reporting",
+ "description": "Bookkeeping, accounts preparation, management reporting and audit coordination for UAE companies and private structures.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Accounting, Bookkeeping & Reporting",
+   "h1": "Better records create better control.",
+   "lead": "Bookkeeping, accounts preparation, management reporting and audit coordination for UAE companies and private structures."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Accounting, Bookkeeping & Reporting",
+   "h2": "Accounts are more than a filing requirement.",
+   "html": "<p>Accurate books support tax filings, banking relationships, audits, investor reporting and every decision you make.</p><p>We keep records organised and up to date, so year-end is routine rather than a scramble.</p>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "What we do",
+   "h2": "How we help",
+   "cards": [
+    {
+     "tag": "",
+     "h3": "Bookkeeping",
+     "p": "Recording and reconciling transactions monthly or quarterly.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Accounts preparation",
+     "p": "Annual accounts for companies, holding entities and foundations.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Management reporting",
+     "p": "Periodic reports on position, activity and obligations.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Financial statements",
+     "p": "Prepared for compliance, audit, tax or governance purposes.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Audit coordination",
+     "p": "Documents, schedules and communication with your auditors.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Year-round support",
+     "p": "Records kept current so tax and audit deadlines are met.",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Who it’s for",
+   "h2": "Who we support",
+   "html": "<ul><li>UAE operating companies</li><li>Holding companies and SPVs</li><li>Foundations and private structures</li><li>SMEs and founder-led businesses</li><li>Family-owned businesses</li></ul>"
+  },
+  {
+   "type": "cta",
+   "title": "Organise your accounts"
+  }
+ ]
+}

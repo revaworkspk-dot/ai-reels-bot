@@ -5,7 +5,23 @@ const guides = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/guides" }),
   schema: z.object({
     title: z.string(), description: z.string(), topic: z.string(), lesson: z.string(),
-    takeaways: z.array(z.string()), updated: z.coerce.date(), reel: z.string().optional(),
+    takeaways: z.array(z.string()).optional(), updated: z.coerce.date(), reel: z.string().optional(),
   }),
 });
-export const collections = { guides };
+// One JSON file per page: a list of blocks rendered by src/components/Blocks.astro.
+const card = z.object({ tag: z.string().optional(), h3: z.string(), p: z.string().optional(), href: z.string().optional() });
+const block = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("hero"), eyebrow: z.string().optional(), h1: z.string(), lead: z.string().optional() }),
+  z.object({ type: z.literal("split"), eyebrow: z.string().optional(), h2: z.string(), html: z.string() }),
+  z.object({ type: z.literal("cards"), eyebrow: z.string().optional(), h2: z.string().optional(), cards: z.array(card) }),
+  z.object({ type: z.literal("prose"), html: z.string() }),
+  z.object({ type: z.literal("steps"), eyebrow: z.string().optional(), h2: z.string(), steps: z.array(z.object({ h3: z.string(), p: z.string() })) }),
+  z.object({ type: z.literal("photo"), id: z.string(), caption: z.string().optional() }),
+  z.object({ type: z.literal("diagram"), id: z.string(), eyebrow: z.string().optional(), h2: z.string().optional(), caption: z.string().optional() }),
+  z.object({ type: z.literal("cta"), title: z.string().optional(), text: z.string().optional() }),
+]);
+const pages = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/pages" }),
+  schema: z.object({ path: z.string(), title: z.string(), description: z.string().optional().default(""), blocks: z.array(block) }),
+});
+export const collections = { guides, pages };

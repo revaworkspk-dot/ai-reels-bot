@@ -1,0 +1,56 @@
+{
+ "path": "setup/golden-visa",
+ "title": "Golden visa",
+ "description": "The UAE golden visa: who it is for, the main routes and what each asks for.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Business setup · Residence",
+   "h1": "The golden visa: long-term residence that does not depend on an employer.",
+   "lead": "A renewable long-term residence visa for investors, founders and people with specialist skills, with the right to sponsor family."
+  },
+  {
+   "type": "split",
+   "eyebrow": "What it gives you",
+   "h2": "Residence in your own name.",
+   "html": "<p>A golden visa is a long-term, renewable UAE residence visa. The holder sponsors themselves, so residence does not end when a job or a company licence does. Family members can be sponsored under it.</p><p class=\"note\">General guidance, not legal or tax advice. Rules differ by emirate, zone and activity, and they change. We confirm the position for your case before you commit.</p>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "Main routes",
+   "h2": "Which category applies to you.",
+   "cards": [
+    {
+     "h3": "Property investors",
+     "p": "For owners of UAE property that meets the value threshold set by the authorities.",
+     "href": ""
+    },
+    {
+     "h3": "Business owners and founders",
+     "p": "For investors in UAE companies and founders of qualifying projects.",
+     "href": ""
+    },
+    {
+     "h3": "Specialists and professionals",
+     "p": "For skilled professionals and specialists who meet the criteria for their field.",
+     "href": ""
+    },
+    {
+     "h3": "Other categories",
+     "p": "Including outstanding students and other groups defined by the authorities.",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "What we do",
+   "h2": "We confirm the route, then prepare the file.",
+   "html": "<ul><li>Check which category you qualify under today</li><li>List the exact documents and valuations needed</li><li>Prepare and submit the application</li><li>Handle medical, Emirates ID and family visas</li></ul><p style=\"margin-top:18px\">Criteria and thresholds are set by the authorities and are updated from time to time. We check the current position before you rely on it.</p>"
+  },
+  {
+   "type": "cta",
+   "title": "Check your golden visa route"
+  }
+ ]
+}

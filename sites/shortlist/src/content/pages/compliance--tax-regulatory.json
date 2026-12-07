@@ -1,0 +1,72 @@
+{
+ "path": "compliance/tax-regulatory",
+ "title": "Tax, Compliance & Regulatory",
+ "description": "Corporate tax, FTA matters, AML/goAML, economic substance and authority correspondence for UAE businesses and structures.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Tax, Compliance & Regulatory",
+   "h1": "Stay compliant without losing focus on the business.",
+   "lead": "Corporate tax, FTA matters, AML/goAML, economic substance and authority correspondence for UAE businesses and structures."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Tax, Compliance & Regulatory",
+   "h2": "Deadlines, records and filings, handled.",
+   "html": "<p>UAE tax and regulatory obligations now apply to most companies and many holding structures. Missed deadlines and weak records create avoidable penalties.</p><p>We help you understand what applies, gather the right information and keep filings moving.</p>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "What we do",
+   "h2": "How we help",
+   "cards": [
+    {
+     "tag": "",
+     "h3": "Corporate tax",
+     "p": "Registration, return preparation and filing coordination.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "FTA support",
+     "p": "Submissions, clarifications, updates and correspondence with the Federal Tax Authority.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "AML / goAML",
+     "p": "Registration, policies and records for businesses in scope.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Economic substance",
+     "p": "Assessments and supporting documentation where required.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Compliance health check",
+     "p": "A review to find missing filings, weak records and upcoming obligations.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Authority notices",
+     "p": "Responding to notices and penalty matters, with supporting documents.",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Who it’s for",
+   "h2": "Coverage",
+   "html": "<ul><li>Corporate tax</li><li>FTA registration and filings</li><li>AML / goAML</li><li>Economic substance</li><li>Annual returns and renewals</li><li>Authority notices and correspondence</li></ul>"
+  },
+  {
+   "type": "cta",
+   "title": "Request a compliance review"
+  }
+ ]
+}

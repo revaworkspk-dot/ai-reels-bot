@@ -1,0 +1,62 @@
+{
+ "path": "wills-succession",
+ "title": "Wills, Succession & Family Governance",
+ "description": "DIFC and ADGM wills, foundations and family governance for UAE residents and investors.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Wills & Succession",
+   "h1": "Decide what happens to your UAE assets.",
+   "lead": "Without a registered will, UAE assets can be frozen and pass under default rules you may not have chosen. We help you put the right arrangements on record."
+  },
+  {
+   "type": "cards",
+   "eyebrow": "",
+   "h2": "",
+   "cards": [
+    {
+     "tag": "",
+     "h3": "DIFC Wills",
+     "p": "Court-registered wills covering your UAE estate, guardianship and business assets.",
+     "href": "/wills-succession/difc-wills/"
+    },
+    {
+     "tag": "",
+     "h3": "ADGM Wills",
+     "p": "Wills registered with the ADGM Courts in Abu Dhabi.",
+     "href": "/wills-succession/adgm-wills/"
+    },
+    {
+     "tag": "",
+     "h3": "Family Governance",
+     "p": "Charters, councils and succession plans for the family behind the assets.",
+     "href": "/wills-succession/family-governance/"
+    },
+    {
+     "tag": "",
+     "h3": "Will or Foundation?",
+     "p": "How the two compare, and when to use both.",
+     "href": "/wills-succession/will-or-foundation/"
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Why it matters",
+   "h2": "A will is the simplest protection most people don’t have.",
+   "html": "<p>If someone dies without a registered will in the UAE, bank accounts can be frozen and property and company shares can take a long time to transfer. Children may not have a guardian you chose.</p><p>A DIFC or ADGM will lets eligible individuals set out who inherits and who looks after their children, under a clear, English-language process. For larger or more complex estates, a foundation can sit alongside the will.</p>"
+  },
+  {
+   "type": "prose",
+   "html": "<h2>How it works</h2>01<h3>Consultation</h3><p>We understand your assets, family and goals.</p>02<h3>Recommendation</h3><p>Will, foundation or both, and which jurisdiction fits.</p>03<h3>Preparation</h3><p>Drafting coordinated and reviewed by qualified counsel where required.</p>04<h3>Registration</h3><p>Signing and registration with the relevant court, then safe-keeping and updates.</p>"
+  },
+  {
+   "type": "prose",
+   "html": "<p class=\"note\">Shortlist Consultancy FZE is a licensed corporate service provider, not a law firm. We prepare, coordinate and register documents; legal drafting is reviewed by qualified counsel where required. Nothing on this website is legal, tax or financial advice.</p>"
+  },
+  {
+   "type": "cta",
+   "title": "Talk to us about your will"
+  }
+ ]
+}

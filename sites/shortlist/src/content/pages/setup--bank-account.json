@@ -1,0 +1,52 @@
+{
+ "path": "setup/bank-account",
+ "title": "Business bank account",
+ "description": "Opening a UAE business bank account for a new company: what banks ask and how to prepare.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Business setup · Banking",
+   "h1": "The licence takes days. The bank account is where setups stall.",
+   "lead": "Banks decide on the file in front of them. We prepare it properly, so the first application is the one that goes through."
+  },
+  {
+   "type": "split",
+   "eyebrow": "What banks look at",
+   "h2": "They are assessing risk, not paperwork.",
+   "html": "<p>A UAE bank wants to understand who owns the company, what it will actually do, where money will come from and go to, and whether that matches the licence.</p><ul><li>Owners and controllers, with identification</li><li>The licensed activity and how the business earns</li><li>Expected turnover and the countries you will deal with</li><li>Main customers and suppliers</li><li>Source of the funds going into the company</li><li>Evidence of substance: office, website, contracts, track record</li></ul><p class=\"note\">General guidance, not legal or tax advice. Rules differ by emirate, zone and activity, and they change. We confirm the position for your case before you commit.</p>"
+  },
+  {
+   "type": "steps",
+   "eyebrow": "How we help",
+   "h2": "Prepared once, properly.",
+   "steps": [
+    {
+     "h3": "Match",
+     "p": "Banks suited to your activity, countries and size."
+    },
+    {
+     "h3": "Prepare",
+     "p": "Company profile, ownership chart and supporting documents."
+    },
+    {
+     "h3": "Submit",
+     "p": "Application and the bank's questions handled with you."
+    },
+    {
+     "h3": "After opening",
+     "p": "Signatories, online banking and record-keeping set up."
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Common reasons for delay",
+   "h2": "Most are avoidable.",
+   "html": "<ul><li>The stated activity does not match the licence</li><li>No clear explanation of where funds come from</li><li>Customers or suppliers in higher-risk countries, unexplained</li><li>Owners not available for the bank's meeting</li><li>A new company with nothing to show it is real</li></ul>"
+  },
+  {
+   "type": "cta",
+   "title": "Prepare your bank file with us"
+  }
+ ]
+}

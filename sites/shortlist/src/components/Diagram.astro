@@ -1,0 +1,61 @@
+---
+// Hand-drawn line diagrams (no icon kits). Text is live SVG text in the site fonts.
+const { id, caption } = Astro.props;
+const N = "#0f1e3d", G = "#b08d57", GD = "#7a6033", L = "#e4dfd3", C = "#fbf7ee", M = "#5c667d";
+---
+<figure class="diagram">
+  <div class="scroll">
+  {id === "structure" && (
+    <svg viewBox="0 0 960 470" role="img" aria-label="A typical structure: the family and its foundation own a holding company, which owns the operating companies and a property company. A will covers personal assets.">
+      <g fill="none" stroke={G} stroke-width="1.5">
+        <path d="M480 78 V118" /><path d="M480 196 V236" /><path d="M480 314 V342 H170 V366 M480 342 V366 M480 342 H790 V366" />
+        <path d="M640 48 H742" stroke-dasharray="4 5" />
+      </g>
+      <g font-family="var(--sans)" text-anchor="middle">
+        <rect x="320" y="18" width="320" height="60" fill={N} /><text x="480" y="44" fill="#fff" font-size="17" font-family="var(--serif)">Founder and family</text><text x="480" y="64" fill="#c9d0e0" font-size="12">the people behind the structure</text>
+        <rect x="742" y="22" width="196" height="52" fill="#fff" stroke={G} stroke-dasharray="4 5" /><text x="840" y="44" fill={N} font-size="15" font-family="var(--serif)">Registered will</text><text x="840" y="62" fill={M} font-size="11.5">personal assets, guardianship</text>
+        <rect x="320" y="118" width="320" height="78" fill={C} stroke={N} /><text x="480" y="148" fill={N} font-size="19" font-family="var(--serif)">Foundation</text><text x="480" y="169" fill={M} font-size="12.5">DIFC or ADGM · holds the assets for the</text><text x="480" y="185" fill={M} font-size="12.5">family and keeps them together</text>
+        <rect x="320" y="236" width="320" height="78" fill="#fff" stroke={N} /><text x="480" y="266" fill={N} font-size="19" font-family="var(--serif)">Holding company</text><text x="480" y="287" fill={M} font-size="12.5">owns the shares · separates assets</text><text x="480" y="303" fill={M} font-size="12.5">from trading risk</text>
+        <g>
+          <rect x="40" y="366" width="260" height="78" fill="#fff" stroke={L} /><text x="170" y="398" fill={N} font-size="17" font-family="var(--serif)">Operating company</text><text x="170" y="420" fill={M} font-size="12.5">mainland · trades in the UAE</text>
+          <rect x="350" y="366" width="260" height="78" fill="#fff" stroke={L} /><text x="480" y="398" fill={N} font-size="17" font-family="var(--serif)">Operating company</text><text x="480" y="420" fill={M} font-size="12.5">free zone · trades overseas</text>
+          <rect x="660" y="366" width="260" height="78" fill="#fff" stroke={L} /><text x="790" y="398" fill={N} font-size="17" font-family="var(--serif)">Property company</text><text x="790" y="420" fill={M} font-size="12.5">holds real estate, nothing else</text>
+        </g>
+      </g>
+    </svg>
+  )}
+  {id === "reach" && (
+    <svg viewBox="0 0 960 330" role="img" aria-label="Where each licence lets you trade. A mainland company can sell on the mainland, in free zones and overseas. A free-zone company can sell in its zone and overseas, and on the mainland only through a distributor, a branch or a mainland licence.">
+      <g font-family="var(--sans)">
+        <g text-anchor="middle" fill={GD} font-size="12" font-weight="600" letter-spacing="1.6">
+          <text x="420" y="34">UAE MAINLAND</text><text x="640" y="34">FREE ZONES</text><text x="850" y="34">OVERSEAS</text>
+        </g>
+        <g stroke={L}><path d="M30 56 H930 M30 176 H930 M30 296 H930" /><path d="M310 20 V296 M530 20 V296 M750 20 V296" stroke-dasharray="3 5" /></g>
+        <text x="30" y="108" fill={N} font-size="22" font-family="var(--serif)">Mainland company</text><text x="30" y="132" fill={M} font-size="12.5">licensed by the emirate</text>
+        <text x="30" y="228" fill={N} font-size="22" font-family="var(--serif)">Free-zone company</text><text x="30" y="252" fill={M} font-size="12.5">licensed by its zone</text>
+        <g fill={N}><circle cx="420" cy="116" r="11" /><circle cx="640" cy="116" r="11" /><circle cx="850" cy="116" r="11" /><circle cx="640" cy="228" r="11" /><circle cx="850" cy="228" r="11" /></g>
+        <circle cx="420" cy="222" r="11" fill="#fff" stroke={G} stroke-width="2" stroke-dasharray="3 3" />
+        <g text-anchor="middle" fill={M} font-size="12"><text x="420" y="150">directly</text><text x="640" y="150">directly</text><text x="850" y="150">directly</text><text x="640" y="262">directly</text><text x="850" y="262">directly</text>
+          <text x="420" y="254" fill={GD}>only via a distributor,</text><text x="420" y="270" fill={GD}>a branch or a licence</text></g>
+      </g>
+    </svg>
+  )}
+  {id === "year" && (
+    <svg viewBox="0 0 960 300" role="img" aria-label="A compliance year: licence renewal once a year, VAT returns each quarter, bookkeeping every month, the corporate tax return within nine months of the year end, and visa renewals as they fall due.">
+      <g font-family="var(--sans)">
+        <g fill={M} font-size="11.5" text-anchor="middle">{["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m, i) => <text x={210 + i * 62} y="28">{m}</text>)}</g>
+        <g stroke={L}>{Array.from({ length: 13 }, (_, i) => <path d={`M${179 + i * 62} 38 V280`} />)}</g>
+        {[["Bookkeeping", "every month"], ["VAT returns", "each quarter, if registered"], ["Corporate tax return", "within 9 months of year end"], ["Licence renewal", "once a year"], ["Visas and IDs", "as each one falls due"]].map(([a, b], i) => (
+          <g><text x="20" y={66 + i * 50} fill={N} font-size="16" font-family="var(--serif)">{a}</text><text x="20" y={83 + i * 50} fill={M} font-size="11">{b}</text></g>
+        ))}
+        <g fill={N}>{Array.from({ length: 12 }, (_, i) => <circle cx={210 + i * 62} cy="66" r="4" />)}</g>
+        <g fill={N}>{[0, 3, 6, 9].map((i) => <rect x={198 + i * 62} y="108" width="24" height="14" />)}</g>
+        <rect x="179" y="158" width={62 * 9} height="14" fill={C} stroke={G} /><rect x={179 + 62 * 8.4} y="154" width="22" height="22" fill={G} />
+        <rect x={198 + 62 * 4} y="208" width="24" height="14" fill={N} />
+        <g fill="none" stroke={G} stroke-width="2">{[1, 5, 10].map((i) => <circle cx={210 + i * 62} cy="265" r="7" />)}</g>
+      </g>
+    </svg>
+  )}
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

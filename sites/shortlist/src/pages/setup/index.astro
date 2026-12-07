@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Enquiry from "../../components/Enquiry.astro";
+import Diagram from "../../components/Diagram.astro";
 ---
 <Base title="UAE business setup: mainland and free zone" description="How to set up a company in the UAE: mainland or free zone, what each allows, the steps, the documents and what happens after the licence.">
   <section class="hero">
@@ -33,6 +34,7 @@ import Enquiry from "../../components/Enquiry.astro";
           </tbody>
         </table>
       </div>
+      <Diagram id="reach" caption="Where each licence lets you sell. Goods sold to mainland customers need a mainland-licensed route; services vary by zone and activity." />
       <p class="note">Rules differ by emirate, zone and activity, and they change. This page is general guidance, not legal or tax advice. We confirm the position for your exact activity before you commit.</p>
     </div>
   </section>
@@ -69,12 +71,15 @@ import Enquiry from "../../components/Enquiry.astro";
 
   <section>
     <div class="wrap">
-      <p class="eyebrow">Also part of setup</p>
-      <h2>What usually comes with the licence.</h2>
+      <p class="eyebrow">Business setup</p>
+      <h2>Go deeper on each part.</h2>
       <div class="cards">
-        <a class="card" href="/setup/golden-visa/"><span class="tag">Residence</span><h3>Golden visa</h3><p>Long-term residence for investors, founders and specialists, and what each route asks for.</p></a>
-        <a class="card" href="/setup/bank-account/"><span class="tag">Banking</span><h3>Business bank account</h3><p>What banks ask a new company, and how to prepare the file so it is not declined.</p></a>
-        <a class="card" href="/guides/free-zone-company-mainland-trade/"><span class="tag">Guide</span><h3>Can a free-zone company trade on the mainland?</h3><p>The three routes that allow it, and how to choose before you set up.</p></a>
+        <a class="card" href="/setup/mainland/"><span class="tag">Licence</span><h3>Mainland setup</h3><p>For businesses whose customers are in the UAE.</p><span class="go">Read more →</span></a>
+        <a class="card" href="/setup/free-zone/"><span class="tag">Licence</span><h3>Free-zone setup</h3><p>Choosing the zone for what you do, not for the price list.</p><span class="go">Read more →</span></a>
+        <a class="card" href="/setup/offshore/"><span class="tag">Holding</span><h3>Offshore company</h3><p>A vehicle for holding assets. It does not trade in the UAE.</p><span class="go">Read more →</span></a>
+        <a class="card" href="/setup/golden-visa/"><span class="tag">Residence</span><h3>Golden visa</h3><p>Long-term residence in your own name, and what each route asks for.</p><span class="go">Read more →</span></a>
+        <a class="card" href="/setup/bank-account/"><span class="tag">Banking</span><h3>Business bank account</h3><p>What banks ask a new company, and how to prepare the file.</p><span class="go">Read more →</span></a>
+        <a class="card" href="/guides/free-zone-company-mainland-trade/"><span class="tag">Guide</span><h3>Can a free-zone company trade on the mainland?</h3><p>The three routes that allow it.</p><span class="go">Read more →</span></a>
       </div>
     </div>
   </section>

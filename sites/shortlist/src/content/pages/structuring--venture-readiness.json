@@ -1,0 +1,72 @@
+{
+ "path": "structuring/venture-readiness",
+ "title": "Venture Readiness & Structuring",
+ "description": "Investor narrative, financial model, entity structure, due-diligence records and post-investment administration for founders raising capital.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Venture Readiness & Structuring",
+   "h1": "Prepare the company behind the pitch.",
+   "lead": "Investor narrative, financial model, entity structure, due-diligence records and post-investment administration for founders raising capital."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Venture Readiness & Structuring",
+   "h2": "A polished deck is not enough.",
+   "html": "<p>Investors look past the presentation to the financial assumptions, ownership, legal documents, governance and the quality of your records.</p><p>We line these up so the story you tell is backed by a company that is organised and ready for scrutiny. Funding outcomes cannot be guaranteed; regulated legal or investment services are delivered by authorised professionals under a separate scope.</p>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "What we do",
+   "h2": "How we help",
+   "cards": [
+    {
+     "tag": "",
+     "h3": "Investor narrative",
+     "p": "Business model, traction, funding need and use of funds, framed as an investment case.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Pitch materials",
+     "p": "Deck, executive summary, key metrics and investor Q&A.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Financial model",
+     "p": "Forecasts, runway, funding scenarios and cap-table modelling.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Entity structuring",
+     "p": "DIFC or ADGM holding company above your operating company, as investors expect.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Data room",
+     "p": "Corporate, financial, legal and tax records organised for due diligence.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Post-investment admin",
+     "p": "Investor reporting, board records, cap table and compliance calendar.",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Who it’s for",
+   "h2": "Who it’s for",
+   "html": "<ul><li>Founders preparing a pre-seed to Series A raise</li><li>Companies whose records need tidying before due diligence</li><li>Founders moving a company into DIFC or ADGM ahead of investment</li></ul>"
+  },
+  {
+   "type": "cta",
+   "title": "Build an investor-ready company"
+  }
+ ]
+}

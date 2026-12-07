@@ -1,0 +1,52 @@
+{
+ "path": "structuring",
+ "title": "Structuring and private client",
+ "description": "Holding companies, foundations and ownership structures for founders and families in the UAE.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Structuring",
+   "h1": "Ownership that is clear today and still works in twenty years.",
+   "lead": "Holding companies, foundations and investor-ready structures, set up with compliance and succession in mind from the first day."
+  },
+  {
+   "type": "diagram",
+   "id": "structure",
+   "eyebrow": "How the pieces fit",
+   "h2": "One structure, each part doing one job.",
+   "caption": "An illustration, not a recommendation. The right structure depends on your assets, family and plans."
+  },
+  {
+   "type": "cards",
+   "eyebrow": "What we do",
+   "h2": "Three kinds of structuring work.",
+   "cards": [
+    {
+     "h3": "Corporate structuring and migration",
+     "p": "Formation, holding companies, SPVs, redomiciliation and reorganisation.",
+     "href": "/structuring/corporate-structuring/"
+    },
+    {
+     "h3": "Private client and family",
+     "p": "Wealth structures, foundations and long-term continuity.",
+     "href": "/structuring/private-client/"
+    },
+    {
+     "h3": "Venture readiness",
+     "p": "Investor narrative, model, structure and data room.",
+     "href": "/structuring/venture-readiness/"
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "When to look at it",
+   "h2": "Structures rarely fail at setup. They fail when life changes.",
+   "html": "<ul><li>A partner or investor is coming in</li><li>You own several companies personally</li><li>Property or investments sit inside a trading company</li><li>You have not planned what happens after you</li><li>Nobody owns the compliance calendar</li></ul><p style=\"margin-top:18px\"><a href=\"/guides/review-your-structure/\">Five signs it is time to review your structure</a></p>"
+  },
+  {
+   "type": "cta",
+   "title": "Discuss your structure"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+---
+// A real-place photograph in the site's one treatment (navy duotone). Entries live in src/photos.json:
+// { "<id>": { "src": "/photos/x.jpg", "alt": "...", "credit": "Name, CC BY-SA 4.0", "source": "https://..." } }
+// An id with no entry renders nothing, so pages can name a photo before it has been sourced.
+import photos from "../photos.json";
+const { id, caption } = Astro.props;
+const p = photos[id];
+---
+{p && (
+  <figure class="photo">
+    <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
+    <figcaption><span>{caption || p.alt}</span><a href={p.source} rel="noopener">Photo: {p.credit}</a></figcaption>
+  </figure>
+)}

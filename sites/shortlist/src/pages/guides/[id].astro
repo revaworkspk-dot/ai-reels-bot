@@ -22,10 +22,12 @@ const date = g.data.updated.toLocaleDateString("en-GB", { day: "numeric", month:
   <section style="padding-top:8px">
     <div class="wrap">
       <article class="prose"><Content /></article>
-      <aside class="takeaways">
-        <h2>In short</h2>
-        <ul class="checks">{g.data.takeaways.map((t) => <li>{t}</li>)}</ul>
-      </aside>
+      {g.data.takeaways && (
+        <aside class="takeaways">
+          <h2>In short</h2>
+          <ul class="checks">{g.data.takeaways.map((t) => <li>{t}</li>)}</ul>
+        </aside>
+      )}
       <p class="note">General guidance, not legal or tax advice. Rules differ by emirate, zone and activity, and they change. Confirm the position for your activity before relying on it.</p>
     </div>
   </section>

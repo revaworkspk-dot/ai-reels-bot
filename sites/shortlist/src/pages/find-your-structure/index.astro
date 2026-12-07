@@ -1,0 +1,76 @@
+---
+// The structure selector, carried over from the current site: same questions and scoring (public/js/find-your-structure.js),
+// restyled. Results are sent to WhatsApp with the answers included.
+import Base from "../../layouts/Base.astro";
+import { SITE } from "../../site.js";
+---
+<Base title="Find your structure" description="Answer a few questions about your goals, assets and family, and see which UAE structures fit. About three minutes.">
+  <section class="hero fys"><div class="wrap" style="max-width:860px">
+    <div id="intro">
+      <p class="eyebrow">Structure selector</p>
+      <h1 class="page-h1">Find the right UAE structure.</h1>
+      <p class="lede">Answer a few questions about your goals, assets and family. We suggest the structures that fit, then you can talk them through with us on WhatsApp. It takes about three minutes.</p>
+      <div class="actions"><button class="btn" id="start">Start</button></div>
+    </div>
+    <div id="quiz" hidden>
+      <div class="fys-card">
+        <div class="meta"><span id="count"></span><span id="section"></span></div>
+        <div class="track"><div class="fill" id="fill"></div></div>
+        <p class="q" id="qtext"></p>
+        <p class="hint" id="qhint"></p>
+        <div class="opts" id="opts"></div>
+        <div class="fys-nav"><button class="btn ghost" id="back">Back</button><button class="btn" id="next">Next</button></div>
+      </div>
+    </div>
+    <div id="results" hidden>
+      <p class="eyebrow">Your results</p>
+      <h1 class="page-h1">Structures that fit you</h1>
+      <p class="lede">Based on your answers, these are the options worth discussing, ranked by fit. Most clients end up combining two or three.</p>
+      <div id="combo"></div>
+      <div class="result" id="list"></div>
+      <div class="fys-cta">
+        <div><h2 style="font-size:2rem">Discuss your options</h2>
+          <p style="margin:8px 0 0">Send us your results on WhatsApp. Your answers are included, so you will not need to repeat yourself.</p>
+          <p style="margin:8px 0 0;font-size:.88rem;color:var(--muted)">WhatsApp: {SITE.phone}</p></div>
+        <a class="btn" id="wa" href="#">Discuss on WhatsApp</a>
+      </div>
+      <div style="margin-top:20px"><button class="btn ghost" id="restart">Start again</button></div>
+      <p class="note">This tool gives an indication only. It is not legal, tax or financial advice, and eligibility rules (for example for DIFC and ADGM wills) are confirmed on a call. Shortlist is a licensed corporate service provider, not a law firm; legal drafting is reviewed by qualified counsel where required.</p>
+    </div>
+  </div></section>
+  <script is:inline src="/js/find-your-structure.js"></script>
+</Base>
+<style is:global>
+.fys { min-height: 70vh; }
+.fys button { cursor: pointer; font-family: var(--sans); }
+.fys button:disabled { opacity: .4; cursor: not-allowed; }
+.fys-card { background: #fff; border: 1px solid var(--line); padding: clamp(22px, 4vw, 38px); }
+.fys .meta { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); margin-bottom: 14px; letter-spacing: .04em; }
+.fys .track { height: 3px; background: var(--line); margin-bottom: 28px; } .fys .fill { height: 3px; background: var(--gold); transition: width .3s; }
+.fys .q { font: 500 clamp(1.5rem, 3.4vw, 2rem)/1.2 var(--serif); color: var(--navy); margin: 0 0 6px; }
+.fys .hint { font-size: .88rem; color: var(--muted); margin: 0 0 22px; }
+.fys .opts { display: grid; gap: 10px; }
+.fys .opt { display: flex; align-items: center; gap: 14px; text-align: left; min-height: 56px; padding: 12px 18px; border: 1px solid var(--line); background: #fff; font-size: 1rem; color: var(--navy); border-radius: 2px; }
+.fys .opt:hover { border-color: var(--gold); }
+.fys .opt[aria-pressed="true"] { border-color: var(--navy); background: var(--cream-2); }
+.fys .box { width: 20px; height: 20px; flex: none; border: 1.5px solid #b9b3a5; display: grid; place-items: center; }
+.fys .radio .box { border-radius: 50%; }
+.fys .opt[aria-pressed="true"] .box { background: var(--navy); border-color: var(--navy); }
+.fys .opt[aria-pressed="true"] .box::after { content: ""; width: 8px; height: 8px; background: #fff; }
+.fys .radio .opt[aria-pressed="true"] .box::after { border-radius: 50%; }
+.fys .otherbox { display: grid; gap: 8px; margin-top: 6px; font-size: .88rem; color: var(--muted); }
+.fys .otherbox input { min-height: 52px; padding: 0 16px; border: 1px solid var(--navy); font: inherit; font-size: 1rem; color: var(--navy); }
+.fys-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+.fys .result { display: grid; gap: 16px; margin-top: 32px; }
+.fys .res { background: #fff; border: 1px solid var(--line); padding: 28px; }
+.fys .res.top { border-color: var(--gold); }
+.fys .res-h { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.fys .res h3 { font-size: 1.6rem; }
+.fys .tag { font: 600 .7rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; padding: 6px 10px; background: var(--cream); color: var(--gold-d); white-space: nowrap; }
+.fys .res p { margin: 10px 0 0; } .fys .res ul { margin: 14px 0 0; padding-left: 18px; font-size: .95rem; }
+.fys .combo { background: var(--navy); color: #fff; padding: 32px; margin-top: 32px; }
+.fys .combo h2 { color: #fff; font-size: 2rem !important; font-family: var(--serif); font-weight: 500; }
+.fys .combo p { color: #c8cedb; margin: 10px 0 0; }
+.fys .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; } .fys .chip { padding: 8px 14px; background: rgba(255,255,255,.1); font-size: .88rem; }
+.fys-cta { background: var(--cream); padding: clamp(22px, 4vw, 36px); margin-top: 32px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+</style>

@@ -9,5 +9,16 @@ shortlist.ae is a separate hand-uploaded Cloudflare Pages project and stays unto
   topic, lesson, takeaways, updated, optional reel number).
 - `npm install`, `npm run dev` (local), `npm run build` (output in `dist/`).
 
-Built so far: home, `/setup/`, one guide. Other navigation links are placeholders until phase 2.
-Facts on setup pages and guides are general guidance and need the owner's review before going live.
+- `src/content/pages/*.json`: one file per page, a list of blocks (hero, split, cards, steps, prose, diagram, photo, cta)
+  rendered by `src/components/Blocks.astro`. Pages carried over from the old site keep the owner's wording.
+- `src/components/Diagram.astro`: the hand-drawn diagrams (`structure`, `reach`, `year`).
+- `src/components/Photo.astro` + `src/photos.json`: real-place photos with credit and licence. **Empty for now**:
+  Wikimedia Commons rate-limited the build session on 7 Dec 2026. Pages may name a photo id before it exists.
+- `public/_redirects`: every old `.html` address to its new page (Cloudflare Pages format).
+- `public/js/find-your-structure.js`: the structure selector's questions and scoring, carried over unchanged.
+
+Built: 34 pages - home, business setup (hub + mainland, free zone, offshore, golden visa, bank account), structuring,
+wills and succession, compliance, Africa Trade Connect, guides (5), selector, about, who we help, contact, legal.
+Owner rules: no generic or AI-looking fonts or visuals; real place photography and drawn diagrams only; no prices.
+Before going live: owner review of setup facts; counsel review of the privacy notice and terms (drafts; the old
+site had placeholders); photos; ATC wording follows the rules in the private ATC handover (introducer only).

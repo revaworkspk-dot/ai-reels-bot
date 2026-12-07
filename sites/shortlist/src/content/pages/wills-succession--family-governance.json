@@ -1,0 +1,70 @@
+{
+ "path": "wills-succession/family-governance",
+ "title": "Family Governance",
+ "description": "Family charters, council frameworks and succession plans that set out who decides, who benefits and how the next generation is brought in.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Family Governance",
+   "h1": "Clear rules for the family behind the assets.",
+   "lead": "Family charters, council frameworks and succession plans that set out who decides, who benefits and how the next generation is brought in."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Why it matters",
+   "h2": "Structures fail when families disagree.",
+   "html": "<p>Most succession problems aren&#8217;t legal, they&#8217;re about people. Without agreed rules, even a well-built foundation can stall when decisions are needed.</p><p>A family governance framework records how the family makes decisions, and works alongside your will, foundation or holding structure.</p>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "What we do",
+   "h2": "Governance services",
+   "cards": [
+    {
+     "tag": "",
+     "h3": "Family charter",
+     "p": "Values, roles, decision-making and dispute resolution, written down and agreed.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Council frameworks",
+     "p": "Composition, powers and procedures for a family or foundation council.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Succession plan",
+     "p": "Who takes over what, and when, for family businesses and assets.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Next-generation onboarding",
+     "p": "How younger family members are introduced to roles and responsibilities.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Meeting records",
+     "p": "Minutes and resolutions kept properly over time.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Annual review",
+     "p": "Keeping the framework current as the family changes.",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "type": "prose",
+   "html": "<p class=\"note\">Shortlist Consultancy FZE is a licensed corporate service provider, not a law firm. We prepare, coordinate and register documents; legal drafting is reviewed by qualified counsel where required. Nothing on this website is legal, tax or financial advice.</p>"
+  },
+  {
+   "type": "cta",
+   "title": "Talk to us directly."
+  }
+ ]
+}

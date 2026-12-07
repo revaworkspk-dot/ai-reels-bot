@@ -1,0 +1,52 @@
+---
+// Renders a page's blocks. Sections alternate plain / tinted so long pages keep a rhythm.
+import Enquiry from "./Enquiry.astro";
+import Photo from "./Photo.astro";
+import Diagram from "./Diagram.astro";
+const { blocks, crumbs = [] } = Astro.props;
+const body = blocks.filter((b) => b.type !== "cta");
+const cta = blocks.find((b) => b.type === "cta") || {};
+let n = 0;
+const tone = () => (n++ % 2 ? "tint rule" : "rule");
+---
+{body.map((b) => (
+  b.type === "hero" ? (
+    <section class="hero"><div class="wrap">
+      {crumbs.length > 0 && <p class="crumbs"><a href="/">Home</a>{crumbs.map((c) => <> / {c.href ? <a href={c.href}>{c.label}</a> : c.label}</>)}</p>}
+      {b.eyebrow && <p class="eyebrow">{b.eyebrow}</p>}
+      <h1 class="page-h1">{b.h1}</h1>
+      {b.lead && <p class="lede">{b.lead}</p>}
+      <div class="actions"><a class="btn" href="#enquire">Talk to an adviser</a><a class="btn ghost" href="/find-your-structure/">Find your structure</a></div>
+    </div></section>
+  ) : b.type === "split" ? (
+    <section class={tone()}><div class="wrap split">
+      <div>{b.eyebrow && <p class="eyebrow">{b.eyebrow}</p>}<h2>{b.h2}</h2></div>
+      <div class="rich" set:html={b.html} />
+    </div></section>
+  ) : b.type === "cards" ? (
+    <section class={tone()}><div class="wrap">
+      {b.eyebrow && <p class="eyebrow">{b.eyebrow}</p>}
+      {b.h2 && <h2>{b.h2}</h2>}
+      <div class="cards">
+        {b.cards.map((c) => c.href
+          ? <a class="card" href={c.href}>{c.tag && <span class="tag">{c.tag}</span>}<h3>{c.h3}</h3>{c.p && <p>{c.p}</p>}<span class="go">Read more →</span></a>
+          : <div class="card">{c.tag && <span class="tag">{c.tag}</span>}<h3>{c.h3}</h3>{c.p && <p>{c.p}</p>}</div>)}
+      </div>
+    </div></section>
+  ) : b.type === "steps" ? (
+    <section class="dark"><div class="wrap">
+      {b.eyebrow && <p class="eyebrow">{b.eyebrow}</p>}<h2>{b.h2}</h2>
+      <ol class="steps">{b.steps.map((s) => <li><h3>{s.h3}</h3><p>{s.p}</p></li>)}</ol>
+    </div></section>
+  ) : b.type === "photo" ? (
+    <Photo id={b.id} caption={b.caption} />
+  ) : b.type === "diagram" ? (
+    <section class={tone()}><div class="wrap">
+      {b.eyebrow && <p class="eyebrow">{b.eyebrow}</p>}{b.h2 && <h2>{b.h2}</h2>}
+      <Diagram id={b.id} caption={b.caption} />
+    </div></section>
+  ) : (
+    <section class={tone()}><div class="wrap"><div class="prose rich" set:html={b.html} /></div></section>
+  )
+))}
+<Enquiry title={cta.title && !/^talk to us/i.test(cta.title) ? cta.title : undefined} text={cta.text} />

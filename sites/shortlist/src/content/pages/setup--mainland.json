@@ -1,0 +1,74 @@
+{
+ "path": "setup/mainland",
+ "title": "Mainland company setup",
+ "description": "Setting up a mainland company in the UAE: who licenses it, what it allows, the steps and the documents.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Business setup · Mainland",
+   "h1": "A mainland company, licensed to trade anywhere in the UAE.",
+   "lead": "For businesses whose customers are in the UAE: retail, restaurants, contracting, clinics, professional firms and anyone bidding for government work."
+  },
+  {
+   "type": "split",
+   "eyebrow": "What it gives you",
+   "h2": "No limit on where you sell.",
+   "html": "<p>A mainland company is licensed by the economic department of its emirate. In Dubai that is the Department of Economy and Tourism. It can trade across the UAE and abroad, and take government contracts.</p><p>Most commercial activities now allow full foreign ownership. A short list of strategic activities remains restricted, and regulated activities need approval from their own authority first.</p><p class=\"note\">General guidance, not legal or tax advice. Rules differ by emirate, zone and activity, and they change. We confirm the position for your case before you commit.</p>"
+  },
+  {
+   "type": "steps",
+   "eyebrow": "The process",
+   "h2": "From activity to licence.",
+   "steps": [
+    {
+     "h3": "Activity and legal form",
+     "p": "The licensed activity decides the approvals, the ownership rules and the office you need."
+    },
+    {
+     "h3": "Name and initial approval",
+     "p": "Trade name reserved and initial approval issued by the economic department."
+    },
+    {
+     "h3": "Documents and premises",
+     "p": "Memorandum of association signed, tenancy contract registered."
+    },
+    {
+     "h3": "Licence, then visas",
+     "p": "Licence issued, establishment card, residence visas and Emirates IDs."
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "What to prepare",
+   "h2": "Bring these to the first conversation.",
+   "html": "<ul><li>Passport copies of every owner and manager</li><li>Your planned activity, in a sentence</li><li>Where your customers are</li><li>How many visas you need in year one</li><li>Any regulated element: food, health, education, finance, transport</li></ul>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "Related",
+   "h2": "Compare before you decide.",
+   "cards": [
+    {
+     "h3": "Mainland or free zone",
+     "p": "The differences that matter, side by side.",
+     "href": "/setup/#compare"
+    },
+    {
+     "h3": "Free-zone setup",
+     "p": "When a zone fits better.",
+     "href": "/setup/free-zone/"
+    },
+    {
+     "h3": "Business bank account",
+     "p": "What banks ask a new company.",
+     "href": "/setup/bank-account/"
+    }
+   ]
+  },
+  {
+   "type": "cta",
+   "title": "Check your activity with us"
+  }
+ ]
+}

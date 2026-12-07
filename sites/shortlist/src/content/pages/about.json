@@ -1,0 +1,60 @@
+{
+ "path": "about",
+ "title": "About",
+ "description": "A boutique UAE corporate services firm built around clarity, discretion and execution.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "About Shortlist",
+   "h1": "Clarity, discretion and execution.",
+   "lead": "A boutique UAE corporate services firm for clients whose needs sit between advisory, compliance and administration."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Our background",
+   "h2": "17+ years in UAE corporate services.",
+   "html": "<p>Shortlist was built on more than 17 years of UAE corporate services experience, including seven years setting up companies inside DMCC.</p><p>Many clients don&#8217;t just need a company formed or a return filed. They need the whole picture understood, the right structure set up, and the details followed through year after year. That&#8217;s what we do.</p>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "Values",
+   "h2": "How we work",
+   "cards": [
+    {
+     "tag": "",
+     "h3": "Discretion",
+     "p": "Client matters handled with confidentiality and care.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Clarity",
+     "p": "Complex requirements made understandable and actionable.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Reliability",
+     "p": "Deadlines, records and follow-through.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Long-term thinking",
+     "p": "Structures that stay useful, compliant and adaptable.",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Licensing",
+   "h2": "Who we are, formally.",
+   "html": "<p>Shortlist Consultancy FZE is a licensed corporate service provider based in Dubai. We are not a law firm: where legal advice or drafting is needed, we work with qualified counsel.</p>"
+  },
+  {
+   "type": "cta",
+   "title": "Talk to us directly."
+  }
+ ]
+}

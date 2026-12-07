@@ -1,0 +1,17 @@
+{
+ "path": "privacy-policy",
+ "title": "Privacy notice",
+ "description": "How Shortlist Consultancy FZE collects, uses and protects personal information.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Legal",
+   "h1": "Privacy notice",
+   "lead": "How we collect, use and protect personal information when you contact us or use this website."
+  },
+  {
+   "type": "prose",
+   "html": "<p class=\"note\">Draft for review by qualified counsel before the site goes live.</p><h2>Who we are</h2><p>Shortlist Consultancy FZE, a licensed corporate service provider based in Dubai, United Arab Emirates. Contact: enquiries@shortlist.ae or +971 50 566 3645.</p><h2>What we collect</h2><ul><li>Details you send in an enquiry: name, phone or WhatsApp number, email, company and what you need.</li><li>Messages you send us on WhatsApp, email or phone.</li><li>How you reached us: the page or link you came from.</li><li>Basic, aggregated website statistics. We do not use advertising trackers.</li></ul><h2>How we use it</h2><p>To reply to your enquiry, to prepare a proposal, and, if you become a client, to deliver the service and meet our legal and regulatory duties. We do not sell personal information.</p><h2>Who we share it with</h2><p>Only where needed to deliver a service you have asked for: licensing authorities, banks, registered agents and professional advisers, and the service providers that host our website, forms and messaging.</p><h2>Documents</h2><p>Please do not send passports or financial documents through the website. Once we have spoken, we share a secure route.</p><h2>Keeping and deleting</h2><p>We keep enquiry details for as long as needed to respond and follow up, and client records for the periods the law requires. You can ask us what we hold about you, ask us to correct it, or ask us to delete it where the law allows.</p><h2>Contact</h2><p>Write to enquiries@shortlist.ae about anything in this notice.</p>"
+  }
+ ]
+}

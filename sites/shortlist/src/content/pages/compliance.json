@@ -1,0 +1,52 @@
+{
+ "path": "compliance",
+ "title": "Compliance, accounting and governance",
+ "description": "Corporate tax, VAT, accounting, records and annual governance for UAE companies and structures.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Compliance",
+   "h1": "Deadlines, records and filings, handled.",
+   "lead": "Corporate tax, VAT, accounts and governance for UAE companies, so the structure stays in good standing and you stay focused on the business."
+  },
+  {
+   "type": "diagram",
+   "id": "year",
+   "eyebrow": "A compliance year",
+   "h2": "What falls due, and when.",
+   "caption": "Typical pattern for a UAE company with a calendar financial year. Your dates depend on your licence, tax period and registrations."
+  },
+  {
+   "type": "cards",
+   "eyebrow": "What we do",
+   "h2": "Three services, one calendar.",
+   "cards": [
+    {
+     "h3": "Tax, compliance and regulatory",
+     "p": "Corporate tax, FTA, AML/goAML and ESR.",
+     "href": "/compliance/tax-regulatory/"
+    },
+    {
+     "h3": "Accounting, bookkeeping and reporting",
+     "p": "Bookkeeping, accounts, statements and audit support.",
+     "href": "/compliance/accounting/"
+    },
+    {
+     "h3": "Governance, fiduciary and administration",
+     "p": "Resolutions, registers, registered agent and annual monitoring.",
+     "href": "/compliance/governance/"
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Why it matters now",
+   "h2": "Corporate tax turned bookkeeping into a compliance requirement.",
+   "html": "<p>Since corporate tax arrived, records are no longer a back-office task. Returns are built from the accounts, and penalties follow missing or late filings.</p><p><a href=\"/guides/corporate-tax-records/\">Why your records matter more than ever</a></p>"
+  },
+  {
+   "type": "cta",
+   "title": "Request a compliance review"
+  }
+ ]
+}

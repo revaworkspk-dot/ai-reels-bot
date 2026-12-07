@@ -1,0 +1,38 @@
+{
+ "path": "wills-succession/will-or-foundation",
+ "title": "Will or Foundation?",
+ "description": "How UAE wills and DIFC/ADGM foundations compare for succession planning, and when to use both.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Succession",
+   "h1": "Will or foundation? Often, both.",
+   "lead": "A will and a foundation solve different problems. Here’s how they compare, in general terms."
+  },
+  {
+   "type": "prose",
+   "html": "<table>\n<thead><tr><th></th><th>Will (DIFC / ADGM)</th><th>Foundation (DIFC / ADGM)</th></tr></thead>\n<tbody>\n<tr><td><strong>What it is</strong></td><td>A document saying who inherits and who is guardian</td><td>A legal entity that owns assets for beneficiaries</td></tr>\n<tr><td><strong>When it acts</strong></td><td>After death, through a probate process</td><td>Immediately and continuously, during life and after</td></tr>\n<tr><td><strong>Guardianship of children</strong></td><td>Yes</td><td>No; a will is still needed</td></tr>\n<tr><td><strong>Keeps assets together</strong></td><td>Assets usually pass out to heirs</td><td>Assets stay in one structure, managed by a council</td></tr>\n<tr><td><strong>Setup and running cost</strong></td><td>Lower, mostly one-off</td><td>Higher, with annual administration</td></tr>\n<tr><td><strong>Best for</strong></td><td>Most individuals and families with UAE assets</td><td>Larger estates, family businesses, assets in several countries</td></tr>\n</tbody></table>\n<p class=\"note\">General comparison only. Rules, eligibility and costs vary; we confirm what applies to you.</p>"
+  },
+  {
+   "type": "diagram",
+   "id": "structure",
+   "eyebrow": "How they work together",
+   "h2": "The foundation holds. The will covers the rest.",
+   "caption": "An illustration, not a recommendation."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Our view",
+   "h2": "Why many clients use both",
+   "html": "<p>A foundation holds and manages the main assets, so they don&#8217;t need to pass through probate. A will covers anything held personally and appoints guardians for children.</p><p>Not sure which you need? The structure selector gives you a starting point in about three minutes.</p>"
+  },
+  {
+   "type": "prose",
+   "html": "<p class=\"note\">Shortlist Consultancy FZE is a licensed corporate service provider, not a law firm. We prepare, coordinate and register documents; legal drafting is reviewed by qualified counsel where required. Nothing on this website is legal, tax or financial advice.</p>"
+  },
+  {
+   "type": "cta",
+   "title": "Talk to us directly."
+  }
+ ]
+}

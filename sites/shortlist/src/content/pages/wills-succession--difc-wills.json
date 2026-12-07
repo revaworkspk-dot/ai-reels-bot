@@ -1,0 +1,37 @@
+{
+ "path": "wills-succession/difc-wills",
+ "title": "DIFC Wills",
+ "description": "DIFC Courts’ wills service lets eligible individuals record who inherits their UAE assets and who becomes guardian of their children.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "DIFC Wills",
+   "h1": "A DIFC will, registered and kept on record.",
+   "lead": "DIFC Courts’ wills service lets eligible individuals record who inherits their UAE assets and who becomes guardian of their children."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Overview",
+   "h2": "What a DIFC will can cover",
+   "html": "<p>A DIFC will can typically cover your UAE assets, such as property, bank accounts and company shares, and appoint guardians for minor children.</p><p>Eligibility, the types of will available and current fees are set by the DIFC Courts and change from time to time. We confirm what applies to you on our first call.</p><ul><li>UAE property and bank accounts</li><li>Shares in UAE companies</li><li>Guardianship of children</li><li>Executors to manage the estate</li></ul>"
+  },
+  {
+   "type": "split",
+   "eyebrow": "Our role",
+   "h2": "What we handle",
+   "html": "<p>We gather your information, coordinate drafting and review by qualified counsel where required, book the registration appointment and keep a copy on file for future updates.</p>"
+  },
+  {
+   "type": "prose",
+   "html": "<h2>The process</h2>01<h3>Call</h3><p>We confirm eligibility and what the will should cover.</p>02<h3>Draft</h3><p>Your will is prepared and reviewed with you.</p>03<h3>Register</h3><p>You sign and register it with the DIFC Courts.</p>04<h3>Update</h3><p>We remind you to review it after major life changes.</p>"
+  },
+  {
+   "type": "prose",
+   "html": "<p class=\"note\">Shortlist Consultancy FZE is a licensed corporate service provider, not a law firm. We prepare, coordinate and register documents; legal drafting is reviewed by qualified counsel where required. Nothing on this website is legal, tax or financial advice.</p>"
+  },
+  {
+   "type": "cta",
+   "title": "Talk to us directly."
+  }
+ ]
+}

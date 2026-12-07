@@ -1,0 +1,72 @@
+{
+ "path": "structuring/corporate-structuring",
+ "title": "Corporate Structuring & Migration",
+ "description": "UAE company formation, holding structures, redomiciliation and reorganisation, set up with compliance and governance in mind from day one.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Corporate Structuring & Migration",
+   "h1": "Company structures that support the business, not complicate it.",
+   "lead": "UAE company formation, holding structures, redomiciliation and reorganisation, set up with compliance and governance in mind from day one."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Corporate Structuring & Migration",
+   "h2": "Structure follows the business.",
+   "html": "<p>Founders bring in partners, businesses expand, investors want holding entities, and older structures need simplifying. Each change needs the right vehicle, the right documents and an eye on ongoing obligations.</p><p>We have spent over 17 years setting up and maintaining UAE companies, including seven years inside DMCC itself.</p>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "What we do",
+   "h2": "How we help",
+   "cards": [
+    {
+     "tag": "",
+     "h3": "UAE company formation",
+     "p": "Choosing between mainland, free zone and DIFC/ADGM vehicles, preparing documents and coordinating registration.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Holding companies & SPVs",
+     "p": "Holding and asset-owning entities that keep shares, property and investments separate from trading risk.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Migration & redomiciliation",
+     "p": "Moving an existing company or structure into the UAE, or between UAE jurisdictions.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Ownership realignment",
+     "p": "Share transfers, new partners or investors, and the documents that record them.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Corporate reorganisation",
+     "p": "Simplifying, consolidating or splitting existing group structures.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Board & shareholder documents",
+     "p": "Resolutions, registers and meeting records kept current.",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Who it’s for",
+   "h2": "When structuring becomes necessary",
+   "html": "<ul><li>Establishing a new UAE presence</li><li>Moving a company or structure into the UAE</li><li>Separating operating and asset-holding entities</li><li>Bringing in partners, investors or family shareholders</li><li>Preparing for sale, exit or succession</li></ul>"
+  },
+  {
+   "type": "cta",
+   "title": "Discuss your structure"
+  }
+ ]
+}

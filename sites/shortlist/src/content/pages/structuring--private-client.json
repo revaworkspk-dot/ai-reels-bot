@@ -1,0 +1,72 @@
+{
+ "path": "structuring/private-client",
+ "title": "Private Client & Family Advisory",
+ "description": "Foundations, holding structures and the administration behind them, so family wealth stays organised, controlled and ready to pass on.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Private Client & Family Advisory",
+   "h1": "Structure, succession and continuity for private wealth.",
+   "lead": "Foundations, holding structures and the administration behind them, so family wealth stays organised, controlled and ready to pass on."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Private Client & Family Advisory",
+   "h2": "Protecting more than assets.",
+   "html": "<p>Private client planning is about control, continuity and clear documentation, not only ownership. A well-designed structure still fails if records lapse or decisions aren&#8217;t recorded.</p><p>We set up and then maintain the structures that hold family wealth, with discretion throughout.</p>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "What we do",
+   "h2": "How we help",
+   "cards": [
+    {
+     "tag": "",
+     "h3": "Foundations",
+     "p": "DIFC and ADGM foundations: setup, council documentation and ongoing maintenance.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Private wealth structuring",
+     "p": "Holding structures for property, shares and investments, coordinated with your other advisers.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Succession planning",
+     "p": "Wills, foundations and governance working together. See Wills & Succession.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Family governance",
+     "p": "Charters, councils and decision-making frameworks.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Accounts for private structures",
+     "p": "Records, accounts and reporting for holding entities and foundations.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Ongoing administration",
+     "p": "Resolutions, renewals, correspondence and annual obligations.",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Who it’s for",
+   "h2": "When families come to us",
+   "html": "<ul><li>Setting up a UAE or international holding structure</li><li>Planning succession across family and business assets</li><li>Reviewing control of an existing structure</li><li>Setting up or maintaining a foundation</li><li>Preparing for a generational transition</li></ul>"
+  },
+  {
+   "type": "cta",
+   "title": "Start a private conversation"
+  }
+ ]
+}

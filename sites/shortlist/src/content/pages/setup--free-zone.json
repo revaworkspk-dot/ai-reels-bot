@@ -1,0 +1,81 @@
+{
+ "path": "setup/free-zone",
+ "title": "Free-zone company setup",
+ "description": "Setting up a UAE free-zone company: choosing the zone, what the licence covers, visas and the steps.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Business setup · Free zone",
+   "h1": "A free-zone company, chosen for what you do, not for the price list.",
+   "lead": "For importers and exporters, holding companies, consultants and technology businesses whose customers are mostly outside the UAE mainland."
+  },
+  {
+   "type": "split",
+   "eyebrow": "What it gives you",
+   "h2": "Full ownership and a licence built for your sector.",
+   "html": "<p>Each free zone has its own authority, rules and price list. The licence lets you operate in the zone and trade internationally. Many zones are built around a sector: commodities, media, technology, logistics, finance.</p><p>The zone you choose decides your permitted activities, your office options, how many visas you can sponsor, and how banks see you.</p><p class=\"note\">General guidance, not legal or tax advice. Rules differ by emirate, zone and activity, and they change. We confirm the position for your case before you commit.</p>"
+  },
+  {
+   "type": "diagram",
+   "id": "reach",
+   "eyebrow": "The limit to know first",
+   "h2": "Where each licence lets you sell.",
+   "caption": "Goods sold to mainland customers need a mainland-licensed route. Services vary by zone and activity."
+  },
+  {
+   "type": "split",
+   "eyebrow": "How to choose a zone",
+   "h2": "Five questions narrow forty zones to two or three.",
+   "html": "<ul><li>Does the zone license your exact activity?</li><li>Do you need a real office, a warehouse, or only a desk?</li><li>How many visas now, and in two years?</li><li>Will your bank and your customers recognise the zone?</li><li>What does renewal cost, not just year one?</li></ul>"
+  },
+  {
+   "type": "steps",
+   "eyebrow": "The process",
+   "h2": "From zone to working company.",
+   "steps": [
+    {
+     "h3": "Zone and package",
+     "p": "Activity, premises and visa allocation matched to your plan."
+    },
+    {
+     "h3": "Application",
+     "p": "Name, shareholder documents and the zone's own checks."
+    },
+    {
+     "h3": "Licence",
+     "p": "Licence and company documents issued by the zone authority."
+    },
+    {
+     "h3": "Visas and bank",
+     "p": "Establishment card, visas, then the bank account application."
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "eyebrow": "Related",
+   "h2": "Read before you choose.",
+   "cards": [
+    {
+     "h3": "Can a free-zone company trade on the mainland?",
+     "p": "The three routes that allow it.",
+     "href": "/guides/free-zone-company-mainland-trade/"
+    },
+    {
+     "h3": "Mainland setup",
+     "p": "When your customers are in the UAE.",
+     "href": "/setup/mainland/"
+    },
+    {
+     "h3": "Offshore company",
+     "p": "For holding assets, not for trading locally.",
+     "href": "/setup/offshore/"
+    }
+   ]
+  },
+  {
+   "type": "cta",
+   "title": "Find the zone that fits"
+  }
+ ]
+}

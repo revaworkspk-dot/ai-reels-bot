@@ -1,0 +1,33 @@
+{
+ "path": "wills-succession/adgm-wills",
+ "title": "ADGM Wills",
+ "description": "The ADGM Courts offer will registration for eligible individuals, with a straightforward process under English common law principles.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "ADGM Wills",
+   "h1": "An ADGM will, registered in Abu Dhabi.",
+   "lead": "The ADGM Courts offer will registration for eligible individuals, with a straightforward process under English common law principles."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Overview",
+   "h2": "What an ADGM will can cover",
+   "html": "<p>An ADGM will can set out who inherits your assets and appoint guardians for your children. ADGM offers different will options, including simpler online routes for some estates.</p><p>Eligibility, scope and fees are set by the ADGM Courts and change from time to time. We confirm what applies to you on our first call.</p><ul><li>Property and bank accounts</li><li>Company shares</li><li>Guardianship of children</li><li>Executors to manage the estate</li></ul>"
+  },
+  {
+   "type": "split",
+   "eyebrow": "DIFC or ADGM?",
+   "h2": "Which one is right for you?",
+   "html": "<p>Both are well-regarded routes for eligible individuals. The right choice depends on where your assets are, how complex your estate is, cost and your personal circumstances. Read our comparison, or ask us directly.</p>"
+  },
+  {
+   "type": "prose",
+   "html": "<p class=\"note\">Shortlist Consultancy FZE is a licensed corporate service provider, not a law firm. We prepare, coordinate and register documents; legal drafting is reviewed by qualified counsel where required. Nothing on this website is legal, tax or financial advice.</p>"
+  },
+  {
+   "type": "cta",
+   "title": "Talk to us directly."
+  }
+ ]
+}

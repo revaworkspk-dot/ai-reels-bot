@@ -1,0 +1,17 @@
+---
+import Base from "../layouts/Base.astro";
+import Blocks from "../components/Blocks.astro";
+import { getCollection } from "astro:content";
+const SECTIONS = { setup: "Business setup", structuring: "Structuring", "wills-succession": "Wills & succession", compliance: "Compliance" };
+export async function getStaticPaths() {
+  return (await getCollection("pages")).map((p) => ({ params: { slug: p.data.path }, props: { p } }));
+}
+const { p } = Astro.props;
+const parts = p.data.path.split("/");
+const crumbs = parts.length > 1 && SECTIONS[parts[0]]
+  ? [{ label: SECTIONS[parts[0]], href: `/${parts[0]}/` }, { label: p.data.title }]
+  : [{ label: p.data.title }];
+---
+<Base title={p.data.title} description={p.data.description}>
+  <Blocks blocks={p.data.blocks} crumbs={crumbs} />
+</Base>

@@ -1,0 +1,72 @@
+{
+ "path": "who-we-help",
+ "title": "Who We Help",
+ "description": "Founders, families, HNWIs, UAE companies, international investors and professional advisers.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Who We Help",
+   "h1": "Built for the people behind the structures.",
+   "lead": "Founders, families, companies and advisers who need structured, discreet and practical support in the UAE."
+  },
+  {
+   "type": "cards",
+   "eyebrow": "",
+   "h2": "",
+   "cards": [
+    {
+     "tag": "",
+     "h3": "Founders & entrepreneurs",
+     "p": "Company setup, ownership structuring, investor readiness and administration as the business grows.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Private clients & families",
+     "p": "Wealth-holding structures, foundations, wills and family governance.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "High-net-worth individuals",
+     "p": "Business interests, private assets and cross-border structures.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Family-owned businesses",
+     "p": "Ownership alignment, governance, succession and accounting oversight.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "UAE operating companies",
+     "p": "Corporate tax, bookkeeping, AML/goAML, ESR and annual compliance.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "International investors",
+     "p": "Establishing and maintaining UAE companies and asset-holding structures.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Advisers & intermediaries",
+     "p": "UAE-based execution and administration for lawyers, accountants and consultants.",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Common needs",
+   "h2": "Clients come to us when they need to:",
+   "html": "<ul><li>Set up or maintain a UAE company</li><li>Structure ownership clearly</li><li>Write a DIFC or ADGM will</li><li>Set up or maintain a foundation</li><li>Prepare for corporate tax</li><li>Organise accounting records</li><li>Prepare for investment or due diligence</li><li>Keep statutory and governance records current</li></ul>"
+  },
+  {
+   "type": "cta",
+   "title": "Talk to us directly."
+  }
+ ]
+}

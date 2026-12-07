@@ -1,0 +1,72 @@
+{
+ "path": "compliance/governance",
+ "title": "Governance, Fiduciary & Administration",
+ "description": "Board and council resolutions, statutory records, registered agent support and annual compliance monitoring.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Governance, Fiduciary & Administration",
+   "h1": "Administration protects the integrity of the structure.",
+   "lead": "Board and council resolutions, statutory records, registered agent support and annual compliance monitoring."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Governance, Fiduciary & Administration",
+   "h2": "Good governance is built through consistent records.",
+   "html": "<p>A structure that is not properly documented becomes hard to defend, transfer or rely on. Resolutions, registers and compliance files are the discipline behind the legal form.</p><p>We keep that discipline going year after year.</p>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "What we do",
+   "h2": "How we help",
+   "cards": [
+    {
+     "tag": "",
+     "h3": "Resolutions",
+     "p": "Board, shareholder and foundation council resolutions in proper form.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Corporate secretarial",
+     "p": "Statutory registers, filings, renewals and corporate documents.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Foundation councils",
+     "p": "Council documentation and guardian frameworks for foundations.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Registered agent & office",
+     "p": "Coordination for structures that need registered agent or office arrangements.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Statutory records",
+     "p": "Registers, ownership records and constitutional documents.",
+     "href": ""
+    },
+    {
+     "tag": "",
+     "h3": "Annual monitoring",
+     "p": "A compliance calendar tracking every renewal and filing.",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Who it’s for",
+   "h2": "Who it’s for",
+   "html": "<ul><li>Companies with several entities</li><li>Foundations and family structures</li><li>Clients without in-house company secretarial support</li><li>Professional advisers needing UAE execution</li></ul>"
+  },
+  {
+   "type": "cta",
+   "title": "Maintain your structure properly"
+  }
+ ]
+}
