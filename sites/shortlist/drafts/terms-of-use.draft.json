@@ -1,0 +1,17 @@
+{
+ "path": "terms-of-use",
+ "title": "Terms of use",
+ "description": "Terms for using the Shortlist website.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "Legal",
+   "h1": "Terms of use",
+   "lead": "The basis on which this website is provided."
+  },
+  {
+   "type": "prose",
+   "html": "<p class=\"note\">Draft for review by qualified counsel before the site goes live.</p><h2>General information only</h2><p>This website gives general information about UAE corporate services. It is not legal, tax or financial advice. Rules differ by emirate, free zone and activity, and they change. Do not act on it without advice on your own circumstances.</p><h2>Who we are</h2><p>Shortlist Consultancy FZE is a licensed corporate service provider, not a law firm. Where legal advice or drafting is needed, we work with qualified counsel.</p><h2>No client relationship</h2><p>Using this website or sending an enquiry does not make you a client. A client relationship begins only when we confirm an engagement in writing.</p><h2>Tools</h2><p>The structure selector gives an indication only. Eligibility and suitability are confirmed in conversation.</p><h2>Content</h2><p>The content of this website belongs to Shortlist Consultancy FZE unless credited otherwise. Photographs are credited to their authors under the licences shown.</p><h2>Contact</h2><p>enquiries@shortlist.ae</p>"
+  }
+ ]
+}

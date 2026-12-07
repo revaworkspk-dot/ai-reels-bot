@@ -20,5 +20,6 @@ shortlist.ae is a separate hand-uploaded Cloudflare Pages project and stays unto
 Built: 34 pages - home, business setup (hub + mainland, free zone, offshore, golden visa, bank account), structuring,
 wills and succession, compliance, Africa Trade Connect, guides (5), selector, about, who we help, contact, legal.
 Owner rules: no generic or AI-looking fonts or visuals; real place photography and drawn diagrams only; no prices.
-Before going live: owner review of setup facts; counsel review of the privacy notice and terms (drafts; the old
-site had placeholders); photos; ATC wording follows the rules in the private ATC handover (introducer only).
+Home hero: silent 32 s cut of five Pixabay clips of Dubai (`public/media/hero.mp4`, sources and credits in `stock/`, fetched by workflow `atc-stock.yml` with site=shortlist).
+Privacy and Terms: owner chose (7 Dec) to publish the old site's placeholder wording; the fuller drafts wait in `drafts/` for counsel.
+Still open: owner review of setup facts; counsel review of the legal drafts; more photos; ATC wording follows the rules in the private ATC handover (introducer only).

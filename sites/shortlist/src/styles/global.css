@@ -175,3 +175,15 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .diagram svg { width: 100%; height: auto; }
 .diagram figcaption { font-size: .85rem; color: var(--muted); margin-top: 14px; }
 .diagram .scroll { overflow-x: auto; } .diagram svg { min-width: 680px; }
+
+/* home hero with silent place footage (Pixabay, credits in stock/credits.json) */
+.hero.film { position: relative; overflow: hidden; background: var(--navy); min-height: min(86vh, 760px); display: flex; align-items: flex-end; padding: clamp(120px, 20vw, 220px) 0 clamp(48px, 7vw, 84px); }
+.film-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero.film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(15 30 61 / .28) 0%, rgb(15 30 61 / .42) 45%, rgb(15 30 61 / .9) 100%); }
+.hero.film .wrap { position: relative; z-index: 1; width: 100%; }
+.hero.film h1, .hero.film .lede { color: #fff; } .hero.film .lede { color: #e9e4d8; max-width: 56ch; }
+.hero.film h1 em { color: #e3c690; } .hero.film .eyebrow { color: #e3c690; }
+.hero.film .btn { background: #fff; color: var(--navy); border-color: #fff; }
+.hero.film .btn.ghost { background: transparent; color: #fff; border-color: rgb(255 255 255 / .6); }
+.proof-band .proof { margin-top: 0; border-top: 0; } .proof-band { border-bottom: 1px solid var(--line); padding-bottom: 26px; }
+@media (prefers-reduced-motion: reduce) { .film-bg { display: none; } .hero.film { background: var(--navy) url(/media/hero-poster.jpg) center / cover; } }

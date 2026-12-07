@@ -5,7 +5,10 @@ import { getCollection } from "astro:content";
 const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - +a.data.updated).slice(0, 3);
 ---
 <Base description="Company setup, structuring, compliance and succession in the UAE. One boutique firm that sets it up properly, then keeps it in order year after year.">
-  <section class="hero">
+  <section class="hero film">
+    <video class="film-bg" autoplay muted loop playsinline preload="metadata" poster="/media/hero-poster.jpg" aria-hidden="true" tabindex="-1">
+      <source src="/media/hero.mp4" type="video/mp4" />
+    </video>
     <div class="wrap">
       <p class="eyebrow">UAE corporate services · Mainland · Free zones · DIFC · ADGM</p>
       <h1>Set up properly.<br />Then kept <em>in order.</em></h1>
@@ -14,6 +17,10 @@ const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - 
         <a class="btn" href="/setup/">Start a company</a>
         <a class="btn ghost" href="#enquire">Talk to an adviser</a>
       </div>
+    </div>
+  </section>
+  <section class="proof-band">
+    <div class="wrap">
       <div class="proof">
         <div><b>17+ years</b><span>in UAE corporate services</span></div>
         <div><b>7 years</b><span>setting up companies inside DMCC</span></div>
