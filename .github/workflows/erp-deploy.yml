@@ -75,8 +75,9 @@ jobs:
       - name: Deploy
         working-directory: erp
         run: |
-          npx --yes wrangler@4.169.0 deploy --domain "$DESK_HOST"
-          printf '%s' "$ACCESS_TEAM_DOMAIN" | npx --yes wrangler@4.169.0 secret put ACCESS_TEAM_DOMAIN
-          printf '%s' "$ACCESS_AUD" | npx --yes wrangler@4.169.0 secret put ACCESS_AUD
-          printf '%s' "$OWNER_EMAILS" | npx --yes wrangler@4.169.0 secret put OWNER_EMAILS
+          set -o pipefail
+          npx --yes wrangler@4.169.0 deploy --domain "$DESK_HOST" 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
+          printf '%s' "$ACCESS_TEAM_DOMAIN" | npx --yes wrangler@4.169.0 secret put ACCESS_TEAM_DOMAIN 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
+          printf '%s' "$ACCESS_AUD" | npx --yes wrangler@4.169.0 secret put ACCESS_AUD 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
+          printf '%s' "$OWNER_EMAILS" | npx --yes wrangler@4.169.0 secret put OWNER_EMAILS 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
           echo "Desk deployed behind sign-in: https://$DESK_HOST" >> "$GITHUB_STEP_SUMMARY"

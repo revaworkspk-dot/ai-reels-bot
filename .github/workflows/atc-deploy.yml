@@ -21,6 +21,7 @@ jobs:
       - name: Deploy
         working-directory: sites/atc
         run: |
+          set -o pipefail
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN_SHORTLIST is not set"; exit 1; }
-          npx --yes wrangler@4.169.0 deploy
+          npx --yes wrangler@4.169.0 deploy 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
           echo "ATC site deployed: https://$(grep -o 'pattern = "[^"]*"' wrangler.toml | cut -d'"' -f2)" >> "$GITHUB_STEP_SUMMARY"
