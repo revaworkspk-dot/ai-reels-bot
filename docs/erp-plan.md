@@ -1,5 +1,9 @@
 # Shortlist + Africa Trade Connect — custom ERP plan
 
+> **Status 7 Dec 2026: phase 0 built in `erp/` (core, sign-in check, roles, history, approvals, screen, tests). Not deployed.
+> Database: the Worker's built-in SQLite (the ATC CRM's choice; no extra Cloudflare permission needed). Going live needs the
+> owner's Cloudflare Access setup - see `erp/README.md`.**
+
 > **Status (7 Dec 2026): plan only, awaiting the owners' approval. No ERP code written.**
 > Owners' decisions (Fahad and Sara): a custom ERP for both entities and all departments, built to be automated
 > **through AI agents**; custom hub with the ledger in **Zoho Books**; agents **draft, people approve**; code in this

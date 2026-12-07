@@ -1,0 +1,18 @@
+# The ERP core. No addresses, people or keys in this file: the address is set in Cloudflare, the rest are secrets
+# (ACCESS_TEAM_DOMAIN, ACCESS_AUD, OWNER_EMAILS). Without them the system answers "Locked".
+name = "erp-core"
+main = "src/worker.js"
+compatibility_date = "2026-11-23"
+workers_dev = false
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "ERP"
+class_name = "ErpStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ErpStore"]
