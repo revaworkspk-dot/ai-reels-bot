@@ -56,6 +56,30 @@ def reel_meta(run: str) -> dict:
             "hashtags": script.get("hashtags", []), "location": script.get("location"), "pillar": script.get("pillar")}
 
 
+def caption_for(meta: dict, platform: str) -> str:
+    """The caption for one platform. Channels with `caption.enquiry` in their profile get an enquiry-form line:
+    a tracked link where captions are clickable (`link_platforms`), a "link in bio" line elsewhere. It sits just
+    above the footer. Channels without the setting get the caption unchanged."""
+    from urllib.parse import urlencode
+    caption = meta.get("caption") or ""
+    cap = PROFILE.get("caption") or {}
+    enq = cap.get("enquiry") or {}
+    if not enq.get("url"):
+        return caption
+    if platform in (enq.get("link_platforms") or []):
+        q = {"utm_source": platform, "reel_id": f"T-{meta['topic_id']}" if meta.get("topic_id") else "",
+             "pillar": meta.get("pillar") or ""}
+        line = enq.get("link_line", "{link}").replace("{link}", f"{enq['url']}?{urlencode({k: v for k, v in q.items() if v})}")
+    else:
+        line = enq.get("bio_line", "")
+    if not line:
+        return caption
+    footer = cap.get("footer", "")
+    if footer and f"\n\n{footer}" in caption:
+        return caption.replace(f"\n\n{footer}", f"\n\n{line}\n\n{footer}", 1)
+    return f"{caption}\n\n{line}".strip()
+
+
 # ------------------------------------------------------------------ YouTube
 def youtube(meta: dict) -> dict | None:
     cid, sec, ref = (os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
@@ -69,7 +93,7 @@ def youtube(meta: dict) -> dict | None:
     video = requests.get(meta["video_url"], timeout=120).content
     title = meta["title"][:90] + " #Shorts"
     body = {
-        "snippet": {"title": title, "description": meta["caption"][:4900], "categoryId": str((PROFILE.get("publish") or {}).get("youtube_category_id", "28")),
+        "snippet": {"title": title, "description": caption_for(meta, "youtube")[:4900], "categoryId": str((PROFILE.get("publish") or {}).get("youtube_category_id", "28")),
                     "tags": [t.lstrip("#") for t in meta["hashtags"]][:15]},
         "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True},
     }
@@ -114,7 +138,7 @@ def instagram(meta: dict) -> dict | None:
     token, ig = os.environ.get("META_PAGE_TOKEN"), os.environ.get("IG_USER_ID")
     if not (token and ig):
         return None
-    params = {"media_type": "REELS", "video_url": meta["video_url"], "caption": meta["caption"][:2200],
+    params = {"media_type": "REELS", "video_url": meta["video_url"], "caption": caption_for(meta, "instagram")[:2200],
               "share_to_feed": "true", "access_token": token}
     if meta["cover_url"]:
         params["cover_url"] = meta["cover_url"]
@@ -145,7 +169,7 @@ def facebook(meta: dict) -> dict | None:
     if up.status_code >= 300:
         raise PublishError(f"Facebook upload {up.status_code}: {up.text[:300]}")
     _graph("POST", f"{page}/video_reels", data={"upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED",
-                                               "description": meta["caption"][:2200], "access_token": token})
+                                               "description": caption_for(meta, "facebook")[:2200], "access_token": token})
     if meta["cover_url"]:
         try:
             img = requests.get(meta["cover_url"], timeout=60).content

@@ -81,6 +81,18 @@ def test_exit_code_red_on_failure(world, monkeypatch):
     assert pub.main() == 1
 
 
+def test_enquiry_line_per_platform(monkeypatch):
+    meta = {"caption": "Hook\n\n📱 Call us\n\n#tag", "topic_id": 123, "pillar": "setup_nuances"}
+    monkeypatch.setattr(pub, "PROFILE", {"caption": {}})
+    assert pub.caption_for(meta, "facebook") == meta["caption"]  # channels without the setting: unchanged
+    monkeypatch.setattr(pub, "PROFILE", {"caption": {"footer": "📱 Call us", "enquiry": {
+        "url": "https://f.example/1", "link_platforms": ["facebook"], "link_line": "Form: {link}", "bio_line": "Form: link in bio"}}})
+    assert pub.caption_for(meta, "facebook") == (
+        "Hook\n\nForm: https://f.example/1?utm_source=facebook&reel_id=T-123&pillar=setup_nuances\n\n📱 Call us\n\n#tag")
+    assert pub.caption_for(meta, "instagram") == "Hook\n\nForm: link in bio\n\n📱 Call us\n\n#tag"
+    assert pub.caption_for({"caption": "Hook"}, "facebook") == "Hook\n\nForm: https://f.example/1?utm_source=facebook"
+
+
 def test_cancel_removes_queued_posts(world, monkeypatch):
     posts, _, _ = world
     saved = []

@@ -143,5 +143,11 @@ the WhatsApp inbox, automatic cadences and dashboards of phases 1 and 4 wait for
   (`utm_source`: instagram | facebook | whatsapp | website; `reel_id`: the topic number; `pillar`: gulf_magnet |
   setup_nuances | wealth_structuring | culture_facts).
 - Owner checked the live form on a phone (Dec 7 2026): looks right, tracking fields hidden.
+- **Reel captions** (owner's choice, Dec 7 2026 - split by platform): at publish time `pipeline/publish.py`
+  (`caption_for`) adds a line above the footer. Facebook (and YouTube later) get the form link tagged with the reel's
+  topic number and pillar; Instagram gets "Enquiry form: link in bio". Settings: `channels/shortlist/profile.json`
+  → `caption.enquiry`. The caption preview in Discord does not show this line.
+- **Owner to do**: put `https://form.jotform.com/263401134378049?utm_source=instagram` in the Instagram bio.
+- WhatsApp quick replies: `shortlist-whatsapp-replies.md`. Import template: `files/shortlist-crm-import-template.xlsx`.
 - Not done yet: a test submission to confirm the hidden fields arrive filled, embedding on
-  shortlist.ae, Zoho CRM integration, wiring the tracked link into the bot's captions (code - needs the owner's go).
+  shortlist.ae, Zoho CRM integration.
