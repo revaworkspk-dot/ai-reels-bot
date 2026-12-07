@@ -1,0 +1,29 @@
+# Desk status and next steps (handover, 7 Dec 2026)
+
+Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the parts you need: it is large.
+
+## Live
+- desk.shortlist.ae runs this code in **test mode** (deployed through `erp-deploy.yml`, mode `test`, sample records loaded).
+  The private test link is held by the owners, never in this repo. Real data only after the secure deploy.
+- AI is off until the GitHub secret `ANTHROPIC_API_KEY` exists (the deploy pushes it to the Worker). `VAULT_KEY` is made by the deploy.
+
+## Done
+- Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (61 pass).
+- Vault department: complete (sealed passwords, reveal log, document library).
+
+## Partly built (stopped mid-way to save usage)
+`src/modules/` + `public/views/` + `test/` for **sales, clients, accounts, hr, marketing**. Each file was being written by
+its own builder; check each against MODULES.md and finish it. Owner's order of value: accounts and clients first
+(photos of receipts and licences filed by the AI), then sales, hr, marketing.
+
+## How to work (owner's instruction: save usage)
+- One department per session, built directly, no parallel builders. Keep replies short.
+- Deploy: `env -u GH_TOKEN gh api -X POST repos/revaworkspk-dot/ai-reels-bot/actions/workflows/erp-deploy.yml/dispatches -f ref=main -f 'inputs[mode]=test'`
+  then reseed with `POST /api/seed` (signed in through the test link) only if the test database was reset.
+
+## Known gaps (from the vault build)
+- Generic resource create/update writes whole rows to `events`: add a per-resource "redact from history" option before
+  any module stores sensitive columns through `resources`.
+- `kit.seal` has no associated data and no key-rotation path.
+- Later: secure the Desk (Cloudflare Access + `ERP_OWNER_EMAILS`), Meta keys for posting, `DESK_DISPATCH_TOKEN` for reels.
