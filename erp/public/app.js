@@ -165,5 +165,6 @@ async function show() {
 try {
   me = await api("GET", "me");
   document.getElementById("who").textContent = `${me.user.name} · ${me.user.role}`;
+  if (me.test) document.querySelector("header").before($("div", { className: "testbar", textContent: "Test mode: anyone with the test link can see and change this. Sample records only, no real client details." }));
   await show();
 } catch (e) { main.replaceChildren($("p", { className: "err", textContent: e.message })); }

@@ -143,6 +143,14 @@ export function userForEmail(sql, email, owners = []) {
   }
   return u && u.active ? u : null;
 }
+/** Test mode only (worker.js, TEST_KEY): a stand-in owner so the system can be tried before sign-in is set up. */
+export function testUser(sql, who) {
+  const email = `${who}@test.invalid`;
+  const u = userForEmail(sql, email, [email]);
+  const name = `${who[0].toUpperCase()}${who.slice(1)} (test)`;
+  if (u && u.name !== name) { sql.run("UPDATE users SET name = ? WHERE id = ?", name, u.id); u.name = name; }
+  return u;
+}
 export function userForTokenHash(sql, hash) {
   const u = hash && sql.all("SELECT * FROM users WHERE token_hash = ? AND role = 'agent'", hash)[0];
   return u && u.active ? u : null;

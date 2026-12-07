@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { migrate, handle, userForEmail, userForTokenHash, hashToken, HttpError } from "../src/core.js";
+import { migrate, handle, userForEmail, userForTokenHash, testUser, hashToken, HttpError } from "../src/core.js";
 
 function world() {
   const db = new DatabaseSync(":memory:");
@@ -101,4 +101,12 @@ test("due list and owner-only export", () => {
   assert.deepEqual(due.dated_items.map((d) => d.title), ["Soon"]); assert.equal(due.tasks.length, 1);
   const out = call(owner, "GET", "export");
   assert.equal(out.dated_items.length, 2); assert.ok(out.events.length >= 4); assert.ok(!("token_hash" in out.users[0]));
+});
+
+test("test mode gives two separate stand-in owners, so one can approve the other's proposal", () => {
+  const { sql, call } = world();
+  const f = testUser(sql, "fahad"), s = testUser(sql, "sara");
+  assert.equal(f.role, "owner"); assert.equal(f.name, "Fahad (test)"); assert.notEqual(f.id, s.id); assert.equal(testUser(sql, "fahad").id, f.id);
+  const p = call(f, "POST", "proposals", { kind: "task.create", title: "T", payload: { title: "T" } }).proposal;
+  assert.equal(call(s, "POST", `proposals/${p.id}/approve`).proposal.status, "executed");
 });

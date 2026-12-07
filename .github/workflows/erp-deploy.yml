@@ -5,8 +5,17 @@ name: Desk (ERP) deploy
 #   CLOUDFLARE_API_TOKEN_SHORTLIST  a key for Shortlist's Cloudflare account (Workers, DNS and Access edit)
 #   ERP_OWNER_EMAILS                the owners' sign-in emails, comma separated (never printed)
 # If the sign-in step fails the system stays locked: it answers "Locked" to everyone.
+# mode "test" (owners' decision 7 Dec 2026): deploys without the sign-in step, for trying the system with sample data.
+# It then opens only with the private test link (Worker secret TEST_KEY, set outside this workflow, never in the logs).
+# A later "secure" run puts sign-in in front and removes the test key.
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "secure = behind sign-in (real data). test = private test link, sample data only."
+        type: choice
+        options: [secure, test]
+        default: secure
 
 concurrency: erp-deploy
 permissions:
@@ -30,6 +39,7 @@ jobs:
         run: npm test
       - name: Sign-in (Cloudflare Access)
         id: access
+        if: inputs.mode != 'test'
         run: |
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN_SHORTLIST is not set"; exit 1; }
           [ -n "$OWNER_EMAILS" ] || { echo "::error::ERP_OWNER_EMAILS is not set"; exit 1; }
@@ -74,10 +84,19 @@ jobs:
           PY
       - name: Deploy
         working-directory: erp
+        env:
+          MODE: ${{ inputs.mode }}
         run: |
           set -o pipefail
-          npx --yes wrangler@4.169.0 deploy --domain "$DESK_HOST" 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
-          printf '%s' "$ACCESS_TEAM_DOMAIN" | npx --yes wrangler@4.169.0 secret put ACCESS_TEAM_DOMAIN 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
-          printf '%s' "$ACCESS_AUD" | npx --yes wrangler@4.169.0 secret put ACCESS_AUD 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
-          printf '%s' "$OWNER_EMAILS" | npx --yes wrangler@4.169.0 secret put OWNER_EMAILS 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN_SHORTLIST is not set"; exit 1; }
+          hide() { sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'; }
+          npx --yes wrangler@4.169.0 deploy --domain "$DESK_HOST" 2>&1 | hide
+          if [ "$MODE" = "test" ]; then
+            echo "Desk deployed in test mode (private test link, sample data only): https://$DESK_HOST" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          printf '%s' "$ACCESS_TEAM_DOMAIN" | npx --yes wrangler@4.169.0 secret put ACCESS_TEAM_DOMAIN 2>&1 | hide
+          printf '%s' "$ACCESS_AUD" | npx --yes wrangler@4.169.0 secret put ACCESS_AUD 2>&1 | hide
+          printf '%s' "$OWNER_EMAILS" | npx --yes wrangler@4.169.0 secret put OWNER_EMAILS 2>&1 | hide
+          npx --yes wrangler@4.169.0 secret delete TEST_KEY 2>&1 | hide || true   # ends test mode, if it was on
           echo "Desk deployed behind sign-in: https://$DESK_HOST" >> "$GITHUB_STEP_SUMMARY"

@@ -49,3 +49,4 @@ p.m { color: var(--mute); font-size: 14px; margin: -8px 0 18px; }
 .facts dt, .facts dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; white-space: pre-wrap; } .facts dt { color: var(--mute); font-size: 14px; }
 main { max-width: 1280px; }
 @media (max-width: 640px) { .board { grid-auto-flow: row; grid-auto-columns: auto; } .board section { min-height: 0; } }
+.testbar { background: #a3352b; color: #fff; font-size: 14px; padding: 8px clamp(16px, 4vw, 48px); }
