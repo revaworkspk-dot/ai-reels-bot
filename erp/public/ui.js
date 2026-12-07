@@ -70,7 +70,7 @@ export function ask(title, fields, submit, { save = "Save", wide = false } = {})
 export function dialog(title, nodes, onSave, { save = "Save", wide = false } = {}) {
   const f = form(), err = $("p", { className: "err" });
   dlg().className = wide ? "wide" : "";
-  f.replaceChildren($("h2", { textContent: title }), ...nodes, err, $("div", { className: "a" }, btn(onSave ? "Cancel" : "Close", () => dlg().close(), "ghost"), onSave && $("button", { className: "b", textContent: save })));
+  f.replaceChildren(...[$("h2", { textContent: title }), ...nodes, err, $("div", { className: "a" }, btn(onSave ? "Cancel" : "Close", () => dlg().close(), "ghost"), onSave && $("button", { className: "b", textContent: save }))].flat().filter(Boolean));
   f.onsubmit = async (ev) => { ev.preventDefault(); if (!onSave) return dlg().close(); try { await onSave(); dlg().close(); await state.refresh(); } catch (e) { err.textContent = e.message; } };
   dlg().showModal();
 }

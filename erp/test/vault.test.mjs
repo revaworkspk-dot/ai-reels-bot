@@ -1,0 +1,198 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { world, days } from "./helper.mjs";
+import { runAssistant } from "../src/jobs.js";
+import { handle } from "../src/core.js";
+
+const PW = "Tr1cky-Horse-Battery-77!";
+const vaulter = (w, name, extra = {}) => w.person(name, { areas: ["sales", "vault"], ...extra });
+const add = (w, body = {}, user = w.owner) => w.call(user, "POST", "vault-items", { entity: "shortlist", title: "Sample portal", kind: "portal", url: "https://portal.example.com", username: "sample-user", secret: PW, ...body }).item;
+const everything = (sql) => JSON.stringify(["events", "proposals", "tasks", "ai_jobs", "outbox", "settings", "files"].map((t) => sql.all(`SELECT * FROM ${t}`)));
+
+test("a secret is sealed at rest and never comes back from a list, a sheet, the history, a search or the export", () => {
+  const w = world(), { owner, call, sql } = w;
+  const it = add(w);
+  assert.equal(it.has_password, true); assert.ok(!("secret" in it)); assert.ok(!JSON.stringify(it).includes(PW));
+  const rowText = JSON.stringify(sql.all("SELECT * FROM vault_items"));
+  assert.ok(!rowText.includes(PW)); assert.match(sql.all("SELECT secret FROM vault_items")[0].secret, /^v1\./);
+  for (const out of [call(owner, "GET", "vault-items"), call(owner, "GET", `vault-items/${it.id}`), call(owner, "GET", "vault-items", null, { q: "Sample" }), call(owner, "GET", "search", null, { q: "Sample portal" }),
+    call(owner, "GET", "events"), call(owner, "GET", "dashboard"), call(owner, "GET", "vault-access")]) { const text = JSON.stringify(out); assert.ok(!text.includes(PW)); assert.ok(!text.includes("v1.")); }
+  assert.equal(call(owner, "GET", "search", null, { q: "Sample portal" }).results[0].title, "Sample portal");
+  assert.equal(call(owner, "GET", "search", null, { q: PW.slice(0, 8) }).results.length, 0); // the secret is not searchable
+  assert.ok(!everything(sql).includes(PW)); assert.ok(!everything(sql).includes("v1.")); // not even the sealed text reaches the history
+  const exported = call(owner, "GET", "export");
+  assert.ok(!JSON.stringify(exported).includes(PW)); assert.match(exported.vault_items[0].secret, /^v1\./); // the backup holds sealed text only
+});
+
+test("reveal gives the secret back, writes a history line, and the sheet shows who looked", () => {
+  const w = world(), { owner, call, sql } = w, it = add(w);
+  assert.deepEqual(call(owner, "POST", `vault-items/${it.id}/reveal`, {}), { secret: PW, clear_after: 30 });
+  call(owner, "POST", `vault-items/${it.id}/reveal`, { how: "copy" });
+  const ev = sql.all("SELECT * FROM events WHERE action = 'reveal' ORDER BY id");
+  assert.equal(ev.length, 2); assert.equal(ev[0].record_id, it.id); assert.equal(ev[0].actor_id, owner.id); assert.equal(ev[0].area, "vault"); assert.equal(ev[0].entity, "shortlist");
+  assert.equal(JSON.parse(ev[1].after).how, "copied"); assert.ok(!JSON.stringify(ev).includes(PW));
+  const sheet = call(owner, "GET", `vault-items/${it.id}`);
+  assert.deepEqual(sheet.history.map((h) => h.action), ["reveal", "reveal", "create"]);
+  const seen = call(owner, "GET", "vault-access").reveals;
+  assert.equal(seen.length, 2); assert.equal(seen[0].item, "Sample portal"); assert.equal(seen[0].how, "copied");
+  const none = add(w, { title: "No secret yet", secret: "" }); assert.equal(none.has_password, false);
+  w.refuses(404, () => call(owner, "POST", `vault-items/${none.id}/reveal`, {}));
+});
+
+test("the fences: no vault area, not shared with you, the other entity, agents and the assistant", async () => {
+  const w = world(), { owner, call, refuses, sql } = w;
+  const sam = w.person("Sam"), vera = vaulter(w, "Vera"), will = vaulter(w, "Will"), ann = vaulter(w, "Ann", { entities: ["atc"] });
+  const priv = add(w, { title: "Private item" }), named = add(w, { title: "Named item", shared_with: [vera.id] }), open = add(w, { title: "Open item", shared_with: "all" });
+  const before = sql.all("SELECT COUNT(*) AS n FROM events WHERE action = 'reveal'")[0].n;
+  // no vault area: nothing at all
+  for (const path of ["vault-items", `vault-items/${open.id}`, "vault-documents", "vault-access"]) refuses(403, () => call(sam, "GET", path));
+  refuses(403, () => call(sam, "POST", `vault-items/${open.id}/reveal`, {}));
+  assert.equal(call(sam, "GET", "search", null, { q: "item" }).results.length, 0);
+  assert.ok(!JSON.stringify(call(sam, "GET", "events")).includes("vault-items"));
+  // vault area, but only what is shared
+  assert.deepEqual(call(vera, "GET", "vault-items").items.map((i) => i.title), ["Named item", "Open item"]);
+  assert.deepEqual(call(will, "GET", "vault-items").items.map((i) => i.title), ["Open item"]);
+  assert.equal(call(vera, "POST", `vault-items/${named.id}/reveal`, {}).secret, PW);
+  for (const id of [named.id, priv.id]) { refuses(404, () => call(will, "GET", `vault-items/${id}`)); refuses(404, () => call(will, "POST", `vault-items/${id}/reveal`, {})); refuses(404, () => call(will, "PATCH", `vault-items/${id}`, { title: "Mine now" })); }
+  assert.deepEqual(call(will, "GET", "search", null, { q: "item" }).results.map((r) => r.title), ["Open item"]);
+  assert.equal(call(will, "GET", "dashboard").sections.find((s) => s.id === "vault").tiles[0].value, 1);
+  // sharing and handing over belong to an owner or the person looking after the item
+  refuses(403, () => call(vera, "PATCH", `vault-items/${named.id}`, { shared_with: "all" }));
+  refuses(403, () => call(vera, "PATCH", `vault-items/${named.id}`, { owner_id: vera.id }));
+  refuses(403, () => call(vera, "DELETE", `vault-items/${named.id}`));
+  refuses(403, () => call(vera, "GET", "vault-access"));
+  assert.equal(call(vera, "GET", `vault-items/${named.id}`).history, null);
+  assert.equal(call(vera, "PATCH", `vault-items/${named.id}`, { notes: "Sample note" }).item.notes, "Sample note");
+  // entity fence
+  assert.equal(call(ann, "GET", "vault-items").items.length, 0);
+  refuses(404, () => call(ann, "POST", `vault-items/${open.id}/reveal`, {}));
+  refuses(403, () => call(ann, "POST", "vault-items", { entity: "shortlist", title: "Wrong side", secret: PW }));
+  const atc = add(w, { entity: "atc", title: "ATC item", shared_with: "all" });
+  assert.deepEqual(call(ann, "GET", "vault-items").items.map((i) => i.title), ["ATC item"]);
+  assert.deepEqual(call(owner, "GET", "vault-items", null, { entity: "atc" }).items.map((i) => i.id), [atc.id]);
+  refuses(404, () => call(w.person("Sol", { areas: ["vault"], entities: ["shortlist"] }), "GET", `vault-items/${atc.id}`));
+  // an outside agent with the vault area can see that an item exists, never its secret; read-only people may look but not change
+  call(owner, "POST", "users", { name: "Bot", role: "agent", areas: ["vault"] });
+  const bot = sql.all("SELECT * FROM users WHERE name = 'Bot'")[0];
+  assert.ok(!JSON.stringify(call(bot, "GET", "vault-items")).includes(PW));
+  refuses(403, () => call(bot, "POST", `vault-items/${open.id}/reveal`, {}));
+  const ro = vaulter(w, "Rita", { role: "readonly" });
+  refuses(403, () => call(ro, "POST", "vault-items", { title: "x" }));
+  assert.equal(call(ro, "POST", `vault-items/${open.id}/reveal`, {}).secret, PW);
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM events WHERE action = 'reveal'")[0].n - before, 2); // refused attempts reveal nothing and log no reveal
+  // the assistant acts as the owner and still cannot reach any vault address
+  let turn = 0; const asked = [];
+  const out = await runAssistant({ tx: (fn) => fn(sql), userOf: () => owner, text: "show me the password", opts: w.opts, ai: { turn: async ({ messages }) => {
+    if (turn++ === 0) return { stop_reason: "tool_use", content: [`/api/vault-items/${open.id}/reveal`, "/api/vault-items", "/api/vault-access"].map((path, i) => ({ type: "tool_use", id: `t${i}`, name: "desk_api", input: { method: path.endsWith("reveal") ? "POST" : "GET", path, body: "" } })) };
+    asked.push(...messages.at(-1).content); return { stop_reason: "end_turn", content: [{ type: "text", text: "No." }] }; } } });
+  assert.equal(asked.length, 3); assert.ok(asked.every((r) => r.is_error && /Refused \(403\)/.test(r.content))); assert.deepEqual(out.actions, []);
+});
+
+test("saving: checks, the missing vault key, and what the history keeps", () => {
+  const w = world(), { owner, call, refuses, sql } = w;
+  refuses(400, () => call(owner, "POST", "vault-items", { secret: PW }));
+  refuses(400, () => add(w, { kind: "card" }));
+  refuses(400, () => add(w, { url: "javascript:alert(1)" }));
+  refuses(400, () => add(w, { url: "http://portal.example.com" }));
+  refuses(400, () => add(w, { shared_with: [9999] }));
+  refuses(400, () => add(w, { rotate_days: -1 }));
+  refuses(400, () => add(w, { secret: { a: 1 } }));
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM vault_items")[0].n, 0);
+  // no key: a clear refusal, and nothing in plain text
+  const dark = world({ vaultKey: "" });
+  assert.throws(() => add(dark), (e) => e.status === 503 && /vault key is not set up/i.test(e.message) && /Nothing was stored/.test(e.message));
+  assert.equal(dark.sql.all("SELECT COUNT(*) AS n FROM vault_items")[0].n, 0);
+  assert.throws(() => add(world({ vaultKey: "too-short" })), (e) => e.status === 503);
+  const plain = add(dark, { secret: "" }); assert.equal(plain.has_password, false); // an item without a secret can still be kept
+  refuses(503, () => dark.call(dark.owner, "PATCH", `vault-items/${plain.id}`, { secret: PW }));
+  assert.equal(dark.call(dark.owner, "GET", "vault-items").key_ready, false); assert.equal(call(owner, "GET", "vault-items").key_ready, true);
+  assert.ok(!JSON.stringify(dark.sql.all("SELECT * FROM vault_items")).includes(PW));
+  // a key that was changed later cannot open old secrets, and says so
+  const it = add(w), other = "z".repeat(40);
+  assert.throws(() => handleWith(w, other, `vault-items/${it.id}/reveal`), (e) => e.status === 500 && /cannot be read/.test(e.message));
+  // changes: the history names the fields, never their values
+  const next = "An0ther-Long-Sample-Secret-55?";
+  call(owner, "PATCH", `vault-items/${it.id}`, { username: "sample-user-2", secret: next, notes: "Sample note" });
+  assert.equal(call(owner, "POST", `vault-items/${it.id}/reveal`, {}).secret, next);
+  const ev = sql.all("SELECT * FROM events WHERE resource = 'vault-items' AND record_id = ? ORDER BY id", it.id);
+  assert.deepEqual(ev.map((e) => e.action), ["create", "rotate", "reveal"]);
+  assert.deepEqual(JSON.parse(ev[1].after).changed.sort(), ["notes", "secret (new value)", "username"]);
+  assert.ok(ev.every((e) => e.before === null && e.area === "vault")); assert.ok(!JSON.stringify(ev).includes("sample-user-2")); assert.ok(!everything(sql).includes(next));
+  assert.equal(call(owner, "PATCH", `vault-items/${it.id}`, { secret: "" }).item.has_password, true); // an empty box keeps the stored secret
+  assert.equal(call(owner, "PATCH", `vault-items/${it.id}`, { clear_secret: true }).item.has_password, false);
+  assert.equal(call(owner, "PATCH", `vault-items/${it.id}`, { entity: "atc" }).item.entity, "shortlist"); // an item stays with its entity
+  call(owner, "DELETE", `vault-items/${it.id}`); refuses(404, () => call(owner, "GET", `vault-items/${it.id}`));
+});
+function handleWith(w, vaultKey, path) { return handle(w.sql, w.owner, { method: "POST", path: "/api/" + path, body: {} }, { ...w.opts, vaultKey }); }
+
+test("rotation dates, the weak flag and the vault-keeper agent", () => {
+  const w = world(), { owner, call, sql, agents } = w, vera = vaulter(w, "Vera");
+  const old = add(w, { title: "Old one", rotate_days: 90, owner_id: vera.id }), fresh = add(w, { title: "Fresh one", rotate_days: 90 });
+  const never = add(w, { title: "Never", rotate_days: 0 }), weak = add(w, { title: "Weak one", secret: "abc123" }), note = add(w, { title: "A note", kind: "note", secret: "short" });
+  assert.equal(fresh.due_on, days(90)); assert.equal(fresh.due, false); assert.equal(never.due_on, null); assert.equal(note.rotate_days, 0); // a secure note has no change date unless one is set
+  assert.equal(weak.weak, true); assert.equal(fresh.weak, false); assert.equal(note.weak, false);
+  sql.run("UPDATE vault_items SET changed_at = ? WHERE id IN (?, ?)", days(-100), old.id, never.id);
+  assert.deepEqual(call(owner, "GET", "vault-items", null, { due: "1" }).items.map((i) => i.id), [old.id]);
+  assert.equal(call(owner, "GET", "dashboard").sections.find((s) => s.id === "vault").tiles[1].value, 1);
+  const lost = add(w, { entity: "atc", title: "Nobody's", owner_id: "" });
+  assert.equal(lost.owner_id, null);
+
+  const [r] = agents("vault-keeper");
+  assert.equal(r.error, null); assert.equal(r.done, 3); // one change task, one weak-password task (shortlist), one nobody-looks-after task (atc)
+  const tasks = call(owner, "GET", "tasks").tasks;
+  const rot = tasks.find((t) => t.ref_type === "vault-item");
+  assert.equal(rot.ref_id, old.id); assert.equal(rot.owner_id, vera.id); assert.equal(rot.entity, "shortlist"); assert.match(rot.title, new RegExp(`vault item #${old.id}`));
+  assert.ok(tasks.some((t) => t.entity === "atc" && /nobody|someone to look after/.test(t.title))); assert.ok(tasks.some((t) => /weak/.test(t.title) && t.title.includes(`#${weak.id}`)));
+  const text = JSON.stringify([tasks, sql.all("SELECT * FROM proposals")]);
+  for (const s of [PW, "abc123", "Old one", "Weak one", "Nobody's", "v1."]) assert.ok(!text.includes(s)); // tasks are open to everyone: numbers only
+  assert.equal(agents("vault-keeper")[0].done, 0); assert.equal(call(owner, "GET", "tasks").tasks.length, 3); // nothing raised twice
+  // changing the password clears the reminder; a new one comes only after the next period
+  call(owner, "PATCH", `vault-items/${old.id}`, { secret: "Brand-New-Sample-Secret-91!" });
+  assert.equal(call(owner, "GET", `vault-items/${old.id}`).item.due, false);
+  call(owner, "PATCH", `tasks/${rot.id}`, { status: "done" });
+  assert.equal(agents("vault-keeper")[0].done, 0);
+  // the agent's own kit has no vault key and never opens anything
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM events WHERE action = 'reveal'")[0].n, 0);
+  assert.equal(call(owner, "GET", "vault-access").unowned[0].title, "Nobody's");
+});
+
+test("document library: what a person may see, filters, expiries, and asking for a document", () => {
+  const w = world(), { owner, call, refuses } = w, vera = vaulter(w, "Vera");
+  const co = call(owner, "POST", "companies", { entity: "shortlist", name: "Sample Co" }).record;
+  call(owner, "POST", "files", { entity: "shortlist", name: "Sample trade licence", kind: "trade_licence", location: "shelf", expires: days(20), ref_type: "company", ref_id: co.id });
+  call(owner, "POST", "files", { entity: "shortlist", name: "Sample passport copy", kind: "passport", location: "shelf", expires: days(-5) });
+  call(owner, "POST", "files", { entity: "shortlist", name: "Sample payslip", kind: "payslip", area: "hr", location: "shelf" });
+  call(owner, "POST", "files", { entity: "atc", name: "Sample trade profile", kind: "profile", location: "shelf", expires: days(400) });
+  const all = call(owner, "GET", "vault-documents");
+  assert.equal(all.files.length, 4); assert.deepEqual(all.counts, { all: 4, expiring: 1, expired: 1 }); assert.deepEqual(all.areas, ["core", "hr"]);
+  assert.equal(all.files.find((f) => f.kind === "trade_licence").ref_name, "Sample Co");
+  assert.deepEqual(call(vera, "GET", "vault-documents").files.map((f) => f.name).sort(), ["Sample passport copy", "Sample trade licence", "Sample trade profile"]); // no HR area: no payslip
+  assert.equal(call(vera, "GET", "vault-documents", null, { area: "hr" }).files.length, 3); // asking for an area you lack filters nothing in
+  assert.ok(!call(vera, "GET", "vault-documents").kinds.includes("payslip"));
+  assert.deepEqual(call(owner, "GET", "vault-documents", null, { entity: "atc" }).files.map((f) => f.name), ["Sample trade profile"]);
+  assert.deepEqual(call(owner, "GET", "vault-documents", null, { expiring: "1" }).files.map((f) => f.kind), ["passport", "trade_licence"]);
+  assert.deepEqual(call(owner, "GET", "vault-documents", null, { q: "licence" }).files.map((f) => f.kind), ["trade_licence"]);
+  assert.equal(call(owner, "GET", "vault-documents", null, { kind: "payslip", area: "hr" }).files.length, 1);
+  assert.equal(call(owner, "GET", "vault-documents", null, { ref_type: "company", ref_id: co.id }).files.length, 1);
+  assert.equal(call(w.person("Otto", { areas: ["vault"], entities: ["atc"] }), "GET", "vault-documents").files.length, 1);
+  const { task } = call(vera, "POST", "vault-documents", { entity: "shortlist", what: "Renewed trade licence", from: "Sample Co", due: days(10) });
+  assert.equal(task.title, "Get document: Renewed trade licence · Sample Co"); assert.equal(task.due, days(10)); assert.equal(task.owner_id, vera.id); assert.equal(task.ref_type, "document-request");
+  refuses(400, () => call(vera, "POST", "vault-documents", { what: "" }));
+  refuses(403, () => call(vaulter(w, "Rita", { role: "readonly" }), "POST", "vault-documents", { what: "x" }));
+});
+
+test("access screen for owners, and the sample records", () => {
+  const w = world(), { owner, call, sql } = w, vera = vaulter(w, "Vera"); w.person("Sam");
+  call(owner, "POST", "seed");
+  const list = call(owner, "GET", "vault-items").items;
+  assert.equal(list.length, 6); assert.ok(list.every((i) => /^Sample/.test(i.title) && i.has_password)); assert.ok(list.some((i) => i.due));
+  assert.ok(!JSON.stringify(sql.all("SELECT * FROM vault_items")).includes("sample-only-not-real"));
+  assert.match(call(owner, "POST", `vault-items/${list.find((i) => i.kind === "portal").id}/reveal`, {}).secret, /^sample-only-not-real/);
+  const a = call(owner, "GET", "vault-access");
+  assert.deepEqual(a.people.map((p) => p.name).sort(), ["Vera", "owner"]); assert.equal(a.people.find((p) => p.id === vera.id).sees, 4); assert.equal(a.people.find((p) => p.id === owner.id).sees, 6);
+  assert.equal(a.key_ready, true); assert.equal(a.reveals.length, 1); assert.equal(a.shared_all, 4);
+  const dark = world({ vaultKey: "" }); dark.call(dark.owner, "POST", "seed"); // no key in test mode: the samples go in without secrets
+  const d = dark.call(dark.owner, "GET", "vault-items").items;
+  assert.equal(d.length, 6); assert.ok(d.every((i) => !i.has_password));
+  call(owner, "POST", "reset"); assert.equal(sql.all("SELECT COUNT(*) AS n FROM vault_items")[0].n, 0);
+});

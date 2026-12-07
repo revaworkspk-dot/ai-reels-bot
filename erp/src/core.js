@@ -82,7 +82,7 @@ CREATE INDEX IF NOT EXISTS files_ref ON files (ref_type, ref_id);
 CREATE INDEX IF NOT EXISTS proposals_status ON proposals (status, id);
 CREATE INDEX IF NOT EXISTS jobs_status ON ai_jobs (status, id);
 `;
-export const SCHEMA = KERNEL_SCHEMA + MODULES.map((m) => m.schema || "").join("\n");
+export const SCHEMA = KERNEL_SCHEMA + MODULES.map((m) => m.schema || "").join(";\n");
 export function migrate(sql) { for (const s of SCHEMA.split(";").map((x) => x.trim()).filter(Boolean)) sql.run(s); }
 
 // ---------- registries (kernel entries first, then every module's) ----------

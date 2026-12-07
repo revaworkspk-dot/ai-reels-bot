@@ -15,7 +15,7 @@ function world() {
 
 test("each pipeline has its own stages, reference numbers and fields", () => {
   const { owner, call, refuses } = world();
-  assert.deepEqual(call(owner, "GET", "pipelines").pipelines.map((p) => p.id), ["atc", "shortlist-sales", "shortlist-delivery"]);
+  assert.deepEqual(call(owner, "GET", "pipelines").pipelines.map((p) => p.id).slice(0, 3), ["atc", "shortlist-sales", "shortlist-delivery"]);   // departments add their own after these
   const a = call(owner, "POST", "deals", { pipeline: "atc", title: "Sample importer", data: { sector: "plastics", service_line: "not an ATC field" } }).deal;
   const s = call(owner, "POST", "deals", { pipeline: "shortlist-sales", title: "Sample founder", source: "instagram", reel_id: "T-1", data: { visas: 2 } }).deal;
   assert.match(a.ref, /^ATC-\d{4}-0001$/); assert.match(s.ref, /^SL-\d{4}-0002$/);
