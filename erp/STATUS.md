@@ -11,10 +11,12 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
   approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (61 pass).
 - Vault department: complete (sealed passwords, reveal log, document library).
+- Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,
+  recurring invoices, services, VAT / profit / aging reports, Zoho Books CSV; agents Collections, Month close, Recurring).
 
 ## Partly built (stopped mid-way to save usage)
-`src/modules/` + `public/views/` + `test/` for **sales, clients, accounts, hr, marketing**. Each file was being written by
-its own builder; check each against MODULES.md and finish it. Owner's order of value: accounts and clients first
+`src/modules/` + `public/views/` + `test/` for **sales, clients, hr, marketing**. Each file was being written by
+its own builder; check each against MODULES.md and finish it. Owner's order of value: clients next
 (photos of receipts and licences filed by the AI), then sales, hr, marketing.
 
 ## How to work (owner's instruction: save usage)
@@ -22,7 +24,9 @@ its own builder; check each against MODULES.md and finish it. Owner's order of v
 - Deploy: `env -u GH_TOKEN gh api -X POST repos/revaworkspk-dot/ai-reels-bot/actions/workflows/erp-deploy.yml/dispatches -f ref=main -f 'inputs[mode]=test'`
   then reseed with `POST /api/seed` (signed in through the test link) only if the test database was reset.
 
-## Known gaps (from the vault build)
+## Known gaps (from the vault and accounts builds)
+- app.css: on phones `#shell` uses `1fr`, so a wide table widens the whole page (sales too). `accounts.css` overrides it with
+  `minmax(0, 1fr)`; move that fix into app.css.
 - Generic resource create/update writes whole rows to `events`: add a per-resource "redact from history" option before
   any module stores sensitive columns through `resources`.
 - `kit.seal` has no associated data and no key-rotation path.
