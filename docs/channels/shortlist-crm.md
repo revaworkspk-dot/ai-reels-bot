@@ -132,3 +132,15 @@ edition (automation, WhatsApp integration, renewal reminders). Price is confirme
 
 What changes in the rollout (section 5): phases 1-2 run on the free editions; phase 3 renewals are manual tasks;
 the WhatsApp inbox, automatic cadences and dashboards of phases 1 and 4 wait for the upgrade.
+
+## 8. Enquiry form (created Dec 2026)
+- Jotform, owner's personal workspace: **https://form.jotform.com/263401134378049** (one page: name, WhatsApp, email,
+  service, activity, visas, timeline, consent). New enquiries are emailed to the firm until Zoho CRM is connected
+  (setup checklist step G).
+- Hidden fields filled from the link: `utm_source`, `utm_content`, `reel_id`, `pillar`.
+- **Tracked link for a reel caption / bio / DM reply**:
+  `https://form.jotform.com/263401134378049?utm_source=instagram&reel_id=T-123&pillar=setup_nuances`
+  (`utm_source`: instagram | facebook | whatsapp | website; `reel_id`: the topic number; `pillar`: gulf_magnet |
+  setup_nuances | wealth_structuring | culture_facts).
+- Not done yet: visual check of the live form on a phone, prefill test of the hidden fields, embedding on
+  shortlist.ae, Zoho CRM integration, wiring the tracked link into the bot's captions (code - needs the owner's go).
