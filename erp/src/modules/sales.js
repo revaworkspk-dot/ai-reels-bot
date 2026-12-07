@@ -164,7 +164,8 @@ function brief(kit, d) {
 }
 const ABOUT = { shortlist: "Shortlist is a business-setup firm in Dubai: company formation (mainland, free zone, offshore), residence and golden visas, PRO and government services, bank account opening support, and ongoing compliance.",
   atc: "Africa Trade Connect (ATC) is a trade-introduction desk in Dubai: it introduces trading companies to suitable trade partners and institutions and prepares the introduction pack. ATC is an introducer only; never use the words \"financing\", \"loans\", \"lending\" or \"capital\"." };
-let seeding = false;
+/** While the sample records go in (any module's), new deals are not sent to the AI: sample data should not spend AI calls. */
+const seeding = (kit) => !!kit.setting("*", "sales.seeding") && !kit.setting("*", "seeded");
 
 export default {
   id: "sales", label: "Sales", area: "sales",
@@ -333,7 +334,7 @@ export default {
   /** A new sales lead is scored by the AI when it is connected. */
   onDeal(kit, deal, before) {
     const p = kit.PIPELINES[deal.pipeline];
-    if (before || seeding || !p || p.area !== "sales" || deal.closed_at || deal.stage !== p.stages[0] || !aiOn(kit)) return;
+    if (before || seeding(kit) || !p || p.area !== "sales" || deal.closed_at || deal.stage !== p.stages[0] || !aiOn(kit)) return;
     kit.ai.enqueue("lead.qualify", { entity: deal.entity, input: { deal_id: deal.id }, ref_type: "deal", ref_id: deal.id });
   },
 
@@ -362,8 +363,8 @@ export default {
 
   /** Invented sample records only. */
   seed(kit) {
-    seeding = true;
-    try {
+    kit.setSetting("*", "sales.seeding", true); // sales is seeded first; the kernel marks the end with its own "seeded" setting
+    {
       const ago = (id, n) => { const t = new Date(Date.now() - n * DAY).toISOString(); kit.sql.run("UPDATE deals SET created_at = ?, updated_at = ? WHERE id = ?", t, t, id); kit.sql.run("UPDATE activities SET at = ? WHERE deal_id = ?", t, id); };
       const lead = (entity, n, name, company, extra, age) => { const r = takeLead(kit, entity, { name: `Sample ${name}`, company: company && `Sample ${company}`, email: `sample.${name.toLowerCase().replace(/\W+/g, ".")}@example.com`,
         phone: `+971 50 000 00${String(n).padStart(2, "0")}`, consent: true, ...extra }); if (age) ago(r.deal_id, age); return r.deal_id; };
@@ -387,7 +388,7 @@ export default {
         kit.moveDeal(dealFor(kit, g), { stage: "Screened" }); kit.sql.run("UPDATE activities SET at = ? WHERE deal_id = ? AND kind != 'created'", new Date(Date.now() - 15 * DAY).toISOString(), g);
         kit.sql.run("UPDATE deals SET next_date = NULL, next_action = NULL WHERE id IN (?, ?)", f, g);
       }
-    } finally { seeding = false; }
+    }
   },
 
   exportTables: [],
