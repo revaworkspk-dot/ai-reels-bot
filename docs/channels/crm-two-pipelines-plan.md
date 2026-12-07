@@ -18,8 +18,8 @@ Today it has no sign-in, and every action is logged under one anonymous name.
 | Pipelines | A `pipeline` field on every lead: `atc` or `shortlist`. A switch at the top of the screen; each user remembers their last one | One tool, two kinds of work that must not blur |
 | Stages | Per pipeline (section 3) | An importer deal and a company setup move through different steps |
 | Fields | Shared core + a set per pipeline (section 4). ATC's existing fields are untouched | No data migration risk for the 20 ATC prospects |
-| Sign-in | Cloudflare Access, email one-time code, **anyone @shortlist.ae** (already the owners' choice) | Real names in the history; required before public code |
-| Roles | Owner (everything, export) · Staff (their pipeline) | Partners/PROs get no login in version 1 |
+| Sign-in | Cloudflare Access, email one-time code, **named people only** (owners' decision 7 Dec 2026; replaces the earlier "anyone @shortlist.ae"). Turned on **before any Shortlist data goes in** and before the code moves to this repo; it may stay open while it holds only ATC research | Real names in the history; required before client data or public code |
+| Roles | Owner (everything, export): **Fahad and Sara** · Staff (their pipeline) | Partners/PROs get no login in version 1 |
 | Website intake | One public endpoint that only **creates** a lead (Shortlist form, ATC deal checker), with spam protection and a rate limit; it can read nothing | The sites must reach a locked CRM |
 | Source tracking | `source`, `page`, `reel_id`, `pillar` saved on the lead | Judge reels and pages on enquiries and wins |
 | Renewals | Dated items on a lead (licence, visa, tax filing); a "Due soon" view at 90/60/30/7 days | Shortlist's recurring revenue |
@@ -58,14 +58,14 @@ Lead ids keep their prefix per pipeline (`ATC-2026-0001`, `SL-2026-0001`).
 ## 6. Order of work (each step starts only on the owners' go)
 | Step | What | Where |
 |---|---|---|
-| 1 | Turn sign-in on (Access for @shortlist.ae); real user on every history entry | Private repo, as today |
-| 2 | Add `pipeline`, the Shortlist stages and fields, the pipeline switch; tests | Private repo |
+| 1 | Add `pipeline`, the Shortlist stages and fields, the pipeline switch; tests (no Shortlist data yet) | Private repo |
+| 2 | Turn sign-in on (Access, named people); real user on every history entry. **Gate: nothing below starts before this** | Private repo |
 | 3 | Public intake endpoint + connect the Shortlist form and the ATC deal checker | Private repo + sites |
 | 4 | Renewals, next actions, "Due soon" and "Overdue" views | Private repo |
 | 5 | Move the code to `crm/` in this repo **without** the first-data file and with the address and Access settings in secrets | This repo |
 | 6 | Scheduled backup; import existing Shortlist contacts with the template in `files/` | Both |
 
 ## 7. Needed from the owners
-1. Who gets a login first (addresses at shortlist.ae), and who is Owner vs Staff.
+1. The list of email addresses that may sign in (Owners: Fahad and Sara; Staff: to be named).
 2. A Cloudflare token allowed to edit Access and Workers, saved as a GitHub Secret (the current one here is read-only).
 3. Whether the 20 ATC prospects stay as they are (recommended) or are re-imported from the tracker.
