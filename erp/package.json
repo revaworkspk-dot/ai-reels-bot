@@ -5,5 +5,8 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "dev": "wrangler dev --var DEV_EMAIL:dev@localhost.test --var OWNER_EMAILS:dev@localhost.test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
   }
 }

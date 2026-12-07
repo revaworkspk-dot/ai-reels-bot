@@ -1,0 +1,62 @@
+// Automation: what waits for a decision, what the Desk did by itself, the house agents, playbooks and the queue.
+import { $, api, state, scoped, head, list, row, etag, tag, when, day, btn, ask, act, can, note, label, table, section, entityField, dialog, toast } from "/ui.js";
+
+const payloadText = (p) => [p.body, p.payload && Object.entries(p.payload).flatMap(([k, v]) => v && typeof v === "object" ? Object.entries(v).map(([k2, v2]) => `${label(k2)}: ${typeof v2 === "object" ? JSON.stringify(v2) : v2}`) : [`${label(k)}: ${v}`]).join("\n")].filter(Boolean).join("\n\n");
+const flags = (p) => (p.flags || []).map((f) => tag(f, "late"));
+
+export default { id: "automation", label: "Automation", group: "System", tabs: {
+  Approvals: async () => {
+    const { proposals } = await api("GET", scoped("proposals?status=pending"));
+    const decide = can("owner", "manager");
+    return [head("Waiting for a decision", decide && proposals.length > 1 && btn("Approve all without warnings", act(async () => { for (const p of proposals) if (!p.flags.length && p.proposed_by !== state.me.user.id) await api("POST", `proposals/${p.id}/approve`, {}).catch(() => {}); }), "ghost")),
+      list(proposals, (p) => row(p.title, [etag(p.entity), ...flags(p), `${label(p.kind)} · from ${p.proposed_by_name} · ${when(p.created_at)}${p.confidence != null ? ` · ${Math.round(p.confidence * 100)}% sure` : ""}`],
+        decide && p.proposed_by !== state.me.user.id && [btn("Approve", act(() => api("POST", `proposals/${p.id}/approve`, {}))),
+          btn("Reject", () => ask("Reject: why?", [{ key: "note", label: "Reason", type: "textarea" }], (v) => api("POST", `proposals/${p.id}/reject`, v)), "no")],
+        payloadText(p) && $("pre", { textContent: payloadText(p) })),
+        "Nothing is waiting. The Desk does routine filing by itself; anything outward-facing or unusual comes here for a tap.")];
+  },
+  Activity: async () => {
+    const { proposals } = await api("GET", scoped("proposals?status=auto"));
+    return [head("Done by the Desk"), note("Everything the agents and the AI reader did without asking, newest first. Undo removes the record that was created."),
+      list(proposals, (p) => row(p.title, [etag(p.entity), tag("automatic", "green"), `${label(p.kind)} · ${p.proposed_by_name} · ${when(p.decided_at || p.created_at)}`],
+        can("owner", "manager") && p.result?.resource && [btn("Undo", act(() => api("POST", `proposals/${p.id}/undo`, {})), "no small")], payloadText(p) && $("pre", { textContent: payloadText(p) })), "Nothing yet.")];
+  },
+  Agents: async () => {
+    const { agents } = await api("GET", "agents"), boss = can("owner", "manager");
+    return [head("House agents", boss && btn("Run the daily round now", act(async () => { const { report } = await api("POST", "agents/run", {}); toast(`Round finished: ${report.reduce((n, r) => n + r.done, 0)} done, ${report.reduce((n, r) => n + r.proposed, 0)} waiting for you.`); }))),
+      note("Each agent watches one thing every morning (07:00 Dubai) and either does the routine step or leaves a draft in Approvals."),
+      list(agents, (a) => row(a.name, [tag(label(a.area)), !a.enabled && tag("switched off", "late"), a.about, a.last ? ` · last run ${when(a.last.at)}: ${a.last.done} done, ${a.last.proposed} waiting${a.last.error ? `, problem: ${a.last.error}` : ""}` : " · has not run yet"],
+        boss && [btn("Run now", act(async () => { const { report } = await api("POST", `agents/${a.id}/run`, {}); toast(`${a.name}: ${report[0].done} done, ${report[0].proposed} waiting, ${report[0].skipped} already raised.`); }), "small"),
+          btn(a.enabled ? "Switch off" : "Switch on", act(() => api("PATCH", `agents/${a.id}`, { enabled: !a.enabled })), a.enabled ? "no small" : "ghost small")]), "No agents are installed.")];
+  },
+  Autonomy: async () => {
+    const owner = can("owner"), acts = state.me.actions;
+    return [head("What the Desk may do by itself"), note("“By itself” means the agents and the AI reader carry the step out at once and list it under Activity. “Ask first” puts it in Approvals. Anything a client or the public would see should stay on “Ask first” until you trust it."),
+      table([{ label: "Step", get: (a) => a.label }, { label: "Area", get: (a) => a.area === "core" ? "Shared" : label(a.area) }, { label: "Now", get: (a) => tag(a.auto === "auto" ? "by itself" : "ask first", a.auto === "auto" ? "green" : "gold") },
+        { label: "", get: (a) => owner && btn(a.auto === "auto" ? "Ask first" : "Let it run", act(async () => { await api("PUT", "settings", { entity: "*", key: `auto.${a.kind}`, value: a.auto === "auto" ? "ask" : "auto" }); state.me = await api("GET", "me"); }), "ghost small") }], acts)];
+  },
+  Playbooks: async () => {
+    const { playbooks } = await api("GET", scoped("playbooks")), { pipelines } = await api("GET", "pipelines"), boss = can("owner", "manager");
+    const stepsText = (pb) => (pb.steps || []).map((s) => `${s.offset_days || 0} | ${s.title}${s.role ? " | " + s.role : ""}`).join("\n");
+    const parseSteps = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const [a, b, c] = l.split("|").map((x) => x.trim()); return b === undefined ? { title: a, offset_days: 0 } : { offset_days: +a || 0, title: b, role: c || undefined }; });
+    const fields = (pb = {}) => [...(pb.id ? [] : entityField()), { key: "name", label: "Name", required: true, value: pb.name }, { key: "about", label: "What it is for", value: pb.about },
+      { key: "trigger_pipeline", label: "Start by itself when a record in this pipeline…", options: [{ value: "", label: "Never (start by hand)" }, ...pipelines.map((p) => ({ value: p.id, label: p.name }))], value: pb.trigger_pipeline || "" },
+      { key: "trigger_stage", label: "…reaches this stage (type it exactly)", value: pb.trigger_stage }, { key: "steps", label: "Steps, one per line: days from start | what to do | who", type: "textarea", rows: 9, value: stepsText(pb), placeholder: "0 | Collect passport copies | Operations\n2 | Submit name reservation | PRO" }];
+    const save = (v) => ({ ...v, steps: parseSteps(v.steps || "") });
+    return [head("Playbooks", boss && btn("New playbook", () => ask("New playbook", fields(), (v) => api("POST", "playbooks", save(v)), { wide: true }))),
+      note("A playbook is a checklist that turns into dated tasks. It can start by itself when a deal or engagement reaches a stage."),
+      list(playbooks, (pb) => row(pb.name, [etag(pb.entity), !pb.active && tag("off", "late"), [pb.about, `${(pb.steps || []).length} steps`, pb.trigger_stage && `starts at “${pb.trigger_stage}”`].filter(Boolean).join(" · ")],
+        boss && [btn("Start", () => ask(`Start: ${pb.name}`, [{ key: "label", label: "For whom / what (appears on every task)" }, { key: "start", label: "Start date", type: "date" }], (v) => api("POST", `playbooks/${pb.id}/start`, v)), "small"),
+          btn("Edit", () => ask("Edit playbook", fields(pb), (v) => api("PATCH", `playbooks/${pb.id}`, save(v)), { wide: true }), "ghost small")],
+        (pb.steps || []).length ? $("pre", { textContent: pb.steps.map((s, i) => `${i + 1}. ${s.title}  (day ${s.offset_days || 0}${s.role ? ", " + s.role : ""})`).join("\n") }) : null), "No playbooks yet.")];
+  },
+  Queue: async () => {
+    const { jobs, outbox, connections, ai } = await api("GET", "jobs");
+    return [head("Queue and connections"),
+      section("Connections", table([{ label: "Connection", get: (c) => c.label }, { label: "What it does", get: (c) => c.about }, { label: "Status", get: (c) => tag(c.ready ? "connected" : "not connected", c.ready ? "green" : "late") }, { label: "Needs", get: (c) => (c.needs || []).join(", ") }],
+        [{ label: "Claude (AI reading, drafting, the assistant)", about: "Reads documents, drafts content and answers questions", ready: ai, needs: ["ANTHROPIC_API_KEY"] }, ...connections])),
+      section("Waiting to go out", table([{ label: "What", get: (o) => o.title }, { label: "Via", get: (o) => o.kind }, { label: "Status", get: (o) => tag(o.status, o.status === "sent" ? "green" : o.status === "failed" ? "late" : "gold") }, { label: "When", get: (o) => when(o.sent_at || o.created_at) }, { label: "Problem", get: (o) => o.error }], outbox, { empty: "Nothing is waiting to be sent." })),
+      section("AI jobs", table([{ label: "Job", get: (j) => `#${j.id} ${label(j.kind)}` }, { label: "Status", get: (j) => tag(j.status, j.status === "done" ? "green" : j.status === "failed" ? "late" : "gold") }, { label: "When", get: (j) => when(j.done_at || j.created_at) },
+        { label: "Tokens", num: true, get: (j) => j.tokens_in != null ? `${j.tokens_in} in / ${j.tokens_out} out` : "" }, { label: "Problem", get: (j) => j.error }], jobs, { empty: "No AI jobs yet." }))];
+  },
+} };

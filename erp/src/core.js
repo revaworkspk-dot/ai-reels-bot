@@ -1,134 +1,166 @@
-// ERP core: every change goes through handle() and is written to the event log.
-// Pure logic over a tiny SQL interface ({ all(sql, ...params) -> rows, run(sql, ...params) }), so the same code runs
-// inside the Cloudflare Durable Object (worker.js) and in the tests (node:sqlite). No addresses, keys or real data here.
+// The Desk kernel: every change goes through handle() and is written to the event log.
+// Pure, synchronous logic over a tiny SQL interface ({ all(sql, ...params) -> rows, run(sql, ...params), atomic?(fn) }),
+// so the same code runs inside the Cloudflare Durable Object (worker.js) and in the tests (node:sqlite).
+// Departments are modules (src/modules/*.js) that plug into the registries below. Anything slow or outside the
+// database (Claude, posting, sending) is a queued job run by src/jobs.js. No addresses, keys or real data here.
+import { createHash, randomBytes, createCipheriv, createDecipheriv } from "node:crypto";
+import { MODULES } from "./modules/index.js";
 
 export const ENTITIES = ["shortlist", "atc"];
 export const ROLES = ["owner", "manager", "staff", "readonly", "agent"];
+/** Areas a person can be given. Everything else ("core": contacts, tasks, expiries, inbox) is open to everyone signed in. */
+export const AREAS = ["sales", "clients", "marketing", "accounts", "hr", "vault"];
+const DEFAULT_AREAS = ["sales", "clients", "marketing"];
 const WRITE_ROLES = ["owner", "manager", "staff"];
+const DAY = 864e5;
 
-export const SCHEMA = `
+export class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }
+const fail = (status, message) => { throw new HttpError(status, message); };
+const ok = (data, status = 200) => ({ status, data });
+const nowIso = () => new Date().toISOString();
+export const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+export const addDays = (date, n) => new Date(Date.parse(date + "T00:00:00Z") + n * DAY).toISOString().slice(0, 10);
+export const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+const parse = (v, fallback = null) => { if (v == null || v === "") return fallback; try { return JSON.parse(v); } catch { return fallback; } };
+const label = (f) => f.replace(/_/g, " ");
+export const sha256 = (text) => createHash("sha256").update(text).digest("hex");
+/** Kept async for callers written before the kernel used node:crypto. */
+export async function hashToken(token) { return sha256(String(token)); }
+
+const KERNEL_SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, name TEXT NOT NULL, role TEXT NOT NULL,
-  department TEXT, entities TEXT NOT NULL DEFAULT 'shortlist,atc', active INTEGER NOT NULL DEFAULT 1, token_hash TEXT, created_at TEXT, updated_at TEXT);
+  department TEXT, entities TEXT NOT NULL DEFAULT 'shortlist,atc', areas TEXT, active INTEGER NOT NULL DEFAULT 1, token_hash TEXT, agent_key TEXT UNIQUE,
+  created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS companies (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, name TEXT NOT NULL, country TEXT, sector TEXT,
   website TEXT, notes TEXT, created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS contacts (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, name TEXT NOT NULL, company_id INTEGER, role TEXT,
   email TEXT, phone TEXT, country TEXT, source TEXT, consent INTEGER NOT NULL DEFAULT 0, notes TEXT, created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, title TEXT NOT NULL, due TEXT, owner_id INTEGER,
-  status TEXT NOT NULL DEFAULT 'open', ref_type TEXT, ref_id INTEGER, notes TEXT, created_at TEXT, updated_at TEXT);
+  status TEXT NOT NULL DEFAULT 'open', ref_type TEXT, ref_id INTEGER, run_id INTEGER, position INTEGER, role TEXT, notes TEXT, created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS dated_items (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL,
   expires TEXT NOT NULL, authority TEXT, reference TEXT, ref_type TEXT, ref_id INTEGER, status TEXT NOT NULL DEFAULT 'active', notes TEXT, created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS templates (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, channel TEXT NOT NULL, name TEXT NOT NULL,
   subject TEXT, body TEXT NOT NULL, created_at TEXT, updated_at TEXT);
-CREATE TABLE IF NOT EXISTS files (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, name TEXT NOT NULL, kind TEXT, location TEXT NOT NULL,
-  ref_type TEXT, ref_id INTEGER, notes TEXT, created_at TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS files (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, name TEXT NOT NULL, kind TEXT, location TEXT, blob_id INTEGER,
+  area TEXT NOT NULL DEFAULT 'core', status TEXT NOT NULL DEFAULT 'filed', source TEXT, ref_type TEXT, ref_id INTEGER, expires TEXT, data TEXT, summary TEXT,
+  notes TEXT, created_by INTEGER, created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS proposals (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT,
-  payload TEXT, status TEXT NOT NULL DEFAULT 'pending', proposed_by INTEGER NOT NULL, decided_by INTEGER, decided_at TEXT, decision_note TEXT,
-  result TEXT, created_at TEXT, updated_at TEXT);
+  payload TEXT, status TEXT NOT NULL DEFAULT 'pending', area TEXT NOT NULL DEFAULT 'core', dedupe TEXT, flags TEXT, confidence REAL, proposed_by INTEGER NOT NULL,
+  decided_by INTEGER, decided_at TEXT, decision_note TEXT, result TEXT, created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS deals (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, pipeline TEXT NOT NULL, ref TEXT UNIQUE, stage TEXT NOT NULL,
-  title TEXT NOT NULL, company_id INTEGER, contact_id INTEGER, owner_id INTEGER, next_action TEXT, next_date TEXT, source TEXT, page TEXT, reel_id TEXT,
-  pillar TEXT, lost_reason TEXT, parent_id INTEGER, data TEXT, notes TEXT, closed_at TEXT, created_at TEXT, updated_at TEXT);
+  title TEXT NOT NULL, company_id INTEGER, contact_id INTEGER, client_id INTEGER, owner_id INTEGER, value REAL, currency TEXT, next_action TEXT, next_date TEXT,
+  source TEXT, page TEXT, reel_id TEXT, pillar TEXT, campaign_id INTEGER, lost_reason TEXT, parent_id INTEGER, data TEXT, notes TEXT, closed_at TEXT, created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS activities (id INTEGER PRIMARY KEY AUTOINCREMENT, deal_id INTEGER NOT NULL, entity TEXT NOT NULL, kind TEXT NOT NULL, text TEXT,
   actor_id INTEGER, actor TEXT, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, actor_id INTEGER, actor TEXT, action TEXT NOT NULL,
+  resource TEXT NOT NULL, record_id INTEGER, entity TEXT, area TEXT, before TEXT, after TEXT);
+CREATE TABLE IF NOT EXISTS settings (entity TEXT NOT NULL, key TEXT NOT NULL, value TEXT, updated_at TEXT, PRIMARY KEY (entity, key));
+CREATE TABLE IF NOT EXISTS counters (key TEXT PRIMARY KEY, n INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS playbooks (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, name TEXT NOT NULL, about TEXT, area TEXT NOT NULL DEFAULT 'core',
+  trigger_pipeline TEXT, trigger_stage TEXT, steps TEXT NOT NULL DEFAULT '[]', active INTEGER NOT NULL DEFAULT 1, created_at TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS playbook_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, playbook_id INTEGER NOT NULL, entity TEXT NOT NULL, ref_type TEXT, ref_id INTEGER,
+  label TEXT, started_by INTEGER, started_at TEXT);
+CREATE TABLE IF NOT EXISTS agent_settings (agent TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 1, cap INTEGER NOT NULL DEFAULT 20);
+CREATE TABLE IF NOT EXISTS agent_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, agent TEXT NOT NULL, at TEXT NOT NULL, proposed INTEGER NOT NULL DEFAULT 0,
+  done INTEGER NOT NULL DEFAULT 0, skipped INTEGER NOT NULL DEFAULT 0, error TEXT);
+CREATE TABLE IF NOT EXISTS blobs (id INTEGER PRIMARY KEY AUTOINCREMENT, sha TEXT NOT NULL, size INTEGER NOT NULL, mime TEXT NOT NULL, name TEXT, created_by INTEGER, created_at TEXT);
+CREATE TABLE IF NOT EXISTS blob_chunks (blob_id INTEGER NOT NULL, seq INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (blob_id, seq));
+CREATE TABLE IF NOT EXISTS ai_jobs (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, entity TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'queued', input TEXT,
+  blobs TEXT, ref_type TEXT, ref_id INTEGER, result TEXT, error TEXT, attempts INTEGER NOT NULL DEFAULT 0, tokens_in INTEGER, tokens_out INTEGER,
+  created_by INTEGER, created_at TEXT, done_at TEXT);
+CREATE TABLE IF NOT EXISTS outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, kind TEXT NOT NULL, title TEXT, payload TEXT, status TEXT NOT NULL DEFAULT 'queued',
+  area TEXT NOT NULL DEFAULT 'core', ref_type TEXT, ref_id INTEGER, result TEXT, error TEXT, attempts INTEGER NOT NULL DEFAULT 0, created_by INTEGER, created_at TEXT, sent_at TEXT);
+CREATE TABLE IF NOT EXISTS links (id INTEGER PRIMARY KEY AUTOINCREMENT, token_hash TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, entity TEXT NOT NULL, ref_type TEXT, ref_id INTEGER,
+  label TEXT, expires TEXT NOT NULL, uses INTEGER NOT NULL DEFAULT 0, max_uses INTEGER NOT NULL DEFAULT 50, active INTEGER NOT NULL DEFAULT 1, created_by INTEGER, created_at TEXT);
 CREATE INDEX IF NOT EXISTS deals_stage ON deals (pipeline, stage);
 CREATE INDEX IF NOT EXISTS activities_deal ON activities (deal_id, id);
-CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, actor_id INTEGER, actor TEXT, action TEXT NOT NULL,
-  resource TEXT NOT NULL, record_id INTEGER, entity TEXT, before TEXT, after TEXT);
 CREATE INDEX IF NOT EXISTS events_record ON events (resource, record_id, id);
 CREATE INDEX IF NOT EXISTS tasks_due ON tasks (status, due);
+CREATE INDEX IF NOT EXISTS tasks_ref ON tasks (ref_type, ref_id);
 CREATE INDEX IF NOT EXISTS dated_expires ON dated_items (status, expires);
+CREATE INDEX IF NOT EXISTS files_ref ON files (ref_type, ref_id);
+CREATE INDEX IF NOT EXISTS proposals_status ON proposals (status, id);
+CREATE INDEX IF NOT EXISTS jobs_status ON ai_jobs (status, id);
 `;
+export const SCHEMA = KERNEL_SCHEMA + MODULES.map((m) => m.schema || "").join("\n");
+export function migrate(sql) { for (const s of SCHEMA.split(";").map((x) => x.trim()).filter(Boolean)) sql.run(s); }
 
-// Resources with plain create / read / update / delete. `fields` are the only columns a caller may set.
+// ---------- registries (kernel entries first, then every module's) ----------
+// A resource definition: { table?, fields, required?, order?, area?, write?: roles, remove?: roles, enums?: {field: [...]}, dates?: [], numbers?: [],
+//   bools?: [], json?: [], filters?: [], search?: [], defaults?: {}, prepare?(kit, row, before), after?(kit, rec, before), shape?(rec, kit),
+//   scope?(kit) -> { where, args }, actions?: { name: (kit, rec, body) => data } }
 const RESOURCES = {
   companies: { fields: ["entity", "name", "country", "sector", "website", "notes"], required: ["name"], order: "name" },
-  contacts: { fields: ["entity", "name", "company_id", "role", "email", "phone", "country", "source", "consent", "notes"], required: ["name"], order: "name" },
-  tasks: { fields: ["entity", "title", "due", "owner_id", "status", "ref_type", "ref_id", "notes"], required: ["title"], order: "status DESC, due IS NULL, due",
-    check: (r) => !["open", "done", "dropped"].includes(r.status ?? "open") && "Task status must be open, done or dropped" },
+  contacts: { fields: ["entity", "name", "company_id", "role", "email", "phone", "country", "source", "consent", "notes"], required: ["name"], order: "name",
+    filters: ["company_id"], search: ["name", "email", "phone"] },
+  tasks: { fields: ["entity", "title", "due", "owner_id", "status", "ref_type", "ref_id", "role", "notes"], required: ["title"], order: "status DESC, due IS NULL, due, position",
+    enums: { status: ["open", "done", "dropped"] }, dates: ["due"], filters: ["status", "owner_id", "ref_type", "ref_id", "run_id"] },
   "dated-items": { table: "dated_items", fields: ["entity", "kind", "title", "expires", "authority", "reference", "ref_type", "ref_id", "status", "notes"],
-    required: ["kind", "title", "expires"], order: "expires",
-    check: (r) => (r.expires !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(r.expires) && "Expiry date must be YYYY-MM-DD") ||
-      (!["active", "renewed", "lapsed", "closed"].includes(r.status ?? "active") && "Unknown status") },
-  templates: { fields: ["entity", "channel", "name", "subject", "body"], required: ["channel", "name", "body"], order: "name", write: ["owner", "manager"] },
-  files: { fields: ["entity", "name", "kind", "location", "ref_type", "ref_id", "notes"], required: ["name", "location"], order: "name" },
+    required: ["kind", "title", "expires"], order: "expires", dates: ["expires"], enums: { status: ["active", "renewed", "lapsed", "closed"] }, filters: ["status", "kind", "ref_type", "ref_id"] },
+  templates: { fields: ["entity", "channel", "name", "subject", "body"], required: ["channel", "name", "body"], order: "name", write: ["owner", "manager"], filters: ["channel"] },
+  files: { fields: ["entity", "name", "kind", "location", "blob_id", "area", "status", "source", "ref_type", "ref_id", "expires", "data", "summary", "notes"], required: ["name"], order: "id DESC",
+    enums: { area: ["core", ...AREAS], status: ["reading", "filed", "needs-review", "failed"] }, dates: ["expires"], json: ["data"], filters: ["kind", "status", "ref_type", "ref_id", "area", "source"],
+    scope: (kit) => ({ where: `area IN (${kit.areas.map(() => "?").join(",")})`, args: kit.areas }),
+    prepare: (kit, row, before) => { if (!before) row.created_by = kit.user.id; if (row.area && !kit.has(row.area)) fail(403, "You do not work in that area"); } },
+  playbooks: { fields: ["entity", "name", "about", "area", "trigger_pipeline", "trigger_stage", "steps", "active"], required: ["name"], order: "name", write: ["owner", "manager"],
+    enums: { area: ["core", ...AREAS] }, bools: ["active"], json: ["steps"], filters: ["area", "active"],
+    prepare: (kit, row) => { if (row.steps !== undefined) row.steps = JSON.stringify(cleanSteps(parse(row.steps, []))); },
+    actions: { start: (kit, pb, body) => startPlaybook(kit, pb, body) } },
 };
+function cleanSteps(steps) {
+  if (!Array.isArray(steps)) fail(400, "Steps must be a list");
+  return steps.slice(0, 60).map((s) => ({ title: String(s?.title || "").trim().slice(0, 200) || fail(400, "Every step needs a title"),
+    offset_days: Math.max(0, Math.min(730, Math.round(Number(s.offset_days) || 0))), role: s.role ? String(s.role).slice(0, 60) : undefined }));
+}
 
-// Pipelines (docs/channels/crm-two-pipelines-plan.md). `closed` stages end a deal; `won` opens the next pipeline, if any.
+// Pipelines. `closed` stages end a deal; `won` opens the next pipeline, if any. `area` decides who may see it.
 export const PIPELINES = {
-  "atc": { entity: "atc", name: "Africa Trade Connect", prefix: "ATC",
+  "atc": { entity: "atc", area: "sales", name: "Africa Trade Connect", prefix: "ATC",
     stages: ["New", "Screened", "Approved for outreach", "Contacted", "Packaging", "Introduced", "Funded"], closed: ["Funded", "Declined", "Parked", "Dropped"],
     fields: ["sector", "band", "score", "track", "goods", "why", "estimated_deal", "tenor", "bank", "bank_status", "registry", "registry_ref", "adverse", "contact_source"] },
-  "shortlist-sales": { entity: "shortlist", name: "Shortlist sales", prefix: "SL",
+  "shortlist-sales": { entity: "shortlist", area: "sales", name: "Shortlist sales", prefix: "SL",
     stages: ["New enquiry", "Contacted", "Qualified", "Consultation done", "Proposal sent", "Engagement signed", "Paid"], closed: ["Paid", "Lost", "No reply"],
     reason_for: ["Lost"], won: "Paid", next: "shortlist-delivery",
     fields: ["service_line", "activity", "jurisdiction", "visas", "timeline", "nationality", "residence", "delivery_partner", "whatsapp_consent"] },
-  "shortlist-delivery": { entity: "shortlist", name: "Shortlist delivery", prefix: "SLD",
+  "shortlist-delivery": { entity: "shortlist", area: "clients", name: "Shortlist delivery", prefix: "SLD",
     stages: ["KYC collected", "Name and activity approval", "Licence issued", "Establishment card", "Visa and Emirates ID", "Bank account", "Handover complete"],
     closed: ["Handover complete", "Stopped"], reason_for: ["Stopped"],
     fields: ["service_line", "activity", "jurisdiction", "visas", "delivery_partner"] },
 };
-const DEAL_FIELDS = ["title", "company_id", "contact_id", "owner_id", "next_action", "next_date", "source", "page", "reel_id", "pillar", "notes"];
+const DEAL_FIELDS = ["title", "company_id", "contact_id", "client_id", "owner_id", "value", "currency", "next_action", "next_date", "source", "page", "reel_id", "pillar", "campaign_id", "notes"];
 const allStages = (p) => [...new Set([...p.stages, ...p.closed])];
-const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v);
-const shapeDeal = (d) => d && { ...d, data: d.data ? JSON.parse(d.data) : {} };
+const shapeDeal = (d) => d && { ...d, data: parse(d.data, {}) };
 
-function dealData(p, input, base = {}) {
-  const out = { ...base };
-  for (const [k, v] of Object.entries(input || {})) { if (!p.fields.includes(k)) continue; if (v === "" || v == null) delete out[k]; else out[k] = String(v).slice(0, 2000); }
-  return out;
+const ROUTES = {};      // first path segment -> { fn(kit, req), area }
+const EXEC = {};        // proposal kind -> { run(kit, payload, proposal) -> { resource, id }, area, auto, label }
+const AGENTS = [];      // house agents: { id, name, about, area, run(kit) -> [{ entity, kind, title, body, payload, dedupe, confidence }] }
+const AI = {};          // ai job kind -> { build(kit, job) -> request, apply(kit, job, output) -> result, area }
+const INTAKE = {};      // document type -> { label, hint, fields, area, apply(kit, { file, fields, entity, confidence, summary }) -> { summary, links } }
+const PUBLIC = {};      // link kind -> { fn(kit, link, req), area }
+const CONNECTORS = {};  // outbox kind -> { label, needs: [env names], about }  (the sending itself is in src/connectors.js)
+const EXPORT_TABLES = ["users", "companies", "contacts", "tasks", "dated_items", "templates", "files", "deals", "activities", "proposals", "events", "settings",
+  "playbooks", "playbook_runs", "agent_runs", "blobs", "ai_jobs", "outbox"];
+for (const d of Object.values(RESOURCES)) d.area ??= "core";
+for (const mod of MODULES) {
+  const area = mod.area ?? "core";
+  for (const [n, d] of Object.entries(mod.resources || {})) RESOURCES[n] = { area, ...d };
+  for (const [n, fn] of Object.entries(mod.routes || {})) ROUTES[n] = { fn, area };
+  for (const [n, p] of Object.entries(mod.pipelines || {})) PIPELINES[n] = { area, ...p };
+  for (const [n, e] of Object.entries(mod.executable || {})) EXEC[n] = { area, auto: false, ...(typeof e === "function" ? { run: e } : e) };
+  for (const a of mod.agents || []) AGENTS.push({ area, ...a });
+  for (const [n, a] of Object.entries(mod.ai || {})) AI[n] = { area, ...a };
+  for (const [n, t] of Object.entries(mod.intake || {})) INTAKE[n] = { area, ...t };
+  for (const [n, fn] of Object.entries(mod.public || {})) PUBLIC[n] = { fn, area };
+  Object.assign(CONNECTORS, mod.connectors || {});
+  EXPORT_TABLES.push(...(mod.exportTables || []));
 }
-function addActivity(sql, user, deal, kind, text) {
-  sql.run("INSERT INTO activities (deal_id, entity, kind, text, actor_id, actor, at) VALUES (?,?,?,?,?,?,?)", deal.id, deal.entity, kind, text || null, user.id, `${user.name} (${user.role})`, nowIso());
-}
-function createDeal(sql, user, body) {
-  const p = PIPELINES[body.pipeline] || fail(400, "Unknown pipeline");
-  entityOf(user, p.entity);
-  const row = Object.fromEntries(DEAL_FIELDS.filter((f) => body[f] !== undefined && body[f] !== "").map((f) => [f, body[f]]));
-  if (!String(row.title ?? "").trim()) fail(400, "title is needed");
-  if (row.next_date && !isDate(row.next_date)) fail(400, "Next date must be YYYY-MM-DD");
-  const stage = body.stage || p.stages[0];
-  if (!allStages(p).includes(stage)) fail(400, "Unknown stage for this pipeline");
-  const t = nowIso(), cols = [...Object.keys(row), "entity", "pipeline", "stage", "parent_id", "data", "created_at", "updated_at"];
-  sql.run(`INSERT INTO deals (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, ...Object.values(row), p.entity, body.pipeline, stage,
-    body.parent_id ?? null, JSON.stringify(dealData(p, body.data)), t, t);
-  const id = sql.all("SELECT last_insert_rowid() AS id")[0].id;
-  sql.run("UPDATE deals SET ref = ? WHERE id = ?", `${p.prefix}-${t.slice(0, 4)}-${String(id).padStart(4, "0")}`, id);
-  const rec = shapeDeal(sql.all("SELECT * FROM deals WHERE id = ?", id)[0]);
-  logEvent(sql, user, "create", "deals", id, p.entity, null, rec);
-  addActivity(sql, user, rec, "created", `Opened at "${stage}"`);
-  return rec;
-}
-function moveDeal(sql, user, deal, body) {
-  const p = PIPELINES[deal.pipeline], stage = body.stage;
-  if (!allStages(p).includes(stage)) fail(400, "Unknown stage for this pipeline");
-  if (stage === deal.stage) fail(409, "The deal is already at that stage");
-  const reason = String(body.lost_reason || "").trim();
-  if ((p.reason_for || []).includes(stage) && !reason) fail(400, "A reason is needed");
-  const t = nowIso(), closed = p.closed.includes(stage);
-  sql.run("UPDATE deals SET stage = ?, lost_reason = ?, closed_at = ?, updated_at = ? WHERE id = ?", stage, reason || null, closed ? t : null, t, deal.id);
-  const after = shapeDeal(sql.all("SELECT * FROM deals WHERE id = ?", deal.id)[0]);
-  logEvent(sql, user, "move", "deals", deal.id, deal.entity, { stage: deal.stage }, { stage, lost_reason: reason || null });
-  addActivity(sql, user, deal, "stage", `${deal.stage} → ${stage}${reason ? `: ${reason}` : ""}`);
-  let next = null; // a won sale opens the delivery job, once
-  if (p.won === stage && p.next && !sql.all("SELECT 1 FROM deals WHERE parent_id = ? AND pipeline = ?", deal.id, p.next).length) {
-    next = createDeal(sql, user, { pipeline: p.next, title: deal.title, company_id: deal.company_id, contact_id: deal.contact_id, owner_id: deal.owner_id,
-      parent_id: deal.id, data: JSON.parse(deal.data || "{}") });
-  }
-  return { deal: after, next };
-}
+export const REGISTRY = { RESOURCES, ROUTES, EXEC, AGENTS, AI, INTAKE, PUBLIC, CONNECTORS, MODULES };
 
-// What an approved proposal may do by itself. Anything else is approved for a person to carry out (e.g. send a message).
-const EXECUTABLE = { "task.create": "tasks", "dated-item.create": "dated-items", "contact.create": "contacts", "company.create": "companies" };
-
-export class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }
-const fail = (status, message) => { throw new HttpError(status, message); };
-const nowIso = () => new Date().toISOString();
-
-export function migrate(sql) { for (const s of SCHEMA.split(";").map((x) => x.trim()).filter(Boolean)) sql.run(s); }
-
-export async function hashToken(token) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
+// ---------- people ----------
+const entitiesOf = (user) => user.entities.split(",").filter((e) => ENTITIES.includes(e));
+const areasOf = (user) => user.role === "owner" ? [...AREAS] : (user.areas != null ? user.areas.split(",") : DEFAULT_AREAS).filter((a) => AREAS.includes(a));
+const publicUser = (u) => ({ id: u.id, email: u.email, name: u.name, role: u.role, department: u.department, entities: u.entities.split(","), areas: areasOf(u),
+  active: !!u.active, has_token: !!u.token_hash, house: !!u.agent_key });
 
 /** The signed-in person: must be a named, active user. `owners` (from a deploy secret) are created on first sign-in. */
 export function userForEmail(sql, email, owners = []) {
@@ -139,7 +171,7 @@ export function userForEmail(sql, email, owners = []) {
     const t = nowIso();
     sql.run("INSERT INTO users (email, name, role, created_at, updated_at) VALUES (?,?,?,?,?)", email, email.split("@")[0], "owner", t, t);
     u = sql.all("SELECT * FROM users WHERE email = ?", email)[0];
-    logEvent(sql, u, "create", "users", u.id, null, null, publicUser(u));
+    rawEvent(sql, u, "create", "users", u.id, null, null, null, publicUser(u));
   }
   return u && u.active ? u : null;
 }
@@ -155,239 +187,699 @@ export function userForTokenHash(sql, hash) {
   const u = hash && sql.all("SELECT * FROM users WHERE token_hash = ? AND role = 'agent'", hash)[0];
   return u && u.active ? u : null;
 }
-const publicUser = (u) => ({ id: u.id, email: u.email, name: u.name, role: u.role, department: u.department, entities: u.entities.split(","), active: !!u.active, has_token: !!u.token_hash });
+/** The built-in agents (the AI reader and each house agent) act as their own user, so the history shows who did what. */
+export function houseUser(sql, key, name) {
+  let u = sql.all("SELECT * FROM users WHERE agent_key = ?", key)[0];
+  if (!u) {
+    const t = nowIso();
+    sql.run("INSERT INTO users (name, role, department, areas, agent_key, created_at, updated_at) VALUES (?,?,?,?,?,?,?)", name, "agent", "Desk", AREAS.join(","), key, t, t);
+    u = sql.all("SELECT * FROM users WHERE agent_key = ?", key)[0];
+  }
+  return u;
+}
 
-function logEvent(sql, user, action, resource, id, entity, before, after) {
-  sql.run("INSERT INTO events (at, actor_id, actor, action, resource, record_id, entity, before, after) VALUES (?,?,?,?,?,?,?,?,?)",
-    nowIso(), user?.id ?? null, user ? `${user.name} (${user.role})` : "system", action, resource, id, entity,
+function rawEvent(sql, user, action, resource, id, entity, area, before, after) {
+  sql.run("INSERT INTO events (at, actor_id, actor, action, resource, record_id, entity, area, before, after) VALUES (?,?,?,?,?,?,?,?,?,?)",
+    nowIso(), user?.id ?? null, user ? `${user.name} (${user.role})` : "system", action, resource, id, entity, area,
     before ? JSON.stringify(before) : null, after ? JSON.stringify(after) : null);
 }
-const entitiesOf = (user) => user.entities.split(",").filter((e) => ENTITIES.includes(e));
-function entityOf(user, value) {
-  const e = value || entitiesOf(user)[0];
-  if (!ENTITIES.includes(e)) fail(400, "Entity must be shortlist or atc");
-  if (!entitiesOf(user).includes(e)) fail(403, "You do not work on that entity");
-  return e;
+
+// ---------- the kit: what every route, module, agent and job works with ----------
+export function makeKit(sql, user, opts = {}) {
+  const mine = entitiesOf(user), areas = ["core", ...areasOf(user)];
+  const system = !!opts.system; // house agents and the AI reader file things directly, under the autonomy rules
+  const kit = {
+    sql, user, mine, marks: mine.map(() => "?").join(","), areas, scope: mine, test: !!opts.test, env: opts.env || {}, system,
+    today: nowIso().slice(0, 10), now: nowIso, fail, ok, isDate, addDays, round2, parse, ENTITIES, AREAS, PIPELINES, REGISTRY,
+    has: (area) => areas.includes(area),
+    need: (area) => areas.includes(area) || fail(403, "You do not work in that area"),
+    can: (...roles) => roles.includes(user.role),
+    canWrite: (roles = WRITE_ROLES) => system || roles.includes(user.role) || fail(403, "Your role cannot change this"),
+    entityOf: (value) => { const e = value || mine[0]; if (!ENTITIES.includes(e)) fail(400, "Entity must be shortlist or atc"); if (!mine.includes(e)) fail(403, "You do not work on that entity"); return e; },
+    atomic: (fn) => (sql.atomic ? sql.atomic(fn) : fn()),
+    log: (action, resource, id, entity, before, after, area) => rawEvent(sql, user, action, resource, id, entity, area ?? RESOURCES[resource]?.area ?? "core", before, after),
+    userName: (id) => (id && sql.all("SELECT name FROM users WHERE id = ?", id)[0]?.name) || null,
+    setting: (entity, key, fallback = null) => parse(sql.all("SELECT value FROM settings WHERE entity IN (?, '*') AND key = ? ORDER BY entity = '*'", entity, key)[0]?.value, fallback),
+    setSetting: (entity, key, value) => sql.run("INSERT INTO settings (entity, key, value, updated_at) VALUES (?,?,?,?) ON CONFLICT (entity, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+      entity, key, JSON.stringify(value), nowIso()),
+    nextNumber: (key) => { sql.run("INSERT INTO counters (key, n) VALUES (?, 1) ON CONFLICT (key) DO UPDATE SET n = n + 1", key); return sql.all("SELECT n FROM counters WHERE key = ?", key)[0].n; },
+  };
+  kit.create = (resource, body) => createRecord(kit, resource, body);
+  kit.update = (resource, id, set) => updateRecord(kit, resource, id, set);
+  kit.get = (resource, id) => getRecord(kit, resource, id);
+  kit.createDeal = (body) => createDeal(kit, body);
+  kit.moveDeal = (deal, body) => moveDeal(kit, deal, body);
+  kit.addActivity = (deal, kind, text) => addActivity(kit, deal, kind, text);
+  kit.startPlaybook = (pb, body) => startPlaybook(kit, pb, body);
+  kit.act = (p) => act(kit, p);
+  kit.blob = {
+    put: (bytes, { mime, name } = {}) => putBlob(kit, bytes, mime, name),
+    get: (id) => getBlob(sql, id),
+    meta: (id) => sql.all("SELECT * FROM blobs WHERE id = ?", +id)[0] || null,
+  };
+  kit.ai = {
+    on: !!opts.aiOn,
+    enqueue: (kind, { entity, input, blobs, ref_type, ref_id } = {}) => {
+      if (!AI[kind]) fail(400, "Unknown AI job");
+      sql.run("INSERT INTO ai_jobs (kind, entity, input, blobs, ref_type, ref_id, created_by, created_at) VALUES (?,?,?,?,?,?,?,?)", kind, kit.entityOf(entity), JSON.stringify(input || {}),
+        JSON.stringify(blobs || []), ref_type || null, ref_id || null, user.id, nowIso());
+      kit.wake = true; // tells the worker to run the queue after this request
+      return sql.all("SELECT last_insert_rowid() AS id")[0].id;
+    },
+  };
+  kit.outbox = {
+    add: (kind, { entity, title, payload, ref_type, ref_id, area } = {}) => {
+      if (!CONNECTORS[kind]) fail(400, "Unknown connection");
+      sql.run("INSERT INTO outbox (entity, kind, title, payload, area, ref_type, ref_id, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?)", kit.entityOf(entity), kind, title || kind,
+        JSON.stringify(payload || {}), area || "core", ref_type || null, ref_id || null, user.id, nowIso());
+      kit.wake = true;
+      return sql.all("SELECT last_insert_rowid() AS id")[0].id;
+    },
+  };
+  kit.link = {
+    /** A private address for someone outside (e.g. a client upload page). The token is returned once; only its hash is kept. */
+    create: (kind, { entity, ref_type, ref_id, label: text, days = 14, max_uses = 50 } = {}) => {
+      if (!PUBLIC[kind]) fail(400, "Unknown link kind");
+      const token = randomBytes(24).toString("base64url");
+      sql.run("INSERT INTO links (token_hash, kind, entity, ref_type, ref_id, label, expires, max_uses, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)", sha256(token), kind, kit.entityOf(entity),
+        ref_type || null, ref_id || null, text || null, addDays(kit.today, Math.max(1, Math.min(90, +days || 14))), Math.max(1, Math.min(500, +max_uses || 50)), user.id, nowIso());
+      const id = sql.all("SELECT last_insert_rowid() AS id")[0].id;
+      kit.log("create", "links", id, kit.entityOf(entity), null, { kind, ref_type, ref_id, label: text });
+      return { id, token, path: `/u/${token}` };
+    },
+  };
+  // Secrets at rest (the vault): AES-256-GCM with a key that lives only in the Worker's secrets.
+  const key = () => (opts.vaultKey && String(opts.vaultKey).length >= 32 ? createHash("sha256").update(String(opts.vaultKey)).digest() : fail(503, "The vault key is not set up yet."));
+  kit.seal = (text) => { const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", key(), iv); const ct = Buffer.concat([c.update(String(text), "utf8"), c.final()]);
+    return `v1.${iv.toString("base64url")}.${ct.toString("base64url")}.${c.getAuthTag().toString("base64url")}`; };
+  kit.open = (sealed) => { const [v, iv, ct, tag] = String(sealed || "").split("."); if (v !== "v1") fail(500, "This secret cannot be read");
+    const d = createDecipheriv("aes-256-gcm", key(), Buffer.from(iv, "base64url")); d.setAuthTag(Buffer.from(tag, "base64url"));
+    return Buffer.concat([d.update(Buffer.from(ct, "base64url")), d.final()]).toString("utf8"); };
+  return kit;
 }
 
-function createRecord(sql, user, name, body) {
-  const r = RESOURCES[name], table = r.table || name;
-  const row = Object.fromEntries(r.fields.filter((f) => body[f] !== undefined && body[f] !== "").map((f) => [f, body[f]]));
-  row.entity = entityOf(user, row.entity);
-  for (const f of r.required) if (!String(row[f] ?? "").trim()) fail(400, `${f} is needed`);
-  const bad = r.check?.(row); if (bad) fail(400, bad);
-  const t = nowIso(), cols = [...Object.keys(row), "created_at", "updated_at"];
-  sql.run(`INSERT INTO ${table} (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, ...Object.values(row), t, t);
-  const rec = sql.all(`SELECT * FROM ${table} WHERE id = last_insert_rowid()`)[0];
-  logEvent(sql, user, "create", name, rec.id, rec.entity, null, rec);
+// ---------- records ----------
+function pick(def, body, creating) {
+  const row = {};
+  for (const f of def.fields) { const v = body[f]; if (v === undefined) continue; if (v === "" || v === null) { if (!creating) row[f] = null; continue; } row[f] = v; }
+  for (const [f, list] of Object.entries(def.enums || {})) if (row[f] != null && !list.includes(row[f])) fail(400, `${label(f)} must be one of: ${list.join(", ")}`);
+  for (const f of def.dates || []) if (row[f] != null && !isDate(row[f])) fail(400, `${label(f)} must be a date (YYYY-MM-DD)`);
+  for (const f of def.numbers || []) if (row[f] != null) { const n = Number(row[f]); if (!Number.isFinite(n)) fail(400, `${label(f)} must be a number`); row[f] = n; }
+  for (const f of def.bools || []) if (row[f] != null) row[f] = [true, 1, "1", "true", "on", "yes"].includes(row[f]) ? 1 : 0;
+  for (const f of def.json || []) if (row[f] != null && typeof row[f] !== "string") row[f] = JSON.stringify(row[f]);
+  for (const [f, v] of Object.entries(row)) { if (typeof v === "string") row[f] = v.slice(0, 20000); else if (typeof v === "object" && v !== null) fail(400, `${label(f)} has the wrong shape`); }
+  return row;
+}
+const shapeRec = (kit, def, rec) => { if (!rec) return rec; const out = { ...rec }; for (const f of def.json || []) out[f] = parse(out[f]); return def.shape ? def.shape(out, kit) : out; };
+function defOf(kit, name) { const def = RESOURCES[name] || fail(404, "Unknown address"); kit.need(def.area); return def; }
+function rawRecord(kit, name, id) {
+  const def = RESOURCES[name], sc = def.scope?.(kit);
+  const rec = kit.sql.all(`SELECT * FROM ${def.table || name} WHERE id = ?${sc ? ` AND (${sc.where})` : ""}`, +id, ...(sc?.args || []))[0];
+  if (!rec || !kit.mine.includes(rec.entity)) fail(404, "Not found");
   return rec;
 }
+function getRecord(kit, name, id) { const def = defOf(kit, name); return shapeRec(kit, def, rawRecord(kit, name, id)); }
+function createRecord(kit, name, body) {
+  const def = defOf(kit, name), table = def.table || name;
+  const row = { ...(def.defaults || {}), ...pick(def, body || {}, true) };
+  row.entity = kit.entityOf(row.entity);
+  def.prepare?.(kit, row, null);
+  for (const f of def.required || []) if (!String(row[f] ?? "").trim()) fail(400, `${label(f)} is needed`);
+  const t = nowIso(), cols = [...Object.keys(row), "created_at", "updated_at"];
+  kit.sql.run(`INSERT INTO ${table} (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, ...Object.values(row), t, t);
+  const rec = kit.sql.all(`SELECT * FROM ${table} WHERE id = last_insert_rowid()`)[0];
+  kit.log("create", name, rec.id, rec.entity, null, rec, def.area);
+  def.after?.(kit, rec, null);
+  return shapeRec(kit, def, kit.sql.all(`SELECT * FROM ${table} WHERE id = ?`, rec.id)[0]);
+}
+function updateRecord(kit, name, id, body) {
+  const def = defOf(kit, name), table = def.table || name, before = rawRecord(kit, name, id);
+  const set = pick(def, body || {}, false); delete set.entity;
+  def.prepare?.(kit, set, before);
+  for (const f of def.required || []) if (f in set && !String(set[f] ?? "").trim()) fail(400, `${label(f)} is needed`);
+  if (Object.keys(set).length) kit.sql.run(`UPDATE ${table} SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), nowIso(), +id);
+  const after = kit.sql.all(`SELECT * FROM ${table} WHERE id = ?`, +id)[0];
+  kit.log("update", name, after.id, after.entity, before, after, def.area);
+  def.after?.(kit, after, before);
+  return shapeRec(kit, def, kit.sql.all(`SELECT * FROM ${table} WHERE id = ?`, +id)[0]);
+}
+function listRecords(kit, name, q) {
+  const def = defOf(kit, name), table = def.table || name, sc = def.scope?.(kit);
+  const where = [`entity IN (${kit.marks})`], args = [...kit.mine];
+  if (q.entity) { where.push("entity = ?"); args.push(q.entity); }
+  for (const f of def.filters || (def.fields.includes("status") ? ["status"] : [])) if (q[f] !== undefined && q[f] !== "") { where.push(`${f} = ?`); args.push(q[f]); }
+  if (q.q) { const cols = def.search || [def.fields.includes("title") ? "title" : "name"]; where.push(`(${cols.map((c) => `${c} LIKE ?`).join(" OR ")})`); args.push(...cols.map(() => `%${q.q}%`)); }
+  if (sc) { where.push(`(${sc.where})`); args.push(...sc.args); }
+  return kit.sql.all(`SELECT * FROM ${table} WHERE ${where.join(" AND ")} ORDER BY ${def.order || "id DESC"} LIMIT ?`, ...args, Math.min(+q.limit || 500, 2000)).map((r) => shapeRec(kit, def, r));
+}
 
-/** One API call. `req` = { method, path: "/api/...", query: {}, body: {} }. Returns { status, data }. */
-export function handle(sql, user, req) {
-  const [, , name, id, sub] = req.path.split("/"), m = req.method, body = req.body || {}, q = req.query || {};
-  const mine = entitiesOf(user), marks = mine.map(() => "?").join(",");
-  const canWrite = (roles = WRITE_ROLES) => roles.includes(user.role) || fail(403, "Your role cannot change this");
-
-  if (name === "me") return ok({ user: publicUser(user), entities: mine, roles: ROLES });
-
-  if (name === "users") {
-    if (m === "GET") return ok({ users: sql.all("SELECT * FROM users ORDER BY name").map(publicUser) });
-    canWrite(["owner"]);
-    if (m === "POST" && !id) {
-      const role = body.role || "staff";
-      if (!ROLES.includes(role)) fail(400, "Unknown role");
-      if (!String(body.name || "").trim()) fail(400, "name is needed");
-      const email = role === "agent" ? null : String(body.email || "").trim().toLowerCase();
-      if (role !== "agent" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail(400, "A valid email is needed");
-      const ents = (body.entities || ENTITIES).filter((e) => ENTITIES.includes(e));
-      if (!ents.length) fail(400, "At least one entity is needed");
-      if (email && sql.all("SELECT 1 FROM users WHERE email = ?", email).length) fail(409, "That email already has a login");
-      const t = nowIso();
-      sql.run("INSERT INTO users (email, name, role, department, entities, token_hash, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
-        email, body.name.trim(), role, body.department || null, ents.join(","), role === "agent" ? body.token_hash || null : null, t, t);
-      const u = sql.all("SELECT * FROM users WHERE id = last_insert_rowid()")[0];
-      logEvent(sql, user, "create", "users", u.id, null, null, publicUser(u));
-      return ok({ user: publicUser(u) }, 201);
-    }
-    if (m === "PATCH" && id) {
-      const before = sql.all("SELECT * FROM users WHERE id = ?", +id)[0] || fail(404, "No such person");
-      const set = {};
-      if (body.name !== undefined) set.name = String(body.name).trim() || fail(400, "name is needed");
-      if (body.department !== undefined) set.department = body.department;
-      if (body.role !== undefined) { if (!ROLES.includes(body.role) || (before.role === "agent") !== (body.role === "agent")) fail(400, "That role change is not allowed"); set.role = body.role; }
-      if (body.entities !== undefined) { const e = body.entities.filter((x) => ENTITIES.includes(x)); if (!e.length) fail(400, "At least one entity is needed"); set.entities = e.join(","); }
-      if (body.active !== undefined) set.active = body.active ? 1 : 0;
-      if (body.token_hash !== undefined && before.role === "agent") set.token_hash = body.token_hash;
-      const after = { ...before, ...set };
-      if (before.role === "owner" && (after.role !== "owner" || !after.active) &&
-          sql.all("SELECT COUNT(*) AS n FROM users WHERE role = 'owner' AND active = 1")[0].n <= 1) fail(400, "There must always be one active owner");
-      if (Object.keys(set).length) sql.run(`UPDATE users SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), nowIso(), +id);
-      const u = sql.all("SELECT * FROM users WHERE id = ?", +id)[0];
-      logEvent(sql, user, "update", "users", u.id, null, publicUser(before), publicUser(u));
-      return ok({ user: publicUser(u) });
-    }
-    fail(405, "Not supported");
+// ---------- pipelines ----------
+function dealData(p, input, base = {}) {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(input || {})) { if (!p.fields.includes(k)) continue; if (v === "" || v == null) delete out[k]; else out[k] = String(v).slice(0, 2000); }
+  return out;
+}
+function dealRow(body, creating) {
+  const row = Object.fromEntries(DEAL_FIELDS.filter((f) => body[f] !== undefined && !(creating && body[f] === "")).map((f) => [f, body[f] === "" ? null : body[f]]));
+  if (row.next_date && !isDate(row.next_date)) fail(400, "Next date must be YYYY-MM-DD");
+  if (row.value != null) { row.value = Number(row.value); if (!Number.isFinite(row.value)) fail(400, "Value must be a number"); }
+  return row;
+}
+function addActivity(kit, deal, kind, text) {
+  kit.sql.run("INSERT INTO activities (deal_id, entity, kind, text, actor_id, actor, at) VALUES (?,?,?,?,?,?,?)", deal.id, deal.entity, kind, text || null, kit.user.id, `${kit.user.name} (${kit.user.role})`, nowIso());
+}
+function pipelineFor(kit, id) { const p = PIPELINES[id] || fail(400, "Unknown pipeline"); kit.entityOf(p.entity); kit.need(p.area); return p; }
+function autoPlaybooks(kit, deal) {
+  for (const pb of kit.sql.all("SELECT * FROM playbooks WHERE active = 1 AND trigger_pipeline = ? AND trigger_stage = ? AND entity = ?", deal.pipeline, deal.stage, deal.entity)) {
+    if (kit.sql.all("SELECT 1 FROM playbook_runs WHERE playbook_id = ? AND ref_type = 'deal' AND ref_id = ?", pb.id, deal.id).length) continue;
+    startPlaybook(kit, pb, { ref_type: "deal", ref_id: deal.id, label: deal.title, owner_id: deal.owner_id });
   }
-
-  if (name === "events" && m === "GET") {
-    const where = ["(entity IS NULL OR entity IN (" + marks + "))"], args = [...mine];
-    if (q.resource) { where.push("resource = ?"); args.push(q.resource); }
-    if (q.record_id) { where.push("record_id = ?"); args.push(+q.record_id); }
-    const rows = sql.all(`SELECT * FROM events WHERE ${where.join(" AND ")} ORDER BY id DESC LIMIT ?`, ...args, Math.min(+q.limit || 100, 500));
-    return ok({ events: rows.map((e) => ({ ...e, before: e.before && JSON.parse(e.before), after: e.after && JSON.parse(e.after) })) });
+}
+function createDeal(kit, body) {
+  const p = pipelineFor(kit, body.pipeline), row = dealRow(body, true);
+  if (!String(row.title ?? "").trim()) fail(400, "title is needed");
+  const stage = body.stage || p.stages[0];
+  if (!allStages(p).includes(stage)) fail(400, "Unknown stage for this pipeline");
+  const t = nowIso(), cols = [...Object.keys(row), "entity", "pipeline", "stage", "parent_id", "data", "created_at", "updated_at"];
+  kit.sql.run(`INSERT INTO deals (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, ...Object.values(row), p.entity, body.pipeline, stage,
+    body.parent_id ?? null, JSON.stringify(dealData(p, body.data)), t, t);
+  const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
+  kit.sql.run("UPDATE deals SET ref = ? WHERE id = ?", `${p.prefix}-${t.slice(0, 4)}-${String(id).padStart(4, "0")}`, id);
+  const rec = shapeDeal(kit.sql.all("SELECT * FROM deals WHERE id = ?", id)[0]);
+  kit.log("create", "deals", id, p.entity, null, rec, p.area);
+  addActivity(kit, rec, "created", `Opened at "${stage}"`);
+  autoPlaybooks(kit, rec);
+  for (const m of MODULES) m.onDeal?.(kit, rec, null);
+  return rec;
+}
+function moveDeal(kit, deal, body) {
+  const p = PIPELINES[deal.pipeline], stage = body.stage;
+  if (!allStages(p).includes(stage)) fail(400, "Unknown stage for this pipeline");
+  if (stage === deal.stage) fail(409, "The deal is already at that stage");
+  const reason = String(body.lost_reason || "").trim();
+  if ((p.reason_for || []).includes(stage) && !reason) fail(400, "A reason is needed");
+  const t = nowIso(), closed = p.closed.includes(stage);
+  kit.sql.run("UPDATE deals SET stage = ?, lost_reason = ?, closed_at = ?, updated_at = ? WHERE id = ?", stage, reason || null, closed ? t : null, t, deal.id);
+  const after = shapeDeal(kit.sql.all("SELECT * FROM deals WHERE id = ?", deal.id)[0]);
+  kit.log("move", "deals", deal.id, deal.entity, { stage: deal.stage }, { stage, lost_reason: reason || null }, p.area);
+  addActivity(kit, deal, "stage", `${deal.stage} → ${stage}${reason ? `: ${reason}` : ""}`);
+  autoPlaybooks(kit, after);
+  let next = null; // a won sale opens the delivery job, once
+  if (p.won === stage && p.next && !kit.sql.all("SELECT 1 FROM deals WHERE parent_id = ? AND pipeline = ?", deal.id, p.next).length) {
+    const sys = makeKit(kit.sql, kit.user, { system: true, env: kit.env, test: kit.test });
+    sys.areas.push(PIPELINES[p.next].area); // the hand-over is the system's doing, whoever closed the sale
+    next = createDeal(sys, { pipeline: p.next, title: deal.title, company_id: deal.company_id, contact_id: deal.contact_id, client_id: deal.client_id, owner_id: deal.owner_id,
+      value: deal.value, currency: deal.currency, parent_id: deal.id, data: parse(deal.data, {}) });
   }
+  for (const m of MODULES) m.onDeal?.(kit, after, shapeDeal(deal));
+  return { deal: after, next };
+}
 
-  if (name === "export" && m === "GET") {
-    if (user.role !== "owner") fail(403, "Only an owner can export");
-    const out = { exported_at: nowIso() };
-    for (const t of ["users", "companies", "contacts", "tasks", "dated_items", "templates", "files", "deals", "activities", "proposals", "events"]) out[t] = sql.all(`SELECT * FROM ${t}`);
-    out.users = out.users.map(({ token_hash, ...u }) => u);
-    logEvent(sql, user, "export", "all", null, null, null, null);
-    return ok(out);
+// ---------- playbooks: a named list of steps that becomes dated tasks ----------
+function startPlaybook(kit, pb, body = {}) {
+  kit.canWrite();
+  const steps = typeof pb.steps === "string" ? parse(pb.steps, []) : pb.steps || [];
+  if (!steps.length) fail(400, "This playbook has no steps");
+  const start = body.start && isDate(body.start) ? body.start : kit.today;
+  kit.sql.run("INSERT INTO playbook_runs (playbook_id, entity, ref_type, ref_id, label, started_by, started_at) VALUES (?,?,?,?,?,?,?)", pb.id, pb.entity, body.ref_type || null,
+    body.ref_id ? +body.ref_id : null, body.label || null, kit.user.id, nowIso());
+  const run = kit.sql.all("SELECT * FROM playbook_runs WHERE id = last_insert_rowid()")[0], t = nowIso();
+  steps.forEach((s, i) => kit.sql.run("INSERT INTO tasks (entity, title, due, owner_id, ref_type, ref_id, run_id, position, role, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)", pb.entity,
+    body.label ? `${s.title} · ${body.label}` : s.title, addDays(start, s.offset_days || 0), body.owner_id ? +body.owner_id : null, run.ref_type, run.ref_id, run.id, i + 1, s.role || null, t, t));
+  kit.log("start", "playbooks", pb.id, pb.entity, null, { run: run.id, tasks: steps.length, ref_type: run.ref_type, ref_id: run.ref_id }, pb.area);
+  return { run, tasks: kit.sql.all("SELECT * FROM tasks WHERE run_id = ? ORDER BY position", run.id) };
+}
+
+// ---------- files stored inside the Desk (1 MB pieces in the database; no outside storage service) ----------
+const CHUNK = 1024 * 1024, MAX_FILE = 15 * CHUNK;
+const MIMES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/gif", "text/plain", "text/csv"];
+function putBlob(kit, bytes, mime, name) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
+  mime = String(mime || "").split(";")[0].trim().toLowerCase();
+  if (!b.length) fail(400, "The file is empty");
+  if (b.length > MAX_FILE) fail(413, "Files can be up to 15 MB");
+  if (!MIMES.includes(mime)) fail(415, "Use a PDF, a photo (JPG, PNG, WebP) or a text file");
+  kit.sql.run("INSERT INTO blobs (sha, size, mime, name, created_by, created_at) VALUES (?,?,?,?,?,?)", createHash("sha256").update(b).digest("hex"), b.length, mime,
+    String(name || "file").replace(/[\\/\0-\x1f]/g, "_").slice(0, 200), kit.user.id, nowIso());
+  const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
+  for (let i = 0, seq = 0; i < b.length; i += CHUNK, seq++) kit.sql.run("INSERT INTO blob_chunks (blob_id, seq, data) VALUES (?,?,?)", id, seq, b.subarray(i, i + CHUNK));
+  return kit.sql.all("SELECT * FROM blobs WHERE id = ?", id)[0];
+}
+export function getBlob(sql, id) {
+  const meta = sql.all("SELECT * FROM blobs WHERE id = ?", +id)[0];
+  if (!meta) return null;
+  const out = new Uint8Array(meta.size); let at = 0;
+  for (const c of sql.all("SELECT data FROM blob_chunks WHERE blob_id = ? ORDER BY seq", meta.id)) { const part = new Uint8Array(c.data); out.set(part, at); at += part.length; }
+  return { ...meta, bytes: out };
+}
+
+// ---------- proposals, autonomy and the wording guard ----------
+const KERNEL_EXEC = {
+  "task.create": { auto: true, label: "Add a task", run: (kit, p) => ({ resource: "tasks", id: createRecord(kit, "tasks", p).id }) },
+  "dated-item.create": { auto: true, label: "Track an expiry date", run: (kit, p) => ({ resource: "dated-items", id: createRecord(kit, "dated-items", p).id }) },
+  "contact.create": { auto: true, label: "Add a person", run: (kit, p) => ({ resource: "contacts", id: createRecord(kit, "contacts", p).id }) },
+  "company.create": { auto: true, label: "Add a company", run: (kit, p) => ({ resource: "companies", id: createRecord(kit, "companies", p).id }) },
+  "deal.create": { auto: true, label: "Open a pipeline record", run: (kit, p, pr) => { if (PIPELINES[p.pipeline]?.entity !== pr.entity) fail(400, "The proposal's pipeline does not belong to its entity");
+    return { resource: "deals", id: createDeal(kit, p).id }; } },
+  "deal.move": { auto: false, label: "Move a pipeline record", run: (kit, p, pr) => { const d = dealFor(kit, p, pr); moveDeal(kit, d, p); return { resource: "deals", id: d.id }; } },
+  "deal.note": { auto: true, label: "Add a note to a pipeline record", run: (kit, p, pr) => { const d = dealFor(kit, p, pr);
+    addActivity(kit, d, "note", String(p.text || pr.body || "").slice(0, 4000) || fail(400, "A note needs text")); return { resource: "deals", id: d.id }; } },
+  "playbook.start": { auto: false, label: "Start a playbook", run: (kit, p, pr) => { const pb = kit.sql.all("SELECT * FROM playbooks WHERE id = ? AND entity = ?", +p.playbook_id, pr.entity)[0] || fail(400, "That playbook no longer exists");
+    return { resource: "playbooks", id: pb.id, run: startPlaybook(kit, pb, p).run.id }; } },
+};
+for (const [k, e] of Object.entries(KERNEL_EXEC)) EXEC[k] ??= { area: "core", ...e };
+function dealFor(kit, payload, proposal) {
+  const d = kit.sql.all("SELECT * FROM deals WHERE id = ?", +payload.deal_id)[0];
+  if (!d || d.entity !== proposal.entity) fail(400, "The deal in this proposal no longer exists");
+  return d;
+}
+const areaOfKind = (kind, payload) => EXEC[kind]?.area === "core" && kind.startsWith("deal.") ? (PIPELINES[payload?.pipeline]?.area || "core") : (EXEC[kind]?.area || "core");
+/** Public wording rules, checked before anything written by an agent is shown or sent. ATC is an introducer only. */
+export function wordingFlags(entity, ...texts) {
+  if (entity !== "atc") return [];
+  const hit = texts.filter(Boolean).join(" ").match(/\b(financ\w*|loans?|lend\w*|capital|credit facilit\w*)\b/gi);
+  return hit ? [`ATC wording: avoid "${[...new Set(hit.map((h) => h.toLowerCase()))].join('", "')}"`] : [];
+}
+const shapeProposal = (p) => p && { ...p, payload: parse(p.payload), result: parse(p.result), flags: parse(p.flags, []) };
+function runProposal(kit, p, payload) {
+  const ex = EXEC[p.kind];
+  return ex.run(kit, { ...(payload || {}), entity: p.entity }, p);
+}
+/** How agents and the AI reader do things: file a proposal, and carry it out at once when the owners' autonomy rules allow.
+ *  p = { entity, kind, title, body?, payload?, confidence? (0..1), dedupe?, text? (outward wording to check) }. Returns the proposal. */
+function act(kit, p) {
+  const entity = kit.entityOf(p.entity), sql = kit.sql;
+  if (p.dedupe) {
+    const seen = sql.all("SELECT id, status, created_at FROM proposals WHERE dedupe = ? ORDER BY id DESC LIMIT 1", p.dedupe)[0];
+    if (seen && (seen.status === "pending" || Date.parse(seen.created_at) > Date.now() - (p.quiet_days ?? 14) * DAY)) return null;
   }
-
-  if (name === "due" && m === "GET") { // tasks overdue or due soon, and items expiring within `days`
-    const days = Math.min(+q.days || 90, 366), today = nowIso().slice(0, 10), until = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
-    return ok({ today,
-      tasks: sql.all(`SELECT * FROM tasks WHERE status = 'open' AND due IS NOT NULL AND due <= ? AND entity IN (${marks}) ORDER BY due`, until, ...mine),
-      dated_items: sql.all(`SELECT * FROM dated_items WHERE status = 'active' AND expires <= ? AND entity IN (${marks}) ORDER BY expires`, until, ...mine),
-      deals: sql.all(`SELECT * FROM deals WHERE closed_at IS NULL AND next_date IS NOT NULL AND next_date <= ? AND entity IN (${marks}) ORDER BY next_date`, until, ...mine).map(shapeDeal),
-      no_next_step: sql.all(`SELECT COUNT(*) AS n FROM deals WHERE closed_at IS NULL AND next_date IS NULL AND entity IN (${marks})`, ...mine)[0].n });
-  }
-
-  if (name === "proposals") {
-    const get = () => { const p = sql.all("SELECT * FROM proposals WHERE id = ?", +id)[0]; if (!p || !mine.includes(p.entity)) fail(404, "No such proposal"); return p; };
-    const shape = (p) => ({ ...p, payload: p.payload && JSON.parse(p.payload), result: p.result && JSON.parse(p.result) });
-    if (m === "GET" && !id) {
-      const status = q.status || "pending";
-      return ok({ proposals: sql.all(`SELECT p.*, u.name AS proposed_by_name, u.role AS proposed_by_role FROM proposals p JOIN users u ON u.id = p.proposed_by
-        WHERE p.status = ? AND p.entity IN (${marks}) ORDER BY p.id DESC LIMIT 200`, status, ...mine).map(shape) });
+  const payload = p.payload || null, area = p.area || areaOfKind(p.kind, payload), conf = p.confidence == null ? null : Math.max(0, Math.min(1, +p.confidence));
+  const flags = wordingFlags(entity, p.text, p.kind.startsWith("message.") || p.kind.startsWith("post.") ? `${p.title} ${p.body || ""}` : "");
+  const t = nowIso();
+  sql.run("INSERT INTO proposals (entity, kind, title, body, payload, area, dedupe, flags, confidence, proposed_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", entity, p.kind,
+    String(p.title).slice(0, 300), p.body ? String(p.body).slice(0, 8000) : null, payload && JSON.stringify(payload), area, p.dedupe || null, flags.length ? JSON.stringify(flags) : null, conf, kit.user.id, t, t);
+  let row = sql.all("SELECT * FROM proposals WHERE id = last_insert_rowid()")[0];
+  kit.log("propose", "proposals", row.id, entity, null, shapeProposal(row), area);
+  const ex = EXEC[p.kind], mode = ex ? kit.setting("*", `auto.${p.kind}`, ex.auto ? "auto" : "ask") : "ask";
+  if (ex && mode === "auto" && !flags.length && (conf == null || conf >= kit.setting("*", "auto.threshold", 0.8))) {
+    try {
+      const result = kit.atomic(() => runProposal(makeKit(sql, kit.user, { system: true, env: kit.env, test: kit.test, vaultKey: kit._vaultKey }), row, payload));
+      sql.run("UPDATE proposals SET status = 'auto', result = ?, decided_at = ?, updated_at = ? WHERE id = ?", JSON.stringify(result), t, t, row.id);
+      kit.log("auto", "proposals", row.id, entity, { status: "pending" }, { status: "auto", result }, area);
+    } catch (e) {
+      if (!(e instanceof HttpError)) throw e;
+      sql.run("UPDATE proposals SET flags = ? WHERE id = ?", JSON.stringify([...flags, `Could not be done automatically: ${e.message}`]), row.id);
     }
-    if (m === "GET") return ok({ proposal: shape(get()) });
-    if (m === "POST" && !id) { // agents and staff propose; nothing happens until a person decides
-      if (user.role === "readonly") fail(403, "Your role cannot propose");
-      const entity = entityOf(user, body.entity);
-      if (!String(body.kind || "").trim() || !String(body.title || "").trim()) fail(400, "kind and title are needed");
-      const t = nowIso();
-      sql.run("INSERT INTO proposals (entity, kind, title, body, payload, proposed_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
-        entity, body.kind, body.title, body.body || null, body.payload ? JSON.stringify(body.payload) : null, user.id, t, t);
-      const p = sql.all("SELECT * FROM proposals WHERE id = last_insert_rowid()")[0];
-      logEvent(sql, user, "propose", "proposals", p.id, entity, null, shape(p));
-      return ok({ proposal: shape(p) }, 201);
-    }
-    if (m === "POST" && (sub === "approve" || sub === "reject")) {
-      canWrite(["owner", "manager"]);
-      const p = get();
-      if (p.status !== "pending") fail(409, "This proposal was already decided");
-      if (p.proposed_by === user.id) fail(403, "You cannot decide your own proposal");
-      let status = sub === "approve" ? "approved" : "rejected", result = null;
-      if (sub === "approve" && EXECUTABLE[p.kind]) { // run it as the approver; the proposer stays on record
-        const payload = { ...(body.payload || (p.payload && JSON.parse(p.payload)) || {}), entity: p.entity };
-        const rec = createRecord(sql, user, EXECUTABLE[p.kind], payload);
-        result = { resource: EXECUTABLE[p.kind], id: rec.id }; status = "executed";
-      } else if (sub === "approve" && (p.kind === "deal.create" || p.kind === "deal.move" || p.kind === "deal.note")) {
-        const payload = body.payload || (p.payload && JSON.parse(p.payload)) || {};
-        if (p.kind === "deal.create") {
-          if (PIPELINES[payload.pipeline]?.entity !== p.entity) fail(400, "The proposal's pipeline does not belong to its entity");
-          result = { resource: "deals", id: createDeal(sql, user, payload).id };
-        } else {
-          const d = sql.all("SELECT * FROM deals WHERE id = ?", +payload.deal_id)[0];
-          if (!d || d.entity !== p.entity) fail(400, "The deal in this proposal no longer exists");
-          if (p.kind === "deal.move") moveDeal(sql, user, d, payload);
-          else addActivity(sql, user, d, "note", String(payload.text || p.body || "").slice(0, 4000) || fail(400, "A note needs text"));
-          result = { resource: "deals", id: d.id };
-        }
-        status = "executed";
+    row = sql.all("SELECT * FROM proposals WHERE id = ?", row.id)[0];
+  }
+  return shapeProposal(row);
+}
+
+// ---------- house agents: rule-based helpers that run on a schedule and act through act() ----------
+export function runAgents(sql, { only, env, test } = {}) {
+  const report = [];
+  for (const a of AGENTS) {
+    if (only && a.id !== only) continue;
+    const set = sql.all("SELECT * FROM agent_settings WHERE agent = ?", a.id)[0] || { enabled: 1, cap: 20 };
+    if (!set.enabled && !only) continue;
+    const kit = makeKit(sql, houseUser(sql, `agent:${a.id}`, a.name), { system: true, env, test });
+    let proposed = 0, done = 0, skipped = 0, error = null;
+    try {
+      for (const p of a.run(kit) || []) {
+        if (proposed + done >= set.cap) { skipped++; continue; }
+        const out = act(kit, { area: a.area, ...p });
+        if (!out) skipped++; else if (out.status === "auto") done++; else proposed++;
       }
-      const t = nowIso();
-      sql.run("UPDATE proposals SET status = ?, decided_by = ?, decided_at = ?, decision_note = ?, result = ?, updated_at = ? WHERE id = ?",
-        status, user.id, t, body.note || null, result && JSON.stringify(result), t, p.id);
-      const after = sql.all("SELECT * FROM proposals WHERE id = ?", p.id)[0];
-      logEvent(sql, user, sub, "proposals", p.id, p.entity, { status: p.status }, { status, result, note: body.note || null });
-      return ok({ proposal: shape(after) });
-    }
-    fail(405, "Not supported");
+    } catch (e) { error = String(e.message || e).slice(0, 500); }
+    sql.run("INSERT INTO agent_runs (agent, at, proposed, done, skipped, error) VALUES (?,?,?,?,?,?)", a.id, nowIso(), proposed, done, skipped, error);
+    report.push({ agent: a.id, proposed, done, skipped, error });
   }
+  return report;
+}
 
-  if (name === "pipelines" && m === "GET") {
-    return ok({ pipelines: Object.entries(PIPELINES).filter(([, p]) => mine.includes(p.entity)).map(([id, p]) => ({ id, ...p, all_stages: allStages(p) })) });
-  }
+// ---------- the inbox: drop any document, the AI reads it and files it ----------
+AI.intake = { area: "core",
+  build(kit, job) {
+    const types = Object.entries(INTAKE).map(([id, t]) => `- ${id}: ${t.label}. ${t.hint || ""}`).join("\n");
+    const nullable = (t) => ({ anyOf: [{ type: "object", properties: t.fields, required: Object.keys(t.fields), additionalProperties: false }, { type: "null" }] });
+    return {
+      system: `You read business documents for a company-services firm in the UAE (Shortlist) and its trade-introduction desk (Africa Trade Connect) and turn each one into data.\n` +
+        `Decide what the document is, then fill in the matching block under "data" and set every other block to null. Copy values exactly as printed; never invent one. ` +
+        `Use null for anything not visible. Dates are YYYY-MM-DD. Amounts are plain numbers without currency signs. If nothing fits, use "other".\n\nDocument types:\n${types}\n- other: anything else.`,
+      content: [...job.blobs.map((b) => ({ blob: b })), { type: "text", text: `Today is ${kit.today}. ${job.input.note ? `Note from the person who sent it: ${String(job.input.note).slice(0, 1000)}` : "No note was given."}` }],
+      schema: { type: "object", additionalProperties: false, required: ["doc_type", "confidence", "title", "summary", "entity", "data"],
+        properties: { doc_type: { type: "string", enum: [...Object.keys(INTAKE), "other"] }, confidence: { type: "number", description: "0 to 1: how sure you are of the type and the values" },
+          title: { type: "string", description: "A short file name a person would recognise, e.g. 'Trade licence - Acme FZ-LLC - exp 2027-03-01'" }, summary: { type: "string", description: "One or two plain sentences on what this is" },
+          entity: { type: "string", enum: ["shortlist", "atc", "unknown"] },
+          data: { type: "object", additionalProperties: false, required: Object.keys(INTAKE), properties: Object.fromEntries(Object.entries(INTAKE).map(([id, t]) => [id, nullable(t)])) } } },
+    };
+  },
+  apply(kit, job, out) {
+    const file = kit.sql.all("SELECT * FROM files WHERE id = ?", job.ref_id)[0];
+    if (!file) return { skipped: "the file was removed" };
+    const type = INTAKE[out.doc_type], fields = type && out.data?.[out.doc_type];
+    const entity = job.input.entity_fixed ? file.entity : ENTITIES.includes(out.entity) ? out.entity : file.entity;
+    const set = { name: String(out.title || file.name).slice(0, 200), kind: out.doc_type, summary: String(out.summary || "").slice(0, 1000), data: JSON.stringify(fields || {}), area: type?.area || "core" };
+    let filed = null, status = "needs-review", note = null;
+    if (type && fields) {
+      try { filed = kit.atomic(() => type.apply(kit, { file: { ...file, ...set, entity }, fields, entity, confidence: out.confidence, summary: out.summary })) || {}; status = filed.review ? "needs-review" : "filed"; }
+      catch (e) { if (!(e instanceof HttpError)) throw e; note = `Could not be filed automatically: ${e.message}`; }
+    } else note = "The AI could not tell what this is. Open it and file it by hand.";
+    kit.sql.run("UPDATE files SET name = ?, kind = ?, summary = ?, data = ?, area = ?, entity = ?, status = ?, notes = COALESCE(?, notes), ref_type = COALESCE(?, ref_type), ref_id = COALESCE(?, ref_id), expires = COALESCE(?, expires), updated_at = ? WHERE id = ?",
+      set.name, set.kind, set.summary, set.data, set.area, entity, status, note, filed?.ref_type ?? null, filed?.ref_id ?? null, filed?.expires ?? null, nowIso(), file.id);
+    kit.log("file", "files", file.id, entity, { status: file.status }, { status, kind: set.kind, name: set.name, filed: filed?.summary || null }, set.area);
+    return { doc_type: out.doc_type, confidence: out.confidence, status, summary: filed?.summary || note, links: filed?.links || [] };
+  },
+};
+INTAKE.business_card ??= { area: "core", label: "Business card or contact details", hint: "A card, email signature or screenshot with someone's contact details.",
+  fields: { name: { type: ["string", "null"] }, company: { type: ["string", "null"] }, role: { type: ["string", "null"] }, email: { type: ["string", "null"] }, phone: { type: ["string", "null"] }, country: { type: ["string", "null"] } },
+  apply(kit, { fields, entity, file }) {
+    if (!fields.name) fail(400, "No name could be read");
+    let company = fields.company && kit.sql.all("SELECT * FROM companies WHERE entity = ? AND lower(name) = lower(?)", entity, fields.company)[0];
+    if (fields.company && !company) company = createRecord(kit, "companies", { entity, name: fields.company, country: fields.country });
+    const person = (fields.email && kit.sql.all("SELECT * FROM contacts WHERE entity = ? AND lower(email) = lower(?)", entity, fields.email)[0]) ||
+      createRecord(kit, "contacts", { entity, name: fields.name, company_id: company?.id, role: fields.role, email: fields.email, phone: fields.phone, country: fields.country, source: "Inbox", notes: `From ${file.name}` });
+    return { summary: `Saved ${person.name}${company ? ` at ${company.name}` : ""} as a contact.`, ref_type: "contact", ref_id: person.id, links: [{ label: person.name, go: "#/sales/Contacts" }] };
+  } };
 
-  if (name === "deals") {
-    const one = () => { const d = sql.all("SELECT * FROM deals WHERE id = ?", +id)[0]; if (!d || !mine.includes(d.entity)) fail(404, "Not found"); return d; };
-    if (m === "GET" && !id) {
-      const where = [`entity IN (${marks})`], args = [...mine];
-      if (q.pipeline) { where.push("pipeline = ?"); args.push(q.pipeline); }
-      if (q.stage) { where.push("stage = ?"); args.push(q.stage); }
-      if (q.open === "1") where.push("closed_at IS NULL");
-      if (q.q) { where.push("(title LIKE ? OR ref LIKE ?)"); args.push(`%${q.q}%`, `%${q.q}%`); }
-      return ok({ deals: sql.all(`SELECT * FROM deals WHERE ${where.join(" AND ")} ORDER BY closed_at IS NOT NULL, next_date IS NULL, next_date, id DESC LIMIT 500`, ...args).map(shapeDeal) });
-    }
-    if (m === "GET") { const d = one(); return ok({ deal: shapeDeal(d), activities: sql.all("SELECT * FROM activities WHERE deal_id = ? ORDER BY id DESC LIMIT 200", d.id) }); }
-    canWrite();
-    if (m === "POST" && !id) return ok({ deal: createDeal(sql, user, body) }, 201);
-    if (m === "POST" && sub === "move") return ok(moveDeal(sql, user, one(), body));
-    if (m === "POST" && sub === "activities") {
-      const d = one(), kind = body.kind || "note";
-      if (!["note", "call", "message", "meeting"].includes(kind)) fail(400, "Unknown kind");
-      if (!String(body.text || "").trim()) fail(400, "text is needed");
-      addActivity(sql, user, d, kind, String(body.text).slice(0, 4000));
-      sql.run("UPDATE deals SET updated_at = ? WHERE id = ?", nowIso(), d.id);
-      return ok({ activities: sql.all("SELECT * FROM activities WHERE deal_id = ? ORDER BY id DESC LIMIT 200", d.id) }, 201);
-    }
-    if (m === "PATCH" && id) {
-      const before = one(), p = PIPELINES[before.pipeline];
-      const set = Object.fromEntries(DEAL_FIELDS.filter((f) => body[f] !== undefined).map((f) => [f, body[f] === "" ? null : body[f]]));
-      if ("title" in set && !String(set.title ?? "").trim()) fail(400, "title is needed");
-      if (set.next_date && !isDate(set.next_date)) fail(400, "Next date must be YYYY-MM-DD");
-      if (body.data) set.data = JSON.stringify(dealData(p, body.data, JSON.parse(before.data || "{}")));
-      if (Object.keys(set).length) sql.run(`UPDATE deals SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), nowIso(), +id);
-      const after = one();
-      logEvent(sql, user, "update", "deals", after.id, after.entity, shapeDeal(before), shapeDeal(after));
-      return ok({ deal: shapeDeal(after) });
-    }
-    if (m === "DELETE" && id) {
+// ---------- one API call ----------
+/** `req` = { method, path: "/api/...", query: {}, body: {}, bytes?, mime?, filename? }. Returns { status, data, binary?, wake? }. */
+export function handle(sql, user, req, opts = {}) {
+  const [, , name, id, sub] = req.path.split("/"), m = req.method, body = req.body || {}, q = req.query || {};
+  const kit = makeKit(sql, user, opts); kit._vaultKey = opts.vaultKey;
+  const { mine, marks } = kit, canWrite = kit.canWrite;
+  if (q.entity && mine.includes(q.entity)) kit.scope = [q.entity];
+  const out = route();
+  if (kit.wake) out.wake = true;
+  return out;
+
+  function route() {
+    if (name === "me") return ok({ user: publicUser(user), entities: mine, roles: ROLES, areas: kit.areas, all_areas: AREAS, ai: kit.ai.on, test: kit.test || undefined,
+      intake: Object.entries(INTAKE).map(([k, t]) => ({ id: k, label: t.label })), actions: Object.entries(EXEC).map(([k, e]) => ({ kind: k, label: e.label || k, area: e.area, auto: kit.setting("*", `auto.${k}`, e.auto ? "auto" : "ask") })) });
+
+    if (name === "users") {
+      if (m === "GET") return ok({ users: sql.all("SELECT * FROM users ORDER BY agent_key IS NOT NULL, name").map(publicUser) });
       canWrite(["owner"]);
-      const before = one();
-      sql.run("DELETE FROM activities WHERE deal_id = ?", before.id); sql.run("DELETE FROM deals WHERE id = ?", before.id);
-      logEvent(sql, user, "delete", "deals", before.id, before.entity, shapeDeal(before), null);
+      const cleanAreas = (v) => (Array.isArray(v) ? v : String(v || "").split(",")).filter((a) => AREAS.includes(a)).join(",");
+      if (m === "POST" && !id) {
+        const role = body.role || "staff";
+        if (!ROLES.includes(role)) fail(400, "Unknown role");
+        if (!String(body.name || "").trim()) fail(400, "name is needed");
+        const email = role === "agent" ? null : String(body.email || "").trim().toLowerCase();
+        if (role !== "agent" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail(400, "A valid email is needed");
+        const ents = (body.entities || ENTITIES).filter((e) => ENTITIES.includes(e));
+        if (!ents.length) fail(400, "At least one entity is needed");
+        if (email && sql.all("SELECT 1 FROM users WHERE email = ?", email).length) fail(409, "That email already has a login");
+        const t = nowIso();
+        sql.run("INSERT INTO users (email, name, role, department, entities, areas, token_hash, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
+          email, body.name.trim(), role, body.department || null, ents.join(","), body.areas !== undefined ? cleanAreas(body.areas) : null, role === "agent" ? body.token_hash || null : null, t, t);
+        const u = sql.all("SELECT * FROM users WHERE id = last_insert_rowid()")[0];
+        kit.log("create", "users", u.id, null, null, publicUser(u));
+        return ok({ user: publicUser(u) }, 201);
+      }
+      if (m === "PATCH" && id) {
+        const before = sql.all("SELECT * FROM users WHERE id = ?", +id)[0] || fail(404, "No such person");
+        const set = {};
+        if (body.name !== undefined) set.name = String(body.name).trim() || fail(400, "name is needed");
+        if (body.department !== undefined) set.department = body.department;
+        if (body.role !== undefined) { if (!ROLES.includes(body.role) || (before.role === "agent") !== (body.role === "agent")) fail(400, "That role change is not allowed"); set.role = body.role; }
+        if (body.entities !== undefined) { const e = body.entities.filter((x) => ENTITIES.includes(x)); if (!e.length) fail(400, "At least one entity is needed"); set.entities = e.join(","); }
+        if (body.areas !== undefined) set.areas = cleanAreas(body.areas);
+        if (body.active !== undefined) set.active = body.active ? 1 : 0;
+        if (body.token_hash !== undefined && before.role === "agent" && !before.agent_key) set.token_hash = body.token_hash;
+        const after = { ...before, ...set };
+        if (before.role === "owner" && (after.role !== "owner" || !after.active) &&
+            sql.all("SELECT COUNT(*) AS n FROM users WHERE role = 'owner' AND active = 1")[0].n <= 1) fail(400, "There must always be one active owner");
+        if (Object.keys(set).length) sql.run(`UPDATE users SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), nowIso(), +id);
+        const u = sql.all("SELECT * FROM users WHERE id = ?", +id)[0];
+        kit.log("update", "users", u.id, null, publicUser(before), publicUser(u));
+        return ok({ user: publicUser(u) });
+      }
+      fail(405, "Not supported");
+    }
+
+    if (name === "events" && m === "GET") {
+      const where = [`(entity IS NULL OR entity IN (${marks}))`, `(area IS NULL OR area IN (${kit.areas.map(() => "?").join(",")}))`], args = [...mine, ...kit.areas];
+      if (q.resource) { where.push("resource = ?"); args.push(q.resource); }
+      if (q.record_id) { where.push("record_id = ?"); args.push(+q.record_id); }
+      if (q.action) { where.push("action = ?"); args.push(q.action); }
+      const rows = sql.all(`SELECT * FROM events WHERE ${where.join(" AND ")} ORDER BY id DESC LIMIT ?`, ...args, Math.min(+q.limit || 100, 500));
+      return ok({ events: rows.map((e) => ({ ...e, before: parse(e.before), after: parse(e.after) })) });
+    }
+
+    if (name === "export" && m === "GET") {
+      if (user.role !== "owner") fail(403, "Only an owner can export");
+      const data = { exported_at: nowIso() };
+      for (const t of new Set(EXPORT_TABLES)) data[t] = sql.all(`SELECT * FROM ${t}`);
+      data.users = data.users.map(({ token_hash, ...u }) => u);
+      kit.log("export", "all", null, null, null, null);
+      return ok(data);
+    }
+
+    if (name === "due" && m === "GET") { // tasks overdue or due soon, and items expiring within `days`
+      const days = Math.min(+q.days || 90, 366), today = kit.today, until = addDays(today, days), sc = kit.scope, sm = sc.map(() => "?").join(",");
+      const pipes = Object.entries(PIPELINES).filter(([, p]) => kit.has(p.area)).map(([k]) => k), pm = pipes.map(() => "?").join(",") || "''";
+      return ok({ today,
+        tasks: sql.all(`SELECT * FROM tasks WHERE status = 'open' AND due IS NOT NULL AND due <= ? AND entity IN (${sm}) ORDER BY due`, until, ...sc),
+        dated_items: sql.all(`SELECT * FROM dated_items WHERE status = 'active' AND expires <= ? AND entity IN (${sm}) ORDER BY expires`, until, ...sc),
+        deals: sql.all(`SELECT * FROM deals WHERE closed_at IS NULL AND next_date IS NOT NULL AND next_date <= ? AND entity IN (${sm}) AND pipeline IN (${pm}) ORDER BY next_date`, until, ...sc, ...pipes).map(shapeDeal),
+        no_next_step: sql.all(`SELECT COUNT(*) AS n FROM deals WHERE closed_at IS NULL AND next_date IS NULL AND entity IN (${sm}) AND pipeline IN (${pm})`, ...sc, ...pipes)[0].n });
+    }
+
+    if (name === "dashboard" && m === "GET") {
+      const sc = kit.scope, sm = sc.map(() => "?").join(","), am = kit.areas.map(() => "?").join(",");
+      const n = (s, ...a) => sql.all(s, ...a)[0].n;
+      const tiles = [
+        { label: "Waiting for you", value: n(`SELECT COUNT(*) AS n FROM proposals WHERE status = 'pending' AND entity IN (${sm}) AND area IN (${am})`, ...sc, ...kit.areas), hint: "decisions to make", go: "#/automation/Approvals", tone: "gold" },
+        { label: "Done by the Desk", value: n(`SELECT COUNT(*) AS n FROM proposals WHERE status = 'auto' AND decided_at >= ? AND entity IN (${sm}) AND area IN (${am})`, addDays(kit.today, -7), ...sc, ...kit.areas), hint: "automatic actions, 7 days", go: "#/automation/Activity" },
+        { label: "Overdue tasks", value: n(`SELECT COUNT(*) AS n FROM tasks WHERE status = 'open' AND due < ? AND entity IN (${sm})`, kit.today, ...sc), hint: "past their date", go: "#/home/Tasks", tone: "red" },
+        { label: "Expiring in 30 days", value: n(`SELECT COUNT(*) AS n FROM dated_items WHERE status = 'active' AND expires <= ? AND entity IN (${sm})`, addDays(kit.today, 30), ...sc), hint: "licences, visas, filings", go: "#/home/Expiries" },
+        { label: "Inbox to review", value: n(`SELECT COUNT(*) AS n FROM files WHERE status IN ('needs-review','failed') AND entity IN (${sm}) AND area IN (${am})`, ...sc, ...kit.areas), hint: "documents the AI was unsure about", go: "#/inbox/Inbox" },
+      ];
+      const sections = [];
+      for (const mod of MODULES) { if (!mod.tiles || !kit.has(mod.area ?? "core")) continue; try { sections.push({ id: mod.id, label: mod.label, tiles: mod.tiles(kit) || [] }); } catch (e) { if (!(e instanceof HttpError)) throw e; } }
+      return ok({ today: kit.today, tiles, sections,
+        feed: sql.all(`SELECT p.id, p.title, p.kind, p.entity, p.status, p.decided_at, p.created_at, u.name AS by_name FROM proposals p JOIN users u ON u.id = p.proposed_by
+          WHERE p.entity IN (${sm}) AND p.area IN (${am}) ORDER BY p.id DESC LIMIT 12`, ...sc, ...kit.areas) });
+    }
+
+    if (name === "search" && m === "GET") {
+      const term = String(q.q || "").trim(); if (term.length < 2) return ok({ results: [] });
+      const like = `%${term}%`, results = [];
+      for (const c of sql.all(`SELECT id, name, email, entity FROM contacts WHERE entity IN (${marks}) AND (name LIKE ? OR email LIKE ? OR phone LIKE ?) LIMIT 8`, ...mine, like, like, like)) results.push({ type: "Person", title: c.name, sub: c.email, entity: c.entity, go: "#/sales/Contacts" });
+      for (const c of sql.all(`SELECT id, name, country, entity FROM companies WHERE entity IN (${marks}) AND name LIKE ? LIMIT 8`, ...mine, like)) results.push({ type: "Company", title: c.name, sub: c.country, entity: c.entity, go: "#/sales/Contacts" });
+      for (const d of sql.all(`SELECT id, title, ref, stage, pipeline, entity FROM deals WHERE entity IN (${marks}) AND (title LIKE ? OR ref LIKE ?) LIMIT 8`, ...mine, like, like)) { const p = PIPELINES[d.pipeline];
+        if (p && kit.has(p.area)) results.push({ type: p.name, title: d.title, sub: `${d.ref} · ${d.stage}`, entity: d.entity, go: `#/${p.area === "clients" ? "clients/Delivery" : p.area === "hr" ? "hr/Hiring" : "sales/Pipeline"}?deal=${d.id}` }); }
+      for (const f of sql.all(`SELECT id, name, kind, entity FROM files WHERE entity IN (${marks}) AND area IN (${kit.areas.map(() => "?").join(",")}) AND (name LIKE ? OR summary LIKE ?) LIMIT 8`, ...mine, ...kit.areas, like, like)) results.push({ type: "Document", title: f.name, sub: f.kind, entity: f.entity, go: `#/inbox/Documents?file=${f.id}` });
+      for (const mod of MODULES) if (mod.search && kit.has(mod.area ?? "core")) results.push(...(mod.search(kit, term, like) || []));
+      return ok({ results: results.slice(0, 40) });
+    }
+
+    if (name === "settings") {
+      if (m === "GET") { const rows = sql.all("SELECT entity, key, value FROM settings").filter((r) => { const a = r.key.split(".")[0]; return user.role === "owner" || !AREAS.includes(a) || kit.has(a); });
+        return ok({ settings: rows.map((r) => ({ ...r, value: parse(r.value) })) }); }
+      if (m === "PUT" || m === "POST" || m === "PATCH") {
+        canWrite(["owner"]);
+        const entity = body.entity === "*" ? "*" : kit.entityOf(body.entity), key = String(body.key || "").trim();
+        if (!/^[a-z][a-z0-9_.-]{1,80}$/i.test(key)) fail(400, "That setting name is not valid");
+        const before = kit.setting(entity, key);
+        kit.setSetting(entity, key, body.value ?? null);
+        kit.log("setting", "settings", null, entity === "*" ? null : entity, { key, value: before }, { key, value: body.value ?? null });
+        return ok({ entity, key, value: body.value ?? null });
+      }
+      fail(405, "Not supported");
+    }
+
+    if (name === "upload" && m === "POST") { // one file; the worker passes the raw bytes
+      canWrite();
+      const b = kit.blob.put(req.bytes, { mime: req.mime, name: req.filename });
+      return ok({ blob: { id: b.id, size: b.size, mime: b.mime, name: b.name } }, 201);
+    }
+    if (name === "blobs" && m === "GET" && id) {
+      const meta = kit.blob.meta(id) || fail(404, "Not found");
+      const file = sql.all("SELECT * FROM files WHERE blob_id = ? ORDER BY id LIMIT 1", meta.id)[0];
+      if (file ? !(mine.includes(file.entity) && kit.has(file.area)) : meta.created_by !== user.id && user.role !== "owner") fail(404, "Not found");
+      kit.log("open", "files", file?.id ?? null, file?.entity ?? null, null, { blob: meta.id, name: meta.name }, file?.area);
+      const got = getBlob(sql, meta.id);
+      return { status: 200, data: null, binary: { bytes: got.bytes, mime: got.mime, name: got.name } };
+    }
+
+    if (name === "inbox") { // drop a document; the AI reads it and files it
+      if (m === "GET") { const am = kit.areas.map(() => "?").join(",");
+        return ok({ ai: kit.ai.on, files: sql.all(`SELECT * FROM files WHERE source IN ('inbox','upload-link') AND entity IN (${marks}) AND area IN (${am}) ORDER BY id DESC LIMIT ?`, ...mine, ...kit.areas, Math.min(+q.limit || 100, 500))
+          .map((f) => shapeRec(kit, RESOURCES.files, f)), jobs: sql.all("SELECT id, status, ref_id, error, result, created_at, done_at FROM ai_jobs WHERE kind = 'intake' ORDER BY id DESC LIMIT 100").map((j) => ({ ...j, result: parse(j.result) })) }); }
+      if (m === "POST" && !id) {
+        canWrite();
+        const meta = kit.blob.meta(body.blob_id) || fail(400, "Upload the file first");
+        const entity = kit.entityOf(body.entity);
+        const file = createRecord(kit, "files", { entity, name: meta.name, blob_id: meta.id, source: "inbox", status: "reading", notes: body.note, ref_type: body.ref_type, ref_id: body.ref_id });
+        const job = kit.ai.enqueue("intake", { entity, input: { note: body.note, entity_fixed: !!body.entity }, blobs: [meta.id], ref_type: "file", ref_id: file.id });
+        return ok({ file, job, ai: kit.ai.on }, 201);
+      }
+      if (m === "POST" && sub === "retry") {
+        canWrite(); const file = rawRecord(kit, "files", id); if (!file.blob_id) fail(400, "This entry has no stored file");
+        sql.run("UPDATE files SET status = 'reading', updated_at = ? WHERE id = ?", nowIso(), file.id);
+        return ok({ job: kit.ai.enqueue("intake", { entity: file.entity, input: { note: body.note || file.notes, entity_fixed: true }, blobs: [file.blob_id], ref_type: "file", ref_id: file.id }) });
+      }
+      fail(405, "Not supported");
+    }
+
+    if (name === "jobs" && m === "GET") {
+      return ok({ ai: kit.ai.on, jobs: sql.all(`SELECT id, kind, entity, status, ref_type, ref_id, error, attempts, tokens_in, tokens_out, created_at, done_at FROM ai_jobs WHERE entity IN (${marks}) ORDER BY id DESC LIMIT 200`, ...mine),
+        outbox: sql.all(`SELECT * FROM outbox WHERE entity IN (${marks}) AND area IN (${kit.areas.map(() => "?").join(",")}) ORDER BY id DESC LIMIT 200`, ...mine, ...kit.areas).map((o) => ({ ...o, payload: parse(o.payload), result: parse(o.result) })),
+        connections: Object.entries(CONNECTORS).map(([k, c]) => ({ kind: k, label: c.label, about: c.about, needs: c.needs, ready: (c.needs || []).every((v) => (opts.envNames || []).includes(v)) })) });
+    }
+
+    if (name === "agents") {
+      const list = () => AGENTS.filter((a) => kit.has(a.area)).map((a) => { const s = sql.all("SELECT * FROM agent_settings WHERE agent = ?", a.id)[0] || { enabled: 1, cap: 20 };
+        return { id: a.id, name: a.name, about: a.about, area: a.area, enabled: !!s.enabled, cap: s.cap, last: sql.all("SELECT * FROM agent_runs WHERE agent = ? ORDER BY id DESC LIMIT 1", a.id)[0] || null }; });
+      if (m === "GET") return ok({ agents: list() });
+      canWrite(["owner", "manager"]);
+      const a = id && id !== "run" ? AGENTS.find((x) => x.id === id) || fail(404, "No such agent") : null;
+      if (m === "PATCH" && a) {
+        const cur = sql.all("SELECT * FROM agent_settings WHERE agent = ?", a.id)[0] || { enabled: 1, cap: 20 };
+        const en = body.enabled === undefined ? cur.enabled : body.enabled ? 1 : 0, cap = body.cap === undefined ? cur.cap : Math.max(1, Math.min(200, +body.cap || 20));
+        sql.run("INSERT INTO agent_settings (agent, enabled, cap) VALUES (?,?,?) ON CONFLICT (agent) DO UPDATE SET enabled = excluded.enabled, cap = excluded.cap", a.id, en, cap);
+        kit.log("setting", "agents", null, null, { agent: a.id, ...cur }, { agent: a.id, enabled: en, cap }, a.area);
+        return ok({ agents: list() });
+      }
+      if (m === "POST" && (sub === "run" || id === "run")) { const report = runAgents(sql, { only: a?.id, env: opts.env, test: opts.test }); return ok({ report, agents: list() }); }
+      fail(405, "Not supported");
+    }
+
+    if (name === "proposals") {
+      const get = () => { const p = sql.all("SELECT * FROM proposals WHERE id = ?", +id)[0]; if (!p || !mine.includes(p.entity) || !kit.has(p.area)) fail(404, "No such proposal"); return p; };
+      if (m === "GET" && !id) {
+        const status = q.status || "pending", am = kit.areas.map(() => "?").join(",");
+        return ok({ proposals: sql.all(`SELECT p.*, u.name AS proposed_by_name, u.role AS proposed_by_role FROM proposals p JOIN users u ON u.id = p.proposed_by
+          WHERE p.status = ? AND p.entity IN (${marks}) AND p.area IN (${am}) ORDER BY p.id DESC LIMIT 200`, status, ...mine, ...kit.areas).map(shapeProposal) });
+      }
+      if (m === "GET") return ok({ proposal: shapeProposal(get()) });
+      if (m === "POST" && !id) { // agents and staff propose; with auto: true the owners' autonomy rules decide whether it runs at once
+        if (user.role === "readonly") fail(403, "Your role cannot propose");
+        if (!String(body.kind || "").trim() || !String(body.title || "").trim()) fail(400, "kind and title are needed");
+        if (body.auto && user.role === "agent") { const done = act(kit, { ...body, area: undefined }); return ok({ proposal: done, skipped: !done || undefined }, 201); }
+        const entity = kit.entityOf(body.entity), t = nowIso(), area = areaOfKind(body.kind, body.payload);
+        const flags = wordingFlags(entity, body.kind.startsWith("message.") || body.kind.startsWith("post.") ? `${body.title} ${body.body || ""}` : "");
+        sql.run("INSERT INTO proposals (entity, kind, title, body, payload, area, flags, proposed_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+          entity, body.kind, body.title, body.body || null, body.payload ? JSON.stringify(body.payload) : null, area, flags.length ? JSON.stringify(flags) : null, user.id, t, t);
+        const p = sql.all("SELECT * FROM proposals WHERE id = last_insert_rowid()")[0];
+        kit.log("propose", "proposals", p.id, entity, null, shapeProposal(p), area);
+        return ok({ proposal: shapeProposal(p) }, 201);
+      }
+      if (m === "POST" && (sub === "approve" || sub === "reject")) {
+        canWrite(["owner", "manager"]);
+        const p = get();
+        if (p.status !== "pending") fail(409, "This proposal was already decided");
+        if (p.proposed_by === user.id) fail(403, "You cannot decide your own proposal");
+        let status = sub === "approve" ? "approved" : "rejected", result = null;
+        if (sub === "approve" && EXEC[p.kind]) { // run it as the approver; the proposer stays on record
+          result = runProposal(kit, p, body.payload || parse(p.payload) || {}); status = "executed";
+        }
+        const t = nowIso();
+        sql.run("UPDATE proposals SET status = ?, decided_by = ?, decided_at = ?, decision_note = ?, result = ?, updated_at = ? WHERE id = ?",
+          status, user.id, t, body.note || null, result && JSON.stringify(result), t, p.id);
+        kit.log(sub, "proposals", p.id, p.entity, { status: p.status }, { status, result, note: body.note || null }, p.area);
+        return ok({ proposal: shapeProposal(sql.all("SELECT * FROM proposals WHERE id = ?", p.id)[0]) });
+      }
+      if (m === "POST" && sub === "undo") { // take back something the Desk did by itself: removes the record it created
+        canWrite(["owner", "manager"]);
+        const p = get(), res = parse(p.result);
+        if (p.status !== "auto" || !res?.resource || !RESOURCES[res.resource]) fail(409, "This cannot be undone here");
+        const def = RESOURCES[res.resource], rec = sql.all(`SELECT * FROM ${def.table || res.resource} WHERE id = ?`, +res.id)[0];
+        if (rec) { sql.run(`DELETE FROM ${def.table || res.resource} WHERE id = ?`, rec.id); kit.log("delete", res.resource, rec.id, rec.entity, rec, null, def.area); }
+        sql.run("UPDATE proposals SET status = 'undone', decided_by = ?, decision_note = ?, updated_at = ? WHERE id = ?", user.id, body.note || null, nowIso(), p.id);
+        kit.log("undo", "proposals", p.id, p.entity, { status: "auto" }, { status: "undone" }, p.area);
+        return ok({ proposal: shapeProposal(sql.all("SELECT * FROM proposals WHERE id = ?", p.id)[0]) });
+      }
+      fail(405, "Not supported");
+    }
+
+    if (name === "pipelines" && m === "GET") {
+      return ok({ pipelines: Object.entries(PIPELINES).filter(([, p]) => mine.includes(p.entity) && kit.has(p.area)).map(([pid, p]) => ({ id: pid, ...p, all_stages: allStages(p) })) });
+    }
+
+    if (name === "deals") {
+      const pipes = Object.entries(PIPELINES).filter(([, p]) => kit.has(p.area)).map(([k]) => k);
+      const one = () => { const d = sql.all("SELECT * FROM deals WHERE id = ?", +id)[0]; if (!d || !mine.includes(d.entity) || !pipes.includes(d.pipeline)) fail(404, "Not found"); return d; };
+      if (m === "GET" && !id) {
+        const where = [`entity IN (${marks})`, `pipeline IN (${pipes.map(() => "?").join(",") || "''"})`], args = [...mine, ...pipes];
+        for (const f of ["pipeline", "stage", "owner_id", "client_id", "campaign_id", "contact_id", "company_id", "source", "entity"]) if (q[f] !== undefined && q[f] !== "") { where.push(`${f} = ?`); args.push(q[f]); }
+        if (q.open === "1") where.push("closed_at IS NULL");
+        if (q.q) { where.push("(title LIKE ? OR ref LIKE ?)"); args.push(`%${q.q}%`, `%${q.q}%`); }
+        return ok({ deals: sql.all(`SELECT * FROM deals WHERE ${where.join(" AND ")} ORDER BY closed_at IS NOT NULL, next_date IS NULL, next_date, id DESC LIMIT 1000`, ...args).map(shapeDeal) });
+      }
+      if (m === "GET") { const d = one(); return ok({ deal: shapeDeal(d), activities: sql.all("SELECT * FROM activities WHERE deal_id = ? ORDER BY id DESC LIMIT 200", d.id),
+        tasks: sql.all("SELECT * FROM tasks WHERE ref_type = 'deal' AND ref_id = ? ORDER BY status DESC, due, position", d.id), files: sql.all("SELECT id, name, kind, blob_id, expires, created_at FROM files WHERE ref_type = 'deal' AND ref_id = ? ORDER BY id DESC", d.id) }); }
+      canWrite();
+      if (m === "POST" && !id) return ok({ deal: createDeal(kit, body) }, 201);
+      if (m === "POST" && sub === "move") return ok(moveDeal(kit, one(), body));
+      if (m === "POST" && sub === "activities") {
+        const d = one(), kind = body.kind || "note";
+        if (!["note", "call", "message", "meeting", "email"].includes(kind)) fail(400, "Unknown kind");
+        if (!String(body.text || "").trim()) fail(400, "text is needed");
+        addActivity(kit, d, kind, String(body.text).slice(0, 4000));
+        sql.run("UPDATE deals SET updated_at = ? WHERE id = ?", nowIso(), d.id);
+        return ok({ activities: sql.all("SELECT * FROM activities WHERE deal_id = ? ORDER BY id DESC LIMIT 200", d.id) }, 201);
+      }
+      if (m === "PATCH" && id) {
+        const before = one(), p = PIPELINES[before.pipeline], set = dealRow(body, false);
+        if ("title" in set && !String(set.title ?? "").trim()) fail(400, "title is needed");
+        if (body.data) set.data = JSON.stringify(dealData(p, body.data, parse(before.data, {})));
+        if (Object.keys(set).length) sql.run(`UPDATE deals SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), nowIso(), +id);
+        const after = one();
+        kit.log("update", "deals", after.id, after.entity, shapeDeal(before), shapeDeal(after), p.area);
+        return ok({ deal: shapeDeal(after) });
+      }
+      if (m === "DELETE" && id) {
+        canWrite(["owner"]);
+        const before = one();
+        sql.run("DELETE FROM activities WHERE deal_id = ?", before.id); sql.run("DELETE FROM deals WHERE id = ?", before.id);
+        kit.log("delete", "deals", before.id, before.entity, shapeDeal(before), null, PIPELINES[before.pipeline].area);
+        return ok({ deleted: true });
+      }
+      fail(405, "Not supported");
+    }
+
+    if (opts.test && user.role === "owner" && m === "POST" && (name === "seed" || name === "reset")) { // test mode only: sample records in, or everything out
+      if (name === "reset") { for (const t of [...new Set(EXPORT_TABLES)].filter((t) => t !== "users")) sql.run(`DELETE FROM ${t}`); for (const t of ["blob_chunks", "counters", "links", "agent_settings"]) sql.run(`DELETE FROM ${t}`); return ok({ reset: true }); }
+      if (kit.setting("*", "seeded")) fail(409, "Sample records are already in");
+      const sys = makeKit(sql, user, { ...opts, system: false });
+      for (const mod of MODULES) mod.seed?.(sys);
+      kit.setSetting("*", "seeded", kit.today);
+      return ok({ seeded: true });
+    }
+
+    const custom = ROUTES[name];
+    if (custom) { kit.need(custom.area); return custom.fn(kit, { m, id, sub, body, q, path: req.path, bytes: req.bytes, mime: req.mime, filename: req.filename }); }
+
+    const def = defOf(kit, name);
+    if (m === "GET" && !id) return ok({ [name]: listRecords(kit, name, q) });
+    if (m === "GET") return ok({ record: getRecord(kit, name, id), events: sql.all("SELECT id, at, actor, action FROM events WHERE resource = ? AND record_id = ? ORDER BY id DESC LIMIT 50", name, +id) });
+    canWrite(def.write);
+    if (m === "POST" && !id) return ok({ record: createRecord(kit, name, body) }, 201);
+    if (m === "POST" && id && sub && def.actions?.[sub]) return ok(def.actions[sub](kit, getRecord(kit, name, id), body) ?? {});
+    if (m === "PATCH" && id) return ok({ record: updateRecord(kit, name, id, body) });
+    if (m === "DELETE" && id) {
+      canWrite(def.remove || ["owner", "manager"]);
+      const before = rawRecord(kit, name, id);
+      def.beforeDelete?.(kit, before);
+      sql.run(`DELETE FROM ${def.table || name} WHERE id = ?`, +id);
+      kit.log("delete", name, before.id, before.entity, before, null, def.area);
       return ok({ deleted: true });
     }
     fail(405, "Not supported");
   }
-
-  const r = RESOURCES[name];
-  if (!r) fail(404, "Unknown address");
-  const table = r.table || name;
-  const one = () => { const rec = sql.all(`SELECT * FROM ${table} WHERE id = ?`, +id)[0]; if (!rec || !mine.includes(rec.entity)) fail(404, "Not found"); return rec; };
-  if (m === "GET" && !id) {
-    const where = [`entity IN (${marks})`], args = [...mine];
-    if (q.entity) { where.push("entity = ?"); args.push(q.entity); }
-    if (q.status && r.fields.includes("status")) { where.push("status = ?"); args.push(q.status); }
-    if (q.q) { where.push(`${r.fields.includes("title") ? "title" : "name"} LIKE ?`); args.push(`%${q.q}%`); }
-    return ok({ [name]: sql.all(`SELECT * FROM ${table} WHERE ${where.join(" AND ")} ORDER BY ${r.order} LIMIT 500`, ...args) });
-  }
-  if (m === "GET") return ok({ record: one(), events: sql.all("SELECT id, at, actor, action FROM events WHERE resource = ? AND record_id = ? ORDER BY id DESC LIMIT 50", name, +id) });
-  canWrite(r.write);
-  if (m === "POST" && !id) return ok({ record: createRecord(sql, user, name, body) }, 201);
-  if (m === "PATCH" && id) {
-    const before = one();
-    const set = Object.fromEntries(r.fields.filter((f) => f !== "entity" && body[f] !== undefined).map((f) => [f, body[f] === "" ? null : body[f]]));
-    for (const f of r.required) if (f in set && !String(set[f] ?? "").trim()) fail(400, `${f} is needed`);
-    const bad = r.check?.({ ...before, ...set }); if (bad) fail(400, bad);
-    if (Object.keys(set).length) sql.run(`UPDATE ${table} SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), nowIso(), +id);
-    const after = one();
-    logEvent(sql, user, "update", name, after.id, after.entity, before, after);
-    return ok({ record: after });
-  }
-  if (m === "DELETE" && id) {
-    canWrite(["owner", "manager"]);
-    const before = one();
-    sql.run(`DELETE FROM ${table} WHERE id = ?`, +id);
-    logEvent(sql, user, "delete", name, before.id, before.entity, before, null);
-    return ok({ deleted: true });
-  }
-  fail(405, "Not supported");
 }
-const ok = (data, status = 200) => ({ status, data });
+
+/** A request from outside through a private link (/u/<token>): no sign-in, only what that link's kind allows. */
+export function handlePublic(sql, token, req, opts = {}) {
+  const link = sql.all("SELECT * FROM links WHERE token_hash = ?", sha256(String(token || "")))[0];
+  if (!link || !link.active || link.expires < nowIso().slice(0, 10) || link.uses >= link.max_uses) fail(404, "This link is not valid any more. Please ask for a new one.");
+  const pub = PUBLIC[link.kind] || fail(404, "This link is not valid any more.");
+  const kit = makeKit(sql, houseUser(sql, "public", "Outside link"), { ...opts, system: true });
+  const out = pub.fn(kit, link, { m: req.method, body: req.body || {}, q: req.query || {}, bytes: req.bytes, mime: req.mime, filename: req.filename });
+  if (req.method !== "GET") sql.run("UPDATE links SET uses = uses + 1 WHERE id = ?", link.id);
+  if (kit.wake) out.wake = true;
+  return out;
+}
