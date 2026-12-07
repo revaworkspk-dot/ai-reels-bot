@@ -23,3 +23,9 @@ export const NAV = [
 export const STILLS = { setup: "setup", structuring: "structuring", compliance: "compliance", "wills-succession": "succession",
   "africa-trade-connect": "reach", about: "city", "who-we-help": "city", guides: "place", contact: "place", "find-your-structure": "place" };
 export const stillFor = (path) => { const k = STILLS[path.split("/").filter(Boolean)[0]]; return k ? `/media/still-${k}.jpg` : null; };
+export const FOOT = [
+  { h: "Start", links: [["/setup/", "Business setup"], ["/setup/mainland/", "Mainland company"], ["/setup/free-zone/", "Free-zone company"], ["/setup/offshore/", "Offshore company"], ["/setup/golden-visa/", "Golden visa"], ["/setup/bank-account/", "Business bank account"]] },
+  { h: "Protect", links: [["/structuring/", "Structuring"], ["/structuring/corporate-structuring/", "Holding companies"], ["/structuring/private-client/", "Private client"], ["/structuring/venture-readiness/", "Venture readiness"], ["/wills-succession/", "Wills and succession"], ["/wills-succession/will-or-foundation/", "Will or foundation"]] },
+  { h: "Maintain", links: [["/compliance/", "Compliance"], ["/compliance/tax-regulatory/", "Corporate tax and VAT"], ["/compliance/accounting/", "Accounting and reporting"], ["/compliance/governance/", "Governance and renewals"], ["/guides/", "Guides"]] },
+  { h: "Firm", links: [["/about/", "About"], ["/who-we-help/", "Who we help"], ["/find-your-structure/", "Find your structure"], ["/contact/", "Contact"]] },
+];

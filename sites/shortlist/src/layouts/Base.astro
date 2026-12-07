@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
-import { SITE, NAV } from "../site.js";
+import { SITE, NAV, FOOT } from "../site.js";
+const zones = ["Dubai Mainland", "DIFC", "ADGM", "DMCC", "RAKEZ", "SPC Free Zone"];
 const { title, description } = Astro.props;
 const path = Astro.url.pathname;
 const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business setup, structuring and succession`;
@@ -21,7 +22,7 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
     <script is:inline>document.documentElement.classList.add("js")</script>
     {import.meta.env.PUBLIC_NOINDEX && <meta name="robots" content="noindex, nofollow" />}
   </head>
-  <body>
+  <body id="top">
     <div class="topbar">
       <div class="wrap">
         <a href={SITE.atc}>Africa Trade Connect <span aria-hidden="true">↗</span><small>our desk for African importers</small></a>
@@ -49,20 +50,35 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
     </header>
     <main><slot /></main>
     <footer class="site-foot">
+      <div class="ticker" aria-hidden="true"><div>{[0, 1].map(() => zones.map((z) => <span>{z}</span>))}</div></div>
       <div class="wrap">
-        <div class="foot-grid">
-          <div>
-            <img class="foot-logo" src="/brand/shortlist-logo.svg" alt="Shortlist" width="105" height="24" />
-            <p style="max-width:34ch">Boutique UAE corporate services firm. Setup, structuring, compliance and succession for founders, families and businesses.</p>
-            <p>Dubai, United Arab Emirates<br /><a href={SITE.whatsapp}>WhatsApp / call {SITE.phone}</a></p>
+        <div class="foot-top">
+          <a class="foot-word" href="/" aria-label="Shortlist home">Shortlist<i>.</i></a>
+          <div class="foot-now">
+            <p><span class="dot"></span><span data-dubai>Dubai, United Arab Emirates</span></p>
+            <p class="foot-reply" data-reply>We reply the same working day.</p>
+            <div class="actions"><a class="btn gold" href={SITE.whatsapp}>Message us on WhatsApp</a><a class="btn ghost" href="#enquire">Send an enquiry</a></div>
           </div>
-          <div><h4>Start</h4><ul><li><a href="/setup/">Business setup</a></li><li><a href="/setup/#compare">Mainland or free zone</a></li><li><a href="/guides/">Guides</a></li></ul></div>
-          <div><h4>Protect</h4><ul><li><a href="/structuring/">Structuring</a></li><li><a href="/wills-succession/">Wills & succession</a></li><li><a href="/compliance/">Compliance</a></li></ul></div>
-          <div><h4>Firm</h4><ul><li><a href="/about/">About</a></li><li><a href="/africa-trade-connect/">Africa Trade Connect</a></li><li><a href="/contact/">Contact</a></li></ul></div>
         </div>
+        <nav class="foot-grid" aria-label="Footer">
+          {FOOT.map((c) => <div><h4>{c.h}</h4><ul>{c.links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul></div>)}
+          <div class="foot-contact">
+            <h4>Talk to us</h4>
+            <ul>
+              <li><a href={SITE.whatsapp}>{SITE.phone}<small>WhatsApp or call</small></a></li>
+              <li><a href="mailto:enquiries@shortlist.ae">enquiries@shortlist.ae<small>Email</small></a></li>
+              <li><span>Dubai, United Arab Emirates<small>Meetings by appointment</small></span></li>
+            </ul>
+          </div>
+        </nav>
+        <a class="foot-atc" href={SITE.atc}>
+          <span class="sash" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span><b>Africa Trade Connect</b><small>Our desk for importers in Kenya, Uganda, Nigeria and Ethiopia</small></span>
+          <span class="go">Visit the site ↗</span>
+        </a>
         <div class="legal">
           <span>© {new Date().getFullYear()} {SITE.legal}. A licensed corporate service provider, not a law firm.</span>
-          <span><a href="/privacy-policy/">Privacy</a> · <a href="/terms-of-use/">Terms</a></span>
+          <span><a href="/privacy-policy/">Privacy</a><a href="/terms-of-use/">Terms</a>{SITE.deskLive && <a href={SITE.desk}>Team sign-in</a>}<a href="#top" class="totop">Back to top ↑</a></span>
         </div>
       </div>
     </footer>
@@ -75,6 +91,15 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
           const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
           items.forEach((el, i) => { el.classList.add("rv"); el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el); });
         }
+        // the footer shows the time in Dubai and when to expect a reply
+        const clock = document.querySelector("[data-dubai]"), reply = document.querySelector("[data-reply]");
+        if (clock) { const draw = () => { try {
+            const now = new Date(), f = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", ...o }).format(now);
+            const day = f({ weekday: "long" }), hour = +f({ hour: "2-digit", hour12: false });
+            clock.textContent = `${f({ hour: "2-digit", minute: "2-digit" })} in Dubai, ${day}`;
+            const weekend = day === "Saturday" || day === "Sunday";
+            reply.textContent = weekend ? "The office is closed today. We reply on Monday." : hour < 9 ? "We reply this morning." : hour < 17 ? "We are at our desks. We reply today." : "We reply on the next working day.";
+          } catch {} }; draw(); setInterval(draw, 30000); }
         // numbers count up once
         document.querySelectorAll("[data-count]").forEach((el) => {
           const to = +el.dataset.count, tail = el.dataset.tail || ""; if (calm || !("IntersectionObserver" in window)) return;
