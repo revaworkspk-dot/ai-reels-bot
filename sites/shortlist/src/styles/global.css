@@ -187,3 +187,60 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .hero.film .btn.ghost { background: transparent; color: #fff; border-color: rgb(255 255 255 / .6); }
 .proof-band .proof { margin-top: 0; border-top: 0; } .proof-band { border-bottom: 1px solid var(--line); padding-bottom: 26px; }
 @media (prefers-reduced-motion: reduce) { .film-bg { display: none; } .hero.film { background: var(--navy) url(/media/hero-poster.jpg) center / cover; } }
+
+/* top strip: the sister site and the team sign-in */
+.topbar { background: var(--navy); color: #c9d0e0; font: 500 .8rem/1 var(--sans); }
+.topbar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 36px; }
+.topbar a { color: #fff; text-decoration: none; padding: 10px 0; } .topbar a:hover { color: var(--gold-l); }
+.topbar small { font-size: 1em; color: #9aa5bf; margin-left: 10px; } .tb-right { display: flex; gap: 22px; }
+@media (max-width: 640px) { .topbar small { display: none; } .topbar { font-size: .76rem; } }
+
+/* home film, in four chapters */
+.hero.film { flex-direction: column; align-items: stretch; justify-content: flex-end; padding-bottom: 0; min-height: min(92vh, 860px); }
+.hero.film h1 { font-size: clamp(2.9rem, 8.4vw, 6rem); }
+.hero.film .ln { display: block; overflow: hidden; padding-bottom: .08em; }
+.js .hero.film .ln > span { display: inline-block; transform: translateY(105%); animation: rise .9s cubic-bezier(.2,.7,.2,1) forwards; }
+.js .hero.film .ln:nth-child(2) > span { animation-delay: .14s; }
+.js .hero.film .eyebrow, .js .hero.film .lede, .js .hero.film .actions { opacity: 0; animation: fadeup .8s .45s ease forwards; } .js .hero.film .eyebrow { animation-delay: 0s; }
+@keyframes rise { to { transform: none; } } @keyframes fadeup { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.chapters { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 2vw, 28px); margin-top: clamp(40px, 7vw, 84px); padding-bottom: clamp(22px, 3vw, 34px); width: 100%; }
+.chapters a { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: baseline; padding-top: 16px; text-decoration: none; color: rgb(255 255 255 / .62); transition: color .3s; }
+.chapters a::before, .chapters a::after { content: ""; position: absolute; left: 0; top: 0; height: 2px; width: 100%; background: rgb(255 255 255 / .25); }
+.chapters a::after { background: #e3c690; transform-origin: left; transform: scaleX(var(--p, 0)); }
+.chapters b { font: 500 .95rem/1 var(--serif); color: #e3c690; } .chapters span { font: 600 1.02rem/1.2 var(--sans); }
+.chapters small { grid-column: 2; font-size: .86rem; line-height: 1.35; margin-top: 5px; opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .4s; }
+.chapters a.on, .chapters a:hover { color: #fff; } .chapters a.on small, .chapters a:hover small { opacity: .85; transform: none; }
+html:not(.js) .chapters small { opacity: .85; transform: none; }
+@media (max-width: 720px) { .chapters { gap: 10px; } .chapters a { grid-template-columns: 1fr; row-gap: 4px; } .chapters small { display: none; } .chapters span { font-size: .84rem; } }
+
+/* doors with a film still */
+.door .pic { display: block; margin: -34px -30px 14px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--navy); }
+.door .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.7,.2,1), filter .6s; filter: saturate(.8); }
+.door:hover .pic img { transform: scale(1.06); filter: none; }
+.door .go { transition: transform .3s; } .door:hover .go { transform: translateX(6px); }
+
+/* wide statement over a place */
+.band { position: relative; color: #fff; background: var(--navy) var(--img) center / cover; background-attachment: fixed; padding: clamp(90px, 16vw, 200px) 0; }
+.band::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(15 30 61 / .92) 0%, rgb(15 30 61 / .62) 55%, rgb(15 30 61 / .25) 100%); }
+.band .wrap { position: relative; } .band .eyebrow { color: #e3c690; }
+.band .big { font: 500 clamp(2rem, 5.2vw, 4rem)/1.1 var(--serif); letter-spacing: -.015em; margin: 0 0 34px; max-width: 24ch; } .band .big em { color: #e3c690; }
+.band .btn { background: #fff; color: var(--navy); border-color: #fff; }
+@media (max-width: 900px), (prefers-reduced-motion: reduce) { .band { background-attachment: scroll; } }
+
+/* page headings with a film still on the right */
+.hero.pic { position: relative; background: var(--navy); overflow: hidden; }
+.hero.pic::before { content: ""; position: absolute; inset: 0 0 0 38%; background: var(--img) center / cover; }
+.hero.pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--navy) 38%, rgb(15 30 61 / .82) 58%, rgb(15 30 61 / .35) 100%); }
+.hero.pic .wrap { position: relative; z-index: 1; }
+.hero.pic h1, .hero.pic .page-h1 { color: #fff; } .hero.pic .lede { color: #dfe4ee; } .hero.pic .eyebrow, .hero.pic .crumbs, .hero.pic .crumbs a { color: #e3c690; }
+.hero.pic .btn { background: #fff; color: var(--navy); border-color: #fff; } .hero.pic .btn.ghost { background: transparent; color: #fff; border-color: rgb(255 255 255 / .6); }
+@media (max-width: 720px) { .hero.pic::before { inset: 0; } .hero.pic::after { background: linear-gradient(180deg, rgb(15 30 61 / .78), rgb(15 30 61 / .94)); } }
+
+/* things ease in as you reach them */
+.js .rv { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+.js .rv.in { opacity: 1; transform: none; }
+.card { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; } a.card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -24px rgb(15 30 61 / .45); }
+.steps li { transition: transform .35s; } .steps li:hover { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) { .js .hero.film .ln > span, .js .hero.film .eyebrow, .js .hero.film .lede, .js .hero.film .actions { animation: none; opacity: 1; transform: none; } }
+.hero.film { min-height: calc(100svh - 104px); padding-top: 56px; }
+@media (max-width: 720px) { .hero.film { min-height: calc(100svh - 104px); padding-top: 120px; } .chapters { margin-top: 36px; } }

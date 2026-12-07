@@ -18,9 +18,19 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0f1e3d" />
+    <script is:inline>document.documentElement.classList.add("js")</script>
     {import.meta.env.PUBLIC_NOINDEX && <meta name="robots" content="noindex, nofollow" />}
   </head>
   <body>
+    <div class="topbar">
+      <div class="wrap">
+        <a href={SITE.atc}>Africa Trade Connect <span aria-hidden="true">↗</span><small>our desk for African importers</small></a>
+        <span class="tb-right">
+          <a href={SITE.whatsapp}>WhatsApp {SITE.phone}</a>
+          {SITE.deskLive && <a href={SITE.desk}>Team sign-in</a>}
+        </span>
+      </div>
+    </div>
     <header class="site-head">
       <div class="wrap">
         <a class="logo" href="/" aria-label="Shortlist home"><img src="/brand/shortlist-logo.svg" alt="Shortlist" width="114" height="26" /></a>
@@ -56,5 +66,34 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
         </div>
       </div>
     </footer>
+    <script is:inline>
+      (() => {
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        // sections ease in as they are reached
+        const items = document.querySelectorAll("main > section:not(.hero) .wrap > *, main > section:not(.hero) .doors > *, main > section:not(.hero) .cards > *, main > section:not(.hero) .steps > *");
+        if (!calm && "IntersectionObserver" in window) {
+          const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+          items.forEach((el, i) => { el.classList.add("rv"); el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el); });
+        }
+        // numbers count up once
+        document.querySelectorAll("[data-count]").forEach((el) => {
+          const to = +el.dataset.count, tail = el.dataset.tail || ""; if (calm || !("IntersectionObserver" in window)) return;
+          const io = new IntersectionObserver((es) => { if (!es[0].isIntersecting) return; io.disconnect(); const t0 = performance.now();
+            const tick = (t) => { const k = Math.min(1, (t - t0) / 1100), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = v + tail; if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+          io.observe(el);
+        });
+        // the home film: mark the chapter that is on screen
+        const film = document.querySelector("[data-film] video"), chapters = [...document.querySelectorAll(".chapters a")];
+        if (film && chapters.length) {
+          const starts = chapters.map((c) => +c.dataset.t);
+          const loop = () => { const t = film.currentTime, d = film.duration || 40.25; let i = starts.findLastIndex((s) => t >= s); if (i < 0) i = 0;
+            const end = starts[i + 1] ?? d;
+            chapters.forEach((c, n) => { c.classList.toggle("on", n === i); c.style.setProperty("--p", n < i ? 1 : n === i ? (t - starts[i]) / (end - starts[i]) : 0); });
+            requestAnimationFrame(loop); };
+          requestAnimationFrame(loop);
+          chapters.forEach((c) => c.addEventListener("mouseenter", () => { if (!film.paused) film.currentTime = +c.dataset.t; }));
+        }
+      })();
+    </script>
   </body>
 </html>

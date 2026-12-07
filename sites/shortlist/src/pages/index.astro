@@ -5,26 +5,32 @@ import { getCollection } from "astro:content";
 const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - +a.data.updated).slice(0, 3);
 ---
 <Base description="Company setup, structuring, compliance and succession in the UAE. One boutique firm that sets it up properly, then keeps it in order year after year.">
-  <section class="hero film">
+  <section class="hero film" data-film>
     <video class="film-bg" autoplay muted loop playsinline preload="metadata" poster="/media/hero-poster.jpg" aria-hidden="true" tabindex="-1">
       <source src="/media/hero.mp4" type="video/mp4" />
     </video>
     <div class="wrap">
       <p class="eyebrow">UAE corporate services · Mainland · Free zones · DIFC · ADGM</p>
-      <h1>Set up properly.<br />Then kept <em>in order.</em></h1>
+      <h1><span class="ln"><span>Set up properly.</span></span><span class="ln"><span>Then kept <em>in order.</em></span></span></h1>
       <p class="lede">Shortlist forms your UAE company, builds the structure around it and keeps it compliant year after year. One firm, from the first licence to succession.</p>
       <div class="actions">
         <a class="btn" href="/setup/">Start a company</a>
         <a class="btn ghost" href="#enquire">Talk to an adviser</a>
       </div>
     </div>
+    <nav class="chapters wrap" aria-label="What we do">
+      <a href="/setup/" data-t="0" class="on"><b>01</b><span>Set up</span><small>The right licence, in the right zone.</small></a>
+      <a href="/structuring/" data-t="11.4"><b>02</b><span>Structure</span><small>Ownership that holds.</small></a>
+      <a href="/compliance/" data-t="19.95"><b>03</b><span>Comply</span><small>Every deadline met.</small></a>
+      <a href="/wills-succession/" data-t="28.5"><b>04</b><span>Pass on</span><small>A legacy that goes where you intend.</small></a>
+    </nav>
   </section>
   <section class="proof-band">
     <div class="wrap">
       <div class="proof">
-        <div><b>17+ years</b><span>in UAE corporate services</span></div>
-        <div><b>7 years</b><span>setting up companies inside DMCC</span></div>
-        <div><b>5 jurisdictions</b><span>DIFC · ADGM · DMCC · RAKEZ · SPC</span></div>
+        <div><b><span data-count="17" data-tail="+">17+</span> years</b><span>in UAE corporate services</span></div>
+        <div><b><span data-count="7">7</span> years</b><span>setting up companies inside DMCC</span></div>
+        <div><b><span data-count="5">5</span> jurisdictions</b><span>DIFC · ADGM · DMCC · RAKEZ · SPC</span></div>
         <div><b>Same day</b><span>reply to every enquiry, on working days</span></div>
       </div>
     </div>
@@ -36,18 +42,21 @@ const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - 
       <h2>Three ways in. One firm behind all of them.</h2>
       <div class="doors">
         <a class="door" href="/setup/">
+          <span class="pic"><img src="/media/still-setup.jpg" alt="Two advisers shaking hands in a glass-walled office" width="1280" height="720" loading="lazy" /></span>
           <span class="n">01</span><h3>Start a company</h3>
           <p>The right licence, zone and visas for what you actually plan to do.</p>
           <ul><li>Mainland and free-zone setup</li><li>Golden visa and residence</li><li>Business bank account</li></ul>
           <span class="go">Business setup →</span>
         </a>
         <a class="door" href="/structuring/">
+          <span class="pic"><img src="/media/still-structuring.jpg" alt="Three advisers reviewing figures on a screen" width="1280" height="720" loading="lazy" /></span>
           <span class="n">02</span><h3>Structure and protect</h3>
           <p>Holding companies, foundations and wills, so ownership is clear and passes as you intend.</p>
           <ul><li>Holding companies and SPVs</li><li>DIFC and ADGM foundations</li><li>Wills and family governance</li></ul>
           <span class="go">Structuring →</span>
         </a>
         <a class="door" href="/compliance/">
+          <span class="pic"><img src="/media/still-compliance.jpg" alt="A hand working through a drawer of files" width="1280" height="720" loading="lazy" /></span>
           <span class="n">03</span><h3>Stay compliant</h3>
           <p>Deadlines, records and filings handled, so the structure stays in good standing.</p>
           <ul><li>Corporate tax and VAT</li><li>Accounting and reporting</li><li>Renewals and governance</li></ul>
@@ -72,6 +81,14 @@ const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - 
           <li>Discretion as standard. Your documents travel by a secure route only.</li>
         </ul>
       </div>
+    </div>
+  </section>
+
+  <section class="band" style="--img:url(/media/still-city.jpg)">
+    <div class="wrap">
+      <p class="eyebrow">Dubai · Abu Dhabi · Ras Al Khaimah</p>
+      <p class="big">Seventeen years. Five jurisdictions.<br /><em>One adviser who knows your file.</em></p>
+      <a class="btn" href="/about/">About the firm</a>
     </div>
   </section>
 

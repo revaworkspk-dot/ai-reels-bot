@@ -3,6 +3,8 @@
 import Enquiry from "./Enquiry.astro";
 import Photo from "./Photo.astro";
 import Diagram from "./Diagram.astro";
+import { stillFor } from "../site.js";
+const still = stillFor(Astro.url.pathname);
 const { blocks, crumbs = [] } = Astro.props;
 const body = blocks.filter((b) => b.type !== "cta");
 const cta = blocks.find((b) => b.type === "cta") || {};
@@ -11,7 +13,7 @@ const tone = () => (n++ % 2 ? "tint rule" : "rule");
 ---
 {body.map((b) => (
   b.type === "hero" ? (
-    <section class="hero"><div class="wrap">
+    <section class={still ? "hero pic" : "hero"} style={still ? `--img:url(${still})` : undefined}><div class="wrap">
       {crumbs.length > 0 && <p class="crumbs"><a href="/">Home</a>{crumbs.map((c) => <> / {c.href ? <a href={c.href}>{c.label}</a> : c.label}</>)}</p>}
       {b.eyebrow && <p class="eyebrow">{b.eyebrow}</p>}
       <h1 class="page-h1">{b.h1}</h1>

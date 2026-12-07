@@ -6,7 +6,7 @@ const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - 
 const topics = [...new Set(guides.map((g) => g.data.topic))];
 ---
 <Base title="Guides" description="Plain-English guides to UAE business setup, structuring, wills and corporate tax, written for clients rather than lawyers.">
-  <section class="hero"><div class="wrap">
+  <section class="hero pic" style="--img:url(/media/still-place.jpg)"><div class="wrap">
     <p class="crumbs"><a href="/">Home</a> / Guides</p>
     <p class="eyebrow">Guides</p>
     <h1 class="page-h1">Plain-English guidance on UAE structures.</h1>
