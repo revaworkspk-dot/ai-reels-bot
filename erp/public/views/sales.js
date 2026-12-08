@@ -2,6 +2,8 @@
 import { $, api, state, scoped, head, list, row, etag, tag, day, when, btn, ask, act, writer, entityField, peopleOptions, person, note, label, facts, board, cardBtn, setParams, money, fileLink, today,
   tiles, table, bars, section, split, can, has, go, toast, dialog, ENTITY } from "/ui.js";
 
+if (!document.querySelector('link[href="/views/sales.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/sales.css" }));
+
 const scoreTag = (q) => q && tag(`score ${q.score} · ${q.band}`, q.band === "hot" ? "green" : q.band === "warm" ? "gold" : "");
 const askAi = (deal_id, job, done) => act(async () => { const r = await api("POST", "sales-ai", { deal_id, job }); toast(r.ai ? done : "Queued. It will run when the AI key is connected."); });
 

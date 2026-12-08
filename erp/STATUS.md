@@ -9,13 +9,17 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (61 pass).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (73 pass on 8 Dec).
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,
   recurring invoices, services, VAT / profit / aging reports, Zoho Books CSV; agents Collections, Month close, Recurring).
+- Sales department: complete (pipeline boards and record sheet, follow-ups with gone-quiet / overdue / no-next-step lists,
+  website enquiry intake and a private form address, message writer with WhatsApp / email links and starter templates
+  (nothing is sent by the Desk), reports: funnel, win rate, sources, owners, lost reasons; AI lead scoring and follow-up
+  drafts that wait for approval; agents Lead chaser, Follow-up writer, Weekly digest). Phone-width fix in `public/views/sales.css`.
 
 ## Partly built (stopped mid-way to save usage)
-`src/modules/` + `public/views/` + `test/` for **sales, clients, hr, marketing**. Each file was being written by
+`src/modules/` + `public/views/` + `test/` for **clients, hr, marketing**. Each file was being written by
 its own builder; check each against MODULES.md and finish it. Owner's order of value: clients next
 (photos of receipts and licences filed by the AI), then sales, hr, marketing.
 
@@ -25,7 +29,7 @@ its own builder; check each against MODULES.md and finish it. Owner's order of v
   then reseed with `POST /api/seed` (signed in through the test link) only if the test database was reset.
 
 ## Known gaps (from the vault and accounts builds)
-- app.css: on phones `#shell` uses `1fr`, so a wide table widens the whole page (sales too). `accounts.css` overrides it with
+- app.css: on phones `#shell` uses `1fr`, so a wide table widens the whole page (sales too). `accounts.css` and `sales.css` override it with
   `minmax(0, 1fr)`; move that fix into app.css.
 - Generic resource create/update writes whole rows to `events`: add a per-resource "redact from history" option before
   any module stores sensitive columns through `resources`.

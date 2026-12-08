@@ -1,0 +1,5 @@
+/* Sales: keep wide boards, report tables and the message box inside a 390px screen. */
+/* Kernel gap: on phones the shell column grows to its widest table. Until app.css uses minmax(0, 1fr) there, keep it to the screen. */
+@media (max-width: 900px) { #shell { grid-template-columns: minmax(0, 1fr); } }
+main pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+main textarea { max-width: 100%; }
