@@ -45,7 +45,7 @@ export function outsiders(kit, list) {
 }
 
 const resources = {
-  reminders: { area: "core", fields: ["entity", "title", "message", "recipients", "at", "tz", "repeat", "until", "status", "ref_type", "ref_id"], required: ["title", "at"],
+  reminders: { area: "core", fields: ["entity", "title", "message", "recipients", "at", "tz", "repeat", "until", "status", "ref_type", "ref_id", "files"], required: ["title", "at"],
     order: "status = 'active' DESC, next_at", enums: { tz: Object.keys(ZONES), repeat: REPEATS, status: ["active", "paused", "done", "cancelled"] }, dates: ["until"],
     filters: ["status", "ref_type", "ref_id"], search: ["title", "message", "recipients"], defaults: { tz: "Asia/Dubai", repeat: "none", status: "active" },
     scope: (kit) => (kit.can("owner") ? { where: "1 = 1", args: [] } : { where: "created_by = ? OR (',' || recipients || ',') LIKE ?", args: [kit.user.id, `%,${String(kit.user.email || "-").toLowerCase()},%`] }),
@@ -63,15 +63,29 @@ const resources = {
         if (!before && Date.parse(utc) < Date.now() - 5 * 6e4) kit.fail(400, "That time has already passed");
         row.at = String(at).replace(" ", "T"); row.next_at = utc; if (before && before.status === "done" && Date.parse(utc) > Date.now()) row.status ??= "active";
       }
+      if (row.files !== undefined) { // documents kept in the Desk, attached to the email (up to 5, 20 MB together)
+        const ids = [...new Set((Array.isArray(row.files) ? row.files : String(row.files || "").split(/[,\s]+/)).map(Number).filter(Boolean))];
+        if (ids.length > 5) kit.fail(400, "Up to 5 attachments per email");
+        let size = 0;
+        for (const id of ids) {
+          const f = kit.sql.all(`SELECT f.id, f.entity, f.area, f.blob_id, b.size FROM files f LEFT JOIN blobs b ON b.id = f.blob_id WHERE f.id = ?`, id)[0];
+          if (!f || !kit.mine.includes(f.entity) || !(kit.system || kit.has(f.area || "core"))) kit.fail(400, `Document ${id} was not found`);
+          if (!f.blob_id) kit.fail(400, `Document ${id} has no stored file to attach`);
+          size += f.size || 0;
+        }
+        if (size > 20 * 1024 * 1024) kit.fail(400, "The attachments come to more than 20 MB");
+        row.files = ids.length ? ids.join(",") : null;
+      }
       if (!before) { row.created_by = kit.user.id; row.sent_count = 0; }
     },
-    shape: (rec) => ({ ...rec, recipients: rec.recipients ? rec.recipients.split(",") : [] }),
+    shape: (rec, kit) => ({ ...rec, recipients: rec.recipients ? rec.recipients.split(",") : [],
+      attachments: rec.files ? kit.sql.all(`SELECT id, name, blob_id FROM files WHERE id IN (${rec.files.split(",").map(() => "?").join(",")})`, ...rec.files.split(",").map(Number)) : [] }),
     actions: {
       "send-now": (kit, r) => { kit.sql.run("UPDATE reminders SET next_at = ?, status = 'active', updated_at = ? WHERE id = ?", new Date().toISOString(), kit.now(), r.id); kit.log("send-now", "reminders", r.id, r.entity, null, null, "core"); return { record: kit.get("reminders", r.id), wake: true }; },
     } },
 };
 
-const PAYLOAD = "{ title (the subject line), message (the email text; plain words), at (local date and time 'YYYY-MM-DDTHH:MM') or send_now: true (goes out within a minute; use it for 'now' or a test), tz: Asia/Dubai (default) | Asia/Karachi | UTC, " +
+const PAYLOAD = "{ title (the subject line), message (the email text; plain words), at (local date and time 'YYYY-MM-DDTHH:MM') or send_now: true (goes out within a minute; use it for 'now', a test, or 'send X an email'), files?: [Desk document ids to attach, up to 5] (find them with GET /api/files?ref_type=client&ref_id=<client id> or ?q=; a licence, passport, invoice...), tz: Asia/Dubai (default) | Asia/Karachi | UTC, " +
   "repeat: none | daily | weekdays | weekly | monthly | yearly, until? (YYYY-MM-DD, last date for repeats), recipients: [email addresses] (a Desk person's sign-in email from GET /api/users; the person asking is in GET /api/me), ref_type?, ref_id? }. " +
   "To send an existing reminder at once: POST /api/reminders/<id>/send-now. Needed: what, when and who. If any of them is missing or unclear, do not guess: call offer_choices with likely answers (e.g. for who: the person's own email, the people it concerns from GET /api/users, a client's email from their record; for when: tomorrow 9:00, Monday 9:00, a week before the date).";
 function make(kit, p, outside) {
@@ -81,6 +95,7 @@ function make(kit, p, outside) {
   kit._outsideOk = !!outside;
   const tz = p.tz || "Asia/Dubai", at = p.send_now ? toLocal(new Date(Date.now() + 6e4).toISOString(), tz) : p.at; // "now": the next minute, sent by the queue straight after
   const { send_now, _asked_by, ...rest } = p;
+  if (Array.isArray(rest.files)) rest.files = rest.files.join(",");
   try { const r = kit.create("reminders", { ...rest, tz, at, recipients: list.join(",") });
     if (_asked_by && kit.sql.all("SELECT 1 FROM users WHERE id = ?", +_asked_by).length) kit.sql.run("UPDATE reminders SET created_by = ? WHERE id = ?", +_asked_by, r.id); // the person who asked owns it
     return { resource: "reminders", id: r.id, next: r.at, tz: r.tz, sending: send_now ? "within a minute" : undefined }; } finally { kit._outsideOk = false; }
@@ -97,6 +112,7 @@ export default {
   created_by INTEGER, sent_count INTEGER NOT NULL DEFAULT 0, last_sent_at TEXT, last_error TEXT, created_at TEXT, updated_at TEXT);
 CREATE INDEX IF NOT EXISTS reminders_due ON reminders (status, next_at);
 CREATE TABLE IF NOT EXISTS reminder_sends (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, reminder_id INTEGER NOT NULL, at TEXT NOT NULL, recipient TEXT NOT NULL, ok INTEGER NOT NULL, error TEXT, created_at TEXT, updated_at TEXT)`,
+  columns: { reminders: { files: "TEXT" } }, // 8 Dec: attachments
   resources, executable,
   links: { reminders: { table: "reminders", go: () => "#/reminders/Reminders", name: (r) => r.title } },
   routes: { "reminder-status": (kit) => { const v = kit.setting("*", "reminders.sending", "off") || "off"; return kit.ok({ sending: v.startsWith("on"), from: v.startsWith("on:") ? v.slice(3) : null }); },
@@ -126,4 +142,11 @@ export function sentReminder(sql, r, results, now = new Date().toISOString()) {
 }
 export function reminderText(r) {
   return `${r.message || r.title}\n\n--\nA reminder from the Desk${r.repeat !== "none" ? ` (repeats ${r.repeat}${r.until ? ` until ${r.until}` : ""})` : ""}. Change or stop it in the Desk under Reminders.`;
+}
+
+/** The stored documents to attach to a reminder's email: [{ name, mime, bytes }]. */
+export function reminderFiles(sql, r, getBlob) {
+  if (!r.files) return [];
+  return r.files.split(",").map(Number).filter(Boolean).map((id) => sql.all("SELECT name, blob_id FROM files WHERE id = ?", id)[0]).filter((f) => f?.blob_id)
+    .map((f) => { const b = getBlob(sql, f.blob_id); return b && { name: b.name || f.name || "document", mime: b.mime, bytes: b.bytes }; }).filter(Boolean);
 }

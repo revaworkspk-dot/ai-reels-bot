@@ -5,11 +5,11 @@
 // ("test"), so nothing created while trying things out - people, agent keys, records - exists in the real one ("live").
 import { DurableObject } from "cloudflare:workers";
 import { accessEmail } from "./access.js";
-import { migrate, handle, handlePublic, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError, makeKit } from "./core.js";
+import { migrate, handle, handlePublic, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError, makeKit, getBlob } from "./core.js";
 import { snapshot, makeBackup, prune, listBackups, readManifest, readBackup, restoreRows, checkCounts, backupKeys, tablesOf, logBackup, lastLog, LOG_SCHEMA } from "./backup.js";
 import { runJobs, runOutbox, runAssistant, runEmail } from "./jobs.js";
 import { replyMime, newMime, MAX_MAIL } from "./mail.js";
-import { dueReminders, sentReminder, reminderText } from "./modules/reminders.js";
+import { dueReminders, sentReminder, reminderText, reminderFiles } from "./modules/reminders.js";
 import { EmailMessage } from "cloudflare:email";
 import { claude } from "./ai.js";
 
@@ -59,9 +59,9 @@ export class ErpStore extends DurableObject {
       return list;
     });
     for (const r of due) {
-      const results = [];
+      const results = [], attachments = this.tx((sql) => reminderFiles(sql, r, getBlob));
       for (const to of r.recipients.split(",").filter(Boolean)) {
-        try { await this.env.SEND_EMAIL.send(new EmailMessage(from, to, newMime({ from, to, subject: r.title, text: reminderText(r) }))); results.push({ to, ok: true }); }
+        try { await this.env.SEND_EMAIL.send(new EmailMessage(from, to, newMime({ from, to, subject: r.title, text: reminderText(r), attachments }))); results.push({ to, ok: true }); }
         catch (e) { results.push({ to, ok: false, error: String(e?.message || e) }); }
       }
       this.tx((sql) => sentReminder(sql, r, results));

@@ -96,3 +96,21 @@ test("a reminder asked for in the chat belongs to the person: they list and canc
   assert.equal(mine.length, 1); assert.equal(mine[0].id, r.id);
   assert.equal(call(sam, "PATCH", `reminders/${r.id}`, { status: "cancelled" }).record.status, "cancelled");
 });
+
+test("an email with a stored document attached: the reminder keeps it and the message carries it", async () => {
+  const w = world(), { call, owner, sql, REGISTRY, sys } = w;
+  const { reminderFiles } = await import("../src/modules/reminders.js"), { newMime } = await import("../src/mail.js"), { getBlob } = await import("../src/core.js");
+  const PostalMime = (await import("postal-mime")).default;
+  const blob = call(owner, "POST", "upload", undefined, {}, { bytes: new Uint8Array([37, 80, 68, 70, 1, 2, 3]), mime: "application/pdf", filename: "Sample licence.pdf" }).blob;
+  const file = call(owner, "POST", "files", { entity: "shortlist", name: "Sample licence.pdf", blob_id: blob.id }).record;
+  const r = REGISTRY.EXEC["reminder.create"].run(sys(), { entity: "shortlist", title: "Sample: licence expiry", message: "The licence expires on 2027-09-28.", recipients: ["owner@example.com"], send_now: true, files: [file.id] });
+  const rec = call(owner, "GET", `reminders/${r.id}`).record;
+  assert.equal(rec.attachments.length, 1); assert.equal(rec.attachments[0].name, "Sample licence.pdf");
+  assert.throws(() => REGISTRY.EXEC["reminder.create"].run(sys(), { entity: "shortlist", title: "x", recipients: ["owner@example.com"], send_now: true, files: [9999] }), /not found/);
+  const att = reminderFiles(sql, sql.all("SELECT * FROM reminders WHERE id = ?", r.id)[0], getBlob);
+  const raw = newMime({ from: "reminders@desk.example", to: "owner@example.com", subject: "Sample: licence expiry", text: "Body text", attachments: att });
+  const mail = await PostalMime.parse(raw);
+  assert.equal(mail.subject, "Sample: licence expiry"); assert.match(mail.text, /Body text/);
+  assert.equal(mail.attachments.length, 1); assert.equal(mail.attachments[0].filename, "Sample licence.pdf");
+  assert.deepEqual([...new Uint8Array(mail.attachments[0].content)], [37, 80, 68, 70, 1, 2, 3]);
+});

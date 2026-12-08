@@ -63,9 +63,15 @@ export function replyMime({ from, to, subject, inReplyTo, references, text }) {
 export const mailKey = (mail, raw) => mail.messageId || `sha:${createHash("sha256").update(raw).digest("hex")}`;
 
 /** A new plain-text message from the Desk (reminders). */
-export function newMime({ from, to, subject, text }) {
+export function newMime({ from, to, subject, text, attachments = [] }) {
   const subj = String(subject || "Reminder").replace(/[\r\n]+/g, " ").slice(0, 200), domain = String(from).split("@")[1] || "desk.local";
+  const b64 = (buf) => Buffer.from(buf).toString("base64").replace(/.{76}/g, "$&\r\n");
   const head = [`From: The Desk <${from}>`, `To: <${to}>`, `Subject: ${encWord(subj)}`, `Message-ID: <${randomBytes(12).toString("hex")}@${domain}>`, `Date: ${new Date().toUTCString()}`,
-    "MIME-Version: 1.0", "Auto-Submitted: auto-generated", "Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: base64"];
-  return `${head.join("\r\n")}\r\n\r\n${Buffer.from(text, "utf8").toString("base64").replace(/.{76}/g, "$&\r\n")}\r\n`;
+    "MIME-Version: 1.0", "Auto-Submitted: auto-generated"];
+  const body = ["Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: base64", "", b64(Buffer.from(text, "utf8"))].join("\r\n");
+  if (!attachments.length) return `${head.join("\r\n")}\r\n${body}\r\n`;
+  const cut = `desk-${randomBytes(12).toString("hex")}`, safe = (n) => String(n || "document").replace(/["\r\n\\]/g, "_").slice(0, 150);
+  const parts = attachments.map((a) => [`Content-Type: ${a.mime || "application/octet-stream"}; name="${encWord(safe(a.name))}"`, "Content-Transfer-Encoding: base64",
+    `Content-Disposition: attachment; filename="${encWord(safe(a.name))}"`, "", b64(a.bytes)].join("\r\n"));
+  return `${head.join("\r\n")}\r\nContent-Type: multipart/mixed; boundary="${cut}"\r\n\r\n${[body, ...parts].map((p) => `--${cut}\r\n${p}\r\n`).join("")}--${cut}--\r\n`;
 }

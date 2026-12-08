@@ -23,7 +23,7 @@ export default { id: "reminders", label: "Reminders", tabs: {
     const [{ reminders }, st] = await Promise.all([api("GET", scoped("reminders")), api("GET", "reminder-status")]);
     const active = reminders.filter((r) => ["active", "sending", "paused"].includes(r.status)), past = reminders.filter((r) => !active.includes(r));
     const card = (r) => row(r.title, [tag(r.status === "active" ? REPEAT[r.repeat] : r.status, r.status === "active" ? "green" : r.status === "paused" ? "gold" : ""), r.external ? tag("outside the Desk", "gold") : null,
-      `${local(r)} ${ZONE[r.tz] || r.tz} · to ${r.recipients.join(", ")}${r.sent_count ? ` · sent ${r.sent_count} time${r.sent_count > 1 ? "s" : ""}, last ${when(r.last_sent_at)}` : ""}${r.last_error ? ` · NOT SENT: ${r.last_error}` : ""}`],
+      `${local(r)} ${ZONE[r.tz] || r.tz} · to ${r.recipients.join(", ")}${r.attachments?.length ? ` · attached: ${r.attachments.map((a) => a.name).join(", ")}` : ""}${r.sent_count ? ` · sent ${r.sent_count} time${r.sent_count > 1 ? "s" : ""}, last ${when(r.last_sent_at)}` : ""}${r.last_error ? ` · NOT SENT: ${r.last_error}` : ""}`],
       [btn("Change", () => edit(r), "ghost small"), r.status === "active" && btn("Pause", act(() => api("PATCH", `reminders/${r.id}`, { status: "paused" })), "ghost small"),
         r.status === "paused" && btn("Resume", act(() => api("PATCH", `reminders/${r.id}`, { status: "active" })), "ghost small"),
         st.sending && r.status !== "cancelled" && btn("Send now", act(async () => { await api("POST", `reminders/${r.id}/send-now`, {}); toast("Sending within a minute."); }), "ghost small"),
