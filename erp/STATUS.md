@@ -10,7 +10,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (102 pass).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (104 pass).
 - Ask the Desk with attachments (8 Dec): attach (or drop, or paste) up to 10 photos, PDFs or screenshots with a message, e.g.
   "file these receipts", "make a client from this licence and raise their setup invoice". Claude reads them and works through three
   tools: `file_document` (the same filing as the Inbox: receipts, bills, payment proofs matched to invoices, licences, passports...),
@@ -44,6 +44,12 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   own addresses (never reveal, rekey or the access report; a stored password never reaches the AI; Undo does not remove vault entries).
   Outward steps from the chat run by themselves when an owner has explicitly set that step to "Let it run" (default still ask first).
   Every chat step is tried before it is filed; a step that cannot work goes back to the AI with the reason. Answers are plain text.
+- Vault sign-in structure (8 Dec): each login has a type (bank, government, email, business app, social, device, other) and sign-in
+  steps (`vault_factors`): codes by email / SMS (address or number, whose inbox or phone), authenticator, approve-on-app (UAE Pass,
+  bank app), passkey, security questions (answer sealed), memorable words, PINs, backup codes, customer numbers (sealed), recovery
+  contacts. Sealed parts are shown to people only (logged). Each item says what is usual for its type but not recorded ("missing");
+  the chat saves what was said and asks one follow-up about the rest. New items have no change timer (NIST SP 800-63B); weak = under
+  12 characters. The Vault keeper flags steps that depend on someone who left. Kernel: modules may add columns (`columns` in MODULES.md).
 - Next: WhatsApp (staff only, Meta WhatsApp Cloud API; needs a Meta Business app, a dedicated number and keys as GitHub secrets).
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,

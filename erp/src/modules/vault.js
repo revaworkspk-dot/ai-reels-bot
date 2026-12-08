@@ -6,14 +6,41 @@
 // resource code, so they hold the names of the fields that changed and nothing else.
 const KINDS = ["login", "portal", "api_key", "note"];
 const KIND_LABEL = { login: "Login", portal: "Portal", api_key: "API key", note: "Secure note" };
-const TEXT = { title: 200, url: 500, username: 200, notes: 4000, otp_note: 500, client_name: 200 };
+/** What sort of account a login is. `asks` is what such accounts usually need, in the order a person would be asked about it. */
+const LOGIN_TYPES = {
+  bank: { label: "Bank or payment account", asks: ["account_id", "memorable", "security_question", "otp_sms", "push", "pin", "recovery_codes"] },
+  government: { label: "Government, free zone or authority portal", asks: ["otp_email", "otp_sms", "push", "recovery_contact"] },
+  email: { label: "Email account", asks: ["authenticator", "otp_sms", "passkey", "recovery_codes", "recovery_contact"] },
+  business_app: { label: "Business software (accounting, CRM, cloud)", asks: ["otp_email", "authenticator", "passkey", "recovery_codes"] },
+  social: { label: "Social media or ads account", asks: ["authenticator", "otp_sms", "recovery_codes", "recovery_contact"] },
+  device: { label: "Device, Wi-Fi or office system", asks: ["pin"] },
+  other: { label: "Something else", asks: [] },
+};
+/** The ways into an account besides the main password. `secret`: the value is sealed and shown to people only; `detail`: what the plain
+ *  description is about (never secret); `holder`: whose inbox, phone or device it depends on. */
+const FACTORS = {
+  otp_email: { label: "One-time code by email", detail: "Email address the code goes to", holder: true },
+  otp_sms: { label: "One-time code by SMS or call", detail: "Phone number the code goes to", holder: true },
+  authenticator: { label: "Code from an authenticator app", detail: "Which app, on whose phone", holder: true, secret: "Setup key (better kept off this vault: it would let one person hold both factors)" },
+  push: { label: "Approve on a phone app", detail: "Which app (e.g. UAE Pass, the bank's app), on whose phone", holder: true },
+  passkey: { label: "Passkey or security key", detail: "Which device or key, and where it is kept", holder: true },
+  security_question: { label: "Security question", detail: "The question", secret: "The answer (a random answer is safest)" },
+  memorable: { label: "Memorable word or phrase", detail: "What the site calls it", secret: "The word or phrase" },
+  pin: { label: "PIN", detail: "What it is for (e.g. phone banking, card, alarm)", secret: "The PIN" },
+  recovery_codes: { label: "Backup or recovery codes", detail: "Where they came from and when", secret: "The codes" },
+  account_id: { label: "Customer, company or user number", detail: "What the site calls it", secret: "The number" },
+  recovery_contact: { label: "Account recovery email or phone", detail: "The address or number", holder: true },
+  other: { label: "Other step", detail: "What it is", secret: "Secret part, if any" },
+};
+const missingFor = (type, factors) => (LOGIN_TYPES[type]?.asks || []).filter((k) => !factors.some((f) => f.kind === k)).map((k) => ({ kind: k, label: FACTORS[k].label }));
+const TEXT = { title: 200, url: 500, username: 200, notes: 4000, otp_note: 500, client_name: 200, login_type: 40 };
 const NO_KEY = "The vault key is not set up yet, so nothing secret can be saved. Ask an owner to add the VAULT_KEY secret (32 characters or more) to the Desk. Nothing was stored.";
 const DOC_SOON = 60;
 
 /** A rough strength check done once, at saving time, so nothing has to be decrypted later to find weak passwords. */
 function isWeak(secret) {
   const s = String(secret), pool = (/[a-z]/.test(s) ? 26 : 0) + (/[A-Z]/.test(s) ? 26 : 0) + (/\d/.test(s) ? 10 : 0) + (/[^A-Za-z0-9]/.test(s) ? 32 : 0);
-  return s.length < 10 || new Set(s).size < 6 || s.length * Math.log2(pool || 1) < 60 || /^(.)\1+$/.test(s) || /pass ?word|123456|qwerty|letmein|welcome/i.test(s);
+  return s.length < 12 || new Set(s).size < 6 || s.length * Math.log2(pool || 1) < 60 || /^(.)\1+$/.test(s) || /pass ?word|123456|qwerty|letmein|welcome/i.test(s);
 }
 const hasVault = (u) => u.role === "owner" || String(u.areas ?? "").split(",").includes("vault");
 const sharedIds = (v) => String(v || "").split(",").filter(Boolean).map(Number);
@@ -27,14 +54,32 @@ const dueOn = (it) => (it.secret && it.rotate_days > 0 && it.changed_at ? addDay
 const addDays = (date, n) => new Date(Date.parse(date + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 const manages = (kit, it) => kit.user.role === "owner" || it.owner_id === kit.user.id;
 /** What leaves the server: everything except the sealed secret. */
-function shape(kit, it) {
-  const { secret, ...rest } = it, due = dueOn(it);
-  return { ...rest, kind_label: KIND_LABEL[it.kind], has_password: !!secret, weak: !!it.weak, shared_with: it.shared_with === "all" ? "all" : sharedIds(it.shared_with), owner_name: kit.userName(it.owner_id),
+function shape(kit, it, factors) {
+  const { secret, ...rest } = it, due = dueOn(it), fs = factors ?? factorsOf(kit, [it.id])[it.id] ?? [];
+  return { ...rest, kind_label: KIND_LABEL[it.kind], type_label: LOGIN_TYPES[it.login_type]?.label || null, factors: fs, sign_in: signIn(it, fs), missing: it.kind === "note" || it.kind === "api_key" ? [] : missingFor(it.login_type, fs), has_password: !!secret, weak: !!it.weak, shared_with: it.shared_with === "all" ? "all" : sharedIds(it.shared_with), owner_name: kit.userName(it.owner_id),
     due_on: due, due: !!due && due <= kit.today, can_manage: manages(kit, it) };
 }
 const bound = (id) => `vault-item:${id}`; // a sealed secret only opens on its own row
-function seal(kit, secret, id) {
-  try { return kit.seal(secret, bound(id)); } catch (e) { if (e?.status === 503) kit.fail(503, NO_KEY); throw e; }
+const fbound = (id) => `vault-factor:${id}`;
+/** The sign-in steps of some items, without their secrets: { itemId: [step, ...] }. */
+function factorsOf(kit, ids) {
+  const out = {}; if (!ids.length) return out;
+  for (const f of kit.sql.all(`SELECT * FROM vault_factors WHERE item_id IN (${ids.map(() => "?").join(",")}) ORDER BY position, id`, ...ids)) (out[f.item_id] ||= []).push(shapeFactor(kit, f));
+  return out;
+}
+function shapeFactor(kit, f) {
+  const { secret, ...rest } = f;
+  return { ...rest, kind_label: FACTORS[f.kind]?.label || f.kind, has_secret: !!secret, holder_name: kit.userName(f.holder_id) };
+}
+/** One line a person can read: "Password, then a code by email (office@...), read by Sara". */
+function signIn(it, fs) {
+  const parts = [it.secret ? (it.kind === "api_key" ? "Key" : it.kind === "note" ? "" : "Password") : ""].filter(Boolean);
+  for (const f of fs) parts.push(`${FACTORS[f.kind]?.label || f.kind}${f.detail && !FACTORS[f.kind]?.secret ? ` (${f.detail})` : ""}${f.holder_name ? `, ${f.holder_name}` : ""}`);
+  return parts.join(", then ");
+}
+function seal(kit, secret, id) { return sealAs(kit, secret, bound(id)); }
+function sealAs(kit, secret, binding) {
+  try { return kit.seal(secret, binding); } catch (e) { if (e?.status === 503) kit.fail(503, NO_KEY); throw e; }
 }
 const keyReady = (kit) => { try { kit.seal("check", "check"); return true; } catch { return false; } };
 function one(kit, id) {
@@ -48,9 +93,10 @@ function clean(kit, body, before) {
   if (!before || "title" in row) if (!row.title) kit.fail(400, "A name is needed");
   if (body.kind !== undefined || !before) { row.kind = body.kind || "login"; if (!KINDS.includes(row.kind)) kit.fail(400, `Kind must be one of: ${KINDS.join(", ")}`); }
   if (row.url && !/^https:\/\/[^\s]+$/i.test(row.url)) kit.fail(400, "The address must start with https://");
+  if (row.login_type && !LOGIN_TYPES[row.login_type]) kit.fail(400, `Type must be one of: ${Object.keys(LOGIN_TYPES).join(", ")}`);
   if (body.client_id !== undefined) { row.client_id = body.client_id === "" || body.client_id == null ? null : +body.client_id; if (row.client_id !== null && !Number.isInteger(row.client_id)) kit.fail(400, "Client must be a number"); }
   if (body.rotate_days !== undefined) { const n = body.rotate_days === "" || body.rotate_days == null ? 0 : Number(body.rotate_days); if (!Number.isInteger(n) || n < 0 || n > 3650) kit.fail(400, "Change every: a number of days from 0 (never) to 3650"); row.rotate_days = n; }
-  else if (!before) row.rotate_days = row.kind === "note" ? 0 : 90;
+  else if (!before) row.rotate_days = 0; // current guidance (NIST SP 800-63B): no change on a timer; change it when it may have leaked or someone leaves
   const person = (id) => kit.sql.all("SELECT id, role, areas, entities FROM users WHERE id = ? AND active = 1 AND agent_key IS NULL", +id)[0];
   if (body.owner_id !== undefined) { // who looks after it
     if (before && !manages(kit, before)) kit.fail(403, "Only an owner or the person who looks after this item can hand it over");
@@ -77,8 +123,10 @@ function items(kit, req) {
     if (q.kind) { where.push("kind = ?"); args.push(q.kind); }
     if (q.client_id) { where.push("client_id = ?"); args.push(+q.client_id); }
     if (q.q) { where.push("(title LIKE ? OR username LIKE ? OR client_name LIKE ? OR url LIKE ?)"); args.push(...Array(4).fill(`%${q.q}%`)); }
-    const rows = sql.all(`SELECT * FROM vault_items WHERE ${where.join(" AND ")} ORDER BY title COLLATE NOCASE LIMIT 1000`, ...args).map((it) => shape(kit, it));
-    return kit.ok({ items: q.due === "1" ? rows.filter((r) => r.due) : rows, kinds: KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] })), key_ready: keyReady(kit) });
+    const list = sql.all(`SELECT * FROM vault_items WHERE ${where.join(" AND ")} ORDER BY title COLLATE NOCASE LIMIT 1000`, ...args), fs = factorsOf(kit, list.map((i) => i.id));
+    const rows = list.map((it) => shape(kit, it, fs[it.id] || []));
+    return kit.ok({ items: q.due === "1" ? rows.filter((r) => r.due) : rows, kinds: KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] })), key_ready: keyReady(kit),
+      login_types: Object.entries(LOGIN_TYPES).map(([k, t]) => ({ value: k, label: t.label, asks: t.asks })), factor_kinds: Object.entries(FACTORS).map(([k, f]) => ({ value: k, ...f })) });
   }
   if (m === "GET" && !sub) {
     const it = one(kit, id);
@@ -102,6 +150,11 @@ function items(kit, req) {
       if (kit.sealedFresh(it.secret)) continue;
       let plain; try { plain = kit.open(it.secret, bound(it.id)); } catch { failed.push(it.id); continue; }
       sql.run("UPDATE vault_items SET secret = ? WHERE id = ?", seal(kit, plain, it.id), it.id); done++;
+    }
+    for (const f of sql.all(`SELECT id, secret FROM vault_factors WHERE secret IS NOT NULL AND entity IN (${kit.marks})`, ...kit.mine)) {
+      if (kit.sealedFresh(f.secret)) continue;
+      let plain; try { plain = kit.open(f.secret, fbound(f.id)); } catch { failed.push(`step ${f.id}`); continue; }
+      sql.run("UPDATE vault_factors SET secret = ? WHERE id = ?", sealAs(kit, plain, fbound(f.id)), f.id); done++;
     }
     kit.log("rekey", "vault-items", null, kit.mine[0], null, { resealed: done, unreadable: failed.length }, "vault");
     return kit.ok({ resealed: done, unreadable: failed });
@@ -133,9 +186,64 @@ function items(kit, req) {
   if (m === "DELETE" && id) {
     const it = one(kit, id);
     if (!manages(kit, it)) kit.fail(403, "Only an owner or the person who looks after this item can remove it");
-    sql.run("DELETE FROM vault_items WHERE id = ?", it.id);
+    sql.run("DELETE FROM vault_items WHERE id = ?", it.id); sql.run("DELETE FROM vault_factors WHERE item_id = ?", it.id);
     logItem(kit, "delete", it, { kind: it.kind });
     return kit.ok({ deleted: true });
+  }
+  kit.fail(405, "Not supported");
+}
+
+/** The sign-in steps of one item: list, add, change, remove, and (people only) show a step's secret. */
+function factors(kit, req) {
+  const { m, id, sub, body, q } = req, sql = kit.sql;
+  const step = () => { const f = sql.all("SELECT * FROM vault_factors WHERE id = ?", +id)[0] || kit.fail(404, "Not found"); return { f, it: one(kit, f.item_id) }; };
+  if (m === "GET" && !id) { const it = one(kit, q.item_id); return kit.ok({ factors: factorsOf(kit, [it.id])[it.id] || [], missing: missingFor(it.login_type, factorsOf(kit, [it.id])[it.id] || []) }); }
+  if (m === "POST" && id && sub === "reveal") {
+    if (!["owner", "manager", "staff", "readonly"].includes(kit.user.role) || kit.system) kit.fail(403, "Secrets are shown to people only, never to an agent or the assistant");
+    const { f, it } = step();
+    if (!f.secret) kit.fail(404, "Nothing secret is stored on this step");
+    let secret; try { secret = kit.open(f.secret, fbound(f.id)); } catch (e) { kit.fail(e?.status === 503 ? 503 : 500, e?.status === 503 ? "The vault key is not set up, so this secret cannot be opened." : "This secret cannot be opened with the current key."); }
+    logItem(kit, "reveal", it, { how: body.how === "copy" ? "copied" : "shown", step: FACTORS[f.kind]?.label || f.kind });
+    return kit.ok({ secret, clear_after: 30 });
+  }
+  kit.canWrite();
+  const read = (before) => {
+    const row = {};
+    if (!before || body.kind !== undefined) { row.kind = String(body.kind || ""); if (!FACTORS[row.kind]) kit.fail(400, `Kind must be one of: ${Object.keys(FACTORS).join(", ")}`); }
+    for (const [k, max] of [["label", 120], ["detail", 500]]) if (body[k] !== undefined) { if (body[k] !== null && typeof body[k] === "object") kit.fail(400, `${k} has the wrong shape`); row[k] = String(body[k] ?? "").trim().slice(0, max) || null; }
+    if (body.holder_id !== undefined) { row.holder_id = body.holder_id === "" || body.holder_id == null ? null : +body.holder_id;
+      if (row.holder_id !== null && !sql.all("SELECT 1 FROM users WHERE id = ? AND agent_key IS NULL", row.holder_id).length) kit.fail(400, "That person does not exist"); }
+    if (body.position !== undefined) row.position = Math.max(0, Math.min(99, +body.position || 0));
+    return row;
+  };
+  const secretIn = () => { const s = body.secret; if (s == null || s === "") return null; if (typeof s !== "string") kit.fail(400, "The secret must be text"); if (s.length > 10000) kit.fail(400, "The secret is too long"); return s; };
+  if (m === "POST" && !id) {
+    const it = one(kit, body.item_id), row = read(null), secret = secretIn(), t = kit.now();
+    if (secret && !FACTORS[row.kind].secret) kit.fail(400, `A ${FACTORS[row.kind].label.toLowerCase()} has nothing secret to keep`);
+    if (secret) sealAs(kit, "check", "check");
+    Object.assign(row, { item_id: it.id, entity: it.entity, position: row.position ?? sql.all("SELECT COUNT(*) AS n FROM vault_factors WHERE item_id = ?", it.id)[0].n, created_by: kit.user.id, created_at: t, updated_at: t });
+    const cols = Object.keys(row);
+    sql.run(`INSERT INTO vault_factors (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, ...Object.values(row));
+    const fid = sql.all("SELECT last_insert_rowid() AS id")[0].id;
+    if (secret) sql.run("UPDATE vault_factors SET secret = ? WHERE id = ?", sealAs(kit, secret, fbound(fid)), fid);
+    sql.run("UPDATE vault_items SET updated_at = ? WHERE id = ?", t, it.id);
+    logItem(kit, "step-add", it, { step: FACTORS[row.kind].label, secret: secret ? "set" : "none" });
+    const fresh = one(kit, it.id);
+    return kit.ok({ factor: shapeFactor(kit, sql.all("SELECT * FROM vault_factors WHERE id = ?", fid)[0]), item: shape(kit, fresh) }, 201);
+  }
+  if (m === "PATCH" && id) {
+    const { f, it } = step(), set = read(f), secret = secretIn(), kind = set.kind || f.kind;
+    if (secret && !FACTORS[kind].secret) kit.fail(400, `A ${FACTORS[kind].label.toLowerCase()} has nothing secret to keep`);
+    if (secret) set.secret = sealAs(kit, secret, fbound(f.id)); else if (body.clear_secret === true) set.secret = null;
+    if (Object.keys(set).length) sql.run(`UPDATE vault_factors SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), kit.now(), f.id);
+    logItem(kit, "step-change", it, { step: FACTORS[kind].label, changed: Object.keys(set).map((k) => (k === "secret" ? (set.secret ? "secret (new value)" : "secret (removed)") : k)) });
+    return kit.ok({ factor: shapeFactor(kit, sql.all("SELECT * FROM vault_factors WHERE id = ?", f.id)[0]), item: shape(kit, one(kit, it.id)) });
+  }
+  if (m === "DELETE" && id) {
+    const { f, it } = step();
+    sql.run("DELETE FROM vault_factors WHERE id = ?", f.id);
+    logItem(kit, "step-remove", it, { step: FACTORS[f.kind]?.label || f.kind });
+    return kit.ok({ deleted: true, item: shape(kit, one(kit, it.id)) });
   }
   kit.fail(405, "Not supported");
 }
@@ -205,8 +313,12 @@ export default {
   schema: `;CREATE TABLE IF NOT EXISTS vault_items (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'login', title TEXT NOT NULL, url TEXT, username TEXT,
     secret TEXT, notes TEXT, otp_note TEXT, client_id INTEGER, client_name TEXT, owner_id INTEGER, shared_with TEXT NOT NULL DEFAULT '', rotate_days INTEGER NOT NULL DEFAULT 90, changed_at TEXT,
     weak INTEGER NOT NULL DEFAULT 0, created_by INTEGER, created_at TEXT, updated_at TEXT);
-  CREATE INDEX IF NOT EXISTS vault_items_entity ON vault_items (entity, title);`,
-  routes: { "vault-items": items, "vault-documents": documents, "vault-access": access },
+  CREATE INDEX IF NOT EXISTS vault_items_entity ON vault_items (entity, title);
+  CREATE TABLE IF NOT EXISTS vault_factors (id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, entity TEXT NOT NULL, kind TEXT NOT NULL, label TEXT, detail TEXT,
+    holder_id INTEGER, secret TEXT, position INTEGER NOT NULL DEFAULT 0, created_by INTEGER, created_at TEXT, updated_at TEXT);
+  CREATE INDEX IF NOT EXISTS vault_factors_item ON vault_factors (item_id, position);`,
+  columns: { vault_items: { login_type: "TEXT" } }, // 8 Dec: added to databases made before it
+  routes: { "vault-items": items, "vault-factors": factors, "vault-documents": documents, "vault-access": access },
   agents: [{ id: "vault-keeper", name: "Vault keeper", about: "Raises a task when a password is past its change date, when vault items have nobody looking after them, and when weak passwords are stored. It never reads a secret.",
     run(kit) {
       const out = [], sql = kit.sql, active = new Set(sql.all("SELECT id FROM users WHERE active = 1 AND agent_key IS NULL").map((u) => u.id));
@@ -218,6 +330,11 @@ export default {
           payload: { title: `Change the password of vault item #${it.id} (due since ${due})`, due: kit.addDays(kit.today, 7), owner_id: active.has(it.owner_id) ? it.owner_id : null, ref_type: "vault-item", ref_id: it.id },
           dedupe: `vault-rotate:${it.id}:${it.changed_at}`, quiet_days: 30 });
       }
+      const gone = sql.all("SELECT f.item_id, f.entity, f.kind FROM vault_factors f LEFT JOIN users u ON u.id = f.holder_id WHERE f.holder_id IS NOT NULL AND (u.id IS NULL OR u.active = 0)");
+      for (const g of gone) out.push({ entity: g.entity, kind: "task.create", title: `Vault item #${g.item_id}: a sign-in step depends on someone who has left`,
+        body: `${FACTORS[g.kind]?.label || g.kind} goes to a person who is switched off. Move it to someone else's email, phone or device, and change the password.`,
+        payload: { title: `Move the ${(FACTORS[g.kind]?.label || g.kind).toLowerCase()} of vault item #${g.item_id} to someone still here`, due: kit.addDays(kit.today, 3), ref_type: "vault-item", ref_id: g.item_id },
+        dedupe: `vault-holder:${g.item_id}:${g.kind}`, quiet_days: 30 });
       for (const entity of kit.ENTITIES) {
         const mine = all.filter((i) => i.entity === entity), lost = mine.filter((i) => !i.owner_id || !active.has(i.owner_id)), weak = mine.filter((i) => i.weak && i.secret);
         if (lost.length) out.push({ entity, kind: "task.create", title: `${lost.length} vault item(s) have nobody looking after them`, body: `Items: ${lost.map((i) => `#${i.id}`).join(", ")}. Open Vault, Access to hand them to someone.`,
@@ -249,10 +366,12 @@ export default {
       otp_note: "Codes go to the office phone (sample).", notes: "Sample record. Not a real account.", shared_with: "all", rotate_days: 90 });
     if (ready) kit.sql.run("UPDATE vault_items SET changed_at = ? WHERE id = ?", old, a.id); // so the change reminder can be seen
     req({ entity: "shortlist", kind: "portal", title: "Sample government services portal", url: "https://gov-portal.example.com", username: "sample-pro", secret: `${SAMPLE}-Gov-2`, notes: "Sample record. Not a real account.", shared_with: "all", rotate_days: 180 });
-    req({ entity: "shortlist", kind: "login", title: "Sample bank portal (view only)", url: "https://bank.example.com", username: "sample-viewer", secret: `${SAMPLE}-Bank-3`, notes: "Sample record. Not a real account.", rotate_days: 60 });
+    const bank = req({ entity: "shortlist", kind: "login", login_type: "bank", title: "Sample bank portal (view only)", url: "https://bank.example.com", username: "sample-viewer", secret: `${SAMPLE}-Bank-3`, notes: "Sample record. Not a real account." });
+    const step = (b) => factors(kit, { m: "POST", body: ready ? { item_id: bank.id, ...b } : { item_id: bank.id, ...b, secret: undefined }, q: {} });
+    step({ kind: "memorable", detail: "Memorable word", secret: "sample-word" }); step({ kind: "otp_sms", detail: "+971 50 000 0000 (sample)", holder_id: kit.user.id });
     req({ entity: "shortlist", kind: "note", title: "Sample office alarm note", secret: "Sample secure note. Nothing real is written here.", notes: "Sample record." });
     req({ entity: "atc", kind: "api_key", title: "Sample registry lookup key", url: "https://api.example.com", username: "sample-app", secret: `${SAMPLE}-Key-4`, notes: "Sample record. Not a real key.", shared_with: "all", rotate_days: 365 });
     req({ entity: "atc", kind: "login", title: "Sample trade directory login", url: "https://directory.example.com", username: "sample-desk", secret: `${SAMPLE}-Dir-5`, notes: "Sample record. Not a real account.", shared_with: "all" });
   },
-  exportTables: ["vault_items"], // the owner's backup keeps the items; the secret column is sealed text that only the Worker's VAULT_KEY can open
+  exportTables: ["vault_items", "vault_factors"], // the owner's backup keeps the items; the secret column is sealed text that only the Worker's VAULT_KEY can open
 };

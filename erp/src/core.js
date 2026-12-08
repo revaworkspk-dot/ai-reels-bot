@@ -92,6 +92,10 @@ export const SCHEMA = KERNEL_SCHEMA + MODULES.map((m) => m.schema || "").join(";
 export function migrate(sql) {
   for (const s of SCHEMA.split(";").map((x) => x.trim()).filter(Boolean)) sql.run(s);
   try { sql.all("SELECT via FROM chat_steps LIMIT 0"); } catch { sql.run("ALTER TABLE chat_steps ADD COLUMN via TEXT"); } // 8 Dec: steps asked for by email
+  for (const mod of MODULES) for (const [table, cols] of Object.entries(mod.columns || {})) for (const [col, type] of Object.entries(cols)) { // a module's columns added after its table existed
+    if (!/^\w+$/.test(table + col) || !/^(TEXT|INTEGER|REAL)( NOT NULL DEFAULT ('[^']*'|-?\d+(\.\d+)?))?$/.test(type)) throw new Error(`Bad column ${table}.${col}`);
+    try { sql.all(`SELECT ${col} FROM ${table} LIMIT 0`); } catch { sql.run(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`); }
+  }
 }
 
 // ---------- registries (kernel entries first, then every module's) ----------

@@ -225,3 +225,46 @@ test("a sealed secret is bound to its own row, old v1 text still opens, and a ke
   refuses(500, () => w.call(owner, "POST", `vault-items/${a.id}/reveal`, {})); // the old key alone no longer opens it
   assert.ok(!JSON.stringify(sql.all("SELECT * FROM events")).includes(PW));
 });
+
+test("sign-in steps: the structure of a login, sealed parts, who may see them, the checklist, and re-sealing", () => {
+  const w = world(), { owner, call, sql, refuses } = w;
+  const it = add(w, { kind: "login", login_type: "bank", title: "Sample bank" });
+  assert.equal(it.rotate_days, 0); // current guidance: no change on a timer
+  assert.deepEqual(it.missing.map((m) => m.kind), ["account_id", "memorable", "security_question", "otp_sms", "push", "pin", "recovery_codes"]);
+  refuses(400, () => add(w, { login_type: "spaceship" }));
+  const step = (b, u = owner) => call(u, "POST", "vault-factors", { item_id: it.id, ...b });
+  const q = step({ kind: "security_question", detail: "First school?", secret: "Sample-Random-Answer" });
+  const code = step({ kind: "otp_email", detail: "office@example.com", holder_id: owner.id });
+  refuses(400, () => step({ kind: "otp_email", detail: "x@example.com", secret: "nope" })); // a code by email has nothing secret to keep
+  refuses(400, () => step({ kind: "telepathy" }));
+  assert.equal(q.factor.has_secret, true); assert.ok(!JSON.stringify(q).includes("Sample-Random-Answer"));
+  const sheet = call(owner, "GET", `vault-items/${it.id}`).item;
+  assert.equal(sheet.factors.length, 2); assert.match(sheet.sign_in, /^Password, then Security question, then One-time code by email \(office@example.com\), /);
+  assert.ok(!sheet.missing.some((m) => m.kind === "security_question"));
+  assert.ok(!JSON.stringify([call(owner, "GET", "vault-items"), sql.all("SELECT * FROM vault_factors"), sql.all("SELECT * FROM events")]).includes("Sample-Random-Answer"));
+  assert.equal(call(owner, "POST", `vault-factors/${q.factor.id}/reveal`, { how: "copy" }).secret, "Sample-Random-Answer");
+  assert.equal(JSON.parse(sql.all("SELECT after FROM events WHERE action = 'reveal' ORDER BY id DESC")[0].after).step, "Security question");
+  refuses(404, () => call(owner, "POST", `vault-factors/${code.factor.id}/reveal`, {}));
+  // someone the item is not shared with sees nothing of it, and agents never see a step's secret
+  const sam = vaulter(w, "Sam");
+  refuses(404, () => call(sam, "GET", "vault-factors", null, { item_id: it.id })); refuses(404, () => call(sam, "POST", `vault-factors/${q.factor.id}/reveal`, {}));
+  refuses(404, () => step({ kind: "pin", secret: "1234" }, sam));
+  call(owner, "PATCH", `vault-items/${it.id}`, { shared_with: "all" });
+  assert.equal(call(sam, "GET", "vault-factors", null, { item_id: it.id }).factors.length, 2);
+  call(owner, "POST", "users", { name: "Bot", role: "agent", areas: ["vault"] });
+  refuses(403, () => call(sql.all("SELECT * FROM users WHERE name = 'Bot'")[0], "POST", `vault-factors/${q.factor.id}/reveal`, {}));
+  // changing and removing a step
+  call(owner, "PATCH", `vault-factors/${q.factor.id}`, { secret: "Sample-New-Answer" });
+  assert.equal(call(owner, "POST", `vault-factors/${q.factor.id}/reveal`, {}).secret, "Sample-New-Answer");
+  assert.equal(call(owner, "DELETE", `vault-factors/${code.factor.id}`).item.factors.length, 1);
+  // the keeper notices a step that depends on someone who has left
+  const sara = vaulter(w, "Sara"); step({ kind: "otp_sms", detail: "+971500000000", holder_id: sara.id });
+  call(owner, "PATCH", `users/${sara.id}`, { active: false });
+  w.agents("vault-keeper");
+  assert.ok(sql.all("SELECT title FROM tasks").some((t) => /otp|code by sms/i.test(t.title) && t.title.includes(`#${it.id}`)));
+  // re-sealing after a key change covers the steps; removing the item removes its steps
+  const NEW = "n".repeat(40), both = (u, m, p, b) => handle(sql, u, { method: m, path: "/api/" + p, body: b }, { ...w.opts, vaultKey: NEW, vaultKeyOld: w.opts.vaultKey }).data;
+  assert.equal(both(owner, "POST", "vault-items/rekey", {}).resealed, 2);
+  assert.equal(handle(sql, owner, { method: "POST", path: `/api/vault-factors/${q.factor.id}/reveal`, body: {} }, { ...w.opts, vaultKey: NEW, vaultKeyOld: "" }).data.secret, "Sample-New-Answer");
+  call(owner, "DELETE", `vault-items/${it.id}`); assert.equal(sql.all("SELECT COUNT(*) AS n FROM vault_factors")[0].n, 0);
+});

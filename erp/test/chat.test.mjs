@@ -224,3 +224,24 @@ test("the vault: the chat can add and change entries, never see a password", asy
   assert.match(r.seen[0].system, /plain text \(no markdown/);
   assert.equal(call(owner, "GET", `vault-items/${it.id}`).item.title, "Sample free zone portal");
 });
+
+test("a login described in words becomes its parts, and the AI is told what is still missing", async () => {
+  const w = world(), { owner, call, sql } = w;
+  const r = await chat(w, owner, { text: "create a login for the bank: username sample, password Sample-Long-Pass-2026, code by SMS to my phone +971500000000, memorable word is sample-word", script: [
+    [use("desk_api", { method: "POST", path: "/api/vault-items", body: JSON.stringify({ entity: "shortlist", kind: "login", login_type: "bank", title: "Sample bank", username: "sample", secret: "Sample-Long-Pass-2026" }) })],
+    (s) => { const id = s.all("SELECT id FROM vault_items")[0].id; return [
+      use("desk_api", { method: "POST", path: "/api/vault-factors", body: JSON.stringify({ item_id: id, kind: "otp_sms", detail: "+971500000000", holder_id: owner.id }) }),
+      use("desk_api", { method: "POST", path: "/api/vault-factors", body: JSON.stringify({ item_id: id, kind: "memorable", detail: "Memorable word", secret: "sample-word" }) }),
+      use("desk_api", { method: "POST", path: "/api/vault-factors/1/reveal", body: "{}" })]; }] });
+  assert.match(r.seen[0].system, /end by asking one short question/);
+  const created = JSON.parse(r.results[0][0].content).item;
+  assert.deepEqual(created.missing.map((m) => m.kind), ["account_id", "memorable", "security_question", "otp_sms", "push", "pin", "recovery_codes"]);
+  const [sms, word, reveal] = r.results[1];
+  assert.ok(!sms.is_error && !word.is_error); assert.match(reveal.content, /Refused \(403\)/);
+  const after = JSON.parse(word.content).item;
+  assert.deepEqual(after.missing.map((m) => m.kind), ["account_id", "security_question", "push", "pin", "recovery_codes"]);
+  assert.match(after.sign_in, /^Password, then One-time code by SMS or call \(\+971500000000\), .*, then Memorable word or phrase$/);
+  assert.ok(!JSON.stringify(r.results).includes("sample-word") && !JSON.stringify(r.results).includes("Sample-Long-Pass-2026"));
+  const f = sql.all("SELECT * FROM vault_factors ORDER BY id"); assert.equal(f.length, 2); assert.ok(f[1].secret && !f[1].secret.includes("sample-word"));
+  assert.equal(call(owner, "POST", `vault-factors/${f[1].id}/reveal`, {}).secret, "sample-word"); // a person can see it, and it is written down
+});

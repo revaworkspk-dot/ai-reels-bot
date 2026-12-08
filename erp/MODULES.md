@@ -21,6 +21,7 @@ ATC wording: introducer only; never "financing", "loans", "capital" in anything 
 export default {
   id: "accounts", label: "Accounts", area: "accounts",   // area: one of sales, clients, marketing, accounts, hr, vault ("core" = everyone)
   schema: `CREATE TABLE IF NOT EXISTS ...;`,            // only IF NOT EXISTS statements; every table needs id, entity, created_at, updated_at
+  columns: { invoices: { po_number: "TEXT" } },          // columns added later to an existing table (TEXT / INTEGER / REAL, optional NOT NULL DEFAULT)
   resources: { invoices: { ...def } },                  // generic list/get/create/change/delete at /api/invoices
   routes: { "accounts-report": (kit, req) => kit.ok({...}) },   // /api/accounts-report[/id[/sub]]; req = { m, id, sub, body, q }
   pipelines: { hiring: { entity, name, prefix, stages, closed, fields, reason_for?, won?, next? } },
