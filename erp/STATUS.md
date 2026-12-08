@@ -3,9 +3,11 @@
 Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the parts you need: it is large.
 
 ## Live
-- desk.shortlist.ae runs this code in **test mode** (deployed through `erp-deploy.yml`, mode `test`, sample records loaded).
-  The private test link is held by the owners, never in this repo. Real data only after the secure deploy.
-- AI is off until the GitHub secret `ANTHROPIC_API_KEY` exists (the deploy pushes it to the Worker). `VAULT_KEY` is made by the deploy.
+- **LIVE since 8 Dec 2026**: desk.shortlist.ae is behind Cloudflare Access sign-in (team `shortlist-erp`, free plan, one-time
+  email code; named people from the secret `ERP_OWNER_EMAILS`) and uses the real ("live") database. Test mode is OFF: never
+  deploy with mode `test` and never set TEST_KEY again (it would switch the Desk to the separate test database).
+- AI is on (secret `ANTHROPIC_API_KEY`, pushed by the deploy). `VAULT_KEY` is made by the deploy.
+- **No backups yet**: nothing copies the live database on a schedule. Build a daily encrypted backup before much real data goes in.
 - Model: Claude Sonnet 5.5 (`claude-sonnet-5-5`, owners' choice 8 Dec 2026, was Opus 5.5), set in `src/ai.js`; the Worker variable `AI_MODEL` overrides it.
 
 ## Done
@@ -115,13 +117,12 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   assistant, search, invoice print).
 
 ## Still to do
-All six departments are done (sales, clients, marketing, accounts, People/HR, vault). The known gaps are fixed. Next: securing the Desk
-(Cloudflare Access) before real data.
+All six departments are done (sales, clients, marketing, accounts, People/HR, vault). The known gaps are fixed. The Desk is secured (Cloudflare Access) and live.
 
 ## How to work (owner's instruction: save usage)
 - One department per session, built directly, no parallel builders. Keep replies short.
-- Deploy: `env -u GH_TOKEN gh api -X POST repos/revaworkspk-dot/ai-reels-bot/actions/workflows/erp-deploy.yml/dispatches -f ref=main -f 'inputs[mode]=test'`
-  then reseed with `POST /api/seed` (signed in through the test link) only if the test database was reset.
+- Deploy (live, behind sign-in): `env -u GH_TOKEN gh api -X POST repos/revaworkspk-dot/ai-reels-bot/actions/workflows/erp-deploy.yml/dispatches -f ref=main -f 'inputs[mode]=secure'`
+  Never `mode=test`: the Desk is live with real data.
 
 ## Known gaps
 Fixed on 8 Dec: the private page now also shows the sales enquiry form (and the Website form dialog gives its address);
