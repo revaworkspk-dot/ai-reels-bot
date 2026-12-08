@@ -1,4 +1,4 @@
-# Desk status and next steps (handover, 7 Dec 2026)
+# Desk status and next steps (handover, 8 Dec 2026)
 
 Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the parts you need: it is large.
 
@@ -9,7 +9,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (73 pass on 8 Dec).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (84 pass).
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,
   recurring invoices, services, VAT / profit / aging reports, Zoho Books CSV; agents Collections, Month close, Recurring).
@@ -26,19 +26,27 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   (make / publish, credit warning, approval unless owner or manager); reports by source, campaign, reel and pillar; per-entity settings
   and channels; AI week planning, drafting and reworking for other channels; agents Content planner, Publisher, Performance watcher).
   Screens checked at 1280 and 390 px wide on 8 Dec. Phone-width fix in `public/views/marketing.css`.
+- Clients department: complete (8 Dec). Register of companies and individuals, people with shares (100% cap, 25%+ = beneficial
+  owner), KYC reviews (every check before approval, high risk needs owner/manager, next review 1/2/3 years by risk), dated items
+  for licence / establishment card / tenancy / passport / visa / Emirates ID, Renewals list with "Renewed", delivery board,
+  partners, checklists (setup, visa, licence renewal, ATC onboarding). AI reads trade licences, passports, visas, Emirates IDs,
+  tenancies and MOAs and files them on the right client (unclear readings wait for a check). Upload link: a private page
+  (`public/upload.html`, served at `/u/<token>`) where a client sends photos/PDFs that are read and filed. A won sale proposes
+  opening the client file and starting its checklist. Agents: Renewals (60/30/7 days), KYC reviews, Document chaser.
 
-## Partly built (stopped mid-way to save usage)
-`src/modules/` + `public/views/` + `test/` for **clients**. Each file was being written by
-its own builder; check each against MODULES.md and finish it. Owner's order of value: clients next
-(photos of receipts and licences filed by the AI), then sales, hr, marketing.
+## Still to do
+All six departments are done (sales, clients, marketing, accounts, People/HR, vault). Next: the known gaps below,
+then securing the Desk (Cloudflare Access) before real data.
 
 ## How to work (owner's instruction: save usage)
 - One department per session, built directly, no parallel builders. Keep replies short.
 - Deploy: `env -u GH_TOKEN gh api -X POST repos/revaworkspk-dot/ai-reels-bot/actions/workflows/erp-deploy.yml/dispatches -f ref=main -f 'inputs[mode]=test'`
   then reseed with `POST /api/seed` (signed in through the test link) only if the test database was reset.
 
-## Known gaps (from the vault and accounts builds)
-- app.css: on phones `#shell` uses `1fr`, so a wide table widens the whole page (sales too). `accounts.css`, `sales.css` and `marketing.css` override it with
+## Known gaps (from the department builds)
+- `public/upload.html` serves every `/u/<token>` link but only knows the client upload page. The sales `lead-form` link
+  shows "This page is not available here" until a form is added there (detect it from the GET response shape).
+- app.css: on phones `#shell` uses `1fr`, so a wide table widens the whole page. `accounts.css`, `sales.css`, `marketing.css` and `clients.css` override it with
   `minmax(0, 1fr)`; move that fix into app.css.
 - Generic resource create/update writes whole rows to `events`: add a per-resource "redact from history" option before
   any module stores sensitive columns through `resources`.

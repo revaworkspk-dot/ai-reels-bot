@@ -319,7 +319,7 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
         for (const l of kit.sql.all("SELECT link_id FROM client_links WHERE client_id = ?", rec.id)) kit.sql.run("UPDATE links SET active = 0 WHERE id = ?", l.link_id);
         for (const t of ["client_people", "client_kyc", "client_links", "client_uploads"]) kit.sql.run(`DELETE FROM ${t} WHERE client_id = ?`, rec.id);
       },
-      shape: (rec) => ({ ...rec, required_docs: requiredDocs(rec) }),
+      shape: (rec, kit) => ({ ...rec, required_docs: requiredDocs(rec), missing: LIVE.includes(rec.status) ? missingDocs(kit, rec).length : 0 }),
       actions: {
         /** A private page for the client to send documents. The address is shown once; only its hash is kept. */
         "upload-link"(kit, rec, body) {

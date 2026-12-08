@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Send your documents</title>
+<style>
+@font-face { font-family: "Bodoni Moda"; src: url(/fonts/bodoni-moda-latin-wght-normal.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url(/fonts/hanken-grotesk-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --navy: #0f1e3d; --gold: #b08d57; --cream: #f7f3ea; --paper: #fffdf8; --line: #ddd5c3; --ink: #1c2233; --mute: #666b80; --red: #a3352b; --green: #2f6b4a; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.55 "Hanken Grotesk", system-ui, sans-serif; color: var(--ink); background: var(--cream); }
+header { background: var(--navy); color: #fff; padding: 22px 16px; }
+header b { display: block; font: 600 26px/1.1 "Bodoni Moda", Didot, serif; } header small { color: var(--gold); letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
+main { max-width: 640px; margin: 0 auto; padding: 24px 16px 80px; }
+h1 { font: 600 24px/1.2 "Bodoni Moda", Didot, serif; color: var(--navy); margin: 0 0 8px; }
+.note { color: var(--mute); } .err { color: var(--red); }
+ul { list-style: none; padding: 0; margin: 18px 0; border-top: 1px solid var(--line); }
+li { padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+li small { grid-column: 1; color: var(--mute); font-size: 14px; } li .s { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+li .s.ok { color: var(--green); }
+label.b { grid-column: 2; grid-row: 1 / span 2; display: inline-block; padding: 9px 16px; background: var(--navy); color: #fff; border-radius: 2px; cursor: pointer; text-align: center; }
+label.b:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+label.b input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sent { background: var(--paper); border: 1px solid var(--line); padding: 12px 14px; font-size: 14px; }
+.busy { color: var(--navy); font-weight: 600; }
+</style>
+</head>
+<body>
+<header><b id="firm">Documents</b><small>Private upload page</small></header>
+<main id="main"><p class="note">Loading…</p></main>
+<script type="module">
+const main = document.getElementById("main"), token = location.pathname.split("/").pop();
+const $ = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat().filter((k) => k != null && k !== false)); return e; };
+const day = (iso) => iso ? new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+const status = $("p", { role: "status" });
+
+async function call(method, opts = {}) {
+  const r = await fetch(`/api/public/${encodeURIComponent(token)}${opts.query || ""}`, { method, headers: opts.headers, body: opts.body });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
+  return d;
+}
+/** Phone photos are large: make them smaller before sending. PDFs pass through. */
+async function shrink(file, max = 2200) {
+  if (!file.type.startsWith("image/") || file.type === "image/gif" || file.size < 1_500_000) return file;
+  try {
+    const img = await createImageBitmap(file), k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
+    return blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+  } catch { return file; }
+}
+async function send(doc, files, maxMb) {
+  for (const f0 of files) {
+    status.className = "busy"; status.textContent = `Sending ${f0.name}…`;
+    try {
+      const f = await shrink(f0);
+      if (f.size > maxMb * 1024 * 1024) throw new Error(`${f0.name} is larger than ${maxMb} MB. Please send a smaller photo or PDF.`);
+      const v = await call("POST", { query: `?doc=${encodeURIComponent(doc)}`, headers: { "content-type": f.type || "application/octet-stream", "x-file-name": encodeURIComponent(f.name) }, body: f });
+      render(v); status.className = ""; status.textContent = `Received: ${v.received.name}. Thank you.`;
+    } catch (e) { status.className = "err"; status.textContent = e.message; return; }
+  }
+}
+function render(v) {
+  document.getElementById("firm").textContent = v.firm;
+  document.title = `Send your documents · ${v.firm}`;
+  main.replaceChildren(...[
+    $("h1", { textContent: `Documents for ${v.client}` }),
+    $("p", { className: "note", textContent: `Please send each document below. A clear photo taken with your phone is fine, or a PDF. This page is private to you and stays open until ${day(v.expires)}.` }),
+    v.note && $("p", { textContent: v.note }),
+    $("ul", {}, ...v.docs.map((d) => $("li", {}, $("span", {}, $("b", { textContent: d.key === "other" ? "Something else we asked for" : d.label })),
+      $("label", { className: "b" }, d.done ? "Send again" : "Send", $("input", { type: "file", multiple: true, accept: "application/pdf,image/*", onchange: (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) send(d.key, fs, v.max_mb); } })),
+      $("small", { textContent: d.hint || "" }), d.key !== "other" && $("span", { className: "s" + (d.done ? " ok" : ""), textContent: d.done ? "Received" : "Still needed" })))),
+    status,
+    v.sent.length > 0 && $("div", { className: "sent" }, $("b", { textContent: "Sent so far" }), $("div", {}, ...v.sent.map((s) => $("div", { textContent: `${s.name} (as ${s.as})` })))),
+    $("p", { className: "note", textContent: "We read what you send and come back to you if anything is unclear. You do not need to sign in." })].filter(Boolean));
+}
+call("GET").then((v) => (v.docs ? render(v) : main.replaceChildren($("p", { className: "note", textContent: "This page is not available here." }))))
+  .catch((e) => main.replaceChildren($("h1", { textContent: "Link not valid" }), $("p", { className: "note", textContent: e.message })));
+</script>
+</body>
+</html>
