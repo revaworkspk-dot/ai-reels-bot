@@ -7,8 +7,8 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   email code; named people from the secret `ERP_OWNER_EMAILS`) and uses the real ("live") database. Test mode is OFF: never
   deploy with mode `test` and never set TEST_KEY again (it would switch the Desk to the separate test database).
 - AI is on (secret `ANTHROPIC_API_KEY`, pushed by the deploy). `VAULT_KEY` is made by the deploy.
-- **Backups: deployed 8 Dec but OFF** until the owner switches on R2 in the Shortlist Cloudflare account and adds "Workers R2 Storage: Edit"
-  to the key (docs/go-live-keys.md, Backups); then re-deploy (secure) and check Admin > Backups or `erp-backup-status.yml`.
+- **Backups ON since 8 Dec 2026**: R2 bucket `desk-backups` (Shortlist account) connected; first backup 20261208T091742Z (0.56 MB,
+  complete). Key in use: BACKUP_KEY_DESK (the Desk's own); the owners may still add GitHub secret ERP_BACKUP_KEY, then re-deploy.
 - **Backups** (8 Dec, `src/backup.js`): every hour at :17 the Worker checks; when the newest good backup is over 22 hours old it
   copies every table (stored files included) in one consistent snapshot, gzips and encrypts it (AES-256-GCM, key from HKDF of the
   backup key and the backup id, each part bound to its place) and writes `desk/live/<YYYYMMDDTHHMMSSZ>/part-NNNN.bin` + a plain
