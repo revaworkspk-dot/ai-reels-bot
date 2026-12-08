@@ -48,9 +48,10 @@ test("people: shares cannot pass 100%, 25% or more marks a beneficial owner, per
   refuses(400, () => call(owner, "PATCH", `client-people/${b.id}`, { share_pct: 10.01 }));
   refuses(404, () => call(owner, "POST", "client-people", { client_id: 999, name: "Nobody" }));
   assert.equal(sheet(w, c.id).ownership, 100);
-  assert.deepEqual(dated(w, "client_person", a.id).map((d) => [d.kind, d.title]), [["passport", "Passport: Sample Owner A (Sample Trading FZ-LLC)"]]);
+  assert.deepEqual(dated(w, "individual", a.individual_id).map((d) => [d.kind, d.title]), [["passport", "Passport: Sample Owner A"]]); // tracked once, on the person
+  assert.equal(w.sql.all("SELECT COUNT(*) AS n FROM individuals")[0].n, 2); // refused entries left nobody behind
   call(owner, "DELETE", `client-people/${a.id}`);
-  assert.equal(dated(w, "client_person", a.id).length, 0);
+  assert.equal(dated(w, "individual", a.individual_id).length, 1); // the person stays on the register, and so do their dates
 });
 
 test("KYC: approving needs every check, high risk needs an owner or manager, the next review follows the risk", () => {
@@ -252,4 +253,46 @@ test("the seed loads sample records", () => {
   const tiles = call(owner, "GET", "dashboard").sections.find((s) => s.id === "clients").tiles;
   assert.equal(tiles.length, 4);
   for (const c of clients) sheet(w, c.id);
+});
+
+test("one person, many companies: one record, several roles each, documents update it once, ownership traced through companies", async () => {
+  const w = world(), { owner, call, refuses, sql } = w;
+  const a = cl(w, { name: "Sample Alpha FZE" }), b = cl(w, { name: "Sample Beta LLC" }), hold = cl(w, { name: "Sample Holding Ltd" });
+  const onA = call(owner, "POST", "client-people", { client_id: a.id, name: "Sample Sara", roles: ["shareholder", "manager", "signatory"], share_pct: 100, signing: "Alone, any amount", passport_no: "S1", passport_expiry: days(200) }).record;
+  assert.deepEqual(onA.roles, ["shareholder", "manager", "signatory"]); assert.equal(onA.role, "shareholder");
+  refuses(400, () => call(owner, "POST", "client-people", { client_id: b.id, name: "Sample Sara", roles: ["shareholder", "astronaut"] }));
+  // the same passport on another company links to the same person; so does exactly the same name
+  const onB = call(owner, "POST", "client-people", { client_id: b.id, name: "Sample Sara", passport_no: "S1", roles: "manager, signatory", signing: "Jointly with the other manager, above AED 50,000" }).record;
+  assert.equal(onB.individual_id, onA.individual_id);
+  refuses(409, () => call(owner, "POST", "client-people", { client_id: b.id, name: "Sample Sara" })); // one entry per person per company
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM individuals")[0].n, 1);
+  // a company as shareholder: Holding owns 60% of Beta, Sara owns 50% of Holding, so she ultimately owns 30% of Beta
+  call(owner, "POST", "client-people", { client_id: b.id, holder_client_id: hold.id, roles: ["shareholder"], share_pct: 60 });
+  call(owner, "POST", "client-people", { client_id: b.id, name: "Sample Other", roles: ["shareholder"], share_pct: 40 });
+  call(owner, "POST", "client-people", { client_id: hold.id, individual_id: onA.individual_id, roles: ["shareholder"], share_pct: 50 });
+  refuses(400, () => call(owner, "POST", "client-people", { client_id: hold.id, holder_client_id: hold.id, share_pct: 10 }));
+  const owners = sheet(w, b.id).owners;
+  assert.deepEqual(owners.map((o) => [o.name, o.pct, o.owner]), [["Sample Other", 40, true], ["Sample Sara", 30, true]]);
+  assert.deepEqual(owners[1].through, ["Sample Holding Ltd"]);
+  // a new passport, read once, updates her on every company, and one reminder covers it
+  await drop(w, "passport", { full_name: "Sample Sara", passport_no: "S2", nationality: "Sampleland", date_of_birth: null, issue_date: null, expiry_date: days(3000) }, { client: a });
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM individuals WHERE name = 'Sample Sara'")[0].n, 1, "matched by exact name, not a second Sara");
+  const rows = sql.all("SELECT passport_no, passport_expiry FROM client_people WHERE individual_id = ?", onA.individual_id);
+  assert.equal(rows.length, 3); assert.ok(rows.every((r) => r.passport_no === "S2" && r.passport_expiry === days(3000)));
+  assert.deepEqual(dated(w, "individual", onA.individual_id).map((d) => d.expires), [days(3000)]);
+  // her own sheet: every company and role, and what she owns through other companies
+  const ps = call(owner, "GET", `person-sheet/${onA.individual_id}`);
+  assert.deepEqual(ps.roles.map((r) => [r.client_name, r.roles.join("+"), r.share_pct]), [["Sample Alpha FZE", "shareholder+manager+signatory", 100], ["Sample Beta LLC", "manager+signatory", null], ["Sample Holding Ltd", "shareholder", 50]]);
+  assert.deepEqual(ps.indirect.map((x) => [x.client_name, x.pct]), [["Sample Beta LLC", 30]]);
+  assert.equal(sheet(w, a.id).people[0].elsewhere.length, 2);
+  // her passport shows on the renewals list once, under a company she is on
+  call(owner, "PATCH", `individuals/${onA.individual_id}`, { passport_expiry: days(20) });
+  const due = call(owner, "GET", "client-renewals", null, { days: "30" }).items.filter((i) => i.ref_type === "individual");
+  assert.equal(due.length, 1); assert.equal(due[0].person_name, "Sample Sara");
+  call(owner, "POST", `client-renewals/${due[0].id}/renew`, { expires: days(2000) });
+  assert.equal(call(owner, "GET", `client-people/${onB.id}`).record.passport_expiry, days(2000));
+  // search finds the person once, with her companies
+  const hit = call(owner, "GET", "search", null, { q: "Sample Sara" }).results.filter((r) => r.type === "Person");
+  assert.equal(hit.length, 1); assert.match(hit[0].sub, /Sample Alpha FZE/);
+  refuses(409, () => call(owner, "DELETE", `individuals/${onA.individual_id}`)); // still holds roles
 });

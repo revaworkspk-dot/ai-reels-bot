@@ -54,22 +54,32 @@ function editClient(c) {
       const { record } = await api("POST", "clients", body); setTimeout(() => openClient(record.id)); }, { wide: true });
 }
 
-function editPerson(c, p, roles) {
-  const v = p || { role: c.type === "individual" ? "individual" : "shareholder" }, d = (k, l) => ({ key: k, label: l, type: "date", value: v[k] });
-  return ask(p ? `Change: ${p.name}` : `Add a person to ${c.name}`, [{ key: "name", label: "Full name, as on the passport", value: v.name, required: true },
-    { key: "role", label: "Role", options: opts(roles), value: v.role }, { key: "position", label: "Job title", value: v.position },
-    { key: "share_pct", label: "Share held, in percent", type: "number", value: v.share_pct, hint: "25% or more marks them as a beneficial owner" },
-    { key: "ubo", label: "Beneficial owner", type: "checkbox", value: !!v.ubo }, { key: "pep", label: "Politically exposed person", type: "checkbox", value: !!v.pep },
-    { key: "nationality", label: "Nationality", value: v.nationality }, d("dob", "Date of birth"),
-    { key: "passport_no", label: "Passport number", value: v.passport_no }, d("passport_expiry", "Passport expires"),
-    { key: "visa_no", label: "Visa file number", value: v.visa_no }, d("visa_expiry", "Visa expires"),
-    { key: "emirates_id", label: "Emirates ID number", value: v.emirates_id }, d("emirates_id_expiry", "Emirates ID expires"),
-    { key: "email", label: "Email", type: "email", value: v.email }, { key: "phone", label: "Phone", value: v.phone }, { key: "notes", label: "Notes", type: "textarea", value: v.notes }],
-    (x) => { const body = { ...x, share_pct: x.share_pct === "" ? null : +x.share_pct };
-      if (!p && x.ubo === false && body.share_pct >= 25) delete body.ubo; // let the 25% rule decide on a new person
-      for (const k of ["dob", "passport_expiry", "visa_expiry", "emirates_id_expiry"]) body[k] = x[k] || null;
+/** A role on a company: a person (found on the register by passport, Emirates ID or exact name, or added) or a company that holds shares.
+ *  One person can hold several roles here and roles on other companies; their own details are kept once. */
+function editPerson(c, p, roles, companies = []) {
+  const v = p || { roles: [c.type === "individual" ? "individual" : "shareholder"] }, d = (k, l, hint) => ({ key: k, label: l, type: "date", value: v[k], hint });
+  const corp = !!v.holder_client_id, has = (r) => (v.roles || [v.role]).includes(r);
+  const who = p ? [] : [{ key: "holder_client_id", label: "Who holds this role", options: [{ value: "", label: "A person" }, ...companies.map((x) => ({ value: String(x.id), label: `The company ${x.name}` }))], value: "",
+    hint: "Choose a company when shares are held by another company: the Desk then traces the real owners through it." }];
+  const own = corp ? [] : [{ key: "name", label: "Full name, as on the passport", value: v.name, hint: p ? "" : "If this person is already on another company, the same name or passport number links them: their details are kept once." },
+    { key: "pep", label: "Politically exposed person", type: "checkbox", value: !!v.pep }, { key: "nationality", label: "Nationality", value: v.nationality }, d("dob", "Date of birth"),
+    { key: "passport_no", label: "Passport number", value: v.passport_no }, d("passport_expiry", "Passport expires"), { key: "visa_no", label: "Visa file number", value: v.visa_no }, d("visa_expiry", "Visa expires"),
+    { key: "emirates_id", label: "Emirates ID number", value: v.emirates_id }, d("emirates_id_expiry", "Emirates ID expires"), { key: "email", label: "Email", type: "email", value: v.email }, { key: "phone", label: "Phone", value: v.phone }];
+  return ask(p ? `Change: ${p.name} on ${c.name}` : `Add to ${c.name}`, [...who,
+    ...roles.map((r) => ({ key: `role_${r}`, label: label(r), type: "checkbox", value: has(r) })),
+    { key: "position", label: "Job title", value: v.position }, { key: "share_pct", label: "Share held, in percent", type: "number", value: v.share_pct, hint: "25% or more makes a beneficial owner" },
+    { key: "ubo", label: "Beneficial owner", type: "checkbox", value: !!v.ubo }, { key: "signing", label: "Signing authority", value: v.signing, placeholder: "e.g. Alone up to AED 50,000; jointly with the other manager above" },
+    d("start_date", "Role started"), d("end_date", "Role ended", "Leave empty while it is current"), ...own, { key: "notes", label: "Notes", type: "textarea", value: v.notes }],
+    (x) => { const body = { roles: roles.filter((r) => x[`role_${r}`]), position: x.position, share_pct: x.share_pct === "" ? null : +x.share_pct, ubo: x.ubo, signing: x.signing, start_date: x.start_date || null, end_date: x.end_date || null, notes: x.notes };
+      if (!body.roles.length) throw new Error("Tick at least one role");
+      if (!p && x.ubo === false && body.share_pct >= 25) delete body.ubo; // let the 25% rule decide on a new entry
+      if (x.holder_client_id) body.holder_client_id = +x.holder_client_id;
+      else if (!corp) { for (const k of ["name", "pep", "nationality", "passport_no", "visa_no", "emirates_id", "email", "phone"]) body[k] = x[k]; for (const k of ["dob", "passport_expiry", "visa_expiry", "emirates_id_expiry"]) body[k] = x[k] || null;
+        if (!x.holder_client_id && !String(x.name || "").trim()) throw new Error("A name is needed"); }
       return p ? api("PATCH", `client-people/${p.id}`, body) : api("POST", "client-people", { ...body, client_id: c.id }); }, { wide: true });
 }
+const rolesText = (r) => (r.roles?.length ? r.roles : [r.role]).map(label).join(", ");
+const openPerson = (id) => { location.hash = `#/clients/People?id=${id}`; };
 
 function kycDialog(c, checks, last) {
   const boxes = Object.entries(checks).map(([k, text]) => $("label", { className: "check" }, $("input", { type: "checkbox", value: k, checked: !!last?.checks?.includes(k) }), text));
@@ -121,11 +131,16 @@ async function clientPage(id) {
         ["Account manager", person(c.owner_id)], ["Contact", s.contact && [s.contact.name, s.contact.email, s.contact.phone].filter(Boolean).join(" · ")], ["Next KYC review", c.kyc_next && day(c.kyc_next)], ["Notes", c.notes]])),
       section("Dates that run out", list(s.dated_items, (d) => row(d.title, [day(d.expires), left(d.days_left)]), "No dates on file. Licence, card, tenancy, passport, visa and Emirates ID dates appear here and the Renewals agent watches them."))),
     section(`People${s.people.length ? ` · shares add up to ${s.ownership}%` : ""}`,
-      table([{ label: "Name", get: (p) => p.name }, { label: "Role", get: (p) => $("span", {}, label(p.role), !!p.ubo && [" ", tag("Owner", "navy")], !!p.pep && [" ", tag("PEP", "late")]) },
+      table([{ label: "Name", get: (p) => p.individual_id ? $("a", { href: `#/clients/People?id=${p.individual_id}`, textContent: p.name, onclick: (e) => e.stopPropagation() }) : $("span", {}, p.name, " ", tag("company")) },
+        { label: "Roles", get: (p) => $("span", {}, rolesText(p), !!p.ubo && [" ", tag("Owner", "navy")], !!p.pep && [" ", tag("PEP", "late")], p.end_date && [" ", tag(`ended ${day(p.end_date)}`)]) },
+        { label: "Signing", get: (p) => p.signing || "" }, { label: "Also on", get: (p) => (p.elsewhere || []).map((x) => `${x.client_name} (${x.roles.map(label).join(", ")})`).join("; ") },
         { label: "Share", get: (p) => (p.share_pct == null ? "" : `${p.share_pct}%`), num: true }, { label: "Passport", get: (p) => [p.passport_no, p.passport_expiry && ` to ${day(p.passport_expiry)}`].filter(Boolean).join("") },
         { label: "Visa", get: (p) => (p.visa_expiry ? day(p.visa_expiry) : "") }, { label: "Emirates ID", get: (p) => (p.emirates_id_expiry ? day(p.emirates_id_expiry) : "") }], s.people,
-        { onRow: w ? (p) => editPerson(c, p, s.roles) : null, empty: "Nobody on file yet. Add the owners and managers, or drop their passports below and the Desk adds them." }),
-      w && $("div", { className: "a" }, btn("Add a person", () => editPerson(c, null, s.roles), "ghost small"))),
+        { onRow: w ? (p) => editPerson(c, p, s.roles, s.companies) : null, empty: "Nobody on file yet. Add the owners and managers, or drop their passports below and the Desk adds them." }),
+      w && $("div", { className: "a" }, btn("Add a person or company", () => editPerson(c, null, s.roles, s.companies), "ghost small")),
+      s.owners.some((o) => o.through.length) && section("Who ultimately owns it", note("Shares followed through company shareholders. 25% or more is a beneficial owner."),
+        table([{ label: "Person", get: (o) => o.name }, { label: "Owns", get: (o) => `${o.pct}%`, num: true }, { label: "Through", get: (o) => o.through.join("; ") || "directly" },
+          { label: "", get: (o) => (o.owner ? tag("Beneficial owner", "navy") : "") }], s.owners, { onRow: (o) => o.individual_id && openPerson(o.individual_id) }))),
     split(section("Documents", $("ul", { className: "checklist" }, ...s.checklist.map((d) => $("li", { className: d.done ? "done" : "todo" }, $("b", { textContent: d.done ? "On file" : "Missing" }), $("span", { textContent: d.label })))),
         w && $("div", { className: "a" }, btn("Change what we ask for", pickDocs, "ghost small")),
         w && dropzone("Drop this client's documents", (fs) => sendDocs(fs, { client: c })),
@@ -136,6 +151,36 @@ async function clientPage(id) {
         w && btn("Done", act(() => api("PATCH", `tasks/${t.id}`, { status: "done" })), "small")), "No open tasks for this client.")),
       section("KYC history", list(s.kyc, (k) => row(`${label(k.status)} · ${label(k.risk)} risk`, [k.reviewed_on && `reviewed ${day(k.reviewed_on)}`, k.next_review && `next ${day(k.next_review)}`, `${k.checks.length} of ${Object.keys(s.kyc_checks).length} checks`, k.notes].filter(Boolean)),
         "No KYC review yet. Press KYC review to record one.")))];
+}
+
+// ---------- people: one record per person, with every company and role ----------
+async function personPage(id) {
+  const s = await api("GET", `person-sheet/${id}`), p = s.person, w = writer(), d = (k, l) => ({ key: k, label: l, type: "date", value: p[k] });
+  const change = () => ask(`Change: ${p.name}`, [{ key: "name", label: "Full name, as on the passport", value: p.name, required: true }, { key: "pep", label: "Politically exposed person", type: "checkbox", value: !!p.pep },
+    { key: "nationality", label: "Nationality", value: p.nationality }, d("dob", "Date of birth"), { key: "passport_no", label: "Passport number", value: p.passport_no }, d("passport_expiry", "Passport expires"),
+    { key: "visa_no", label: "Visa file number", value: p.visa_no }, d("visa_expiry", "Visa expires"), { key: "emirates_id", label: "Emirates ID number", value: p.emirates_id }, d("emirates_id_expiry", "Emirates ID expires"),
+    { key: "email", label: "Email", type: "email", value: p.email }, { key: "phone", label: "Phone", value: p.phone }, { key: "notes", label: "Notes", type: "textarea", value: p.notes }],
+    (x) => { for (const k of ["dob", "passport_expiry", "visa_expiry", "emirates_id_expiry"]) x[k] = x[k] || null; return api("PATCH", `individuals/${p.id}`, x); }, { wide: true });
+  return [head(p.name, btn("All people", () => setParams({ id: "" }), "ghost"), w && btn("Change", change)),
+    $("p", { className: "m" }, etag(p.entity), p.pep ? [" ", tag("PEP", "late")] : null, ` On ${s.roles.length} ${s.roles.length === 1 ? "company" : "companies"}. Details here are the same on every company.`),
+    split(section("Details", facts([["Nationality", p.nationality], ["Date of birth", p.dob && day(p.dob)], ["Passport", [p.passport_no, p.passport_expiry && `to ${day(p.passport_expiry)}`].filter(Boolean).join(" ")],
+        ["Visa", [p.visa_no, p.visa_expiry && `to ${day(p.visa_expiry)}`].filter(Boolean).join(" ")], ["Emirates ID", [p.emirates_id, p.emirates_id_expiry && `to ${day(p.emirates_id_expiry)}`].filter(Boolean).join(" ")],
+        ["Email", p.email], ["Phone", p.phone], ["Notes", p.notes]])),
+      section("Dates that run out", list(s.dated_items, (x) => row(x.title, [day(x.expires), left(x.days_left)]), "No passport, visa or Emirates ID dates yet."))),
+    section("Companies and roles", table([{ label: "Company", get: (r) => r.client_name }, { label: "Roles", get: (r) => $("span", {}, rolesText(r), r.end_date && [" ", tag(`ended ${day(r.end_date)}`)]) },
+      { label: "Share", get: (r) => (r.share_pct == null ? "" : `${r.share_pct}%`), num: true }, { label: "Signing", get: (r) => r.signing || "" }, { label: "Job title", get: (r) => r.position || "" }, { label: "Status", get: (r) => status(r.client_status) }],
+      s.roles, { onRow: (r) => openClient(r.client_id), empty: "Not on any company yet." })),
+    s.indirect.length > 0 && section("Owns through other companies", table([{ label: "Company", get: (x) => x.client_name }, { label: "Owns", get: (x) => `${x.pct}%`, num: true }, { label: "Through", get: (x) => x.through.join("; ") }],
+      s.indirect, { onRow: (x) => openClient(x.client_id) }))];
+}
+async function peopleTab({ params }) {
+  if (params.id) return personPage(params.id);
+  const q = params.q || "", { individuals } = await api("GET", scoped("individuals" + (q ? `?q=${encodeURIComponent(q)}` : "")));
+  return [head("People", searchBox(q, "Name, passport or Emirates ID")),
+    note("Everyone who owns, manages or signs for a client, kept once however many companies they are on. A new passport or Emirates ID updates them everywhere."),
+    table([{ label: "Name", get: (i) => $("span", {}, i.name, i.pep ? [" ", tag("PEP", "late")] : null) }, { label: "Entity", get: (i) => etag(i.entity) }, { label: "Companies", get: (i) => String(i.companies), num: true },
+      { label: "Passport expires", get: (i) => day(i.passport_expiry) }, { label: "Visa expires", get: (i) => day(i.visa_expiry) }, { label: "Emirates ID expires", get: (i) => day(i.emirates_id_expiry) }], individuals,
+      { onRow: (i) => setParams({ id: i.id }), empty: q ? "Nobody matches." : "Nobody yet. People appear here when they are added to a client or read from a passport, visa or Emirates ID." })];
 }
 
 // ---------- tabs ----------
@@ -213,5 +258,5 @@ async function checklistsTab() {
 }
 
 export default { id: "clients", label: "Clients", group: "Departments", area: "clients", tabs: {
-  Overview: overview, Clients: clientsTab, Renewals: renewalsTab, KYC: kycTab, Delivery: pipelineView({ area: "clients", title: "Delivery" }), Partners: partnersTab, Checklists: checklistsTab,
+  Overview: overview, Clients: clientsTab, People: peopleTab, Renewals: renewalsTab, KYC: kycTab, Delivery: pipelineView({ area: "clients", title: "Delivery" }), Partners: partnersTab, Checklists: checklistsTab,
 } };

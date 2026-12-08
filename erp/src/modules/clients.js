@@ -55,6 +55,35 @@ function sameName(a, b) {
   return few.every((w) => many.includes(w)) && (few.length >= 2 || many.length === 1);
 }
 const clientGo = (c) => ({ label: c.name, go: `#/clients/Clients?id=${c.id}` });
+const personGo = (i) => ({ label: i.name, go: `#/clients/People?id=${i.id}` });
+/** A person's own details: kept once on `individuals` and copied onto each of their company roles in `client_people`. */
+const IDENT = ["name", "nationality", "dob", "passport_no", "passport_expiry", "emirates_id", "emirates_id_expiry", "visa_no", "visa_expiry", "email", "phone", "pep"];
+const rolesOf = (p) => (jsonList(p.roles) || (p.role ? [p.role] : [])).filter((r) => ROLES.includes(r));
+/** The same person on this entity's register: by passport, Emirates ID or visa number first, then by exactly the same name. */
+function findIndividuals(kit, entity, { passport_no, emirates_id, visa_no, name } = {}) {
+  const all = kit.sql.all("SELECT * FROM individuals WHERE entity = ?", entity);
+  const byId = all.filter((i) => [["passport_no", passport_no], ["emirates_id", emirates_id], ["visa_no", visa_no]].some(([k, v]) => key(v) && key(i[k]) === key(v)));
+  if (byId.length) return byId;
+  const n = norm(name); return n ? all.filter((i) => norm(i.name) === n) : [];
+}
+/** Copies a person's details onto every company role they hold (so lists, documents and dates read the same values everywhere). */
+const mirror = (kit, ind) => kit.sql.run(`UPDATE client_people SET ${IDENT.map((f) => `${f} = ?`).join(", ")} WHERE individual_id = ?`, ...IDENT.map((f) => (f === "pep" ? ind.pep || 0 : ind[f] ?? null)), ind.id);
+/** Who ultimately owns a company: shares followed through company shareholders, layer by layer (UAE beneficial-owner rules: 25% or more). */
+function beneficialOwners(kit, clientId) {
+  const out = new Map();
+  const walk = (cid, factor, seen, path) => {
+    if (seen.has(cid) || factor < 1e-6) return;
+    const next = new Set(seen).add(cid);
+    for (const p of kit.sql.all("SELECT * FROM client_people WHERE client_id = ? AND share_pct > 0 AND (end_date IS NULL OR end_date >= ?)", cid, kit.today)) {
+      const f = factor * p.share_pct / 100;
+      if (p.holder_client_id) walk(p.holder_client_id, f, next, [...path, p.name]);
+      else { const k = p.individual_id || `row${p.id}`, o = out.get(k) || { individual_id: p.individual_id, name: p.name, pct: 0, through: [] };
+        o.pct += f * 100; if (path.length) o.through.push(path.join(" > ")); out.set(k, o); }
+    }
+  };
+  walk(+clientId, 1, new Set(), []);
+  return [...out.values()].map((o) => ({ ...o, pct: kit.round2(o.pct), owner: o.pct >= 24.995 })).sort((a, b) => b.pct - a.pct);
+}
 const cleanDocs = (v) => [...new Set((Array.isArray(v) ? v : String(v ?? "").split(",")).map((k) => String(k).trim()).filter((k) => DOCS[k] && k !== "other"))];
 const defaultDocs = (c) => c.type === "individual" ? ["passport", "photo"] : c.status === "active" ? ["trade_licence", "incorporation", "tenancy", "passport"] : ["passport", "photo", "proof_address"];
 const jsonList = (v) => { try { const a = typeof v === "string" ? JSON.parse(v) : v; return Array.isArray(a) ? a : null; } catch { return null; } };
@@ -97,10 +126,12 @@ function ensurePlaybooks(kit, entities) {
 const playbookFor = (kit, which) => { const pb = PLAYBOOKS[which]; ensurePlaybooks(kit, [pb.entity]); return kit.sql.all("SELECT * FROM playbooks WHERE entity = ? AND name = ?", pb.entity, pb.name)[0]; };
 /** Client-linked dates that run out by `until`, with the client (and person) each belongs to. */
 function renewalRows(kit, until, entities) {
-  return kit.sql.all(`SELECT d.id, d.entity, d.kind, d.title, d.expires, d.reference, d.ref_type, d.ref_id, COALESCE(c.id, pc.id) AS client_id, COALESCE(c.name, pc.name) AS client_name,
-    COALESCE(c.owner_id, pc.owner_id) AS owner_id, p.name AS person_name FROM dated_items d
+  return kit.sql.all(`SELECT d.id, d.entity, d.kind, d.title, d.expires, d.reference, d.ref_type, d.ref_id, COALESCE(c.id, pc.id, ic.id) AS client_id, COALESCE(c.name, pc.name, ic.name) AS client_name,
+    COALESCE(c.owner_id, pc.owner_id, ic.owner_id) AS owner_id, COALESCE(p.name, i.name) AS person_name, i.id AS individual_id FROM dated_items d
     LEFT JOIN clients c ON d.ref_type = 'client' AND c.id = d.ref_id LEFT JOIN client_people p ON d.ref_type = 'client_person' AND p.id = d.ref_id LEFT JOIN clients pc ON pc.id = p.client_id
-    WHERE d.status = 'active' AND d.ref_type IN ('client', 'client_person') AND d.expires <= ? AND d.entity IN (${marks(entities)}) AND COALESCE(c.status, pc.status) <> 'closed' ORDER BY d.expires, d.id`, until, ...entities)
+    LEFT JOIN individuals i ON d.ref_type = 'individual' AND i.id = d.ref_id
+    LEFT JOIN clients ic ON ic.id = (SELECT MIN(x.client_id) FROM client_people x JOIN clients xc ON xc.id = x.client_id WHERE x.individual_id = i.id AND xc.status <> 'closed')
+    WHERE d.status = 'active' AND d.ref_type IN ('client', 'client_person', 'individual') AND d.expires <= ? AND d.entity IN (${marks(entities)}) AND COALESCE(c.status, pc.status, ic.status) <> 'closed' ORDER BY d.expires, d.id`, until, ...entities)
     .map((r) => ({ ...r, days_left: daysLeft(kit, r.expires) }));
 }
 
@@ -124,27 +155,37 @@ function merged(cur, inc, expiry, fill = {}) {
 }
 const unsure = (summary, c) => ({ review: true, summary, ...(c ? { ref_type: "client", ref_id: c.id, links: [clientGo(c)] } : {}) });
 
-/** A personal document (passport, visa, Emirates ID): find the person, or add them to the client the file belongs to. */
+/** A personal document (passport, visa, Emirates ID): update the one record for that person (every company they are on sees it),
+ *  link them to the client the file came with, or open a new individual client file when nobody matches. */
 function filePerson(kit, { file, entity, confidence }, doc) {
   if (!doc.name) kit.fail(400, "No name could be read");
   let client = fileClient(kit, file, entity);
   if (!client && doc.sponsor) { const m = findClients(kit, entity, { names: [doc.sponsor] }); if (m.length === 1) client = m[0]; }
-  const pool = kit.sql.all(`SELECT * FROM client_people WHERE entity = ?${client ? " AND client_id = ?" : ""}`, entity, ...(client ? [client.id] : []));
-  const byId = pool.filter((p) => doc.ids.some(([k, v]) => key(v) && key(p[k]) === key(v)));
-  const hits = byId.length ? byId : pool.filter((p) => sameName(p.name, doc.name));
-  if (hits.length > 1 && !byId.length) return unsure(`Read a ${doc.what} for ${doc.name}, but ${hits.length} people on file have that name. Open it and choose the right one.`, client);
-  if (confidence != null && confidence < LOW) return unsure(`This looks like a ${doc.what} for ${doc.name}, but the reading was not clear enough to change the register.`, client || (hits[0] && clientRow(kit, hits[0].client_id)));
+  const ids = Object.fromEntries(doc.ids), identity = Object.fromEntries(Object.entries({ ...doc.fill, ...doc.inc }).filter(([k]) => IDENT.includes(k)));
+  let found = findIndividuals(kit, entity, { ...ids, name: doc.name });
+  if (!found.length && client) { // the old, looser match, among the people already on this client's file
+    const pool = kit.sql.all("SELECT i.* FROM individuals i JOIN client_people p ON p.individual_id = i.id WHERE p.client_id = ?", client.id);
+    found = pool.filter((i) => sameName(i.name, doc.name));
+  }
+  if (found.length > 1) return unsure(`Read a ${doc.what} for ${doc.name}, but ${found.length} people on the register match. Open it and choose the right one.`, client);
+  const ind = found[0], links = ind ? kit.sql.all("SELECT * FROM client_people WHERE individual_id = ?", ind.id) : [];
+  if (confidence != null && confidence < LOW) return unsure(`This looks like a ${doc.what} for ${doc.name}, but the reading was not clear enough to change the register.`, client || (links[0] && clientRow(kit, links[0].client_id)));
   const expires = doc.inc[doc.expiry] || null, until = expires ? `, valid to ${expires}` : "";
-  if (hits.length) { // the same person may sit on more than one client file: a matching document number updates each
-    for (const p of hits) { const set = merged(p, doc.inc, doc.expiry, doc.fill); if (Object.keys(set).length) kit.update("client-people", p.id, set); }
-    client ??= clientRow(kit, hits[0].client_id);
-    return { summary: `Updated ${hits[0].name} (${client.name}) from the ${doc.what}${until}.`, ref_type: "client", ref_id: client.id, expires, links: [clientGo(client)] };
+  if (ind) {
+    const set = merged(ind, Object.fromEntries(Object.entries(doc.inc).filter(([k]) => IDENT.includes(k))), doc.expiry, Object.fromEntries(Object.entries(doc.fill).filter(([k]) => IDENT.includes(k))));
+    if (Object.keys(set).length) kit.update("individuals", ind.id, set);
+    if (client && !links.some((l) => l.client_id === client.id)) kit.create("client-people", { client_id: client.id, individual_id: ind.id, role: doc.role || "other", position: doc.fill?.position });
+    else if (doc.fill?.position) for (const l of links.filter((l) => !l.position && (!client || l.client_id === client.id))) kit.update("client-people", l.id, { position: doc.fill.position });
+    client ??= links[0] ? clientRow(kit, links[0].client_id) : null;
+    const many = new Set([...links.map((l) => l.client_id), client?.id].filter(Boolean)).size;
+    return { summary: `Updated ${ind.name}${many > 1 ? ` (on ${many} companies)` : client ? ` (${client.name})` : ""} from the ${doc.what}${until}.`, ref_type: client ? "client" : "individual", ref_id: client ? client.id : ind.id, expires,
+      links: [personGo(ind), ...(client ? [clientGo(client)] : [])] };
   }
   const fresh = !client;
   if (fresh) client = kit.create("clients", { entity, type: "individual", name: doc.name, status: "prospect", country: doc.fill?.nationality });
-  kit.create("client-people", { client_id: client.id, name: doc.name, role: fresh ? "individual" : doc.role || "other", ...doc.fill, ...doc.inc });
+  const link = kit.create("client-people", { client_id: client.id, name: doc.name, role: fresh ? "individual" : doc.role || "other", position: doc.fill?.position, ...identity });
   return { summary: fresh ? `No client matched, so a new individual client file was opened for ${doc.name} from the ${doc.what}${until}. Check it does not belong to an existing client.`
-    : `Added ${doc.name} to ${client.name} from the ${doc.what}${until}.`, ref_type: "client", ref_id: client.id, expires, review: fresh, links: [clientGo(client)] };
+    : `Added ${doc.name} to ${client.name} from the ${doc.what}${until}.`, ref_type: "client", ref_id: client.id, expires, review: fresh, links: [personGo({ id: link.individual_id, name: doc.name }), clientGo(client)] };
 }
 
 const INTAKE = {
@@ -206,11 +247,12 @@ const INTAKE = {
       const set = merged(c, {}, "licence_expiry", { legal_form: f.legal_form, authority: f.authority, licence_no: mine ? null : f.registration_no });
       if (Object.keys(set).length) c = kit.update("clients", c.id, set);
       if (total > 100.01) return unsure(`The shares read from the papers for ${c.name} add up to ${total}%, so no owners were recorded. Open it and enter them by hand.`, c);
-      const people = kit.sql.all("SELECT * FROM client_people WHERE client_id = ?", c.id);
+      const people = kit.sql.all("SELECT * FROM client_people WHERE client_id = ? AND holder_client_id IS NULL", c.id);
       const plan = holders.map((h) => ({ h, pct: h.share_pct == null ? null : kit.round2(h.share_pct), p: people.find((p) => (key(h.passport_no) && key(p.passport_no) === key(h.passport_no)) || sameName(p.name, h.name)) }));
       for (const { p, pct } of plan) if (p && pct != null && p.share_pct != null && p.share_pct !== pct) kit.update("client-people", p.id, { share_pct: null }); // clear first, so moving shares between owners never passes 100% on the way
       for (const { h, p, pct } of plan) {
-        if (p) { const s = merged(p, {}, "passport_expiry", { nationality: h.nationality, passport_no: h.passport_no }); if (pct != null) s.share_pct = pct; if (p.role === "other" && ROLES.includes(h.role)) s.role = h.role;
+        if (p) { const s = merged(p, {}, "passport_expiry", { nationality: h.nationality, passport_no: h.passport_no }); if (pct != null) s.share_pct = pct;
+          if (ROLES.includes(h.role) && !rolesOf(p).includes(h.role)) s.roles = [...rolesOf(p).filter((r) => r !== "other"), h.role];
           if (Object.keys(s).length) kit.update("client-people", p.id, s); }
         else kit.create("client-people", { client_id: c.id, name: h.name, role: ROLES.includes(h.role) ? h.role : pct ? "shareholder" : "manager", share_pct: pct, nationality: h.nationality, passport_no: h.passport_no });
       }
@@ -244,19 +286,34 @@ function publicUpload(kit, link, req) {
   return kit.ok({ received: { name: blob.name, as: said }, ...view() }, 201);
 }
 
+// ---------- one person's sheet: every company and role, their documents' dates, and what they ultimately own ----------
+function personSheet(kit, id) {
+  const ind = kit.sql.all("SELECT * FROM individuals WHERE id = ?", +id)[0];
+  if (!ind || !kit.mine.includes(ind.entity)) kit.fail(404, "Not found");
+  const roles = kit.sql.all("SELECT p.*, c.name AS client_name, c.status AS client_status FROM client_people p JOIN clients c ON c.id = p.client_id WHERE p.individual_id = ? ORDER BY c.name", ind.id)
+    .map((p) => ({ id: p.id, client_id: p.client_id, client_name: p.client_name, client_status: p.client_status, roles: rolesOf(p), position: p.position, share_pct: p.share_pct, signing: p.signing, start_date: p.start_date, end_date: p.end_date }));
+  const owns = [...new Set(kit.sql.all("SELECT id FROM clients WHERE entity = ? AND type = 'company'", ind.entity).map((c) => c.id))]
+    .map((cid) => ({ cid, o: beneficialOwners(kit, cid).find((o) => o.individual_id === ind.id) })).filter((x) => x.o && x.o.through.length)
+    .map(({ cid, o }) => ({ client_id: cid, client_name: kit.sql.all("SELECT name FROM clients WHERE id = ?", cid)[0].name, pct: o.pct, through: o.through }));
+  return { person: ind, roles, indirect: owns, dated_items: kit.sql.all("SELECT * FROM dated_items WHERE status = 'active' AND ref_type = 'individual' AND ref_id = ? ORDER BY expires", ind.id).map((d) => ({ ...d, days_left: daysLeft(kit, d.expires) })) };
+}
+
 // ---------- one client's sheet ----------
 function sheet(kit, id) {
   const c = clientRow(kit, id), def = kit.REGISTRY.RESOURCES;
-  const people = kit.sql.all("SELECT * FROM client_people WHERE client_id = ? ORDER BY share_pct IS NULL, share_pct DESC, name", c.id);
+  const people = kit.sql.all("SELECT * FROM client_people WHERE client_id = ? ORDER BY share_pct IS NULL, share_pct DESC, name", c.id).map((p) => ({ ...p, roles: rolesOf(p),
+    elsewhere: p.individual_id ? kit.sql.all("SELECT x.client_id, x.roles, x.role, x.share_pct, xc.name AS client_name FROM client_people x JOIN clients xc ON xc.id = x.client_id WHERE x.individual_id = ? AND x.client_id <> ?", p.individual_id, c.id)
+      .map((x) => ({ client_id: x.client_id, client_name: x.client_name, roles: rolesOf(x), share_pct: x.share_pct })) : [] }));
+  const iids = people.map((p) => p.individual_id).filter(Boolean);
   const pipes = Object.entries(kit.PIPELINES).filter(([, p]) => kit.has(p.area)).map(([k]) => k);
   const deals = kit.sql.all(`SELECT id, ref, pipeline, stage, title, value, currency, next_action, next_date, closed_at FROM deals WHERE client_id = ? AND pipeline IN (${marks(pipes)}) ORDER BY closed_at IS NOT NULL, id DESC`, c.id, ...pipes)
     .map((d) => ({ ...d, pipeline_name: kit.PIPELINES[d.pipeline]?.name, area: kit.PIPELINES[d.pipeline]?.area }));
   const pids = people.map((p) => p.id), dids = deals.map((d) => d.id);
-  return { client: { ...c, required_docs: requiredDocs(c) }, people, ownership: kit.round2(people.reduce((s, p) => s + (p.share_pct || 0), 0)),
+  return { client: { ...c, required_docs: requiredDocs(c) }, people, owners: beneficialOwners(kit, c.id), companies: kit.sql.all("SELECT id, name FROM clients WHERE entity = ? AND type = 'company' AND id <> ? ORDER BY name", c.entity, c.id), ownership: kit.round2(people.reduce((s, p) => s + (p.share_pct || 0), 0)),
     kyc: kit.sql.all("SELECT * FROM client_kyc WHERE client_id = ? ORDER BY id DESC", c.id).map((k) => ({ ...k, checks: jsonList(k.checks) || [] })), kyc_checks: KYC_CHECKS,
     checklist: checklist(kit, c), doc_options: Object.entries(DOCS).filter(([k]) => k !== "other").map(([k, d]) => ({ key: k, label: d.label })),
     files: kit.sql.all(`SELECT id, name, kind, blob_id, status, expires, summary, source, created_at FROM files WHERE ref_type = 'client' AND ref_id = ? AND area IN (${marks(kit.areas)}) ORDER BY id DESC`, c.id, ...kit.areas),
-    dated_items: kit.sql.all(`SELECT * FROM dated_items WHERE status = 'active' AND ((ref_type = 'client' AND ref_id = ?) OR (ref_type = 'client_person' AND ref_id IN (${marks(pids)}))) ORDER BY expires`, c.id, ...pids)
+    dated_items: kit.sql.all(`SELECT * FROM dated_items WHERE status = 'active' AND ((ref_type = 'client' AND ref_id = ?) OR (ref_type = 'client_person' AND ref_id IN (${marks(pids)})) OR (ref_type = 'individual' AND ref_id IN (${marks(iids)}))) ORDER BY expires`, c.id, ...pids, ...iids)
       .map((d) => ({ ...d, days_left: daysLeft(kit, d.expires) })),
     deals, tasks: kit.sql.all(`SELECT * FROM tasks WHERE (ref_type = 'client' AND ref_id = ?) OR (ref_type = 'deal' AND ref_id IN (${marks(dids)})) ORDER BY status DESC, due IS NULL, due, position LIMIT 300`, c.id, ...dids),
     links: kit.sql.all("SELECT l.id, l.label, l.expires, l.uses, l.max_uses, l.active, cl.docs, cl.created_at FROM client_links cl JOIN links l ON l.id = cl.link_id WHERE cl.client_id = ? ORDER BY l.id DESC LIMIT 20", c.id)
@@ -282,10 +339,15 @@ CREATE TABLE IF NOT EXISTS client_links (id INTEGER PRIMARY KEY AUTOINCREMENT, e
 CREATE TABLE IF NOT EXISTS client_uploads (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, client_id INTEGER NOT NULL, link_id INTEGER, file_id INTEGER NOT NULL, doc TEXT, name TEXT, created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS service_partners (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'other', jurisdiction TEXT, contact_name TEXT, email TEXT, phone TEXT,
   website TEXT, services TEXT, terms TEXT, status TEXT NOT NULL DEFAULT 'active', notes TEXT, created_at TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS individuals (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, name TEXT NOT NULL, nationality TEXT, dob TEXT, passport_no TEXT, passport_expiry TEXT, emirates_id TEXT,
+  emirates_id_expiry TEXT, visa_no TEXT, visa_expiry TEXT, email TEXT, phone TEXT, pep INTEGER NOT NULL DEFAULT 0, notes TEXT, created_at TEXT, updated_at TEXT);
+CREATE INDEX IF NOT EXISTS individuals_entity ON individuals (entity, name);
 CREATE INDEX IF NOT EXISTS client_people_client ON client_people (client_id);
 CREATE INDEX IF NOT EXISTS client_kyc_client ON client_kyc (client_id, id);
 CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
 `,
+
+  columns: { client_people: { individual_id: "INTEGER", roles: "TEXT", signing: "TEXT", holder_client_id: "INTEGER", start_date: "TEXT", end_date: "TEXT" } }, // 8 Dec: one person, many companies
 
   resources: {
     clients: { fields: ["entity", "type", "name", "trade_name", "licence_no", "authority", "legal_form", "activity", "licence_issue", "licence_expiry", "establishment_card", "establishment_expiry", "tenancy_ref", "tenancy_expiry",
@@ -344,15 +406,24 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
         },
       } },
 
-    "client-people": { table: "client_people", fields: ["entity", "client_id", "name", "role", "position", "share_pct", "ubo", "pep", "nationality", "dob", "passport_no", "passport_expiry", "emirates_id", "emirates_id_expiry",
-        "visa_no", "visa_expiry", "email", "phone", "notes"],
-      required: ["client_id", "name"], order: "client_id, share_pct IS NULL, share_pct DESC, name", enums: { role: ROLES }, dates: ["dob", "passport_expiry", "emirates_id_expiry", "visa_expiry"], numbers: ["client_id", "share_pct"],
-      bools: ["ubo", "pep"], filters: ["client_id", "role"], search: ["name", "passport_no", "emirates_id"], defaults: { role: "other" },
+    "client-people": { table: "client_people", fields: ["entity", "client_id", "individual_id", "holder_client_id", "name", "role", "roles", "position", "share_pct", "signing", "start_date", "end_date", "ubo", "pep",
+        "nationality", "dob", "passport_no", "passport_expiry", "emirates_id", "emirates_id_expiry", "visa_no", "visa_expiry", "email", "phone", "notes"],
+      required: ["client_id"], order: "client_id, share_pct IS NULL, share_pct DESC, name", enums: { role: ROLES }, dates: ["dob", "passport_expiry", "emirates_id_expiry", "visa_expiry", "start_date", "end_date"],
+      numbers: ["client_id", "share_pct", "individual_id", "holder_client_id"], json: ["roles"], bools: ["ubo", "pep"], filters: ["client_id", "role", "individual_id", "holder_client_id"], search: ["name", "passport_no", "emirates_id"], defaults: { role: "other" },
+      shape: (rec) => ({ ...rec, roles: rolesOf({ ...rec, roles: rec.roles }) }), go: (r) => `#/clients/Clients?id=${r.client_id}`,
       redact: ["passport_no", "emirates_id", "visa_no", "dob"], // ID numbers stay out of the history
       prepare(kit, row, before) {
         if (before) delete row.client_id;
         const c = clientRow(kit, before?.client_id ?? row.client_id ?? kit.fail(400, "client is needed"));
         if (!before) row.entity = c.entity;
+        // roles: a person can be shareholder, manager and signatory at once; `role` keeps the first, for older screens
+        if (row.roles !== undefined && row.roles !== null) {
+          const list = [...new Set((jsonList(row.roles) ?? String(row.roles).split(",")).map((r) => String(r).trim().toLowerCase()).filter(Boolean))];
+          const bad = list.filter((r) => !ROLES.includes(r)); if (bad.length) kit.fail(400, `Roles must be from: ${ROLES.join(", ")} (not ${bad.join(", ")})`);
+          row.roles = JSON.stringify(list); if (list.length) row.role = list[0];
+        } else if (row.role !== undefined) row.roles = JSON.stringify([row.role, ...(before ? rolesOf(before).filter((r) => r !== row.role) : [])]);
+        else if (!before) row.roles = JSON.stringify([row.role || "other"]);
+        if (row.start_date && row.end_date && row.end_date < row.start_date) kit.fail(400, "The role cannot end before it started");
         if ("share_pct" in row && row.share_pct != null) {
           if (row.share_pct < 0 || row.share_pct > 100) kit.fail(400, "A share is between 0 and 100 percent");
           row.share_pct = kit.round2(row.share_pct);
@@ -360,13 +431,47 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
           if (total > 100) kit.fail(400, `The shares would add up to ${total}%. Lower another owner's share first.`);
           if (row.ubo === undefined && row.share_pct >= 25) row.ubo = 1; // 25% or more makes a beneficial owner
         }
+        const holder = row.holder_client_id !== undefined ? row.holder_client_id : before?.holder_client_id;
+        if (holder) { // a company holding shares in another: the beneficial owners are traced through it
+          const h = clientRow(kit, holder, c.entity);
+          if (h.id === c.id) kit.fail(400, "A company cannot hold shares in itself");
+          if (h.type !== "company") kit.fail(400, "A shareholder that is a company must be a company client");
+          row.name = h.name; row.individual_id = null;
+        } else {
+          // the person: the one record on this entity's register (found by ID number or exact name), created if new
+          const given = Object.fromEntries(IDENT.filter((f) => row[f] !== undefined).map((f) => [f, row[f]]));
+          let ind = row.individual_id ? kit.sql.all("SELECT * FROM individuals WHERE id = ? AND entity = ?", row.individual_id, c.entity)[0] || kit.fail(400, "That person is not on this entity's register")
+            : before?.individual_id ? kit.sql.all("SELECT * FROM individuals WHERE id = ?", before.individual_id)[0] : null;
+          if (!ind) { const f = findIndividuals(kit, c.entity, { ...(before || {}), ...given }); if (f.length === 1) ind = f[0]; }
+          if (ind) { const set = Object.fromEntries(Object.entries(given).filter(([f, v]) => String(ind[f] ?? "") !== String(v ?? ""))); if (Object.keys(set).length) ind = kit.update("individuals", ind.id, set); }
+          else { const base = Object.fromEntries(IDENT.map((f) => [f, given[f] ?? before?.[f]]).filter(([, v]) => v != null && v !== ""));
+            ind = kit.create("individuals", { entity: c.entity, ...base, name: base.name || kit.fail(400, "A name is needed") }); }
+          row.individual_id = ind.id;
+          for (const f of IDENT) row[f] = f === "pep" ? ind.pep || 0 : ind[f] ?? null;
+          if (kit.sql.all("SELECT 1 FROM client_people WHERE client_id = ? AND individual_id = ? AND id <> ?", c.id, ind.id, before?.id ?? 0).length)
+            kit.fail(409, `${ind.name} is already on ${c.name}: add the role to that entry instead`);
+        }
+      },
+      after(kit, rec) { if (rec.individual_id) closeDates(kit, "client_person", rec.id); }, // a person's dates are tracked once, on the person
+      beforeDelete: (kit, rec) => closeDates(kit, "client_person", rec.id) },
+
+    individuals: { fields: ["entity", ...IDENT, "notes"], required: ["name"], order: "name", dates: ["dob", "passport_expiry", "emirates_id_expiry", "visa_expiry"], bools: ["pep"],
+      search: ["name", "passport_no", "emirates_id"], redact: ["passport_no", "emirates_id", "visa_no", "dob"], go: (r) => `#/clients/People?id=${r.id}`,
+      shape: (rec, kit) => ({ ...rec, companies: kit.sql.all("SELECT COUNT(DISTINCT client_id) AS n FROM client_people WHERE individual_id = ?", rec.id)[0].n }),
+      prepare(kit, row, before) {
+        const entity = before?.entity ?? row.entity;
+        for (const f of ["passport_no", "emirates_id"]) if (row[f] && kit.sql.all(`SELECT id, ${f} AS v FROM individuals WHERE entity = ? AND ${f} IS NOT NULL`, entity).some((i) => i.id !== before?.id && key(i.v) === key(row[f])))
+          kit.fail(409, `Another person on the register already has that ${f === "passport_no" ? "passport" : "Emirates ID"} number`);
       },
       after(kit, rec, before) {
-        const c = kit.sql.all("SELECT name, entity FROM clients WHERE id = ?", rec.client_id)[0];
         for (const [kind, f, what, ref] of PERSON_DATES) if (!before || before[f] !== rec[f] || before.name !== rec.name || before[ref] !== rec[ref])
-          track(kit, { entity: rec.entity, kind, title: `${what}: ${rec.name} (${c.name})`, expires: rec[f], ref_type: "client_person", ref_id: rec.id, reference: rec[ref] });
+          track(kit, { entity: rec.entity, kind, title: `${what}: ${rec.name}`, expires: rec[f], ref_type: "individual", ref_id: rec.id, reference: rec[ref] });
+        if (before) mirror(kit, rec);
       },
-      beforeDelete: (kit, rec) => closeDates(kit, "client_person", rec.id) },
+      beforeDelete(kit, rec) {
+        if (kit.sql.all("SELECT 1 FROM client_people WHERE individual_id = ? LIMIT 1", rec.id).length) kit.fail(409, "This person still holds a role on a company. Remove the roles first.");
+        closeDates(kit, "individual", rec.id);
+      } },
 
     "client-kyc": { table: "client_kyc", fields: ["entity", "client_id", "risk", "status", "checks", "reviewed_on", "next_review", "reviewer_id", "notes"], required: ["client_id"], order: "id DESC", remove: ["owner"],
       enums: { risk: ["low", "medium", "high"], status: ["in-progress", "approved", "declined"] }, dates: ["reviewed_on", "next_review"], numbers: ["client_id", "reviewer_id"], json: ["checks"], filters: ["client_id", "status", "risk"],
@@ -398,6 +503,7 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
 
   routes: {
     "client-sheet": (kit, { m, id }) => (m === "GET" && id ? kit.ok(sheet(kit, id)) : kit.fail(405, "Not supported")),
+    "person-sheet": (kit, { m, id }) => (m === "GET" && id ? kit.ok(personSheet(kit, id)) : kit.fail(405, "Not supported")),
     "client-renewals": (kit, { m, id, sub, body, q }) => {
       if (m === "GET") {
         const days = Math.max(1, Math.min(+q.days || 90, 730)), items = renewalRows(kit, kit.addDays(kit.today, days), kit.scope), n = (a, b) => items.filter((i) => i.days_left >= a && i.days_left <= b).length;
@@ -405,12 +511,12 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
       }
       if (m === "POST" && id && sub === "renew") { // a new date goes on the client or person, and the tracked item follows; no date just marks it renewed
         kit.canWrite();
-        const item = kit.sql.all("SELECT * FROM dated_items WHERE id = ? AND ref_type IN ('client', 'client_person')", +id)[0];
+        const item = kit.sql.all("SELECT * FROM dated_items WHERE id = ? AND ref_type IN ('client', 'client_person', 'individual')", +id)[0];
         if (!item || !kit.mine.includes(item.entity)) kit.fail(404, "Not found");
         if (!body.expires) return kit.ok({ item: kit.update("dated-items", item.id, { status: "renewed" }) });
         if (!kit.isDate(body.expires) || body.expires <= item.expires) kit.fail(400, "The new date must be later than the one it replaces");
         const f = (item.ref_type === "client" ? CLIENT_DATES : PERSON_DATES).find((x) => x[0] === item.kind)?.[1];
-        if (f) kit.update(item.ref_type === "client" ? "clients" : "client-people", item.ref_id, { [f]: body.expires }); else kit.update("dated-items", item.id, { expires: body.expires });
+        if (f) kit.update({ client: "clients", client_person: "client-people", individual: "individuals" }[item.ref_type], item.ref_id, { [f]: body.expires }); else kit.update("dated-items", item.id, { expires: body.expires });
         return kit.ok({ item: kit.sql.all("SELECT * FROM dated_items WHERE id = ?", item.id)[0] });
       }
       kit.fail(405, "Not supported");
@@ -517,7 +623,10 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
     const out = [];
     for (const c of kit.sql.all(`SELECT id, name, trade_name, licence_no, status, entity FROM clients WHERE entity IN (${kit.marks}) AND (name LIKE ? OR trade_name LIKE ? OR licence_no LIKE ?) LIMIT 8`, ...kit.mine, like, like, like))
       out.push({ type: "Client", title: c.name, sub: [c.licence_no, c.status].filter(Boolean).join(" · "), entity: c.entity, go: `#/clients/Clients?id=${c.id}` });
-    for (const p of kit.sql.all(`SELECT p.name, p.role, p.entity, c.id AS client_id, c.name AS client FROM client_people p JOIN clients c ON c.id = p.client_id WHERE p.entity IN (${kit.marks}) AND (p.name LIKE ? OR p.passport_no LIKE ? OR p.emirates_id LIKE ?) LIMIT 8`, ...kit.mine, like, like, like))
+    for (const i of kit.sql.all(`SELECT i.id, i.name, i.entity, (SELECT group_concat(c.name, ', ') FROM client_people p JOIN clients c ON c.id = p.client_id WHERE p.individual_id = i.id) AS companies FROM individuals i
+        WHERE i.entity IN (${kit.marks}) AND (i.name LIKE ? OR i.passport_no LIKE ? OR i.emirates_id LIKE ?) LIMIT 8`, ...kit.mine, like, like, like))
+      out.push({ type: "Person", title: i.name, sub: i.companies || "no company yet", entity: i.entity, go: `#/clients/People?id=${i.id}` });
+    for (const p of kit.sql.all(`SELECT p.name, p.role, p.entity, c.id AS client_id, c.name AS client FROM client_people p JOIN clients c ON c.id = p.client_id WHERE p.individual_id IS NULL AND p.entity IN (${kit.marks}) AND (p.name LIKE ? OR p.passport_no LIKE ? OR p.emirates_id LIKE ?) LIMIT 8`, ...kit.mine, like, like, like))
       out.push({ type: "Client person", title: p.name, sub: `${p.role} · ${p.client}`, entity: p.entity, go: `#/clients/Clients?id=${p.client_id}` });
     for (const p of kit.sql.all(`SELECT name, kind, jurisdiction, entity FROM service_partners WHERE entity IN (${kit.marks}) AND name LIKE ? LIMIT 5`, ...kit.mine, like))
       out.push({ type: "Partner", title: p.name, sub: [p.kind, p.jurisdiction].filter(Boolean).join(" · "), entity: p.entity, go: "#/clients/Partners" });
@@ -563,5 +672,5 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
       kit.create("client-people", { client_id: t.id, name: "Sample Director", role: "director", share_pct: 100, nationality: "Sampleland" });
     }
   },
-  exportTables: ["clients", "client_people", "client_kyc", "client_links", "client_uploads", "service_partners"],
+  exportTables: ["clients", "individuals", "client_people", "client_kyc", "client_links", "client_uploads", "service_partners"],
 };
