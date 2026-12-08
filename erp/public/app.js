@@ -70,6 +70,19 @@ function assistant() {
   box.ondragover = (e) => { e.preventDefault(); box.classList.add("over"); }; box.ondragleave = () => box.classList.remove("over");
   box.ondrop = (e) => { e.preventDefault(); box.classList.remove("over"); if (e.dataTransfer.files.length) add([...e.dataTransfer.files]); };
   form.elements.text.onpaste = (e) => { const pics = [...(e.clipboardData?.files || [])]; if (pics.length) { e.preventDefault(); add(pics.map((f, i) => f.name && f.name !== "image.png" ? f : new File([f], `Screenshot ${new Date().toISOString().slice(0, 16).replace("T", " ")}${pics.length > 1 ? ` ${i + 1}` : ""}.png`, { type: f.type }))); } };
+  /** Buttons for the AI's question: one tap sends that answer; with several allowed, tap them and press Send. "Something else" opens the box. */
+  const choiceCard = ({ options, multiple }) => {
+    const picked = new Set(), card = $("div", { className: "choices" });
+    const sendText = (t) => { card.querySelectorAll("ui5-button").forEach((b) => (b.disabled = true)); form.elements.text.value = t; form.requestSubmit(); };
+    const go = setAttr($("ui5-button", { textContent: "Send", onclick: () => picked.size && sendText([...picked].join("; ")) }), { design: "Emphasized" });
+    for (const o of options) {
+      const b = setAttr($("ui5-button", { textContent: o, onclick: () => { if (!multiple) return sendText(o); picked.has(o) ? picked.delete(o) : picked.add(o); b.setAttribute("design", picked.has(o) ? "Emphasized" : "Default"); go.disabled = !picked.size; } }), { design: "Default" });
+      card.append(b);
+    }
+    card.append(setAttr($("ui5-button", { textContent: "Something else", onclick: () => form.elements.text.focus() }), { design: "Transparent" }));
+    if (multiple) { go.disabled = true; card.append(go); }
+    return card;
+  };
   const askQuestions = async () => { // the Desk's open questions show at the top of the chat when it opens
     try { const { questions } = await api("GET", "questions"); chat.querySelector(".qs")?.remove();
       if (questions.length) { const { questionCard } = await import("/views/home.js");
@@ -90,6 +103,7 @@ function assistant() {
       if (sending.length) wait.textContent = "Reading and working…";
       const r = await api("POST", "assistant", { text, history, files: ids, entity: state.entity || undefined });
       wait.remove(); say("assistant", r.reply, r.usage?.cost != null ? $("span", { className: "cost", textContent: `About US$${r.usage.cost < 0.01 ? r.usage.cost.toFixed(4) : r.usage.cost.toFixed(2)} of AI use` }) : null);
+      if (r.choices?.options?.length) chat.append(choiceCard(r.choices));
       for (const s of r.steps || []) chat.append(stepCard(s));
       chat.scrollTop = chat.scrollHeight;
       const sent = sending.length ? `${text || "File these."}\n(attached: ${(r.files || []).map((f) => `${f.name}, Desk file ${f.file_id}`).join("; ")})` : text;

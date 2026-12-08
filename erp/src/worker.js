@@ -8,7 +8,8 @@ import { accessEmail } from "./access.js";
 import { migrate, handle, handlePublic, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError, makeKit } from "./core.js";
 import { snapshot, makeBackup, prune, listBackups, readManifest, readBackup, restoreRows, checkCounts, backupKeys, tablesOf, logBackup, lastLog, LOG_SCHEMA } from "./backup.js";
 import { runJobs, runOutbox, runAssistant, runEmail } from "./jobs.js";
-import { replyMime, MAX_MAIL } from "./mail.js";
+import { replyMime, newMime, MAX_MAIL } from "./mail.js";
+import { dueReminders, sentReminder, reminderText } from "./modules/reminders.js";
 import { EmailMessage } from "cloudflare:email";
 import { claude } from "./ai.js";
 
@@ -46,7 +47,26 @@ export class ErpStore extends DurableObject {
   }
   public(token, req) { return this.guard((sql) => handlePublic(sql, token, req, this.opts())); }
   /** The queue: Claude jobs, then anything waiting to be sent out. */
-  async work() { await runJobs({ tx: this.tx, ai: claude(this.env), opts: this.opts() }); await runOutbox({ tx: this.tx, env: this.env }); }
+  async work() { await runJobs({ tx: this.tx, ai: claude(this.env), opts: this.opts() }); await runOutbox({ tx: this.tx, env: this.env }); await this.sendReminders(); }
+  /** Email reminders that are due (src/modules/reminders.js). Without the SEND_EMAIL binding they wait, and the screen says sending is off. */
+  async sendReminders() {
+    const on = !!this.env.SEND_EMAIL, from = this.env.REMINDER_FROM || "desk@in.shortlist.ae";
+    const due = this.tx((sql) => {
+      sql.run("INSERT INTO settings (entity, key, value, updated_at) VALUES ('*', 'reminders.sending', ?, ?) ON CONFLICT (entity, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", JSON.stringify(on ? `on:${from}` : "off"), new Date().toISOString());
+      if (!on || testKey(this.env)) return [];
+      const list = dueReminders(sql);
+      for (const r of list) sql.run("UPDATE reminders SET status = 'sending', updated_at = ? WHERE id = ?", new Date().toISOString(), r.id); // claimed: a second check does not send it twice
+      return list;
+    });
+    for (const r of due) {
+      const results = [];
+      for (const to of r.recipients.split(",").filter(Boolean)) {
+        try { await this.env.SEND_EMAIL.send(new EmailMessage(from, to, newMime({ from, to, subject: r.title, text: reminderText(r) }))); results.push({ to, ok: true }); }
+        catch (e) { results.push({ to, ok: false, error: String(e?.message || e) }); }
+      }
+      this.tx((sql) => sentReminder(sql, r, results));
+    }
+  }
   /** The daily round: house agents, then the queue. */
   async tick() { this.tx((sql) => runAgents(sql, { test: !!testKey(this.env) })); await this.work(); }
   /** An email to the Desk (see mail.js). Returns the reply to send, or null. */
@@ -225,10 +245,10 @@ export default {
       throw e;
     }
   },
-  /** 03:00 UTC: the daily round. Every hour: the backup check (a backup if the last good one is over 22 hours old, a weekly restore drill). */
+  /** 03:00 UTC: the daily round. Every 15 minutes: due email reminders, and the backup check (a backup if the last good one is over 22 hours old, a weekly restore drill). */
   async scheduled(event, env, ctx) {
     const store = storeOf(env);
-    ctx.waitUntil(event.cron === "0 3 * * *" ? store.tick() : store.hourly());
+    ctx.waitUntil(event.cron === "0 3 * * *" ? store.tick() : Promise.all([store.hourly(), store.sendReminders()]));
   },
   /** Email Routing sends mail for the Desk's address here. Unknown or unverified senders get no answer at all. */
   async email(message, env) {

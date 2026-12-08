@@ -57,3 +57,19 @@ Restore: Admin → Backups → pick a day → Restore (owners only; type the bac
 data is taken first, so a restore can itself be undone). Outside the Desk: download the backup's folder from R2
 (`desk/live/<date>/`), then `BACKUP_KEY='…' node erp/scripts/backup-open.mjs <folder> desk.sqlite` builds a full copy of the
 database. Saved passwords in the Vault stay sealed with the Desk's vault key in any backup.
+
+## Email reminders (about 5 minutes, plus one click per person)
+
+The Desk sends reminders set in Reminders or by asking the Desk ("remind me and Sara on the 25th every month at 10:00 to file VAT").
+They go out through Cloudflare Email Routing, from `desk@in.shortlist.ae`. Until steps 1-2 are done, reminders are kept and go out
+once sending works (the Reminders screen shows "NOT SENT" with the reason for any address that failed).
+
+1. Cloudflare (Shortlist account) → **shortlist.ae** → **Email** → **Email Routing**. If it is not on yet, follow "Email the Desk"
+   above: use the subdomain **`in`** (Settings → Subdomains), never the main shortlist.ae if company mailboxes are elsewhere.
+2. Email Routing → **Destination addresses** → **Add destination address** for every address that should receive reminders
+   (yours, each staff member's). Cloudflare emails each one a link; it works once that link is clicked. Cloudflare only lets the
+   Desk send to verified addresses.
+3. Nothing to re-deploy. Make a reminder for a few minutes ahead and press **Send now** to test.
+
+Reminders to clients (outside addresses) also need their address verified this way, which is not practical for many clients.
+For those, a sending service can be connected later (Cloudflare's own Email Service where the account has it, or a provider key).

@@ -61,3 +61,11 @@ export function replyMime({ from, to, subject, inReplyTo, references, text }) {
 }
 
 export const mailKey = (mail, raw) => mail.messageId || `sha:${createHash("sha256").update(raw).digest("hex")}`;
+
+/** A new plain-text message from the Desk (reminders). */
+export function newMime({ from, to, subject, text }) {
+  const subj = String(subject || "Reminder").replace(/[\r\n]+/g, " ").slice(0, 200), domain = String(from).split("@")[1] || "desk.local";
+  const head = [`From: The Desk <${from}>`, `To: <${to}>`, `Subject: ${encWord(subj)}`, `Message-ID: <${randomBytes(12).toString("hex")}@${domain}>`, `Date: ${new Date().toUTCString()}`,
+    "MIME-Version: 1.0", "Auto-Submitted: auto-generated", "Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: base64"];
+  return `${head.join("\r\n")}\r\n\r\n${Buffer.from(text, "utf8").toString("base64").replace(/.{76}/g, "$&\r\n")}\r\n`;
+}

@@ -391,3 +391,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     proposes a new sub-head under the right group, approved in Approvals. Order of work: first a daily encrypted backup of the
     live Desk, then Client books; later bank matching, VAT201, year-end close and IFRS statements, UAE e-invoicing through an
     accredited provider, and a first-quarter parallel run.
+127. **Email reminders from Ask the Desk** (owners, 2026-12-08: "schedule reminders sent to email from the chat bot... which email
+    address... if anything is missed it can quiz or give multiple options"). Reminders screen + chat steps `reminder.create` (Desk
+    people, runs at once) and `reminder.external` (outside addresses, waits for an owner). Once or repeating (daily, weekdays Mon-Fri,
+    weekly, monthly, yearly, until a date), in Dubai or Pakistan time. Sent through Cloudflare Email Routing from desk@in.shortlist.ae
+    (verified addresses only). The chat asks with tap-to-answer buttons (tool `offer_choices`) when who / when / which is missing.

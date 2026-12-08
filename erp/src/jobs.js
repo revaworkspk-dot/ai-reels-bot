@@ -109,6 +109,8 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     `Each further way into an account is a sign-in step: POST /api/vault-factors {item_id, kind, detail, holder_id, secret}, PATCH /api/vault-factors/<id>. Kinds: otp_email (detail = the address the code goes to), otp_sms (detail = the phone number), authenticator (detail = which app, whose phone), push (approve on a phone app such as UAE Pass or the bank's app), passkey (which device or key), security_question (detail = the question, secret = the answer), memorable (detail = what the site calls it, secret = the word or phrase), pin (detail = what it is for, secret = the PIN), recovery_codes (secret = the codes), account_id (detail = what the site calls it, secret = the number), recovery_contact (detail = the address or number), other. holder_id is the Desk user whose inbox, phone or device it is (look people up with GET /api/users).\n` +
     `For a well-known authority, free zone or bank (FTA, MOHRE, ICP, GDRFA, UAE Pass, DMCC, IFZA, Emirates NBD...) set provider and leave url out: the Desk fills the official site. For anything else, ask for the address if it was not given.\n` +
     `When adding a login: check it is not already there, save what the person said (main password as secret, each other way in as a step), set login_type, and look at "missing" in the answer: if anything usual for that type is not recorded and the person did not say it does not apply, end by asking one short question listing those items (e.g. "Does it also use a memorable word, security questions or a PIN?"). Do not guess or make up any value. Every password, answer, PIN, phrase, code or customer number goes only in "secret": never in notes or detail, and never repeat one in your answer. You can never see a stored secret.\n` +
+    `When something you need is missing or unclear and there are likely answers (who, when, which client, which of several matches), call offer_choices with 2 to 6 short options instead of asking in prose; ask one thing at a time.\n` +
+    `Reminders by email: reminder.create (Desk people; runs at once) or reminder.external (anyone else; waits for an owner). You need what, when and who: never guess them.\n` +
     `Finish with a short answer in plain text (no markdown, no asterisks or headings): what you did, what waits for approval, and anything the person should check. The screen shows links and Undo for each step, so do not paste addresses.\n\n` +
     `Steps for desk_act (kind: what it does):\n${acts}\nFor record.create, "resource" is one of: ${cat.registers.join(", ")}.\n\n` +
     (docs ? `Document types for file_document:\n${docs}\n\n` : "") +
@@ -124,6 +126,10 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
       entity: { type: "string", enum: entities }, kind: { type: "string", enum: cat.actions.map((a) => a.kind) }, title: { type: "string", description: "One line a person would recognise, e.g. 'Setup invoice for Sample Trading FZ-LLC'" },
       body: { type: "string", description: "Anything the approver should know; empty if nothing" }, payload: { type: "string", description: "JSON object text with the step's details" },
       confidence: { type: "number", description: "0 to 1" }, attachment: { type: "integer", description: "The attachment this step comes from, or 0" } } } }];
+  tools.push({ name: "offer_choices", description: "Ask the person one question with buttons to tap (the screen shows them under your message; they can also type something else). Use it instead of asking in prose whenever likely answers exist: who should get a reminder, when, which client or record, which of several matches. Your turn ends after it.", strict: true,
+    input_schema: { type: "object", additionalProperties: false, required: ["question", "options", "multiple"], properties: {
+      question: { type: "string", description: "One short question" }, options: { type: "array", items: { type: "string" }, description: "2 to 6 short answers the person can tap, each complete on its own (e.g. 'Me (sam@...)', 'Tomorrow 9:00 Dubai time')" },
+      multiple: { type: "boolean", description: "true when several may be picked together (e.g. several people to remind)" } } } });
   if (cat.docs.length) tools.push( // always offered (when the person has document types), so the tool list, and its cache, stays the same between messages
 { name: "file_document", description: "File one attached document of a known type, with the values read from it.", strict: true,
     input_schema: { type: "object", additionalProperties: false, required: ["attachment", "doc_type", "entity", "title", "summary", "confidence", "fields"], properties: {
@@ -134,15 +140,21 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
   const first = cat.attached.length ? [...cat.content, { type: "text", text: ask.slice(0, 6000) }] : ask.slice(0, 6000);
   const messages = [...history.filter((h) => ["user", "assistant"].includes(h.role) && typeof h.content === "string").slice(-12).map((h) => ({ role: h.role, content: h.content.slice(0, 6000) })), { role: "user", content: first }];
   const actions = [], steps = [], usage = {}, model = cat.model || ai.model;
-  const finish = (reply) => {
+  const finish = (reply, choices) => {
     if (Object.keys(usage).length) tx((sql) => logUsage(sql, { user_id: userOf(sql)?.id, via: via || "chat", model, usage }));
-    return { reply, actions, steps, files: cat.attached.map((a) => ({ n: a.n, file_id: a.file_id, name: a.name })), usage: { ...usage, model, cost: Math.round(costOf(model, usage) * 10000) / 10000 } };
+    return { reply, ...(choices?.options?.length ? { choices } : {}), actions, steps, files: cat.attached.map((a) => ({ n: a.n, file_id: a.file_id, name: a.name })), usage: { ...usage, model, cost: Math.round(costOf(model, usage) * 10000) / 10000 } };
   };
   for (let turn = 0; turn < 20; turn++) {
     let res;
     try { res = await ai.turn({ system, messages, tools, model: cat.model || undefined, effort: cat.effort }); addUsage(usage, res.usage); } catch (e) { return finish(ai.explain ? ai.explain(e) : "Something went wrong talking to Claude."); }
     if (res.stop_reason === "refusal") return finish("I can't help with that request.");
-    const calls = res.content.filter((b) => b.type === "tool_use");
+    const choice = res.content.find((b) => b.type === "tool_use" && b.name === "offer_choices");
+    const calls = res.content.filter((b) => b.type === "tool_use" && b.name !== "offer_choices");
+    if (choice) { // run any other steps in the same answer, then show the question with its buttons and wait for the person
+      for (const c of calls) { try { tool(c); } catch { /* reported by the next turn if it matters */ } }
+      const i = choice.input || {}, said = res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
+      return finish([said, String(i.question || "Which one?")].filter(Boolean).join("\n\n"), { options: (Array.isArray(i.options) ? i.options : []).map((o) => String(o).slice(0, 160)).filter(Boolean).slice(0, 8), multiple: !!i.multiple });
+    }
     if (res.stop_reason !== "tool_use" || !calls.length) return finish(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim() || "Done.");
     messages.push({ role: "assistant", content: res.content });
     const results = calls.map((c) => {

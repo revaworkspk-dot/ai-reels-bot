@@ -6,9 +6,9 @@ compatibility_date = "2026-11-23"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 
-# The daily round (house agents, then the queue): 03:00 UTC = 07:00 in Dubai. At :17 every hour: the backup check (src/backup.js).
+# The daily round (house agents, then the queue): 03:00 UTC = 07:00 in Dubai. Every 15 minutes: due email reminders and the backup check (src/backup.js).
 [triggers]
-crons = ["0 3 * * *", "17 * * * *"]
+crons = ["0 3 * * *", "2,17,32,47 * * * *"]
 
 [assets]
 directory = "./public"
@@ -21,3 +21,11 @@ class_name = "ErpStore"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["ErpStore"]
+
+# Email reminders (src/modules/reminders.js) go out through Cloudflare Email Routing's sending: the From address must be on a domain
+# or subdomain with Email Routing on, and each address it sends to must be a verified destination address (docs/go-live-keys.md).
+[[send_email]]
+name = "SEND_EMAIL"
+
+[vars]
+REMINDER_FROM = "desk@in.shortlist.ae"
