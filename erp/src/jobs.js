@@ -110,6 +110,7 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     `For a well-known authority, free zone or bank (FTA, MOHRE, ICP, GDRFA, UAE Pass, DMCC, IFZA, Emirates NBD...) set provider and leave url out: the Desk fills the official site. For anything else, ask for the address if it was not given.\n` +
     `When adding a login: check it is not already there, save what the person said (main password as secret, each other way in as a step), set login_type, and look at "missing" in the answer: if anything usual for that type is not recorded and the person did not say it does not apply, end by asking one short question listing those items (e.g. "Does it also use a memorable word, security questions or a PIN?"). Do not guess or make up any value. Every password, answer, PIN, phrase, code or customer number goes only in "secret": never in notes or detail, and never repeat one in your answer. You can never see a stored secret.\n` +
     `When something you need is missing or unclear and there are likely answers (who, when, which client, which of several matches), call offer_choices with 2 to 6 short options instead of asking in prose; ask one thing at a time.\n` +
+    `Times: the person's messages start with the current UAE time; reminders use Asia/Dubai unless the person says otherwise (Asia/Karachi for Pakistan time). "In 10 minutes" means from that time.\n` +
     `Reminders by email: reminder.create (Desk people; runs at once) or reminder.external (anyone else; waits for an owner). You need what, when and who: never guess them.\n` +
     `Finish with a short answer in plain text (no markdown, no asterisks or headings): what you did, what waits for approval, and anything the person should check. The screen shows links and Undo for each step, so do not paste addresses.\n\n` +
     `Steps for desk_act (kind: what it does):\n${acts}\nFor record.create, "resource" is one of: ${cat.registers.join(", ")}.\n\n` +
@@ -136,7 +137,9 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
       attachment: { type: "integer" }, doc_type: { type: "string", enum: cat.docs.map((d) => d.id) }, entity: { type: "string", enum: entities },
       title: { type: "string", description: "A short file name, e.g. 'Receipt - Sample Taxi - 2026-12-01'" }, summary: { type: "string", description: "One plain sentence on what it is" },
       confidence: { type: "number", description: "0 to 1: how sure you are of the type and the values" }, fields: { type: "string", description: "JSON object text with the type's fields, copied exactly as printed; null for anything not visible. Dates YYYY-MM-DD, amounts as plain numbers." } } } });
-  const ask = String(text || "").trim() || (cat.attached.length ? "Read the attached files and file them." : "");
+  // The time of day goes with the new message, not in the instructions, so the cached instructions stay the same between messages.
+  const uae = new Date(Date.now() + 4 * 36e5), clock = `[Now: ${uae.toISOString().slice(0, 10)} ${uae.toISOString().slice(11, 16)} UAE time (Asia/Dubai, UTC+4); ${uae.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}]`;
+  const ask = `${clock}\n${String(text || "").trim() || (cat.attached.length ? "Read the attached files and file them." : "")}`;
   const first = cat.attached.length ? [...cat.content, { type: "text", text: ask.slice(0, 6000) }] : ask.slice(0, 6000);
   const messages = [...history.filter((h) => ["user", "assistant"].includes(h.role) && typeof h.content === "string").slice(-12).map((h) => ({ role: h.role, content: h.content.slice(0, 6000) })), { role: "user", content: first }];
   const actions = [], steps = [], usage = {}, model = cat.model || ai.model;

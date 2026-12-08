@@ -32,7 +32,7 @@ test("file these receipts: read from the photos, recorded by themselves, linked,
   const first = r.seen[0].messages.at(-1).content;
   assert.equal(first.filter((c) => c.type === "image").length, 2);
   assert.match(first.find((c) => c.type === "text").text, /Attachment 1: "taxi.png" \(Desk file \d+\)/);
-  assert.equal(first.at(-1).text, "file these receipts");
+  assert.match(first.at(-1).text, /^\[Now: \d{4}-\d{2}-\d{2} \d{2}:\d{2} UAE time.*\]\nfile these receipts$/);
   assert.ok(r.seen[0].tools.some((t) => t.name === "file_document"));
   const ex = call(owner, "GET", "expenses").expenses;
   assert.deepEqual(ex.map((e) => e.vendor).sort(), ["Sample Cafe", "Sample Taxi"]);
