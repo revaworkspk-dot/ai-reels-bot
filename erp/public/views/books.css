@@ -1,0 +1,4 @@
+/* Client books: the entry editor's lines (one row per line on a desk, stacked on a phone). */
+.lines .line { display: grid; grid-template-columns: minmax(10rem, 2.2fr) minmax(5rem, 1fr) minmax(5rem, 1fr) minmax(7rem, 1.2fr) minmax(7rem, 2fr) auto; gap: .5rem; align-items: center; padding: .4rem 0; border-top: 1px solid var(--sapList_BorderColor, #e5e5e5); }
+.lines .line select, .lines .line input { width: 100%; min-width: 0; box-sizing: border-box; }
+@media (max-width: 700px) { .lines .line { grid-template-columns: 1fr 1fr; } .lines .line select.acc, .lines .line input:not([type]) { grid-column: 1 / -1; } }

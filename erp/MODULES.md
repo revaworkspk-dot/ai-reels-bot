@@ -19,7 +19,7 @@ ATC wording: introducer only; never "financing", "loans", "capital" in anything 
 
 ```js
 export default {
-  id: "accounts", label: "Accounts", area: "accounts",   // area: one of sales, clients, marketing, accounts, hr, vault ("core" = everyone)
+  id: "accounts", label: "Accounts", area: "accounts",   // area: one of sales, clients, marketing, accounts, books, hr, vault ("core" = everyone)
   schema: `CREATE TABLE IF NOT EXISTS ...;`,            // only IF NOT EXISTS statements; every table needs id, entity, created_at, updated_at
   columns: { invoices: { po_number: "TEXT" } },          // columns added later to an existing table (TEXT / INTEGER / REAL, optional NOT NULL DEFAULT)
   backfill(sql) {},                                     // runs on every start after the schema: fix old rows; must do nothing when nothing is left

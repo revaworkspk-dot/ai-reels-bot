@@ -5,4 +5,5 @@ import marketing from "./marketing.js";
 import accounts from "./accounts.js";
 import hr from "./hr.js";
 import vault from "./vault.js";
-export const MODULES = [sales, clients, marketing, accounts, hr, vault];
+import books from "./books.js";
+export const MODULES = [sales, clients, marketing, accounts, books, hr, vault];

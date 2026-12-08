@@ -129,8 +129,31 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   loaded, signed in as owner) then open http://localhost:8787. Checked at 1280 and 390 px wide on 8 Dec (51 screens, dialogs, menu,
   assistant, search, invoice print).
 
+- Client books department: built 8 Dec (owners' decisions 124-126; `src/modules/books.js`, `public/views/books.js`, `test/books.test.mjs`).
+  Own area `books` (tick "Books" for a person in Admin > Team; the firm's Accounts area does not open it). One book per client from the
+  clients register (`book_clients`: Full IFRS / IFRS for SMEs, TRN, VAT registered, financial year start, books start, locked-until).
+  Chart copied from one IFRS-based template (`TEMPLATE`: groups 1-6 and two-digit sub-groups, four-digit heads, UAE heads 1270 input VAT,
+  2130 output VAT, 2140 corporate tax, 2210 end-of-service, 6140 government and visa fees). Entries (`book_journals`): drafts change
+  freely; posting numbers them JV-00001 per book, checks debits = credits, the books start and the locked period, and writes the ledger
+  (`book_lines`, never updated or deleted). Corrections only by reversal (owner / manager, with a reason). VAT code on every line
+  (SR / ZR / EX / OS / RC); SR adds a VAT line to 1270 (costs, assets) or 2130 (income, others), RC adds both. Locking: owner / manager;
+  opening a locked period again: owner with a reason (logged). Reports at `/api/books/<id>/tb|pl|bs|gl|csv` (trial balance, P&L,
+  balance sheet with earlier and this year's unclosed profit, ledger with running balance, CSV of the journal / trial balance / chart).
+  AI posting: intake type `client_document` (area books) finds the book (the client's upload zone, a note, the TRN or name, else a
+  question), then AI job `books.classify` picks heads from that book's chart and files `books.post` through kit.act (auto: true, so
+  sure ones post at once; doubts, a question, a total that does not add up, another currency or a locked date drop the confidence and
+  it waits in Approvals). No head fits: it proposes `new_account` under a group and the entry always waits for an owner (confidence 0).
+  Agent "Books keeper" makes a task for drafts left a week. Checked at 1280 and 390 px wide.
+
+## Next (do not start without the owners' go, in this order)
+1. Bank statement upload and matching (per client book).
+2. VAT return per client: the FTA VAT201 boxes from the VAT codes on the lines.
+3. Year-end close and the IFRS / IFRS for SMEs statements (layout and steps by the book's framework).
+4. UAE e-invoicing through an accredited provider.
+5. A parallel-run comparison for the first quarter (Desk books against the current books); the client above AED 50m (full IFRS) moves last.
+
 ## Still to do
-All six departments are done (sales, clients, marketing, accounts, People/HR, vault). The known gaps are fixed. The Desk is secured (Cloudflare Access) and live.
+All departments are done (sales, clients, marketing, accounts, client books, People/HR, vault). The Desk is secured (Cloudflare Access) and live.
 
 ## How to work (owner's instruction: save usage)
 - One department per session, built directly, no parallel builders. Keep replies short.

@@ -9,7 +9,7 @@ import { MODULES } from "./modules/index.js";
 export const ENTITIES = ["shortlist", "atc"];
 export const ROLES = ["owner", "manager", "staff", "readonly", "agent"];
 /** Areas a person can be given. Everything else ("core": contacts, tasks, expiries, inbox) is open to everyone signed in. */
-export const AREAS = ["sales", "clients", "marketing", "accounts", "hr", "vault"];
+export const AREAS = ["sales", "clients", "marketing", "accounts", "books", "hr", "vault"]; // books = Client books (owners' decision 124), apart from the firm's Accounts
 const DEFAULT_AREAS = ["sales", "clients", "marketing"];
 const WRITE_ROLES = ["owner", "manager", "staff"];
 const DAY = 864e5;
