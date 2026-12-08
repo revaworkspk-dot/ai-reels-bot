@@ -188,10 +188,35 @@ function filePerson(kit, { file, entity, confidence }, doc) {
     : `Added ${doc.name} to ${client.name} from the ${doc.what}${until}.`, ref_type: "client", ref_id: client.id, expires, review: fresh, links: [personGo({ id: link.individual_id, name: doc.name }), clientGo(client)] };
 }
 
+/** The people a licence (or company papers) list: each becomes or updates one role entry on the client, with all their roles and their share.
+ *  Shares that would pass 100% are left out and flagged. Returns { text, review, links }. */
+function recordPeople(kit, c, list) {
+  const people = (Array.isArray(list) ? list : []).filter((h) => h?.name && String(h.name).trim());
+  if (!people.length) return { text: "", review: false, links: [] };
+  const rows = kit.sql.all("SELECT * FROM client_people WHERE client_id = ? AND holder_client_id IS NULL", c.id);
+  const plan = people.map((h) => { const ind = findIndividuals(kit, c.entity, { name: h.name })[0];
+    return { h, pct: h.share_pct == null ? null : kit.round2(h.share_pct), roles: [...new Set((h.roles || []).filter((r) => ROLES.includes(r)))], p: rows.find((p) => (ind && p.individual_id === ind.id) || sameName(p.name, h.name)) }; });
+  const total = kit.round2(plan.reduce((t, x) => t + (x.pct || 0), 0)), sharesOk = total <= 100.01;
+  if (sharesOk) for (const { p, pct } of plan) if (p && pct != null && p.share_pct != null && p.share_pct !== pct) kit.update("client-people", p.id, { share_pct: null }); // clear first, so moving shares never passes 100% on the way
+  const links = [];
+  for (const { h, p, pct, roles } of plan) {
+    const want = roles.length ? roles : pct ? ["shareholder"] : ["other"];
+    const body = { ...(sharesOk && pct != null ? { share_pct: pct } : {}), ...(h.nationality ? { nationality: h.nationality } : {}) };
+    const rec = p ? kit.update("client-people", p.id, { ...body, roles: [...new Set([...rolesOf(p).filter((r) => r !== "other"), ...want])] })
+      : kit.create("client-people", { client_id: c.id, name: String(h.name).trim(), roles: want, ...body });
+    if (rec.individual_id) links.push(personGo({ id: rec.individual_id, name: rec.name }));
+  }
+  return { text: ` People listed: ${plan.map((x) => `${x.h.name} (${(x.roles.length ? x.roles : ["shareholder"]).join(", ")}${x.pct != null ? `, ${x.pct}%` : ""})`).join("; ")}.${sharesOk ? "" : ` The shares add up to ${total}%, so they were not recorded: check them.`}`,
+    review: !sharesOk, links };
+}
+
 const INTAKE = {
   trade_licence: { label: "Trade licence", hint: "A UAE trade, commercial or professional licence from a free zone or mainland authority. Opens or updates the client and tracks the renewal date.",
     fields: { legal_name: str, trade_name: str, licence_no: str, authority: { ...str, description: "The issuing free zone or department" }, legal_form: str, activity: { ...str, description: "Licensed activities, comma separated" },
-      issue_date: str, expiry_date: str, address: str },
+      issue_date: str, expiry_date: str, address: str,
+      people: { type: "array", description: "Every person or company the licence lists (partners, shareholders, owners, manager, director), each once with all of their roles",
+        items: { type: "object", additionalProperties: false, required: ["name", "roles", "share_pct", "nationality"],
+          properties: { name: { type: "string" }, roles: { type: "array", items: { type: "string", enum: ["shareholder", "manager", "director", "signatory"] } }, share_pct: num, nationality: str } } } },
     apply(kit, { file, fields: f, entity, confidence }) {
       const name = f.legal_name || f.trade_name;
       if (!name && !f.licence_no) kit.fail(400, "No company name or licence number could be read");
@@ -207,7 +232,9 @@ const INTAKE = {
         const set = merged(c, inc, "licence_expiry");
         if (Object.keys(set).length) c = kit.update("clients", c.id, set);
       } else c = kit.create("clients", { entity, type: "company", status: "active", ...inc, name });
-      return { summary: `${found.length ? "Updated" : "Opened a client file for"} ${c.name} from its trade licence${inc.licence_expiry ? `; renewal tracked for ${inc.licence_expiry}` : ""}.`, ref_type: "client", ref_id: c.id, expires: inc.licence_expiry, links: [clientGo(c)] };
+      const listed = recordPeople(kit, c, f.people);
+      return { summary: `${found.length ? "Updated" : "Opened a client file for"} ${c.name} from its trade licence${inc.licence_expiry ? `; renewal tracked for ${inc.licence_expiry}` : ""}.${listed.text}`, ref_type: "client", ref_id: c.id,
+        expires: inc.licence_expiry, review: listed.review, links: [clientGo(c), ...listed.links] };
     } },
   passport: { label: "Passport", hint: "The photo page of a passport. Updates the person on a client file and tracks the expiry.",
     fields: { full_name: str, passport_no: str, nationality: str, date_of_birth: str, issue_date: str, expiry_date: str },

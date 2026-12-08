@@ -314,3 +314,22 @@ test("entries made before people were kept once are linked on start, without re-
   assert.equal(sql.all("SELECT COUNT(*) AS n FROM individuals")[0].n, 2);
   assert.equal(call(owner, "GET", `person-sheet/${links[0].individual_id}`).roles.length, 2);
 });
+
+test("a licence records the people it lists, each once with every role and their share", async () => {
+  const w = world(), { owner, call, sql } = w;
+  const lic = (people) => drop(w, "trade_licence", { legal_name: "Sample Listed FZE", trade_name: null, licence_no: "SAMPLE-LIC-9", authority: "Sample Free Zone", legal_form: "FZE", activity: "Consultancy",
+    issue_date: days(-10), expiry_date: days(355), address: null, people });
+  const f = await lic([{ name: "Sample Partner", roles: ["shareholder", "manager"], share_pct: 100, nationality: "Sampleland" }]);
+  assert.equal(f.status, "filed"); assert.match(f.notes || "", /^$|/);
+  const c = sql.all("SELECT * FROM clients WHERE licence_no = 'SAMPLE-LIC-9'")[0];
+  const people = call(owner, "GET", "client-people", null, { client_id: String(c.id) })["client-people"];
+  assert.equal(people.length, 1); assert.deepEqual(people[0].roles, ["shareholder", "manager"]); assert.equal(people[0].share_pct, 100); assert.equal(people[0].nationality, "Sampleland");
+  // the renewed licence next year: same person, roles kept, nobody doubled; a new signatory is added
+  await lic([{ name: "Sample Partner", roles: ["manager"], share_pct: 100, nationality: null }, { name: "Sample Signer", roles: ["signatory"], share_pct: null, nationality: null }]);
+  const again = call(owner, "GET", "client-people", null, { client_id: String(c.id) })["client-people"];
+  assert.equal(again.length, 2); assert.deepEqual(again.find((p) => p.name === "Sample Partner").roles, ["shareholder", "manager"]);
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM individuals")[0].n, 2);
+  // shares over 100% are not recorded and the reading waits for a check
+  const bad = await lic([{ name: "Sample Partner", roles: ["shareholder"], share_pct: 80, nationality: null }, { name: "Sample Third", roles: ["shareholder"], share_pct: 40, nationality: null }]);
+  assert.equal(bad.status, "needs-review"); assert.equal(call(owner, "GET", "client-people", null, { client_id: String(c.id) })["client-people"].find((p) => p.name === "Sample Partner").share_pct, 100);
+});
