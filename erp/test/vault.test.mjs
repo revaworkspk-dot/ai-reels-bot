@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { world, days } from "./helper.mjs";
 import { runAssistant } from "../src/jobs.js";
-import { handle } from "../src/core.js";
+import { handle, REGISTRY } from "../src/core.js";
 
 const PW = "Tr1cky-Horse-Battery-77!";
 const vaulter = (w, name, extra = {}) => w.person(name, { areas: ["sales", "vault"], ...extra });
@@ -267,4 +267,21 @@ test("sign-in steps: the structure of a login, sealed parts, who may see them, t
   assert.equal(both(owner, "POST", "vault-items/rekey", {}).resealed, 2);
   assert.equal(handle(sql, owner, { method: "POST", path: `/api/vault-factors/${q.factor.id}/reveal`, body: {} }, { ...w.opts, vaultKey: NEW, vaultKeyOld: "" }).data.secret, "Sample-New-Answer");
   call(owner, "DELETE", `vault-items/${it.id}`); assert.equal(sql.all("SELECT COUNT(*) AS n FROM vault_factors")[0].n, 0);
+});
+
+test("logins are kept per client: picked from the register, found by name, filtered, and old ones linked on start", () => {
+  const w = world(), { owner, call, sql, refuses } = w;
+  const c = call(owner, "POST", "clients", { entity: "shortlist", name: "Sample Vault Client FZE", type: "company" }).record;
+  const one = add(w, { title: "Sample client portal", client_id: c.id });
+  assert.equal(one.client_name, "Sample Vault Client FZE"); // the name follows the client
+  const byName = add(w, { title: "Sample client bank", client_name: "sample vault client fze" }); assert.equal(byName.client_id, c.id);
+  const own = add(w, { title: "Sample own login" });
+  refuses(400, () => add(w, { title: "x", client_id: 99999 }));
+  assert.deepEqual(call(owner, "GET", "vault-items", null, { client_id: String(c.id) }).items.map((i) => i.title).sort(), ["Sample client bank", "Sample client portal"]);
+  assert.deepEqual(call(owner, "GET", "vault-items", null, { client_id: "none" }).items.map((i) => i.id), [own.id]);
+  assert.ok(call(owner, "GET", "vault-items").clients.some((x) => x.id === c.id));
+  // an older login that only carried the name is linked when the Desk starts
+  sql.run("UPDATE vault_items SET client_id = NULL WHERE id = ?", byName.id);
+  REGISTRY.MODULES.find((m) => m.id === "vault").backfill(sql);
+  assert.equal(sql.all("SELECT client_id FROM vault_items WHERE id = ?", byName.id)[0].client_id, c.id);
 });

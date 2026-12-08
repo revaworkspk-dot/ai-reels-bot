@@ -60,6 +60,13 @@ function shape(kit, it, factors) {
     due_on: due, due: !!due && due <= kit.today, can_manage: manages(kit, it) };
 }
 const bound = (id) => `vault-item:${id}`; // a sealed secret only opens on its own row
+/** A client on the register with exactly this name (legal or trade name), if the register is there. */
+function clientByName(kit, name, entity) {
+  const n = String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); if (!n) return null;
+  try { const hits = kit.sql.all(`SELECT id, name, trade_name FROM clients WHERE entity IN (${kit.marks})${entity ? " AND entity = ?" : ""}`, ...kit.mine, ...(entity ? [entity] : []))
+    .filter((c) => [c.name, c.trade_name].some((x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() === n)); return hits.length === 1 ? hits[0].id : null; }
+  catch { return null; }
+}
 const fbound = (id) => `vault-factor:${id}`;
 /** The sign-in steps of some items, without their secrets: { itemId: [step, ...] }. */
 function factorsOf(kit, ids) {
@@ -97,6 +104,11 @@ function clean(kit, body, before) {
   if (body.client_id !== undefined) { row.client_id = body.client_id === "" || body.client_id == null ? null : +body.client_id; if (row.client_id !== null && !Number.isInteger(row.client_id)) kit.fail(400, "Client must be a number"); }
   if (body.rotate_days !== undefined) { const n = body.rotate_days === "" || body.rotate_days == null ? 0 : Number(body.rotate_days); if (!Number.isInteger(n) || n < 0 || n > 3650) kit.fail(400, "Change every: a number of days from 0 (never) to 3650"); row.rotate_days = n; }
   else if (!before) row.rotate_days = 0; // current guidance (NIST SP 800-63B): no change on a timer; change it when it may have leaked or someone leaves
+  if (row.client_id) { // the client register belongs to another module: used only if it is there
+    let c = null; try { c = kit.sql.all("SELECT id, name, entity FROM clients WHERE id = ?", row.client_id)[0]; } catch { /* no client register */ }
+    if (c && !kit.mine.includes(c.entity)) c = null;
+    if (!c) kit.fail(400, "That client is not on the register"); row.client_name = c.name;
+  } else if (row.client_name && body.client_id === undefined && !before?.client_id) row.client_id = clientByName(kit, row.client_name, body.entity || before?.entity);
   const person = (id) => kit.sql.all("SELECT id, role, areas, entities FROM users WHERE id = ? AND active = 1 AND agent_key IS NULL", +id)[0];
   if (body.owner_id !== undefined) { // who looks after it
     if (before && !manages(kit, before)) kit.fail(403, "Only an owner or the person who looks after this item can hand it over");
@@ -121,11 +133,14 @@ function items(kit, req) {
     const v = vis(kit), where = [v.where], args = [...v.args];
     if (q.entity) { where.push("entity = ?"); args.push(q.entity); }
     if (q.kind) { where.push("kind = ?"); args.push(q.kind); }
-    if (q.client_id) { where.push("client_id = ?"); args.push(+q.client_id); }
+    if (q.client_id && q.client_id !== "none") { where.push("client_id = ?"); args.push(+q.client_id); }
     if (q.q) { where.push("(title LIKE ? OR username LIKE ? OR client_name LIKE ? OR url LIKE ?)"); args.push(...Array(4).fill(`%${q.q}%`)); }
     const list = sql.all(`SELECT * FROM vault_items WHERE ${where.join(" AND ")} ORDER BY title COLLATE NOCASE LIMIT 1000`, ...args), fs = factorsOf(kit, list.map((i) => i.id));
     const rows = list.map((it) => shape(kit, it, fs[it.id] || []));
-    return kit.ok({ items: q.due === "1" ? rows.filter((r) => r.due) : rows, kinds: KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] })), key_ready: keyReady(kit),
+    let clients = []; // for the client picker and the per-client groups
+    try { clients = kit.has("clients") ? kit.sql.all(`SELECT id, name, entity FROM clients WHERE entity IN (${kit.marks}) AND status <> 'closed' ORDER BY name`, ...kit.mine)
+      : [...new Map(rows.filter((r) => r.client_id).map((r) => [r.client_id, { id: r.client_id, name: r.client_name, entity: r.entity }])).values()]; } catch { /* no client register */ }
+    return kit.ok({ items: (q.due === "1" ? rows.filter((r) => r.due) : rows).filter((r) => q.client_id !== "none" || !r.client_id), clients, kinds: KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] })), key_ready: keyReady(kit),
       login_types: Object.entries(LOGIN_TYPES).map(([k, t]) => ({ value: k, label: t.label, asks: t.asks })), factor_kinds: Object.entries(FACTORS).map(([k, f]) => ({ value: k, ...f })) });
   }
   if (m === "GET" && !sub) {
@@ -318,6 +333,13 @@ export default {
     holder_id INTEGER, secret TEXT, position INTEGER NOT NULL DEFAULT 0, created_by INTEGER, created_at TEXT, updated_at TEXT);
   CREATE INDEX IF NOT EXISTS vault_factors_item ON vault_factors (item_id, position);`,
   columns: { vault_items: { login_type: "TEXT" } }, // 8 Dec: added to databases made before it
+  /** Logins that only carried a client's name are linked to that client on the register (exact legal or trade name). */
+  backfill(sql) {
+    let rows; try { rows = sql.all("SELECT v.id, v.entity, v.client_name FROM vault_items v WHERE v.client_id IS NULL AND v.client_name IS NOT NULL"); } catch { return; }
+    const n = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    for (const r of rows) { let hits = []; try { hits = sql.all("SELECT id, name, trade_name FROM clients WHERE entity = ?", r.entity).filter((c) => n(c.name) === n(r.client_name) || (c.trade_name && n(c.trade_name) === n(r.client_name))); } catch { return; }
+      if (hits.length === 1) sql.run("UPDATE vault_items SET client_id = ? WHERE id = ?", hits[0].id, r.id); }
+  },
   routes: { "vault-items": items, "vault-factors": factors, "vault-documents": documents, "vault-access": access },
   agents: [{ id: "vault-keeper", name: "Vault keeper", about: "Raises a task when a password is past its change date, when vault items have nobody looking after them, and when weak passwords are stored. It never reads a secret.",
     run(kit) {

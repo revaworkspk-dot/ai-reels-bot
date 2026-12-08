@@ -1,7 +1,7 @@
 // Clients: the register of companies and people the firms look after, each client's sheet (people and shares, KYC,
 // documents and what is still missing, dates that run out, delivery work), renewals, KYC reviews, delivery, partners.
 // Photos of licences, passports, visas, Emirates IDs, tenancies and company papers are read by the AI and filed here.
-import { $, api, state, scoped, head, tiles, table, list, row, section, split, tag, etag, btn, ask, dialog, act, writer, can, note, day, when, copyButton,
+import { $, api, state, scoped, head, tiles, table, list, row, section, split, tag, etag, btn, ask, dialog, act, writer, can, has, note, day, when, copyButton,
   label, today, setParams, entityField, peopleOptions, person, dropzone, upload, shrink, fileLink, toast, facts, ENTITY } from "/ui.js";
 import { pipelineView } from "/views/sales.js";
 
@@ -108,7 +108,7 @@ function uploadLinkDialog(c, options, missing) {
 
 // ---------- one client's sheet ----------
 async function clientPage(id) {
-  const s = await api("GET", `client-sheet/${id}`), c = s.client, w = writer(), boss = can("owner", "manager");
+  const [s, vault] = await Promise.all([api("GET", `client-sheet/${id}`), has("vault") ? api("GET", `vault-items?client_id=${id}`).catch(() => null) : null]), c = s.client, w = writer(), boss = can("owner", "manager");
   const missing = s.checklist.filter((d) => !d.done), last = s.kyc[0];
   const startPb = () => ask(`Start a checklist for ${c.name}`, [{ key: "playbook_id", label: "Checklist", options: s.playbooks.map((p) => ({ value: String(p.id), label: p.name })), required: true },
     { key: "start", label: "Starting", type: "date", value: today() }], (v) => api("POST", `clients/${c.id}/start-playbook`, { playbook_id: +v.playbook_id, start: v.start }).then(() => toast("Started. The steps are on this client's task list.")));
@@ -141,6 +141,8 @@ async function clientPage(id) {
       s.owners.some((o) => o.through.length) && section("Who ultimately owns it", note("Shares followed through company shareholders. 25% or more is a beneficial owner."),
         table([{ label: "Person", get: (o) => o.name }, { label: "Owns", get: (o) => `${o.pct}%`, num: true }, { label: "Through", get: (o) => o.through.join("; ") || "directly" },
           { label: "", get: (o) => (o.owner ? tag("Beneficial owner", "navy") : "") }], s.owners, { onRow: (o) => o.individual_id && openPerson(o.individual_id) }))),
+    vault && section(`Logins in the vault · ${vault.items.length}`, list(vault.items, (it) => row($("a", { href: `#/vault/Passwords?id=${it.id}`, textContent: it.title }), [it.type_label || it.kind_label, it.username, it.sign_in].filter(Boolean).join(" · ")), "No logins for this client yet."),
+      $("div", { className: "a" }, btn("All its logins", () => { location.hash = `#/vault/Passwords?client=${c.id}`; }, "ghost small"), writer() && btn("Add a login", () => { location.hash = `#/vault/Passwords?client=${c.id}&add=1`; }, "ghost small"))),
     split(section("Documents", $("ul", { className: "checklist" }, ...s.checklist.map((d) => $("li", { className: d.done ? "done" : "todo" }, $("b", { textContent: d.done ? "On file" : "Missing" }), $("span", { textContent: d.label })))),
         w && $("div", { className: "a" }, btn("Change what we ask for", pickDocs, "ghost small")),
         w && dropzone("Drop this client's documents", (fs) => sendDocs(fs, { client: c })),

@@ -10,7 +10,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (109 pass).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (110 pass).
 - Ask the Desk with attachments (8 Dec): attach (or drop, or paste) up to 10 photos, PDFs or screenshots with a message, e.g.
   "file these receipts", "make a client from this licence and raise their setup invoice". Claude reads them and works through three
   tools: `file_document` (the same filing as the Inbox: receipts, bills, payment proofs matched to invoices, licences, passports...),
@@ -63,6 +63,9 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 - Copy buttons across the Desk (ui.js): any fact or table value whose label is a name, number, TRN, passport, Emirates ID, visa, UID,
   licence, email, phone, IBAN, account or reference gets a Copy button (`COPY_LABEL`; dates and statuses excluded). Columns can force
   it with `copy: true` or turn it off with `copy: false`; `copyable(text)` and `copyButton(text)` are exported for screens.
+- Vault per client (8 Dec): each login can belong to a client picked from the register (its name follows the client; a typed name
+  links when it matches exactly). Passwords are grouped by client with a client filter ("Our own" = no client); each client page lists
+  its logins (names only) with "Add a login". Older logins that only carried a client's name are linked on start.
 - Next: WhatsApp (staff only, Meta WhatsApp Cloud API; needs a Meta Business app, a dedicated number and keys as GitHub secrets).
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,

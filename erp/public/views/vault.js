@@ -6,7 +6,7 @@ import { $, api, state, scoped, head, tiles, table, list, row, facts, section, t
 const HIDE_AFTER = 30000;
 const SHARE = { private: "Only the owners and the person looking after it", all: "Everyone who works in the Vault", people: "Chosen people" };
 const ACTIONS = { create: "added", update: "changed", rotate: "secret changed", reveal: "secret looked at", delete: "removed", "step-add": "sign-in step added", "step-change": "sign-in step changed", "step-remove": "sign-in step removed" };
-let TYPES = [], STEPS = []; // login types and sign-in step kinds, as the server describes them (filled by the Passwords tab)
+let TYPES = [], STEPS = [], CLIENTS = []; // login types and sign-in step kinds, as the server describes them (filled by the Passwords tab)
 const stepOf = (k) => STEPS.find((f) => f.value === k) || { label: k, detail: "Details" };
 const secretWord = (kind) => (kind === "note" ? "Secret text" : kind === "api_key" ? "Key" : "Password");
 const safeUrl = (u) => (/^https:\/\//i.test(u || "") ? u : null);
@@ -62,7 +62,8 @@ function editItem(it, keyReady) {
   const tools = $("div", { className: "a" }, btn("Generate", () => { secret.value = generate(); secret.type = "text"; showHint(); }, "ghost small"), btn("Show or hide", () => { secret.type = secret.type === "password" ? "text" : "password"; }, "ghost small"));
   const secretLabel = $("span", { textContent: secretWord(v.kind) });
   kind.onchange = () => { secretLabel.textContent = secretWord(kind.value); tools.firstChild.hidden = kind.value === "note"; showHint(); };
-  const otp = input({ value: v.otp_note || "", placeholder: "e.g. codes go to the office phone" }), client = input({ value: v.client_name || "" });
+  const otp = input({ value: v.otp_note || "", placeholder: "e.g. codes go to the office phone" }), client = input({ value: v.client_id ? "" : v.client_name || "", placeholder: "Only if the client is not on the register" });
+  const clientPick = $("select", {}, $("option", { value: "", textContent: "Our own (no client)" }), ...CLIENTS.map((c) => $("option", { value: String(c.id), textContent: c.name, selected: c.id === v.client_id || (isNew && String(c.id) === String(new URLSearchParams(location.hash.split("?")[1] || "").get("client") || "")) })));
   const notes = $("textarea", { rows: 3, value: v.notes || "" }), rotate = input({ type: "number", min: "0", max: "3650", step: "1", value: String(v.rotate_days ?? 90) });
   const owner = $("select", {}, ...peopleOptions("Nobody").map((o) => $("option", { value: o.value, textContent: o.label, selected: o.value === String(v.owner_id ?? "") })));
   const mode = $("select", {}, ...Object.entries(SHARE).map(([k, t]) => $("option", { value: k, textContent: t, selected: k === (v.shared_with === "all" ? "all" : v.shared_with.length ? "people" : "private") })));
@@ -74,11 +75,11 @@ function editItem(it, keyReady) {
     !keyReady && note("The vault key is not set up yet, so a secret cannot be saved. The other details can."),
     entity && field("Entity", entity), field("Kind", kind), field("Type of account", ltype, "Tells the Desk which sign-in steps to expect (codes, memorable words, PINs)."), field("Name", title), field("Address", url, "Starts with https://"), field("Username", username),
     $("label", {}, secretLabel, secret, hint), tools,
-    field("Notes on codes", otp, "Older free-text note. Use the sign-in steps on the item for codes, questions and PINs."), field("Client", client, "Whose account this is, if it belongs to a client."),
+    field("Notes on codes", otp, "Older free-text note. Use the sign-in steps on the item for codes, questions and PINs."), field("Client", clientPick, "Whose account this is. Logins are grouped by client."), field("Client name (not on the register)", client),
     field("Notes", notes, "Notes are not sealed: never write a password here."), field("Change every (days)", rotate, "0 = no reminder (recommended: change it when it may have leaked or someone leaves)."),
     manage && field("Looked after by", owner), manage && field("Who can see it", mode), manage && chosen,
   ].filter(Boolean), async () => {
-    const body = { kind: kind.value, login_type: ltype.value, title: title.value, url: url.value, username: username.value, otp_note: otp.value, client_name: client.value, notes: notes.value, rotate_days: rotate.value === "" ? 0 : +rotate.value };
+    const body = { kind: kind.value, login_type: ltype.value, title: title.value, url: url.value, username: username.value, otp_note: otp.value, client_id: clientPick.value ? +clientPick.value : "", client_name: clientPick.value ? undefined : client.value, notes: notes.value, rotate_days: rotate.value === "" ? 0 : +rotate.value };
     if (secret.value) body.secret = secret.value;
     if (manage) Object.assign(body, { owner_id: owner.value ? +owner.value : "", shared_with: mode.value === "all" ? "all" : mode.value === "people" ? boxes.map((b) => b.firstChild).filter((c) => c.checked).map((c) => +c.value) : [] });
     if (isNew) await api("POST", "vault-items", { ...body, entity: entity ? entity.value : state.entity || undefined }); else await api("PATCH", `vault-items/${it.id}`, body);
@@ -154,21 +155,25 @@ const pickOf = (aria, value, options, onPick, all) => $("select", { ariaLabel: a
 
 export default { id: "vault", label: "Vault", group: "Departments", area: "vault", tabs: {
   Passwords: async ({ params }) => {
-    const q = params.q || "", kind = params.kind || "", due = params.due === "1";
-    const { items, kinds, key_ready, login_types, factor_kinds } = await api("GET", scoped(`vault-items?${new URLSearchParams({ ...(q && { q }), ...(kind && { kind }), ...(due && { due: "1" }) })}`));
-    TYPES = login_types || []; STEPS = factor_kinds || [];
+    const q = params.q || "", kind = params.kind || "", due = params.due === "1", client = params.client || "";
+    const { items, kinds, key_ready, login_types, factor_kinds, clients } = await api("GET", scoped(`vault-items?${new URLSearchParams({ ...(q && { q }), ...(kind && { kind }), ...(due && { due: "1" }), ...(client && { client_id: client }) })}`));
+    TYPES = login_types || []; STEPS = factor_kinds || []; CLIENTS = clients || [];
+    if (params.add && writer()) { history.replaceState(null, "", location.hash.replace(/&?add=1/, "")); setTimeout(() => editItem(null, key_ready)); }
     if (params.id) { const id = params.id; history.replaceState(null, "", location.hash.replace(/([?&])id=\d+&?/, "$1").replace(/[?&]$/, "")); setTimeout(() => openItem(id, key_ready)); }
     const search = $("input", { type: "search", placeholder: "Find by name, username or client", value: q, onchange: (e) => setParams({ q: e.target.value }) });
-    return [head("Passwords", $("span", { className: "inline" }, search), pickOf("Kind", kind, kinds, (v) => setParams({ kind: v }), "Every kind"),
+    const groups = [...items.reduce((m, it) => { const k = it.client_id ? `c${it.client_id}` : it.client_name ? `n${it.client_name}` : "own"; (m.get(k) || m.set(k, { name: it.client_name || "Our own logins", own: k === "own", items: [] }).get(k)).items.push(it); return m; }, new Map()).values()]
+      .sort((a, b) => (a.own ? 1 : b.own ? -1 : a.name.localeCompare(b.name)));
+    return [head("Passwords", $("span", { className: "inline" }, search), pickOf("Client", client, [{ value: "none", label: "Our own (no client)" }, ...CLIENTS.map((c) => ({ value: String(c.id), label: c.name }))], (v) => setParams({ client: v }), "Every client"),
+        pickOf("Kind", kind, kinds, (v) => setParams({ kind: v }), "Every kind"),
         btn(due ? "Show all" : "Due for a change", () => setParams({ due: due ? "" : "1" }), "ghost"), writer() && btn("Add an item", () => editItem(null, key_ready))),
       !key_ready && note("The vault key is not set up yet. Items can be listed, but no secret can be saved or opened until an owner adds the VAULT_KEY secret to the Desk."),
       note("Secrets are sealed and stay hidden. Show or Copy fetches one secret, and each time is written to the item's history."),
-      list(items, (it) => row($("a", { href: "#", textContent: it.title, onclick: (e) => { e.preventDefault(); openItem(it.id, key_ready); } }),
+      !items.length ? note(q || kind || due || client ? "Nothing matches." : "No items yet. Add the logins the team shares (portals, bank view-only access, API keys) and choose who may see each one.")
+        : groups.map((g) => section(`${g.name} · ${g.items.length}`, list(g.items, (it) => row($("a", { href: "#", textContent: it.title, onclick: (e) => { e.preventDefault(); openItem(it.id, key_ready); } }),
         [etag(it.entity), tag(it.kind_label), it.due && tag("change due", "late"), it.weak && tag("weak", "late"), !it.owner_id && tag("nobody looks after it", "gold"),
           [`#${it.id}`, it.type_label, it.username, it.factors?.length && `${it.factors.length + (it.has_password ? 1 : 0)}-step sign-in`, it.client_name, it.shared_with === "all" ? "shared with the Vault team" : it.shared_with.length ? `shared with ${it.shared_with.length}` : "private", it.changed_at && `changed ${day(it.changed_at)}`].filter(Boolean).join(" · ")],
         [it.has_password && btn(it.kind === "note" ? "Copy text" : it.kind === "api_key" ? "Copy key" : "Copy password", () => copySecret(it), "small"), it.username && btn("Copy username", () => copyText(it.username, "Username"), "ghost small"),
-          safeUrl(it.url) && $("a", { className: "b ghost small", href: safeUrl(it.url), target: "_blank", rel: "noopener noreferrer", textContent: "Open site" })]),
-        q || kind || due ? "Nothing matches." : "No items yet. Add the logins the team shares (portals, bank view-only access, API keys) and choose who may see each one.")];
+          safeUrl(it.url) && $("a", { className: "b ghost small", href: safeUrl(it.url), target: "_blank", rel: "noopener noreferrer", textContent: "Open site" })]), "")))];
   },
   Documents: async ({ params }) => {
     const p = { q: params.q || "", kind: params.kind || "", area: params.area || "", ref_type: params.link || "", expiring: params.expiring === "1" ? "1" : "" };
