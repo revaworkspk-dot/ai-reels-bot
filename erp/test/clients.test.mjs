@@ -382,3 +382,25 @@ test("questions: when a passport could be two people, the Desk asks, and the ans
   const q2 = call(owner, "GET", "questions").questions[0];
   assert.equal(call(owner, "POST", `questions/${q2.id}/answer`, { option: 3 }).question.result.summary, "Left for you to file by hand.");
 });
+
+test("questions from agents and company papers: renewing or not, ask again later, which client, owners missing", async () => {
+  const w = world(), { owner, call, sql } = w;
+  const c = cl(w, { name: "Sample Renewing FZE", licence_expiry: days(20), status: "active" });
+  w.agents("renewals");
+  let [q] = call(owner, "GET", "questions").questions;
+  assert.match(q.title, /^Is Sample Renewing FZE renewing its trade licence\?/);
+  assert.equal(call(owner, "POST", `questions/${q.id}/answer`, { option: 2 }).question.result.summary.startsWith("The Desk asks again on"), true);
+  w.agents("renewals"); assert.equal(call(owner, "GET", "questions").questions.length, 0); // put off: not asked again yet
+  sql.run("UPDATE questions SET ask_again = ? WHERE id = ?", days(-1), q.id);
+  w.agents("renewals"); [q] = call(owner, "GET", "questions").questions; assert.ok(q, "asked again once the week has passed");
+  call(owner, "POST", `questions/${q.id}/answer`, { option: 0 });
+  assert.ok(sql.all("SELECT * FROM tasks WHERE ref_type = 'client' AND ref_id = ?", c.id).some((t) => /renew/i.test(t.title) && !/^(Renewal|Urgent renewal|Expired):/.test(t.title)), "the renewal work started");
+  // company papers that could be two clients: asked; owners short of 100%: asked again, and a task when some are missing
+  cl(w, { name: "Sample Twin Co", licence_no: "TW-1" }); cl(w, { name: "Sample Twin Co LLC", licence_no: "TW-2" });
+  await drop(w, "incorporation", { company_name: "Sample Twin Co", registration_no: null, authority: null, legal_form: null, date: null, shareholders: [{ name: "Sample Holder A", role: "shareholder", share_pct: 60, nationality: null, passport_no: null }] });
+  [q] = call(owner, "GET", "questions").questions; assert.match(q.title, /Which client are these company papers for\?/);
+  const next = call(owner, "POST", `questions/${q.id}/answer`, { option: 0 }).next;
+  assert.match(next.title, /show owners holding 60% between them\. Is that everyone\?/);
+  call(owner, "POST", `questions/${next.id}/answer`, { option: 1 });
+  assert.ok(sql.all("SELECT title FROM tasks").some((t) => /Add the missing owners of Sample Twin Co/.test(t.title)));
+});

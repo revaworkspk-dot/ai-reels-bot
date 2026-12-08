@@ -345,6 +345,15 @@ const agents = [
       for (const inv of kit.sql.all("SELECT * FROM invoices WHERE status IN ('sent','part-paid') AND balance > 0 AND due_date < ? ORDER BY due_date", kit.today)) {
         const days = daysFrom(inv.due_date, kit.today), stage = stageOf(days); if (!stage) continue;
         const msg = message(kit, inv, stage);
+        if (stage >= 3) { // a month late: ask the team what to do instead of queueing a third reminder by itself
+          out.push({ entity: inv.entity, kind: "question", title: `${inv.number} for ${inv.bill_to} is ${days} days late (${fmt(inv.balance, inv.currency)} unpaid). What next?`, dedupe: `invoice.q.${inv.id}`, quiet_days: 400,
+            body: "Pick one; the Desk does it.", options: [
+              { label: "Send the final reminder", do: { kind: "invoice.reminder", title: `Final reminder: ${inv.number}, ${inv.bill_to}`, payload: { invoice_id: inv.id, stage: 3, to: msg.to } } },
+              { label: "Add a task to call them", task: { title: `Call ${inv.bill_to} about ${inv.number}: ${fmt(inv.balance, inv.currency)}, ${days} days late`, due: kit.today, owner_id: owner, ref_type: "invoice", ref_id: inv.id } },
+              { label: "They have paid: add a task to record it", task: { title: `Record the payment for ${inv.number} (${inv.bill_to})`, due: kit.today, owner_id: owner, ref_type: "invoice", ref_id: inv.id } },
+              { label: "Ask me again in a week", later: 7 }] });
+          continue;
+        }
         out.push({ entity: inv.entity, kind: "invoice.reminder", title: `Reminder ${stage} of 3: ${inv.number}, ${inv.bill_to}, ${fmt(inv.balance, inv.currency)}, ${days} days late`, body: `${msg.subject}\n\n${msg.body}`, text: msg.body,
           payload: { invoice_id: inv.id, stage, to: msg.to }, dedupe: `invoice.reminder.${inv.id}.${stage}`, quiet_days: 400 });
         if (stage >= 2) out.push({ entity: inv.entity, kind: "task.create", title: `Call ${inv.bill_to} about ${inv.number} (${days} days late)`, dedupe: `invoice.chase.${inv.id}.${stage}`, quiet_days: 400,

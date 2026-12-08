@@ -157,7 +157,7 @@ test("CSV export for Zoho Books: one row per line, formulas neutralised, history
   assert.equal(sql.all("SELECT COUNT(*) AS n FROM events WHERE action = 'export'")[0].n, 2);
 });
 
-test("collections agent: reminders at 3, 14 and 30 days, a call task from the second, drafts left sitting; approving queues the email", () => {
+test("collections agent: reminders at 3 and 14 days, a call task from the second, a question at 30 days, drafts left sitting; approving queues the email", () => {
   const w = world(), { owner, call, sql, agents } = w;
   const fresh = sent(w, { bill_to: "Sample One", issue_date: days(-20), due_date: days(-1) });
   const r1 = sent(w, { bill_to: "Sample Two", issue_date: days(-20), due_date: days(-5) });
@@ -166,12 +166,18 @@ test("collections agent: reminders at 3, 14 and 30 days, a call task from the se
   const d = inv(w, { bill_to: "Sample Draft" }); sql.run("UPDATE invoices SET created_at = ? WHERE id = ?", days(-5) + "T09:00:00Z", d.id);
   agents("collections");
   const rem = pending(w, "invoice.reminder");
-  assert.deepEqual(rem.map((p) => p.payload.invoice_id).sort(), [r1.id, r2.id, r3.id].sort());
+  assert.deepEqual(rem.map((p) => p.payload.invoice_id).sort(), [r1.id, r2.id].sort());
   assert.ok(!rem.some((p) => p.payload.invoice_id === fresh.id));
-  assert.deepEqual(Object.fromEntries(rem.map((p) => [p.payload.invoice_id, p.payload.stage])), { [r1.id]: 1, [r2.id]: 2, [r3.id]: 3 });
-  assert.equal(sql.all("SELECT COUNT(*) AS n FROM tasks WHERE ref_type = 'invoice'")[0].n, 2); // call tasks are added at once
+  assert.deepEqual(Object.fromEntries(rem.map((p) => [p.payload.invoice_id, p.payload.stage])), { [r1.id]: 1, [r2.id]: 2 });
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM tasks WHERE ref_type = 'invoice'")[0].n, 1); // the call task is added at once
   assert.equal(pending(w, "invoice.send")[0].payload.invoice_id, d.id);
-  agents("collections"); assert.equal(pending(w, "invoice.reminder").length, 3); // no repeats
+  // a month late: the team is asked what to do
+  const [q] = call(owner, "GET", "questions").questions;
+  assert.match(q.title, new RegExp(`${r3.number} for Sample Four is \\d+ days late`)); assert.deepEqual(q.options.map((o) => o.label), ["Send the final reminder", "Add a task to call them", "They have paid: add a task to record it", "Ask me again in a week"]);
+  agents("collections"); assert.equal(pending(w, "invoice.reminder").length, 2); assert.equal(call(owner, "GET", "questions").questions.length, 1); // no repeats
+  assert.match(call(owner, "POST", `questions/${q.id}/answer`, { option: 0 }).question.result.summary, /^Done: Final reminder/);
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM outbox WHERE ref_type = 'invoice' AND ref_id = ?", r3.id)[0].n, 1); assert.equal(get(w, r3.id).reminders, 1);
+  agents("collections"); assert.equal(call(owner, "GET", "questions").questions.length, 0); // answered: not asked again
   const p = rem.find((x) => x.payload.invoice_id === r2.id);
   call(owner, "POST", `proposals/${p.id}/approve`, {});
   const box = sql.all("SELECT * FROM outbox WHERE ref_type = 'invoice' AND ref_id = ?", r2.id);

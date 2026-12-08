@@ -95,6 +95,7 @@ export const SCHEMA = KERNEL_SCHEMA + MODULES.map((m) => m.schema || "").join(";
 export function migrate(sql) {
   for (const s of SCHEMA.split(";").map((x) => x.trim()).filter(Boolean)) sql.run(s);
   try { sql.all("SELECT via FROM chat_steps LIMIT 0"); } catch { sql.run("ALTER TABLE chat_steps ADD COLUMN via TEXT"); } // 8 Dec: steps asked for by email
+  try { sql.all("SELECT ask_again FROM questions LIMIT 0"); } catch { sql.run("ALTER TABLE questions ADD COLUMN ask_again TEXT"); } // 8 Dec: "ask me again in a week"
   for (const mod of MODULES) for (const [table, cols] of Object.entries(mod.columns || {})) for (const [col, type] of Object.entries(cols)) { // a module's columns added after its table existed
     if (!/^\w+$/.test(table + col) || !/^(TEXT|INTEGER|REAL)( NOT NULL DEFAULT ('[^']*'|-?\d+(\.\d+)?))?$/.test(type)) throw new Error(`Bad column ${table}.${col}`);
     try { sql.all(`SELECT ${col} FROM ${table} LIMIT 0`); } catch { sql.run(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`); }
@@ -576,6 +577,13 @@ export function runAgents(sql, { only, env, test } = {}) {
     try {
       for (const p of a.run(kit) || []) {
         if (proposed + done >= set.cap) { skipped++; continue; }
+        if (p.kind === "question") { // an agent asks the team instead of acting: not again while open, answered recently, or put off
+          const last = sql.all("SELECT * FROM questions WHERE dedupe = ? ORDER BY id DESC LIMIT 1", p.dedupe)[0], today = nowIso().slice(0, 10);
+          if (last && (last.status === "open" || (last.ask_again ? last.ask_again > today : Date.parse(last.created_at) > Date.now() - (p.quiet_days ?? 14) * DAY))) { skipped++; continue; }
+          askQuestion(kit, { entity: kit.entityOf(p.entity), area: a.area, kind: "agent", title: p.title, body: p.body, dedupe: p.dedupe,
+            options: (p.options || []).map((o) => ({ label: o.label, hint: { do: o.do, task: o.task, later: o.later, close_dated: o.close_dated } })) });
+          proposed++; continue;
+        }
         const out = act(kit, { area: a.area, ...p });
         if (!out) skipped++; else if (out.status === "auto") done++; else proposed++;
       }
@@ -644,6 +652,21 @@ export function askQuestion(kit, q) {
 const shapeQuestion = (q) => q && { ...q, options: parse(q.options, []).map((o, i) => ({ i, label: o.label })), payload: parse(q.payload, {}), answer: parse(q.answer), result: parse(q.result) };
 /** What answering a question of each kind does. Modules add kinds through `questions: { kind: (kit, q, hint) => ({ summary, links }) }`. */
 const ANSWER = {
+  agent(kit, q, hint) { // what an agent's question offered: do a step, add a task, or ask again later
+    const out = [];
+    if (hint?.do) {
+      const ex = EXEC[hint.do.kind] || fail(400, "That step is not available any more"), payload = { ...(hint.do.payload || {}) };
+      kit.need(areaOfKind(hint.do.kind, payload));
+      const result = runProposal(kit, { entity: q.entity, kind: hint.do.kind, title: hint.do.title, body: hint.do.body }, payload), t = nowIso();
+      kit.sql.run("INSERT INTO proposals (entity, kind, title, payload, area, status, proposed_by, decided_by, decided_at, decision_note, result, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        q.entity, hint.do.kind, String(hint.do.title || ex.label).slice(0, 300), JSON.stringify(payload), areaOfKind(hint.do.kind, payload), "executed", kit.user.id, kit.user.id, t, `Answer to: ${q.title}`.slice(0, 500), JSON.stringify(result), t, t);
+      out.push(`Done: ${hint.do.title || ex.label}.`);
+    }
+    if (hint?.task) { const task = createRecord(kit, "tasks", { ...hint.task, entity: q.entity }); out.push(`Task added: ${task.title}.`); }
+    if (hint?.close_dated) kit.sql.run("UPDATE dated_items SET status = 'closed', updated_at = ? WHERE id = ? AND entity = ?", nowIso(), +hint.close_dated, q.entity);
+    if (hint?.later) { const when = addDays(nowIso().slice(0, 10), +hint.later || 7); kit.sql.run("UPDATE questions SET ask_again = ? WHERE id = ?", when, q.id); out.push(`The Desk asks again on ${when}.`); }
+    return { summary: out.join(" ") || "Noted." };
+  },
   intake(kit, q, hint) { // re-run the document's filing with the chosen person, client or invoice
     const p = parse(q.payload, {}), file = kit.sql.all("SELECT * FROM files WHERE id = ?", +p.file_id)[0] || fail(404, "The document is no longer stored");
     if (hint?.skip) { kit.sql.run("UPDATE files SET notes = 'Left to be filed by hand.', updated_at = ? WHERE id = ?", nowIso(), file.id); return { summary: "Left for you to file by hand." }; }

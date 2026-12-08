@@ -10,7 +10,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (114 pass).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (115 pass).
 - Ask the Desk with attachments (8 Dec): attach (or drop, or paste) up to 10 photos, PDFs or screenshots with a message, e.g.
   "file these receipts", "make a client from this licence and raise their setup invoice". Claude reads them and works through three
   tools: `file_document` (the same filing as the Inbox: receipts, bills, payment proofs matched to invoices, licences, passports...),
@@ -76,6 +76,11 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   (passport / visa / Emirates ID: which person or someone new; licence: which client or a new one; tenancy: which client; payment
   proof: which open invoice). Modules can add other kinds with `questions: { kind: (kit, q, hint) => ({ summary, links }) }`.
   Shown on Home > Questions (tile "Questions for you") and at the top of Ask the Desk when it opens; one tap answers.
+  Also asked: company papers (which client; owners short of 100%: everyone, or a task to find the rest), any unclear reading of a
+  licence, ID document, tenancy or company papers ("file it as read"). Agents can ask too: an agent item with kind "question" and
+  options { label, do: { kind, title, payload } | task: {...} | later: days | close_dated }; not re-asked while open, answered
+  within quiet_days, or put off ("ask me again", column `ask_again`). Renewals asks whether a licence 30 days out is being renewed;
+  Collections asks what to do about an invoice a month late (final reminder, call, paid, later) instead of a third reminder.
 - Next: WhatsApp (staff only, Meta WhatsApp Cloud API; needs a Meta Business app, a dedicated number and keys as GitHub secrets).
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,

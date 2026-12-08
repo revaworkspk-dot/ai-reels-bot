@@ -161,6 +161,8 @@ function merged(cur, inc, expiry, fill = {}) {
 const companiesOf = (kit, iid) => kit.sql.all("SELECT c.name FROM client_people p JOIN clients c ON c.id = p.client_id WHERE p.individual_id = ? ORDER BY c.name", iid).map((r) => r.name).join(", ");
 /** A question about which client a company document belongs to. */
 const whichClient = (title, list) => ({ title, options: [...list.map((c) => ({ label: `${c.name}${c.licence_no ? ` (${c.licence_no})` : ""}`, hint: { client_id: c.id } })), { label: "A new client", hint: { new: true } }] });
+/** A reading that was not clear enough: ask whether to file it as read (answering re-runs it as checked by a person). */
+const readingQuestion = (what) => ({ title: `Is this reading of the ${what} right? Open the document to compare.`, options: [{ label: "Yes, file it as read", hint: { checked: true } }] });
 const unsure = (summary, c) => ({ review: true, summary, ...(c ? { ref_type: "client", ref_id: c.id, links: [clientGo(c)] } : {}) });
 
 /** A personal document (passport, visa, Emirates ID): update the one record for that person (every company they are on sees it),
@@ -179,7 +181,7 @@ function filePerson(kit, { file, entity, confidence, hint }, doc) {
   if (found.length > 1) return { ...unsure(`Read a ${doc.what} for ${doc.name}, but ${found.length} people on the register match.`, client),
     question: { title: `Whose ${doc.what} is this? It reads "${doc.name}".`, options: [...found.map((i) => ({ label: `${i.name}${companiesOf(kit, i.id) ? ` (${companiesOf(kit, i.id)})` : ""}`, hint: { individual_id: i.id } })), { label: "Someone new", hint: { new: true } }] } };
   const ind = found[0], links = ind ? kit.sql.all("SELECT * FROM client_people WHERE individual_id = ?", ind.id) : [];
-  if (confidence != null && confidence < LOW) return unsure(`This looks like a ${doc.what} for ${doc.name}, but the reading was not clear enough to change the register.`, client || (links[0] && clientRow(kit, links[0].client_id)));
+  if (confidence != null && confidence < LOW) return { ...unsure(`This looks like a ${doc.what} for ${doc.name}, but the reading was not clear enough to change the register.`, client || (links[0] && clientRow(kit, links[0].client_id))), question: readingQuestion(doc.what) };
   const expires = doc.inc[doc.expiry] || null, until = expires ? `, valid to ${expires}` : "";
   if (ind) {
     const set = merged(ind, only(doc.inc), doc.expiry, only(doc.fill));
@@ -238,7 +240,7 @@ const INTAKE = {
       const found = mine ? [mine] : hint?.new ? [] : findClients(kit, entity, { licence_no: f.licence_no, names: [f.legal_name, f.trade_name] });
       if (found.length > 1) return { ...unsure(`Read a trade licence for ${name}, but ${found.length} clients match that name.`), question: whichClient(`Which client is this licence for? It reads "${name}".`, found) };
       let c = found[0];
-      if (low) return unsure(`This looks like a trade licence for ${name || f.licence_no}, but the reading was not clear enough to change the register.`, c);
+      if (low) return { ...unsure(`This looks like a trade licence for ${name || f.licence_no}, but the reading was not clear enough to change the register.`, c), question: readingQuestion("trade licence") };
       if (c) {
         if (c.licence_no && f.licence_no && key(c.licence_no) !== key(f.licence_no)) return unsure(`This licence (${f.licence_no}) has a different number from the one on file for ${c.name} (${c.licence_no}). Nothing was changed.`, c);
         if (mine && !c.licence_no && !LIVE.concat("prospect").includes(c.status) && name && firmName(name) !== firmName(c.name)) return unsure(`This licence is in the name of ${name}, not ${c.name}. Nothing was changed.`, c);
@@ -279,7 +281,7 @@ const INTAKE = {
       if (found.length > 1) return { ...unsure(`Read a tenancy for ${f.tenant_name}, but ${found.length} clients match.`), question: { ...whichClient(`Which client is this tenancy for? It reads "${f.tenant_name}".`, found), options: whichClient("", found).options.slice(0, -1) } };
       if (found.length !== 1) return unsure(`Read a tenancy for ${f.tenant_name || "an unnamed tenant"}, but no client has that name. Open it and link it by hand.`);
       const c = found[0], end = kit.isDate(f.end_date) ? f.end_date : null;
-      if (!end || (confidence != null && confidence < LOW)) return unsure(`This looks like a tenancy for ${c.name}, but the end date could not be read with confidence.`, c);
+      if (!end || (confidence != null && confidence < LOW)) return { ...unsure(`This looks like a tenancy for ${c.name}, but the end date could not be read with confidence.`, c), question: end ? readingQuestion("tenancy") : null };
       const set = merged(c, { tenancy_ref: f.contract_no, tenancy_expiry: end }, "tenancy_expiry", { address: f.premises });
       if (Object.keys(set).length) kit.update("clients", c.id, set);
       return { summary: `Tenancy for ${c.name} runs to ${end}${f.annual_rent != null ? ` (yearly rent ${kit.round2(f.annual_rent)})` : ""}; the date is tracked.`, ref_type: "client", ref_id: c.id, expires: end, links: [clientGo(c)] };
@@ -288,11 +290,12 @@ const INTAKE = {
     fields: { company_name: str, registration_no: str, authority: str, legal_form: str, date: str,
       shareholders: { type: "array", description: "Every owner, manager and director named, with the share each holds", items: { type: "object", additionalProperties: false, required: ["name", "role", "share_pct", "nationality", "passport_no"],
         properties: { name: { type: "string" }, role: { type: "string", enum: ["shareholder", "manager", "director", "signatory"] }, share_pct: num, nationality: str, passport_no: str } } } },
-    apply(kit, { file, fields: f, entity, confidence }) {
+    apply(kit, { file, fields: f, entity, confidence, hint }) {
       if (!f.company_name) kit.fail(400, "No company name could be read");
-      const mine = fileClient(kit, file, entity), found = mine ? [mine] : findClients(kit, entity, { licence_no: f.registration_no, names: [f.company_name] });
-      if (found.length > 1) return unsure(`Read company papers for ${f.company_name}, but ${found.length} clients match that name. Open it and choose the right one.`);
-      if (confidence != null && confidence < LOW) return unsure(`These look like company papers for ${f.company_name}, but the reading was not clear enough to change the register.`, found[0]);
+      const mine = hint?.client_id ? clientRow(kit, hint.client_id, entity) : hint?.new ? null : fileClient(kit, file, entity);
+      const found = mine ? [mine] : hint?.new ? [] : findClients(kit, entity, { licence_no: f.registration_no, names: [f.company_name] });
+      if (found.length > 1) return { ...unsure(`Read company papers for ${f.company_name}, but ${found.length} clients match that name.`), question: whichClient(`Which client are these company papers for? They read "${f.company_name}".`, found) };
+      if (confidence != null && confidence < LOW) return { ...unsure(`These look like company papers for ${f.company_name}, but the reading was not clear enough to change the register.`, found[0]), question: readingQuestion("company papers") };
       const holders = (f.shareholders || []).filter((h) => h?.name), total = kit.round2(holders.reduce((s, h) => s + (Number(h.share_pct) || 0), 0));
       let c = found[0] || kit.create("clients", { entity, type: "company", status: "onboarding", name: f.company_name, legal_form: f.legal_form, authority: f.authority, licence_no: f.registration_no });
       const set = merged(c, {}, "licence_expiry", { legal_form: f.legal_form, authority: f.authority, licence_no: mine ? null : f.registration_no });
@@ -307,9 +310,12 @@ const INTAKE = {
           if (Object.keys(s).length) kit.update("client-people", p.id, s); }
         else kit.create("client-people", { client_id: c.id, name: h.name, role: ROLES.includes(h.role) ? h.role : pct ? "shareholder" : "manager", share_pct: pct, nationality: h.nationality, passport_no: h.passport_no });
       }
-      const partial = holders.length && total > 0 && total < 99.99;
+      const partial = holders.length && total > 0 && total < 99.99 && !hint?.complete;
+      if (hint?.missing) kit.create("tasks", { entity: c.entity, title: `Add the missing owners of ${c.name} (the papers show ${total}%)`, due: kit.addDays(kit.today, 3), owner_id: c.owner_id, ref_type: "client", ref_id: c.id });
       return { summary: `${found.length ? "Updated" : "Opened a client file for"} ${c.name} from its company papers: ${holders.length} ${holders.length === 1 ? "person" : "people"} recorded, shares add up to ${total}%.${partial ? " That is less than 100%: check for missing owners." : ""}`,
-        ref_type: "client", ref_id: c.id, review: !holders.length || partial, links: [clientGo(c)] };
+        ref_type: "client", ref_id: c.id, review: !holders.length || partial, links: [clientGo(c)],
+        question: partial && !hint?.missing ? { title: `The company papers of ${c.name} show owners holding ${total}% between them. Is that everyone?`,
+          options: [{ label: "Yes, that is everyone", hint: { complete: true } }, { label: "No, some owners are missing: add a task to find them", hint: { missing: true } }] } : null };
     } },
 };
 
@@ -661,6 +667,15 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
           rest.push({ entity: i.entity, kind: "client.message", title: `Remind ${i.client_name}: ${i.title} ${gone ? "expired" : "expires"} ${i.expires}`, body: text, text, dedupe: `renewal-msg:${mark}`, quiet_days: 800,
             payload: { client_id: i.client_id, subject: `renewal reminder, ${i.title}`, text, item_id: i.id } });
           const pb = i.kind === "licence" && band === 60 && kit.sql.all("SELECT id, name FROM playbooks WHERE entity = ? AND name = ? AND active = 1", i.entity, PLAYBOOKS.renewal.name)[0];
+          if (i.kind === "licence" && band <= 30) { // a question for the team: is this client renewing?
+            const pbq = kit.sql.all("SELECT id, name FROM playbooks WHERE entity = ? AND name = ? AND active = 1", i.entity, PLAYBOOKS.renewal.name)[0];
+            rest.push({ entity: i.entity, kind: "question", title: `Is ${i.client_name} renewing its trade licence? It ${gone ? "expired" : "expires"} on ${i.expires}.`, dedupe: `renewal-q:${i.id}:${i.expires}`, quiet_days: 800,
+              body: "Your answer starts the work or closes the reminder.", options: [
+                pbq ? { label: "Yes, start the renewal checklist", do: { kind: "playbook.start", title: `Start "${pbq.name}" for ${i.client_name}`, payload: { playbook_id: pbq.id, ref_type: "client", ref_id: i.client_id, label: i.client_name, owner_id: i.owner_id } } }
+                  : { label: "Yes, add a renewal task", task: { title: `Renew the trade licence of ${i.client_name} (${i.expires})`, due: kit.today, owner_id: i.owner_id, ref_type: "client", ref_id: i.client_id } },
+                { label: "No, they are not renewing", task: { title: `Confirm with ${i.client_name} that the licence will not be renewed, and close the file`, due: kit.addDays(kit.today, 3), owner_id: i.owner_id, ref_type: "client", ref_id: i.client_id }, close_dated: i.id },
+                { label: "Not sure yet: ask me again in a week", later: 7 }] });
+          }
           if (pb) rest.push({ entity: i.entity, kind: "playbook.start", title: `Start "${pb.name}" for ${i.client_name}`, body: `The licence expires on ${i.expires}.`, dedupe: `renewal-pb:${i.id}:${i.expires}`, quiet_days: 800,
             payload: { playbook_id: pb.id, ref_type: "client", ref_id: i.client_id, label: i.client_name, owner_id: i.owner_id } });
         }
