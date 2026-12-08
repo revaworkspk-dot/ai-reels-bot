@@ -21,9 +21,14 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   leave with working and calendar days and an estimated balance, owners-only pay and end-of-service estimate, payroll register
   (draft > approved > paid, CSV), hiring board + openings, onboarding / offboarding checklists, People agent, CV and staff-document intake.
   Screens: Overview, People, Leave, Documents, Hiring, Payroll (owners only).
+- Marketing department: complete (week calendar, posts from idea to draft to approved to posted with the ATC / banned-word check,
+  copy-and-post-by-hand or connected channels, results logging; campaigns with tracking links and cost per lead; reels bot runs
+  (make / publish, credit warning, approval unless owner or manager); reports by source, campaign, reel and pillar; per-entity settings
+  and channels; AI week planning, drafting and reworking for other channels; agents Content planner, Publisher, Performance watcher).
+  Screens checked at 1280 and 390 px wide on 8 Dec. Phone-width fix in `public/views/marketing.css`.
 
 ## Partly built (stopped mid-way to save usage)
-`src/modules/` + `public/views/` + `test/` for **clients, marketing**. Each file was being written by
+`src/modules/` + `public/views/` + `test/` for **clients**. Each file was being written by
 its own builder; check each against MODULES.md and finish it. Owner's order of value: clients next
 (photos of receipts and licences filed by the AI), then sales, hr, marketing.
 
@@ -33,7 +38,7 @@ its own builder; check each against MODULES.md and finish it. Owner's order of v
   then reseed with `POST /api/seed` (signed in through the test link) only if the test database was reset.
 
 ## Known gaps (from the vault and accounts builds)
-- app.css: on phones `#shell` uses `1fr`, so a wide table widens the whole page (sales too). `accounts.css` and `sales.css` override it with
+- app.css: on phones `#shell` uses `1fr`, so a wide table widens the whole page (sales too). `accounts.css`, `sales.css` and `marketing.css` override it with
   `minmax(0, 1fr)`; move that fix into app.css.
 - Generic resource create/update writes whole rows to `events`: add a per-resource "redact from history" option before
   any module stores sensitive columns through `resources`.
