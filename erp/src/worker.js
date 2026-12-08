@@ -50,7 +50,7 @@ export class ErpStore extends DurableObject {
   async work() { await runJobs({ tx: this.tx, ai: claude(this.env), opts: this.opts() }); await runOutbox({ tx: this.tx, env: this.env }); await this.sendReminders(); }
   /** Email reminders that are due (src/modules/reminders.js). Without the SEND_EMAIL binding they wait, and the screen says sending is off. */
   async sendReminders() {
-    const on = !!this.env.SEND_EMAIL, from = this.env.REMINDER_FROM || "desk@in.shortlist.ae";
+    const on = !!this.env.SEND_EMAIL, from = this.env.REMINDER_FROM || "reminders@desk.shortlist.ae";
     const due = this.tx((sql) => {
       sql.run("INSERT INTO settings (entity, key, value, updated_at) VALUES ('*', 'reminders.sending', ?, ?) ON CONFLICT (entity, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", JSON.stringify(on ? `on:${from}` : "off"), new Date().toISOString());
       if (!on || testKey(this.env)) return [];

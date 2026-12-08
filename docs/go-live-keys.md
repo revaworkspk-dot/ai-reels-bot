@@ -58,18 +58,14 @@ data is taken first, so a restore can itself be undone). Outside the Desk: downl
 (`desk/live/<date>/`), then `BACKUP_KEY='…' node erp/scripts/backup-open.mjs <folder> desk.sqlite` builds a full copy of the
 database. Saved passwords in the Vault stay sealed with the Desk's vault key in any backup.
 
-## Email reminders (about 5 minutes, plus one click per person)
+## Email reminders
 
-The Desk sends reminders set in Reminders or by asking the Desk ("remind me and Sara on the 25th every month at 10:00 to file VAT").
-They go out through Cloudflare Email Routing, from `desk@in.shortlist.ae`. Until steps 1-2 are done, reminders are kept and go out
-once sending works (the Reminders screen shows "NOT SENT" with the reason for any address that failed).
+The Desk sends reminders set in Reminders or by asking the Desk ("remind me and Sara on the 25th every month at 10:00 to file VAT"),
+from `reminders@desk.shortlist.ae`, through **Cloudflare Email Sending** (Shortlist account → Email Service → Sending; the sending
+domain **desk.shortlist.ae** was onboarded on 8 Dec 2026 - only records on desk.shortlist.ae, the company mail on shortlist.ae is untouched).
+Never onboard plain shortlist.ae for Email Routing: its MX records belong to the company's mail provider.
 
-1. Cloudflare (Shortlist account) → **shortlist.ae** → **Email** → **Email Routing**. If it is not on yet, follow "Email the Desk"
-   above: use the subdomain **`in`** (Settings → Subdomains), never the main shortlist.ae if company mailboxes are elsewhere.
-2. Email Routing → **Destination addresses** → **Add destination address** for every address that should receive reminders
-   (yours, each staff member's). Cloudflare emails each one a link; it works once that link is clicked. Cloudflare only lets the
-   Desk send to verified addresses.
-3. Nothing to re-deploy. Make a reminder for a few minutes ahead and press **Send now** to test.
-
-Reminders to clients (outside addresses) also need their address verified this way, which is not practical for many clients.
-For those, a sending service can be connected later (Cloudflare's own Email Service where the account has it, or a provider key).
+- On the free Workers plan Cloudflare sends only to **verified destination addresses**: Email Service → Routing → Destination
+  addresses → add each address that should receive reminders; each person clicks the link Cloudflare emails them once.
+- To send to anyone (clients) without verifying each address: upgrade the account to **Workers Paid (US$5/month)**. Nothing changes in the Desk.
+- Test: make a reminder a few minutes ahead and press **Send now**. A failed address shows "NOT SENT" with the reason on the Reminders screen.

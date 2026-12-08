@@ -151,7 +151,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   `reminders` (local time + zone Asia/Dubai | Asia/Karachi | UTC, kept as next_at in UTC; repeats none/daily/weekdays/weekly/monthly/
   yearly with until), `reminder_sends` log. The Worker checks every 15 minutes (cron 2,17,32,47) and after any queue run
   (`ErpStore.sendReminders`, claims rows as 'sending' so nothing goes twice) and sends via the `send_email` binding SEND_EMAIL from
-  REMINDER_FROM (wrangler.toml). Without the binding reminders wait. Cloudflare sends only to verified destination addresses: owner
+  REMINDER_FROM = reminders@desk.shortlist.ae (wrangler.toml; Cloudflare Email Sending, desk.shortlist.ae onboarded 8 Dec; free plan = verified addresses only, Workers Paid = anyone). Without the binding reminders wait. Cloudflare sends only to verified destination addresses: owner
   steps in docs/go-live-keys.md "Email reminders". Staff see reminders they made or receive; owners see all; outside addresses need
   owner / manager (screen) or approval (chat). Ask the Desk has a new tool `offer_choices`: buttons under its message (one tap, or
   several then Send, or "Something else"); its turn ends there. Checked locally in workerd: the send_email binding sends.
