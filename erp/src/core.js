@@ -179,7 +179,8 @@ export const REGISTRY = { RESOURCES, ROUTES, EXEC, AGENTS, AI, INTAKE, PUBLIC, C
 
 // ---------- people ----------
 const entitiesOf = (user) => user.entities.split(",").filter((e) => ENTITIES.includes(e));
-const areasOf = (user) => user.role === "owner" ? [...AREAS] : (user.areas != null ? user.areas.split(",") : DEFAULT_AREAS).filter((a) => AREAS.includes(a));
+// Owners and the built-in agents (Desk AI...) cover every area, including areas added after they were created.
+const areasOf = (user) => user.role === "owner" || user.agent_key ? [...AREAS] : (user.areas != null ? user.areas.split(",") : DEFAULT_AREAS).filter((a) => AREAS.includes(a));
 const publicUser = (u) => ({ id: u.id, email: u.email, name: u.name, role: u.role, department: u.department, entities: u.entities.split(","), areas: areasOf(u),
   active: !!u.active, has_token: !!u.token_hash, house: !!u.agent_key });
 

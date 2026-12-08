@@ -197,3 +197,13 @@ test("the chat opens books from a loosely typed name with defaults, and register
   call(owner, "POST", "clients", { entity: "shortlist", name: "River Stone Holdings LLC" });
   assert.throws(() => run({ client: "river" }), /More than one/);
 });
+
+test("the built-in Desk AI made before Client books existed can still post and open books", () => {
+  const w = world(), { call, owner, sql } = w;
+  const c = call(owner, "POST", "clients", { entity: "shortlist", name: "River Stone FZ-LLC" }).record;
+  w.sys(); { sql.run("UPDATE users SET areas = 'sales,clients,marketing,accounts,hr,vault' WHERE agent_key IS NOT NULL"); } // as on the live Desk
+  const r = w.REGISTRY.EXEC["books.open"].run(w.sys(), { entity: "shortlist", client: "riverstone" });
+  assert.equal(sql.all("SELECT client_id FROM book_clients WHERE id = ?", r.id)[0].client_id, c.id);
+  const p = w.REGISTRY.EXEC["books.post"].run(w.sys(), { entity: "shortlist", book_id: r.id, date: "2026-12-01", memo: "Sample", lines: [{ account_code: "6340", debit: 100, vat_code: "SR" }, { account_code: "1220", credit: 105 }] });
+  assert.match(p.number, /^JV-/);
+});
