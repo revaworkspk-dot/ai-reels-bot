@@ -89,7 +89,7 @@ test("fences: no Clients area sees nothing, an ATC-only person cannot reach Shor
 });
 
 test("renewals: the list, renewing with a new date moves the record, deleting a client with documents is refused", async () => {
-  const w = world(), { owner, call, refuses } = w;
+  const w = world(), { owner, call, refuses, sql } = w;
   const c = cl(w, { licence_expiry: days(-2) }), p = call(owner, "POST", "client-people", { client_id: c.id, name: "Sample Owner", visa_expiry: days(20) }).record;
   cl(w, { name: "Later", licence_expiry: days(200) });
   const r = call(owner, "GET", "client-renewals", null, { days: "90" });
@@ -104,7 +104,9 @@ test("renewals: the list, renewing with a new date moves the record, deleting a 
   assert.equal(call(owner, "GET", "client-renewals").items.length, 0);
   assert.equal(call(owner, "GET", `client-people/${p.id}`).record.visa_expiry, days(20));
   await drop(w, "passport", { full_name: "Sample Owner", passport_no: "X9", nationality: "Sampleland", date_of_birth: null, issue_date: null, expiry_date: days(900) }, { client: c });
-  refuses(409, () => call(owner, "DELETE", `clients/${c.id}`));
+  assert.equal(sql.all("SELECT ref_type FROM files ORDER BY id DESC")[0].ref_type, "individual"); // a passport belongs to the person, not the company
+  call(owner, "POST", "files", { entity: "shortlist", name: "Sample company paper", ref_type: "client", ref_id: c.id });
+  refuses(409, () => call(owner, "DELETE", `clients/${c.id}`)); // a company document on file: close it instead
   const gone = cl(w, { name: "Mistake", licence_expiry: days(30) });
   call(owner, "DELETE", `clients/${gone.id}`);
   assert.equal(dated(w, "client", gone.id).length, 0);
@@ -310,7 +312,9 @@ test("entries made before people were kept once are linked on start, without re-
   const links = sql.all("SELECT individual_id, roles FROM client_people ORDER BY id");
   assert.equal(links[0].individual_id, links[1].individual_id); assert.deepEqual(JSON.parse(links[0].roles), ["manager"]);
   assert.equal(dated(w, "client_person", 1).length, 0); assert.equal(dated(w, "individual", links[0].individual_id).length, 1); // the reminder moved to the person, once
-  REGISTRY.MODULES.find((m) => m.id === "clients").backfill(sql); // again: nothing changes
+  sql.run("INSERT INTO files (entity, name, kind, area, status, ref_type, ref_id, data, created_at, updated_at) VALUES ('shortlist', 'old passport', 'passport', 'clients', 'filed', 'client', ?, ?, ?, ?)", a.id, JSON.stringify({ passport_no: "K1" }), t, t);
+  REGISTRY.MODULES.find((m) => m.id === "clients").backfill(sql); // again: nothing changes, except the old passport moves to its person
+  assert.deepEqual([sql.all("SELECT ref_type, ref_id FROM files")[0].ref_type, sql.all("SELECT ref_id FROM files")[0].ref_id], ["individual", links[0].individual_id]);
   assert.equal(sql.all("SELECT COUNT(*) AS n FROM individuals")[0].n, 2);
   assert.equal(call(owner, "GET", `person-sheet/${links[0].individual_id}`).roles.length, 2);
 });
@@ -332,4 +336,20 @@ test("a licence records the people it lists, each once with every role and their
   // shares over 100% are not recorded and the reading waits for a check
   const bad = await lic([{ name: "Sample Partner", roles: ["shareholder"], share_pct: 80, nationality: null }, { name: "Sample Third", roles: ["shareholder"], share_pct: 40, nationality: null }]);
   assert.equal(bad.status, "needs-review"); assert.equal(call(owner, "GET", "client-people", null, { client_id: String(c.id) })["client-people"].find((p) => p.name === "Sample Partner").share_pct, 100);
+});
+
+test("an ID document is kept on the person with everything read from it, and counts for every company they are on", async () => {
+  const w = world(), { owner, call, sql } = w;
+  const a = cl(w, { name: "Sample Doc One" }), b = cl(w, { name: "Sample Doc Two" });
+  call(owner, "POST", "client-people", { client_id: a.id, name: "Sample Holder", roles: ["shareholder"] });
+  call(owner, "POST", "client-people", { client_id: b.id, name: "Sample Holder", roles: ["manager"] });
+  const f = await drop(w, "passport", { full_name: "Sample Holder", surname: "Holder", given_names: "Sample", passport_no: "PX1", nationality: "Sampleland", sex: "F", date_of_birth: "1990-01-02", place_of_birth: "Sample City",
+    issue_date: days(-100), expiry_date: days(3500), issuing_country: "Sampleland", place_of_issue: "Sample Office", personal_no: null, father_name: "Sample Father", mrz: "P<SMPHOLDER<<SAMPLE" }, { client: a });
+  const ind = sql.all("SELECT * FROM individuals WHERE name = 'Sample Holder'")[0];
+  assert.equal(f.ref_type, "individual"); assert.equal(f.ref_id, ind.id); // the passport belongs to the person
+  assert.equal(ind.sex, "F"); assert.equal(ind.place_of_birth, "Sample City"); assert.equal(ind.passport_issue, days(-100)); assert.equal(ind.passport_country, "Sampleland"); assert.equal(ind.father_name, "Sample Father");
+  const ps = call(owner, "GET", `person-sheet/${ind.id}`);
+  assert.equal(ps.files.length, 1); assert.equal(ps.files[0].data.mrz, "P<SMPHOLDER<<SAMPLE"); // everything read stays with the stored copy
+  for (const c of [a, b]) { const sh = sheet(w, c.id); assert.ok(sh.files.some((x) => x.id === f.id)); assert.ok(sh.checklist.find((d) => d.key === "passport")?.done ?? true); }
+  const hist = JSON.stringify(sql.all("SELECT * FROM events WHERE resource = 'individuals'")); assert.ok(!hist.includes("PX1")); // ID numbers stay out of the history
 });

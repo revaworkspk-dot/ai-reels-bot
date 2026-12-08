@@ -58,6 +58,10 @@ const clientGo = (c) => ({ label: c.name, go: `#/clients/Clients?id=${c.id}` });
 const personGo = (i) => ({ label: i.name, go: `#/clients/People?id=${i.id}` });
 /** A person's own details: kept once on `individuals` and copied onto each of their company roles in `client_people`. */
 const IDENT = ["name", "nationality", "dob", "passport_no", "passport_expiry", "emirates_id", "emirates_id_expiry", "visa_no", "visa_expiry", "email", "phone", "pep"];
+/** More of what ID documents say, kept on the person only. */
+const MORE = { sex: "TEXT", place_of_birth: "TEXT", father_name: "TEXT", national_no: "TEXT", passport_issue: "TEXT", passport_country: "TEXT", passport_place: "TEXT", emirates_id_issue: "TEXT",
+  emirates_id_card: "TEXT", visa_issue: "TEXT", visa_place: "TEXT", visa_type: "TEXT", uid_no: "TEXT", occupation: "TEXT", sponsor: "TEXT" };
+const PERSON_FIELDS = [...IDENT, ...Object.keys(MORE)];
 const rolesOf = (p) => (jsonList(p.roles) || (p.role ? [p.role] : [])).filter((r) => ROLES.includes(r));
 /** The same person on this entity's register: by passport, Emirates ID or visa number first, then by exactly the same name. */
 function findIndividuals(kit, entity, { passport_no, emirates_id, visa_no, name } = {}) {
@@ -107,7 +111,8 @@ function clientRow(kit, id, entity) {
 /** Document keys already on a client's file: what the AI recognised, plus what the client said a file was while it is unread or unrecognised. */
 function onFile(kit, c) {
   const got = new Set();
-  for (const f of kit.sql.all("SELECT f.kind, u.doc FROM files f LEFT JOIN client_uploads u ON u.file_id = f.id WHERE f.ref_type = 'client' AND f.ref_id = ?", c.id)) {
+  for (const f of kit.sql.all(`SELECT f.kind, u.doc FROM files f LEFT JOIN client_uploads u ON u.file_id = f.id WHERE (f.ref_type = 'client' AND f.ref_id = ?) OR u.client_id = ?
+      OR (f.ref_type = 'individual' AND f.ref_id IN (SELECT individual_id FROM client_people WHERE client_id = ? AND individual_id IS NOT NULL))`, c.id, c.id, c.id)) {
     if (READ.includes(f.kind)) got.add(f.kind);
     if (f.doc && (!READ.includes(f.doc) || !f.kind || f.kind === "other" || f.kind === f.doc)) got.add(f.doc);
   }
@@ -162,6 +167,7 @@ function filePerson(kit, { file, entity, confidence }, doc) {
   let client = fileClient(kit, file, entity);
   if (!client && doc.sponsor) { const m = findClients(kit, entity, { names: [doc.sponsor] }); if (m.length === 1) client = m[0]; }
   const ids = Object.fromEntries(doc.ids), identity = Object.fromEntries(Object.entries({ ...doc.fill, ...doc.inc }).filter(([k]) => IDENT.includes(k)));
+  const only = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => PERSON_FIELDS.includes(k) && v != null && v !== ""));
   let found = findIndividuals(kit, entity, { ...ids, name: doc.name });
   if (!found.length && client) { // the old, looser match, among the people already on this client's file
     const pool = kit.sql.all("SELECT i.* FROM individuals i JOIN client_people p ON p.individual_id = i.id WHERE p.client_id = ?", client.id);
@@ -172,20 +178,22 @@ function filePerson(kit, { file, entity, confidence }, doc) {
   if (confidence != null && confidence < LOW) return unsure(`This looks like a ${doc.what} for ${doc.name}, but the reading was not clear enough to change the register.`, client || (links[0] && clientRow(kit, links[0].client_id)));
   const expires = doc.inc[doc.expiry] || null, until = expires ? `, valid to ${expires}` : "";
   if (ind) {
-    const set = merged(ind, Object.fromEntries(Object.entries(doc.inc).filter(([k]) => IDENT.includes(k))), doc.expiry, Object.fromEntries(Object.entries(doc.fill).filter(([k]) => IDENT.includes(k))));
+    const set = merged(ind, only(doc.inc), doc.expiry, only(doc.fill));
     if (Object.keys(set).length) kit.update("individuals", ind.id, set);
     if (client && !links.some((l) => l.client_id === client.id)) kit.create("client-people", { client_id: client.id, individual_id: ind.id, role: doc.role || "other", position: doc.fill?.position });
     else if (doc.fill?.position) for (const l of links.filter((l) => !l.position && (!client || l.client_id === client.id))) kit.update("client-people", l.id, { position: doc.fill.position });
     client ??= links[0] ? clientRow(kit, links[0].client_id) : null;
     const many = new Set([...links.map((l) => l.client_id), client?.id].filter(Boolean)).size;
-    return { summary: `Updated ${ind.name}${many > 1 ? ` (on ${many} companies)` : client ? ` (${client.name})` : ""} from the ${doc.what}${until}.`, ref_type: client ? "client" : "individual", ref_id: client ? client.id : ind.id, expires,
+    return { summary: `Updated ${ind.name}${many > 1 ? ` (on ${many} companies)` : client ? ` (${client.name})` : ""} from the ${doc.what}${until}.`, ref_type: "individual", ref_id: ind.id, expires,
       links: [personGo(ind), ...(client ? [clientGo(client)] : [])] };
   }
   const fresh = !client;
   if (fresh) client = kit.create("clients", { entity, type: "individual", name: doc.name, status: "prospect", country: doc.fill?.nationality });
   const link = kit.create("client-people", { client_id: client.id, name: doc.name, role: fresh ? "individual" : doc.role || "other", position: doc.fill?.position, ...identity });
+  const extra = Object.fromEntries(Object.entries({ ...only(doc.fill), ...only(doc.inc) }).filter(([k]) => !IDENT.includes(k)));
+  if (Object.keys(extra).length) kit.update("individuals", link.individual_id, extra);
   return { summary: fresh ? `No client matched, so a new individual client file was opened for ${doc.name} from the ${doc.what}${until}. Check it does not belong to an existing client.`
-    : `Added ${doc.name} to ${client.name} from the ${doc.what}${until}.`, ref_type: "client", ref_id: client.id, expires, review: fresh, links: [personGo({ id: link.individual_id, name: doc.name }), clientGo(client)] };
+    : `Added ${doc.name} to ${client.name} from the ${doc.what}${until}.`, ref_type: "individual", ref_id: link.individual_id, expires, review: fresh, links: [personGo({ id: link.individual_id, name: doc.name }), clientGo(client)] };
 }
 
 /** The people a licence (or company papers) list: each becomes or updates one role entry on the client, with all their roles and their share.
@@ -236,19 +244,29 @@ const INTAKE = {
       return { summary: `${found.length ? "Updated" : "Opened a client file for"} ${c.name} from its trade licence${inc.licence_expiry ? `; renewal tracked for ${inc.licence_expiry}` : ""}.${listed.text}`, ref_type: "client", ref_id: c.id,
         expires: inc.licence_expiry, review: listed.review, links: [clientGo(c), ...listed.links] };
     } },
-  passport: { label: "Passport", hint: "The photo page of a passport. Updates the person on a client file and tracks the expiry.",
-    fields: { full_name: str, passport_no: str, nationality: str, date_of_birth: str, issue_date: str, expiry_date: str },
+  passport: { label: "Passport", hint: "The photo page of a passport. Updates the person on a client file and tracks the expiry. Read every printed field, and the two machine-readable lines at the bottom.",
+    fields: { full_name: str, surname: str, given_names: str, passport_no: str, nationality: str, sex: { ...str, description: "M or F, as printed" }, date_of_birth: str, place_of_birth: str,
+      issue_date: str, expiry_date: str, issuing_country: str, place_of_issue: { ...str, description: "Issuing office or authority" }, personal_no: { ...str, description: "Personal or national ID number, if printed" },
+      father_name: str, mrz: { ...str, description: "The two machine-readable lines, exactly" } },
     apply: (kit, x) => { const f = x.fields, date = (v) => (kit.isDate(v) ? v : null);
-      return filePerson(kit, x, { what: "passport", name: f.full_name, expiry: "passport_expiry", ids: [["passport_no", f.passport_no]], inc: { passport_no: f.passport_no, passport_expiry: date(f.expiry_date) }, fill: { nationality: f.nationality, dob: date(f.date_of_birth) } }); } },
+      return filePerson(kit, x, { what: "passport", name: f.full_name || [f.given_names, f.surname].filter(Boolean).join(" "), expiry: "passport_expiry", ids: [["passport_no", f.passport_no]],
+        inc: { passport_no: f.passport_no, passport_expiry: date(f.expiry_date), passport_issue: date(f.issue_date), passport_country: f.issuing_country, passport_place: f.place_of_issue },
+        fill: { nationality: f.nationality, dob: date(f.date_of_birth), sex: f.sex, place_of_birth: f.place_of_birth, national_no: f.personal_no, father_name: f.father_name } }); } },
   visa: { label: "UAE residence visa", hint: "A residence visa page, e-visa or entry permit. Updates the person and tracks the expiry.",
-    fields: { full_name: str, visa_no: { ...str, description: "File or permit number" }, passport_no: str, nationality: str, profession: str, sponsor: { ...str, description: "The sponsoring company or person" }, issue_date: str, expiry_date: str },
+    fields: { full_name: str, visa_no: { ...str, description: "File or permit number" }, uid_no: { ...str, description: "Unified number (UID), if printed" }, passport_no: str, nationality: str, sex: str, date_of_birth: str,
+      profession: str, sponsor: { ...str, description: "The sponsoring company or person" }, place_of_issue: { ...str, description: "Emirate or authority that issued it" }, visa_type: { ...str, description: "e.g. residence, investor, partner, employment, entry permit" },
+      issue_date: str, expiry_date: str },
     apply: (kit, x) => { const f = x.fields, date = (v) => (kit.isDate(v) ? v : null);
       return filePerson(kit, x, { what: "residence visa", name: f.full_name, sponsor: f.sponsor, role: "employee", expiry: "visa_expiry", ids: [["visa_no", f.visa_no], ["passport_no", f.passport_no]],
-        inc: { visa_no: f.visa_no, visa_expiry: date(f.expiry_date) }, fill: { passport_no: f.passport_no, nationality: f.nationality, position: f.profession } }); } },
+        inc: { visa_no: f.visa_no, visa_expiry: date(f.expiry_date), visa_issue: date(f.issue_date), visa_place: f.place_of_issue, visa_type: f.visa_type, uid_no: f.uid_no },
+        fill: { passport_no: f.passport_no, nationality: f.nationality, position: f.profession, occupation: f.profession, sponsor: f.sponsor, sex: f.sex, dob: date(f.date_of_birth) } }); } },
   emirates_id: { label: "Emirates ID", hint: "A UAE identity card, front or back. Updates the person and tracks the expiry.",
-    fields: { full_name: str, id_number: { ...str, description: "784-XXXX-XXXXXXX-X" }, nationality: str, date_of_birth: str, expiry_date: str },
+    fields: { full_name: str, id_number: { ...str, description: "784-XXXX-XXXXXXX-X" }, card_number: { ...str, description: "Card number on the back, if shown" }, nationality: str, sex: str, date_of_birth: str,
+      issue_date: str, expiry_date: str, occupation: { ...str, description: "From the back of the card" }, employer: { ...str, description: "From the back of the card" }, issuing_place: str },
     apply: (kit, x) => { const f = x.fields, date = (v) => (kit.isDate(v) ? v : null);
-      return filePerson(kit, x, { what: "Emirates ID", name: f.full_name, expiry: "emirates_id_expiry", ids: [["emirates_id", f.id_number]], inc: { emirates_id: f.id_number, emirates_id_expiry: date(f.expiry_date) }, fill: { nationality: f.nationality, dob: date(f.date_of_birth) } }); } },
+      return filePerson(kit, x, { what: "Emirates ID", name: f.full_name, expiry: "emirates_id_expiry", ids: [["emirates_id", f.id_number]],
+        inc: { emirates_id: f.id_number, emirates_id_expiry: date(f.expiry_date), emirates_id_issue: date(f.issue_date), emirates_id_card: f.card_number },
+        fill: { nationality: f.nationality, dob: date(f.date_of_birth), sex: f.sex, occupation: f.occupation, sponsor: f.employer } }); } },
   tenancy: { label: "Tenancy contract or Ejari", hint: "An office lease, flexi-desk agreement or Ejari certificate. Tracks the end date on the tenant's client file.",
     fields: { tenant_name: str, landlord: str, contract_no: { ...str, description: "Ejari or contract number" }, premises: str, start_date: str, end_date: str, annual_rent: num },
     apply(kit, { file, fields: f, entity, confidence }) {
@@ -322,7 +340,9 @@ function personSheet(kit, id) {
   const owns = [...new Set(kit.sql.all("SELECT id FROM clients WHERE entity = ? AND type = 'company'", ind.entity).map((c) => c.id))]
     .map((cid) => ({ cid, o: beneficialOwners(kit, cid).find((o) => o.individual_id === ind.id) })).filter((x) => x.o && x.o.through.length)
     .map(({ cid, o }) => ({ client_id: cid, client_name: kit.sql.all("SELECT name FROM clients WHERE id = ?", cid)[0].name, pct: o.pct, through: o.through }));
-  return { person: ind, roles, indirect: owns, dated_items: kit.sql.all("SELECT * FROM dated_items WHERE status = 'active' AND ref_type = 'individual' AND ref_id = ? ORDER BY expires", ind.id).map((d) => ({ ...d, days_left: daysLeft(kit, d.expires) })) };
+  const files = kit.sql.all(`SELECT id, name, kind, blob_id, status, expires, summary, data, source, created_at FROM files WHERE ref_type = 'individual' AND ref_id = ? AND area IN (${marks(kit.areas)}) ORDER BY id DESC`, ind.id, ...kit.areas)
+    .map((f) => ({ ...f, data: kit.parse(f.data, {}) || {} }));
+  return { person: ind, roles, indirect: owns, files, dated_items: kit.sql.all("SELECT * FROM dated_items WHERE status = 'active' AND ref_type = 'individual' AND ref_id = ? ORDER BY expires", ind.id).map((d) => ({ ...d, days_left: daysLeft(kit, d.expires) })) };
 }
 
 // ---------- one client's sheet ----------
@@ -339,7 +359,8 @@ function sheet(kit, id) {
   return { client: { ...c, required_docs: requiredDocs(c) }, people, owners: beneficialOwners(kit, c.id), companies: kit.sql.all("SELECT id, name FROM clients WHERE entity = ? AND type = 'company' AND id <> ? ORDER BY name", c.entity, c.id), ownership: kit.round2(people.reduce((s, p) => s + (p.share_pct || 0), 0)),
     kyc: kit.sql.all("SELECT * FROM client_kyc WHERE client_id = ? ORDER BY id DESC", c.id).map((k) => ({ ...k, checks: jsonList(k.checks) || [] })), kyc_checks: KYC_CHECKS,
     checklist: checklist(kit, c), doc_options: Object.entries(DOCS).filter(([k]) => k !== "other").map(([k, d]) => ({ key: k, label: d.label })),
-    files: kit.sql.all(`SELECT id, name, kind, blob_id, status, expires, summary, source, created_at FROM files WHERE ref_type = 'client' AND ref_id = ? AND area IN (${marks(kit.areas)}) ORDER BY id DESC`, c.id, ...kit.areas),
+    files: kit.sql.all(`SELECT id, name, kind, blob_id, status, expires, summary, source, created_at FROM files WHERE ((ref_type = 'client' AND ref_id = ?) OR (ref_type = 'individual' AND ref_id IN (${marks(iids)})))
+      AND area IN (${marks(kit.areas)}) ORDER BY id DESC`, c.id, ...iids, ...kit.areas),
     dated_items: kit.sql.all(`SELECT * FROM dated_items WHERE status = 'active' AND ((ref_type = 'client' AND ref_id = ?) OR (ref_type = 'client_person' AND ref_id IN (${marks(pids)})) OR (ref_type = 'individual' AND ref_id IN (${marks(iids)}))) ORDER BY expires`, c.id, ...pids, ...iids)
       .map((d) => ({ ...d, days_left: daysLeft(kit, d.expires) })),
     deals, tasks: kit.sql.all(`SELECT * FROM tasks WHERE (ref_type = 'client' AND ref_id = ?) OR (ref_type = 'deal' AND ref_id IN (${marks(dids)})) ORDER BY status DESC, due IS NULL, due, position LIMIT 300`, c.id, ...dids),
@@ -391,8 +412,17 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
       sql.run("UPDATE client_people SET individual_id = ?, roles = COALESCE(roles, json_array(role)) WHERE id = ?", ind.id, p.id);
       sql.run("UPDATE dated_items SET status = 'closed', updated_at = ? WHERE ref_type = 'client_person' AND ref_id = ? AND status = 'active'", now, p.id);
     }
+    // ID documents filed on a company before they were filed on the person: move each to the person it names, if that is clear
+    for (const f of sql.all("SELECT id, ref_id, data FROM files WHERE ref_type = 'client' AND kind IN ('passport', 'visa', 'emirates_id')")) {
+      let d = {}; try { d = JSON.parse(f.data || "{}") || {}; } catch { /* unreadable: leave it */ }
+      const people = sql.all("SELECT i.* FROM individuals i JOIN client_people p ON p.individual_id = i.id WHERE p.client_id = ?", f.ref_id);
+      const nums = [d.passport_no, d.id_number, d.visa_no].map(key).filter(Boolean);
+      let hit = people.filter((i) => nums.some((n) => [i.passport_no, i.emirates_id, i.visa_no].map(key).includes(n)));
+      if (!hit.length && d.full_name) hit = people.filter((i) => norm(i.name) === norm(d.full_name));
+      if (hit.length === 1) sql.run("UPDATE files SET ref_type = 'individual', ref_id = ?, updated_at = ? WHERE id = ?", hit[0].id, now, f.id);
+    }
   },
-  columns: { client_people: { individual_id: "INTEGER", roles: "TEXT", signing: "TEXT", holder_client_id: "INTEGER", start_date: "TEXT", end_date: "TEXT" } }, // 8 Dec: one person, many companies
+  columns: { individuals: MORE, client_people: { individual_id: "INTEGER", roles: "TEXT", signing: "TEXT", holder_client_id: "INTEGER", start_date: "TEXT", end_date: "TEXT" } }, // 8 Dec: one person, many companies
 
   resources: {
     clients: { fields: ["entity", "type", "name", "trade_name", "licence_no", "authority", "legal_form", "activity", "licence_issue", "licence_expiry", "establishment_card", "establishment_expiry", "tenancy_ref", "tenancy_expiry",
@@ -500,8 +530,8 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
       after(kit, rec) { if (rec.individual_id) closeDates(kit, "client_person", rec.id); }, // a person's dates are tracked once, on the person
       beforeDelete: (kit, rec) => closeDates(kit, "client_person", rec.id) },
 
-    individuals: { fields: ["entity", ...IDENT, "notes"], required: ["name"], order: "name", dates: ["dob", "passport_expiry", "emirates_id_expiry", "visa_expiry"], bools: ["pep"],
-      search: ["name", "passport_no", "emirates_id"], redact: ["passport_no", "emirates_id", "visa_no", "dob"], go: (r) => `#/clients/People?id=${r.id}`,
+    individuals: { fields: ["entity", ...PERSON_FIELDS, "notes"], required: ["name"], order: "name", dates: ["dob", "passport_expiry", "emirates_id_expiry", "visa_expiry", "passport_issue", "emirates_id_issue", "visa_issue"], bools: ["pep"],
+      search: ["name", "passport_no", "emirates_id"], redact: ["passport_no", "emirates_id", "visa_no", "dob", "uid_no", "national_no", "emirates_id_card"], go: (r) => `#/clients/People?id=${r.id}`,
       shape: (rec, kit) => ({ ...rec, companies: kit.sql.all("SELECT COUNT(DISTINCT client_id) AS n FROM client_people WHERE individual_id = ?", rec.id)[0].n }),
       prepare(kit, row, before) {
         const entity = before?.entity ?? row.entity;

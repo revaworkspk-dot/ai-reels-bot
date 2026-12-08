@@ -10,7 +10,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (107 pass).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (108 pass).
 - Ask the Desk with attachments (8 Dec): attach (or drop, or paste) up to 10 photos, PDFs or screenshots with a message, e.g.
   "file these receipts", "make a client from this licence and raise their setup invoice". Claude reads them and works through three
   tools: `file_document` (the same filing as the Inbox: receipts, bills, payment proofs matched to invoices, licences, passports...),
@@ -56,6 +56,13 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   dates are tracked once on the person (ref_type `individual`). Company shareholders are followed layer by layer for beneficial owners
   (25%+). A trade licence now records the people it lists, each once with all roles and shares. Screens: Clients > People (register and person page), client sheet shows roles, signing, other companies, ultimate owners.
   Older entries are linked to their person automatically on start (`backfill`, a new module hook).
+- ID documents (8 Dec): passports, visas and Emirates IDs are read in full (sex, place of birth, issue dates, issuing country and
+  place, UID, occupation, sponsor, father's name, MRZ...) and filed on the person (ref_type `individual`), so they count for every
+  company the person is on; the whole reading stays on the stored file and shows on the person page. "Read again" works on filed
+  documents too (Inbox and the person page). Older ID files on a company move to their person on start.
+- Copy buttons across the Desk (ui.js): any fact or table value whose label is a name, number, TRN, passport, Emirates ID, visa, UID,
+  licence, email, phone, IBAN, account or reference gets a Copy button (`COPY_LABEL`; dates and statuses excluded). Columns can force
+  it with `copy: true` or turn it off with `copy: false`; `copyable(text)` and `copyButton(text)` are exported for screens.
 - Next: WhatsApp (staff only, Meta WhatsApp Cloud API; needs a Meta Business app, a dedicated number and keys as GitHub secrets).
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,

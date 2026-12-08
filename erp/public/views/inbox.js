@@ -23,7 +23,7 @@ export default { id: "inbox", label: "Inbox", tabs: {
       note(`The Desk reads each file and files it by itself: ${state.me.intake.map((t) => t.label.toLowerCase()).join("; ")}.`),
       list(files, (f) => row($("a", { href: "#", textContent: f.name, onclick: (e) => { e.preventDefault(); open(f); } }),
         [etag(f.entity), tag(...(STATUS[f.status] || [f.status])), [f.kind && label(f.kind), f.summary, when(f.created_at)].filter(Boolean).join(" · ")],
-        writer() && f.status !== "reading" && f.status !== "filed" && [btn("Read again", act(() => api("POST", `inbox/${f.id}/retry`, {})), "ghost small")],
+        writer() && f.status !== "reading" && [btn("Read again", act(async () => { if (f.status === "filed" && !confirm("Read this document again? What it shows is filed again (dates and details are updated; a receipt already recorded is not added twice).")) return; await api("POST", `inbox/${f.id}/retry`, {}); }), "ghost small")],
         f.status !== "filed" && f.notes && $("pre", { textContent: f.notes })), "Nothing has been sent in yet.")];
   },
   Documents: async ({ params }) => {

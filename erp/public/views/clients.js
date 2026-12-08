@@ -1,7 +1,7 @@
 // Clients: the register of companies and people the firms look after, each client's sheet (people and shares, KYC,
 // documents and what is still missing, dates that run out, delivery work), renewals, KYC reviews, delivery, partners.
 // Photos of licences, passports, visas, Emirates IDs, tenancies and company papers are read by the AI and filed here.
-import { $, api, state, scoped, head, tiles, table, list, row, section, split, tag, etag, btn, ask, dialog, act, writer, can, note, day, when,
+import { $, api, state, scoped, head, tiles, table, list, row, section, split, tag, etag, btn, ask, dialog, act, writer, can, note, day, when, copyButton,
   label, today, setParams, entityField, peopleOptions, person, dropzone, upload, shrink, fileLink, toast, facts, ENTITY } from "/ui.js";
 import { pipelineView } from "/views/sales.js";
 
@@ -125,9 +125,9 @@ async function clientPage(id) {
   const open = s.tasks.filter((t) => t.status === "open");
   return [head(c.name, ...actions.filter(Boolean)),
     $("p", { className: "m" }, etag(c.entity), " ", status(c.status), " ", kycTag(c), c.risk ? [" ", tag(`${label(c.risk)} risk`, c.risk === "high" ? "late" : "")] : null),
-    split(section("Details", facts([["Type", label(c.type)], ["Trade name", c.trade_name], ["Licence", [c.licence_no, c.authority].filter(Boolean).join(" · ")], ["Legal form", c.legal_form], ["Activity", c.activity],
-        ["Licence dates", c.licence_issue || c.licence_expiry ? `${day(c.licence_issue) || "?"} to ${day(c.licence_expiry) || "?"}` : null], ["Establishment card", [c.establishment_card, c.establishment_expiry && `expires ${day(c.establishment_expiry)}`].filter(Boolean).join(" · ")],
-        ["Tenancy", [c.tenancy_ref, c.tenancy_expiry && `ends ${day(c.tenancy_expiry)}`].filter(Boolean).join(" · ")], ["Email", c.email], ["Phone", c.phone], ["Address", [c.address, c.country].filter(Boolean).join(", ")],
+    split(section("Details", facts([["Type", label(c.type)], ["Legal name", c.name], ["Trade name", c.trade_name], ["Licence number", c.licence_no], ["Authority", c.authority], ["Legal form", c.legal_form], ["Activity", c.activity],
+        ["Licence dates", c.licence_issue || c.licence_expiry ? `${day(c.licence_issue) || "?"} to ${day(c.licence_expiry) || "?"}` : null], ["Establishment card number", c.establishment_card], ["Establishment card expires", c.establishment_expiry && day(c.establishment_expiry)],
+        ["Tenancy or Ejari number", c.tenancy_ref], ["Tenancy ends", c.tenancy_expiry && day(c.tenancy_expiry)], ["Email", c.email], ["Phone", c.phone], ["Address", [c.address, c.country].filter(Boolean).join(", ")],
         ["Account manager", person(c.owner_id)], ["Contact", s.contact && [s.contact.name, s.contact.email, s.contact.phone].filter(Boolean).join(" · ")], ["Next KYC review", c.kyc_next && day(c.kyc_next)], ["Notes", c.notes]])),
       section("Dates that run out", list(s.dated_items, (d) => row(d.title, [day(d.expires), left(d.days_left)]), "No dates on file. Licence, card, tenancy, passport, visa and Emirates ID dates appear here and the Renewals agent watches them."))),
     section(`People${s.people.length ? ` · shares add up to ${s.ownership}%` : ""}`,
@@ -161,15 +161,20 @@ async function personPage(id) {
     { key: "visa_no", label: "Visa file number", value: p.visa_no }, d("visa_expiry", "Visa expires"), { key: "emirates_id", label: "Emirates ID number", value: p.emirates_id }, d("emirates_id_expiry", "Emirates ID expires"),
     { key: "email", label: "Email", type: "email", value: p.email }, { key: "phone", label: "Phone", value: p.phone }, { key: "notes", label: "Notes", type: "textarea", value: p.notes }],
     (x) => { for (const k of ["dob", "passport_expiry", "visa_expiry", "emirates_id_expiry"]) x[k] = x[k] || null; return api("PATCH", `individuals/${p.id}`, x); }, { wide: true });
-  return [head(p.name, btn("All people", () => setParams({ id: "" }), "ghost"), w && btn("Change", change)),
+  return [head(p.name, copyButton(p.name, "Name"), btn("All people", () => setParams({ id: "" }), "ghost"), w && btn("Change", change)),
     $("p", { className: "m" }, etag(p.entity), p.pep ? [" ", tag("PEP", "late")] : null, ` On ${s.roles.length} ${s.roles.length === 1 ? "company" : "companies"}. Details here are the same on every company.`),
-    split(section("Details", facts([["Nationality", p.nationality], ["Date of birth", p.dob && day(p.dob)], ["Passport", [p.passport_no, p.passport_expiry && `to ${day(p.passport_expiry)}`].filter(Boolean).join(" ")],
-        ["Visa", [p.visa_no, p.visa_expiry && `to ${day(p.visa_expiry)}`].filter(Boolean).join(" ")], ["Emirates ID", [p.emirates_id, p.emirates_id_expiry && `to ${day(p.emirates_id_expiry)}`].filter(Boolean).join(" ")],
+    split(section("Details", facts([["Nationality", p.nationality], ["Date of birth", p.dob && day(p.dob)], ["Sex", p.sex], ["Place of birth", p.place_of_birth], ["Father's name", p.father_name],
+        ["Passport number", p.passport_no], ["Passport details", [p.passport_country, p.passport_place, p.passport_issue && `issued ${day(p.passport_issue)}`, p.passport_expiry && `valid to ${day(p.passport_expiry)}`].filter(Boolean).join(" · ")],
+        ["Visa number", p.visa_no], ["Visa details", [p.visa_type, p.visa_place, p.visa_issue && `issued ${day(p.visa_issue)}`, p.visa_expiry && `valid to ${day(p.visa_expiry)}`].filter(Boolean).join(" · ")], ["UID number", p.uid_no],
+        ["Emirates ID number", p.emirates_id], ["Emirates ID dates", [p.emirates_id_issue && `issued ${day(p.emirates_id_issue)}`, p.emirates_id_expiry && `valid to ${day(p.emirates_id_expiry)}`].filter(Boolean).join(" · ")], ["Occupation", p.occupation], ["Sponsor or employer", p.sponsor],
         ["Email", p.email], ["Phone", p.phone], ["Notes", p.notes]])),
       section("Dates that run out", list(s.dated_items, (x) => row(x.title, [day(x.expires), left(x.days_left)]), "No passport, visa or Emirates ID dates yet."))),
     section("Companies and roles", table([{ label: "Company", get: (r) => r.client_name }, { label: "Roles", get: (r) => $("span", {}, rolesText(r), r.end_date && [" ", tag(`ended ${day(r.end_date)}`)]) },
       { label: "Share", get: (r) => (r.share_pct == null ? "" : `${r.share_pct}%`), num: true }, { label: "Signing", get: (r) => r.signing || "" }, { label: "Job title", get: (r) => r.position || "" }, { label: "Status", get: (r) => status(r.client_status) }],
       s.roles, { onRow: (r) => openClient(r.client_id), empty: "Not on any company yet." })),
+    section("Documents", s.files.length ? s.files.map((f) => $("div", { className: "panel" }, $("p", {}, fileLink(f), " ", f.kind && tag(label(f.kind)), f.status === "needs-review" ? [" ", tag("Check it", "gold")] : null, ` · ${day(f.created_at)} `,
+        w && state.me.ai && btn("Read again", act(async () => { if (!confirm("Read this document again and update the details from it?")) return; await api("POST", `inbox/${f.id}/retry`, {}); toast("Reading it again. Refresh in a minute."); }), "ghost small")),
+        facts(Object.entries(f.data).filter(([, v]) => v != null && v !== "" && typeof v !== "object").map(([k, v]) => [label(k), String(v)])))) : note("No documents yet. A passport, visa or Emirates ID dropped anywhere in the Desk, or sent to Ask the Desk, is filed here with everything read from it.")),
     s.indirect.length > 0 && section("Owns through other companies", table([{ label: "Company", get: (x) => x.client_name }, { label: "Owns", get: (x) => `${x.pct}%`, num: true }, { label: "Through", get: (x) => x.through.join("; ") }],
       s.indirect, { onRow: (x) => openClient(x.client_id) }))];
 }

@@ -102,7 +102,8 @@ export const tiles = (items) => $("div", { className: "tiles" }, ...items.map((t
 export function table(cols, rows, { onRow, empty = "Nothing here yet." } = {}) {
   if (!rows.length) return note(empty);
   return $("div", { className: "tablewrap" }, $("table", {}, $("thead", {}, $("tr", {}, ...cols.map((c) => $("th", { className: c.num ? "num" : "", textContent: c.label })))),
-    $("tbody", {}, ...rows.map((r) => { const tr = $("tr", { className: onRow ? "click" : "" }, ...cols.map((c) => $("td", { className: c.num ? "num" : "" }, c.get(r) ?? ""))); if (onRow) { tr.tabIndex = 0; tr.onclick = () => onRow(r); tr.onkeydown = (e) => e.key === "Enter" && onRow(r); } return tr; }))));
+    $("tbody", {}, ...rows.map((r) => { const tr = $("tr", { className: onRow ? "click" : "" }, ...cols.map((c) => { const v = c.get(r) ?? "";
+      return $("td", { className: c.num ? "num" : "" }, !c.num && c.copy !== false && plain(v) && v !== "" && (c.copy || copyLabel(c.label || "")) ? copyable(v, c.label) : v); })); if (onRow) { tr.tabIndex = 0; tr.onclick = () => onRow(r); tr.onkeydown = (e) => e.key === "Enter" && onRow(r); } return tr; }))));
 }
 /** Horizontal bars: [{ label, value, note }] */
 export function bars(items, { unit = "" } = {}) {
@@ -110,8 +111,24 @@ export function bars(items, { unit = "" } = {}) {
   return items.length ? $("div", { className: "bars" }, ...items.map((i) => $("div", { className: "barrow" }, $("span", { className: "bl", textContent: i.label }),
     $("span", { className: "bt" }, $("i", { style: `width:${Math.round(((+i.value || 0) / max) * 100)}%` })), $("span", { className: "bv", textContent: `${unit}${(+i.value || 0).toLocaleString("en-GB")}${i.note ? " · " + i.note : ""}` })))) : note("No numbers yet.");
 }
+/** Things people copy and paste (names, numbers, TRNs, IDs, emails, phones, IBANs, references): a label like these gets a Copy button
+ *  beside a plain-text value, in every fact list and table across the Desk. */
+export const COPY_LABEL = /\b(name|names|number|no|trn|vat|passport|emirates id|visa|uid|licen[cs]e|email|e-mail|phone|mobile|whatsapp|iban|swift|account|reference|ref|username|user|code|id|address|bill to|tax|registration)\b/i;
+/** A small Copy button for one value. */
+export function copyButton(text, what = "Copied") {
+  const b = $("button", { type: "button", className: "copy", textContent: "Copy", title: `Copy ${text}`, ariaLabel: `Copy ${text}`, onclick: async (e) => {
+    e.stopPropagation(); e.preventDefault();
+    try { await navigator.clipboard.writeText(String(text)); b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1500); } catch { toast("This browser would not copy it. Select the text and copy it by hand.", "bad"); } } });
+  return b;
+}
+/** Text with a Copy button. */
+export const copyable = (text, what) => (text == null || text === "" ? "" : $("span", { className: "copyable" }, $("span", { textContent: String(text) }), copyButton(text, what)));
+const plain = (v) => typeof v === "string" || typeof v === "number";
+const NO_COPY = /\b(date|dates|details|expires|expiry|ends|ended|started|issued|valid|status|type|role|roles|share|risk|kind)\b/i; // labels of dates and states: nothing to copy
+const copyLabel = (k) => COPY_LABEL.test(k) && !NO_COPY.test(k);
 /** Label / value pairs. */
-export const facts = (pairs) => $("dl", { className: "facts" }, ...pairs.filter(([, v]) => v != null && v !== "" && v !== false).flatMap(([k, v]) => [$("dt", { textContent: k }), $("dd", {}, v)]));
+export const facts = (pairs) => $("dl", { className: "facts" }, ...pairs.filter(([, v]) => v != null && v !== "" && v !== false).flatMap(([k, v]) => [$("dt", { textContent: k }),
+  $("dd", {}, plain(v) && copyLabel(k) ? copyable(v, k) : v)]));
 export const section = (title, ...kids) => $("section", { className: "panel" }, title && $("h3", { textContent: title }), ...kids);
 export const split = (...cols) => $("div", { className: "split" }, ...cols);
 /** A kanban board: columns = [{ title, items }], card(item) -> node */
