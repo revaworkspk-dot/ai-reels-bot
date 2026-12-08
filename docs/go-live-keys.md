@@ -69,3 +69,37 @@ Never onboard plain shortlist.ae for Email Routing: its MX records belong to the
   addresses → add each address that should receive reminders; each person clicks the link Cloudflare emails them once.
 - To send to anyone (clients) without verifying each address: upgrade the account to **Workers Paid (US$5/month)**. Nothing changes in the Desk.
 - Test: make a reminder a few minutes ahead and press **Send now**. A failed address shows "NOT SENT" with the reason on the Reminders screen.
+
+## WhatsApp to the Desk (about 30 minutes, plus Meta's review of the name and templates)
+
+Staff message the Desk's own WhatsApp number (text, photos, PDFs, voice notes) and it does the work as them, like Email the Desk.
+Reminders and the Desk's "Questions for you" can also come by WhatsApp. Only numbers saved on a Desk person are answered.
+Clients are not messaged (that is a later step, only with your go). Screen names at Meta change often: if a step looks different, look for the same words.
+
+1. **A dedicated number**: a new SIM or landline that is NOT used on any WhatsApp or WhatsApp Business app, and can receive one SMS or call.
+2. **Meta business account**: https://business.facebook.com → create (or pick) the Shortlist business. Business verification (Settings →
+   Business info) is needed later for higher sending limits; start it now if you have the trade licence to hand.
+3. **The app**: https://developers.facebook.com → My Apps → Create app → use case **Connect with customers through WhatsApp** →
+   pick the Shortlist business → Create.
+4. **Add the number**: in the app, WhatsApp → **API Setup** → Add phone number → display name (e.g. "Shortlist Desk") → verify by SMS or call.
+   Copy the **Phone number ID** shown for it (a long number, not the phone number).
+5. **Permanent key**: https://business.facebook.com → Settings → Users → **System users** → Add → name "Desk", role Admin → **Assign assets**:
+   the app (full control) and the WhatsApp account (full control) → **Generate new token** → the app, expiry **Never**, permissions
+   `whatsapp_business_messaging` and `whatsapp_business_management` → copy it (shown once).
+6. **App secret**: developers.facebook.com → the app → App settings → Basic → App secret → Show → copy.
+7. **Verify text**: make a random text of 32+ characters (password manager generator). You type it once more in step 10.
+8. **Save four secrets** on the Secrets page (top of this file): `ERP_WHATSAPP_TOKEN` (step 5), `ERP_WHATSAPP_PHONE_ID` (step 4),
+   `ERP_WHATSAPP_APP_SECRET` (step 6), `ERP_WHATSAPP_VERIFY_TOKEN` (step 7).
+9. Optional, for voice notes: https://dash.cloudflare.com/profile/api-tokens → the key saved as `CLOUDFLARE_API_TOKEN_SHORTLIST` → Edit →
+   add Account → **Workers AI** → **Read** → Save. Tell Claude "done"; Claude re-deploys the Desk.
+10. **Webhook** (after the re-deploy): the app → WhatsApp → **Configuration** → Webhook → Edit → Callback URL
+    `https://desk.shortlist.ae/hooks/whatsapp`, Verify token = the text from step 7 → Verify and save → Webhook fields → **messages** → Subscribe.
+11. **Publish the app**: the app's dashboard → Publish / App mode **Live** (it asks for a privacy policy address: https://shortlist.ae/privacy).
+12. **Two message templates** (WhatsApp Manager → Message templates → Create, category **Utility**, language **English**):
+    - `desk_reminder`, body: `Reminder from the Desk: {{1}}` (sample: "File VAT for Q4").
+    - `desk_question`, body: `The Desk has a question for you: {{1}}` (sample: "Is the licence being renewed?"), button **Quick reply** "Answer now".
+    Meta reviews them (minutes to a day). Until they are approved, reminders and questions reach only people who wrote to the Desk in the last 24 hours.
+13. **Payment**: WhatsApp Manager → Payment settings → add a card. Replies within 24 hours of a person's message are free; templates
+    (reminders and questions outside that window) are charged per message by Meta.
+14. **People**: Desk → Admin → Team → **WhatsApp** next to each person → their number with country code.
+15. Test: send "hello" from your own number. Automation → Requests → "WhatsApp to the Desk" shows it; any error from Meta shows under "Sent by WhatsApp".

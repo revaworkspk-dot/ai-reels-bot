@@ -24,16 +24,24 @@ export default { id: "automation", label: "Automation", group: "System", tabs: {
         can("owner", "manager") && p.result?.resource && [btn("Undo", act(() => api("POST", `proposals/${p.id}/undo`, {})), "no small")], payloadText(p) && $("pre", { textContent: payloadText(p) })), "Nothing yet.")];
   },
   Requests: async () => {
-    const [{ steps }, { mail }] = await Promise.all([api("GET", "chat-steps"), api("GET", "mail-in")]);
+    const [{ steps }, { mail }, wa] = await Promise.all([api("GET", "chat-steps"), api("GET", "mail-in"), api("GET", "whatsapp-status").catch(() => null)]);
+    const who = (id) => state.people.find((p) => p.id === id)?.name || "";
     const STATUS = { done: ["done", "green"], waiting: ["waiting for approval", "gold"], check: ["please check", "gold"], undone: ["undone", ""] };
     const MAIL = { done: "green", working: "gold", failed: "late", unverified: "late", "unknown-sender": "late", refused: "late" };
     return [head("Requests to the Desk"), note("What Ask the Desk did from the chat and from emails, newest first. Undo removes what a step created, puts back what it changed and withdraws anything waiting. Anything edited since is left alone."),
-      list(steps, (s) => row(s.title, [tag(STATUS[s.status][0], STATUS[s.status][1]), tag(s.via === "email" ? "by email" : "in the chat"), `${state.people.find((p) => p.id === s.user_id)?.name || ""} · ${when(s.at)}`, s.summary && ` · ${s.summary}`],
+      list(steps, (s) => row(s.title, [tag(STATUS[s.status][0], STATUS[s.status][1]), tag(s.via === "email" ? "by email" : s.via === "whatsapp" ? "by WhatsApp" : "in the chat"), `${state.people.find((p) => p.id === s.user_id)?.name || ""} · ${when(s.at)}`, s.summary && ` · ${s.summary}`],
         [...s.links.map((l) => $("a", { href: l.go, textContent: l.label })), s.undo && btn("Undo", act(async () => { const r = await api("POST", `chat-steps/${s.id}/undo`, {}); if (r.kept.length) toast(`Left as it was: ${r.kept.join("; ")}`); }), "no small")]),
         "Nothing yet. Ask the Desk (top right), or email the Desk's address, and each step it takes appears here."),
       section("Emails to the Desk", table([{ label: "When", get: (m) => when(m.created_at) }, { label: "From", get: (m) => m.from_addr }, { label: "Subject", get: (m) => m.subject },
         { label: "Status", get: (m) => tag(m.status.replace("-", " "), MAIL[m.status] || "") }, { label: "Files", num: true, get: (m) => m.files || "" }, { label: "Steps", num: true, get: (m) => m.steps || "" }, { label: "Note", get: (m) => m.note }],
-        mail, { empty: "No emails yet. Only Desk users can email the Desk, and only from their own address." }))];
+        mail, { empty: "No emails yet. Only Desk users can email the Desk, and only from their own address." })),
+      wa && section("WhatsApp to the Desk", [note(wa.on ? `Connected. Staff message the Desk's WhatsApp number from the number in Admin > Team; strangers get no answer.${wa.number_on_me ? "" : " Your own number is not in the Desk yet (an owner adds it in Admin > Team)."}`
+          : `Not connected yet (owner steps: docs/go-live-keys.md, "WhatsApp"). Missing on the Desk: ${wa.missing.join(", ")}.`),
+        table([{ label: "When", get: (m) => when(m.created_at) }, { label: "From", get: (m) => (m.user_id ? who(m.user_id) : m.from_phone ? `+${m.from_phone}` : "") }, { label: "Kind", get: (m) => m.kind },
+          { label: "Status", get: (m) => tag(m.status.replace("-", " "), MAIL[m.status] || (m.status === "queued" ? "gold" : "")) }, { label: "Steps", num: true, get: (m) => m.steps || "" }, { label: "Note", get: (m) => m.note }],
+          wa.incoming, { empty: "No WhatsApp messages yet." }),
+        section("Sent by WhatsApp", table([{ label: "When", get: (m) => when(m.created_at) }, { label: "To", get: (m) => who(m.user_id) }, { label: "What", get: (m) => m.kind }, { label: "Text", get: (m) => m.summary },
+          { label: "Status", get: (m) => tag(m.status, m.status === "failed" ? "late" : ["delivered", "read"].includes(m.status) ? "green" : "") }, { label: "Problem", get: (m) => m.error }], wa.outgoing, { empty: "Nothing sent yet." }))])];
   },
   Agents: async () => {
     const { agents } = await api("GET", "agents"), boss = can("owner", "manager");
@@ -44,14 +52,16 @@ export default { id: "automation", label: "Automation", group: "System", tabs: {
           btn(a.enabled ? "Switch off" : "Switch on", act(() => api("PATCH", `agents/${a.id}`, { enabled: !a.enabled })), a.enabled ? "no small" : "ghost small")]), "No agents are installed.")];
   },
   Autonomy: async () => {
-    const owner = can("owner"), acts = state.me.actions, chatAsk = state.me.chat_mode === "ask", mailAsk = state.me.email_mode === "ask";
+    const owner = can("owner"), acts = state.me.actions, chatAsk = state.me.chat_mode === "ask", mailAsk = state.me.email_mode === "ask", waAsk = state.me.whatsapp_mode === "ask";
     const mode = (m) => tag(m === "auto" ? "by itself" : "ask first", m === "auto" ? "green" : "gold");
     return [head("What the Desk may do by itself"), note("“By itself” means the agents and the AI reader carry the step out at once and list it under Activity. “Ask first” puts it in Approvals. Anything a client or the public would see should stay on “Ask first” until you trust it."),
       section("Ask the Desk (the chat)", [note(chatAsk ? "Everything the chat does from a request or an attached document waits in Approvals."
         : "When someone asks in the chat (for example with receipts or a licence attached), internal record-keeping runs at once unless you set that step to “Ask first” below. Anything a client or the public would see waits for approval unless you set that step to “Let it run” below. Every step can be undone from the chat."),
         owner && btn(chatAsk ? "Let the chat do internal record-keeping" : "Make the chat ask first for everything", act(async () => { await api("PUT", "settings", { entity: "*", key: "auto.chat", value: chatAsk ? "internal" : "ask" }); state.me = await api("GET", "me"); }), "ghost small"),
         note(mailAsk ? "Requests sent by email: everything waits in Approvals." : "Requests sent by email follow the same rules as the chat."),
-        owner && btn(mailAsk ? "Let email requests do internal record-keeping" : "Make email requests ask first for everything", act(async () => { await api("PUT", "settings", { entity: "*", key: "auto.email", value: mailAsk ? "internal" : "ask" }); state.me = await api("GET", "me"); }), "ghost small")]),
+        owner && btn(mailAsk ? "Let email requests do internal record-keeping" : "Make email requests ask first for everything", act(async () => { await api("PUT", "settings", { entity: "*", key: "auto.email", value: mailAsk ? "internal" : "ask" }); state.me = await api("GET", "me"); }), "ghost small"),
+        note(waAsk ? "Requests sent by WhatsApp: everything waits in Approvals." : "Requests sent by WhatsApp follow the same rules as the chat."),
+        owner && btn(waAsk ? "Let WhatsApp requests do internal record-keeping" : "Make WhatsApp requests ask first for everything", act(async () => { await api("PUT", "settings", { entity: "*", key: "auto.whatsapp", value: waAsk ? "internal" : "ask" }); state.me = await api("GET", "me"); }), "ghost small")]),
       section("AI model and effort", [note("Every chat message, email request and document read is charged by Anthropic per use. Sonnet is the default; Opus is the most capable and costs twice as much; Haiku costs about a twentieth of Sonnet and is usually enough for filing receipts and licences. Lower effort means less thinking and fewer steps. The cost of each answer shows under it in the chat; totals are under Queue."),
         $("p", {}, tag(`Model: ${MODEL_NAMES[state.me.ai_model] || "Sonnet 5.5 (default)"}`, "navy"), tag(`Effort: ${state.me.ai_effort || "low"}`, "navy")),
         owner && $("div", { className: "a" }, ...Object.entries(MODEL_NAMES).map(([id, name]) => btn(`Use ${name.split(" (")[0]}`, act(async () => { await api("PUT", "settings", { entity: "*", key: "ai.model", value: id }); state.me = await api("GET", "me"); }), state.me.ai_model === id ? "small" : "ghost small")),

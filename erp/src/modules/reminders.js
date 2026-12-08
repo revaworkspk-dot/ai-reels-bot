@@ -5,6 +5,7 @@
 // Times are typed in local time with a zone (Dubai by default; Karachi for the owner in Pakistan) and kept in UTC.
 export const ZONES = { "Asia/Dubai": 4, "Asia/Karachi": 5, UTC: 0 };
 export const REPEATS = ["none", "daily", "weekdays", "weekly", "monthly", "yearly"];
+export const CHANNELS = ["email", "whatsapp", "both"]; // 8 Dec: WhatsApp too (Desk people with a number in Admin > Team; outside people only by email for now)
 const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/i;
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -45,9 +46,9 @@ export function outsiders(kit, list) {
 }
 
 const resources = {
-  reminders: { area: "core", fields: ["entity", "title", "message", "recipients", "at", "tz", "repeat", "until", "status", "ref_type", "ref_id", "files"], required: ["title", "at"],
-    order: "status = 'active' DESC, next_at", enums: { tz: Object.keys(ZONES), repeat: REPEATS, status: ["active", "paused", "done", "cancelled"] }, dates: ["until"],
-    filters: ["status", "ref_type", "ref_id"], search: ["title", "message", "recipients"], defaults: { tz: "Asia/Dubai", repeat: "none", status: "active" },
+  reminders: { area: "core", fields: ["entity", "title", "message", "recipients", "at", "tz", "repeat", "until", "status", "ref_type", "ref_id", "files", "channel"], required: ["title", "at"],
+    order: "status = 'active' DESC, next_at", enums: { tz: Object.keys(ZONES), repeat: REPEATS, status: ["active", "paused", "done", "cancelled"], channel: CHANNELS }, dates: ["until"],
+    filters: ["status", "ref_type", "ref_id"], search: ["title", "message", "recipients"], defaults: { tz: "Asia/Dubai", repeat: "none", status: "active", channel: "email" },
     scope: (kit) => (kit.can("owner") ? { where: "1 = 1", args: [] } : { where: "created_by = ? OR (',' || recipients || ',') LIKE ?", args: [kit.user.id, `%,${String(kit.user.email || "-").toLowerCase()},%`] }),
     prepare: (kit, row, before) => {
       if (row.title != null) row.title = String(row.title).trim().slice(0, 200);
@@ -56,6 +57,13 @@ const resources = {
         const list = cleanRecipients(kit, row.recipients ?? before?.recipients ?? kit.user.email), out = outsiders(kit, list);
         if (out.length && !kit._outsideOk && !(kit.can("owner", "manager") && !kit.system)) kit.fail(403, `${out.join(", ")} ${out.length > 1 ? "are" : "is"} outside the Desk: a reminder to them is approved by an owner (from the chat it waits in Approvals)`);
         row.recipients = list.join(","); row.external = out.length ? 1 : 0;
+      }
+      const channel = row.channel ?? before?.channel ?? "email";
+      if ((row.channel !== undefined || row.recipients !== undefined) && channel !== "email") { // WhatsApp goes to Desk people with a number only
+        const list = String(row.recipients ?? before?.recipients ?? "").split(",").filter(Boolean);
+        if (outsiders(kit, list).length) kit.fail(400, "WhatsApp reminders go to Desk people only for now: send reminders to people outside the Desk by email");
+        const none = list.filter((e) => !kit.sql.all("SELECT 1 FROM users WHERE lower(email) = ? AND phone IS NOT NULL AND active = 1", e).length);
+        if (none.length) kit.fail(400, `${none.join(", ")} ${none.length > 1 ? "have" : "has"} no WhatsApp number in the Desk (an owner adds it in Admin > Team)${channel === "both" ? "" : ": send by email, or add the number first"}`);
       }
       const tz = row.tz ?? before?.tz ?? "Asia/Dubai", at = row.at ?? before?.at;
       if (row.at !== undefined || row.tz !== undefined || !before) {
@@ -86,7 +94,7 @@ const resources = {
 };
 
 const PAYLOAD = "{ title (the subject line), message (the email text; plain words), at (local date and time 'YYYY-MM-DDTHH:MM') or send_now: true (goes out within a minute; use it for 'now', a test, or 'send X an email'), files?: [Desk document ids to attach, up to 5] (find them with GET /api/files?ref_type=client&ref_id=<client id> or ?q=; a licence, passport, invoice...), tz: Asia/Dubai (default) | Asia/Karachi | UTC, " +
-  "repeat: none | daily | weekdays | weekly | monthly | yearly, until? (YYYY-MM-DD, last date for repeats), recipients: [email addresses] (a Desk person's sign-in email from GET /api/users; the person asking is in GET /api/me), ref_type?, ref_id? }. " +
+  "repeat: none | daily | weekdays | weekly | monthly | yearly, channel: email (default) | whatsapp | both (WhatsApp only to Desk people with a WhatsApp number; when the person asks by WhatsApp or says \"on WhatsApp\", use whatsapp), until? (YYYY-MM-DD, last date for repeats), recipients: [email addresses] (a Desk person's sign-in email from GET /api/users; the person asking is in GET /api/me), ref_type?, ref_id? }. " +
   "To send an existing reminder at once: POST /api/reminders/<id>/send-now. Needed: what, when and who. If any of them is missing or unclear, do not guess: call offer_choices with likely answers (e.g. for who: the person's own email, the people it concerns from GET /api/users, a client's email from their record; for when: tomorrow 9:00, Monday 9:00, a week before the date).";
 function make(kit, p, outside) {
   const list = (Array.isArray(p.recipients) ? p.recipients : String(p.recipients || "").split(/[,;\s]+/)).filter(Boolean);
@@ -101,7 +109,7 @@ function make(kit, p, outside) {
     return { resource: "reminders", id: r.id, next: r.at, tz: r.tz, sending: send_now ? "within a minute" : undefined }; } finally { kit._outsideOk = false; }
 }
 const executable = {
-  "reminder.create": { label: "Set an email reminder for Desk people", auto: true, chat: true, payload: PAYLOAD, run: (kit, p) => make(kit, p, false) },
+  "reminder.create": { label: "Set a reminder (email or WhatsApp) for Desk people", auto: true, chat: true, payload: PAYLOAD, run: (kit, p) => make(kit, p, false) },
   "reminder.external": { label: "Set an email reminder to someone outside the Desk (a client, a partner)", auto: false, outward: true, payload: PAYLOAD, run: (kit, p) => make(kit, p, true) },
 };
 
@@ -112,7 +120,7 @@ export default {
   created_by INTEGER, sent_count INTEGER NOT NULL DEFAULT 0, last_sent_at TEXT, last_error TEXT, created_at TEXT, updated_at TEXT);
 CREATE INDEX IF NOT EXISTS reminders_due ON reminders (status, next_at);
 CREATE TABLE IF NOT EXISTS reminder_sends (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, reminder_id INTEGER NOT NULL, at TEXT NOT NULL, recipient TEXT NOT NULL, ok INTEGER NOT NULL, error TEXT, created_at TEXT, updated_at TEXT)`,
-  columns: { reminders: { files: "TEXT" } }, // 8 Dec: attachments
+  columns: { reminders: { files: "TEXT", channel: "TEXT NOT NULL DEFAULT 'email'" } }, // 8 Dec: attachments; email / WhatsApp
   resources, executable,
   links: { reminders: { table: "reminders", go: () => "#/reminders/Reminders", name: (r) => r.title } },
   routes: { "reminder-status": (kit) => { const v = kit.setting("*", "reminders.sending", "off") || "off"; return kit.ok({ sending: v.startsWith("on"), from: v.startsWith("on:") ? v.slice(3) : null }); },

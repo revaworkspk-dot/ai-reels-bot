@@ -8,4 +8,5 @@ import vault from "./vault.js";
 import books from "./books.js";
 import reminders from "./reminders.js";
 import subscriptions from "./subscriptions.js";
-export const MODULES = [sales, clients, marketing, accounts, books, hr, vault, reminders, subscriptions];
+import whatsapp from "./whatsapp.js";
+export const MODULES = [sales, clients, marketing, accounts, books, hr, vault, reminders, subscriptions, whatsapp];

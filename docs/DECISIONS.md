@@ -410,3 +410,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     next invoice) and, if the client has books, an entry in them: cost against the new head 2175 "Due to Shortlist". Shortlist itself
     stands in the clients register like a client; its own subscriptions are never recharged. "Owed to Shortlist" adds up, per client,
     charges not yet invoiced plus unpaid invoices. On each renewal date the Desk asks "was it charged?" (one tap records it).
+130. **WhatsApp as another way into the Desk, staff only** (owners' brief, 2026-12-08). Staff use a dedicated Desk WhatsApp number (Meta
+    WhatsApp Cloud API) like Ask the Desk and Email the Desk: the Desk knows them by the number on their Desk user and works as them;
+    strangers get no answer. The assistant's choices become buttons; reminders can go by email, WhatsApp or both; the house agents'
+    questions go to owners and managers and are answered with one tap. Messages the Desk starts outside Meta's 24-hour window use approved
+    templates. Messages to clients on WhatsApp come later, only with the owners' go, always through Approvals.

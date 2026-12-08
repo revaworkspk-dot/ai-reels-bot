@@ -96,7 +96,29 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   options { label, do: { kind, title, payload } | task: {...} | later: days | close_dated }; not re-asked while open, answered
   within quiet_days, or put off ("ask me again", column `ask_again`). Renewals asks whether a licence 30 days out is being renewed;
   Collections asks what to do about an invoice a month late (final reminder, call, paid, later) instead of a third reminder.
-- Next: WhatsApp (staff only, Meta WhatsApp Cloud API; needs a Meta Business app, a dedicated number and keys as GitHub secrets).
+- WhatsApp to the Desk (8 Dec, built and tested with a stand-in for Meta; **waiting for the owners' Meta keys**, steps in
+  docs/go-live-keys.md "WhatsApp"). Plan, in order:
+  1. Staff message the Desk's own WhatsApp number (text, photos, PDFs; voice notes read by Workers AI Whisper when the key allows it).
+     The Desk finds the person by `users.phone` (Admin > Team > WhatsApp; full international number, one person each), works as them
+     through `runAssistant` (via "whatsapp", own ask-first switch `auto.whatsapp`), replies with what it did, links and the Undo page.
+     Strangers: logged by number only, no answer, nothing kept. Read-only people: told nothing was done. Built.
+  2. `offer_choices` -> WhatsApp reply buttons (up to 3 short answers) or a list (up to 10); several at once -> numbered, answered "1 3". Built.
+  3. Reminders: each has `channel` email | whatsapp | both (WhatsApp to Desk people with a number only). Inside the 24-hour window plain
+     text, outside it the approved template `desk_reminder`. Built.
+  4. Questions for you: new open questions go to owners, and managers working in the question's area (setting `whatsapp.questions`:
+     managers | owners | off), 08:00-20:00 UAE, once each. Outside the window the template `desk_question` with an "Answer now" button;
+     the tap opens the window and the question comes with its answers as buttons; one tap answers it as that person (same route as the
+     screen). Typing "questions" re-sends them. Built.
+  5. Later, only with the owners' go: messages to clients on WhatsApp (outward, always through Approvals). Not started.
+  Code: `src/whatsapp.js` (protocol, batching, questions, reminders), `src/modules/whatsapp.js` (tables wa_in, wa_out, wa_threads,
+  wa_question_sends; route /api/whatsapp-status), webhook `/hooks/whatsapp` in worker.js (Meta's X-Hub-Signature-256 checked with the app
+  secret; stored at once, worked on by a Durable Object alarm 8 seconds after the person's last message so a burst of photos is one
+  request). Screens: Admin > Team (number), Automation > Requests (in / out log), Autonomy (ask-first switch), Reminders (Send by).
+  Tests: `test/whatsapp.test.mjs`. The deploy (`erp-deploy.yml`) puts the four Worker secrets from GitHub secrets ERP_WHATSAPP_TOKEN,
+  ERP_WHATSAPP_PHONE_ID, ERP_WHATSAPP_APP_SECRET, ERP_WHATSAPP_VERIFY_TOKEN and adds an Access "bypass" app for
+  desk.shortlist.ae/hooks/whatsapp only (removed again when the secrets are gone). Graph API version: Worker variable
+  WHATSAPP_API_VERSION (default v23.0). Built without access to Meta's docs from the sandbox: check message shapes and limits against the
+  first real messages (Automation > Requests shows each one and any error from Meta).
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,
   recurring invoices, services, VAT / profit / aging reports, Zoho Books CSV; agents Collections, Month close, Recurring).

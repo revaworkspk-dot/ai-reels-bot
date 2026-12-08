@@ -6,6 +6,9 @@ name: Desk (ERP) deploy
 #   ERP_OWNER_EMAILS                the owners' sign-in emails, comma separated (never printed)
 # Optional: ANTHROPIC_API_KEY (the Desk's AI), DESK_DISPATCH_TOKEN (a GitHub key that may start this repo's workflows),
 #   ERP_BACKUP_KEY (the owners' own backup key, 32+ characters; lets them open backups outside the Desk).
+# WhatsApp to the Desk (optional, all four together; docs/go-live-keys.md "WhatsApp"): ERP_WHATSAPP_TOKEN, ERP_WHATSAPP_PHONE_ID,
+#   ERP_WHATSAPP_APP_SECRET, ERP_WHATSAPP_VERIFY_TOKEN. With them the sign-in step also lets Meta reach desk.shortlist.ae/hooks/whatsapp
+#   (that one path only; the Desk checks Meta's signature on every call there). Voice notes are read when Workers AI is allowed for the key.
 # Backups (erp/src/backup.js): the R2 bucket desk-backups is made if missing and bound as BACKUPS. If the key may not use
 # R2 the Desk still deploys, with backups off (shown in Admin > Backups and as a warning here).
 # If the sign-in step fails the system stays locked: it answers "Locked" to everyone.
@@ -32,6 +35,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_SHORTLIST }}
       OWNER_EMAILS: ${{ secrets.ERP_OWNER_EMAILS }}
+      WA_APP_SECRET: ${{ secrets.ERP_WHATSAPP_APP_SECRET }}
       DESK_HOST: desk.shortlist.ae
     steps:
       - uses: actions/checkout@v4
@@ -91,6 +95,21 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a") as f:
               f.write(f"ACCESS_TEAM_DOMAIN={team}\nACCESS_AUD={res['aud']}\n")
           print(f"Sign-in is in front of the Desk for {len(emails)} named people ({'updated' if old else 'created'}).")
+          # WhatsApp: Meta's servers cannot sign in, so its webhook path alone is let through (the more specific path wins in Access).
+          # A failure here never blocks the deploy: the Desk itself stays behind sign-in either way.
+          try:
+              hook = HOST + "/hooks/whatsapp"
+              old_hook = next((a for a in cf("GET", base + "/apps") or [] if a.get("domain") == hook), None)
+              if os.environ.get("WA_APP_SECRET"):
+                  hook_app = {"name": "Desk - WhatsApp webhook", "domain": hook, "type": "self_hosted", "session_duration": "24h", "app_launcher_visible": False,
+                              "policies": [{"name": "Meta webhook (signature checked by the Desk)", "decision": "bypass", "include": [{"everyone": {}}]}]}
+                  cf("PUT", f"{base}/apps/{old_hook['id']}", hook_app) if old_hook else cf("POST", base + "/apps", hook_app)
+                  print("WhatsApp webhook path is reachable by Meta (signature checked by the Desk).")
+              elif old_hook:
+                  cf("DELETE", f"{base}/apps/{old_hook['id']}")
+                  print("WhatsApp is not set up: its webhook path is closed again.")
+          except SystemExit as e:
+              print(f"::warning::WhatsApp webhook path not opened: {e}")
           PY
       - name: Deploy
         working-directory: erp
@@ -99,6 +118,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           DESK_DISPATCH_TOKEN: ${{ secrets.DESK_DISPATCH_TOKEN }}
           ERP_BACKUP_KEY: ${{ secrets.ERP_BACKUP_KEY }}
+          WA_TOKEN: ${{ secrets.ERP_WHATSAPP_TOKEN }}
+          WA_PHONE_ID: ${{ secrets.ERP_WHATSAPP_PHONE_ID }}
+          WA_VERIFY: ${{ secrets.ERP_WHATSAPP_VERIFY_TOKEN }}
         run: |
           set -o pipefail
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN_SHORTLIST is not set"; exit 1; }
@@ -113,6 +135,13 @@ jobs:
             echo "::warning::Backups are OFF: the bucket $BUCKET could not be made or seen. Switch on R2 in the Shortlist Cloudflare account and give the key 'Workers R2 Storage: Edit' (docs/go-live-keys.md, Backups)."
             echo "Backups are OFF (no R2 bucket): see docs/go-live-keys.md, Backups." >> "$GITHUB_STEP_SUMMARY"
           fi
+          # Voice notes by WhatsApp are read with Workers AI when the key may use it; without it voice notes are not read.
+          if [ -n "$WA_TOKEN" ] && npx --yes wrangler@4.169.0 ai models >/dev/null 2>&1; then
+            printf '\n[ai]\nbinding = "AI"\n' >> wrangler.toml
+            echo "WhatsApp voice notes: read with Workers AI." >> "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$WA_TOKEN" ]; then
+            echo "::warning::WhatsApp voice notes will not be read: give the key 'Workers AI: Read' (docs/go-live-keys.md, WhatsApp)."
+          fi
           npx --yes wrangler@4.169.0 deploy --domain "$DESK_HOST" 2>&1 | hide
           put() { [ -n "$2" ] && printf '%s' "$2" | npx --yes wrangler@4.169.0 secret put "$1" 2>&1 | hide || true; }
           # The vault key is made once, inside this run, and lives only on the Worker: nobody ever sees it.
@@ -125,6 +154,13 @@ jobs:
           put ANTHROPIC_API_KEY "$ANTHROPIC_API_KEY"      # switches on the AI reading, drafting and the assistant
           put GITHUB_DISPATCH_TOKEN "$DESK_DISPATCH_TOKEN" # lets approved reel requests start the reels workflows
           put GITHUB_REPO "$GITHUB_REPOSITORY"
+          # WhatsApp to the Desk: all four keys, or none (a half set would answer nobody).
+          if [ -n "$WA_TOKEN" ] && [ -n "$WA_PHONE_ID" ] && [ -n "$WA_APP_SECRET" ] && [ -n "$WA_VERIFY" ]; then
+            put WHATSAPP_TOKEN "$WA_TOKEN"; put WHATSAPP_PHONE_ID "$WA_PHONE_ID"; put WHATSAPP_APP_SECRET "$WA_APP_SECRET"; put WHATSAPP_VERIFY_TOKEN "$WA_VERIFY"
+            echo "WhatsApp: keys connected. Webhook address: https://$DESK_HOST/hooks/whatsapp" >> "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$WA_TOKEN$WA_PHONE_ID$WA_APP_SECRET$WA_VERIFY" ]; then
+            echo "::warning::WhatsApp needs all four secrets (ERP_WHATSAPP_TOKEN, ERP_WHATSAPP_PHONE_ID, ERP_WHATSAPP_APP_SECRET, ERP_WHATSAPP_VERIFY_TOKEN): not connected."
+          fi
           if [ "$MODE" = "test" ]; then
             echo "Desk deployed in test mode (private test link, sample data only): https://$DESK_HOST" >> "$GITHUB_STEP_SUMMARY"
             exit 0

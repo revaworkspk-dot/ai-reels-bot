@@ -1,0 +1,235 @@
+// WhatsApp to the Desk, with a stand-in for Meta: only Desk people with their number are answered, photos are filed, choices become
+// buttons, agents' questions are answered with a tap, reminders go by WhatsApp (template outside the 24-hour window). Sample data only.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { world, days } from "./helper.mjs";
+import { askQuestion, makeKit, houseUser } from "../src/core.js";
+import { signatureOk, challenge, readHook, choiceMsg, templateMsg, chunks, takeHook, nextDue, runWhatsApp, sendQuestions, sendReminderWa, windowOpen, metaClient, LIMITS } from "../src/whatsapp.js";
+
+const PNG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, ...Array.from({ length: 2000 }, (_, i) => i % 251)]);
+let seq = 0;
+/** A webhook body as Meta sends it, for one or more messages. */
+const hook = (...msgs) => ({ object: "whatsapp_business_account", entry: [{ id: "0", changes: [{ field: "messages", value: { messaging_product: "whatsapp", metadata: { phone_number_id: "100000000000001" },
+  messages: msgs.map((m) => ({ id: `wamid.${++seq}`, timestamp: String(Math.floor(Date.now() / 1000)), ...m })) } }] }] });
+const text = (from, body) => ({ from, type: "text", text: { body } });
+const photo = (from, caption) => ({ from, type: "image", image: { id: `media${++seq}`, mime_type: "image/png", caption } });
+const tap = (from, id, title = "x") => ({ from, type: "interactive", interactive: { type: "button_reply", button_reply: { id, title } } });
+/** A stand-in for Meta: records what was sent, serves media. */
+function meta() {
+  const sent = [], reads = [];
+  return { sent, reads, send: async (m) => { sent.push(m); return `wamid.out${sent.length}`; }, read: async (id) => { reads.push(id); }, media: async () => ({ bytes: new Uint8Array(PNG), mime: "image/png" }) };
+}
+const use = (name, input) => ({ type: "tool_use", id: `t${++seq}`, name, input });
+const claude = (turns, seen = []) => { let i = 0; return { turn: async (req) => { seen.push(req); const t = turns[i++]; return t ? { stop_reason: "tool_use", content: t } : { stop_reason: "end_turn", content: [{ type: "text", text: "Filed it." }] }; } }; };
+const OWNER = "971500000003", SAM = "971500000001", RITA = "971500000002", STRANGER = "971500000009"; // sample numbers
+function setup() {
+  const w = world(), { call, owner } = w;
+  const sam = w.person("Sam", { phone: `+${SAM.slice(0, 3)} ${SAM.slice(3)}` });
+  const rita = w.person("Rita", { role: "readonly", phone: RITA });
+  call(owner, "PATCH", `users/${owner.id}`, { phone: "+971 50 000 0003" });
+  const tx = (fn) => fn(w.sql), wa = meta();
+  const run = (ai, extra = {}) => runWhatsApp({ tx, ai, wa, opts: w.opts, base: "https://desk.example.com", at: Date.now() + 60000, ...extra });
+  return { ...w, sam, rita, tx, wa, run };
+}
+
+test("Meta's signature and the webhook check", () => {
+  const raw = Buffer.from(JSON.stringify(hook(text(SAM, "hi")))), sig = "sha256=" + createHmac("sha256", "app-secret-sample").update(raw).digest("hex");
+  assert.equal(signatureOk(raw, sig, "app-secret-sample"), true);
+  assert.equal(signatureOk(raw, sig, "another-secret"), false);
+  assert.equal(signatureOk(Buffer.concat([raw, Buffer.from(" ")]), sig, "app-secret-sample"), false);
+  assert.equal(signatureOk(raw, null, "app-secret-sample"), false);
+  assert.equal(signatureOk(raw, sig, ""), false);
+  assert.equal(challenge({ "hub.mode": "subscribe", "hub.verify_token": "verify-sample", "hub.challenge": "123" }, "verify-sample"), "123");
+  assert.equal(challenge({ "hub.mode": "subscribe", "hub.verify_token": "wrong", "hub.challenge": "123" }, "verify-sample"), null);
+  assert.equal(challenge({ "hub.mode": "subscribe", "hub.verify_token": "", "hub.challenge": "123" }, ""), null);
+});
+
+test("messages are read from Meta's shape, and answers fit WhatsApp's limits", () => {
+  const { messages } = readHook(hook(text(SAM, "hello"), photo(SAM, "file this"), tap(SAM, "c:1", "Tomorrow"), { from: SAM, type: "button", button: { payload: "desk:questions", text: "Answer now" } },
+    { from: SAM, type: "audio", audio: { id: "a1", mime_type: "audio/ogg; codecs=opus", voice: true } }));
+  assert.deepEqual(messages.map((m) => m.type), ["text", "image", "interactive", "button", "audio"]);
+  assert.equal(messages[1].text, "file this"); assert.equal(messages[1].media.mime, "image/png");
+  assert.deepEqual(messages[2].reply, { id: "c:1", title: "Tomorrow" }); assert.equal(messages[3].reply.id, "desk:questions");
+  assert.equal(messages[4].media.mime, "audio/ogg"); assert.equal(messages[4].media.voice, true);
+  const b = choiceMsg("1", "Which one?", ["Yes", "No"]);
+  assert.equal(b.interactive.type, "button"); assert.equal(b.interactive.action.buttons.length, 2);
+  const long = ["Tomorrow 9:00 Dubai time", "Monday 9:00", "A week before the date", "Sam", "Rita"];
+  const l = choiceMsg("1", "When?", long), rows = l.interactive.action.sections[0].rows;
+  assert.equal(l.interactive.type, "list"); assert.equal(rows.length, 5);
+  assert.ok(rows.every((r) => r.title.length <= LIMITS.row && (!r.description || r.description.length <= LIMITS.rowDesc)));
+  assert.match(l.interactive.body.text, /1\. Tomorrow 9:00 Dubai time/); // the full answers stay readable
+  assert.equal(choiceMsg("1", "?", Array.from({ length: 14 }, (_, i) => `Option ${i}`)).interactive.action.sections[0].rows.length, 10);
+  const t = templateMsg("1", "desk_reminder", "en", ["File VAT\nby Friday"], "desk:questions");
+  assert.equal(t.template.components[0].parameters[0].text, "File VAT · by Friday");
+  assert.equal(t.template.components[1].parameters[0].payload, "desk:questions");
+  assert.ok(chunks("word ".repeat(2000)).every((c) => c.length <= LIMITS.text));
+});
+
+test("a Desk person's photo is filed and answered; strangers get nothing; repeats are ignored", async () => {
+  const s = setup(), { sql, tx, wa, run, call, owner } = s, seen = [];
+  const body = hook(photo(OWNER, "Please file this receipt")); // receipts are Accounts: the owner sends it
+  assert.equal(takeHook(sql, body), 1);
+  assert.equal(takeHook(sql, body), 0); // Meta sent it twice
+  assert.equal(takeHook(sql, hook(text(STRANGER, "hello, who is this?"))), 0);
+  assert.ok(nextDue(sql) > Date.now());
+  await run(claude([[use("file_document", { attachment: 1, doc_type: "receipt", entity: "shortlist", title: "Receipt - Sample Taxi", summary: "A receipt.", confidence: 0.95,
+    fields: JSON.stringify({ vendor: "Sample Taxi", amount: 40, vat: 0, date: days(-1), currency: "AED", category: "Travel" }) })]], seen));
+  assert.equal(seen.length, 2);
+  const first = seen[0].messages[0].content;
+  assert.equal(first.filter((c) => c.type === "image").length, 1);
+  assert.match(first.at(-1).text, /came by WhatsApp[\s\S]*Please file this receipt/);
+  assert.equal(call(owner, "GET", "expenses").expenses[0].vendor, "Sample Taxi");
+  assert.equal(sql.all("SELECT via FROM chat_steps")[0].via, "whatsapp");
+  assert.equal(wa.sent.length, 1); assert.equal(wa.sent[0].to, OWNER);
+  assert.match(wa.sent[0].text.body, /Filed it\.[\s\S]*Receipt - Sample Taxi: done[\s\S]*https:\/\/desk\.example\.com\/#\/accounts\/Expenses[\s\S]*Undo/);
+  assert.equal(wa.reads.length, 1);
+  // the stranger: logged by number only, never answered, nothing they wrote kept
+  const st = sql.all("SELECT * FROM wa_in WHERE from_phone = ?", STRANGER)[0];
+  assert.equal(st.status, "unknown-sender"); assert.equal(st.text, null);
+  assert.ok(!wa.sent.some((m) => m.to === STRANGER));
+  const log = call(owner, "GET", "whatsapp-status");
+  assert.equal(log.on, false); assert.deepEqual(log.missing, ["WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"]);
+  assert.equal(log.incoming.find((m) => m.user_id === owner.id).steps, 1);
+  assert.equal(log.outgoing[0].status, "sent");
+  // delivery reports update the log
+  takeHook(sql, { entry: [{ changes: [{ value: { statuses: [{ id: "wamid.out1", status: "read" }] } }] }] });
+  assert.equal(sql.all("SELECT status FROM wa_out")[0].status, "read");
+});
+
+test("photos sent one after another go as one request, and wait for the quiet time", async () => {
+  const s = setup(), { sql, tx, wa, run } = s, seen = [];
+  takeHook(sql, hook(photo(SAM), photo(SAM), text(SAM, "these are this week's receipts")));
+  assert.equal((await runWhatsApp({ tx, ai: claude([], seen), wa, opts: s.opts, at: Date.now() })).length, 0); // still within the quiet seconds
+  await run(claude([], seen));
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].messages[0].content.filter((c) => c.type === "image").length, 2);
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM files WHERE source = 'chat'")[0].n, 2);
+  assert.equal(nextDue(sql), null);
+});
+
+test("the assistant's choices become buttons, and a tap answers", async () => {
+  const s = setup(), { sql, wa, run } = s, seen = [];
+  takeHook(sql, hook(text(SAM, "remind me to call the bank")));
+  await run(claude([[use("offer_choices", { question: "When?", options: ["Tomorrow 9:00", "Monday 9:00"], multiple: false })]], seen));
+  const m = wa.sent.at(-1);
+  assert.equal(m.type, "interactive"); assert.equal(m.interactive.type, "button");
+  assert.deepEqual(m.interactive.action.buttons.map((b) => b.reply.id), ["c:0", "c:1"]);
+  takeHook(sql, hook(tap(SAM, "c:1", "Monday 9:00")));
+  const seen2 = [];
+  await run(claude([], seen2));
+  const msgs = seen2[0].messages;
+  assert.match(msgs.at(-1).content, /Monday 9:00/);
+  assert.ok(msgs.some((x) => x.role === "assistant" && /When\?/.test(x.content))); // the earlier turn is remembered
+  // several at once: numbered text, answered with numbers
+  takeHook(sql, hook(text(SAM, "remind people")));
+  await run(claude([[use("offer_choices", { question: "Who?", options: ["Me", "Sara", "Omar"], multiple: true })]]));
+  assert.match(wa.sent.at(-1).text.body, /1\. Me[\s\S]*3\. Omar[\s\S]*numbers/);
+  takeHook(sql, hook(text(SAM, "1 3")));
+  const seen3 = [];
+  await run(claude([], seen3));
+  assert.match(seen3[0].messages.at(-1).content, /Me; Omar/);
+});
+
+test("read-only people are told nothing was done; voice notes need a reader", async () => {
+  const s = setup(), { sql, wa, run } = s;
+  const never = { turn: async () => { throw new Error("must not be called"); } };
+  takeHook(sql, hook(text(RITA, "add a client")));
+  await run(never);
+  assert.match(wa.sent.at(-1).text.body, /can read but not change/);
+  takeHook(sql, hook({ from: SAM, type: "audio", audio: { id: "a1", mime_type: "audio/ogg", voice: true } }));
+  await run(never);
+  assert.match(wa.sent.at(-1).text.body, /Voice notes cannot be read yet/);
+  const seen = [];
+  takeHook(sql, hook({ from: SAM, type: "audio", audio: { id: "a2", mime_type: "audio/ogg", voice: true } }));
+  await run(claude([], seen), { hear: async () => "add a task to call Sample Trading tomorrow" });
+  assert.match(seen[0].messages.at(-1).content, /\(voice note\) add a task to call Sample Trading/);
+});
+
+test("agents' questions go to owners and managers by WhatsApp and are answered with one tap", async () => {
+  const s = setup(), { sql, tx, wa, call, owner, sam } = s;
+  const kit = makeKit(sql, houseUser(sql, "agent:renewals", "Renewals"), { system: true, test: true });
+  const qid = askQuestion(kit, { entity: "shortlist", area: "clients", kind: "agent", title: "Is Sample Trading FZ-LLC renewing its licence?", dedupe: "t1",
+    options: [{ label: "Yes, renewing", hint: { task: { title: "Renew licence for Sample Trading FZ-LLC", due: days(7) } } }, { label: "Ask me in a week", hint: { later: 7 } }] });
+  const nine = Date.parse(`${days(0)}T05:00:00Z`); // 09:00 in Dubai
+  // the owner has never written to the Desk: outside the 24-hour window, so the approved template goes
+  assert.equal(await sendQuestions({ tx, wa, at: nine }), 1);
+  assert.equal(wa.sent.length, 1); // staff (Sam) are not asked; managers in clients and owners are
+  assert.equal(wa.sent[0].type, "template"); assert.equal(wa.sent[0].template.name, "desk_question");
+  assert.equal(await sendQuestions({ tx, wa, at: nine }), 0); // not twice
+  assert.equal(await sendQuestions({ tx, wa, at: Date.parse(`${days(0)}T18:00:00Z`) }), 0); // 22:00 in Dubai: quiet
+  // the owner taps "Answer now" on the template: the window opens and the question comes with its buttons
+  takeHook(sql, hook({ from: OWNER, type: "button", button: { payload: "desk:questions", text: "Answer now" } }));
+  assert.equal(windowOpen(sql, owner), true);
+  await s.run(null);
+  const q = wa.sent.at(-1);
+  assert.equal(q.type, "interactive"); assert.deepEqual(q.interactive.action.buttons.map((b) => b.reply.id), [`q:${qid}:0`, `q:${qid}:1`]);
+  // one tap answers it, as the owner
+  takeHook(sql, hook(tap(OWNER, `q:${qid}:0`, "Yes, renewing")));
+  await s.run(null);
+  assert.match(wa.sent.at(-1).text.body, /Yes, renewing[\s\S]*Task added/);
+  assert.equal(call(owner, "GET", "tasks").tasks[0].title, "Renew licence for Sample Trading FZ-LLC");
+  assert.equal(sql.all("SELECT status, answered_by FROM questions WHERE id = ?", qid)[0].answered_by, owner.id);
+  // a second tap says it is done
+  takeHook(sql, hook(tap(OWNER, `q:${qid}:1`, "Ask me in a week")));
+  await s.run(null);
+  assert.match(wa.sent.at(-1).text.body, /Already answered/);
+  // a staff member cannot answer a question they were not sent and may not see
+  assert.ok(!wa.sent.some((m) => m.to === SAM));
+  // owners can switch it off
+  call(owner, "PUT", "settings", { entity: "*", key: "whatsapp.questions", value: "off" });
+  askQuestion(kit, { entity: "shortlist", area: "clients", kind: "agent", title: "Another sample question", dedupe: "t2", options: [{ label: "OK", hint: {} }] });
+  assert.equal(await sendQuestions({ tx, wa, at: nine }), 0);
+  void sam;
+});
+
+test("reminders by WhatsApp: Desk people with a number only; template outside the window, plain text inside", async () => {
+  const s = setup(), { sql, tx, wa, call, owner, raw, sam } = s;
+  const w2 = s.person("Omar"); // no WhatsApp number
+  const at = `${days(2)}T09:00`;
+  s.refuses(400, () => call(owner, "POST", "reminders", { entity: "shortlist", title: "Sample check", at, recipients: "omar@example.com", channel: "whatsapp" }));
+  s.refuses(400, () => call(owner, "POST", "reminders", { entity: "shortlist", title: "Sample check", at, recipients: "client@example.org", channel: "both" }));
+  const r = call(owner, "POST", "reminders", { entity: "shortlist", title: "File VAT", message: "Sample return for Q4", at, recipients: "sam@example.com", channel: "whatsapp" }).record;
+  assert.equal(r.channel, "whatsapp");
+  const row = sql.all("SELECT * FROM reminders WHERE id = ?", r.id)[0];
+  let out = await sendReminderWa({ tx, wa, r: row });
+  assert.deepEqual(out.map((x) => x.ok), [true]);
+  assert.equal(wa.sent.at(-1).type, "template"); assert.equal(wa.sent.at(-1).template.name, "desk_reminder");
+  assert.equal(wa.sent.at(-1).template.components[0].parameters[0].text, "File VAT: Sample return for Q4");
+  takeHook(sql, hook(text(SAM, "thanks")));
+  out = await sendReminderWa({ tx, wa, r: row });
+  assert.equal(wa.sent.at(-1).type, "text"); assert.match(wa.sent.at(-1).text.body, /File VAT[\s\S]*Sample return/);
+  // a person without a number on a "both" reminder: noted, the email still goes
+  const r2 = call(owner, "POST", "reminders", { entity: "shortlist", title: "Team call", at, recipients: "sam@example.com", channel: "both" }).record;
+  sql.run("UPDATE reminders SET recipients = 'sam@example.com,omar@example.com' WHERE id = ?", r2.id);
+  out = await sendReminderWa({ tx, wa, r: sql.all("SELECT * FROM reminders WHERE id = ?", r2.id)[0] });
+  assert.deepEqual(out.map((x) => [x.to, x.ok]), [["WhatsApp omar@example.com", false], ["WhatsApp Sam", true]]);
+  void w2; void sam;
+});
+
+test("numbers on people: full international numbers only, one person each; WhatsApp requests can be made to ask first", async () => {
+  const s = setup(), { call, raw, owner, sam, sql } = s;
+  assert.equal(call(owner, "GET", "users").users.find((u) => u.id === sam.id).phone, SAM);
+  s.refuses(400, () => call(owner, "PATCH", `users/${sam.id}`, { phone: "050 123 4567" }));
+  s.refuses(409, () => call(owner, "PATCH", `users/${sam.id}`, { phone: "+971 50 000 0003" })); // the owner's
+  assert.equal(raw(owner, "PATCH", `users/${sam.id}`, { phone: "0092 300 0000001" }).data.user.phone, "923000000001");
+  s.refuses(403, () => call(sam, "PATCH", `users/${sam.id}`, { phone: "+971500000099" })); // only owners change numbers
+  call(owner, "PATCH", `users/${sam.id}`, { phone: null });
+  assert.equal(sql.all("SELECT phone FROM users WHERE id = ?", sam.id)[0].phone, null);
+  call(owner, "PUT", "settings", { entity: "*", key: "auto.whatsapp", value: "ask" });
+  assert.equal(call(owner, "GET", "me").whatsapp_mode, "ask");
+  const t = call(owner, "GET", "me").actions.find((a) => a.kind === "task.create");
+  assert.equal(t.chat, "auto"); // the chat itself is not affected
+});
+
+test("talking to Meta: the right address and body, errors without the key", async () => {
+  const calls = [];
+  const fake = async (url, init) => { calls.push({ url, init }); return url.includes("/messages") ? new Response(JSON.stringify({ messages: [{ id: "wamid.X" }] })) : new Response(JSON.stringify({ error: { code: 190, message: "Invalid token" } }), { status: 401 }); };
+  const c = metaClient({ WHATSAPP_TOKEN: "sample-token", WHATSAPP_PHONE_ID: "100000000000001" }, fake);
+  assert.equal(await c.send({ to: SAM, type: "text", text: { body: "hi" } }), "wamid.X");
+  assert.equal(calls[0].url, "https://graph.facebook.com/v23.0/100000000000001/messages");
+  assert.equal(JSON.parse(calls[0].init.body).messaging_product, "whatsapp");
+  assert.equal(calls[0].init.headers.authorization, "Bearer sample-token");
+  await assert.rejects(c.media("m1"), (e) => /code 190/.test(e.message) && !/sample-token/.test(e.message));
+  assert.equal(metaClient({}), null);
+});

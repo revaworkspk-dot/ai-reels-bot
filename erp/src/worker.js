@@ -12,6 +12,7 @@ import { replyMime, newMime, MAX_MAIL } from "./mail.js";
 import { dueReminders, sentReminder, reminderText, reminderFiles } from "./modules/reminders.js";
 import { EmailMessage } from "cloudflare:email";
 import { claude } from "./ai.js";
+import { metaClient, hearer, signatureOk, challenge, takeHook, nextDue, runWhatsApp, sendQuestions, sendReminderWa } from "./whatsapp.js";
 
 const TEST_PEOPLE = ["fahad", "sara"];
 const testKey = (env) => (typeof env.TEST_KEY === "string" && env.TEST_KEY.length >= 32 ? env.TEST_KEY : null);
@@ -48,27 +49,41 @@ export class ErpStore extends DurableObject {
   public(token, req) { return this.guard((sql) => handlePublic(sql, token, req, this.opts())); }
   /** The queue: Claude jobs, then anything waiting to be sent out. */
   async work() { await runJobs({ tx: this.tx, ai: claude(this.env), opts: this.opts() }); await runOutbox({ tx: this.tx, env: this.env }); await this.sendReminders(); }
-  /** Email reminders that are due (src/modules/reminders.js). Without the SEND_EMAIL binding they wait, and the screen says sending is off. */
+  /** Reminders that are due (src/modules/reminders.js), by email and / or WhatsApp. A channel that is not connected leaves its reminders waiting. */
   async sendReminders() {
-    const on = !!this.env.SEND_EMAIL, from = this.env.REMINDER_FROM || "reminders@desk.shortlist.ae";
+    const on = !!this.env.SEND_EMAIL, from = this.env.REMINDER_FROM || "reminders@desk.shortlist.ae", wa = metaClient(this.env);
     const due = this.tx((sql) => {
       sql.run("INSERT INTO settings (entity, key, value, updated_at) VALUES ('*', 'reminders.sending', ?, ?) ON CONFLICT (entity, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", JSON.stringify(on ? `on:${from}` : "off"), new Date().toISOString());
-      if (!on || testKey(this.env)) return [];
-      const list = dueReminders(sql);
+      if (testKey(this.env)) return [];
+      const list = dueReminders(sql).filter((r) => (r.channel === "whatsapp" ? wa : r.channel === "both" ? on && wa : on));
       for (const r of list) sql.run("UPDATE reminders SET status = 'sending', updated_at = ? WHERE id = ?", new Date().toISOString(), r.id); // claimed: a second check does not send it twice
       return list;
     });
     for (const r of due) {
-      const results = [], attachments = this.tx((sql) => reminderFiles(sql, r, getBlob));
-      for (const to of r.recipients.split(",").filter(Boolean)) {
+      const results = r.channel === "email" ? [] : await sendReminderWa({ tx: this.tx, wa, r }), attachments = r.channel === "whatsapp" ? [] : this.tx((sql) => reminderFiles(sql, r, getBlob));
+      if (r.channel !== "whatsapp") for (const to of r.recipients.split(",").filter(Boolean)) {
         try { await this.env.SEND_EMAIL.send(new EmailMessage(from, to, newMime({ from, to, subject: r.title, text: reminderText(r), attachments }))); results.push({ to, ok: true }); }
         catch (e) { results.push({ to, ok: false, error: String(e?.message || e) }); }
       }
       this.tx((sql) => sentReminder(sql, r, results));
     }
   }
-  /** The daily round: house agents, then the queue. */
-  async tick() { this.tx((sql) => runAgents(sql, { test: !!testKey(this.env) })); await this.work(); }
+  /** The daily round: house agents, then the queue, then their questions by WhatsApp. */
+  async tick() { this.tx((sql) => runAgents(sql, { test: !!testKey(this.env) })); await this.work(); await this.questions(); }
+  /** New "Questions for you" to owners and managers by WhatsApp (08:00-20:00 UAE time). */
+  async questions() { try { await sendQuestions({ tx: this.tx, wa: metaClient(this.env) }); } catch (e) { console.error(e); } }
+  /** A WhatsApp webhook call, already checked against Meta's signature: keep it, then work on it a few seconds later (photos in a burst go together). */
+  async whatsappIn(body) {
+    this.tx((sql) => takeHook(sql, body));
+    const due = this.tx((sql) => nextDue(sql)), cur = await this.ctx.storage.getAlarm();
+    if (due && (!cur || cur > due)) await this.ctx.storage.setAlarm(due);
+  }
+  async alarm() {
+    await runWhatsApp({ tx: this.tx, ai: claude(this.env), wa: metaClient(this.env), hear: hearer(this.env), opts: this.opts(), base: this.env.DESK_URL || "https://desk.shortlist.ae" });
+    const due = this.tx((sql) => nextDue(sql));
+    if (due) await this.ctx.storage.setAlarm(Math.max(due, Date.now() + 1000));
+    await this.work();
+  }
   /** An email to the Desk (see mail.js). Returns the reply to send, or null. */
   async email(raw, envelopeFrom, owners) {
     const out = await runEmail({ tx: this.tx, ai: claude(this.env), raw: new Uint8Array(raw), envelopeFrom, owners, base: this.env.DESK_URL || "https://desk.shortlist.ae", opts: this.opts() });
@@ -189,6 +204,17 @@ export default {
     const url = new URL(request.url), path = url.pathname.replace(/\/$/, "");
     const store = () => storeOf(env), after = (out) => { if (out.wake) ctx.waitUntil(store().work()); return respond(out); };
     try {
+      if (path === "/hooks/whatsapp") { // Meta's webhook. Cloudflare Access lets only this path through (erp-deploy.yml); every call must carry Meta's signature.
+        if (!env.WHATSAPP_APP_SECRET || !env.WHATSAPP_VERIFY_TOKEN) return new Response("Not found", { status: 404 });
+        if (request.method === "GET") { const c = challenge(Object.fromEntries(url.searchParams), env.WHATSAPP_VERIFY_TOKEN); return new Response(c ?? "Forbidden", { status: c == null ? 403 : 200, headers: { "content-type": "text/plain" } }); }
+        if (request.method !== "POST") return new Response("Not supported", { status: 405 });
+        if (+request.headers.get("content-length") > 1024 * 1024) return new Response("Too large", { status: 413 });
+        const raw = new Uint8Array(await request.arrayBuffer());
+        if (raw.length > 1024 * 1024 || !signatureOk(raw, request.headers.get("x-hub-signature-256"), env.WHATSAPP_APP_SECRET)) return new Response("Forbidden", { status: 401 });
+        let body; try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { return new Response("Bad request", { status: 400 }); }
+        await store().whatsappIn(body);
+        return new Response("ok");
+      }
       if (!url.pathname.startsWith("/api/")) {
         if (url.pathname === "/enter") { // the private test link: set the cookie, then drop the key from the address bar
           const key = testKey(env), who = TEST_PEOPLE.includes(url.searchParams.get("as")) ? url.searchParams.get("as") : TEST_PEOPLE[0];
@@ -248,7 +274,7 @@ export default {
   /** 03:00 UTC: the daily round. Every 15 minutes: due email reminders, and the backup check (a backup if the last good one is over 22 hours old, a weekly restore drill). */
   async scheduled(event, env, ctx) {
     const store = storeOf(env);
-    ctx.waitUntil(event.cron === "0 3 * * *" ? store.tick() : Promise.all([store.hourly(), store.sendReminders()]));
+    ctx.waitUntil(event.cron === "0 3 * * *" ? store.tick() : Promise.all([store.hourly(), store.sendReminders(), store.questions()]));
   },
   /** Email Routing sends mail for the Desk's address here. Unknown or unverified senders get no answer at all. */
   async email(message, env) {

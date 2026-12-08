@@ -95,6 +95,7 @@ export const SCHEMA = KERNEL_SCHEMA + MODULES.map((m) => m.schema || "").join(";
 export function migrate(sql) {
   for (const s of SCHEMA.split(";").map((x) => x.trim()).filter(Boolean)) sql.run(s);
   try { sql.all("SELECT via FROM chat_steps LIMIT 0"); } catch { sql.run("ALTER TABLE chat_steps ADD COLUMN via TEXT"); } // 8 Dec: steps asked for by email
+  try { sql.all("SELECT phone FROM users LIMIT 0"); } catch { sql.run("ALTER TABLE users ADD COLUMN phone TEXT"); } // 8 Dec: WhatsApp number (WhatsApp to the Desk)
   try { sql.all("SELECT ask_again FROM questions LIMIT 0"); } catch { sql.run("ALTER TABLE questions ADD COLUMN ask_again TEXT"); } // 8 Dec: "ask me again in a week"
   for (const mod of MODULES) for (const [table, cols] of Object.entries(mod.columns || {})) for (const [col, type] of Object.entries(cols)) { // a module's columns added after its table existed
     if (!/^\w+$/.test(table + col) || !/^(TEXT|INTEGER|REAL)( NOT NULL DEFAULT ('[^']*'|-?\d+(\.\d+)?))?$/.test(type)) throw new Error(`Bad column ${table}.${col}`);
@@ -181,7 +182,14 @@ export const REGISTRY = { RESOURCES, ROUTES, EXEC, AGENTS, AI, INTAKE, PUBLIC, C
 const entitiesOf = (user) => user.entities.split(",").filter((e) => ENTITIES.includes(e));
 // Owners and the built-in agents (Desk AI...) cover every area, including areas added after they were created.
 const areasOf = (user) => user.role === "owner" || user.agent_key ? [...AREAS] : (user.areas != null ? user.areas.split(",") : DEFAULT_AREAS).filter((a) => AREAS.includes(a));
-const publicUser = (u) => ({ id: u.id, email: u.email, name: u.name, role: u.role, department: u.department, entities: u.entities.split(","), areas: areasOf(u),
+/** A WhatsApp number in the form Meta sends it: country code and number, digits only ("+971 50 123 4567" -> "971501234567"). Local numbers (starting 0) are refused. */
+export function normPhone(v) {
+  const d = String(v ?? "").replace(/[\s().-]/g, "").replace(/^\+/, "").replace(/^00/, "");
+  if (!d) return null;
+  if (!/^[1-9]\d{7,14}$/.test(d)) fail(400, `"${v}" is not a full phone number: write it with the country code, e.g. +971 50 123 4567`);
+  return d;
+}
+const publicUser = (u) => ({ id: u.id, email: u.email, name: u.name, phone: u.phone || null, role: u.role, department: u.department, entities: u.entities.split(","), areas: areasOf(u),
   active: !!u.active, has_token: !!u.token_hash, house: !!u.agent_key });
 
 /** The signed-in person: must be a named, active user. `owners` (from a deploy secret) are created on first sign-in. */
@@ -241,7 +249,7 @@ export function makeKit(sql, user, opts = {}) {
   const mine = entitiesOf(user), areas = ["core", ...areasOf(user)];
   const system = !!opts.system; // house agents and the AI reader file things directly, under the autonomy rules
   const kit = {
-    sql, user, mine, marks: mine.map(() => "?").join(","), areas, scope: mine, test: !!opts.test, env: opts.env || {}, system, chat: !!opts.chat, via: opts.via || null, // chat: a person asked for it in Ask the Desk (via "email" when it came by email)
+    sql, user, mine, marks: mine.map(() => "?").join(","), areas, scope: mine, test: !!opts.test, env: opts.env || {}, envNames: opts.envNames || [], system, chat: !!opts.chat, via: opts.via || null, // chat: a person asked for it in Ask the Desk (via "email" when it came by email)
     today: nowIso().slice(0, 10), now: nowIso, fail, ok, isDate, addDays, round2, parse, ENTITIES, AREAS, PIPELINES, REGISTRY,
     has: (area) => areas.includes(area),
     need: (area) => areas.includes(area) || fail(403, "You do not work in that area"),
@@ -526,7 +534,7 @@ export function modeFor(kit, kind) {
   const ex = EXEC[kind]; if (!ex) return "ask";
   const set = kit.setting("*", `auto.${kind}`, null), base = set || (ex.auto ? "auto" : "ask");
   if (!kit.chat) return base;
-  if (kit.setting("*", "auto.chat", "internal") === "ask" || (kit.via === "email" && kit.setting("*", "auto.email", "internal") === "ask")) return "ask";
+  if (kit.setting("*", "auto.chat", "internal") === "ask" || (["email", "whatsapp"].includes(kit.via) && kit.setting("*", `auto.${kit.via}`, "internal") === "ask")) return "ask";
   if (isOutward(kind)) return set === "auto" ? "auto" : "ask"; // outward: only when an owner has explicitly let that step run by itself
   return set || (CHAT_SAFE.has(kind) || ex.chat ? "auto" : base);
 }
@@ -870,7 +878,7 @@ export function handle(sql, user, req, opts = {}) {
   function route() {
     if (name === "me") return ok({ user: publicUser(user), entities: mine, roles: ROLES, areas: kit.areas, all_areas: AREAS, ai: kit.ai.on, test: kit.test || undefined,
       intake: Object.entries(INTAKE).map(([k, t]) => ({ id: k, label: t.label })), actions: Object.entries(EXEC).map(([k, e]) => ({ kind: k, label: e.label || k, area: e.area, auto: modeFor(kit, k), chat: modeFor(aiKitFor(sql, opts), k), outward: isOutward(k) })),
-      chat_mode: kit.setting("*", "auto.chat", "internal"), ai_model: kit.setting("*", "ai.model", null), ai_effort: kit.setting("*", "ai.effort", "low"), email_mode: kit.setting("*", "auto.email", "internal") });
+      chat_mode: kit.setting("*", "auto.chat", "internal"), ai_model: kit.setting("*", "ai.model", null), ai_effort: kit.setting("*", "ai.effort", "low"), email_mode: kit.setting("*", "auto.email", "internal"), whatsapp_mode: kit.setting("*", "auto.whatsapp", "internal") });
 
     if (name === "users") {
       if (m === "GET") return ok({ users: sql.all("SELECT * FROM users ORDER BY agent_key IS NOT NULL, name").map(publicUser) });
@@ -885,9 +893,11 @@ export function handle(sql, user, req, opts = {}) {
         const ents = (body.entities || ENTITIES).filter((e) => ENTITIES.includes(e));
         if (!ents.length) fail(400, "At least one entity is needed");
         if (email && sql.all("SELECT 1 FROM users WHERE email = ?", email).length) fail(409, "That email already has a login");
+        const phone = role === "agent" ? null : normPhone(body.phone);
+        if (phone && sql.all("SELECT 1 FROM users WHERE phone = ?", phone).length) fail(409, "That WhatsApp number is already on another person");
         const t = nowIso();
-        sql.run("INSERT INTO users (email, name, role, department, entities, areas, token_hash, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
-          email, body.name.trim(), role, body.department || null, ents.join(","), body.areas !== undefined ? cleanAreas(body.areas) : null, role === "agent" ? body.token_hash || null : null, t, t);
+        sql.run("INSERT INTO users (email, name, role, department, entities, areas, token_hash, phone, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+          email, body.name.trim(), role, body.department || null, ents.join(","), body.areas !== undefined ? cleanAreas(body.areas) : null, role === "agent" ? body.token_hash || null : null, phone, t, t);
         const u = sql.all("SELECT * FROM users WHERE id = last_insert_rowid()")[0];
         kit.log("create", "users", u.id, null, null, publicUser(u));
         return ok({ user: publicUser(u) }, 201);
@@ -901,6 +911,10 @@ export function handle(sql, user, req, opts = {}) {
         if (body.entities !== undefined) { const e = body.entities.filter((x) => ENTITIES.includes(x)); if (!e.length) fail(400, "At least one entity is needed"); set.entities = e.join(","); }
         if (body.areas !== undefined) set.areas = cleanAreas(body.areas);
         if (body.active !== undefined) set.active = body.active ? 1 : 0;
+        if (body.phone !== undefined && before.role !== "agent") { // the person's WhatsApp number: messages from it act as them (WhatsApp to the Desk)
+          set.phone = normPhone(body.phone);
+          if (set.phone && sql.all("SELECT 1 FROM users WHERE phone = ? AND id <> ?", set.phone, +id).length) fail(409, "That WhatsApp number is already on another person");
+        }
         if (body.token_hash !== undefined && before.role === "agent" && !before.agent_key) set.token_hash = body.token_hash;
         const after = { ...before, ...set };
         if (before.role === "owner" && (after.role !== "owner" || !after.active) &&
