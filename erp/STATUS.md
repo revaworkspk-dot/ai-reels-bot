@@ -9,7 +9,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (91 pass).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (94 pass).
 - Ask the Desk with attachments (8 Dec): attach (or drop, or paste) up to 10 photos, PDFs or screenshots with a message, e.g.
   "file these receipts", "make a client from this licence and raise their setup invoice". Claude reads them and works through three
   tools: `file_document` (the same filing as the Inbox: receipts, bills, payment proofs matched to invoices, licences, passports...),
@@ -47,23 +47,23 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   opening the client file and starting its checklist. Agents: Renewals (60/30/7 days), KYC reviews, Document chaser.
 
 ## Still to do
-All six departments are done (sales, clients, marketing, accounts, People/HR, vault). Next: the known gaps below,
-then securing the Desk (Cloudflare Access) before real data.
+All six departments are done (sales, clients, marketing, accounts, People/HR, vault). The known gaps are fixed. Next: securing the Desk
+(Cloudflare Access) before real data.
 
 ## How to work (owner's instruction: save usage)
 - One department per session, built directly, no parallel builders. Keep replies short.
 - Deploy: `env -u GH_TOKEN gh api -X POST repos/revaworkspk-dot/ai-reels-bot/actions/workflows/erp-deploy.yml/dispatches -f ref=main -f 'inputs[mode]=test'`
   then reseed with `POST /api/seed` (signed in through the test link) only if the test database was reset.
 
-## Known gaps (from the department builds)
-- `public/upload.html` serves every `/u/<token>` link but only knows the client upload page. The sales `lead-form` link
-  shows "This page is not available here" until a form is added there (detect it from the GET response shape).
-- Phone layout: app.css now uses `minmax(0, 1fr)` for `#shell` on phones (8 Dec); the copies in `sales.css`, `marketing.css` and
-  `clients.css` can be deleted by those departments (accounts' copy is gone).
-- Ask the Desk gaps: a licence read in the chat opens the client through the clients module's own filing, which has no "create client"
-  proposal kind, so the client is created directly (Undo in the chat still removes it). Clients has no `go` link for client-kyc or
-  service-partners. Steps made by `desk_api` actions that call other systems (none today) could not be undone.
-- Generic resource create/update writes whole rows to `events`: add a per-resource "redact from history" option before
-  any module stores sensitive columns through `resources`.
-- `kit.seal` has no associated data and no key-rotation path.
+## Known gaps
+Fixed on 8 Dec: the private page now also shows the sales enquiry form (and the Website form dialog gives its address);
+the phone-width fix is in app.css (module copies removed); resources can list `redact` columns that stay out of the
+history (client people and staff ID numbers use it); vault secrets are bound to their row (v2 format, v1 still opens) and
+the key can be rotated: put the new key in VAULT_KEY and the old one in VAULT_KEY_OLD (Worker secrets, comma-separated
+for several), press "Re-seal with the current key" in Vault, Access, then remove VAULT_KEY_OLD.
+Also fixed: chat links for KYC reviews and partners; a chat Undo leaves redacted columns alone and says so (their old value
+is never written down).
+- Left as designed: a licence read in the chat (or the Inbox) opens a new client directly, not through an approval; the chat's Undo
+  removes it. Gating this behind "Ask first" would need a `client.create` proposal kind in the clients intake.
+- Steps made by `desk_api` actions that call other systems (none today) could not be undone.
 - Later: secure the Desk (Cloudflare Access + `ERP_OWNER_EMAILS`), Meta keys for posting, `DESK_DISPATCH_TOKEN` for reels.

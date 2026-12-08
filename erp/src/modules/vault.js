@@ -31,10 +31,11 @@ function shape(kit, it) {
   return { ...rest, kind_label: KIND_LABEL[it.kind], has_password: !!secret, weak: !!it.weak, shared_with: it.shared_with === "all" ? "all" : sharedIds(it.shared_with), owner_name: kit.userName(it.owner_id),
     due_on: due, due: !!due && due <= kit.today, can_manage: manages(kit, it) };
 }
-function seal(kit, secret) {
-  try { return kit.seal(secret); } catch (e) { if (e?.status === 503) kit.fail(503, NO_KEY); throw e; }
+const bound = (id) => `vault-item:${id}`; // a sealed secret only opens on its own row
+function seal(kit, secret, id) {
+  try { return kit.seal(secret, bound(id)); } catch (e) { if (e?.status === 503) kit.fail(503, NO_KEY); throw e; }
 }
-const keyReady = (kit) => { try { kit.seal("check"); return true; } catch { return false; } };
+const keyReady = (kit) => { try { kit.seal("check", "check"); return true; } catch { return false; } };
 function one(kit, id) {
   const v = vis(kit), it = kit.sql.all(`SELECT * FROM vault_items WHERE id = ? AND ${v.where}`, +id, ...v.args)[0];
   return it || kit.fail(404, "Not found");
@@ -88,23 +89,37 @@ function items(kit, req) {
     if (!["owner", "manager", "staff", "readonly"].includes(kit.user.role) || kit.system) kit.fail(403, "Secrets are shown to people only, never to an agent or the assistant");
     const it = one(kit, id);
     if (!it.secret) kit.fail(404, "Nothing secret is stored on this item");
-    let secret; try { secret = kit.open(it.secret); } catch (e) { kit.fail(e?.status === 503 ? 503 : 500, e?.status === 503 ? "The vault key is not set up, so this secret cannot be opened." : "This secret cannot be read. The vault key may have been changed since it was saved."); }
+    let secret; try { secret = kit.open(it.secret, bound(it.id)); } catch (e) { kit.fail(e?.status === 503 ? 503 : 500, e?.status === 503 ? "The vault key is not set up, so this secret cannot be opened." : "This secret cannot be read. The vault key may have been changed since it was saved."); }
     logItem(kit, "reveal", it, { how: body.how === "copy" ? "copied" : "shown" });
     return kit.ok({ secret, clear_after: 30 });
+  }
+  if (m === "POST" && id === "rekey") { // after a key change (new VAULT_KEY, old one in VAULT_KEY_OLD): re-seal every secret with the new key
+    if (kit.user.role !== "owner" || kit.system) kit.fail(403, "Only an owner can re-seal the vault");
+    seal(kit, "check", 0); // stops here with a clear message when no key is set
+    let done = 0; const failed = [];
+    for (const it of sql.all(`SELECT id, entity, secret FROM vault_items WHERE secret IS NOT NULL AND entity IN (${kit.marks})`, ...kit.mine)) {
+      if (kit.sealedFresh(it.secret)) continue;
+      let plain; try { plain = kit.open(it.secret, bound(it.id)); } catch { failed.push(it.id); continue; }
+      sql.run("UPDATE vault_items SET secret = ? WHERE id = ?", seal(kit, plain, it.id), it.id); done++;
+    }
+    kit.log("rekey", "vault-items", null, kit.mine[0], null, { resealed: done, unreadable: failed.length }, "vault");
+    return kit.ok({ resealed: done, unreadable: failed });
   }
   kit.canWrite();
   if (m === "POST" && !id) {
     const entity = kit.entityOf(body.entity), row = clean(kit, body, null), secret = secretOf(kit, body), t = kit.now();
-    Object.assign(row, { entity, secret: secret && seal(kit, secret), weak: secret && row.kind !== "note" && isWeak(secret) ? 1 : 0, changed_at: secret ? kit.today : null, created_by: kit.user.id, created_at: t, updated_at: t });
+    if (secret) seal(kit, "check", 0); // no key: refuse before anything is stored
+    Object.assign(row, { entity, secret: null, weak: secret && row.kind !== "note" && isWeak(secret) ? 1 : 0, changed_at: secret ? kit.today : null, created_by: kit.user.id, created_at: t, updated_at: t });
     const cols = Object.keys(row);
     sql.run(`INSERT INTO vault_items (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, ...Object.values(row));
-    const it = sql.all("SELECT * FROM vault_items WHERE id = last_insert_rowid()")[0];
+    let it = sql.all("SELECT * FROM vault_items WHERE id = last_insert_rowid()")[0];
+    if (secret) { sql.run("UPDATE vault_items SET secret = ? WHERE id = ?", seal(kit, secret, it.id), it.id); it = sql.all("SELECT * FROM vault_items WHERE id = ?", it.id)[0]; }
     logItem(kit, "create", it, { kind: it.kind, secret: secret ? "set" : "none" });
     return kit.ok({ item: shape(kit, it) }, 201);
   }
   if (m === "PATCH" && id) {
     const before = one(kit, id), set = clean(kit, body, before), secret = secretOf(kit, body);
-    if (secret) Object.assign(set, { secret: seal(kit, secret), changed_at: kit.today });
+    if (secret) Object.assign(set, { secret: seal(kit, secret, before.id), changed_at: kit.today });
     else if (body.clear_secret === true) Object.assign(set, { secret: null, changed_at: null, weak: 0 });
     if (secret) set.weak = (set.kind || before.kind) !== "note" && isWeak(secret) ? 1 : 0; // only ever worked out from a secret the caller just sent
     else if (set.kind === "note") set.weak = 0;

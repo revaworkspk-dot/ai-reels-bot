@@ -42,7 +42,7 @@ export default {
 
 **Resource definition**: `{ table?, fields, required?, order?, write?: roles, remove?: roles, enums: {f: [...]}, dates: [], numbers: [], bools: [],
 json: [], filters: [], search: [], defaults: {}, prepare(kit, row, before), after(kit, rec, before), beforeDelete(kit, rec), shape(rec, kit),
-scope(kit) -> { where, args }, actions: { name(kit, rec, body) -> data } }`. `fields` are the only columns a caller may set; `entity` must be one of
+scope(kit) -> { where, args }, actions: { name(kit, rec, body) -> data }, redact: [columns kept out of the history] }`. `fields` are the only columns a caller may set; `entity` must be one of
 them. `prepare` may change `row` (computed columns: add them to `row` even if not in `fields`) or `kit.fail(400, "…")`. `actions.x` answers
 `POST /api/<res>/<id>/x`. The kernel fences by entity and by the module's `area`, validates, and writes the history line.
 
@@ -53,7 +53,7 @@ them. `prepare` may change `row` (computed columns: add them to `row` even if no
 `setting(entity, key, fallback)` / `setSetting` (entity `"*"` = both), `nextNumber(key)`, `addDays(date, n)`, `round2(n)`, `isDate(v)`, `parse(json, fallback)`,
 `act({...})` (file a proposal and run it at once if the owners' autonomy rules allow: this is how agents and AI results do things),
 `blob.put/get/meta`, `ai.enqueue(kind, { entity, input, blobs, ref_type, ref_id })`, `ai.on`, `outbox.add(kind, { entity, title, payload })`,
-`link.create(kind, { entity, ref_type, ref_id, label, days, max_uses }) -> { token, path }`, `seal(text)` / `open(sealed)` (vault encryption).
+`link.create(kind, { entity, ref_type, ref_id, label, days, max_uses }) -> { token, path }`, `seal(text, aad)` / `open(sealed, aad)` (vault encryption; `aad` binds the value to its row, e.g. `vault-item:12`), `sealedFresh(sealed)`.
 
 Rules: money is a plain number rounded with `kit.round2`, currency defaults to the entity setting `company.currency` or "AED"; dates are
 `YYYY-MM-DD`; anything an agent or the AI wants to do goes through `kit.act` with a stable `dedupe` key; nothing outward (a message to a

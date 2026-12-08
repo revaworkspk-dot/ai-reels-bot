@@ -90,7 +90,7 @@ export function migrate(sql) { for (const s of SCHEMA.split(";").map((x) => x.tr
 // ---------- registries (kernel entries first, then every module's) ----------
 // A resource definition: { table?, fields, required?, order?, area?, write?: roles, remove?: roles, enums?: {field: [...]}, dates?: [], numbers?: [],
 //   bools?: [], json?: [], filters?: [], search?: [], defaults?: {}, prepare?(kit, row, before), after?(kit, rec, before), shape?(rec, kit),
-//   scope?(kit) -> { where, args }, actions?: { name: (kit, rec, body) => data } }
+//   scope?(kit) -> { where, args }, actions?: { name: (kit, rec, body) => data }, redact?: [] (columns kept out of the history) }
 const RESOURCES = {
   companies: { fields: ["entity", "name", "country", "sector", "website", "notes"], required: ["name"], order: "name" },
   contacts: { fields: ["entity", "name", "company_id", "role", "email", "phone", "country", "source", "consent", "notes"], required: ["name"], order: "name",
@@ -200,6 +200,16 @@ export function houseUser(sql, key, name) {
   return u;
 }
 
+/** History lines keep sensitive columns out: a resource's `redact` fields show as "[hidden]", or "[changed]" when the value changed. */
+function redacted(fields, before, after) {
+  if (!fields?.length) return [before, after];
+  const b = before && { ...before }, a = after && { ...after };
+  for (const f of fields) {
+    if (b && b[f] != null) b[f] = "[hidden]";
+    if (a && a[f] != null) a[f] = before && before[f] !== after[f] ? "[changed]" : "[hidden]";
+  }
+  return [b, a];
+}
 function rawEvent(sql, user, action, resource, id, entity, area, before, after) {
   sql.run("INSERT INTO events (at, actor_id, actor, action, resource, record_id, entity, area, before, after) VALUES (?,?,?,?,?,?,?,?,?,?)",
     nowIso(), user?.id ?? null, user ? `${user.name} (${user.role})` : "system", action, resource, id, entity, area,
@@ -219,7 +229,7 @@ export function makeKit(sql, user, opts = {}) {
     canWrite: (roles = WRITE_ROLES) => system || roles.includes(user.role) || fail(403, "Your role cannot change this"),
     entityOf: (value) => { const e = value || mine[0]; if (!ENTITIES.includes(e)) fail(400, "Entity must be shortlist or atc"); if (!mine.includes(e)) fail(403, "You do not work on that entity"); return e; },
     atomic: (fn) => (sql.atomic ? sql.atomic(fn) : fn()),
-    log: (action, resource, id, entity, before, after, area) => rawEvent(sql, user, action, resource, id, entity, area ?? RESOURCES[resource]?.area ?? "core", before, after),
+    log: (action, resource, id, entity, before, after, area) => rawEvent(sql, user, action, resource, id, entity, area ?? RESOURCES[resource]?.area ?? "core", ...redacted(RESOURCES[resource]?.redact, before, after)),
     userName: (id) => (id && sql.all("SELECT name FROM users WHERE id = ?", id)[0]?.name) || null,
     setting: (entity, key, fallback = null) => parse(sql.all("SELECT value FROM settings WHERE entity IN (?, '*') AND key = ? ORDER BY entity = '*'", entity, key)[0]?.value, fallback),
     setSetting: (entity, key, value) => sql.run("INSERT INTO settings (entity, key, value, updated_at) VALUES (?,?,?,?) ON CONFLICT (entity, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
@@ -270,13 +280,30 @@ export function makeKit(sql, user, opts = {}) {
       return { id, token, path: `/u/${token}` };
     },
   };
-  // Secrets at rest (the vault): AES-256-GCM with a key that lives only in the Worker's secrets.
-  const key = () => (opts.vaultKey && String(opts.vaultKey).length >= 32 ? createHash("sha256").update(String(opts.vaultKey)).digest() : fail(503, "The vault key is not set up yet."));
-  kit.seal = (text) => { const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", key(), iv); const ct = Buffer.concat([c.update(String(text), "utf8"), c.final()]);
-    return `v1.${iv.toString("base64url")}.${ct.toString("base64url")}.${c.getAuthTag().toString("base64url")}`; };
-  kit.open = (sealed) => { const [v, iv, ct, tag] = String(sealed || "").split("."); if (v !== "v1") fail(500, "This secret cannot be read");
-    const d = createDecipheriv("aes-256-gcm", key(), Buffer.from(iv, "base64url")); d.setAuthTag(Buffer.from(tag, "base64url"));
-    return Buffer.concat([d.update(Buffer.from(ct, "base64url")), d.final()]).toString("utf8"); };
+  // Secrets at rest (the vault): AES-256-GCM with keys that live only in the Worker's secrets. VAULT_KEY seals; VAULT_KEY_OLD
+  // (comma-separated) only opens, so a key can be rotated: set the new key, keep the old one there, re-seal, then drop it.
+  // v2 text names its key (first 8 hex of its hash) and binds the secret to `aad` (e.g. the row it belongs to), so a sealed
+  // value copied onto another row will not open. v1 text (no key name, no binding) still opens with any configured key.
+  const keyOf = (k) => createHash("sha256").update(String(k)).digest(), kidOf = (buf) => createHash("sha256").update(buf).digest("hex").slice(0, 8);
+  const current = () => (opts.vaultKey && String(opts.vaultKey).length >= 32 ? keyOf(opts.vaultKey) : fail(503, "The vault key is not set up yet."));
+  const all = () => [opts.vaultKey, ...String(opts.vaultKeyOld || "").split(",")].map((k) => String(k || "").trim()).filter((k) => k.length >= 32).map(keyOf);
+  const bind = (aad) => Buffer.from(`desk:${aad ?? ""}`, "utf8");
+  kit.seal = (text, aad) => { const k = current(), iv = randomBytes(12), c = createCipheriv("aes-256-gcm", k, iv); c.setAAD(bind(aad));
+    const ct = Buffer.concat([c.update(String(text), "utf8"), c.final()]);
+    return `v2.${kidOf(k)}.${iv.toString("base64url")}.${ct.toString("base64url")}.${c.getAuthTag().toString("base64url")}`; };
+  kit.open = (sealed, aad) => {
+    const parts = String(sealed || "").split("."), v = parts[0];
+    if (v !== "v1" && v !== "v2") fail(500, "This secret cannot be read");
+    const [kid, iv, ct, tag] = v === "v2" ? parts.slice(1) : [null, ...parts.slice(1)];
+    const keys = all(); if (!keys.length) current();
+    for (const k of v === "v2" ? keys.filter((x) => kidOf(x) === kid) : keys) {
+      try { const d = createDecipheriv("aes-256-gcm", k, Buffer.from(iv, "base64url")); if (v === "v2") d.setAAD(bind(aad)); d.setAuthTag(Buffer.from(tag, "base64url"));
+        return Buffer.concat([d.update(Buffer.from(ct, "base64url")), d.final()]).toString("utf8"); } catch { /* try the next key */ }
+    }
+    fail(500, "This secret cannot be read");
+  };
+  /** True when a sealed value already uses the current key and format (nothing to re-seal). */
+  kit.sealedFresh = (sealed) => { try { return String(sealed || "").startsWith(`v2.${kidOf(current())}.`); } catch { return false; } };
   return kit;
 }
 
@@ -506,7 +533,7 @@ function act(kit, p) {
   const ex = EXEC[p.kind], mode = modeFor(kit, p.kind);
   if (ex && mode === "auto" && !flags.length && (conf == null || conf >= kit.setting("*", "auto.threshold", 0.8))) {
     try {
-      const result = kit.atomic(() => runProposal(makeKit(sql, kit.user, { system: true, env: kit.env, test: kit.test, vaultKey: kit._vaultKey }), row, payload));
+      const result = kit.atomic(() => runProposal(makeKit(sql, kit.user, { system: true, env: kit.env, test: kit.test, vaultKey: kit._vaultKey, vaultKeyOld: kit._vaultKeyOld }), row, payload));
       sql.run("UPDATE proposals SET status = 'auto', result = ?, decided_at = ?, updated_at = ? WHERE id = ?", JSON.stringify(result), t, t, row.id);
       kit.log("auto", "proposals", row.id, entity, { status: "pending" }, { status: "auto", result }, area);
     } catch (e) {
@@ -709,7 +736,9 @@ export function undoStep(kit, id) {
         sql.run(`DELETE FROM ${table} WHERE id = ?`, rec.id); kit.log("delete", e.resource, rec.id, rec.entity, rec, null, def.area);
       } else {
         const before = parse(e.before, {}) || {}, after = parse(e.after, {}) || {};
-        const back = Object.keys(before).filter((k) => !["id", "created_at", "updated_at", "entity"].includes(k) && k in rec && JSON.stringify(before[k]) !== JSON.stringify(after[k]));
+        const hidden = new Set(def.redact || []), changed = Object.keys(before).filter((k) => !["id", "created_at", "updated_at", "entity"].includes(k) && k in rec && JSON.stringify(before[k]) !== JSON.stringify(after[k]));
+        const back = changed.filter((k) => !(hidden.has(k) && before[k] === "[hidden]")); // the old value of a redacted column was never written down
+        if (back.length < changed.length) kept.push(`${recName(e.resource, rec)}: ${changed.filter((k) => !back.includes(k)).map(label).join(", ")} could not be put back (kept out of the history). Check it by hand.`);
         if (!back.length) continue;
         sql.run(`UPDATE ${table} SET ${back.map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...back.map((k) => before[k] ?? null), nowIso(), rec.id); touched.add(`${table}:${rec.id}`);
         kit.log("update", e.resource, rec.id, rec.entity, rec, sql.all(`SELECT * FROM ${table} WHERE id = ?`, rec.id)[0], def.area);
@@ -735,7 +764,7 @@ INTAKE.business_card ??= { area: "core", label: "Business card or contact detail
 /** `req` = { method, path: "/api/...", query: {}, body: {}, bytes?, mime?, filename? }. Returns { status, data, binary?, wake? }. */
 export function handle(sql, user, req, opts = {}) {
   const [, , name, id, sub] = req.path.split("/"), m = req.method, body = req.body || {}, q = req.query || {};
-  const kit = makeKit(sql, user, opts); kit._vaultKey = opts.vaultKey;
+  const kit = makeKit(sql, user, opts); kit._vaultKey = opts.vaultKey; kit._vaultKeyOld = opts.vaultKeyOld;
   const { mine, marks } = kit, canWrite = kit.canWrite;
   if (q.entity && mine.includes(q.entity)) kit.scope = [q.entity];
   const out = route();

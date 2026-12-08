@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Send your documents</title>
+<title>Private page</title>
 <style>
 @font-face { font-family: "Bodoni Moda"; src: url(/fonts/bodoni-moda-latin-wght-normal.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url(/fonts/hanken-grotesk-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -26,6 +26,13 @@ label.b:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
 label.b input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .sent { background: var(--paper); border: 1px solid var(--line); padding: 12px 14px; font-size: 14px; }
 .busy { color: var(--navy); font-weight: 600; }
+form { display: grid; gap: 14px; margin-top: 18px; }
+label.f { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+label.f input, label.f textarea { font: inherit; font-weight: 400; padding: 10px 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 2px; width: 100%; }
+label.c { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; } label.c input { margin-top: 4px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+button.send { font: inherit; font-weight: 600; padding: 12px 18px; border: 0; background: var(--navy); color: #fff; border-radius: 2px; cursor: pointer; }
+button.send:disabled { opacity: .6; }
 </style>
 </head>
 <body>
@@ -79,7 +86,29 @@ function render(v) {
     v.sent.length > 0 && $("div", { className: "sent" }, $("b", { textContent: "Sent so far" }), $("div", {}, ...v.sent.map((s) => $("div", { textContent: `${s.name} (as ${s.as})` })))),
     $("p", { className: "note", textContent: "We read what you send and come back to you if anything is unclear. You do not need to sign in." })].filter(Boolean));
 }
-call("GET").then((v) => (v.docs ? render(v) : main.replaceChildren($("p", { className: "note", textContent: "This page is not available here." }))))
+/** The enquiry form a sales link opens (its GET answer has `fields`). */
+function leadForm(v) {
+  document.getElementById("firm").textContent = v.brand; document.title = `Contact ${v.brand}`;
+  document.querySelector("header small").textContent = "Enquiry form";
+  const f = (name, text, props = {}) => $("label", { className: "f" }, text, $(props.rows ? "textarea" : "input", { name, ...props }));
+  const err = $("p", { className: "err", role: "alert" });
+  const form = $("form", {}, f("name", "Your full name", { required: true, autocomplete: "name" }), f("phone", "Phone or WhatsApp", { type: "tel", autocomplete: "tel" }),
+    f("email", "Email", { type: "email", autocomplete: "email" }), f("company", "Company, if any", { autocomplete: "organization" }), f("country", "Country you live in", { autocomplete: "country-name" }),
+    f("service", "What can we help with?", { placeholder: v.brand === "Shortlist" ? "e.g. a free zone company, a visa, a bank account" : "" }), f("message", "Anything else we should know", { rows: 4 }),
+    $("label", { className: "c" }, $("input", { type: "checkbox", name: "consent" }), "You may contact me by phone, WhatsApp or email about this enquiry."),
+    $("input", { name: "hp", tabIndex: -1, autocomplete: "off", className: "hp", ariaHidden: "true" }), err, $("button", { className: "send", textContent: "Send" }));
+  form.onsubmit = async (e) => {
+    e.preventDefault(); err.textContent = "";
+    const d = Object.fromEntries(new FormData(form)); d.consent = !!form.elements.consent.checked; d.source = "website"; d.page = document.referrer || null;
+    if (!d.phone && !d.email) { err.textContent = "Please give a phone number or an email so we can reply."; return; }
+    const b = form.querySelector("button.send"); b.disabled = true; b.textContent = "Sending…";
+    try { const r = await call("POST", { headers: { "content-type": "application/json" }, body: JSON.stringify(d) });
+      main.replaceChildren($("h1", { textContent: "Thank you" }), $("p", { textContent: r.message || "We will be in touch shortly." })); }
+    catch (x) { err.textContent = x.message; b.disabled = false; b.textContent = "Send"; }
+  };
+  main.replaceChildren($("h1", { textContent: v.label || `Contact ${v.brand}` }), $("p", { className: "note", textContent: "Tell us a little about what you need and we will reply, usually within one working day." }), form);
+}
+call("GET").then((v) => (v.docs ? render(v) : v.fields ? leadForm(v) : main.replaceChildren($("p", { className: "note", textContent: "This page is not available here." }))))
   .catch((e) => main.replaceChildren($("h1", { textContent: "Link not valid" }), $("p", { className: "note", textContent: e.message })));
 </script>
 </body>

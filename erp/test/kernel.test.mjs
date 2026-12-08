@@ -65,3 +65,35 @@ test("the vault seal round-trips and needs its key", () => {
   const sealed = k.seal("s3cret"); assert.ok(!sealed.includes("s3cret")); assert.equal(k.open(sealed), "s3cret");
   assert.throws(() => world({ vaultKey: "" }).sys().seal("x"));
 });
+
+test("history keeps ID numbers out for resources that ask (client people, staff), and still shows that they changed", () => {
+  const w = world(), { owner, call, sql } = w;
+  const c = call(owner, "POST", "clients", { entity: "shortlist", name: "Sample Client" }).record;
+  const p = call(owner, "POST", "client-people", { client_id: c.id, name: "Sample Person", passport_no: "PSAMPLE123", dob: "1990-01-01", nationality: "Sampleland" }).record;
+  call(owner, "PATCH", `client-people/${p.id}`, { passport_no: "PSAMPLE999", nationality: "Otherland" });
+  call(owner, "DELETE", `client-people/${p.id}`);
+  const e = call(owner, "PATCH", "employees/" + call(owner, "POST", "employees", { entity: "shortlist", name: "Sample Staff", eid_no: "784-SAMPLE" }).record.id, { phone: "1" }).record;
+  const text = JSON.stringify(sql.all("SELECT * FROM events"));
+  for (const secret of ["PSAMPLE123", "PSAMPLE999", "1990-01-01", "784-SAMPLE"]) assert.ok(!text.includes(secret), secret);
+  const ev = sql.all("SELECT action, before, after FROM events WHERE resource = 'client-people' ORDER BY id").map((x) => [x.action, JSON.parse(x.before || "null"), JSON.parse(x.after || "null")]);
+  assert.equal(ev[0][2].passport_no, "[hidden]");
+  assert.deepEqual([ev[1][1].passport_no, ev[1][2].passport_no, ev[1][2].nationality], ["[hidden]", "[changed]", "Otherland"]);
+  assert.equal(ev[2][1].passport_no, "[hidden]");
+  assert.equal(JSON.parse(sql.all("SELECT after FROM events WHERE resource = 'employees' AND action = 'update'")[0].after).eid_no, "[hidden]");
+  assert.equal(e.eid_no, "784-SAMPLE"); // the record itself keeps the value
+});
+
+test("undoing a chat step never writes the history's placeholder back into a redacted column; it says so instead", () => {
+  const w = world(), { owner, call, sql } = w;
+  const c = call(owner, "POST", "clients", { entity: "shortlist", name: "Sample Client" }).record;
+  const p = call(owner, "POST", "client-people", { client_id: c.id, name: "Sample Person", passport_no: "POLD1", nationality: "Sampleland" }).record;
+  const from = sql.all("SELECT MAX(id) AS n FROM events")[0].n + 1;
+  call(owner, "PATCH", `client-people/${p.id}`, { passport_no: "PNEW2", nationality: "Otherland" });
+  const to = sql.all("SELECT MAX(id) AS n FROM events")[0].n;
+  sql.run("INSERT INTO chat_steps (user_id, entity, title, summary, first_event, last_event, result, created_at) VALUES (?,?,?,?,?,?,?,?)", owner.id, "shortlist", "Sample step", "", from, to, "{}", new Date(Date.now() - 1000).toISOString());
+  const step = sql.all("SELECT id FROM chat_steps ORDER BY id DESC LIMIT 1")[0];
+  const u = call(owner, "POST", `chat-steps/${step.id}/undo`, {});
+  const back = call(owner, "GET", `client-people/${p.id}`).record;
+  assert.deepEqual([back.nationality, back.passport_no], ["Sampleland", "PNEW2"]); // put back what was written down, left the ID number alone
+  assert.ok(u.kept.some((k) => /Passport no could not be put back/i.test(k)), JSON.stringify(u.kept));
+});

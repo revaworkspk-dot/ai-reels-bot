@@ -151,7 +151,10 @@ export default { id: "vault", label: "Vault", group: "Departments", area: "vault
     if (!can("owner")) return [head("Access"), note("Only owners see who can open the vault. You see the items you look after and the ones shared with you; each time you show or copy a secret is written down.")];
     const a = await api("GET", "vault-access");
     const hand = (it) => ask(`Who looks after "${it.title}"?`, [{ key: "owner_id", label: "Person", options: peopleOptions("Nobody") }], (v) => api("PATCH", `vault-items/${it.id}`, { owner_id: v.owner_id ? +v.owner_id : "" }));
-    return [head("Access"),
+    const rekey = async () => { if (!confirm("Re-seal every secret with the current vault key? Do this after changing VAULT_KEY while the old key is still in VAULT_KEY_OLD.")) return;
+      try { const r = await api("POST", "vault-items/rekey", {}); toast(`Re-sealed ${r.resealed}.${r.unreadable.length ? ` ${r.unreadable.length} could not be opened with any key: #${r.unreadable.join(", #")}.` : " Every secret now uses the current key."}`, r.unreadable.length ? "bad" : ""); }
+      catch (e) { toast(e.message, "bad"); } };
+    return [head("Access", a.key_ready && btn("Re-seal with the current key", rekey, "ghost")),
       note(a.key_ready ? "The vault key is set up: secrets are sealed with it before they are stored." : "The vault key is not set up. Add the VAULT_KEY secret (32 characters or more) to the Desk before saving any secret."),
       tiles([{ label: "People with access", value: a.people.length, hint: "have the Vault area" }, { label: "Items", value: a.items, hint: "in the vault" }, { label: "Shared with everyone", value: a.shared_all, hint: "open to the whole Vault team" },
         { label: "Nobody looks after", value: a.unowned.length, hint: "items without a person", tone: a.unowned.length ? "red" : "" }]),

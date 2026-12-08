@@ -275,6 +275,7 @@ CREATE INDEX IF NOT EXISTS employees_status ON employees (entity, status);`,
     employees: { fields: ["entity", "name", "role_title", "department", "start_date", "contract_type", "contract_end", "probation_end", "user_id", "manager_id", "status", "end_date", "date_of_birth", "nationality",
         "email", "phone", "passport_no", "passport_expiry", "visa_no", "visa_expiry", "eid_no", "eid_expiry", "labour_card_no", "labour_card_expiry", "leave_adjust", "deal_id", "notes"],
       required: ["name"], order: "status, name", write: ["owner", "manager"], remove: ["owner"], enums: { contract_type: ["limited", "unlimited"], status: ["active", "leaving", "left"] },
+      redact: ["passport_no", "visa_no", "eid_no", "labour_card_no", "date_of_birth"], // ID numbers stay out of the history
       dates: ["start_date", "contract_end", "probation_end", "end_date", "date_of_birth", "passport_expiry", "visa_expiry", "eid_expiry", "labour_card_expiry"], numbers: ["user_id", "manager_id", "leave_adjust", "deal_id"],
       filters: ["status", "department", "manager_id", "user_id"], search: ["name", "role_title", "email"],
       prepare(kit, row, before) {

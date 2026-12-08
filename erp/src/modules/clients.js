@@ -348,6 +348,7 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
         "visa_no", "visa_expiry", "email", "phone", "notes"],
       required: ["client_id", "name"], order: "client_id, share_pct IS NULL, share_pct DESC, name", enums: { role: ROLES }, dates: ["dob", "passport_expiry", "emirates_id_expiry", "visa_expiry"], numbers: ["client_id", "share_pct"],
       bools: ["ubo", "pep"], filters: ["client_id", "role"], search: ["name", "passport_no", "emirates_id"], defaults: { role: "other" },
+      redact: ["passport_no", "emirates_id", "visa_no", "dob"], // ID numbers stay out of the history
       prepare(kit, row, before) {
         if (before) delete row.client_id;
         const c = clientRow(kit, before?.client_id ?? row.client_id ?? kit.fail(400, "client is needed"));
@@ -389,10 +390,10 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
         const last = kit.sql.all("SELECT * FROM client_kyc WHERE client_id = ? ORDER BY id DESC LIMIT 1", rec.client_id)[0];
         kit.sql.run("UPDATE clients SET risk = ?, kyc_status = ?, kyc_next = ? WHERE id = ?", last.risk, last.status, last.next_review, rec.client_id);
       },
-      shape: (rec) => ({ ...rec, checks: rec.checks || [] }) },
+      shape: (rec) => ({ ...rec, checks: rec.checks || [] }), go: (r) => `#/clients/Clients?id=${r.client_id}` },
 
     "service-partners": { table: "service_partners", fields: ["entity", "name", "kind", "jurisdiction", "contact_name", "email", "phone", "website", "services", "terms", "status", "notes"], required: ["name"], order: "kind, name",
-      enums: { kind: PARTNER_KINDS, status: ["active", "paused"] }, filters: ["kind", "status"], search: ["name", "services", "jurisdiction"], defaults: { kind: "other", status: "active" } },
+      enums: { kind: PARTNER_KINDS, status: ["active", "paused"] }, filters: ["kind", "status"], search: ["name", "services", "jurisdiction"], defaults: { kind: "other", status: "active" }, go: () => "#/clients/Partners" },
   },
 
   routes: {

@@ -14,14 +14,14 @@ test("a secret is sealed at rest and never comes back from a list, a sheet, the 
   const it = add(w);
   assert.equal(it.has_password, true); assert.ok(!("secret" in it)); assert.ok(!JSON.stringify(it).includes(PW));
   const rowText = JSON.stringify(sql.all("SELECT * FROM vault_items"));
-  assert.ok(!rowText.includes(PW)); assert.match(sql.all("SELECT secret FROM vault_items")[0].secret, /^v1\./);
+  assert.ok(!rowText.includes(PW)); assert.match(sql.all("SELECT secret FROM vault_items")[0].secret, /^v2\.[0-9a-f]{8}\./);
   for (const out of [call(owner, "GET", "vault-items"), call(owner, "GET", `vault-items/${it.id}`), call(owner, "GET", "vault-items", null, { q: "Sample" }), call(owner, "GET", "search", null, { q: "Sample portal" }),
     call(owner, "GET", "events"), call(owner, "GET", "dashboard"), call(owner, "GET", "vault-access")]) { const text = JSON.stringify(out); assert.ok(!text.includes(PW)); assert.ok(!text.includes("v1.")); }
   assert.equal(call(owner, "GET", "search", null, { q: "Sample portal" }).results[0].title, "Sample portal");
   assert.equal(call(owner, "GET", "search", null, { q: PW.slice(0, 8) }).results.length, 0); // the secret is not searchable
   assert.ok(!everything(sql).includes(PW)); assert.ok(!everything(sql).includes("v1.")); // not even the sealed text reaches the history
   const exported = call(owner, "GET", "export");
-  assert.ok(!JSON.stringify(exported).includes(PW)); assert.match(exported.vault_items[0].secret, /^v1\./); // the backup holds sealed text only
+  assert.ok(!JSON.stringify(exported).includes(PW)); assert.match(exported.vault_items[0].secret, /^v2\.[0-9a-f]{8}\./); // the backup holds sealed text only
 });
 
 test("reveal gives the secret back, writes a history line, and the sheet shows who looked", () => {
@@ -195,4 +195,31 @@ test("access screen for owners, and the sample records", () => {
   const d = dark.call(dark.owner, "GET", "vault-items").items;
   assert.equal(d.length, 6); assert.ok(d.every((i) => !i.has_password));
   call(owner, "POST", "reset"); assert.equal(sql.all("SELECT COUNT(*) AS n FROM vault_items")[0].n, 0);
+});
+
+test("a sealed secret is bound to its own row, old v1 text still opens, and a key can be rotated with re-sealing", async () => {
+  const { createCipheriv, createHash, randomBytes } = await import("node:crypto");
+  const w = world(), { owner, sql, refuses } = w;
+  const withKeys = (keys) => (user, method, path, body) => handle(sql, user, { method, path: "/api/" + path, body }, { ...w.opts, ...keys }).data;
+  const a = add(w), b = add(w, { title: "Sample other", secret: "Other-Secret-123!" });
+  // copying one row's sealed text onto another row does not open there
+  sql.run("UPDATE vault_items SET secret = (SELECT secret FROM vault_items WHERE id = ?) WHERE id = ?", a.id, b.id);
+  refuses(500, () => w.call(owner, "POST", `vault-items/${b.id}/reveal`, {}));
+  assert.equal(w.call(owner, "POST", `vault-items/${a.id}/reveal`, {}).secret, PW);
+  // text sealed the old way (v1, no binding) still opens
+  const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", createHash("sha256").update(w.opts.vaultKey).digest(), iv), ct = Buffer.concat([c.update("Old-Way-1!"), c.final()]);
+  sql.run("UPDATE vault_items SET secret = ? WHERE id = ?", `v1.${iv.toString("base64url")}.${ct.toString("base64url")}.${c.getAuthTag().toString("base64url")}`, b.id);
+  assert.equal(w.call(owner, "POST", `vault-items/${b.id}/reveal`, {}).secret, "Old-Way-1!");
+  // rotation: a new key alone cannot open; with the old key kept in VAULT_KEY_OLD it can, and rekey moves everything to the new key
+  const NEW = "n".repeat(40), fresh = withKeys({ vaultKey: NEW, vaultKeyOld: "" }), both = withKeys({ vaultKey: NEW, vaultKeyOld: `short,${w.opts.vaultKey}` });
+  refuses(500, () => fresh(owner, "POST", `vault-items/${a.id}/reveal`, {}));
+  assert.equal(both(owner, "POST", `vault-items/${a.id}/reveal`, {}).secret, PW);
+  const sam = vaulter(w, "Sam");
+  refuses(403, () => both(sam, "POST", "vault-items/rekey", {}));
+  assert.deepEqual(both(owner, "POST", "vault-items/rekey", {}), { resealed: 2, unreadable: [] });
+  assert.deepEqual(both(owner, "POST", "vault-items/rekey", {}), { resealed: 0, unreadable: [] }); // nothing left to do
+  assert.equal(fresh(owner, "POST", `vault-items/${a.id}/reveal`, {}).secret, PW);
+  assert.equal(fresh(owner, "POST", `vault-items/${b.id}/reveal`, {}).secret, "Old-Way-1!");
+  refuses(500, () => w.call(owner, "POST", `vault-items/${a.id}/reveal`, {})); // the old key alone no longer opens it
+  assert.ok(!JSON.stringify(sql.all("SELECT * FROM events")).includes(PW));
 });

@@ -5,5 +5,3 @@
 .checklist li.done b { color: var(--green, #2f6b3f); } .checklist li.todo b { color: var(--gold, #a8842c); }
 .msgbox { width: 100%; min-height: 220px; font: inherit; }
 .linkbox { width: 100%; font: inherit; }
-/* Kernel gap: on phones the shell column grows to its widest table. Until app.css uses minmax(0, 1fr) there, keep it to the screen. */
-@media (max-width: 900px) { #shell { grid-template-columns: minmax(0, 1fr); } }

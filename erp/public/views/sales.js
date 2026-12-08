@@ -81,7 +81,8 @@ const followupsTab = async ({ params }) => {
     async (v) => { if (!v.text.trim()) throw new Error("Say what happened."); await api("POST", `deals/${d.id}/activities`, { kind: v.kind, text: v.text }); await api("PATCH", `deals/${d.id}`, { next_action: v.next_action, next_date: v.next_date }); });
   const formLink = () => ask("Address for a website enquiry form", [...entityField(), { key: "label", label: "Which form is it for", value: "Website enquiry form" }], async (v) => { const r = await api("POST", "lead-intake/link", v);
     setTimeout(() => dialog("Give this address to the website", [note("The form posts JSON (name, phone or email, company, service, message, source, page, consent) to this address. It is shown once, works for 90 days and 500 enquiries, and can only add enquiries."),
-      $("pre", { textContent: `${location.origin}/api/public/${r.token}` })]), 300); }, { save: "Make the address" });
+      $("pre", { textContent: `${location.origin}/api/public/${r.token}` }),
+      note("Or link to this ready-made form page instead (it works on a phone and posts to the same address):"), $("pre", { textContent: `${location.origin}${r.path}` })]), 300); }, { save: "Make the address" });
   return [head("Follow-ups", w && btn("Add an enquiry", () => ask("New enquiry", leadFields(), (v) => api("POST", "lead-intake", v), { save: "Add" })), can("owner", "manager") && btn("Website form", formLink, "ghost"),
       can("owner") && btn("Quiet after…", () => ask("When does a deal count as gone quiet?", [...entityField(), { key: "value", label: "Days without a call, message or note", type: "number", value: Object.values(f.stale_days)[0] }],
         (v) => api("PUT", "settings", { entity: v.entity || state.me.entities[0], key: "sales.stale_days", value: Math.max(1, Math.round(+v.value) || 7) })), "ghost")),

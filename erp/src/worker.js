@@ -29,7 +29,7 @@ export class ErpStore extends DurableObject {
     this.tx = (fn) => ctx.storage.transactionSync(() => fn(this.sql));
     migrate(this.sql);
   }
-  opts() { const env = this.env; return { test: !!testKey(env), vaultKey: env.VAULT_KEY, aiOn: !!env.ANTHROPIC_API_KEY, envNames: Object.keys(env).filter((k) => typeof env[k] === "string" && env[k]) }; }
+  opts() { const env = this.env; return { test: !!testKey(env), vaultKey: env.VAULT_KEY, vaultKeyOld: env.VAULT_KEY_OLD, aiOn: !!env.ANTHROPIC_API_KEY, envNames: Object.keys(env).filter((k) => typeof env[k] === "string" && env[k]) }; }
   userOf(who, owners) { return (sql) => (who.test ? testUser(sql, who.test) : who.email ? userForEmail(sql, who.email, owners) : userForTokenHash(sql, who.tokenHash)); }
   guard(fn) { try { return this.tx(fn); } catch (e) { if (e instanceof HttpError) return { status: e.status, data: { error: e.message } }; throw e; } }
   /** who = { email } (already verified), { test } or { tokenHash }. One call = one transaction, so a change and its history line land together. */
