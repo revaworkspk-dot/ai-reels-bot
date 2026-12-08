@@ -87,3 +87,12 @@ test("send_now: a chat reminder for right away is due within a minute", () => {
   assert.equal(r.sending, "within a minute");
   assert.equal(dueReminders(w.sql, new Date(Date.now() + 2 * 6e4).toISOString()).length, 1);
 });
+
+test("a reminder asked for in the chat belongs to the person: they list and cancel it", () => {
+  const w = world(), { call, person, REGISTRY, sys } = w;
+  const sam = person("Sam");
+  const r = REGISTRY.EXEC["reminder.create"].run(sys(), { entity: "shortlist", title: "Sample: call the bank", at: future(1), repeat: "daily", recipients: ["owner@example.com"], _asked_by: sam.id });
+  const mine = call(sam, "GET", "reminders").reminders;
+  assert.equal(mine.length, 1); assert.equal(mine[0].id, r.id);
+  assert.equal(call(sam, "PATCH", `reminders/${r.id}`, { status: "cancelled" }).record.status, "cancelled");
+});

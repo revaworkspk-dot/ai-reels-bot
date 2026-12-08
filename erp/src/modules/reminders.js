@@ -80,8 +80,10 @@ function make(kit, p, outside) {
   if (!outside && outsiders(kit, cleanRecipients(kit, list)).length) kit.fail(400, "Some addresses are outside the Desk: use reminder.external (it waits for an owner's approval)");
   kit._outsideOk = !!outside;
   const tz = p.tz || "Asia/Dubai", at = p.send_now ? toLocal(new Date(Date.now() + 6e4).toISOString(), tz) : p.at; // "now": the next minute, sent by the queue straight after
-  const { send_now, ...rest } = p;
-  try { const r = kit.create("reminders", { ...rest, tz, at, recipients: list.join(",") }); return { resource: "reminders", id: r.id, next: r.at, tz: r.tz, sending: send_now ? "within a minute" : undefined }; } finally { kit._outsideOk = false; }
+  const { send_now, _asked_by, ...rest } = p;
+  try { const r = kit.create("reminders", { ...rest, tz, at, recipients: list.join(",") });
+    if (_asked_by && kit.sql.all("SELECT 1 FROM users WHERE id = ?", +_asked_by).length) kit.sql.run("UPDATE reminders SET created_by = ? WHERE id = ?", +_asked_by, r.id); // the person who asked owns it
+    return { resource: "reminders", id: r.id, next: r.at, tz: r.tz, sending: send_now ? "within a minute" : undefined }; } finally { kit._outsideOk = false; }
 }
 const executable = {
   "reminder.create": { label: "Set an email reminder for Desk people", auto: true, chat: true, payload: PAYLOAD, run: (kit, p) => make(kit, p, false) },

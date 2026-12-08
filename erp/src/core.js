@@ -759,6 +759,7 @@ export function chatAct(sql, user, input, attachments = [], opts = {}) {
   if (kind === "record.create") { const def = chatResource(payload.resource); pk.need(def.area); pk.canWrite(def.write); }
   const att = input.attachment ? attachments.find((a) => a.n === +input.attachment) || fail(400, "There is no attachment with that number") : null;
   if (att && payload.file_id == null) payload = { ...payload, file_id: att.file_id };
+  payload = { ...payload, _asked_by: user.id }; // who asked in the chat (the step itself runs as the Desk AI); modules may use it, e.g. reminders belong to that person
   const outward = isOutward(kind), title = String(input.title || ex.label || kind).slice(0, 300);
   const body = [`Asked by ${user.name} in Ask the Desk.`, input.body].filter(Boolean).join("\n\n");
   const ak = aiKitFor(sql, opts);

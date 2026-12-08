@@ -154,7 +154,9 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   REMINDER_FROM = reminders@desk.shortlist.ae (wrangler.toml; Cloudflare Email Sending, desk.shortlist.ae onboarded 8 Dec; free plan = verified addresses only, Workers Paid = anyone). Without the binding reminders wait. Cloudflare sends only to verified destination addresses: owner
   steps in docs/go-live-keys.md "Email reminders". Staff see reminders they made or receive; owners see all; outside addresses need
   owner / manager (screen) or approval (chat). Ask the Desk has a new tool `offer_choices`: buttons under its message (one tap, or
-  several then Send, or "Something else"); its turn ends there. Checked locally in workerd: the send_email binding sends.
+  several then Send, or "Something else"); its turn ends there. send_now: true sends within a minute (the chat wakes the queue after each answer).
+  Chat steps carry `_asked_by` (the person who asked; the step runs as the Desk AI): reminders made in the chat belong to that person,
+  so they can list, pause and cancel their own by chat; the prompt maps "remind me", "my list" (tasks with owner_id), morning 09:00 etc. Checked locally in workerd: the send_email binding sends.
 
 ## Next (do not start without the owners' go, in this order)
 1. Bank statement upload and matching (per client book).
