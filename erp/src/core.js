@@ -96,6 +96,7 @@ export function migrate(sql) {
     if (!/^\w+$/.test(table + col) || !/^(TEXT|INTEGER|REAL)( NOT NULL DEFAULT ('[^']*'|-?\d+(\.\d+)?))?$/.test(type)) throw new Error(`Bad column ${table}.${col}`);
     try { sql.all(`SELECT ${col} FROM ${table} LIMIT 0`); } catch { sql.run(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`); }
   }
+  for (const mod of MODULES) mod.backfill?.(sql); // a module's one-off data fixes; each must do nothing when there is nothing left to fix
 }
 
 // ---------- registries (kernel entries first, then every module's) ----------

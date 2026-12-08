@@ -347,6 +347,24 @@ CREATE INDEX IF NOT EXISTS client_kyc_client ON client_kyc (client_id, id);
 CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
 `,
 
+  /** Entries made before people were kept once (8 Dec): link each to its person (by ID number, then exact name, else a new record),
+   *  and move their passport, visa and Emirates ID dates onto the person. Runs on start; does nothing once every entry is linked. */
+  backfill(sql) {
+    const now = new Date().toISOString(), todo = sql.all("SELECT * FROM client_people WHERE individual_id IS NULL AND holder_client_id IS NULL ORDER BY id");
+    for (const p of todo) {
+      const all = sql.all("SELECT * FROM individuals WHERE entity = ?", p.entity);
+      let ind = all.find((i) => [["passport_no"], ["emirates_id"], ["visa_no"]].some(([k]) => key(p[k]) && key(i[k]) === key(p[k]))) || all.find((i) => norm(i.name) === norm(p.name));
+      if (!ind) {
+        const cols = ["entity", ...IDENT, "created_at", "updated_at"];
+        sql.run(`INSERT INTO individuals (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, p.entity, ...IDENT.map((f) => (f === "pep" ? p.pep || 0 : p[f] ?? null)), now, now);
+        ind = sql.all("SELECT * FROM individuals WHERE id = last_insert_rowid()")[0];
+        for (const [kind, f, what, ref] of PERSON_DATES) if (ind[f]) sql.run("INSERT INTO dated_items (entity, kind, title, expires, reference, ref_type, ref_id, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+          ind.entity, kind, `${what}: ${ind.name}`, ind[f], ind[ref] ?? null, "individual", ind.id, "active", now, now);
+      }
+      sql.run("UPDATE client_people SET individual_id = ?, roles = COALESCE(roles, json_array(role)) WHERE id = ?", ind.id, p.id);
+      sql.run("UPDATE dated_items SET status = 'closed', updated_at = ? WHERE ref_type = 'client_person' AND ref_id = ? AND status = 'active'", now, p.id);
+    }
+  },
   columns: { client_people: { individual_id: "INTEGER", roles: "TEXT", signing: "TEXT", holder_client_id: "INTEGER", start_date: "TEXT", end_date: "TEXT" } }, // 8 Dec: one person, many companies
 
   resources: {

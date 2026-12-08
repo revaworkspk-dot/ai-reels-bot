@@ -10,7 +10,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (105 pass).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (106 pass).
 - Ask the Desk with attachments (8 Dec): attach (or drop, or paste) up to 10 photos, PDFs or screenshots with a message, e.g.
   "file these receipts", "make a client from this licence and raise their setup invoice". Claude reads them and works through three
   tools: `file_document` (the same filing as the Inbox: receipts, bills, payment proofs matched to invoices, licences, passports...),
@@ -55,7 +55,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   matched by passport, Emirates ID or visa number, then exact name; their details are copied onto every link. Passport / visa / EID
   dates are tracked once on the person (ref_type `individual`). Company shareholders are followed layer by layer for beneficial owners
   (25%+). Screens: Clients > People (register and person page), client sheet shows roles, signing, other companies, ultimate owners.
-  Test data only: older entries link to a person when next changed.
+  Older entries are linked to their person automatically on start (`backfill`, a new module hook).
 - Next: WhatsApp (staff only, Meta WhatsApp Cloud API; needs a Meta Business app, a dedicated number and keys as GitHub secrets).
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,

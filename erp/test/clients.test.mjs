@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { world, days } from "./helper.mjs";
+import { REGISTRY } from "../src/core.js";
 
 const cl = (w, body = {}, user = w.owner) => w.call(user, "POST", "clients", { entity: "shortlist", name: "Sample Trading FZ-LLC", ...body }).record;
 const sheet = (w, id) => w.call(w.owner, "GET", `client-sheet/${id}`);
@@ -295,4 +296,21 @@ test("one person, many companies: one record, several roles each, documents upda
   const hit = call(owner, "GET", "search", null, { q: "Sample Sara" }).results.filter((r) => r.type === "Person");
   assert.equal(hit.length, 1); assert.match(hit[0].sub, /Sample Alpha FZE/);
   refuses(409, () => call(owner, "DELETE", `individuals/${onA.individual_id}`)); // still holds roles
+});
+
+test("entries made before people were kept once are linked on start, without re-entering them", () => {
+  const w = world(), { owner, call, sql } = w;
+  const a = cl(w, { name: "Sample Old One" }), b = cl(w, { name: "Sample Old Two" }), t = new Date().toISOString();
+  const old = (client, name, passport) => sql.run("INSERT INTO client_people (entity, client_id, name, role, passport_no, passport_expiry, pep, ubo, created_at, updated_at) VALUES ('shortlist',?,?,?,?,?,0,0,?,?)",
+    client.id, name, "manager", passport, days(90), t, t);
+  old(a, "Sample Kept Person", "K1"); old(b, "Sample Kept Person", "K1"); old(b, "Sample Lone Person", null);
+  sql.run("INSERT INTO dated_items (entity, kind, title, expires, ref_type, ref_id, status, created_at, updated_at) VALUES ('shortlist','passport','Passport: old',?, 'client_person', 1, 'active', ?, ?)", days(90), t, t);
+  REGISTRY.MODULES.find((m) => m.id === "clients").backfill(sql);
+  assert.deepEqual(sql.all("SELECT name FROM individuals ORDER BY name").map((r) => r.name), ["Sample Kept Person", "Sample Lone Person"]);
+  const links = sql.all("SELECT individual_id, roles FROM client_people ORDER BY id");
+  assert.equal(links[0].individual_id, links[1].individual_id); assert.deepEqual(JSON.parse(links[0].roles), ["manager"]);
+  assert.equal(dated(w, "client_person", 1).length, 0); assert.equal(dated(w, "individual", links[0].individual_id).length, 1); // the reminder moved to the person, once
+  REGISTRY.MODULES.find((m) => m.id === "clients").backfill(sql); // again: nothing changes
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM individuals")[0].n, 2);
+  assert.equal(call(owner, "GET", `person-sheet/${links[0].individual_id}`).roles.length, 2);
 });
