@@ -1,5 +1,5 @@
 // Inbox: drop any document or photo. The AI reads it, names it, and files it where it belongs.
-import { $, api, state, scoped, head, list, row, etag, tag, when, day, btn, act, writer, note, dropzone, upload, shrink, toast, fileLink, facts, dialog, ask, label, ENTITY, table, setParams } from "/ui.js";
+import { $, api, state, scoped, head, list, row, etag, tag, when, day, btn, act, writer, note, dropzone, upload, shrink, toast, fileLink, facts, dialog, closeDialog, ask, label, ENTITY, table, setParams } from "/ui.js";
 
 const STATUS = { reading: ["being read", "gold"], filed: ["filed", "green"], "needs-review": ["needs a look", "late"], failed: ["could not be read", "late"] };
 async function send(files, extra = {}) {
@@ -11,8 +11,9 @@ async function send(files, extra = {}) {
 }
 function open(f) {
   const data = f.data && typeof f.data === "object" ? Object.entries(f.data).filter(([, v]) => v != null && v !== "" && typeof v !== "object") : [];
-  dialog(f.name, [facts([["What it is", f.kind && label(f.kind)], ["Summary", f.summary], ["Entity", ENTITY[f.entity]], ["Expires", f.expires && day(f.expires)], ["Note", f.notes], ...data.map(([k, v]) => [label(k), String(v)])]),
-    f.blob_id && $("p", {}, fileLink(f, "Open the file"))], null, { wide: true });
+  dialog(f.name, [facts([["What it is", f.kind && label(f.kind)], ["Summary", f.summary], ["Entity", ENTITY[f.entity]], ["Expires", f.expires && day(f.expires)], ["Filed on", f.ref_type ? `${label(f.ref_type)} #${f.ref_id}` : "Nothing yet"], ["Note", f.notes], ...data.map(([k, v]) => [label(k), String(v)])]),
+    f.blob_id && $("p", {}, fileLink(f, "Open the file"), " ", writer() && state.me.ai && f.status !== "reading" && btn(f.ref_type ? "Read again" : "Read and file it", act(async () => {
+      await api("POST", `inbox/${f.id}/retry`, {}); closeDialog(); toast("Reading it. A passport, visa or Emirates ID goes on the person it names; a licence on its company."); }), "ghost small"))], null, { wide: true });
 }
 export default { id: "inbox", label: "Inbox", tabs: {
   Inbox: async () => {

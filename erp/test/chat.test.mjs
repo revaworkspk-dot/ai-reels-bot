@@ -245,3 +245,14 @@ test("a login described in words becomes its parts, and the AI is told what is s
   const f = sql.all("SELECT * FROM vault_factors ORDER BY id"); assert.equal(f.length, 2); assert.ok(f[1].secret && !f[1].secret.includes("sample-word"));
   assert.equal(call(owner, "POST", `vault-factors/${f[1].id}/reveal`, {}).secret, "sample-word"); // a person can see it, and it is written down
 });
+
+test("a passport attached while adding a person to a company is kept on the person", async () => {
+  const w = world(), { owner, call, sql } = w;
+  const c = call(owner, "POST", "clients", { entity: "shortlist", name: "Sample Attach FZE", type: "company" }).record;
+  const r = await chat(w, owner, { text: "add her as manager", files: [put(w, owner, "passport.png")], script: [[act("record.create", { resource: "client-people", client_id: c.id, name: "Sample Her", roles: ["manager"] }, { attachment: 1 })]] });
+  assert.equal(r.steps[0].status, "done");
+  const ind = sql.all("SELECT id FROM individuals WHERE name = 'Sample Her'")[0], f = sql.all("SELECT * FROM files WHERE source = 'chat'")[0];
+  assert.deepEqual([f.ref_type, f.ref_id], ["individual", ind.id]);
+  assert.equal(call(owner, "GET", `person-sheet/${ind.id}`).files.length, 1);
+  assert.match(r.seen[0].system, /ALWAYS use it first for every attached document/);
+});

@@ -705,12 +705,24 @@ export function chatAct(sql, user, input, attachments = [], opts = {}) {
   catch (e) { if (e !== TRIAL) { if (e instanceof HttpError) fail(400, `Nothing was filed: ${e.message}. Correct the payload and try again.`); throw e; } }
   const p = act(ak, { entity, kind, title, body, payload, confidence: input.confidence,
     text: outward ? [input.body, payload.message, payload.text, payload.body].filter(Boolean).join(" ") : undefined });
-  if (att && p.status === "auto" && p.result?.resource && RESOURCES[p.result.resource]) {
-    const res = p.result.resource, area = RESOURCES[res].area;
-    sql.run("UPDATE files SET entity = ?, area = ?, ref_type = ?, ref_id = ?, updated_at = ? WHERE id = ?", entity, area, REF_TYPE[res] || res, p.result.id, nowIso(), att.file_id);
-    ak.log("file", "files", att.file_id, entity, null, { ref_type: REF_TYPE[res] || res, ref_id: p.result.id }, area);
-  }
+  if (att && p.status === "auto" && p.result?.resource && RESOURCES[p.result.resource]) linkAttachment(sql, ak, att, entity, p.result.resource, p.result.id);
   return p;
+}
+
+/** Files an attachment on the record a step made or changed. A role on a company points at its person, so ID papers land on the person. */
+function linkAttachment(sql, kit, att, entity, res, id) {
+  let type = REF_TYPE[res] || res, ref = id;
+  if (res === "client-people") { const ind = sql.all("SELECT individual_id FROM client_people WHERE id = ?", +id)[0]?.individual_id; if (ind) { type = "individual"; ref = ind; } }
+  if (res === "individuals") type = "individual";
+  const area = RESOURCES[res].area;
+  sql.run("UPDATE files SET entity = ?, area = ?, ref_type = ?, ref_id = ?, updated_at = ? WHERE id = ? AND (ref_type IS NULL OR ref_type <> 'individual')", entity, area, type, ref, nowIso(), att.file_id);
+  kit.log("file", "files", att.file_id, entity, null, { ref_type: type, ref_id: ref }, area);
+}
+/** desk_api changes made with an attachment open: the attachment is filed on the record that was changed. */
+export function chatLinkAfterApi(sql, user, att, path, data, opts = {}) {
+  const [, , name, id] = path.split("/"), rec = data?.record || data?.item;
+  if (!att || !RESOURCES[name] || !(rec?.id || id)) return;
+  linkAttachment(sql, makeKit(sql, houseUser(sql, "ai", "Desk AI"), { ...opts, system: true }), att, rec?.entity || makeKit(sql, user, opts).mine[0], name, rec?.id || +id);
 }
 
 /** A step: file an attached document the model has read, through the same filing as the inbox (e.g. a receipt, a trade licence). */

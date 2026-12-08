@@ -340,7 +340,8 @@ function personSheet(kit, id) {
   const owns = [...new Set(kit.sql.all("SELECT id FROM clients WHERE entity = ? AND type = 'company'", ind.entity).map((c) => c.id))]
     .map((cid) => ({ cid, o: beneficialOwners(kit, cid).find((o) => o.individual_id === ind.id) })).filter((x) => x.o && x.o.through.length)
     .map(({ cid, o }) => ({ client_id: cid, client_name: kit.sql.all("SELECT name FROM clients WHERE id = ?", cid)[0].name, pct: o.pct, through: o.through }));
-  const files = kit.sql.all(`SELECT id, name, kind, blob_id, status, expires, summary, data, source, created_at FROM files WHERE ref_type = 'individual' AND ref_id = ? AND area IN (${marks(kit.areas)}) ORDER BY id DESC`, ind.id, ...kit.areas)
+  const files = kit.sql.all(`SELECT id, name, kind, blob_id, status, expires, summary, data, source, created_at FROM files WHERE ((ref_type = 'individual' AND ref_id = ?)
+      OR (ref_type = 'client_person' AND ref_id IN (SELECT id FROM client_people WHERE individual_id = ?))) AND area IN (${marks(kit.areas)}) ORDER BY id DESC`, ind.id, ind.id, ...kit.areas)
     .map((f) => ({ ...f, data: kit.parse(f.data, {}) || {} }));
   return { person: ind, roles, indirect: owns, files, dated_items: kit.sql.all("SELECT * FROM dated_items WHERE status = 'active' AND ref_type = 'individual' AND ref_id = ? ORDER BY expires", ind.id).map((d) => ({ ...d, days_left: daysLeft(kit, d.expires) })) };
 }
@@ -412,6 +413,8 @@ CREATE INDEX IF NOT EXISTS client_uploads_file ON client_uploads (file_id);
       sql.run("UPDATE client_people SET individual_id = ?, roles = COALESCE(roles, json_array(role)) WHERE id = ?", ind.id, p.id);
       sql.run("UPDATE dated_items SET status = 'closed', updated_at = ? WHERE ref_type = 'client_person' AND ref_id = ? AND status = 'active'", now, p.id);
     }
+    // documents the chat filed on a company role: they belong to the person behind it
+    sql.run("UPDATE files SET ref_type = 'individual', ref_id = (SELECT individual_id FROM client_people WHERE id = files.ref_id), updated_at = ? WHERE ref_type = 'client_person' AND (SELECT individual_id FROM client_people WHERE id = files.ref_id) IS NOT NULL", now);
     // ID documents filed on a company before they were filed on the person: move each to the person it names, if that is clear
     for (const f of sql.all("SELECT id, ref_id, data FROM files WHERE ref_type = 'client' AND kind IN ('passport', 'visa', 'emirates_id')")) {
       let d = {}; try { d = JSON.parse(f.data || "{}") || {}; } catch { /* unreadable: leave it */ }

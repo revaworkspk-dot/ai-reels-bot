@@ -1,6 +1,6 @@
 // The slow work: asking Claude, and sending things out. Runs outside the request, a few items at a time.
 // `tx(fn)` runs fn(sql) inside one database transaction; the waiting on Claude or on the network happens between transactions.
-import { REGISTRY, makeKit, houseUser, handle, getBlob, HttpError, chatCatalogue, chatAttach, chatStep, chatAct, chatFile } from "./core.js";
+import { REGISTRY, makeKit, houseUser, handle, getBlob, HttpError, chatCatalogue, chatAttach, chatStep, chatAct, chatFile, chatLinkAfterApi } from "./core.js";
 import { SENDERS } from "./connectors.js";
 import { parseMail, senderVerified, replyText, mailKey } from "./mail.js";
 import { MODELS, EFFORTS, costOf, addUsage } from "./models.js";
@@ -102,7 +102,7 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     `You act for ${cat.who}. Today is ${cat.today}. Their entities: ${cat.entities}.${cat.readonly ? " They may only read, so do not try to change anything." : ""}\n` +
     `People send you requests in plain words, often with photos, PDFs or screenshots attached (receipts, supplier bills, bank transfer proofs, trade licences, passports, screenshots of other systems). Read each attachment carefully and do the work with little back-and-forth: ` +
     `look things up first so you never make duplicates, then act. Never invent a value you cannot see; leave it out. Ask only when a fact you need is missing and cannot be found. Deleting is not available to you.\n\n` +
-    `How to act:\n1. file_document: for an attached document of a known type, read it and file it. This does the standard filing (records the expense or bill, matches a payment to its invoice, opens or updates the client from a licence, tracks expiry dates) and links the document. Use it once per document.\n` +
+    `How to act:\n1. file_document: ALWAYS use it first for every attached document of a known type (passport, visa, Emirates ID, licence, receipt, bill, payment proof...), even when the person asks for something else with it: it keeps the copy on the right person or company with everything read from it. Then do the rest. This does the standard filing (records the expense or bill, matches a payment to its invoice, opens or updates the client from a licence, tracks expiry dates) and links the document. Use it once per document.\n` +
     `2. desk_act: every other change (raise an invoice, add a client, a contact, a task, send an invoice). It goes through the owners' automation rules: some steps run at once, others wait for approval. Anything a client or the public would see always waits for approval; say so plainly. Set confidence to how sure you are of the values (1 when the person told you exactly).\n` +
     `3. desk_api: read anything, and make small changes the person asks for to existing records (PATCH, or POST to an action such as /api/invoices/<id>/send). New records go through desk_act, not desk_api.\n` +
     `Vault (logins, portal accounts, API keys, secure notes): GET /api/vault-items?q=, GET /api/vault-items/<id>, POST /api/vault-items {entity, kind: login|portal|api_key|note, login_type: bank|government|email|business_app|social|device|other, title, url, username, secret (the main password), notes, client_id, client_name, shared_with: "all" or [user ids]}, PATCH /api/vault-items/<id>.\n` +
@@ -177,6 +177,7 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     return tx((sql) => { const u = userOf(sql);
       const { out, step } = chatStep(sql, u, { via, title: (([r, id, sub]) => `${r.replace(/-/g, " ")}${id ? ` #${id}` : ""}: ${sub ? sub.replace(/-/g, " ") : "changed"}`)(url.pathname.split("/").slice(2)) }, () => handle(sql, u, req, opts));
       if (step) steps.push(step); actions.push({ method, path: url.pathname });
+      if (cat.attached.length === 1 && method === "PATCH") chatLinkAfterApi(sql, u, cat.attached[0], url.pathname, out.data, opts); // the one attachment goes with the record it changed
       return out.data; });
   }
 }
