@@ -5,7 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 export function claude(env) {
   if (!env.ANTHROPIC_API_KEY) return null;
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 2, timeout: 120_000 });
-  const model = env.AI_MODEL || "claude-opus-5-5";
+  const model = env.AI_MODEL || "claude-sonnet-5-5"; // owners, 8 Dec 2026: Sonnet to keep the cost down
   const fallback = { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }; // a declined request is re-run on a fallback model in the same call
   const explain = (e) => e instanceof Anthropic.AuthenticationError ? "The Claude key was refused. Check the ANTHROPIC_API_KEY secret."
     : e instanceof Anthropic.RateLimitError ? "Claude is rate-limited right now. It will be tried again."

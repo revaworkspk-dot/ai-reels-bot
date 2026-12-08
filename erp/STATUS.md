@@ -6,6 +6,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 - desk.shortlist.ae runs this code in **test mode** (deployed through `erp-deploy.yml`, mode `test`, sample records loaded).
   The private test link is held by the owners, never in this repo. Real data only after the secure deploy.
 - AI is off until the GitHub secret `ANTHROPIC_API_KEY` exists (the deploy pushes it to the Worker). `VAULT_KEY` is made by the deploy.
+- Model: Claude Sonnet 5.5 (`claude-sonnet-5-5`, owners' choice 8 Dec 2026, was Opus 5.5), set in `src/ai.js`; the Worker variable `AI_MODEL` overrides it.
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
