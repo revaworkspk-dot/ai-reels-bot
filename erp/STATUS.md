@@ -172,7 +172,9 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 2. VAT return per client: the FTA VAT201 boxes from the VAT codes on the lines.
 3. Year-end close and the IFRS / IFRS for SMEs statements (layout and steps by the book's framework).
 4. UAE e-invoicing through an accredited provider.
-5. A parallel-run comparison for the first quarter (Desk books against the current books); the client above AED 50m (full IFRS) moves last.
+5. Later, owners to decide (8 Dec: "no need to upgrade now"): Cloudflare Workers Paid (US$5/month) for email to any address
+   (clients) and higher limits (requests, CPU time, subrequests). Until then reminders go to verified addresses only.
+6. A parallel-run comparison for the first quarter (Desk books against the current books); the client above AED 50m (full IFRS) moves last.
 
 ## Still to do
 All departments are done (sales, clients, marketing, accounts, client books, People/HR, vault). The Desk is secured (Cloudflare Access) and live.
