@@ -380,3 +380,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     static files (`erp/ui5/`, `npm run build` -> `erp/public/ui5/`, no CDN at run time). Shell bar, side navigation,
     icon tab bar, launchpad tiles, list reports, page headers with actions, dialogs, tables, message toasts. No SAP logo
     and never the name "SAP" in the product: it stays "Desk". Printed invoices and quotes keep the company letterhead.
+124. **Client bookkeeping inside the Desk, in our own ledger** (owners, 2026-12-08). Shortlist keeps its clients' books in the
+    Desk (new department "Client books", its own access area apart from the firm's Accounts), in the Desk's own double-entry
+    ledger, not Zoho Books, for speed and control. The firm's own accounts (Accounts department, Zoho Books CSV) stay as they are.
+125. **IFRS-ready from day one** (owners, 2026-12-08). One IFRS-based standard chart of accounts for every client (1 Assets,
+    2 Liabilities, 3 Equity, 4 Income, 5 Cost of sales, 6 Operating expenses) with UAE heads (VAT recoverable / payable,
+    corporate tax payable, end-of-service benefit, government / visa fees). Each client is set to "Full IFRS" or "IFRS for SMEs"
+    (later drives year-end steps and statement layout). The one client above AED 50m (full IFRS) moves last.
+126. **The AI files each invoice / receipt under a head; it never creates heads** (owners, 2026-12-08). When nothing fits it
+    proposes a new sub-head under the right group, approved in Approvals. Order of work: first a daily encrypted backup of the
+    live Desk, then Client books; later bank matching, VAT201, year-end close and IFRS statements, UAE e-invoicing through an
+    accredited provider, and a first-quarter parallel run.

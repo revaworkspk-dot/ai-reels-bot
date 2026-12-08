@@ -1,5 +1,5 @@
 // Admin: who may sign in and what they can see, entity settings, and the full history.
-import { $, api, state, head, list, row, etag, tag, when, btn, ask, act, can, note, label, ENTITY, section, toast } from "/ui.js";
+import { $, api, state, head, list, row, etag, tag, when, btn, ask, act, can, note, label, ENTITY, section, toast, tiles, person } from "/ui.js";
 
 export default { id: "admin", label: "Admin", group: "System", tabs: {
   Team: async () => {
@@ -27,6 +27,21 @@ export default { id: "admin", label: "Admin", group: "System", tabs: {
         o && btn("Edit", () => ask(ENTITY[e], KEYS.map(([k, l]) => ({ key: k, label: l, value: get(e, k), type: k.endsWith("bank") || k.endsWith("address") ? "textarea" : "text" })), async (v) => { for (const [k] of KEYS) if ((v[k] || "") !== get(e, k)) await api("PUT", "settings", { entity: e, key: k, value: v[k] }); }), "ghost"))),
       state.me.test && o && section("Test mode", note("Sample records help you try every screen. Reset wipes everything except the two test logins."),
         $("div", { className: "bar", style: "justify-content:start" }, btn("Load sample records", act(async () => { await api("POST", "seed", {}); toast("Sample records are in."); })), btn("Wipe everything", act(async () => { if (confirm("Delete every record in the test Desk?")) await api("POST", "reset", {}); }), "no")))];
+  },
+  Backups: async () => {
+    if (!can("owner")) return [head("Backups"), note("Only owners see backups.")];
+    const b = await api("GET", "backups"), mb = (n) => n == null ? "" : `${(n / 1048576).toFixed(n < 1048576 ? 2 : 1)} MB`;
+    const age = b.last ? (Date.now() - Date.parse(b.last.at)) / 36e5 : null;
+    const restore = (x) => ask(`Restore the backup of ${when(x.at)}`, [{ key: "confirm", label: `This replaces everything in the Desk with that day's data. A safety backup of today's data is taken first. Type ${x.id} to go ahead`, required: true }],
+      async (v) => { const r = await api("POST", "backups/restore", { id: x.id, confirm: (v.confirm || "").trim() }); toast(`Restored. Today's data was kept as backup ${r.safety_backup}.`); }, { save: "Restore" });
+    return [head("Backups", !b.off && btn("Check a restore now", act(async () => { const r = await api("POST", "backups/drill", {}); toast(`Restore check passed (${r.rows} rows).`); }), "ghost"),
+        !b.off && btn("Back up now", act(async () => { const r = await api("POST", "backups/now", {}); toast(`Backed up: ${r.rows} rows, ${mb(r.bytes)}.`); }))),
+      b.off ? note(b.off) : note("Every day the whole Desk (records, history and stored files) is copied, encrypted, to separate storage. Kept: every day for 35 days, then one a month for a year. Once a week a copy is restored into an empty Desk and checked."),
+      tiles([{ label: "Last backup", value: b.last ? when(b.last.at) : "none yet", hint: b.last ? `${b.last.rows} rows, ${mb(b.last.bytes)}` : "the first one runs within the hour", tone: age == null || age > 30 ? "late" : "" },
+        { label: "Last restore check", value: b.last_drill ? when(b.last_drill.at) : "none yet", hint: b.last_drill ? (b.last_drill.ok ? "passed" : "FAILED: " + (b.last_drill.note || "")) : "weekly", tone: b.last_drill && !b.last_drill.ok ? "late" : "" },
+        { label: "Backups kept", value: String(b.list.length) }]),
+      section("Backups", list(b.list, (x) => row(when(x.at), [tag(x.kind || "?", x.kind === "before-restore" ? "gold" : ""), x.error || `${x.rows} rows · ${mb(x.bytes)} · ${x.id}`], !x.error && btn("Restore", () => restore(x), "no small")), "No backups yet. The first one is made within an hour of switching backups on.")),
+      section("Log", list(b.log, (l) => row(`${l.kind} · ${l.ok ? "done" : "failed"}`, [!l.ok && tag("failed", "late"), [when(l.at), l.ref, l.by_user ? person(l.by_user) : "", l.note].filter(Boolean).join(" · ")]), "Nothing yet."))];
   },
   History: async () => {
     const { events } = await api("GET", "events?limit=300");

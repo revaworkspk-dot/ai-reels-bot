@@ -6,9 +6,9 @@ compatibility_date = "2026-11-23"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 
-# The daily round (house agents, then the queue): 03:00 UTC = 07:00 in Dubai.
+# The daily round (house agents, then the queue): 03:00 UTC = 07:00 in Dubai. At :17 every hour: the backup check (src/backup.js).
 [triggers]
-crons = ["0 3 * * *"]
+crons = ["0 3 * * *", "17 * * * *"]
 
 [assets]
 directory = "./public"

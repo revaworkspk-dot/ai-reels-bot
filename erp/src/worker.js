@@ -5,7 +5,8 @@
 // ("test"), so nothing created while trying things out - people, agent keys, records - exists in the real one ("live").
 import { DurableObject } from "cloudflare:workers";
 import { accessEmail } from "./access.js";
-import { migrate, handle, handlePublic, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError } from "./core.js";
+import { migrate, handle, handlePublic, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError, makeKit } from "./core.js";
+import { snapshot, makeBackup, prune, listBackups, readManifest, readBackup, restoreRows, checkCounts, backupKeys, tablesOf, logBackup, lastLog, LOG_SCHEMA } from "./backup.js";
 import { runJobs, runOutbox, runAssistant, runEmail } from "./jobs.js";
 import { replyMime, MAX_MAIL } from "./mail.js";
 import { EmailMessage } from "cloudflare:email";
@@ -30,6 +31,7 @@ export class ErpStore extends DurableObject {
     this.sql = { all: (q, ...p) => s.exec(q, ...p.map(bin)).toArray(), run: (q, ...p) => { s.exec(q, ...p.map(bin)); }, atomic: (fn) => ctx.storage.transactionSync(fn) };
     this.tx = (fn) => ctx.storage.transactionSync(() => fn(this.sql));
     migrate(this.sql);
+    this.sql.run(LOG_SCHEMA);
   }
   opts() { const env = this.env; return { test: !!testKey(env), vaultKey: env.VAULT_KEY, vaultKeyOld: env.VAULT_KEY_OLD, aiOn: !!env.ANTHROPIC_API_KEY, envNames: Object.keys(env).filter((k) => typeof env[k] === "string" && env[k]) }; }
   userOf(who, owners) { return (sql) => (who.test ? testUser(sql, who.test) : who.email ? userForEmail(sql, who.email, owners) : userForTokenHash(sql, who.tokenHash)); }
@@ -54,6 +56,94 @@ export class ErpStore extends DurableObject {
     return out;
   }
   mailNote(to, note) { this.tx((sql) => sql.run("UPDATE mail_in SET note = ? WHERE id = (SELECT id FROM mail_in WHERE from_addr = ? ORDER BY id DESC LIMIT 1)", note, String(to).toLowerCase())); }
+  // ---------- backups (src/backup.js; bucket BACKUPS in R2, keys BACKUP_KEY / BACKUP_KEY_DESK) ----------
+  backupState() {
+    if (testKey(this.env)) return "Backups are off in test mode (only the live Desk is backed up).";
+    if (!this.env.BACKUPS) return "Backups are off: no storage bucket is connected (see docs/go-live-keys.md, \"Backups\").";
+    if (!backupKeys(this.env).length) return "Backups are off: no backup key is set.";
+    return null;
+  }
+  /** Take a backup now (kind daily / manual / before-restore), then drop old ones. Never throws: the result says what happened. */
+  async backup(kind = "daily", by = null) {
+    const off = this.backupState();
+    if (off) { logBackup(this.sql, { kind: "backup", ok: false, by, note: off }); return { ok: false, error: off }; }
+    try {
+      const snap = snapshot(this.sql); // taken in one go, before any waiting
+      const m = await makeBackup({ bucket: this.env.BACKUPS, keys: backupKeys(this.env), kind, snap });
+      logBackup(this.sql, { kind: "backup", ok: true, ref: m.id, rows: m.rows, bytes: m.bytes, by, note: kind });
+      let pruned = [];
+      try { pruned = await prune(this.env.BACKUPS); if (pruned.length) logBackup(this.sql, { kind: "prune", ok: true, note: `${pruned.length} old backup(s) removed` }); }
+      catch (e) { logBackup(this.sql, { kind: "prune", ok: false, note: String(e?.message || e) }); }
+      return { ok: true, id: m.id, rows: m.rows, bytes: m.bytes, pruned: pruned.length };
+    } catch (e) { const note = String(e?.message || e); logBackup(this.sql, { kind: "backup", ok: false, by, note }); return { ok: false, error: note }; }
+  }
+  /** Hourly check: a backup when the newest good one is over 22 hours old; a restore drill when the last good drill is over 7 days old. */
+  async hourly() {
+    if (this.backupState()) return;
+    const age = (row) => (row ? (Date.now() - Date.parse(row.at)) / 36e5 : Infinity);
+    if (age(lastLog(this.sql, "backup")) > 22 && age(lastLog(this.sql, "backup", false)) > 0.9) await this.backup("daily");
+    const last = lastLog(this.sql, "backup");
+    if (last && age(lastLog(this.sql, "drill", false)) > 7 * 24) await this.drill(last.ref);
+  }
+  /** Restore drill: a separate empty copy of the Desk ("drill") takes the backup, every table's rows are counted, then it is emptied. */
+  async drill(id) {
+    try {
+      const r = await this.env.ERP.get(this.env.ERP.idFromName("drill")).drillRun(id);
+      logBackup(this.sql, { kind: "drill", ok: r.ok, ref: id, rows: r.rows, note: r.ok ? "restored into an empty copy and every table's rows counted" : r.note });
+      return r;
+    } catch (e) { const note = String(e?.message || e); logBackup(this.sql, { kind: "drill", ok: false, ref: id, note }); return { ok: false, note }; }
+  }
+  /** Runs only on the "drill" instance. */
+  async drillRun(id) {
+    const { manifest, texts } = await readBackup(this.env.BACKUPS, "live", id, backupKeys(this.env));
+    const result = this.tx((sql) => {
+      restoreRows({ all: sql.all, run: sql.run }, manifest, texts);
+      const counts = Object.fromEntries(tablesOf(sql).map((t) => [t, sql.all(`SELECT COUNT(*) AS n FROM ${t}`)[0].n]));
+      return checkCounts(manifest, counts);
+    });
+    this.tx((sql) => { for (const t of tablesOf(sql)) sql.run(`DELETE FROM ${t}`); }); // nothing is kept in the drill copy
+    return { ok: result.ok, rows: manifest.rows, note: result.ok ? null : `Counts differ: ${[...result.wrong, ...result.missing.map((t) => t + " missing")].join("; ").slice(0, 400)}` };
+  }
+  owner(who, owners) {
+    const user = this.tx((sql) => this.userOf(who, owners)(sql));
+    if (!user || user.role !== "owner" || !user.active) throw new HttpError(403, "Only an owner can see or use backups");
+    return user;
+  }
+  /** Admin > Backups. Owners only. */
+  async backups(who, owners, req) {
+    try {
+      const user = this.owner(who, owners);
+      if (req.method === "GET") {
+        const off = this.backupState(), log = this.sql.all("SELECT * FROM backup_log ORDER BY id DESC LIMIT 40");
+        let list = [];
+        if (!off) for (const id of (await listBackups(this.env.BACKUPS)).slice(0, 60)) {
+          try { const m = await readManifest(this.env.BACKUPS, "live", id); list.push({ id, at: m.at, kind: m.kind, rows: m.rows, bytes: m.bytes, parts: m.parts.length }); }
+          catch { list.push({ id, error: "unreadable manifest" }); }
+        }
+        return { status: 200, data: { off, last: lastLog(this.sql, "backup"), last_drill: lastLog(this.sql, "drill", false), log, list } };
+      }
+      const body = req.body || {};
+      if (req.action === "now") { const r = await this.backup("manual", user.id); return { status: r.ok ? 200 : 500, data: r.ok ? r : { error: r.error } }; }
+      if (req.action === "drill") { const r = await this.drill(String(body.id || lastLog(this.sql, "backup")?.ref || "")); return { status: r.ok ? 200 : 500, data: r.ok ? r : { error: r.note } }; }
+      if (req.action === "restore") {
+        const id = String(body.id || "");
+        if (!/^\d{8}T\d{6}Z$/.test(id)) throw new HttpError(400, "Pick a backup");
+        if (body.confirm !== id) throw new HttpError(400, `To restore, type the backup's name exactly: ${id}`);
+        const off = this.backupState(); if (off) throw new HttpError(503, off);
+        const { manifest, texts } = await readBackup(this.env.BACKUPS, "live", id, backupKeys(this.env)); // opened and checked before anything changes
+        const safety = await this.backup("before-restore", user.id);
+        if (!safety.ok) throw new HttpError(500, `Nothing was changed: the safety backup of today's data failed (${safety.error})`);
+        const r = this.tx((sql) => {
+          const out = restoreRows({ all: sql.all, run: sql.run }, manifest, texts);
+          makeKit(sql, user, this.opts()).log("restore", "backup", null, null, null, { backup: id, safety_backup: safety.id, rows: manifest.rows });
+          return out;
+        });
+        logBackup(this.sql, { kind: "restore", ok: true, ref: id, rows: manifest.rows, by: user.id, note: `safety backup ${safety.id} taken first` });
+        return { status: 200, data: { ok: true, restored: id, safety_backup: safety.id, skipped: r.skipped } };
+      }
+      throw new HttpError(404, "Not found");
+    } catch (e) { if (e instanceof HttpError) return { status: e.status, data: { error: e.message } }; return { status: 500, data: { error: String(e?.message || e) } }; }
+  }
   async assistant(who, body, owners) {
     try { return { status: 200, data: await runAssistant({ tx: this.tx, ai: claude(this.env), userOf: this.userOf(who, owners), history: body.history || [], text: body.text || "", files: body.files || [], entity: body.entity, opts: this.opts() }) }; }
     catch (e) { if (e instanceof HttpError) return { status: e.status, data: { error: e.message } }; throw e; }
@@ -118,6 +208,8 @@ export default {
       if (request.method !== "GET") { try { body = await request.json(); } catch { return json({ error: "Send JSON" }, 400); } }
       if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Send a JSON object" }, 400);
       if (path === "/api/assistant" && request.method === "POST") return respond(await store().assistant(who, body, owners));
+      const bk = /^\/api\/backups(?:\/(now|drill|restore))?$/.exec(path);
+      if (bk && (request.method === "GET" ? !bk[1] : request.method === "POST" && bk[1])) return respond(await store().backups(who, owners, { method: request.method, action: bk[1], body }));
       // A new agent gets its key once, here; only the hash is stored.
       let newToken = null;
       delete body.token_hash;
@@ -133,7 +225,11 @@ export default {
       throw e;
     }
   },
-  async scheduled(event, env, ctx) { ctx.waitUntil(storeOf(env).tick()); },
+  /** 03:00 UTC: the daily round. Every hour: the backup check (a backup if the last good one is over 22 hours old, a weekly restore drill). */
+  async scheduled(event, env, ctx) {
+    const store = storeOf(env);
+    ctx.waitUntil(event.cron === "0 3 * * *" ? store.tick() : store.hourly());
+  },
   /** Email Routing sends mail for the Desk's address here. Unknown or unverified senders get no answer at all. */
   async email(message, env) {
     if (message.rawSize > MAX_MAIL) { message.setReject("Messages to the Desk can be up to 20 MB."); return; }

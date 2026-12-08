@@ -7,7 +7,18 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   email code; named people from the secret `ERP_OWNER_EMAILS`) and uses the real ("live") database. Test mode is OFF: never
   deploy with mode `test` and never set TEST_KEY again (it would switch the Desk to the separate test database).
 - AI is on (secret `ANTHROPIC_API_KEY`, pushed by the deploy). `VAULT_KEY` is made by the deploy.
-- **No backups yet**: nothing copies the live database on a schedule. Build a daily encrypted backup before much real data goes in.
+- **Backups** (8 Dec, `src/backup.js`): every hour at :17 the Worker checks; when the newest good backup is over 22 hours old it
+  copies every table (stored files included) in one consistent snapshot, gzips and encrypts it (AES-256-GCM, key from HKDF of the
+  backup key and the backup id, each part bound to its place) and writes `desk/live/<YYYYMMDDTHHMMSSZ>/part-NNNN.bin` + a plain
+  `manifest.json` (counts and checksums only) to R2 bucket `desk-backups` (binding BACKUPS, added by the deploy when the bucket
+  exists). Kept: newest 7, all from 35 days, newest per month for a year, safety copies 90 days. Weekly restore drill: a separate
+  Durable Object ("drill") restores the latest backup, every table's rows are counted, then it is emptied. Owners: Admin > Backups
+  (back up now, check a restore now, restore a day: takes a "before-restore" backup first, then replaces all rows in one
+  transaction; `backup_log` is never backed up or wiped). Keys: `BACKUP_KEY` (owners', from GitHub secret ERP_BACKUP_KEY, used
+  first), `BACKUP_KEY_DESK` (made once by the deploy, never replaced), `BACKUP_KEY_OLD` (comma separated). Offline:
+  `scripts/backup-open.mjs`. Status from here: workflow `erp-backup-status.yml` (names and sizes only). Tested locally in workerd
+  (wrangler dev, local R2): backup, drill, restore, file byte-identical. Limit: the snapshot is held in memory (fine below ~40 MB of
+  data; bigger needs a streamed version). The Vault's sealed values need the Worker's VAULT_KEY after a restore into a new Worker.
 - Model: Claude Sonnet 5.5 (`claude-sonnet-5-5`, owners' choice 8 Dec 2026, was Opus 5.5), set in `src/ai.js`; the Worker variable `AI_MODEL` overrides it.
 
 ## Done

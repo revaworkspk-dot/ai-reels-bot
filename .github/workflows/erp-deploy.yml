@@ -4,7 +4,10 @@ name: Desk (ERP) deploy
 # only) in front of it. Hand-started. Needs two GitHub Secrets:
 #   CLOUDFLARE_API_TOKEN_SHORTLIST  a key for Shortlist's Cloudflare account (Workers, DNS and Access edit)
 #   ERP_OWNER_EMAILS                the owners' sign-in emails, comma separated (never printed)
-# Optional: ANTHROPIC_API_KEY (the Desk's AI), DESK_DISPATCH_TOKEN (a GitHub key that may start this repo's workflows).
+# Optional: ANTHROPIC_API_KEY (the Desk's AI), DESK_DISPATCH_TOKEN (a GitHub key that may start this repo's workflows),
+#   ERP_BACKUP_KEY (the owners' own backup key, 32+ characters; lets them open backups outside the Desk).
+# Backups (erp/src/backup.js): the R2 bucket desk-backups is made if missing and bound as BACKUPS. If the key may not use
+# R2 the Desk still deploys, with backups off (shown in Admin > Backups and as a warning here).
 # If the sign-in step fails the system stays locked: it answers "Locked" to everyone.
 # mode "test" (owners' decision 7 Dec 2026): deploys without the sign-in step, for trying the system with sample data.
 # It then opens only with the private test link (Worker secret TEST_KEY, set outside this workflow, never in the logs).
@@ -95,16 +98,30 @@ jobs:
           MODE: ${{ inputs.mode }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           DESK_DISPATCH_TOKEN: ${{ secrets.DESK_DISPATCH_TOKEN }}
+          ERP_BACKUP_KEY: ${{ secrets.ERP_BACKUP_KEY }}
         run: |
           set -o pipefail
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN_SHORTLIST is not set"; exit 1; }
           hide() { sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'; }
+          # Backups: the bucket is made once; without it the Desk deploys with backups off.
+          BUCKET=desk-backups
+          npx --yes wrangler@4.169.0 r2 bucket create "$BUCKET" >/dev/null 2>&1 || true
+          if npx --yes wrangler@4.169.0 r2 bucket list 2>/dev/null | grep -qE "(^|[^a-z0-9-])$BUCKET([^a-z0-9-]|$)"; then
+            printf '\n[[r2_buckets]]\nbinding = "BACKUPS"\nbucket_name = "%s"\n' "$BUCKET" >> wrangler.toml
+            echo "Backups: bucket $BUCKET connected." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Backups are OFF: the bucket $BUCKET could not be made or seen. Switch on R2 in the Shortlist Cloudflare account and give the key 'Workers R2 Storage: Edit' (docs/go-live-keys.md, Backups)."
+            echo "Backups are OFF (no R2 bucket): see docs/go-live-keys.md, Backups." >> "$GITHUB_STEP_SUMMARY"
+          fi
           npx --yes wrangler@4.169.0 deploy --domain "$DESK_HOST" 2>&1 | hide
           put() { [ -n "$2" ] && printf '%s' "$2" | npx --yes wrangler@4.169.0 secret put "$1" 2>&1 | hide || true; }
           # The vault key is made once, inside this run, and lives only on the Worker: nobody ever sees it.
           # Only when the list was read for certain and holds no key: replacing a key would lock every saved password.
           names="$(npx --yes wrangler@4.169.0 secret list --format json 2>/dev/null | python3 -c 'import json,sys; print(" ".join(x["name"] for x in json.load(sys.stdin)))')" || { echo "::error::Could not read the Worker's secret names"; exit 1; }
           case " $names " in *" VAULT_KEY "*) ;; *) put VAULT_KEY "$(openssl rand -base64 48)";; esac
+          # Backup keys: the Desk's own (made once, never replaced, so older backups always open) and the owners' (if given, used first).
+          case " $names " in *" BACKUP_KEY_DESK "*) ;; *) put BACKUP_KEY_DESK "$(openssl rand -base64 48)";; esac
+          put BACKUP_KEY "$ERP_BACKUP_KEY"
           put ANTHROPIC_API_KEY "$ANTHROPIC_API_KEY"      # switches on the AI reading, drafting and the assistant
           put GITHUB_DISPATCH_TOKEN "$DESK_DISPATCH_TOKEN" # lets approved reel requests start the reels workflows
           put GITHUB_REPO "$GITHUB_REPOSITORY"

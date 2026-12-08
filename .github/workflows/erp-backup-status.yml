@@ -1,0 +1,47 @@
+name: Desk (ERP) backup status
+
+# Hand-started. Lists the Desk's backups in the R2 bucket desk-backups (Shortlist Cloudflare account): names (date and time)
+# and sizes only. The backups themselves are encrypted and never downloaded or printed here (public logs).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_SHORTLIST }}
+    steps:
+      - name: List backups
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.parse
+          TOKEN = os.environ["CLOUDFLARE_API_TOKEN"] or sys.exit("CLOUDFLARE_API_TOKEN_SHORTLIST is not set")
+          def cf(path):
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path, headers={"Authorization": f"Bearer {TOKEN}"})
+              try:
+                  with urllib.request.urlopen(req, timeout=40) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  sys.exit(f"Cloudflare refused (HTTP {e.code}): the key may lack 'Workers R2 Storage', or R2 is not switched on")
+          acct = cf("/accounts")["result"][0]["id"]
+          folders, cursor = {}, ""
+          while True:
+              q = urllib.parse.urlencode({"prefix": "desk/live/", "per_page": 1000, **({"cursor": cursor} if cursor else {})})
+              page = cf(f"/accounts/{acct}/r2/buckets/desk-backups/objects?{q}")
+              for o in page["result"]:
+                  parts = o["key"].split("/")
+                  if len(parts) == 4:
+                      f = folders.setdefault(parts[2], {"bytes": 0, "files": 0, "done": False})
+                      f["bytes"] += o.get("size", 0); f["files"] += 1; f["done"] |= parts[3] == "manifest.json"
+              cursor = (page.get("result_info") or {}).get("cursor") or ""
+              if not (page.get("result_info") or {}).get("is_truncated"):
+                  break
+          print(f"{len(folders)} backup folder(s) in desk-backups")
+          for k in sorted(folders, reverse=True):
+              f = folders[k]
+              print(f"  {k}  {f['bytes'] / 1048576:8.2f} MB  {f['files']} file(s){'' if f['done'] else '  UNFINISHED (no manifest)'}")
+          PY

@@ -38,3 +38,22 @@ are answered; anything a client would see still waits in Approvals.
    there with your real email first.
 4. Forward a receipt to `desk@in.shortlist.ae`. Then open Automation → Requests → "Emails to the Desk". If the status is
    "unverified", tell Claude the note shown there.
+
+## Backups of the Desk (about 5 minutes)
+
+The Desk copies its whole database (records, history, stored files) every day, encrypted, into a separate Cloudflare R2
+bucket `desk-backups` in the Shortlist account. The deploy makes the bucket itself; it only needs R2 switched on and the key allowed to use it.
+
+1. Cloudflare (Shortlist account) → **R2 Object Storage** → if asked, switch R2 on (free up to 10 GB; Cloudflare may ask for a
+   card even on the free tier).
+2. https://dash.cloudflare.com/profile/api-tokens → the key saved as `CLOUDFLARE_API_TOKEN_SHORTLIST` → Edit → add
+   Account → **Workers R2 Storage** → **Edit** → Save (the key's value does not change).
+3. Recommended: make your own backup key so backups can be opened even if the Desk itself were lost. Make a random text of at
+   least 32 characters (for example a password manager's generator, 40 characters), keep it in the password manager, and save it as
+   the GitHub secret **`ERP_BACKUP_KEY`**. Without it the Desk uses a key it made itself, which lives only on the Desk.
+4. Tell Claude "done"; Claude re-deploys the Desk. Admin → **Backups** then shows the first backup within the hour.
+
+Restore: Admin → Backups → pick a day → Restore (owners only; type the backup's name to confirm; a safety backup of today's
+data is taken first, so a restore can itself be undone). Outside the Desk: download the backup's folder from R2
+(`desk/live/<date>/`), then `BACKUP_KEY='…' node erp/scripts/backup-open.mjs <folder> desk.sqlite` builds a full copy of the
+database. Saved passwords in the Vault stay sealed with the Desk's vault key in any backup.
