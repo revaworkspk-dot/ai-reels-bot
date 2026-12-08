@@ -88,6 +88,7 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
 - Parked: multilingual channels (Hindi/Urdu + Spanish first), public "engine" repo, analytics loop, TikTok.
 
 ## Conventions
+- Owner guidance: when telling the owner to open a page on any website (Meta, Cloudflare, GitHub, the Desk), always give the direct link (owner, 8 Dec).
 - **Asset library**: before generating any image/SFX/music, search `python pipeline/library.py find <words>` (index
   `brand/<channel>/library/index.json`, files in R2 `library/<channel>/`). Add new assets via `library-ingest.yml` (decision 114).
 - Commit with attribution lines; push to `main` (the bot itself also commits `data/covered.json` → always
