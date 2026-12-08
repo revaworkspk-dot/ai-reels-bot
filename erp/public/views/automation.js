@@ -1,5 +1,7 @@
 // Automation: what waits for a decision, what the Desk did by itself, the house agents, playbooks and the queue.
-import { $, api, state, scoped, head, list, row, etag, tag, when, day, btn, ask, act, can, note, label, table, section, entityField, dialog, toast } from "/ui.js";
+import { $, api, state, scoped, head, list, row, etag, tag, when, day, btn, ask, act, can, note, label, table, section, entityField, dialog, toast, tiles } from "/ui.js";
+
+const MODEL_NAMES = { "claude-opus-5-5": "Opus 5.5 (most capable)", "claude-sonnet-5-5": "Sonnet 5.5 (default, about half the price of Opus)", "claude-haiku-5-5": "Haiku 5.5 (cheapest)" };
 
 const payloadText = (p) => [p.body, p.payload && Object.entries(p.payload).flatMap(([k, v]) => v && typeof v === "object" ? Object.entries(v).map(([k2, v2]) => `${label(k2)}: ${typeof v2 === "object" ? JSON.stringify(v2) : v2}`) : [`${label(k)}: ${v}`]).join("\n")].filter(Boolean).join("\n\n");
 const flags = (p) => (p.flags || []).map((f) => tag(f, "late"));
@@ -50,6 +52,10 @@ export default { id: "automation", label: "Automation", group: "System", tabs: {
         owner && btn(chatAsk ? "Let the chat do internal record-keeping" : "Make the chat ask first for everything", act(async () => { await api("PUT", "settings", { entity: "*", key: "auto.chat", value: chatAsk ? "internal" : "ask" }); state.me = await api("GET", "me"); }), "ghost small"),
         note(mailAsk ? "Requests sent by email: everything waits in Approvals." : "Requests sent by email follow the same rules as the chat."),
         owner && btn(mailAsk ? "Let email requests do internal record-keeping" : "Make email requests ask first for everything", act(async () => { await api("PUT", "settings", { entity: "*", key: "auto.email", value: mailAsk ? "internal" : "ask" }); state.me = await api("GET", "me"); }), "ghost small")]),
+      section("AI model and effort", [note("Every chat message, email request and document read is charged by Anthropic per use. Sonnet is the default; Opus is the most capable and costs twice as much; Haiku costs about a twentieth of Sonnet and is usually enough for filing receipts and licences. Lower effort means less thinking and fewer steps. The cost of each answer shows under it in the chat; totals are under Queue."),
+        $("p", {}, tag(`Model: ${MODEL_NAMES[state.me.ai_model] || "Sonnet 5.5 (default)"}`, "navy"), tag(`Effort: ${state.me.ai_effort || "low"}`, "navy")),
+        owner && $("div", { className: "a" }, ...Object.entries(MODEL_NAMES).map(([id, name]) => btn(`Use ${name.split(" (")[0]}`, act(async () => { await api("PUT", "settings", { entity: "*", key: "ai.model", value: id }); state.me = await api("GET", "me"); }), state.me.ai_model === id ? "small" : "ghost small")),
+          ...["low", "medium", "high"].map((e) => btn(`Effort ${e}`, act(async () => { await api("PUT", "settings", { entity: "*", key: "ai.effort", value: e }); state.me = await api("GET", "me"); }), (state.me.ai_effort || "low") === e ? "small" : "ghost small")))]),
       table([{ label: "Step", get: (a) => a.label }, { label: "Area", get: (a) => a.area === "core" ? "Shared" : label(a.area) }, { label: "Agents and reader", get: (a) => mode(a.auto) }, { label: "From the chat", get: (a) => mode(a.chat) },
         { label: "", get: (a) => owner && btn(a.auto === "auto" ? "Ask first" : "Let it run", act(async () => { await api("PUT", "settings", { entity: "*", key: `auto.${a.kind}`, value: a.auto === "auto" ? "ask" : "auto" }); state.me = await api("GET", "me"); }), "ghost small") }], acts)];
   },
@@ -69,8 +75,12 @@ export default { id: "automation", label: "Automation", group: "System", tabs: {
         (pb.steps || []).length ? $("pre", { textContent: pb.steps.map((s, i) => `${i + 1}. ${s.title}  (day ${s.offset_days || 0}${s.role ? ", " + s.role : ""})`).join("\n") }) : null), "No playbooks yet.")];
   },
   Queue: async () => {
-    const { jobs, outbox, connections, ai } = await api("GET", "jobs");
+    const [{ jobs, outbox, connections, ai }, spend] = await Promise.all([api("GET", "jobs"), api("GET", "ai-spend")]);
+    const usd = (n) => `US$${(+n || 0).toFixed(2)}`;
     return [head("Queue and connections"),
+      section("AI spend (list prices)", tiles([{ label: "Today", value: usd(spend.today.c), hint: `${spend.today.n} requests` }, { label: "This month", value: usd(spend.month.c), hint: `${spend.month.n} requests` }]),
+        table([{ label: "Used for", get: (b) => b.via === "chat" ? "Ask the Desk" : b.via === "email" ? "Email requests" : label(b.via.replace("job:", "Reading: ")) }, { label: "Model", get: (b) => MODEL_NAMES[b.model] || b.model || "" },
+          { label: "Requests", num: true, get: (b) => b.n }, { label: "Cost", num: true, get: (b) => usd(b.cost) }], spend.by, { empty: "Nothing used yet this month." })),
       section("Connections", table([{ label: "Connection", get: (c) => c.label }, { label: "What it does", get: (c) => c.about }, { label: "Status", get: (c) => tag(c.ready ? "connected" : "not connected", c.ready ? "green" : "late") }, { label: "Needs", get: (c) => (c.needs || []).join(", ") }],
         [{ label: "Claude (AI reading, drafting, the assistant)", about: "Reads documents, drafts content and answers questions", ready: ai, needs: ["ANTHROPIC_API_KEY"] }, ...connections])),
       section("Waiting to go out", table([{ label: "What", get: (o) => o.title }, { label: "Via", get: (o) => o.kind }, { label: "Status", get: (o) => tag(o.status, o.status === "sent" ? "green" : o.status === "failed" ? "late" : "gold") }, { label: "When", get: (o) => when(o.sent_at || o.created_at) }, { label: "Problem", get: (o) => o.error }], outbox, { empty: "Nothing is waiting to be sent." })),

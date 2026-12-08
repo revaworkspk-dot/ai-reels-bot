@@ -3,12 +3,18 @@
 import { REGISTRY, makeKit, houseUser, handle, getBlob, HttpError, chatCatalogue, chatAttach, chatStep, chatAct, chatFile } from "./core.js";
 import { SENDERS } from "./connectors.js";
 import { parseMail, senderVerified, replyText, mailKey } from "./mail.js";
+import { MODELS, EFFORTS, costOf, addUsage } from "./models.js";
 import { userForEmail } from "./core.js";
 
 const now = () => new Date().toISOString();
 const parse = (v, d) => { try { return v == null ? d : JSON.parse(v); } catch { return d; } };
 const aiKit = (sql, opts) => makeKit(sql, houseUser(sql, "ai", "Desk AI"), { ...opts, system: true });
 const b64 = (bytes) => Buffer.from(bytes).toString("base64");
+/** Keeps what one AI request cost, at list prices (Automation > Queue shows the totals). */
+function logUsage(sql, { user_id = null, via, model, usage = {} }) {
+  sql.run("INSERT INTO ai_usage (at, user_id, via, model, input_tokens, output_tokens, cache_read, cache_write, cost) VALUES (?,?,?,?,?,?,?,?,?)", now(), user_id, via, model || null,
+    usage.input_tokens || 0, usage.output_tokens || 0, usage.cache_read_input_tokens || 0, usage.cache_creation_input_tokens || 0, costOf(model, usage));
+}
 
 /** Turn { blob: id } entries into the picture / PDF / text blocks Claude reads. */
 function blocks(sql, content) {
@@ -31,7 +37,8 @@ export async function runJobs({ tx, ai, opts = {}, limit = 6 }) {
       if (!j) return null;
       sql.run("UPDATE ai_jobs SET status = 'running', attempts = attempts + 1 WHERE id = ?", j.id);
       const shaped = { ...j, input: parse(j.input, {}), blobs: parse(j.blobs, []) };
-      try { const req = REGISTRY.AI[j.kind].build(aiKit(sql, opts), shaped); return { ...shaped, req: { ...req, content: blocks(sql, req.content) } }; }
+      try { const k = aiKit(sql, opts), req = REGISTRY.AI[j.kind].build(k, shaped), m = k.setting("*", "ai.model", null);
+        return { ...shaped, req: { ...req, ...(MODELS[m] ? { model: m } : {}), content: blocks(sql, req.content) } }; }
       catch (e) { sql.run("UPDATE ai_jobs SET status = 'failed', error = ?, done_at = ? WHERE id = ?", String(e.message || e).slice(0, 500), now(), j.id); return { failed: true }; }
     });
     if (!job) break;
@@ -48,6 +55,7 @@ export async function runJobs({ tx, ai, opts = {}, limit = 6 }) {
       let result;
       try { result = REGISTRY.AI[job.kind].apply(aiKit(sql, opts), job, res.output); }
       catch (e) { if (!(e instanceof HttpError)) throw e; result = { error: e.message }; }
+      logUsage(sql, { user_id: job.created_by, via: `job:${job.kind}`, model: job.req.model || ai.model, usage: res.usage });
       sql.run("UPDATE ai_jobs SET status = 'done', result = ?, error = NULL, tokens_in = ?, tokens_out = ?, done_at = ? WHERE id = ?", JSON.stringify(result ?? null),
         res.usage?.input_tokens ?? null, res.usage?.output_tokens ?? null, now(), job.id);
     });
@@ -84,7 +92,8 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     const res = Object.entries(REGISTRY.RESOURCES).filter(([, d]) => kit.has(d.area)).map(([n, d]) => `${n}: ${d.fields.join(", ")}${d.required ? ` (needs ${d.required.join(", ")})` : ""}`).join("\n");
     const pipes = Object.entries(kit.PIPELINES).filter(([, p]) => kit.has(p.area) && kit.mine.includes(p.entity)).map(([k, p]) => `${k} (${p.entity}): ${p.stages.join(" > ")}; closed: ${p.closed.join(", ")}`).join("\n");
     const attached = chatAttach(sql, u, files, { entity, note: text }, opts);
-    return { ...c, attached, res, pipes, routes: Object.entries(REGISTRY.ROUTES).filter(([, r]) => kit.has(r.area)).map(([n]) => n).join(", "), who: `${u.name} (${u.role})`, readonly: u.role === "readonly",
+    const model = kit.setting("*", "ai.model", null), effort = kit.setting("*", "ai.effort", "low");
+    return { ...c, attached, res, pipes, model: MODELS[model] ? model : null, effort: EFFORTS.includes(effort) ? effort : "low", routes: Object.entries(REGISTRY.ROUTES).filter(([, r]) => kit.has(r.area)).map(([n]) => n).join(", "), who: `${u.name} (${u.role})`, readonly: u.role === "readonly",
       today: kit.today, entities: kit.mine.join(", "), content: blocks(sql, attached.flatMap((a) => [{ type: "text", text: `Attachment ${a.n}: "${a.name}" (Desk file ${a.file_id})` }, { blob: a.blob_id }])) };
   });
   const acts = cat.actions.map((a) => `- ${a.kind}: ${a.label}${a.area !== "core" ? ` [${a.area}]` : ""}. ${a.mode === "auto" ? "Runs at once." : "Waits for an owner or manager to approve."}${a.payload ? ` Payload: ${a.payload}` : ""}`).join("\n");
@@ -111,7 +120,8 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
       entity: { type: "string", enum: entities }, kind: { type: "string", enum: cat.actions.map((a) => a.kind) }, title: { type: "string", description: "One line a person would recognise, e.g. 'Setup invoice for Sample Trading FZ-LLC'" },
       body: { type: "string", description: "Anything the approver should know; empty if nothing" }, payload: { type: "string", description: "JSON object text with the step's details" },
       confidence: { type: "number", description: "0 to 1" }, attachment: { type: "integer", description: "The attachment this step comes from, or 0" } } } }];
-  if (cat.attached.length && cat.docs.length) tools.push({ name: "file_document", description: "File one attached document of a known type, with the values read from it.", strict: true,
+  if (cat.docs.length) tools.push( // always offered (when the person has document types), so the tool list, and its cache, stays the same between messages
+{ name: "file_document", description: "File one attached document of a known type, with the values read from it.", strict: true,
     input_schema: { type: "object", additionalProperties: false, required: ["attachment", "doc_type", "entity", "title", "summary", "confidence", "fields"], properties: {
       attachment: { type: "integer" }, doc_type: { type: "string", enum: cat.docs.map((d) => d.id) }, entity: { type: "string", enum: entities },
       title: { type: "string", description: "A short file name, e.g. 'Receipt - Sample Taxi - 2026-12-01'" }, summary: { type: "string", description: "One plain sentence on what it is" },
@@ -119,11 +129,14 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
   const ask = String(text || "").trim() || (cat.attached.length ? "Read the attached files and file them." : "");
   const first = cat.attached.length ? [...cat.content, { type: "text", text: ask.slice(0, 6000) }] : ask.slice(0, 6000);
   const messages = [...history.filter((h) => ["user", "assistant"].includes(h.role) && typeof h.content === "string").slice(-12).map((h) => ({ role: h.role, content: h.content.slice(0, 6000) })), { role: "user", content: first }];
-  const actions = [], steps = [];
-  const finish = (reply) => ({ reply, actions, steps, files: cat.attached.map((a) => ({ n: a.n, file_id: a.file_id, name: a.name })) });
+  const actions = [], steps = [], usage = {}, model = cat.model || ai.model;
+  const finish = (reply) => {
+    if (Object.keys(usage).length) tx((sql) => logUsage(sql, { user_id: userOf(sql)?.id, via: via || "chat", model, usage }));
+    return { reply, actions, steps, files: cat.attached.map((a) => ({ n: a.n, file_id: a.file_id, name: a.name })), usage: { ...usage, model, cost: Math.round(costOf(model, usage) * 10000) / 10000 } };
+  };
   for (let turn = 0; turn < 20; turn++) {
     let res;
-    try { res = await ai.turn({ system, messages, tools }); } catch (e) { return finish(ai.explain ? ai.explain(e) : "Something went wrong talking to Claude."); }
+    try { res = await ai.turn({ system, messages, tools, model: cat.model || undefined, effort: cat.effort }); addUsage(usage, res.usage); } catch (e) { return finish(ai.explain ? ai.explain(e) : "Something went wrong talking to Claude."); }
     if (res.stop_reason === "refusal") return finish("I can't help with that request.");
     const calls = res.content.filter((b) => b.type === "tool_use");
     if (res.stop_reason !== "tool_use" || !calls.length) return finish(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim() || "Done.");

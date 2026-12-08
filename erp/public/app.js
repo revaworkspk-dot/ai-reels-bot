@@ -84,7 +84,7 @@ function assistant() {
       for (const f of sending) ids.push((await upload(await shrink(f))).id);
       if (sending.length) wait.textContent = "Reading and working…";
       const r = await api("POST", "assistant", { text, history, files: ids, entity: state.entity || undefined });
-      wait.remove(); say("assistant", r.reply);
+      wait.remove(); say("assistant", r.reply, r.usage?.cost != null ? $("span", { className: "cost", textContent: `About US$${r.usage.cost < 0.01 ? r.usage.cost.toFixed(4) : r.usage.cost.toFixed(2)} of AI use` }) : null);
       for (const s of r.steps || []) chat.append(stepCard(s));
       chat.scrollTop = chat.scrollHeight;
       const sent = sending.length ? `${text || "File these."}\n(attached: ${(r.files || []).map((f) => `${f.name}, Desk file ${f.file_id}`).join("; ")})` : text;

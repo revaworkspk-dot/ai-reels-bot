@@ -170,3 +170,23 @@ test("without the AI key the chat says so and keeps nothing", async () => {
   const out = await runAssistant({ tx: (fn) => fn(w.sql), userOf: () => w.owner, text: "hi", files: [put(w, w.owner)], opts: w.opts, ai: null });
   assert.match(out.reply, /not connected/); assert.deepEqual(out.steps, []);
 });
+
+test("cost: the owners' model and effort are used, every request's cost is kept and shown", async () => {
+  const w = world(), { owner, call } = w;
+  call(owner, "PUT", "settings", { entity: "*", key: "ai.model", value: "claude-haiku-5-5" });
+  const asks = [];
+  const usage = { input_tokens: 1000, output_tokens: 200, cache_read_input_tokens: 8000, cache_creation_input_tokens: 0 };
+  const out = await runAssistant({ tx: (fn) => fn(w.sql), userOf: () => owner, text: "hi", opts: w.opts, ai: { model: "claude-opus-5-5", turn: async (req) => { asks.push(req);
+    return { stop_reason: "end_turn", content: [{ type: "text", text: "Hello." }], usage }; } } });
+  assert.equal(asks[0].model, "claude-haiku-5-5"); assert.equal(asks[0].effort, "low");
+  assert.ok(asks[0].tools.some((t) => t.name === "file_document")); // same tool list with or without attachments, so the cache is shared
+  // Haiku: 1000 x 0.10 + 200 x 0.50 + 8000 x 0.01 per million = US$0.00028
+  assert.equal(out.usage.cost, 0.0003); assert.equal(out.usage.model, "claude-haiku-5-5");
+  const spend = call(owner, "GET", "ai-spend");
+  assert.equal(spend.today.n, 1); assert.ok(Math.abs(spend.today.c - 0.00028) < 1e-9); assert.equal(spend.by[0].via, "chat");
+  // an unknown model in the settings is ignored: the Worker's default is used
+  call(owner, "PUT", "settings", { entity: "*", key: "ai.model", value: "something-else" });
+  await runAssistant({ tx: (fn) => fn(w.sql), userOf: () => owner, text: "hi", opts: w.opts, ai: { model: "claude-opus-5-5", turn: async (req) => { asks.push(req); return { stop_reason: "end_turn", content: [{ type: "text", text: "x" }], usage }; } } });
+  assert.equal(asks[1].model, undefined);
+  assert.equal(call(owner, "GET", "me").ai_effort, "low");
+});

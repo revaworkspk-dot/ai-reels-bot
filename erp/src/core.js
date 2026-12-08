@@ -76,6 +76,8 @@ CREATE TABLE IF NOT EXISTS chat_steps (id INTEGER PRIMARY KEY AUTOINCREMENT, use
   first_event INTEGER NOT NULL, last_event INTEGER NOT NULL, result TEXT, created_at TEXT, undone_at TEXT, undone_by INTEGER);
 CREATE TABLE IF NOT EXISTS mail_in (id INTEGER PRIMARY KEY AUTOINCREMENT, message_key TEXT UNIQUE NOT NULL, from_addr TEXT, subject TEXT, user_id INTEGER,
   status TEXT NOT NULL, note TEXT, reply TEXT, files INTEGER NOT NULL DEFAULT 0, steps INTEGER NOT NULL DEFAULT 0, created_at TEXT, done_at TEXT);
+CREATE TABLE IF NOT EXISTS ai_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, user_id INTEGER, via TEXT NOT NULL, model TEXT,
+  input_tokens INTEGER, output_tokens INTEGER, cache_read INTEGER, cache_write INTEGER, cost REAL NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS deals_stage ON deals (pipeline, stage);
 CREATE INDEX IF NOT EXISTS activities_deal ON activities (deal_id, id);
 CREATE INDEX IF NOT EXISTS events_record ON events (resource, record_id, id);
@@ -145,7 +147,7 @@ const AI = {};          // ai job kind -> { build(kit, job) -> request, apply(ki
 const INTAKE = {};      // document type -> { label, hint, fields, area, apply(kit, { file, fields, entity, confidence, summary }) -> { summary, links } }
 const PUBLIC = {};      // link kind -> { fn(kit, link, req), area }
 const CONNECTORS = {};  // outbox kind -> { label, needs: [env names], about }  (the sending itself is in src/connectors.js)
-const EXPORT_TABLES = ["users", "companies", "contacts", "tasks", "dated_items", "templates", "files", "deals", "activities", "proposals", "events", "settings", "chat_steps",
+const EXPORT_TABLES = ["users", "companies", "contacts", "tasks", "dated_items", "templates", "files", "deals", "activities", "proposals", "events", "settings", "chat_steps", "ai_usage",
   "playbooks", "playbook_runs", "agent_runs", "blobs", "ai_jobs", "outbox"];
 for (const d of Object.values(RESOURCES)) d.area ??= "core";
 for (const mod of MODULES) {
@@ -779,7 +781,7 @@ export function handle(sql, user, req, opts = {}) {
   function route() {
     if (name === "me") return ok({ user: publicUser(user), entities: mine, roles: ROLES, areas: kit.areas, all_areas: AREAS, ai: kit.ai.on, test: kit.test || undefined,
       intake: Object.entries(INTAKE).map(([k, t]) => ({ id: k, label: t.label })), actions: Object.entries(EXEC).map(([k, e]) => ({ kind: k, label: e.label || k, area: e.area, auto: modeFor(kit, k), chat: modeFor(aiKitFor(sql, opts), k), outward: isOutward(k) })),
-      chat_mode: kit.setting("*", "auto.chat", "internal"), email_mode: kit.setting("*", "auto.email", "internal") });
+      chat_mode: kit.setting("*", "auto.chat", "internal"), ai_model: kit.setting("*", "ai.model", null), ai_effort: kit.setting("*", "ai.effort", "low"), email_mode: kit.setting("*", "auto.email", "internal") });
 
     if (name === "users") {
       if (m === "GET") return ok({ users: sql.all("SELECT * FROM users ORDER BY agent_key IS NOT NULL, name").map(publicUser) });
@@ -937,6 +939,12 @@ export function handle(sql, user, req, opts = {}) {
     if (name === "mail-in" && m === "GET") { // emails sent to the Desk: what came in, from whom, and what happened
       const mineOnly = !kit.can("owner", "manager");
       return ok({ mail: sql.all(`SELECT id, from_addr, subject, user_id, status, note, files, steps, created_at, done_at FROM mail_in${mineOnly ? " WHERE user_id = ?" : ""} ORDER BY id DESC LIMIT 100`, ...(mineOnly ? [user.id] : [])) });
+    }
+
+    if (name === "ai-spend" && m === "GET") { // what the AI cost (list prices, US$): today, this month, by where it was used
+      const since = (d) => sql.all("SELECT COALESCE(SUM(cost), 0) AS c, COUNT(*) AS n FROM ai_usage WHERE at >= ?", d)[0];
+      return ok({ today: since(kit.today), month: since(kit.today.slice(0, 8) + "01"), model: kit.setting("*", "ai.model", null), effort: kit.setting("*", "ai.effort", "low"),
+        by: sql.all("SELECT via, model, COUNT(*) AS n, ROUND(SUM(cost), 4) AS cost FROM ai_usage WHERE at >= ? GROUP BY via, model ORDER BY cost DESC", kit.today.slice(0, 8) + "01") });
     }
 
     if (name === "jobs" && m === "GET") {
