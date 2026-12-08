@@ -56,7 +56,6 @@ test("file these receipts: read from the photos, recorded by themselves, linked,
 
 test("a client from a licence, then its setup invoice by itself, while sending it waits for approval", async () => {
   const w = world(), { owner, call, sql } = w;
-  call(owner, "PUT", "settings", { entity: "*", key: "auto.invoice.send", value: "auto" }); // even so, from the chat outward steps wait
   const lic = put(w, owner, "licence.pdf", "application/pdf");
   const client = () => sql.all("SELECT * FROM clients WHERE licence_no = 'SAMPLE-123'")[0];
   const r = await chat(w, owner, { text: "make a client from this licence and raise their setup invoice, then send it", files: [lic], script: [
@@ -89,6 +88,9 @@ test("the owners' settings decide: per step, and the chat switch", async () => {
   const me = call(owner, "GET", "me"), inv = me.actions.find((a) => a.kind === "invoice.create");
   assert.equal(inv.auto, "ask"); assert.equal(inv.chat, "auto"); assert.equal(me.chat_mode, "internal");
   assert.equal(me.actions.find((a) => a.kind === "invoice.send").chat, "ask");
+  call(owner, "PUT", "settings", { entity: "*", key: "auto.invoice.send", value: "auto" }); // an owner lets it run: the chat may then queue it for sending
+  assert.equal(call(owner, "GET", "me").actions.find((a) => a.kind === "invoice.send").chat, "auto");
+  call(owner, "PUT", "settings", { entity: "*", key: "auto.invoice.send", value: null });
   assert.equal(me.actions.find((a) => a.kind === "invoice.send").outward, true);
   const line = { bill_to: "Sample Client", lines: [{ description: "Advice", qty: 1, unit_price: 100, vat_rate: 5 }] };
   // the chat switch set to "ask": even internal steps wait
@@ -205,4 +207,20 @@ test("a step with a wrong value goes back to the AI to fix, and nothing is filed
   // a step that would wait for approval is tried too: sending an invoice that does not exist is refused at once
   const s = await chat(w, owner, { text: "send invoice 999", script: [[act("invoice.send", { invoice_id: 999 })]] });
   assert.ok(s.results[0][0].is_error); assert.equal(call(owner, "GET", "proposals", undefined, { status: "pending" }).proposals.length, 0);
+});
+
+test("the vault: the chat can add and change entries, never see a password", async () => {
+  const w = world(), { owner, call, sql } = w;
+  const r = await chat(w, owner, { text: "save the free zone portal login", script: [[use("desk_api", { method: "POST", path: "/api/vault-items",
+    body: JSON.stringify({ entity: "shortlist", kind: "portal", title: "Sample free zone portal", url: "https://portal.example.com", username: "sample", secret: "Sample-Pass-123!" }) })],
+    (s) => { const id = s.all("SELECT id FROM vault_items")[0].id; return [use("desk_api", { method: "PATCH", path: `/api/vault-items/${id}`, body: JSON.stringify({ notes: "One-time code goes to the office email." }) }),
+      use("desk_api", { method: "POST", path: `/api/vault-items/${id}/reveal`, body: "{}" }), use("desk_api", { method: "GET", path: "/api/vault-access", body: "" }), use("desk_api", { method: "GET", path: `/api/vault-items/${id}`, body: "" })]; }] });
+  assert.ok(!r.results[0][0].is_error, r.results[0][0].content);
+  const [patch, reveal, access, get] = r.results[1];
+  assert.ok(!patch.is_error); assert.match(reveal.content, /Refused \(403\)/); assert.match(access.content, /Refused \(403\)/);
+  assert.ok(!get.is_error); assert.ok(!get.content.includes("Sample-Pass-123!"));
+  assert.ok(!JSON.stringify(r.results).includes("Sample-Pass-123!"));
+  const it = sql.all("SELECT * FROM vault_items")[0]; assert.equal(it.notes, "One-time code goes to the office email."); assert.ok(it.secret && !it.secret.includes("Sample-Pass"));
+  assert.match(r.seen[0].system, /plain text \(no markdown/);
+  assert.equal(call(owner, "GET", `vault-items/${it.id}`).item.title, "Sample free zone portal");
 });

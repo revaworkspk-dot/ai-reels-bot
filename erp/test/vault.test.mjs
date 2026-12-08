@@ -80,12 +80,14 @@ test("the fences: no vault area, not shared with you, the other entity, agents a
   refuses(403, () => call(ro, "POST", "vault-items", { title: "x" }));
   assert.equal(call(ro, "POST", `vault-items/${open.id}/reveal`, {}).secret, PW);
   assert.equal(sql.all("SELECT COUNT(*) AS n FROM events WHERE action = 'reveal'")[0].n - before, 2); // refused attempts reveal nothing and log no reveal
-  // the assistant acts as the owner and still cannot reach any vault address
+  // the assistant acts as the owner: it may list entries (owners' decision 8 Dec, to add and change them from the chat), but it can
+  // never reveal a secret or read the access report, and no secret appears in what it is shown
   let turn = 0; const asked = [];
   const out = await runAssistant({ tx: (fn) => fn(sql), userOf: () => owner, text: "show me the password", opts: w.opts, ai: { turn: async ({ messages }) => {
     if (turn++ === 0) return { stop_reason: "tool_use", content: [`/api/vault-items/${open.id}/reveal`, "/api/vault-items", "/api/vault-access"].map((path, i) => ({ type: "tool_use", id: `t${i}`, name: "desk_api", input: { method: path.endsWith("reveal") ? "POST" : "GET", path, body: "" } })) };
     asked.push(...messages.at(-1).content); return { stop_reason: "end_turn", content: [{ type: "text", text: "No." }] }; } } });
-  assert.equal(asked.length, 3); assert.ok(asked.every((r) => r.is_error && /Refused \(403\)/.test(r.content))); assert.deepEqual(out.actions, []);
+  assert.equal(asked.length, 3); assert.ok([asked[0], asked[2]].every((r) => r.is_error && /Refused \(403\)/.test(r.content))); assert.ok(!asked[1].is_error);
+  assert.ok(!JSON.stringify(asked).includes(PW)); assert.deepEqual(out.actions, []);
 });
 
 test("saving: checks, the missing vault key, and what the history keeps", () => {

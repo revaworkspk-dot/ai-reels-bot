@@ -1,7 +1,8 @@
 // Vault: shared logins, portal accounts, API keys and secure notes, plus the document library.
 // Rules this file keeps: a secret is sealed (kit.seal) before it is stored; no list, sheet, search result, task, proposal or history
 // line ever carries one; the only way out is `reveal`, which checks who is asking and writes a history line. Every address starts
-// with "vault" because the assistant is barred from those (see jobs.js). History lines are written here, not by the kernel's generic
+// with "vault": the assistant may list, add and change items (owners' decision 8 Dec) but is barred from reveal, rekey and the
+// access report (see jobs.js). History lines are written here, not by the kernel's generic
 // resource code, so they hold the names of the fields that changed and nothing else.
 const KINDS = ["login", "portal", "api_key", "note"];
 const KIND_LABEL = { login: "Login", portal: "Portal", api_key: "API key", note: "Secure note" };

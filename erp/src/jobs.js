@@ -105,7 +105,8 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     `How to act:\n1. file_document: for an attached document of a known type, read it and file it. This does the standard filing (records the expense or bill, matches a payment to its invoice, opens or updates the client from a licence, tracks expiry dates) and links the document. Use it once per document.\n` +
     `2. desk_act: every other change (raise an invoice, add a client, a contact, a task, send an invoice). It goes through the owners' automation rules: some steps run at once, others wait for approval. Anything a client or the public would see always waits for approval; say so plainly. Set confidence to how sure you are of the values (1 when the person told you exactly).\n` +
     `3. desk_api: read anything, and make small changes the person asks for to existing records (PATCH, or POST to an action such as /api/invoices/<id>/send). New records go through desk_act, not desk_api.\n` +
-    `Finish with a short plain answer: what you did, what waits for approval, and anything the person should check. The screen shows links and Undo for each step, so do not paste addresses.\n\n` +
+    `Vault (logins, portal accounts, API keys, secure notes): GET /api/vault-items, POST /api/vault-items {entity, kind: login|portal|api_key|note, title, url, username, secret, notes, client_id, client_name, otp_note, shared_with}, PATCH /api/vault-items/<id>. You can save a password the person gives you, but you can never see a stored one; never repeat a password in your answer.\n` +
+    `Finish with a short answer in plain text (no markdown, no asterisks or headings): what you did, what waits for approval, and anything the person should check. The screen shows links and Undo for each step, so do not paste addresses.\n\n` +
     `Steps for desk_act (kind: what it does):\n${acts}\nFor record.create, "resource" is one of: ${cat.registers.join(", ")}.\n\n` +
     (docs ? `Document types for file_document:\n${docs}\n\n` : "") +
     `Addresses for desk_api: GET /api/<resource>?q=&entity=&<filter>= lists; GET /api/<resource>/<id>; PATCH /api/<resource>/<id> changes.\nResources and their fields:\n${cat.res}\n\n` +
@@ -164,7 +165,10 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     if (c.name !== "desk_api") throw new HttpError(400, "Unknown tool");
     const { method, path, body } = i, url = new URL(path, "https://desk.local"), name = url.pathname.split("/")[2] || "";
     if (!url.pathname.startsWith("/api/") || !["GET", "POST", "PATCH"].includes(method)) throw new HttpError(400, "Only GET, POST and PATCH on /api/ are available");
-    if (/^\/api\/(export|seed|reset|upload|blobs|assistant|vault|chat-steps|settings|users)/.test(url.pathname) && method !== "GET" || /^\/api\/(export|blobs|vault)/.test(url.pathname)) throw new HttpError(403, "That part is not available to the assistant");
+    // The vault is open to the chat for listing, adding and changing entries (its own fences apply); never for showing a secret,
+    // re-sealing or the access report, so no stored password ever reaches the AI.
+    const vaultOk = /^\/api\/vault-items(\/\d+)?\/?$/.test(url.pathname) || (method === "GET" && /^\/api\/vault-documents(\/\d+)?\/?$/.test(url.pathname));
+    if (!vaultOk && (/^\/api\/(export|seed|reset|upload|blobs|assistant|vault|chat-steps|settings|users)/.test(url.pathname) && method !== "GET" || /^\/api\/(export|blobs|vault)/.test(url.pathname))) throw new HttpError(403, "That part is not available to the assistant");
     if (method === "POST" && /^\/api\/[\w-]+$/.test(url.pathname.replace(/\/$/, "")) && (REGISTRY.RESOURCES[name] || name === "deals")) throw new HttpError(400, "New records go through desk_act (record.create, or the matching step), so the owners' automation rules apply");
     const req = { method, path: url.pathname.replace(/\/$/, ""), query: Object.fromEntries(url.searchParams), body: body ? JSON.parse(body) : {} };
     if (method === "GET") return tx((sql) => handle(sql, userOf(sql), req, opts)).data;

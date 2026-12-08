@@ -10,7 +10,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (100 pass).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (102 pass).
 - Ask the Desk with attachments (8 Dec): attach (or drop, or paste) up to 10 photos, PDFs or screenshots with a message, e.g.
   "file these receipts", "make a client from this licence and raise their setup invoice". Claude reads them and works through three
   tools: `file_document` (the same filing as the Inbox: receipts, bills, payment proofs matched to invoices, licences, passports...),
@@ -40,6 +40,10 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   claude-opus-5-5 default / claude-sonnet-5-5 / claude-haiku-5-5, `ai.effort`); the choice also applies to document reading jobs.
   Every request's cost at list prices goes to `ai_usage` (`src/models.js` has the price table); Automation > Queue shows today /
   this month by use and model, and each chat answer shows its own cost.
+- Loosened (8 Dec, owners want the least human intervention): the chat may list, add and change vault entries through the vault's
+  own addresses (never reveal, rekey or the access report; a stored password never reaches the AI; Undo does not remove vault entries).
+  Outward steps from the chat run by themselves when an owner has explicitly set that step to "Let it run" (default still ask first).
+  Every chat step is tried before it is filed; a step that cannot work goes back to the AI with the reason. Answers are plain text.
 - Next: WhatsApp (staff only, Meta WhatsApp Cloud API; needs a Meta Business app, a dedicated number and keys as GitHub secrets).
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,

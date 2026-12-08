@@ -499,7 +499,7 @@ function chatResource(name) {
   if (!def || def.area === "vault" || ["files", "playbooks", "templates"].includes(name)) fail(400, `Records of "${name}" cannot be added this way`);
   return def;
 }
-/** Anything a client or the public would see (messages, posts, sending an invoice, reminders). From the chat these always wait for a decision. */
+/** Anything a client or the public would see (messages, posts, sending an invoice, reminders). From the chat these wait for a decision unless an owner explicitly set the step to run by itself. */
 export const isOutward = (kind) => !!EXEC[kind]?.outward || /^(message|post|reel)\.|\.(send|reminder|message|publish)$/.test(kind);
 /** Internal record-keeping a person may ask for in the chat; it runs at once unless the owners set that step to "ask first". Modules add kinds with `chat: true`. */
 const CHAT_SAFE = new Set(["task.create", "dated-item.create", "contact.create", "company.create", "deal.create", "deal.note", "record.create"]);
@@ -508,7 +508,8 @@ export function modeFor(kit, kind) {
   const ex = EXEC[kind]; if (!ex) return "ask";
   const set = kit.setting("*", `auto.${kind}`, null), base = set || (ex.auto ? "auto" : "ask");
   if (!kit.chat) return base;
-  if (isOutward(kind) || kit.setting("*", "auto.chat", "internal") === "ask" || (kit.via === "email" && kit.setting("*", "auto.email", "internal") === "ask")) return "ask";
+  if (kit.setting("*", "auto.chat", "internal") === "ask" || (kit.via === "email" && kit.setting("*", "auto.email", "internal") === "ask")) return "ask";
+  if (isOutward(kind)) return set === "auto" ? "auto" : "ask"; // outward: only when an owner has explicitly let that step run by itself
   return set || (CHAT_SAFE.has(kind) || ex.chat ? "auto" : base);
 }
 /** Public wording rules, checked before anything written by an agent is shown or sent. ATC is an introducer only. */
