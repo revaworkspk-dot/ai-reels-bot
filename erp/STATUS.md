@@ -17,9 +17,13 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   website enquiry intake and a private form address, message writer with WhatsApp / email links and starter templates
   (nothing is sent by the Desk), reports: funnel, win rate, sources, owners, lost reasons; AI lead scoring and follow-up
   drafts that wait for approval; agents Lead chaser, Follow-up writer, Weekly digest). Phone-width fix in `public/views/sales.css`.
+- People (HR) department: complete (8 Dec). Staff records with passport / visa / Emirates ID / labour card dates (feed Expiries),
+  leave with working and calendar days and an estimated balance, owners-only pay and end-of-service estimate, payroll register
+  (draft > approved > paid, CSV), hiring board + openings, onboarding / offboarding checklists, People agent, CV and staff-document intake.
+  Screens: Overview, People, Leave, Documents, Hiring, Payroll (owners only).
 
 ## Partly built (stopped mid-way to save usage)
-`src/modules/` + `public/views/` + `test/` for **clients, hr, marketing**. Each file was being written by
+`src/modules/` + `public/views/` + `test/` for **clients, marketing**. Each file was being written by
 its own builder; check each against MODULES.md and finish it. Owner's order of value: clients next
 (photos of receipts and licences filed by the AI), then sales, hr, marketing.
 
