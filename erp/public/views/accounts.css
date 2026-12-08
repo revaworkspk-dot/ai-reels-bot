@@ -26,5 +26,3 @@
   .sheet { border: 0; padding: 0; max-width: none; margin: 0; font-size: 12.5px; } .sheet .tablewrap { overflow: visible; } .sheet table { font-size: 12px; } .sheet tr { break-inside: avoid; }
   .sheet-totals, .sheet-foot { break-inside: avoid; }
 }
-/* Kernel gap: on phones the shell column grows to its widest table. Until app.css uses minmax(0, 1fr) there, keep it to the screen. */
-@media (max-width: 900px) { #shell { grid-template-columns: minmax(0, 1fr); } }

@@ -30,9 +30,13 @@ export default { id: "automation", label: "Automation", group: "System", tabs: {
           btn(a.enabled ? "Switch off" : "Switch on", act(() => api("PATCH", `agents/${a.id}`, { enabled: !a.enabled })), a.enabled ? "no small" : "ghost small")]), "No agents are installed.")];
   },
   Autonomy: async () => {
-    const owner = can("owner"), acts = state.me.actions;
+    const owner = can("owner"), acts = state.me.actions, chatAsk = state.me.chat_mode === "ask";
+    const mode = (m) => tag(m === "auto" ? "by itself" : "ask first", m === "auto" ? "green" : "gold");
     return [head("What the Desk may do by itself"), note("“By itself” means the agents and the AI reader carry the step out at once and list it under Activity. “Ask first” puts it in Approvals. Anything a client or the public would see should stay on “Ask first” until you trust it."),
-      table([{ label: "Step", get: (a) => a.label }, { label: "Area", get: (a) => a.area === "core" ? "Shared" : label(a.area) }, { label: "Now", get: (a) => tag(a.auto === "auto" ? "by itself" : "ask first", a.auto === "auto" ? "green" : "gold") },
+      section("Ask the Desk (the chat)", [note(chatAsk ? "Everything the chat does from a request or an attached document waits in Approvals."
+        : "When someone asks in the chat (for example with receipts or a licence attached), internal record-keeping runs at once unless you set that step to “Ask first” below. Anything a client or the public would see always waits for approval. Every step can be undone from the chat."),
+        owner && btn(chatAsk ? "Let the chat do internal record-keeping" : "Make the chat ask first for everything", act(async () => { await api("PUT", "settings", { entity: "*", key: "auto.chat", value: chatAsk ? "internal" : "ask" }); state.me = await api("GET", "me"); }), "ghost small")]),
+      table([{ label: "Step", get: (a) => a.label }, { label: "Area", get: (a) => a.area === "core" ? "Shared" : label(a.area) }, { label: "Agents and reader", get: (a) => mode(a.auto) }, { label: "From the chat", get: (a) => mode(a.chat) },
         { label: "", get: (a) => owner && btn(a.auto === "auto" ? "Ask first" : "Let it run", act(async () => { await api("PUT", "settings", { entity: "*", key: `auto.${a.kind}`, value: a.auto === "auto" ? "ask" : "auto" }); state.me = await api("GET", "me"); }), "ghost small") }], acts)];
   },
   Playbooks: async () => {

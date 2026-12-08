@@ -1,6 +1,6 @@
 // The slow work: asking Claude, and sending things out. Runs outside the request, a few items at a time.
 // `tx(fn)` runs fn(sql) inside one database transaction; the waiting on Claude or on the network happens between transactions.
-import { REGISTRY, makeKit, houseUser, handle, getBlob, HttpError } from "./core.js";
+import { REGISTRY, makeKit, houseUser, handle, getBlob, HttpError, chatCatalogue, chatAttach, chatStep, chatAct, chatFile } from "./core.js";
 import { SENDERS } from "./connectors.js";
 
 const now = () => new Date().toISOString();
@@ -14,6 +14,7 @@ function blocks(sql, content) {
     if (!c.blob) return c;
     const b = getBlob(sql, c.blob); if (!b) return { type: "text", text: "(a file that was attached is no longer stored)" };
     if (b.mime === "application/pdf") return { type: "document", source: { type: "base64", media_type: b.mime, data: b64(b.bytes) } };
+    if (b.mime.startsWith("image/") && b.bytes.length > 5_000_000) return { type: "text", text: `(the picture "${b.name}" is too large to read: send a smaller photo)` };
     if (b.mime.startsWith("image/")) return { type: "image", source: { type: "base64", media_type: b.mime, data: b64(b.bytes) } };
     return { type: "text", text: `File "${b.name}":\n${new TextDecoder().decode(b.bytes).slice(0, 200000)}` };
   });
@@ -69,48 +70,91 @@ export async function runOutbox({ tx, env, limit = 10 }) {
   }
 }
 
-/** "Ask the Desk": Claude works through the same API as the screen, as the signed-in person, so it can do nothing they cannot. */
-export async function runAssistant({ tx, ai, userOf, history = [], text, opts = {} }) {
-  if (!ai) return { reply: "The AI key is not connected yet, so I cannot answer. Everything else in the Desk works.", actions: [] };
-  const catalogue = tx((sql) => {
+/** "Ask the Desk": Claude works for the signed-in person and can do nothing they cannot. It reads attached photos, PDFs and screenshots,
+ *  files them (file_document), does the work through the owners' automation rules (desk_act) and looks things up (desk_api).
+ *  Every change is kept as a step with links and an Undo, returned in `steps`. */
+export async function runAssistant({ tx, ai, userOf, history = [], text, files = [], entity, opts = {} }) {
+  if (!ai) return { reply: "The AI key is not connected yet, so I cannot answer. Everything else in the Desk works.", actions: [], steps: [] };
+  const cat = tx((sql) => {
     const u = userOf(sql); if (!u) throw new HttpError(403, "You are not on the list of people who may use this system.");
-    const kit = makeKit(sql, u, opts);
+    const kit = makeKit(sql, u, opts), c = chatCatalogue(sql, u, opts);
     const res = Object.entries(REGISTRY.RESOURCES).filter(([, d]) => kit.has(d.area)).map(([n, d]) => `${n}: ${d.fields.join(", ")}${d.required ? ` (needs ${d.required.join(", ")})` : ""}`).join("\n");
-    const pipes = Object.entries(REGISTRY.MODULES.length ? kit.PIPELINES : kit.PIPELINES).filter(([, p]) => kit.has(p.area) && kit.mine.includes(p.entity)).map(([k, p]) => `${k} (${p.entity}): ${p.stages.join(" > ")}; closed: ${p.closed.join(", ")}`).join("\n");
-    return { res, pipes, routes: Object.entries(REGISTRY.ROUTES).filter(([, r]) => kit.has(r.area)).map(([n]) => n).join(", "), who: `${u.name} (${u.role})`, today: kit.today, entities: kit.mine.join(", ") };
+    const pipes = Object.entries(kit.PIPELINES).filter(([, p]) => kit.has(p.area) && kit.mine.includes(p.entity)).map(([k, p]) => `${k} (${p.entity}): ${p.stages.join(" > ")}; closed: ${p.closed.join(", ")}`).join("\n");
+    const attached = chatAttach(sql, u, files, { entity, note: text }, opts);
+    return { ...c, attached, res, pipes, routes: Object.entries(REGISTRY.ROUTES).filter(([, r]) => kit.has(r.area)).map(([n]) => n).join(", "), who: `${u.name} (${u.role})`, readonly: u.role === "readonly",
+      today: kit.today, entities: kit.mine.join(", "), content: blocks(sql, attached.flatMap((a) => [{ type: "text", text: `Attachment ${a.n}: "${a.name}" (Desk file ${a.file_id})` }, { blob: a.blob_id }])) };
   });
+  const acts = cat.actions.map((a) => `- ${a.kind}: ${a.label}${a.area !== "core" ? ` [${a.area}]` : ""}. ${a.mode === "auto" ? "Runs at once." : "Waits for an owner or manager to approve."}${a.payload ? ` Payload: ${a.payload}` : ""}`).join("\n");
+  const docs = cat.docs.map((d) => `- ${d.id}: ${d.label}. ${d.hint || ""} Fields: ${d.fields.join(", ")}`).join("\n");
   const system = `You are the assistant inside "the Desk", the internal system of Shortlist (UAE company setup, structuring, compliance) and Africa Trade Connect (ATC, a trade-introduction desk; ATC is an introducer only: never write "financing", "loans" or "capital" in anything a client could read).\n` +
-    `You act for ${catalogue.who}. Today is ${catalogue.today}. Their entities: ${catalogue.entities}.\n` +
-    `Use the desk_api tool to read and change records; it is the same API the screen uses and enforces the person's permissions. Look things up before answering; never invent a record. ` +
-    `Do what is asked without asking for confirmation when the request is clear; ask only when a needed fact is missing. Deleting is not available to you. Answer in a few plain sentences; say exactly what you changed.\n\n` +
-    `Addresses: GET /api/<resource>?q=&entity=&<filter>= lists; GET /api/<resource>/<id>; POST /api/<resource> creates; PATCH /api/<resource>/<id> changes.\nResources and their fields:\n${catalogue.res}\n\n` +
-    `Pipelines (GET /api/deals?pipeline=&open=1, POST /api/deals {pipeline,title,...,data:{}}, POST /api/deals/<id>/move {stage,lost_reason}, POST /api/deals/<id>/activities {kind,text}):\n${catalogue.pipes}\n\n` +
-    `Also: GET /api/due?days=30, GET /api/dashboard, GET /api/search?q=, GET /api/proposals?status=pending, POST /api/proposals/<id>/approve. Other areas: ${catalogue.routes}.`;
+    `You act for ${cat.who}. Today is ${cat.today}. Their entities: ${cat.entities}.${cat.readonly ? " They may only read, so do not try to change anything." : ""}\n` +
+    `People send you requests in plain words, often with photos, PDFs or screenshots attached (receipts, supplier bills, bank transfer proofs, trade licences, passports, screenshots of other systems). Read each attachment carefully and do the work with little back-and-forth: ` +
+    `look things up first so you never make duplicates, then act. Never invent a value you cannot see; leave it out. Ask only when a fact you need is missing and cannot be found. Deleting is not available to you.\n\n` +
+    `How to act:\n1. file_document: for an attached document of a known type, read it and file it. This does the standard filing (records the expense or bill, matches a payment to its invoice, opens or updates the client from a licence, tracks expiry dates) and links the document. Use it once per document.\n` +
+    `2. desk_act: every other change (raise an invoice, add a client, a contact, a task, send an invoice). It goes through the owners' automation rules: some steps run at once, others wait for approval. Anything a client or the public would see always waits for approval; say so plainly. Set confidence to how sure you are of the values (1 when the person told you exactly).\n` +
+    `3. desk_api: read anything, and make small changes the person asks for to existing records (PATCH, or POST to an action such as /api/invoices/<id>/send). New records go through desk_act, not desk_api.\n` +
+    `Finish with a short plain answer: what you did, what waits for approval, and anything the person should check. The screen shows links and Undo for each step, so do not paste addresses.\n\n` +
+    `Steps for desk_act (kind: what it does):\n${acts}\nFor record.create, "resource" is one of: ${cat.registers.join(", ")}.\n\n` +
+    (docs ? `Document types for file_document:\n${docs}\n\n` : "") +
+    `Addresses for desk_api: GET /api/<resource>?q=&entity=&<filter>= lists; GET /api/<resource>/<id>; PATCH /api/<resource>/<id> changes.\nResources and their fields:\n${cat.res}\n\n` +
+    `Pipelines (GET /api/deals?pipeline=&open=1, POST /api/deals/<id>/move {stage,lost_reason}, POST /api/deals/<id>/activities {kind,text}):\n${cat.pipes}\n\n` +
+    `Also: GET /api/due?days=30, GET /api/dashboard, GET /api/search?q=, GET /api/proposals?status=pending, POST /api/proposals/<id>/approve. Other areas: ${cat.routes}.`;
+  const entities = ["shortlist", "atc"];
   const tools = [{ name: "desk_api", description: "Call the Desk's own API as the signed-in person. Returns the JSON answer (long lists are cut).", strict: true,
     input_schema: { type: "object", additionalProperties: false, required: ["method", "path", "body"], properties: { method: { type: "string", enum: ["GET", "POST", "PATCH"] },
-      path: { type: "string", description: "Starts with /api/ and may carry a query string" }, body: { type: "string", description: "JSON text for POST and PATCH; empty string for GET" } } } }];
-  const messages = [...history.filter((h) => ["user", "assistant"].includes(h.role) && typeof h.content === "string").slice(-12).map((h) => ({ role: h.role, content: h.content.slice(0, 6000) })), { role: "user", content: String(text).slice(0, 6000) }];
-  const actions = [];
-  for (let turn = 0; turn < 14; turn++) {
+      path: { type: "string", description: "Starts with /api/ and may carry a query string" }, body: { type: "string", description: "JSON text for POST and PATCH; empty string for GET" } } } },
+  { name: "desk_act", description: "Do one step through the owners' automation rules. Returns whether it ran at once or waits for approval.", strict: true,
+    input_schema: { type: "object", additionalProperties: false, required: ["entity", "kind", "title", "body", "payload", "confidence", "attachment"], properties: {
+      entity: { type: "string", enum: entities }, kind: { type: "string", enum: cat.actions.map((a) => a.kind) }, title: { type: "string", description: "One line a person would recognise, e.g. 'Setup invoice for Sample Trading FZ-LLC'" },
+      body: { type: "string", description: "Anything the approver should know; empty if nothing" }, payload: { type: "string", description: "JSON object text with the step's details" },
+      confidence: { type: "number", description: "0 to 1" }, attachment: { type: "integer", description: "The attachment this step comes from, or 0" } } } }];
+  if (cat.attached.length && cat.docs.length) tools.push({ name: "file_document", description: "File one attached document of a known type, with the values read from it.", strict: true,
+    input_schema: { type: "object", additionalProperties: false, required: ["attachment", "doc_type", "entity", "title", "summary", "confidence", "fields"], properties: {
+      attachment: { type: "integer" }, doc_type: { type: "string", enum: cat.docs.map((d) => d.id) }, entity: { type: "string", enum: entities },
+      title: { type: "string", description: "A short file name, e.g. 'Receipt - Sample Taxi - 2026-12-01'" }, summary: { type: "string", description: "One plain sentence on what it is" },
+      confidence: { type: "number", description: "0 to 1: how sure you are of the type and the values" }, fields: { type: "string", description: "JSON object text with the type's fields, copied exactly as printed; null for anything not visible. Dates YYYY-MM-DD, amounts as plain numbers." } } } });
+  const ask = String(text || "").trim() || (cat.attached.length ? "Read the attached files and file them." : "");
+  const first = cat.attached.length ? [...cat.content, { type: "text", text: ask.slice(0, 6000) }] : ask.slice(0, 6000);
+  const messages = [...history.filter((h) => ["user", "assistant"].includes(h.role) && typeof h.content === "string").slice(-12).map((h) => ({ role: h.role, content: h.content.slice(0, 6000) })), { role: "user", content: first }];
+  const actions = [], steps = [];
+  const finish = (reply) => ({ reply, actions, steps, files: cat.attached.map((a) => ({ n: a.n, file_id: a.file_id, name: a.name })) });
+  for (let turn = 0; turn < 20; turn++) {
     let res;
-    try { res = await ai.turn({ system, messages, tools }); } catch (e) { return { reply: ai.explain ? ai.explain(e) : "Something went wrong talking to Claude.", actions }; }
-    if (res.stop_reason === "refusal") return { reply: "I can't help with that request.", actions };
+    try { res = await ai.turn({ system, messages, tools }); } catch (e) { return finish(ai.explain ? ai.explain(e) : "Something went wrong talking to Claude."); }
+    if (res.stop_reason === "refusal") return finish("I can't help with that request.");
     const calls = res.content.filter((b) => b.type === "tool_use");
-    if (res.stop_reason !== "tool_use" || !calls.length) return { reply: res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim() || "Done.", actions };
+    if (res.stop_reason !== "tool_use" || !calls.length) return finish(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim() || "Done.");
     messages.push({ role: "assistant", content: res.content });
     const results = calls.map((c) => {
       let out, bad = false;
-      try {
-        const { method, path, body } = c.input, url = new URL(path, "https://desk.local");
-        if (!url.pathname.startsWith("/api/") || !["GET", "POST", "PATCH"].includes(method)) throw new HttpError(400, "Only GET, POST and PATCH on /api/ are available");
-        if (/^\/api\/(export|seed|reset|upload|blobs|assistant|vault)/.test(url.pathname)) throw new HttpError(403, "That part is not available to the assistant");
-        const r = tx((sql) => handle(sql, userOf(sql), { method, path: url.pathname.replace(/\/$/, ""), query: Object.fromEntries(url.searchParams), body: body ? JSON.parse(body) : {} }, opts));
-        out = JSON.stringify(r.data).slice(0, 12000);
-        if (method !== "GET") actions.push({ method, path: url.pathname });
-      } catch (e) { bad = true; out = e instanceof HttpError ? `Refused (${e.status}): ${e.message}` : `Error: ${String(e.message || e).slice(0, 300)}`; }
+      try { out = JSON.stringify(tool(c)).slice(0, 12000); }
+      catch (e) { bad = true; out = e instanceof HttpError ? `Refused (${e.status}): ${e.message}` : `Error: ${String(e.message || e).slice(0, 300)}`; }
       return { type: "tool_result", tool_use_id: c.id, content: out, ...(bad ? { is_error: true } : {}) };
     });
     messages.push({ role: "user", content: results });
   }
-  return { reply: "That took more steps than I am allowed in one go. Here is where I got to: ask me to continue.", actions };
+  return finish("That took more steps than I am allowed in one go. Here is where I got to: ask me to continue.");
+
+  function tool(c) {
+    const i = c.input || {};
+    if (c.name === "desk_act") return tx((sql) => { const u = userOf(sql);
+      const { out: p, step } = chatStep(sql, u, { title: String(i.title || i.kind).slice(0, 200), entity: i.entity }, () => chatAct(sql, u, i, cat.attached, opts));
+      if (step) steps.push(step);
+      return { proposal: p.id, status: p.status === "auto" ? "done" : p.status === "pending" ? "waiting for approval" : p.status, result: p.result, flags: p.flags }; });
+    if (c.name === "file_document") return tx((sql) => { const u = userOf(sql);
+      const { out, step } = chatStep(sql, u, { title: String(i.title || i.doc_type).slice(0, 200), entity: i.entity }, () => { const r = chatFile(sql, u, i, cat.attached, opts); return { ...r, review: r.status !== "filed" }; });
+      if (step) { step.summary ??= out.summary; steps.push(step); }
+      return { status: out.status === "filed" ? "filed" : "filed, but a person should check it", summary: out.summary }; });
+    if (c.name !== "desk_api") throw new HttpError(400, "Unknown tool");
+    const { method, path, body } = i, url = new URL(path, "https://desk.local"), name = url.pathname.split("/")[2] || "";
+    if (!url.pathname.startsWith("/api/") || !["GET", "POST", "PATCH"].includes(method)) throw new HttpError(400, "Only GET, POST and PATCH on /api/ are available");
+    if (/^\/api\/(export|seed|reset|upload|blobs|assistant|vault|chat-steps|settings|users)/.test(url.pathname) && method !== "GET" || /^\/api\/(export|blobs|vault)/.test(url.pathname)) throw new HttpError(403, "That part is not available to the assistant");
+    if (method === "POST" && /^\/api\/[\w-]+$/.test(url.pathname.replace(/\/$/, "")) && (REGISTRY.RESOURCES[name] || name === "deals")) throw new HttpError(400, "New records go through desk_act (record.create, or the matching step), so the owners' automation rules apply");
+    const req = { method, path: url.pathname.replace(/\/$/, ""), query: Object.fromEntries(url.searchParams), body: body ? JSON.parse(body) : {} };
+    if (method === "GET") return tx((sql) => handle(sql, userOf(sql), req, opts)).data;
+    return tx((sql) => { const u = userOf(sql);
+      const { out, step } = chatStep(sql, u, { title: (([r, id, sub]) => `${r.replace(/-/g, " ")}${id ? ` #${id}` : ""}: ${sub ? sub.replace(/-/g, " ") : "changed"}`)(url.pathname.split("/").slice(2)) }, () => handle(sql, u, req, opts));
+      if (step) steps.push(step); actions.push({ method, path: url.pathname });
+      return out.data; });
+  }
 }

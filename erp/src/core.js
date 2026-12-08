@@ -72,6 +72,8 @@ CREATE TABLE IF NOT EXISTS outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, entity 
   area TEXT NOT NULL DEFAULT 'core', ref_type TEXT, ref_id INTEGER, result TEXT, error TEXT, attempts INTEGER NOT NULL DEFAULT 0, created_by INTEGER, created_at TEXT, sent_at TEXT);
 CREATE TABLE IF NOT EXISTS links (id INTEGER PRIMARY KEY AUTOINCREMENT, token_hash TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, entity TEXT NOT NULL, ref_type TEXT, ref_id INTEGER,
   label TEXT, expires TEXT NOT NULL, uses INTEGER NOT NULL DEFAULT 0, max_uses INTEGER NOT NULL DEFAULT 50, active INTEGER NOT NULL DEFAULT 1, created_by INTEGER, created_at TEXT);
+CREATE TABLE IF NOT EXISTS chat_steps (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, entity TEXT, title TEXT NOT NULL, summary TEXT, status TEXT NOT NULL DEFAULT 'done',
+  first_event INTEGER NOT NULL, last_event INTEGER NOT NULL, result TEXT, created_at TEXT, undone_at TEXT, undone_by INTEGER);
 CREATE INDEX IF NOT EXISTS deals_stage ON deals (pipeline, stage);
 CREATE INDEX IF NOT EXISTS activities_deal ON activities (deal_id, id);
 CREATE INDEX IF NOT EXISTS events_record ON events (resource, record_id, id);
@@ -138,7 +140,7 @@ const AI = {};          // ai job kind -> { build(kit, job) -> request, apply(ki
 const INTAKE = {};      // document type -> { label, hint, fields, area, apply(kit, { file, fields, entity, confidence, summary }) -> { summary, links } }
 const PUBLIC = {};      // link kind -> { fn(kit, link, req), area }
 const CONNECTORS = {};  // outbox kind -> { label, needs: [env names], about }  (the sending itself is in src/connectors.js)
-const EXPORT_TABLES = ["users", "companies", "contacts", "tasks", "dated_items", "templates", "files", "deals", "activities", "proposals", "events", "settings",
+const EXPORT_TABLES = ["users", "companies", "contacts", "tasks", "dated_items", "templates", "files", "deals", "activities", "proposals", "events", "settings", "chat_steps",
   "playbooks", "playbook_runs", "agent_runs", "blobs", "ai_jobs", "outbox"];
 for (const d of Object.values(RESOURCES)) d.area ??= "core";
 for (const mod of MODULES) {
@@ -209,7 +211,7 @@ export function makeKit(sql, user, opts = {}) {
   const mine = entitiesOf(user), areas = ["core", ...areasOf(user)];
   const system = !!opts.system; // house agents and the AI reader file things directly, under the autonomy rules
   const kit = {
-    sql, user, mine, marks: mine.map(() => "?").join(","), areas, scope: mine, test: !!opts.test, env: opts.env || {}, system,
+    sql, user, mine, marks: mine.map(() => "?").join(","), areas, scope: mine, test: !!opts.test, env: opts.env || {}, system, chat: !!opts.chat, // chat: a person asked for it in Ask the Desk
     today: nowIso().slice(0, 10), now: nowIso, fail, ok, isDate, addDays, round2, parse, ENTITIES, AREAS, PIPELINES, REGISTRY,
     has: (area) => areas.includes(area),
     need: (area) => areas.includes(area) || fail(403, "You do not work in that area"),
@@ -444,6 +446,8 @@ const KERNEL_EXEC = {
   "deal.move": { auto: false, label: "Move a pipeline record", run: (kit, p, pr) => { const d = dealFor(kit, p, pr); moveDeal(kit, d, p); return { resource: "deals", id: d.id }; } },
   "deal.note": { auto: true, label: "Add a note to a pipeline record", run: (kit, p, pr) => { const d = dealFor(kit, p, pr);
     addActivity(kit, d, "note", String(p.text || pr.body || "").slice(0, 4000) || fail(400, "A note needs text")); return { resource: "deals", id: d.id }; } },
+  "record.create": { auto: false, label: "Add a record to a register (asked for in Ask the Desk)", payload: "{ resource, ...the resource's fields }",
+    run: (kit, p) => { const { resource, ...fields } = p, def = chatResource(resource); kit.canWrite(def.write); return { resource, id: createRecord(kit, resource, fields).id }; } },
   "playbook.start": { auto: false, label: "Start a playbook", run: (kit, p, pr) => { const pb = kit.sql.all("SELECT * FROM playbooks WHERE id = ? AND entity = ?", +p.playbook_id, pr.entity)[0] || fail(400, "That playbook no longer exists");
     return { resource: "playbooks", id: pb.id, run: startPlaybook(kit, pb, p).run.id }; } },
 };
@@ -453,7 +457,26 @@ function dealFor(kit, payload, proposal) {
   if (!d || d.entity !== proposal.entity) fail(400, "The deal in this proposal no longer exists");
   return d;
 }
-const areaOfKind = (kind, payload) => EXEC[kind]?.area === "core" && kind.startsWith("deal.") ? (PIPELINES[payload?.pipeline]?.area || "core") : (EXEC[kind]?.area || "core");
+const areaOfKind = (kind, payload) => kind === "record.create" ? (RESOURCES[payload?.resource]?.area || "core")
+  : EXEC[kind]?.area === "core" && kind.startsWith("deal.") ? (PIPELINES[payload?.pipeline]?.area || "core") : (EXEC[kind]?.area || "core");
+/** Registers the chat may add to through record.create (never the vault, the document store or the house settings). */
+function chatResource(name) {
+  const def = RESOURCES[name];
+  if (!def || def.area === "vault" || ["files", "playbooks", "templates"].includes(name)) fail(400, `Records of "${name}" cannot be added this way`);
+  return def;
+}
+/** Anything a client or the public would see (messages, posts, sending an invoice, reminders). From the chat these always wait for a decision. */
+export const isOutward = (kind) => !!EXEC[kind]?.outward || /^(message|post|reel)\.|\.(send|reminder|message|publish)$/.test(kind);
+/** Internal record-keeping a person may ask for in the chat; it runs at once unless the owners set that step to "ask first". Modules add kinds with `chat: true`. */
+const CHAT_SAFE = new Set(["task.create", "dated-item.create", "contact.create", "company.create", "deal.create", "deal.note", "record.create"]);
+/** "auto" or "ask": whether a step runs at once. Owners set auto.<kind> per step; auto.chat ("internal" or "ask") covers requests made in the chat. */
+export function modeFor(kit, kind) {
+  const ex = EXEC[kind]; if (!ex) return "ask";
+  const set = kit.setting("*", `auto.${kind}`, null), base = set || (ex.auto ? "auto" : "ask");
+  if (!kit.chat) return base;
+  if (isOutward(kind) || kit.setting("*", "auto.chat", "internal") === "ask") return "ask";
+  return set || (CHAT_SAFE.has(kind) || ex.chat ? "auto" : base);
+}
 /** Public wording rules, checked before anything written by an agent is shown or sent. ATC is an introducer only. */
 export function wordingFlags(entity, ...texts) {
   if (entity !== "atc") return [];
@@ -480,7 +503,7 @@ function act(kit, p) {
     String(p.title).slice(0, 300), p.body ? String(p.body).slice(0, 8000) : null, payload && JSON.stringify(payload), area, p.dedupe || null, flags.length ? JSON.stringify(flags) : null, conf, kit.user.id, t, t);
   let row = sql.all("SELECT * FROM proposals WHERE id = last_insert_rowid()")[0];
   kit.log("propose", "proposals", row.id, entity, null, shapeProposal(row), area);
-  const ex = EXEC[p.kind], mode = ex ? kit.setting("*", `auto.${p.kind}`, ex.auto ? "auto" : "ask") : "ask";
+  const ex = EXEC[p.kind], mode = modeFor(kit, p.kind);
   if (ex && mode === "auto" && !flags.length && (conf == null || conf >= kit.setting("*", "auto.threshold", 0.8))) {
     try {
       const result = kit.atomic(() => runProposal(makeKit(sql, kit.user, { system: true, env: kit.env, test: kit.test, vaultKey: kit._vaultKey }), row, payload));
@@ -537,20 +560,166 @@ AI.intake = { area: "core",
   apply(kit, job, out) {
     const file = kit.sql.all("SELECT * FROM files WHERE id = ?", job.ref_id)[0];
     if (!file) return { skipped: "the file was removed" };
-    const type = INTAKE[out.doc_type], fields = type && out.data?.[out.doc_type];
-    const entity = job.input.entity_fixed ? file.entity : ENTITIES.includes(out.entity) ? out.entity : file.entity;
-    const set = { name: String(out.title || file.name).slice(0, 200), kind: out.doc_type, summary: String(out.summary || "").slice(0, 1000), data: JSON.stringify(fields || {}), area: type?.area || "core" };
-    let filed = null, status = "needs-review", note = null;
-    if (type && fields) {
-      try { filed = kit.atomic(() => type.apply(kit, { file: { ...file, ...set, entity }, fields, entity, confidence: out.confidence, summary: out.summary })) || {}; status = filed.review ? "needs-review" : "filed"; }
-      catch (e) { if (!(e instanceof HttpError)) throw e; note = `Could not be filed automatically: ${e.message}`; }
-    } else note = "The AI could not tell what this is. Open it and file it by hand.";
-    kit.sql.run("UPDATE files SET name = ?, kind = ?, summary = ?, data = ?, area = ?, entity = ?, status = ?, notes = COALESCE(?, notes), ref_type = COALESCE(?, ref_type), ref_id = COALESCE(?, ref_id), expires = COALESCE(?, expires), updated_at = ? WHERE id = ?",
-      set.name, set.kind, set.summary, set.data, set.area, entity, status, note, filed?.ref_type ?? null, filed?.ref_id ?? null, filed?.expires ?? null, nowIso(), file.id);
-    kit.log("file", "files", file.id, entity, { status: file.status }, { status, kind: set.kind, name: set.name, filed: filed?.summary || null }, set.area);
-    return { doc_type: out.doc_type, confidence: out.confidence, status, summary: filed?.summary || note, links: filed?.links || [] };
+    return fileDocument(kit, file, out, job.input.entity_fixed);
   },
 };
+/** Files one read document: out = { doc_type, confidence, title, summary, entity, data: { [doc_type]: fields } }. Used by the inbox reader and the chat. */
+export function fileDocument(kit, file, out, entityFixed) {
+  const type = INTAKE[out.doc_type], fields = type && out.data?.[out.doc_type];
+  const entity = entityFixed ? file.entity : ENTITIES.includes(out.entity) ? out.entity : file.entity;
+  const set = { name: String(out.title || file.name).slice(0, 200), kind: out.doc_type, summary: String(out.summary || "").slice(0, 1000), data: JSON.stringify(fields || {}), area: type?.area || "core" };
+  let filed = null, status = "needs-review", note = null;
+  if (type && fields) {
+    try { filed = kit.atomic(() => type.apply(kit, { file: { ...file, ...set, entity }, fields, entity, confidence: out.confidence, summary: out.summary })) || {}; status = filed.review ? "needs-review" : "filed"; }
+    catch (e) { if (!(e instanceof HttpError)) throw e; note = `Could not be filed automatically: ${e.message}`; }
+  } else note = "The AI could not tell what this is. Open it and file it by hand.";
+  kit.sql.run("UPDATE files SET name = ?, kind = ?, summary = ?, data = ?, area = ?, entity = ?, status = ?, notes = COALESCE(?, notes), ref_type = COALESCE(?, ref_type), ref_id = COALESCE(?, ref_id), expires = COALESCE(?, expires), updated_at = ? WHERE id = ?",
+    set.name, set.kind, set.summary, set.data, set.area, entity, status, note, filed?.ref_type ?? null, filed?.ref_id ?? null, filed?.expires ?? null, nowIso(), file.id);
+  kit.log("file", "files", file.id, entity, { status: file.status }, { status, kind: set.kind, name: set.name, filed: filed?.summary || null }, set.area);
+  return { doc_type: out.doc_type, confidence: out.confidence, status, summary: filed?.summary || note, links: filed?.links || [] };
+}
+
+
+// ---------- Ask the Desk: attached files and the work done from the chat ----------
+// The assistant acts for a signed-in person. Before anything runs, the person's own fences are checked (entity, area, role);
+// the step is then filed by the Desk AI through act(), so the owners' automation rules decide what runs at once and what waits.
+// Every change the chat makes is kept as a step (a range of history lines) that the person can undo in one tap.
+const aiKitFor = (sql, opts) => makeKit(sql, houseUser(sql, "ai", "Desk AI"), { ...opts, system: true, chat: true });
+const REF_TYPE = { clients: "client", "client-people": "client_person", expenses: "expense", invoices: "invoice", quotes: "quote", payments: "payment", contacts: "contact",
+  companies: "company", deals: "deal", employees: "employee", tasks: "task" };
+const GO = { invoices: (r) => `#/accounts/Invoices?id=${r.id}`, quotes: (r) => `#/accounts/Quotes?id=${r.id}`, expenses: () => "#/accounts/Expenses", payments: (r) => `#/accounts/Invoices?id=${r.invoice_id}`,
+  clients: (r) => `#/clients/Clients?id=${r.id}`, "client-people": (r) => `#/clients/Clients?id=${r.client_id}`, contacts: () => "#/sales/Contacts", companies: () => "#/sales/Contacts",
+  tasks: () => "#/home/Tasks", employees: (r) => `#/hr/People?id=${r.id}`, "recurring-invoices": () => "#/accounts/Recurring" };
+const recName = (name, r) => String(r.number || r.name || r.title || r.vendor || `${label(name)} ${r.id}`).slice(0, 80);
+
+/** What the chat may do for this person: the steps (with how each would run now) and the document types it can file. */
+export function chatCatalogue(sql, user, opts = {}) {
+  const pk = makeKit(sql, user, opts), ak = aiKitFor(sql, opts);
+  const actions = Object.entries(EXEC).filter(([k, e]) => k === "record.create" || pk.has(e.area)).map(([k, e]) => ({ kind: k, label: e.label || k, area: e.area, payload: e.payload, outward: isOutward(k), mode: modeFor(ak, k) }));
+  const docs = Object.entries(INTAKE).filter(([, t]) => pk.has(t.area)).map(([k, t]) => ({ id: k, label: t.label, hint: t.hint, area: t.area, fields: Object.keys(t.fields) }));
+  const registers = Object.entries(RESOURCES).filter(([n, d]) => pk.has(d.area) && d.area !== "vault" && !["files", "playbooks", "templates"].includes(n)).map(([n]) => n);
+  return { actions, docs, registers };
+}
+
+/** The person attached files: check they uploaded them, and keep each as a document (Inbox > Documents). Returns [{ n, file_id, blob_id, name, mime }]. */
+export function chatAttach(sql, user, blobIds, { entity, note } = {}, opts = {}) {
+  const kit = makeKit(sql, user, opts), ids = [...new Set((Array.isArray(blobIds) ? blobIds : []).map(Number).filter(Boolean))];
+  if (!ids.length) return [];
+  if (ids.length > 10) fail(400, "Attach up to 10 files at a time");
+  kit.canWrite();
+  const ent = kit.entityOf(entity && kit.mine.includes(entity) ? entity : undefined);
+  return ids.map((id, i) => {
+    const meta = kit.blob.meta(id);
+    if (!meta || meta.created_by !== user.id) fail(403, "One of the attached files was not uploaded by you");
+    const have = sql.all("SELECT * FROM files WHERE blob_id = ? AND source = 'chat' ORDER BY id LIMIT 1", meta.id)[0];
+    const file = have && kit.mine.includes(have.entity) ? have : createRecord(kit, "files", { entity: ent, name: meta.name || `Attachment ${i + 1}`, blob_id: meta.id, source: "chat", status: "filed",
+      notes: note ? `Attached in Ask the Desk: ${String(note).slice(0, 300)}` : "Attached in Ask the Desk" });
+    return { n: i + 1, file_id: file.id, blob_id: meta.id, name: file.name, mime: meta.mime };
+  });
+}
+
+/** Runs fn() and keeps the history lines it wrote as one step the person can undo. Returns { out, step } (step = null when nothing changed). */
+export function chatStep(sql, user, { title, entity }, fn) {
+  const top = () => sql.all("SELECT COALESCE(MAX(id), 0) AS n FROM events")[0].n, from = top();
+  const out = fn(), to = top();
+  if (to === from) return { out, step: null };
+  const extra = out && typeof out === "object" ? { review: !!out.review, summary: out.summary || null } : {};
+  sql.run("INSERT INTO chat_steps (user_id, entity, title, summary, first_event, last_event, result, created_at) VALUES (?,?,?,?,?,?,?,?)", user.id, entity || null,
+    String(title).slice(0, 200), extra.summary ? String(extra.summary).slice(0, 1000) : null, from + 1, to, JSON.stringify(extra), nowIso());
+  return { out, step: stepView(sql, sql.all("SELECT * FROM chat_steps WHERE id = last_insert_rowid()")[0]) };
+}
+
+/** What a step did, for the chat: links to the records it made and whether anything waits for a decision. */
+export function stepView(sql, s) {
+  const evs = sql.all("SELECT * FROM events WHERE id BETWEEN ? AND ? ORDER BY id", s.first_event, s.last_event), links = [], waiting = [], seen = new Set();
+  for (const e of evs) {
+    if (e.resource === "proposals" && e.action === "propose") { const p = sql.all("SELECT id, title, status FROM proposals WHERE id = ?", e.record_id)[0]; if (p?.status === "pending") waiting.push(p.title); continue; }
+    if (e.action !== "create" || !RESOURCES[e.resource]) continue;
+    const def = RESOURCES[e.resource], r = sql.all(`SELECT * FROM ${def.table || e.resource} WHERE id = ?`, e.record_id)[0], go = r && (def.go || GO[e.resource])?.(r);
+    if (go && !seen.has(go)) { seen.add(go); links.push({ label: recName(e.resource, r), go }); }
+  }
+  for (const l of parse(s.result, {})?.links || []) if (!seen.has(l.go)) { seen.add(l.go); links.push(l); }
+  if (waiting.length) links.push({ label: "Approvals", go: "#/automation/Approvals" });
+  const review = parse(s.result, {})?.review;
+  return { id: s.id, title: s.title, summary: s.summary, status: s.status === "undone" ? "undone" : waiting.length ? "waiting" : review ? "check" : "done", waiting, links, undo: s.status !== "undone" };
+}
+
+/** A step: a proposal filed by the Desk AI for the person (kind, payload as in EXEC). Returns the proposal. */
+export function chatAct(sql, user, input, attachments = [], opts = {}) {
+  const pk = makeKit(sql, user, opts); pk.canWrite();
+  const kind = String(input.kind || ""), ex = EXEC[kind] || fail(400, `Unknown step "${kind}"`);
+  let payload = typeof input.payload === "string" ? (input.payload.trim() ? parse(input.payload, null) : {}) : input.payload || {};
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) fail(400, "The payload must be a JSON object");
+  const entity = pk.entityOf(input.entity);
+  pk.need(areaOfKind(kind, payload));
+  if (kind === "record.create") { const def = chatResource(payload.resource); pk.need(def.area); pk.canWrite(def.write); }
+  const att = input.attachment ? attachments.find((a) => a.n === +input.attachment) || fail(400, "There is no attachment with that number") : null;
+  if (att && payload.file_id == null) payload = { ...payload, file_id: att.file_id };
+  const outward = isOutward(kind), title = String(input.title || ex.label || kind).slice(0, 300);
+  const body = [`Asked by ${user.name} in Ask the Desk.`, input.body].filter(Boolean).join("\n\n");
+  const ak = aiKitFor(sql, opts), p = act(ak, { entity, kind, title, body, payload, confidence: input.confidence,
+    text: outward ? [input.body, payload.message, payload.text, payload.body].filter(Boolean).join(" ") : undefined });
+  if (att && p.status === "auto" && p.result?.resource && RESOURCES[p.result.resource]) {
+    const res = p.result.resource, area = RESOURCES[res].area;
+    sql.run("UPDATE files SET entity = ?, area = ?, ref_type = ?, ref_id = ?, updated_at = ? WHERE id = ?", entity, area, REF_TYPE[res] || res, p.result.id, nowIso(), att.file_id);
+    ak.log("file", "files", att.file_id, entity, null, { ref_type: REF_TYPE[res] || res, ref_id: p.result.id }, area);
+  }
+  return p;
+}
+
+/** A step: file an attached document the model has read, through the same filing as the inbox (e.g. a receipt, a trade licence). */
+export function chatFile(sql, user, input, attachments = [], opts = {}) {
+  const pk = makeKit(sql, user, opts); pk.canWrite();
+  const type = INTAKE[input.doc_type] || fail(400, `Unknown document type "${input.doc_type}"`); pk.need(type.area);
+  const att = attachments.find((a) => a.n === +input.attachment) || fail(400, "There is no attachment with that number");
+  const file = sql.all("SELECT * FROM files WHERE id = ?", att.file_id)[0] || fail(404, "The attached file is no longer stored");
+  const got = typeof input.fields === "string" ? parse(input.fields, null) : input.fields;
+  if (!got || typeof got !== "object" || Array.isArray(got)) fail(400, "fields must be a JSON object");
+  const fields = Object.fromEntries(Object.keys(type.fields).map((k) => [k, got[k] === undefined || got[k] === "" ? null : got[k]]));
+  const entity = pk.entityOf(ENTITIES.includes(input.entity) ? input.entity : file.entity);
+  return fileDocument(aiKitFor(sql, opts), file, { doc_type: input.doc_type, confidence: input.confidence, title: input.title, summary: input.summary, entity, data: { [input.doc_type]: fields } }, true);
+}
+
+/** Take back one chat step: records it created are removed, fields it changed are put back, its proposals are withdrawn.
+ *  Anything changed by someone since is left alone and listed. */
+export function undoStep(kit, id) {
+  const sql = kit.sql, s = sql.all("SELECT * FROM chat_steps WHERE id = ?", +id)[0];
+  if (!s || (s.user_id !== kit.user.id && !kit.can("owner", "manager"))) fail(404, "No such step");
+  if (s.status === "undone") fail(409, "This was already undone");
+  const evs = sql.all("SELECT * FROM events WHERE id BETWEEN ? AND ? ORDER BY id DESC", s.first_event, s.last_event), lastAt = evs[0]?.at || s.created_at;
+  const sys = makeKit(sql, kit.user, { system: true }), kept = [], touched = new Set();
+  kit.atomic(() => {
+    for (const e of evs) {
+      if (e.resource === "proposals" && e.action === "propose") {
+        const p = sql.all("SELECT * FROM proposals WHERE id = ?", e.record_id)[0];
+        if (p && ["pending", "auto"].includes(p.status)) {
+          const status = p.status === "auto" ? "undone" : "rejected";
+          sql.run("UPDATE proposals SET status = ?, decided_by = ?, decided_at = COALESCE(decided_at, ?), decision_note = ?, updated_at = ? WHERE id = ?", status, kit.user.id, nowIso(), "Taken back in Ask the Desk", nowIso(), p.id);
+          kit.log(status === "undone" ? "undo" : "reject", "proposals", p.id, p.entity, { status: p.status }, { status }, p.area);
+        }
+        continue;
+      }
+      if (e.resource === "files" && e.action === "file") { sql.run("UPDATE files SET ref_type = NULL, ref_id = NULL, status = 'needs-review', notes = 'What Ask the Desk filed from this was undone.', updated_at = ? WHERE id = ?", nowIso(), e.record_id); continue; }
+      const def = RESOURCES[e.resource]; if (!def || !["create", "update"].includes(e.action)) continue;
+      const table = def.table || e.resource, rec = sql.all(`SELECT * FROM ${table} WHERE id = ?`, e.record_id)[0];
+      if (!rec) continue;
+      if (!touched.has(`${table}:${rec.id}`) && rec.updated_at > lastAt) { kept.push(`${recName(e.resource, rec)} was changed since, so it was left as it is`); continue; }
+      if (e.action === "create") {
+        try { def.beforeDelete?.(sys, rec); } catch (err) { if (!(err instanceof HttpError)) throw err; kept.push(`${recName(e.resource, rec)}: ${err.message}`); continue; }
+        sql.run(`DELETE FROM ${table} WHERE id = ?`, rec.id); kit.log("delete", e.resource, rec.id, rec.entity, rec, null, def.area);
+      } else {
+        const before = parse(e.before, {}) || {}, after = parse(e.after, {}) || {};
+        const back = Object.keys(before).filter((k) => !["id", "created_at", "updated_at", "entity"].includes(k) && k in rec && JSON.stringify(before[k]) !== JSON.stringify(after[k]));
+        if (!back.length) continue;
+        sql.run(`UPDATE ${table} SET ${back.map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...back.map((k) => before[k] ?? null), nowIso(), rec.id); touched.add(`${table}:${rec.id}`);
+        kit.log("update", e.resource, rec.id, rec.entity, rec, sql.all(`SELECT * FROM ${table} WHERE id = ?`, rec.id)[0], def.area);
+      }
+    }
+    sql.run("UPDATE chat_steps SET status = 'undone', undone_at = ?, undone_by = ? WHERE id = ?", nowIso(), kit.user.id, s.id);
+  });
+  return { step: stepView(sql, sql.all("SELECT * FROM chat_steps WHERE id = ?", s.id)[0]), kept };
+}
+
 INTAKE.business_card ??= { area: "core", label: "Business card or contact details", hint: "A card, email signature or screenshot with someone's contact details.",
   fields: { name: { type: ["string", "null"] }, company: { type: ["string", "null"] }, role: { type: ["string", "null"] }, email: { type: ["string", "null"] }, phone: { type: ["string", "null"] }, country: { type: ["string", "null"] } },
   apply(kit, { fields, entity, file }) {
@@ -575,7 +744,8 @@ export function handle(sql, user, req, opts = {}) {
 
   function route() {
     if (name === "me") return ok({ user: publicUser(user), entities: mine, roles: ROLES, areas: kit.areas, all_areas: AREAS, ai: kit.ai.on, test: kit.test || undefined,
-      intake: Object.entries(INTAKE).map(([k, t]) => ({ id: k, label: t.label })), actions: Object.entries(EXEC).map(([k, e]) => ({ kind: k, label: e.label || k, area: e.area, auto: kit.setting("*", `auto.${k}`, e.auto ? "auto" : "ask") })) });
+      intake: Object.entries(INTAKE).map(([k, t]) => ({ id: k, label: t.label })), actions: Object.entries(EXEC).map(([k, e]) => ({ kind: k, label: e.label || k, area: e.area, auto: modeFor(kit, k), chat: modeFor(aiKitFor(sql, opts), k), outward: isOutward(k) })),
+      chat_mode: kit.setting("*", "auto.chat", "internal") });
 
     if (name === "users") {
       if (m === "GET") return ok({ users: sql.all("SELECT * FROM users ORDER BY agent_key IS NOT NULL, name").map(publicUser) });
@@ -721,6 +891,13 @@ export function handle(sql, user, req, opts = {}) {
         sql.run("UPDATE files SET status = 'reading', updated_at = ? WHERE id = ?", nowIso(), file.id);
         return ok({ job: kit.ai.enqueue("intake", { entity: file.entity, input: { note: body.note || file.notes, entity_fixed: true }, blobs: [file.blob_id], ref_type: "file", ref_id: file.id }) });
       }
+      fail(405, "Not supported");
+    }
+
+    if (name === "chat-steps") { // what Ask the Desk did for this person, and taking a step back
+      const mineOnly = !kit.can("owner", "manager");
+      if (m === "GET" && !id) return ok({ steps: sql.all(`SELECT * FROM chat_steps${mineOnly ? " WHERE user_id = ?" : ""} ORDER BY id DESC LIMIT 50`, ...(mineOnly ? [user.id] : [])).map((s) => stepView(sql, s)) });
+      if (m === "POST" && sub === "undo") { canWrite(); return ok(undoStep(kit, id)); }
       fail(405, "Not supported");
     }
 

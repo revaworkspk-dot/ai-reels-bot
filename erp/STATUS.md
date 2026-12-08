@@ -9,7 +9,19 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (84 pass).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (91 pass).
+- Ask the Desk with attachments (8 Dec): attach (or drop, or paste) up to 10 photos, PDFs or screenshots with a message, e.g.
+  "file these receipts", "make a client from this licence and raise their setup invoice". Claude reads them and works through three
+  tools: `file_document` (the same filing as the Inbox: receipts, bills, payment proofs matched to invoices, licences, passports...),
+  `desk_act` (a proposal filed by the Desk AI on the person's behalf, run through the owners' automation rules; new kind `record.create`
+  adds a record to any register except the vault) and `desk_api` (look-ups and edits; new records must go through desk_act).
+  The person's own fences (entity, area, role) are checked first. From the chat, internal record-keeping (`chat: true` kinds and the
+  kernel's task / contact / company / deal / record steps) runs at once unless the owners set that step to "Ask first"; outward steps
+  (`outward: true`, message./post./reel., *.send, *.reminder) always wait for approval, then go to the outbox. Owners can make the chat
+  ask first for everything (Automation > Autonomy, setting `auto.chat`). Each change is a step (`chat_steps` table) shown in the chat
+  with links and Undo (`POST /api/chat-steps/<id>/undo`: removes created records, puts changed fields back, withdraws proposals, leaves
+  anything edited since). Attachments are kept as documents (source "chat") and linked to what they filed. Code: `core.js` (chat section),
+  `jobs.js` `runAssistant`, `app.js`, tests `test/chat.test.mjs`.
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,
   recurring invoices, services, VAT / profit / aging reports, Zoho Books CSV; agents Collections, Month close, Recurring).
@@ -46,8 +58,11 @@ then securing the Desk (Cloudflare Access) before real data.
 ## Known gaps (from the department builds)
 - `public/upload.html` serves every `/u/<token>` link but only knows the client upload page. The sales `lead-form` link
   shows "This page is not available here" until a form is added there (detect it from the GET response shape).
-- app.css: on phones `#shell` uses `1fr`, so a wide table widens the whole page. `accounts.css`, `sales.css`, `marketing.css` and `clients.css` override it with
-  `minmax(0, 1fr)`; move that fix into app.css.
+- Phone layout: app.css now uses `minmax(0, 1fr)` for `#shell` on phones (8 Dec); the copies in `sales.css`, `marketing.css` and
+  `clients.css` can be deleted by those departments (accounts' copy is gone).
+- Ask the Desk gaps: a licence read in the chat opens the client through the clients module's own filing, which has no "create client"
+  proposal kind, so the client is created directly (Undo in the chat still removes it). Clients has no `go` link for client-kyc or
+  service-partners. Steps made by `desk_api` actions that call other systems (none today) could not be undone.
 - Generic resource create/update writes whole rows to `events`: add a per-resource "redact from history" option before
   any module stores sensitive columns through `resources`.
 - `kit.seal` has no associated data and no key-rotation path.

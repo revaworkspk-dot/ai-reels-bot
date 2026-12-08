@@ -306,20 +306,20 @@ const intake = {
 
 // ---------- what agents, the AI reader and approvals may do ----------
 const executable = {
-  "invoice.create": { auto: false, label: "Raise a draft invoice", run(kit, p) {
+  "invoice.create": { auto: false, chat: true, label: "Raise a draft invoice", payload: "{ client_id?, deal_id?, bill_to, bill_address?, bill_trn?, bill_email?, reference?, issue_date?, due_date?, notes?, lines: [{ service_id? (from GET /api/services), description, qty, unit_price (before VAT), vat_rate (5 or 0), gov_fee (true for government fees at cost) }] }", run(kit, p) {
     if (p.deal_id && kit.sql.all("SELECT 1 FROM invoices WHERE deal_id = ? AND entity = ? AND status != 'void'", +p.deal_id, p.entity).length) kit.fail(400, "This deal already has an invoice");
     const rec = p.recurring_id ? kit.sql.all("SELECT * FROM recurring_invoices WHERE id = ? AND entity = ?", +p.recurring_id, p.entity)[0] || kit.fail(400, "That recurring invoice no longer exists") : null;
     const inv = kit.create("invoices", p);
     if (rec) kit.sql.run("UPDATE recurring_invoices SET next_date = ?, last_invoice_id = ?, updated_at = ? WHERE id = ?", addMonths(rec.next_date, { month: 1, quarter: 3, year: 12 }[rec.every] || 1), inv.id, kit.now(), rec.id);
     return { resource: "invoices", id: inv.id, number: inv.number };
   } },
-  "invoice.send": { auto: false, label: "Send an invoice to the client", run(kit, p) {
+  "invoice.send": { auto: false, outward: true, label: "Send an invoice to the client", payload: "{ invoice_id, message? }", run(kit, p) {
     const inv = openInvoice(kit, p.invoice_id, p.entity);
     if (inv.status === "void" || !(inv.total > 0)) kit.fail(400, "This invoice cannot be sent");
     const sent = inv.status === "draft" ? mark(kit, inv, { status: "sent", sent_at: kit.now() }, "send") : inv;
     return { resource: "invoices", id: inv.id, outbox: queueMessage(kit, sent, { ...message(kit, sent, 0), ...(p.message ? { body: String(p.message).slice(0, 4000) } : {}) }, `Send invoice ${inv.number} to ${inv.bill_to}`) };
   } },
-  "invoice.reminder": { auto: false, label: "Remind a client about an overdue invoice", run(kit, p) {
+  "invoice.reminder": { auto: false, outward: true, label: "Remind a client about an overdue invoice", payload: "{ invoice_id, stage? (1-3), message? }", run(kit, p) {
     const inv = settle(kit, openInvoice(kit, p.invoice_id, p.entity).id);
     if (!overdueDays(inv, kit.today)) kit.fail(400, "This invoice is no longer overdue");
     const stage = Math.max(1, Math.min(3, +p.stage || 1)), msg = { ...message(kit, inv, stage), ...(p.message ? { body: String(p.message).slice(0, 4000) } : {}) };
@@ -327,8 +327,8 @@ const executable = {
     mark(kit, inv, { reminded_at: kit.now(), reminders: (inv.reminders || 0) + 1 }, "remind");
     return { resource: "invoices", id: inv.id, outbox };
   } },
-  "payment.record": { auto: true, label: "Record a payment received", run(kit, p) { openInvoice(kit, p.invoice_id, p.entity); return { resource: "payments", id: kit.create("payments", p).id, invoice_id: +p.invoice_id }; } },
-  "expense.create": { auto: true, label: "Record an expense or a bill", run: (kit, p) => ({ resource: "expenses", id: kit.create("expenses", p).id }) },
+  "payment.record": { auto: true, chat: true, label: "Record a payment received", payload: "{ invoice_id, amount, date?, method?, reference?, payer? }", run(kit, p) { openInvoice(kit, p.invoice_id, p.entity); return { resource: "payments", id: kit.create("payments", p).id, invoice_id: +p.invoice_id }; } },
+  "expense.create": { auto: true, chat: true, label: "Record an expense or a bill", payload: "{ kind: expense|bill, vendor, vendor_trn?, reference?, category?, description?, date?, due_date?, amount (VAT included), vat?, status: paid|unpaid, paid_by?, client_id?, billable? }", run: (kit, p) => ({ resource: "expenses", id: kit.create("expenses", p).id }) },
   "month.close": { auto: true, label: "File the month-end summary", run(kit, p) { kit.log("digest", "accounts", null, p.entity, null, p, "accounts"); return { digest: p.month }; } },
 };
 

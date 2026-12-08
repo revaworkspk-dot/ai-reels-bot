@@ -24,7 +24,9 @@ export default {
   resources: { invoices: { ...def } },                  // generic list/get/create/change/delete at /api/invoices
   routes: { "accounts-report": (kit, req) => kit.ok({...}) },   // /api/accounts-report[/id[/sub]]; req = { m, id, sub, body, q }
   pipelines: { hiring: { entity, name, prefix, stages, closed, fields, reason_for?, won?, next? } },
-  executable: { "invoice.create": { label, auto: false, run(kit, payload, proposal) { return { resource, id }; } } },
+  executable: { "invoice.create": { label, auto: false, chat?: true, outward?: true, payload?: "hint for the chat", run(kit, payload, proposal) { return { resource, id }; } } },
+  // chat: true = internal record-keeping that runs at once when a person asks for it in Ask the Desk (unless the owners set it to ask first);
+  // outward: true = a client or the public would see it, so from the chat it always waits for approval. payload: what the chat should send.
   agents: [{ id, name, about, run(kit) { return [{ entity, kind, title, body, payload, dedupe, confidence?, text? }]; } }],
   ai: { "content.draft": { build(kit, job) { return { system, content, schema, effort? }; }, apply(kit, job, output) { return result; } } },
   intake: { receipt: { label, hint, fields: { vendor: { type: ["string","null"] }, ... }, apply(kit, { file, fields, entity, confidence, summary }) { return { summary, ref_type, ref_id, expires?, review?, links? }; } } },

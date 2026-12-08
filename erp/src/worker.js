@@ -46,7 +46,7 @@ export class ErpStore extends DurableObject {
   /** The daily round: house agents, then the queue. */
   async tick() { this.tx((sql) => runAgents(sql, { test: !!testKey(this.env) })); await this.work(); }
   async assistant(who, body, owners) {
-    try { return { status: 200, data: await runAssistant({ tx: this.tx, ai: claude(this.env), userOf: this.userOf(who, owners), history: body.history || [], text: body.text || "", opts: this.opts() }) }; }
+    try { return { status: 200, data: await runAssistant({ tx: this.tx, ai: claude(this.env), userOf: this.userOf(who, owners), history: body.history || [], text: body.text || "", files: body.files || [], entity: body.entity, opts: this.opts() }) }; }
     catch (e) { if (e instanceof HttpError) return { status: e.status, data: { error: e.message } }; throw e; }
   }
 }
