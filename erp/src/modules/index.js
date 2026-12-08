@@ -7,4 +7,5 @@ import hr from "./hr.js";
 import vault from "./vault.js";
 import books from "./books.js";
 import reminders from "./reminders.js";
-export const MODULES = [sales, clients, marketing, accounts, books, hr, vault, reminders];
+import subscriptions from "./subscriptions.js";
+export const MODULES = [sales, clients, marketing, accounts, books, hr, vault, reminders, subscriptions];

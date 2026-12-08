@@ -33,7 +33,7 @@ export const TEMPLATE = [
   ["2", "Liabilities", "liability"], ["21", "Current liabilities", "liability"],
   ["2110", "Trade payables", "liability", "OS", "ap"], ["2120", "Accrued expenses", "liability", "OS"], ["2130", "VAT payable (output VAT)", "liability", "OS", "vat_out"],
   ["2140", "Corporate tax payable", "liability", "OS"], ["2150", "Salaries payable", "liability", "OS"], ["2160", "Customer advances and deferred income", "liability", "OS"],
-  ["2170", "Due to related parties", "liability", "OS"], ["2180", "Short-term borrowings", "liability", "OS"], ["2190", "Lease liabilities (current)", "liability", "OS"],
+["2170", "Due to related parties", "liability", "OS"], ["2175", "Due to Shortlist (fees and costs it paid for you)", "liability", "OS", "due_firm"], ["2180", "Short-term borrowings", "liability", "OS"], ["2190", "Lease liabilities (current)", "liability", "OS"],
   ["22", "Non-current liabilities", "liability"],
   ["2210", "End-of-service benefits provision", "liability", "OS"], ["2220", "Lease liabilities (non-current)", "liability", "OS"], ["2230", "Long-term borrowings", "liability", "OS"],
   ["2240", "Deferred tax liability", "liability", "OS"],
@@ -449,6 +449,13 @@ CREATE TABLE IF NOT EXISTS book_lines (id INTEGER PRIMARY KEY AUTOINCREMENT, ent
 CREATE INDEX IF NOT EXISTS book_lines_account ON book_lines (account_id, date);
 CREATE INDEX IF NOT EXISTS book_lines_book ON book_lines (book_id, date)`,
   resources, executable, intake, ai, agents,
+  /** Heads added to the template later are added to books opened before (8 Dec: 2175 Due to Shortlist). Does nothing once they are there. */
+  backfill(sql) {
+    const t = new Date().toISOString();
+    for (const [code, name, type, vat, system] of TEMPLATE.filter((r) => r[4] === "due_firm"))
+      for (const b of sql.all("SELECT b.id, b.entity FROM book_clients b WHERE NOT EXISTS (SELECT 1 FROM book_accounts a WHERE a.book_id = b.id AND a.code = ?)", code))
+        sql.run("INSERT INTO book_accounts (entity, book_id, code, name, type, is_group, vat_default, system, active, created_at, updated_at) VALUES (?,?,?,?,?,0,?,?,1,?,?)", b.entity, b.id, code, name, type, vat, system, t, t);
+  },
   links: { "book-clients": { table: "book_clients", go: (r) => `#/books/Books?id=${r.id}`, name: (r) => r.name }, book: { table: "book_clients", go: (r) => `#/books/Books?id=${r.id}`, name: (r) => r.name } },
   routes: {
     /** GET /api/books/<book>/{tb|pl|bs|gl|csv}?from&to&account_id&kind ; POST /api/books/<book>/accounts { group_code, name, vat_default } */

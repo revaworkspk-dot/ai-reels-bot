@@ -158,6 +158,15 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   Chat steps carry `_asked_by` (the person who asked; the step runs as the Desk AI): reminders made in the chat belong to that person,
   so they can list, pause and cancel their own by chat; the prompt maps "remind me", "my list" (tasks with owner_id), morning 09:00 etc. Checked locally in workerd: the send_email binding sends.
 
+- Client subscriptions (8 Dec, decision 129; `src/modules/subscriptions.js`, `public/views/subscriptions.js` used by the Clients tab
+  "Subscriptions" and a section on each client page, `test/subscriptions.test.mjs`; area clients). Tables `subscriptions` (login_email,
+  login_type, vault_item_id, amount VAT included, vat_rate, cycle, renews_on, paid_by shortlist-card|shortlist-bank|client-card|client-bank|other,
+  card_label = a name only, recharge) and `subscription_charges`. Action / chat step `subscription.charge`: Shortlist paid -> Accounts
+  expense (billable unless our own company: name = company.legal_name or starts with "Shortlist" / "Africa Trade Connect") + client books
+  entry (6350 or book_head, VAT SR, against 2175 Due to Shortlist; client paid -> against 1220). Renewal date moves on one cycle; renewal
+  shows under Expiries (dated_items kind subscription); agent "Subscription renewals" asks "was it charged?". Route /api/owed-to-us[/client].
+  Books template has 2175 (system due_firm); `backfill` adds it to books opened before.
+
 ## Next (do not start without the owners' go, in this order)
 1. Bank statement upload and matching (per client book).
 2. VAT return per client: the FTA VAT201 boxes from the VAT codes on the lines.

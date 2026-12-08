@@ -403,3 +403,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Autonomy: anything a client or the public would see waits for approval unless an owner sets that step to "Let it run"; new
     chart heads in client books wait for an owner; nothing is deleted by the AI (Undo and reversals instead); the vault's stored
     passwords never reach the AI.
+129. **Client subscriptions and what clients owe Shortlist** (owners, 2026-12-08). Under each client: every subscription we buy or
+    manage (email, office suite, domain, software, phone, portals) with its login email and login type (optionally linked to the vault
+    login), price, cycle, renewal date, and who pays: Shortlist's card / bank or the client's card / bank, with the card's NAME only
+    (a card number is refused). When Shortlist pays, each charge becomes a billable expense on Shortlist's side (goes on the client's
+    next invoice) and, if the client has books, an entry in them: cost against the new head 2175 "Due to Shortlist". Shortlist itself
+    stands in the clients register like a client; its own subscriptions are never recharged. "Owed to Shortlist" adds up, per client,
+    charges not yet invoiced plus unpaid invoices. On each renewal date the Desk asks "was it charged?" (one tap records it).

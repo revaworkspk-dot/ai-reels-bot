@@ -5,6 +5,7 @@ import { $, api, state, scoped, head, tiles, table, list, row, section, split, t
   label, today, setParams, entityField, peopleOptions, person, dropzone, upload, shrink, fileLink, toast, facts, ENTITY } from "/ui.js";
 import { pipelineView } from "/views/sales.js";
 import { vaultTree } from "/views/vault.js";
+import { clientSubscriptions, subscriptionsTab } from "/views/subscriptions.js";
 
 if (!document.querySelector('link[href="/views/clients.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/clients.css" }));
 
@@ -144,6 +145,7 @@ async function clientPage(id) {
           { label: "", get: (o) => (o.owner ? tag("Beneficial owner", "navy") : "") }], s.owners, { onRow: (o) => o.individual_id && openPerson(o.individual_id) }))),
     vault && section(`Logins in the vault · ${vault.items.length}`, vault.items.length ? vaultTree(vault.items, vault.key_ready, { company: false, openOne: true }) : note("No logins for this client yet."),
       $("div", { className: "a" }, btn("All its logins", () => { location.hash = `#/vault/Passwords?client=${c.id}`; }, "ghost small"), writer() && btn("Add a login", () => { location.hash = `#/vault/Passwords?client=${c.id}&add=1`; }, "ghost small"))),
+    clientSubscriptions(c),
     split(section("Documents", $("ul", { className: "checklist" }, ...s.checklist.map((d) => $("li", { className: d.done ? "done" : "todo" }, $("b", { textContent: d.done ? "On file" : "Missing" }), $("span", { textContent: d.label })))),
         w && $("div", { className: "a" }, btn("Change what we ask for", pickDocs, "ghost small")),
         w && dropzone("Drop this client's documents", (fs) => sendDocs(fs, { client: c })),
@@ -266,5 +268,5 @@ async function checklistsTab() {
 }
 
 export default { id: "clients", label: "Clients", group: "Departments", area: "clients", tabs: {
-  Overview: overview, Clients: clientsTab, People: peopleTab, Renewals: renewalsTab, KYC: kycTab, Delivery: pipelineView({ area: "clients", title: "Delivery" }), Partners: partnersTab, Checklists: checklistsTab,
+  Overview: overview, Clients: clientsTab, People: peopleTab, Renewals: renewalsTab, KYC: kycTab, Delivery: pipelineView({ area: "clients", title: "Delivery" }), Subscriptions: subscriptionsTab, Partners: partnersTab, Checklists: checklistsTab,
 } };
