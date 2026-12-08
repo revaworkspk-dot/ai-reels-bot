@@ -300,3 +300,18 @@ test("provider: worked out from the address, kept when set by hand, searchable, 
   assert.equal(sql.all("SELECT provider FROM vault_items WHERE id = ?", fta.id)[0].provider, "FTA (EmaraTax)");
   assert.ok(call(owner, "GET", "vault-items").providers.includes("Sample Authority"));
 });
+
+test("a login at a well-known authority gets its official site; the chat's step cards name and link what was made", async () => {
+  const w = world(), { owner, call, sql } = w;
+  const m = add(w, { title: "MOHRE - Sample Client", url: "" }); assert.equal(m.url, "https://www.mohre.gov.ae"); assert.equal(m.provider, "MOHRE");
+  const own = add(w, { title: "Sample odd portal", url: "", provider: "Sample Authority" }); assert.equal(own.url, null); // unknown: nothing guessed
+  sql.run("UPDATE vault_items SET url = NULL, provider = NULL WHERE id = ?", m.id);
+  REGISTRY.MODULES.find((x) => x.id === "vault").backfill(sql);
+  assert.equal(sql.all("SELECT url FROM vault_items WHERE id = ?", m.id)[0].url, "https://www.mohre.gov.ae");
+  const { runAssistant } = await import("../src/jobs.js"); let turn = 0;
+  const out = await runAssistant({ tx: (fn) => fn(sql), userOf: () => owner, text: "add the FTA login", opts: w.opts, ai: { turn: async () => turn++ ? { stop_reason: "end_turn", content: [{ type: "text", text: "Done." }] }
+    : { stop_reason: "tool_use", content: [{ type: "tool_use", id: "t1", name: "desk_api", input: { method: "POST", path: "/api/vault-items", body: JSON.stringify({ entity: "shortlist", kind: "login", title: "FTA - Sample Client", username: "sample" }) } }] } } });
+  assert.equal(out.steps[0].title, "Added vault login: FTA - Sample Client");
+  assert.ok(out.steps[0].links.some((l) => /^#\/vault\/Passwords\?id=\d+$/.test(l.go) && l.label === "FTA - Sample Client"));
+  assert.equal(sql.all("SELECT url FROM vault_items WHERE title = 'FTA - Sample Client'")[0].url, "https://eservices.tax.gov.ae");
+});

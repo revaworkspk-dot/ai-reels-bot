@@ -43,6 +43,16 @@ const PROVIDERS = [[/(^|\.)tax\.gov\.ae$|emaratax/, "FTA (EmaraTax)"], [/(^|\.)m
   [/(^|\.)wio\.io$/, "Wio Bank"], [/(^|\.)cbd\.ae$/, "Commercial Bank of Dubai"], [/(^|\.)dib\.ae$/, "Dubai Islamic Bank"], [/(^|\.)zoho\.(com|eu|in)$/, "Zoho"], [/(^|\.)(google|gmail)\.com$/, "Google"],
   [/(^|\.)(microsoft|office|outlook|live)\.com$/, "Microsoft"], [/(^|\.)etisalat\.ae$|(^|\.)eand\.com$/, "e&"], [/(^|\.)du\.ae$/, "du"], [/(^|\.)(facebook|meta|instagram)\.com$/, "Meta"], [/(^|\.)linkedin\.com$/, "LinkedIn"],
   [/(^|\.)shortlist\.ae$/, "Shortlist systems"]];
+/** Official sites of authorities, free zones, banks and services people log in to, found by the provider or the login's name. */
+const KNOWN = [[/\b(fta|emaratax|federal tax)\b/i, "FTA (EmaraTax)", "https://eservices.tax.gov.ae"], [/\b(mohre|ministry of human resources)/i, "MOHRE", "https://www.mohre.gov.ae"],
+  [/\b(icp|federal authority for identity)/i, "ICP", "https://smartservices.icp.gov.ae"], [/\bgdrfa/i, "GDRFA Dubai", "https://gdrfad.gov.ae"], [/\buae ?pass\b/i, "UAE Pass", "https://uaepass.ae"],
+  [/\b(ejari|dubai land|dld)\b/i, "Dubai Land Department (Ejari)", "https://dubailand.gov.ae"], [/\bdewa\b/i, "DEWA", "https://www.dewa.gov.ae"],
+  [/\b(ded|dubai economy|invest in dubai|det)\b/i, "Dubai Economy and Tourism", "https://invest.dubai.ae"], [/\bdmcc\b/i, "DMCC", "https://www.dmcc.ae"], [/\bifza\b/i, "IFZA", "https://ifza.com"],
+  [/\bmeydan\b/i, "Meydan Free Zone", "https://www.meydanfz.ae"], [/\brakez\b/i, "RAKEZ", "https://rakez.com"], [/\bshams\b/i, "SHAMS", "https://www.shams.ae"], [/\badgm\b/i, "ADGM", "https://www.adgm.com"],
+  [/\bdifc\b/i, "DIFC", "https://www.difc.ae"], [/\bjafza\b/i, "JAFZA", "https://www.jafza.ae"], [/\bdafz/i, "DAFZA", "https://www.dafz.ae"], [/\bemirates ?nbd|\benbd\b/i, "Emirates NBD", "https://www.emiratesnbd.com"],
+  [/\bmashreq\b/i, "Mashreq", "https://www.mashreq.com"], [/\badcb\b/i, "ADCB", "https://www.adcb.com"], [/\b(fab|first abu dhabi)\b/i, "First Abu Dhabi Bank", "https://www.bankfab.com"],
+  [/\brakbank\b/i, "RAKBANK", "https://www.rakbank.ae"], [/\bwio\b/i, "Wio Bank", "https://www.wio.io"], [/\bzoho\b/i, "Zoho", "https://accounts.zoho.com"]];
+export const knownProvider = (text) => { const t = String(text || ""); for (const [re, name, url] of KNOWN) if (re.test(t)) return { name, url }; return null; };
 export function providerOf(url) {
   let host = ""; try { host = new URL(url).hostname.toLowerCase(); } catch { return null; }
   for (const [re, name] of PROVIDERS) if (re.test(host)) return name;
@@ -116,6 +126,9 @@ function clean(kit, body, before) {
   if (body.kind !== undefined || !before) { row.kind = body.kind || "login"; if (!KINDS.includes(row.kind)) kit.fail(400, `Kind must be one of: ${KINDS.join(", ")}`); }
   if (row.url && !/^https:\/\/[^\s]+$/i.test(row.url)) kit.fail(400, "The address must start with https://");
   if (row.login_type && !LOGIN_TYPES[row.login_type]) kit.fail(400, `Type must be one of: ${Object.keys(LOGIN_TYPES).join(", ")}`);
+  if (!row.url && !before?.url && (!before || row.provider !== undefined || row.title !== undefined)) { // a well-known authority or bank: its official site
+    const k = knownProvider(row.provider) || knownProvider(row.title); if (k) { row.url = k.url; row.provider ||= k.name; }
+  }
   if (!row.provider && !(before?.provider && body.provider === undefined) && (row.url || before?.url)) row.provider = providerOf(row.url || before.url); // filled from the address unless someone set one
   if (body.client_id !== undefined) { row.client_id = body.client_id === "" || body.client_id == null ? null : +body.client_id; if (row.client_id !== null && !Number.isInteger(row.client_id)) kit.fail(400, "Client must be a number"); }
   if (body.rotate_days !== undefined) { const n = body.rotate_days === "" || body.rotate_days == null ? 0 : Number(body.rotate_days); if (!Number.isInteger(n) || n < 0 || n > 3650) kit.fail(400, "Change every: a number of days from 0 (never) to 3650"); row.rotate_days = n; }
@@ -357,7 +370,12 @@ export default {
     for (const r of rows) { let hits = []; try { hits = sql.all("SELECT id, name, trade_name FROM clients WHERE entity = ?", r.entity).filter((c) => n(c.name) === n(r.client_name) || (c.trade_name && n(c.trade_name) === n(r.client_name))); } catch { return; }
       if (hits.length === 1) sql.run("UPDATE vault_items SET client_id = ? WHERE id = ?", hits[0].id, r.id); }
     for (const r of sql.all("SELECT id, url FROM vault_items WHERE provider IS NULL AND url IS NOT NULL")) { const pv = providerOf(r.url); if (pv) sql.run("UPDATE vault_items SET provider = ? WHERE id = ?", pv, r.id); }
+    for (const r of sql.all("SELECT id, title, provider FROM vault_items WHERE url IS NULL AND kind IN ('login', 'portal')")) { const k = knownProvider(r.provider) || knownProvider(r.title);
+      if (k) sql.run("UPDATE vault_items SET url = ?, provider = COALESCE(provider, ?) WHERE id = ?", k.url, k.name, r.id); }
   },
+  // records made through these addresses get a name and a link in Ask the Desk's step cards
+  links: { "vault-items": { table: "vault_items", go: (r) => `#/vault/Passwords?id=${r.id}`, name: (r) => r.title },
+    "vault-factors": { table: "vault_factors", go: (r) => `#/vault/Passwords?id=${r.item_id}`, name: (r) => FACTORS[r.kind]?.label || r.kind } },
   routes: { "vault-items": items, "vault-factors": factors, "vault-documents": documents, "vault-access": access },
   agents: [{ id: "vault-keeper", name: "Vault keeper", about: "Raises a task when a password is past its change date, when vault items have nobody looking after them, and when weak passwords are stored. It never reads a secret.",
     run(kit) {

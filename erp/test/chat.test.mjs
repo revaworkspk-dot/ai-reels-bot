@@ -144,7 +144,7 @@ test("undo puts changed fields back and leaves what someone changed since", asyn
   const r = await chat(w, owner, { text: "she is now the manager; also add Sample Other", script: [[use("desk_api", { method: "PATCH", path: `/api/contacts/${c.id}`, body: JSON.stringify({ role: "Manager" }) }),
     act("record.create", { resource: "contacts", name: "Sample Other" })]] });
   assert.equal(r.steps.length, 2); assert.equal(r.actions.length, 1);
-  assert.equal(r.steps[0].title, "contacts #" + c.id + ": changed");
+  assert.equal(r.steps[0].title, "Changed contact: Sample Person");
   sql.run("UPDATE contacts SET updated_at = '2999-01-01T00:00:00.000Z' WHERE name = 'Sample Other'"); // someone edited it afterwards
   call(owner, "POST", `chat-steps/${r.steps[0].id}/undo`, {});
   assert.equal(call(owner, "GET", `contacts/${c.id}`).record.role, "Buyer");

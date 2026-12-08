@@ -146,7 +146,8 @@ const allStages = (p) => [...new Set([...p.stages, ...p.closed])];
 const shapeDeal = (d) => d && { ...d, data: parse(d.data, {}) };
 
 const ROUTES = {};      // first path segment -> { fn(kit, req), area }
-const EXEC = {};        // proposal kind -> { run(kit, payload, proposal) -> { resource, id }, area, auto, label }
+const EXEC = {};
+const LINKS = {};      // records a module keeps behind its own routes: { table, go(row), name(row) }, for links in Ask the Desk        // proposal kind -> { run(kit, payload, proposal) -> { resource, id }, area, auto, label }
 const AGENTS = [];      // house agents: { id, name, about, area, run(kit) -> [{ entity, kind, title, body, payload, dedupe, confidence }] }
 const AI = {};          // ai job kind -> { build(kit, job) -> request, apply(kit, job, output) -> result, area }
 const INTAKE = {};      // document type -> { label, hint, fields, area, apply(kit, { file, fields, entity, confidence, summary }) -> { summary, links } }
@@ -164,11 +165,12 @@ for (const mod of MODULES) {
   for (const a of mod.agents || []) AGENTS.push({ area, ...a });
   for (const [n, a] of Object.entries(mod.ai || {})) AI[n] = { area, ...a };
   for (const [n, t] of Object.entries(mod.intake || {})) INTAKE[n] = { area, ...t };
+  for (const [n, l] of Object.entries(mod.links || {})) LINKS[n] = l;
   for (const [n, fn] of Object.entries(mod.public || {})) PUBLIC[n] = { fn, area };
   Object.assign(CONNECTORS, mod.connectors || {});
   EXPORT_TABLES.push(...(mod.exportTables || []));
 }
-export const REGISTRY = { RESOURCES, ROUTES, EXEC, AGENTS, AI, INTAKE, PUBLIC, CONNECTORS, MODULES };
+export const REGISTRY = { RESOURCES, ROUTES, EXEC, AGENTS, AI, INTAKE, PUBLIC, CONNECTORS, MODULES, LINKS };
 
 // ---------- people ----------
 const entitiesOf = (user) => user.entities.split(",").filter((e) => ENTITIES.includes(e));
@@ -663,6 +665,7 @@ export function chatStep(sql, user, { title, entity, via }, fn) {
   const top = () => sql.all("SELECT COALESCE(MAX(id), 0) AS n FROM events")[0].n, from = top();
   const out = fn(), to = top();
   if (to === from) return { out, step: null };
+  if (typeof title === "function") title = title(out) || "Change";
   const extra = out && typeof out === "object" ? { review: !!out.review, summary: out.summary || null } : {};
   sql.run("INSERT INTO chat_steps (user_id, entity, title, summary, first_event, last_event, result, created_at, via) VALUES (?,?,?,?,?,?,?,?,?)", user.id, entity || null,
     String(title).slice(0, 200), extra.summary ? String(extra.summary).slice(0, 1000) : null, from + 1, to, JSON.stringify(extra), nowIso(), via || "chat");
@@ -674,9 +677,10 @@ export function stepView(sql, s) {
   const evs = sql.all("SELECT * FROM events WHERE id BETWEEN ? AND ? ORDER BY id", s.first_event, s.last_event), links = [], waiting = [], seen = new Set();
   for (const e of evs) {
     if (e.resource === "proposals" && e.action === "propose") { const p = sql.all("SELECT id, title, status FROM proposals WHERE id = ?", e.record_id)[0]; if (p?.status === "pending") waiting.push(p.title); continue; }
-    if (e.action !== "create" || !RESOURCES[e.resource]) continue;
-    const def = RESOURCES[e.resource], r = sql.all(`SELECT * FROM ${def.table || e.resource} WHERE id = ?`, e.record_id)[0], go = r && (def.go || GO[e.resource])?.(r);
-    if (go && !seen.has(go)) { seen.add(go); links.push({ label: recName(e.resource, r), go }); }
+    if (!["create", "update", "step-add", "step-change"].includes(e.action)) continue;
+    const def = RESOURCES[e.resource] || LINKS[e.resource]; if (!def || (e.action !== "create" && !LINKS[e.resource])) continue;
+    const r = sql.all(`SELECT * FROM ${def.table || e.resource} WHERE id = ?`, e.record_id)[0], go = r && (def.go || GO[e.resource])?.(r);
+    if (go && !seen.has(go)) { seen.add(go); links.push({ label: def.name?.(r) || recName(e.resource, r), go }); }
   }
   for (const l of parse(s.result, {})?.links || []) if (!seen.has(l.go)) { seen.add(l.go); links.push(l); }
   if (waiting.length) links.push({ label: "Approvals", go: "#/automation/Approvals" });
