@@ -100,6 +100,14 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .875rem/1.5 var(--fo
 .facts { display: grid; grid-template-columns: minmax(7rem, 12rem) 1fr; gap: 0 1rem; margin: 0 0 1rem; }
 .facts dt, .facts dd { margin: 0; padding: .4375rem 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .facts dt { color: var(--mute); } .facts dd { color: var(--ink); }
+/* branch lists (vault: company > provider > logins) */
+.tree { display: grid; gap: .5rem; } .tree details.branch { background: var(--surface, #fff); border-radius: var(--r-card, .5rem); box-shadow: var(--shadow, none); border: .0625rem solid var(--line); }
+.tree details.branch details.branch { box-shadow: none; border-radius: .375rem; margin: 0 .75rem .5rem; background: var(--bg, #f7f7f7); }
+.tree summary { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .75rem 1rem; cursor: pointer; list-style: none; font-weight: 600; }
+.tree summary::-webkit-details-marker { display: none; } .tree summary::before { content: "›"; display: inline-block; width: 1rem; transition: transform .15s; color: var(--mute); }
+.tree details[open] > summary::before { transform: rotate(90deg); } .tree summary .bn { flex: 1; overflow-wrap: anywhere; }
+.tree summary .bc { font-weight: 400; font-size: .8125rem; color: var(--mute); background: var(--bg, #eee); border-radius: 1rem; padding: 0 .5rem; }
+.tree details.branch > ul.rows { margin: 0 1rem .75rem; }
 /* copy buttons beside names, numbers, TRNs and IDs */
 .copyable { display: inline-flex; align-items: baseline; gap: .375rem; flex-wrap: wrap; max-width: 100%; }
 button.copy { font: inherit; font-size: .75rem; line-height: 1.2; padding: .125rem .5rem; border: .0625rem solid var(--edge, #ccc); border-radius: 1rem; background: transparent; color: var(--mute); cursor: pointer; white-space: nowrap; }

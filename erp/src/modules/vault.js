@@ -33,7 +33,22 @@ const FACTORS = {
   other: { label: "Other step", detail: "What it is", secret: "Secret part, if any" },
 };
 const missingFor = (type, factors) => (LOGIN_TYPES[type]?.asks || []).filter((k) => !factors.some((f) => f.kind === k)).map((k) => ({ kind: k, label: FACTORS[k].label }));
-const TEXT = { title: 200, url: 500, username: 200, notes: 4000, otp_note: 500, client_name: 200, login_type: 40 };
+const TEXT = { title: 200, url: 500, username: 200, notes: 4000, otp_note: 500, client_name: 200, login_type: 40, provider: 120 };
+/** Who a login is with, worked out from its address: the authority, free zone, bank or service. Unknown sites get their domain name. */
+const PROVIDERS = [[/(^|\.)tax\.gov\.ae$|emaratax/, "FTA (EmaraTax)"], [/(^|\.)mohre\.gov\.ae$/, "MOHRE"], [/(^|\.)icp\.gov\.ae$/, "ICP"], [/(^|\.)gdrfad\.gov\.ae$/, "GDRFA Dubai"],
+  [/(^|\.)(dubaided\.gov\.ae|ded\.ae|invest\.dubai\.ae|det\.gov\.ae)$/, "Dubai Economy and Tourism"], [/(^|\.)dubailand\.gov\.ae$/, "Dubai Land Department (Ejari)"], [/(^|\.)dewa\.gov\.ae$/, "DEWA"],
+  [/(^|\.)uaepass\.ae$/, "UAE Pass"], [/(^|\.)dmcc\.ae$/, "DMCC"], [/(^|\.)ifza\.com$/, "IFZA"], [/(^|\.)meydanfz\.ae$/, "Meydan Free Zone"], [/(^|\.)rakez\.com$/, "RAKEZ"], [/(^|\.)shams\.ae$/, "SHAMS"],
+  [/(^|\.)adgm\.com$/, "ADGM"], [/(^|\.)difc\.ae$/, "DIFC"], [/(^|\.)jafza\.ae$/, "JAFZA"], [/(^|\.)dafz\.ae$/, "DAFZA"], [/(^|\.)dso\.ae$/, "Dubai Silicon Oasis"], [/(^|\.)spcfz\.ae$/, "SPC Free Zone"],
+  [/(^|\.)emiratesnbd\.com$/, "Emirates NBD"], [/(^|\.)mashreq(bank)?\.com$/, "Mashreq"], [/(^|\.)adcb\.com$/, "ADCB"], [/(^|\.)bankfab\.com$/, "First Abu Dhabi Bank"], [/(^|\.)rakbank\.ae$/, "RAKBANK"],
+  [/(^|\.)wio\.io$/, "Wio Bank"], [/(^|\.)cbd\.ae$/, "Commercial Bank of Dubai"], [/(^|\.)dib\.ae$/, "Dubai Islamic Bank"], [/(^|\.)zoho\.(com|eu|in)$/, "Zoho"], [/(^|\.)(google|gmail)\.com$/, "Google"],
+  [/(^|\.)(microsoft|office|outlook|live)\.com$/, "Microsoft"], [/(^|\.)etisalat\.ae$|(^|\.)eand\.com$/, "e&"], [/(^|\.)du\.ae$/, "du"], [/(^|\.)(facebook|meta|instagram)\.com$/, "Meta"], [/(^|\.)linkedin\.com$/, "LinkedIn"],
+  [/(^|\.)shortlist\.ae$/, "Shortlist systems"]];
+export function providerOf(url) {
+  let host = ""; try { host = new URL(url).hostname.toLowerCase(); } catch { return null; }
+  for (const [re, name] of PROVIDERS) if (re.test(host)) return name;
+  const parts = host.replace(/^www\./, "").split("."), base = parts.length > 2 && /^(gov|com|co|org|net|ac)$/.test(parts.at(-2)) ? parts.at(-3) : parts.at(-2) || parts[0];
+  return base ? base.charAt(0).toUpperCase() + base.slice(1) : null;
+}
 const NO_KEY = "The vault key is not set up yet, so nothing secret can be saved. Ask an owner to add the VAULT_KEY secret (32 characters or more) to the Desk. Nothing was stored.";
 const DOC_SOON = 60;
 
@@ -101,6 +116,7 @@ function clean(kit, body, before) {
   if (body.kind !== undefined || !before) { row.kind = body.kind || "login"; if (!KINDS.includes(row.kind)) kit.fail(400, `Kind must be one of: ${KINDS.join(", ")}`); }
   if (row.url && !/^https:\/\/[^\s]+$/i.test(row.url)) kit.fail(400, "The address must start with https://");
   if (row.login_type && !LOGIN_TYPES[row.login_type]) kit.fail(400, `Type must be one of: ${Object.keys(LOGIN_TYPES).join(", ")}`);
+  if (!row.provider && !(before?.provider && body.provider === undefined) && (row.url || before?.url)) row.provider = providerOf(row.url || before.url); // filled from the address unless someone set one
   if (body.client_id !== undefined) { row.client_id = body.client_id === "" || body.client_id == null ? null : +body.client_id; if (row.client_id !== null && !Number.isInteger(row.client_id)) kit.fail(400, "Client must be a number"); }
   if (body.rotate_days !== undefined) { const n = body.rotate_days === "" || body.rotate_days == null ? 0 : Number(body.rotate_days); if (!Number.isInteger(n) || n < 0 || n > 3650) kit.fail(400, "Change every: a number of days from 0 (never) to 3650"); row.rotate_days = n; }
   else if (!before) row.rotate_days = 0; // current guidance (NIST SP 800-63B): no change on a timer; change it when it may have leaked or someone leaves
@@ -134,13 +150,14 @@ function items(kit, req) {
     if (q.entity) { where.push("entity = ?"); args.push(q.entity); }
     if (q.kind) { where.push("kind = ?"); args.push(q.kind); }
     if (q.client_id && q.client_id !== "none") { where.push("client_id = ?"); args.push(+q.client_id); }
-    if (q.q) { where.push("(title LIKE ? OR username LIKE ? OR client_name LIKE ? OR url LIKE ?)"); args.push(...Array(4).fill(`%${q.q}%`)); }
+    if (q.q) { where.push("(title LIKE ? OR username LIKE ? OR client_name LIKE ? OR url LIKE ? OR provider LIKE ?)"); args.push(...Array(5).fill(`%${q.q}%`)); }
     const list = sql.all(`SELECT * FROM vault_items WHERE ${where.join(" AND ")} ORDER BY title COLLATE NOCASE LIMIT 1000`, ...args), fs = factorsOf(kit, list.map((i) => i.id));
     const rows = list.map((it) => shape(kit, it, fs[it.id] || []));
     let clients = []; // for the client picker and the per-client groups
     try { clients = kit.has("clients") ? kit.sql.all(`SELECT id, name, entity FROM clients WHERE entity IN (${kit.marks}) AND status <> 'closed' ORDER BY name`, ...kit.mine)
       : [...new Map(rows.filter((r) => r.client_id).map((r) => [r.client_id, { id: r.client_id, name: r.client_name, entity: r.entity }])).values()]; } catch { /* no client register */ }
     return kit.ok({ items: (q.due === "1" ? rows.filter((r) => r.due) : rows).filter((r) => q.client_id !== "none" || !r.client_id), clients, kinds: KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] })), key_ready: keyReady(kit),
+      providers: [...new Set([...PROVIDERS.map(([, n]) => n), ...rows.map((r) => r.provider).filter(Boolean)])].sort(),
       login_types: Object.entries(LOGIN_TYPES).map(([k, t]) => ({ value: k, label: t.label, asks: t.asks })), factor_kinds: Object.entries(FACTORS).map(([k, f]) => ({ value: k, ...f })) });
   }
   if (m === "GET" && !sub) {
@@ -332,13 +349,14 @@ export default {
   CREATE TABLE IF NOT EXISTS vault_factors (id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, entity TEXT NOT NULL, kind TEXT NOT NULL, label TEXT, detail TEXT,
     holder_id INTEGER, secret TEXT, position INTEGER NOT NULL DEFAULT 0, created_by INTEGER, created_at TEXT, updated_at TEXT);
   CREATE INDEX IF NOT EXISTS vault_factors_item ON vault_factors (item_id, position);`,
-  columns: { vault_items: { login_type: "TEXT" } }, // 8 Dec: added to databases made before it
+  columns: { vault_items: { login_type: "TEXT", provider: "TEXT" } }, // 8 Dec: added to databases made before it
   /** Logins that only carried a client's name are linked to that client on the register (exact legal or trade name). */
   backfill(sql) {
     let rows; try { rows = sql.all("SELECT v.id, v.entity, v.client_name FROM vault_items v WHERE v.client_id IS NULL AND v.client_name IS NOT NULL"); } catch { return; }
     const n = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     for (const r of rows) { let hits = []; try { hits = sql.all("SELECT id, name, trade_name FROM clients WHERE entity = ?", r.entity).filter((c) => n(c.name) === n(r.client_name) || (c.trade_name && n(c.trade_name) === n(r.client_name))); } catch { return; }
       if (hits.length === 1) sql.run("UPDATE vault_items SET client_id = ? WHERE id = ?", hits[0].id, r.id); }
+    for (const r of sql.all("SELECT id, url FROM vault_items WHERE provider IS NULL AND url IS NOT NULL")) { const pv = providerOf(r.url); if (pv) sql.run("UPDATE vault_items SET provider = ? WHERE id = ?", pv, r.id); }
   },
   routes: { "vault-items": items, "vault-factors": factors, "vault-documents": documents, "vault-access": access },
   agents: [{ id: "vault-keeper", name: "Vault keeper", about: "Raises a task when a password is past its change date, when vault items have nobody looking after them, and when weak passwords are stored. It never reads a secret.",

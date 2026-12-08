@@ -285,3 +285,18 @@ test("logins are kept per client: picked from the register, found by name, filte
   REGISTRY.MODULES.find((m) => m.id === "vault").backfill(sql);
   assert.equal(sql.all("SELECT client_id FROM vault_items WHERE id = ?", byName.id)[0].client_id, c.id);
 });
+
+test("provider: worked out from the address, kept when set by hand, searchable, and filled in for older logins", async () => {
+  const w = world(), { owner, call, sql } = w;
+  const { providerOf } = await import("../src/modules/vault.js");
+  assert.equal(providerOf("https://eservices.tax.gov.ae/en-us/"), "FTA (EmaraTax)"); assert.equal(providerOf("https://online.emiratesnbd.com/"), "Emirates NBD");
+  assert.equal(providerOf("https://portal.sample-zone.gov.ae/x"), "Sample-zone"); assert.equal(providerOf("not a url"), null);
+  const fta = add(w, { title: "Sample FTA login", url: "https://eservices.tax.gov.ae/login" }); assert.equal(fta.provider, "FTA (EmaraTax)");
+  const mine = add(w, { title: "Sample hand-named", url: "https://portal.example.com", provider: "Sample Authority" }); assert.equal(mine.provider, "Sample Authority");
+  assert.equal(call(owner, "PATCH", `vault-items/${mine.id}`, { notes: "x" }).item.provider, "Sample Authority"); // not overwritten
+  assert.deepEqual(call(owner, "GET", "vault-items", null, { q: "EmaraTax" }).items.map((i) => i.id), [fta.id]);
+  sql.run("UPDATE vault_items SET provider = NULL WHERE id = ?", fta.id);
+  REGISTRY.MODULES.find((m) => m.id === "vault").backfill(sql);
+  assert.equal(sql.all("SELECT provider FROM vault_items WHERE id = ?", fta.id)[0].provider, "FTA (EmaraTax)");
+  assert.ok(call(owner, "GET", "vault-items").providers.includes("Sample Authority"));
+});

@@ -6,7 +6,7 @@ import { $, api, state, scoped, head, tiles, table, list, row, facts, section, t
 const HIDE_AFTER = 30000;
 const SHARE = { private: "Only the owners and the person looking after it", all: "Everyone who works in the Vault", people: "Chosen people" };
 const ACTIONS = { create: "added", update: "changed", rotate: "secret changed", reveal: "secret looked at", delete: "removed", "step-add": "sign-in step added", "step-change": "sign-in step changed", "step-remove": "sign-in step removed" };
-let TYPES = [], STEPS = [], CLIENTS = []; // login types and sign-in step kinds, as the server describes them (filled by the Passwords tab)
+let TYPES = [], STEPS = [], CLIENTS = [], PROVIDERS = []; // login types and sign-in step kinds, as the server describes them (filled by the Passwords tab)
 const stepOf = (k) => STEPS.find((f) => f.value === k) || { label: k, detail: "Details" };
 const secretWord = (kind) => (kind === "note" ? "Secret text" : kind === "api_key" ? "Key" : "Password");
 const safeUrl = (u) => (/^https:\/\//i.test(u || "") ? u : null);
@@ -55,6 +55,8 @@ function editItem(it, keyReady) {
   const entity = isNew && state.me.entities.length > 1 && $("select", {}, ...state.me.entities.map((e) => $("option", { value: e, textContent: ENTITY[e], selected: e === (state.entity || state.me.entities[0]) })));
   const kind = $("select", {}, ...[["login", "Login"], ["portal", "Portal (government, free zone, bank)"], ["api_key", "API key"], ["note", "Secure note"]].map(([k, t]) => $("option", { value: k, textContent: t, selected: k === v.kind })));
   const ltype = $("select", {}, $("option", { value: "", textContent: "Not said" }), ...TYPES.map((t) => $("option", { value: t.value, textContent: t.label, selected: t.value === v.login_type })));
+  const providerList = $("datalist", { id: "vault-providers" }, ...PROVIDERS.map((n) => $("option", { value: n })));
+  const provider = input({ value: v.provider || "", placeholder: "e.g. FTA (EmaraTax), Emirates NBD" }); provider.setAttribute("list", "vault-providers");
   const title = input({ value: v.title || "", required: true, placeholder: "e.g. Free zone portal" }), url = input({ type: "url", value: v.url || "", placeholder: "https://" }), username = input({ value: v.username || "", autocomplete: "off" });
   const secret = $("input", { type: "password", autocomplete: "new-password", placeholder: it?.has_password ? "Leave empty to keep the stored one" : "" });
   const hint = $("small", {}), showHint = () => { const [t, cls] = kind.value === "note" ? ["", ""] : strength(secret.value); hint.textContent = t; hint.className = cls ? "tag " + cls : ""; };
@@ -73,13 +75,13 @@ function editItem(it, keyReady) {
   onClose(() => { secret.value = ""; });
   dialog(isNew ? "New vault item" : `Change: ${it.title}`, [
     !keyReady && note("The vault key is not set up yet, so a secret cannot be saved. The other details can."),
-    entity && field("Entity", entity), field("Kind", kind), field("Type of account", ltype, "Tells the Desk which sign-in steps to expect (codes, memorable words, PINs)."), field("Name", title), field("Address", url, "Starts with https://"), field("Username", username),
+    entity && field("Entity", entity), field("Kind", kind), field("Provider", provider, "The authority, bank or service. Left empty, the Desk fills it from the address."), providerList, field("Type of account", ltype, "Tells the Desk which sign-in steps to expect (codes, memorable words, PINs)."), field("Name", title), field("Address", url, "Starts with https://"), field("Username", username),
     $("label", {}, secretLabel, secret, hint), tools,
     field("Notes on codes", otp, "Older free-text note. Use the sign-in steps on the item for codes, questions and PINs."), field("Client", clientPick, "Whose account this is. Logins are grouped by client."), field("Client name (not on the register)", client),
     field("Notes", notes, "Notes are not sealed: never write a password here."), field("Change every (days)", rotate, "0 = no reminder (recommended: change it when it may have leaked or someone leaves)."),
     manage && field("Looked after by", owner), manage && field("Who can see it", mode), manage && chosen,
   ].filter(Boolean), async () => {
-    const body = { kind: kind.value, login_type: ltype.value, title: title.value, url: url.value, username: username.value, otp_note: otp.value, client_id: clientPick.value ? +clientPick.value : "", client_name: clientPick.value ? undefined : client.value, notes: notes.value, rotate_days: rotate.value === "" ? 0 : +rotate.value };
+    const body = { kind: kind.value, login_type: ltype.value, provider: provider.value, title: title.value, url: url.value, username: username.value, otp_note: otp.value, client_id: clientPick.value ? +clientPick.value : "", client_name: clientPick.value ? undefined : client.value, notes: notes.value, rotate_days: rotate.value === "" ? 0 : +rotate.value };
     if (secret.value) body.secret = secret.value;
     if (manage) Object.assign(body, { owner_id: owner.value ? +owner.value : "", shared_with: mode.value === "all" ? "all" : mode.value === "people" ? boxes.map((b) => b.firstChild).filter((c) => c.checked).map((c) => +c.value) : [] });
     if (isNew) await api("POST", "vault-items", { ...body, entity: entity ? entity.value : state.entity || undefined }); else await api("PATCH", `vault-items/${it.id}`, body);
@@ -123,6 +125,33 @@ function stepsSection(item, keyReady, reopen) {
   ].filter(Boolean));
 }
 
+/** One login in a list: name, what it is, and the quick Copy buttons. */
+function itemRow(it, keyReady, { flat } = {}) {
+  return row($("a", { href: "#", textContent: it.title, onclick: (e) => { e.preventDefault(); openItem(it.id, keyReady); } }),
+    [etag(it.entity), tag(it.kind_label), it.due && tag("change due", "late"), it.weak && tag("weak", "late"), !it.owner_id && tag("nobody looks after it", "gold"),
+      [flat && (it.client_name || "Our own"), flat && it.provider, it.username, it.factors?.length && `${it.factors.length + (it.has_password ? 1 : 0)}-step sign-in`, it.shared_with === "all" ? "shared with the Vault team" : it.shared_with.length ? `shared with ${it.shared_with.length}` : "private",
+        it.changed_at && `changed ${day(it.changed_at)}`].filter(Boolean).join(" · ")],
+    [it.has_password && btn(it.kind === "note" ? "Copy text" : it.kind === "api_key" ? "Copy key" : "Copy password", () => copySecret(it), "small"), it.username && btn("Copy username", () => copyText(it.username, "Username"), "ghost small"),
+      safeUrl(it.url) && $("a", { className: "b ghost small", href: safeUrl(it.url), target: "_blank", rel: "noopener noreferrer", textContent: "Open site" })]);
+}
+const groupBy = (items, keyOf, nameOf) => [...items.reduce((m, it) => { const k = keyOf(it); (m.get(k) || m.set(k, { key: k, name: nameOf(it), items: [] }).get(k)).items.push(it); return m; }, new Map()).values()];
+/** One branch: opening it closes its open siblings, so one company (and one provider) is open at a time. */
+function branch(group, title, count, kids, open) {
+  const d = $("details", { className: "branch", open: !!open }, $("summary", {}, $("span", { className: "bn", textContent: title }), $("span", { className: "bc", textContent: String(count) })), ...[kids].flat());
+  d.setAttribute("name", group); // browsers that know exclusive accordions close the others themselves
+  d.addEventListener("toggle", () => { if (d.open) for (const o of d.parentElement?.querySelectorAll(`:scope > details[name="${group}"]`) || []) if (o !== d) o.open = false; });
+  return d;
+}
+/** The vault as a tree: company > provider > logins (or, for one company, provider > logins). */
+export function vaultTree(items, keyReady, { company = true, openOne = false } = {}) {
+  const byProvider = (list, scope) => groupBy(list, (i) => i.provider || "", (i) => i.provider || "Other").sort((a, b) => (!a.key ? 1 : !b.key ? -1 : a.name.localeCompare(b.name)))
+    .map((g, _, all) => branch(`vp-${scope}`, g.name, g.items.length, $("ul", { className: "rows" }, ...g.items.map((it) => itemRow(it, keyReady))), openOne && all.length === 1));
+  if (!company) return $("div", { className: "tree" }, ...byProvider(items, "one"));
+  const companies = groupBy(items, (i) => (i.client_id ? `c${i.client_id}` : i.client_name ? `n${i.client_name}` : "own"), (i) => i.client_name || "Our own logins")
+    .sort((a, b) => (a.key === "own" ? 1 : b.key === "own" ? -1 : a.name.localeCompare(b.name)));
+  return $("div", { className: "tree" }, ...companies.map((g) => branch("vc", g.name, g.items.length, byProvider(g.items, g.key), openOne && companies.length === 1)));
+}
+
 /** One item's sheet. The secret is fetched only when Show or Copy is pressed, and hidden again after 30 seconds. */
 async function openItem(id, keyReady) {
   let item, history;
@@ -156,24 +185,19 @@ const pickOf = (aria, value, options, onPick, all) => $("select", { ariaLabel: a
 export default { id: "vault", label: "Vault", group: "Departments", area: "vault", tabs: {
   Passwords: async ({ params }) => {
     const q = params.q || "", kind = params.kind || "", due = params.due === "1", client = params.client || "";
-    const { items, kinds, key_ready, login_types, factor_kinds, clients } = await api("GET", scoped(`vault-items?${new URLSearchParams({ ...(q && { q }), ...(kind && { kind }), ...(due && { due: "1" }), ...(client && { client_id: client }) })}`));
-    TYPES = login_types || []; STEPS = factor_kinds || []; CLIENTS = clients || [];
+    const { items, kinds, key_ready, login_types, factor_kinds, clients, providers } = await api("GET", scoped(`vault-items?${new URLSearchParams({ ...(q && { q }), ...(kind && { kind }), ...(due && { due: "1" }), ...(client && { client_id: client }) })}`));
+    TYPES = login_types || []; STEPS = factor_kinds || []; CLIENTS = clients || []; PROVIDERS = providers || [];
     if (params.add && writer()) { history.replaceState(null, "", location.hash.replace(/&?add=1/, "")); setTimeout(() => editItem(null, key_ready)); }
     if (params.id) { const id = params.id; history.replaceState(null, "", location.hash.replace(/([?&])id=\d+&?/, "$1").replace(/[?&]$/, "")); setTimeout(() => openItem(id, key_ready)); }
-    const search = $("input", { type: "search", placeholder: "Find by name, username or client", value: q, onchange: (e) => setParams({ q: e.target.value }) });
-    const groups = [...items.reduce((m, it) => { const k = it.client_id ? `c${it.client_id}` : it.client_name ? `n${it.client_name}` : "own"; (m.get(k) || m.set(k, { name: it.client_name || "Our own logins", own: k === "own", items: [] }).get(k)).items.push(it); return m; }, new Map()).values()]
-      .sort((a, b) => (a.own ? 1 : b.own ? -1 : a.name.localeCompare(b.name)));
+    const search = $("input", { type: "search", placeholder: "Find by name, username, client or provider", value: q, onchange: (e) => setParams({ q: e.target.value }) });
     return [head("Passwords", $("span", { className: "inline" }, search), pickOf("Client", client, [{ value: "none", label: "Our own (no client)" }, ...CLIENTS.map((c) => ({ value: String(c.id), label: c.name }))], (v) => setParams({ client: v }), "Every client"),
         pickOf("Kind", kind, kinds, (v) => setParams({ kind: v }), "Every kind"),
         btn(due ? "Show all" : "Due for a change", () => setParams({ due: due ? "" : "1" }), "ghost"), writer() && btn("Add an item", () => editItem(null, key_ready))),
       !key_ready && note("The vault key is not set up yet. Items can be listed, but no secret can be saved or opened until an owner adds the VAULT_KEY secret to the Desk."),
       note("Secrets are sealed and stay hidden. Show or Copy fetches one secret, and each time is written to the item's history."),
       !items.length ? note(q || kind || due || client ? "Nothing matches." : "No items yet. Add the logins the team shares (portals, bank view-only access, API keys) and choose who may see each one.")
-        : groups.map((g) => section(`${g.name} · ${g.items.length}`, list(g.items, (it) => row($("a", { href: "#", textContent: it.title, onclick: (e) => { e.preventDefault(); openItem(it.id, key_ready); } }),
-        [etag(it.entity), tag(it.kind_label), it.due && tag("change due", "late"), it.weak && tag("weak", "late"), !it.owner_id && tag("nobody looks after it", "gold"),
-          [`#${it.id}`, it.type_label, it.username, it.factors?.length && `${it.factors.length + (it.has_password ? 1 : 0)}-step sign-in`, it.client_name, it.shared_with === "all" ? "shared with the Vault team" : it.shared_with.length ? `shared with ${it.shared_with.length}` : "private", it.changed_at && `changed ${day(it.changed_at)}`].filter(Boolean).join(" · ")],
-        [it.has_password && btn(it.kind === "note" ? "Copy text" : it.kind === "api_key" ? "Copy key" : "Copy password", () => copySecret(it), "small"), it.username && btn("Copy username", () => copyText(it.username, "Username"), "ghost small"),
-          safeUrl(it.url) && $("a", { className: "b ghost small", href: safeUrl(it.url), target: "_blank", rel: "noopener noreferrer", textContent: "Open site" })]), "")))];
+        : q || due ? $("ul", { className: "rows" }, ...items.map((it) => itemRow(it, key_ready, { flat: true }))) // a search shows the matching logins directly
+        : vaultTree(items, key_ready, { openOne: !!client })];
   },
   Documents: async ({ params }) => {
     const p = { q: params.q || "", kind: params.kind || "", area: params.area || "", ref_type: params.link || "", expiring: params.expiring === "1" ? "1" : "" };

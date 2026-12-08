@@ -4,6 +4,7 @@
 import { $, api, state, scoped, head, tiles, table, list, row, section, split, tag, etag, btn, ask, dialog, act, writer, can, has, note, day, when, copyButton,
   label, today, setParams, entityField, peopleOptions, person, dropzone, upload, shrink, fileLink, toast, facts, ENTITY } from "/ui.js";
 import { pipelineView } from "/views/sales.js";
+import { vaultTree } from "/views/vault.js";
 
 if (!document.querySelector('link[href="/views/clients.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/clients.css" }));
 
@@ -141,7 +142,7 @@ async function clientPage(id) {
       s.owners.some((o) => o.through.length) && section("Who ultimately owns it", note("Shares followed through company shareholders. 25% or more is a beneficial owner."),
         table([{ label: "Person", get: (o) => o.name }, { label: "Owns", get: (o) => `${o.pct}%`, num: true }, { label: "Through", get: (o) => o.through.join("; ") || "directly" },
           { label: "", get: (o) => (o.owner ? tag("Beneficial owner", "navy") : "") }], s.owners, { onRow: (o) => o.individual_id && openPerson(o.individual_id) }))),
-    vault && section(`Logins in the vault · ${vault.items.length}`, list(vault.items, (it) => row($("a", { href: `#/vault/Passwords?id=${it.id}`, textContent: it.title }), [it.type_label || it.kind_label, it.username, it.sign_in].filter(Boolean).join(" · ")), "No logins for this client yet."),
+    vault && section(`Logins in the vault · ${vault.items.length}`, vault.items.length ? vaultTree(vault.items, vault.key_ready, { company: false, openOne: true }) : note("No logins for this client yet."),
       $("div", { className: "a" }, btn("All its logins", () => { location.hash = `#/vault/Passwords?client=${c.id}`; }, "ghost small"), writer() && btn("Add a login", () => { location.hash = `#/vault/Passwords?client=${c.id}&add=1`; }, "ghost small"))),
     split(section("Documents", $("ul", { className: "checklist" }, ...s.checklist.map((d) => $("li", { className: d.done ? "done" : "todo" }, $("b", { textContent: d.done ? "On file" : "Missing" }), $("span", { textContent: d.label })))),
         w && $("div", { className: "a" }, btn("Change what we ask for", pickDocs, "ghost small")),
