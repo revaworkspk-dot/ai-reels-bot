@@ -227,7 +227,7 @@ export default {
       let body = {};
       if (request.method !== "GET") { try { body = await request.json(); } catch { return json({ error: "Send JSON" }, 400); } }
       if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Send a JSON object" }, 400);
-      if (path === "/api/assistant" && request.method === "POST") return respond(await store().assistant(who, body, owners));
+      if (path === "/api/assistant" && request.method === "POST") { const out = await store().assistant(who, body, owners); ctx.waitUntil(store().work()); return respond(out); } // anything the chat queued (reading, reminders due now) runs straight after
       const bk = /^\/api\/backups(?:\/(now|drill|restore))?$/.exec(path);
       if (bk && (request.method === "GET" ? !bk[1] : request.method === "POST" && bk[1])) return respond(await store().backups(who, owners, { method: request.method, action: bk[1], body }));
       // A new agent gets its key once, here; only the hash is stored.

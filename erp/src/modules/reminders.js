@@ -71,15 +71,17 @@ const resources = {
     } },
 };
 
-const PAYLOAD = "{ title (the subject line), message (the email text; plain words), at (local date and time 'YYYY-MM-DDTHH:MM'), tz: Asia/Dubai (default) | Asia/Karachi | UTC, " +
+const PAYLOAD = "{ title (the subject line), message (the email text; plain words), at (local date and time 'YYYY-MM-DDTHH:MM') or send_now: true (goes out within a minute; use it for 'now' or a test), tz: Asia/Dubai (default) | Asia/Karachi | UTC, " +
   "repeat: none | daily | weekdays | weekly | monthly | yearly, until? (YYYY-MM-DD, last date for repeats), recipients: [email addresses] (a Desk person's sign-in email from GET /api/users; the person asking is in GET /api/me), ref_type?, ref_id? }. " +
-  "Needed: what, when and who. If any of them is missing or unclear, do not guess: call offer_choices with likely answers (e.g. for who: the person's own email, the people it concerns from GET /api/users, a client's email from their record; for when: tomorrow 9:00, Monday 9:00, a week before the date).";
+  "To send an existing reminder at once: POST /api/reminders/<id>/send-now. Needed: what, when and who. If any of them is missing or unclear, do not guess: call offer_choices with likely answers (e.g. for who: the person's own email, the people it concerns from GET /api/users, a client's email from their record; for when: tomorrow 9:00, Monday 9:00, a week before the date).";
 function make(kit, p, outside) {
   const list = (Array.isArray(p.recipients) ? p.recipients : String(p.recipients || "").split(/[,;\s]+/)).filter(Boolean);
   if (list.some((e) => String(e).toLowerCase() === "me")) kit.fail(400, "Use the person's own email (GET /api/me), not \"me\"");
   if (!outside && outsiders(kit, cleanRecipients(kit, list)).length) kit.fail(400, "Some addresses are outside the Desk: use reminder.external (it waits for an owner's approval)");
   kit._outsideOk = !!outside;
-  try { const r = kit.create("reminders", { ...p, recipients: list.join(",") }); return { resource: "reminders", id: r.id, next: r.at, tz: r.tz }; } finally { kit._outsideOk = false; }
+  const tz = p.tz || "Asia/Dubai", at = p.send_now ? toLocal(new Date(Date.now() + 6e4).toISOString(), tz) : p.at; // "now": the next minute, sent by the queue straight after
+  const { send_now, ...rest } = p;
+  try { const r = kit.create("reminders", { ...rest, tz, at, recipients: list.join(",") }); return { resource: "reminders", id: r.id, next: r.at, tz: r.tz, sending: send_now ? "within a minute" : undefined }; } finally { kit._outsideOk = false; }
 }
 const executable = {
   "reminder.create": { label: "Set an email reminder for Desk people", auto: true, chat: true, payload: PAYLOAD, run: (kit, p) => make(kit, p, false) },
