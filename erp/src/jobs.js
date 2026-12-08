@@ -2,6 +2,8 @@
 // `tx(fn)` runs fn(sql) inside one database transaction; the waiting on Claude or on the network happens between transactions.
 import { REGISTRY, makeKit, houseUser, handle, getBlob, HttpError, chatCatalogue, chatAttach, chatStep, chatAct, chatFile } from "./core.js";
 import { SENDERS } from "./connectors.js";
+import { parseMail, senderVerified, replyText, mailKey } from "./mail.js";
+import { userForEmail } from "./core.js";
 
 const now = () => new Date().toISOString();
 const parse = (v, d) => { try { return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -73,7 +75,8 @@ export async function runOutbox({ tx, env, limit = 10 }) {
 /** "Ask the Desk": Claude works for the signed-in person and can do nothing they cannot. It reads attached photos, PDFs and screenshots,
  *  files them (file_document), does the work through the owners' automation rules (desk_act) and looks things up (desk_api).
  *  Every change is kept as a step with links and an Undo, returned in `steps`. */
-export async function runAssistant({ tx, ai, userOf, history = [], text, files = [], entity, opts = {} }) {
+export async function runAssistant({ tx, ai, userOf, history = [], text, files = [], entity, via, opts: baseOpts = {} }) {
+  const opts = via ? { ...baseOpts, via } : baseOpts;
   if (!ai) return { reply: "The AI key is not connected yet, so I cannot answer. Everything else in the Desk works.", actions: [], steps: [] };
   const cat = tx((sql) => {
     const u = userOf(sql); if (!u) throw new HttpError(403, "You are not on the list of people who may use this system.");
@@ -138,11 +141,11 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
   function tool(c) {
     const i = c.input || {};
     if (c.name === "desk_act") return tx((sql) => { const u = userOf(sql);
-      const { out: p, step } = chatStep(sql, u, { title: String(i.title || i.kind).slice(0, 200), entity: i.entity }, () => chatAct(sql, u, i, cat.attached, opts));
+      const { out: p, step } = chatStep(sql, u, { title: String(i.title || i.kind).slice(0, 200), entity: i.entity, via }, () => chatAct(sql, u, i, cat.attached, opts));
       if (step) steps.push(step);
       return { proposal: p.id, status: p.status === "auto" ? "done" : p.status === "pending" ? "waiting for approval" : p.status, result: p.result, flags: p.flags }; });
     if (c.name === "file_document") return tx((sql) => { const u = userOf(sql);
-      const { out, step } = chatStep(sql, u, { title: String(i.title || i.doc_type).slice(0, 200), entity: i.entity }, () => { const r = chatFile(sql, u, i, cat.attached, opts); return { ...r, review: r.status !== "filed" }; });
+      const { out, step } = chatStep(sql, u, { title: String(i.title || i.doc_type).slice(0, 200), entity: i.entity, via }, () => { const r = chatFile(sql, u, i, cat.attached, opts); return { ...r, review: r.status !== "filed" }; });
       if (step) { step.summary ??= out.summary; steps.push(step); }
       return { status: out.status === "filed" ? "filed" : "filed, but a person should check it", summary: out.summary }; });
     if (c.name !== "desk_api") throw new HttpError(400, "Unknown tool");
@@ -153,8 +156,37 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     const req = { method, path: url.pathname.replace(/\/$/, ""), query: Object.fromEntries(url.searchParams), body: body ? JSON.parse(body) : {} };
     if (method === "GET") return tx((sql) => handle(sql, userOf(sql), req, opts)).data;
     return tx((sql) => { const u = userOf(sql);
-      const { out, step } = chatStep(sql, u, { title: (([r, id, sub]) => `${r.replace(/-/g, " ")}${id ? ` #${id}` : ""}: ${sub ? sub.replace(/-/g, " ") : "changed"}`)(url.pathname.split("/").slice(2)) }, () => handle(sql, u, req, opts));
+      const { out, step } = chatStep(sql, u, { via, title: (([r, id, sub]) => `${r.replace(/-/g, " ")}${id ? ` #${id}` : ""}: ${sub ? sub.replace(/-/g, " ") : "changed"}`)(url.pathname.split("/").slice(2)) }, () => handle(sql, u, req, opts));
       if (step) steps.push(step); actions.push({ method, path: url.pathname });
       return out.data; });
   }
+}
+
+/** An email to the Desk: check the sender, keep the attachments, let the assistant do the work as that person, and return the reply
+ *  to send back ({ to, subject, text, inReplyTo, references }) or null when nothing should be sent (unknown or unverified sender, a repeat). */
+export async function runEmail({ tx, ai, raw, envelopeFrom, owners = [], base = "https://desk.shortlist.ae", opts = {} }) {
+  const mail = await parseMail(raw), key = mailKey(mail, raw), t = () => new Date().toISOString();
+  const start = tx((sql) => {
+    if (sql.all("SELECT 1 FROM mail_in WHERE message_key = ?", key).length) return { repeat: true };
+    const u = userForEmail(sql, mail.from, owners), check = senderVerified(mail);
+    const status = !u || !u.active || u.role === "agent" ? "unknown-sender" : !check.ok ? "unverified" : u.role === "readonly" ? "refused" : "working";
+    const note = status === "unverified" ? check.why : status === "refused" ? "Read-only people cannot ask the Desk to change things by email." : status === "unknown-sender" ? "The sender is not a Desk user." : null;
+    sql.run("INSERT INTO mail_in (message_key, from_addr, subject, user_id, status, note, files, created_at) VALUES (?,?,?,?,?,?,?,?)", key, mail.from.slice(0, 200), mail.subject.slice(0, 300),
+      u?.id ?? null, status, note, mail.files.length, t());
+    const id = sql.all("SELECT last_insert_rowid() AS id")[0].id;
+    if (status !== "working") return { id, status, user: u };
+    const kit = makeKit(sql, u, opts), blobs = mail.files.map((f) => kit.blob.put(f.bytes, { mime: f.mime, name: f.name }).id);
+    return { id, status, user: u, blobs };
+  });
+  if (start.repeat || start.status === "unknown-sender" || start.status === "unverified") return null; // never answer mail we cannot trust
+  const reply = (text) => ({ to: mail.from, subject: mail.subject, inReplyTo: mail.messageId, references: mail.references, text });
+  if (start.status === "refused") return reply(replyText({ name: start.user.name, reply: "Your Desk role can read but not change things, so nothing was done.", base }));
+  const text = [`(This request came by email${envelopeFrom && envelopeFrom.toLowerCase() !== mail.from ? `, sent through ${envelopeFrom}` : ""}. Subject: ${mail.subject || "none"})`,
+    mail.text || "(no text: do what the attachments call for)", mail.skipped.length ? `(Also attached but not readable here: ${mail.skipped.join(", ")})` : ""].filter(Boolean).join("\n\n");
+  let out;
+  try { out = await runAssistant({ tx, ai, via: "email", userOf: (sql) => sql.all("SELECT * FROM users WHERE id = ? AND active = 1", start.user.id)[0], text, files: start.blobs, opts }); }
+  catch (e) { out = { reply: e instanceof HttpError ? `Nothing was done: ${e.message}` : "Something went wrong, so nothing more was done. Try again or use Ask the Desk.", steps: [], failed: true }; if (!(e instanceof HttpError)) console.error(e); }
+  const body = replyText({ name: start.user.name, reply: out.reply, steps: out.steps, skipped: mail.skipped, base });
+  tx((sql) => sql.run("UPDATE mail_in SET status = ?, reply = ?, steps = ?, done_at = ? WHERE id = ?", out.failed ? "failed" : "done", body.slice(0, 20000), out.steps.length, t(), start.id));
+  return reply(body);
 }

@@ -74,6 +74,8 @@ CREATE TABLE IF NOT EXISTS links (id INTEGER PRIMARY KEY AUTOINCREMENT, token_ha
   label TEXT, expires TEXT NOT NULL, uses INTEGER NOT NULL DEFAULT 0, max_uses INTEGER NOT NULL DEFAULT 50, active INTEGER NOT NULL DEFAULT 1, created_by INTEGER, created_at TEXT);
 CREATE TABLE IF NOT EXISTS chat_steps (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, entity TEXT, title TEXT NOT NULL, summary TEXT, status TEXT NOT NULL DEFAULT 'done',
   first_event INTEGER NOT NULL, last_event INTEGER NOT NULL, result TEXT, created_at TEXT, undone_at TEXT, undone_by INTEGER);
+CREATE TABLE IF NOT EXISTS mail_in (id INTEGER PRIMARY KEY AUTOINCREMENT, message_key TEXT UNIQUE NOT NULL, from_addr TEXT, subject TEXT, user_id INTEGER,
+  status TEXT NOT NULL, note TEXT, reply TEXT, files INTEGER NOT NULL DEFAULT 0, steps INTEGER NOT NULL DEFAULT 0, created_at TEXT, done_at TEXT);
 CREATE INDEX IF NOT EXISTS deals_stage ON deals (pipeline, stage);
 CREATE INDEX IF NOT EXISTS activities_deal ON activities (deal_id, id);
 CREATE INDEX IF NOT EXISTS events_record ON events (resource, record_id, id);
@@ -85,7 +87,10 @@ CREATE INDEX IF NOT EXISTS proposals_status ON proposals (status, id);
 CREATE INDEX IF NOT EXISTS jobs_status ON ai_jobs (status, id);
 `;
 export const SCHEMA = KERNEL_SCHEMA + MODULES.map((m) => m.schema || "").join(";\n");
-export function migrate(sql) { for (const s of SCHEMA.split(";").map((x) => x.trim()).filter(Boolean)) sql.run(s); }
+export function migrate(sql) {
+  for (const s of SCHEMA.split(";").map((x) => x.trim()).filter(Boolean)) sql.run(s);
+  try { sql.all("SELECT via FROM chat_steps LIMIT 0"); } catch { sql.run("ALTER TABLE chat_steps ADD COLUMN via TEXT"); } // 8 Dec: steps asked for by email
+}
 
 // ---------- registries (kernel entries first, then every module's) ----------
 // A resource definition: { table?, fields, required?, order?, area?, write?: roles, remove?: roles, enums?: {field: [...]}, dates?: [], numbers?: [],
@@ -221,7 +226,7 @@ export function makeKit(sql, user, opts = {}) {
   const mine = entitiesOf(user), areas = ["core", ...areasOf(user)];
   const system = !!opts.system; // house agents and the AI reader file things directly, under the autonomy rules
   const kit = {
-    sql, user, mine, marks: mine.map(() => "?").join(","), areas, scope: mine, test: !!opts.test, env: opts.env || {}, system, chat: !!opts.chat, // chat: a person asked for it in Ask the Desk
+    sql, user, mine, marks: mine.map(() => "?").join(","), areas, scope: mine, test: !!opts.test, env: opts.env || {}, system, chat: !!opts.chat, via: opts.via || null, // chat: a person asked for it in Ask the Desk (via "email" when it came by email)
     today: nowIso().slice(0, 10), now: nowIso, fail, ok, isDate, addDays, round2, parse, ENTITIES, AREAS, PIPELINES, REGISTRY,
     has: (area) => areas.includes(area),
     need: (area) => areas.includes(area) || fail(403, "You do not work in that area"),
@@ -501,7 +506,7 @@ export function modeFor(kit, kind) {
   const ex = EXEC[kind]; if (!ex) return "ask";
   const set = kit.setting("*", `auto.${kind}`, null), base = set || (ex.auto ? "auto" : "ask");
   if (!kit.chat) return base;
-  if (isOutward(kind) || kit.setting("*", "auto.chat", "internal") === "ask") return "ask";
+  if (isOutward(kind) || kit.setting("*", "auto.chat", "internal") === "ask" || (kit.via === "email" && kit.setting("*", "auto.email", "internal") === "ask")) return "ask";
   return set || (CHAT_SAFE.has(kind) || ex.chat ? "auto" : base);
 }
 /** Public wording rules, checked before anything written by an agent is shown or sent. ATC is an introducer only. */
@@ -646,13 +651,13 @@ export function chatAttach(sql, user, blobIds, { entity, note } = {}, opts = {})
 }
 
 /** Runs fn() and keeps the history lines it wrote as one step the person can undo. Returns { out, step } (step = null when nothing changed). */
-export function chatStep(sql, user, { title, entity }, fn) {
+export function chatStep(sql, user, { title, entity, via }, fn) {
   const top = () => sql.all("SELECT COALESCE(MAX(id), 0) AS n FROM events")[0].n, from = top();
   const out = fn(), to = top();
   if (to === from) return { out, step: null };
   const extra = out && typeof out === "object" ? { review: !!out.review, summary: out.summary || null } : {};
-  sql.run("INSERT INTO chat_steps (user_id, entity, title, summary, first_event, last_event, result, created_at) VALUES (?,?,?,?,?,?,?,?)", user.id, entity || null,
-    String(title).slice(0, 200), extra.summary ? String(extra.summary).slice(0, 1000) : null, from + 1, to, JSON.stringify(extra), nowIso());
+  sql.run("INSERT INTO chat_steps (user_id, entity, title, summary, first_event, last_event, result, created_at, via) VALUES (?,?,?,?,?,?,?,?,?)", user.id, entity || null,
+    String(title).slice(0, 200), extra.summary ? String(extra.summary).slice(0, 1000) : null, from + 1, to, JSON.stringify(extra), nowIso(), via || "chat");
   return { out, step: stepView(sql, sql.all("SELECT * FROM chat_steps WHERE id = last_insert_rowid()")[0]) };
 }
 
@@ -668,7 +673,7 @@ export function stepView(sql, s) {
   for (const l of parse(s.result, {})?.links || []) if (!seen.has(l.go)) { seen.add(l.go); links.push(l); }
   if (waiting.length) links.push({ label: "Approvals", go: "#/automation/Approvals" });
   const review = parse(s.result, {})?.review;
-  return { id: s.id, title: s.title, summary: s.summary, status: s.status === "undone" ? "undone" : waiting.length ? "waiting" : review ? "check" : "done", waiting, links, undo: s.status !== "undone" };
+  return { id: s.id, title: s.title, summary: s.summary, via: s.via || "chat", at: s.created_at, user_id: s.user_id, status: s.status === "undone" ? "undone" : waiting.length ? "waiting" : review ? "check" : "done", waiting, links, undo: s.status !== "undone" };
 }
 
 /** A step: a proposal filed by the Desk AI for the person (kind, payload as in EXEC). Returns the proposal. */
@@ -774,7 +779,7 @@ export function handle(sql, user, req, opts = {}) {
   function route() {
     if (name === "me") return ok({ user: publicUser(user), entities: mine, roles: ROLES, areas: kit.areas, all_areas: AREAS, ai: kit.ai.on, test: kit.test || undefined,
       intake: Object.entries(INTAKE).map(([k, t]) => ({ id: k, label: t.label })), actions: Object.entries(EXEC).map(([k, e]) => ({ kind: k, label: e.label || k, area: e.area, auto: modeFor(kit, k), chat: modeFor(aiKitFor(sql, opts), k), outward: isOutward(k) })),
-      chat_mode: kit.setting("*", "auto.chat", "internal") });
+      chat_mode: kit.setting("*", "auto.chat", "internal"), email_mode: kit.setting("*", "auto.email", "internal") });
 
     if (name === "users") {
       if (m === "GET") return ok({ users: sql.all("SELECT * FROM users ORDER BY agent_key IS NOT NULL, name").map(publicUser) });
@@ -928,6 +933,10 @@ export function handle(sql, user, req, opts = {}) {
       if (m === "GET" && !id) return ok({ steps: sql.all(`SELECT * FROM chat_steps${mineOnly ? " WHERE user_id = ?" : ""} ORDER BY id DESC LIMIT 50`, ...(mineOnly ? [user.id] : [])).map((s) => stepView(sql, s)) });
       if (m === "POST" && sub === "undo") { canWrite(); return ok(undoStep(kit, id)); }
       fail(405, "Not supported");
+    }
+    if (name === "mail-in" && m === "GET") { // emails sent to the Desk: what came in, from whom, and what happened
+      const mineOnly = !kit.can("owner", "manager");
+      return ok({ mail: sql.all(`SELECT id, from_addr, subject, user_id, status, note, files, steps, created_at, done_at FROM mail_in${mineOnly ? " WHERE user_id = ?" : ""} ORDER BY id DESC LIMIT 100`, ...(mineOnly ? [user.id] : [])) });
     }
 
     if (name === "jobs" && m === "GET") {

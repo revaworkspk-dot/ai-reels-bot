@@ -6,7 +6,9 @@
 import { DurableObject } from "cloudflare:workers";
 import { accessEmail } from "./access.js";
 import { migrate, handle, handlePublic, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError } from "./core.js";
-import { runJobs, runOutbox, runAssistant } from "./jobs.js";
+import { runJobs, runOutbox, runAssistant, runEmail } from "./jobs.js";
+import { replyMime, MAX_MAIL } from "./mail.js";
+import { EmailMessage } from "cloudflare:email";
 import { claude } from "./ai.js";
 
 const TEST_PEOPLE = ["fahad", "sara"];
@@ -45,6 +47,13 @@ export class ErpStore extends DurableObject {
   async work() { await runJobs({ tx: this.tx, ai: claude(this.env), opts: this.opts() }); await runOutbox({ tx: this.tx, env: this.env }); }
   /** The daily round: house agents, then the queue. */
   async tick() { this.tx((sql) => runAgents(sql, { test: !!testKey(this.env) })); await this.work(); }
+  /** An email to the Desk (see mail.js). Returns the reply to send, or null. */
+  async email(raw, envelopeFrom, owners) {
+    const out = await runEmail({ tx: this.tx, ai: claude(this.env), raw: new Uint8Array(raw), envelopeFrom, owners, base: this.env.DESK_URL || "https://desk.shortlist.ae", opts: this.opts() });
+    await this.work(); // anything the request queued (document reading, outbox) runs now
+    return out;
+  }
+  mailNote(to, note) { this.tx((sql) => sql.run("UPDATE mail_in SET note = ? WHERE id = (SELECT id FROM mail_in WHERE from_addr = ? ORDER BY id DESC LIMIT 1)", note, String(to).toLowerCase())); }
   async assistant(who, body, owners) {
     try { return { status: 200, data: await runAssistant({ tx: this.tx, ai: claude(this.env), userOf: this.userOf(who, owners), history: body.history || [], text: body.text || "", files: body.files || [], entity: body.entity, opts: this.opts() }) }; }
     catch (e) { if (e instanceof HttpError) return { status: e.status, data: { error: e.message } }; throw e; }
@@ -125,4 +134,13 @@ export default {
     }
   },
   async scheduled(event, env, ctx) { ctx.waitUntil(storeOf(env).tick()); },
+  /** Email Routing sends mail for the Desk's address here. Unknown or unverified senders get no answer at all. */
+  async email(message, env) {
+    if (message.rawSize > MAX_MAIL) { message.setReject("Messages to the Desk can be up to 20 MB."); return; }
+    const raw = await new Response(message.raw).arrayBuffer(), store = storeOf(env);
+    const out = await store.email(raw, message.from, (env.OWNER_EMAILS || "").split(",").filter(Boolean));
+    if (!out) return;
+    try { await message.reply(new EmailMessage(message.to, message.from, replyMime({ from: message.to, ...out }))); }
+    catch (e) { await store.mailNote(out.to, `The reply could not be sent: ${String(e?.message || e).slice(0, 300)}`); }
+  },
 };

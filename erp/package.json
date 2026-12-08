@@ -7,6 +7,7 @@
     "dev": "wrangler dev --var DEV_EMAIL:dev@localhost.test --var OWNER_EMAILS:dev@localhost.test"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0"
+    "@anthropic-ai/sdk": "^1.17.0",
+    "postal-mime": "4.2.1"
   }
 }

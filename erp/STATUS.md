@@ -9,7 +9,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (94 pass).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (99 pass).
 - Ask the Desk with attachments (8 Dec): attach (or drop, or paste) up to 10 photos, PDFs or screenshots with a message, e.g.
   "file these receipts", "make a client from this licence and raise their setup invoice". Claude reads them and works through three
   tools: `file_document` (the same filing as the Inbox: receipts, bills, payment proofs matched to invoices, licences, passports...),
@@ -22,6 +22,18 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   with links and Undo (`POST /api/chat-steps/<id>/undo`: removes created records, puts changed fields back, withdraws proposals, leaves
   anything edited since). Attachments are kept as documents (source "chat") and linked to what they filed. Code: `core.js` (chat section),
   `jobs.js` `runAssistant`, `app.js`, tests `test/chat.test.mjs`.
+- Email the Desk (8 Dec): the Worker's `email()` handler takes mail from Cloudflare Email Routing (`src/mail.js`, `runEmail` in
+  `jobs.js`). It acts only for an active Desk user (owners from OWNER_EMAILS too) whose mail the receiving server marked
+  `dmarc=pass` for the From domain; anyone else gets no answer (logged as unknown-sender / unverified). Attachments (PDF, JPG, PNG,
+  WebP, up to 10) go to the assistant like chat attachments; the reply (sent only to the sender, threaded) lists each step with links.
+  Repeats are ignored (message id). Owners can make email requests ask first (Automation > Autonomy, setting `auto.email`).
+  Automation > Requests lists every chat and email step with Undo, and the email log. Owner setup: `docs/go-live-keys.md`
+  ("Email the Desk"); suggested address `desk@in.shortlist.ae` so the company mailboxes on shortlist.ae are not touched.
+  Not yet tried with real mail: the DMARC check depends on Email Routing adding an Authentication-Results header; if the first test
+  shows "unverified: the receiving server added no sender check", adjust `senderVerified` in `mail.js`.
+  Long requests: the reply is sent when the work ends, inside the email event; if Cloudflare cuts that short, the work is still saved
+  and listed under Requests, but no reply arrives.
+- Next: WhatsApp (staff only, Meta WhatsApp Cloud API; needs a Meta Business app, a dedicated number and keys as GitHub secrets).
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,
   recurring invoices, services, VAT / profit / aging reports, Zoho Books CSV; agents Collections, Month close, Recurring).
