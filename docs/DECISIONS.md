@@ -415,3 +415,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     strangers get no answer. The assistant's choices become buttons; reminders can go by email, WhatsApp or both; the house agents'
     questions go to owners and managers and are answered with one tap. Messages the Desk starts outside Meta's 24-hour window use approved
     templates. Messages to clients on WhatsApp come later, only with the owners' go, always through Approvals.
+131. **WhatsApp leads answered by AI, with a person always one tap away** (owners, 2026-12-08: "we are converting leads through AI from
+    the website or ads; should always have an option to ask for a human support agent; alert two or more numbers"). One WhatsApp number
+    for staff and leads. The AI sales agent replies to leads by itself, without approval per message (an exception to decision 128's
+    approval rule, chosen by the owners); firm prices and quotes still go to a person. Every answer has "Talk to a person"; asking for
+    one alerts everyone on the support list by WhatsApp, and staff take over in the Desk or by WhatsApp. "Stop" ends all messages.

@@ -223,3 +223,4 @@ fieldset { border: .0625rem solid var(--line); border-radius: var(--r-field); }
   #shell { display: block; } body { background: #fff; } main { padding: 0; max-width: none; } main > .bar:first-child { margin: 0 0 1rem; box-shadow: none; padding: 0; }
   .panel, ul.rows, .tablewrap, .tile { box-shadow: none; border: .0625rem solid #ccc; }
 }
+.chatlog { display: flex; flex-direction: column; gap: .5rem; max-height: 65vh; overflow: auto; } .chatlog .msg small { display: block; font-size: .75rem; opacity: .75; margin-bottom: .25rem; } /* Sales > WhatsApp: a lead chat */

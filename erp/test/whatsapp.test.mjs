@@ -71,6 +71,7 @@ test("a Desk person's photo is filed and answered; strangers get nothing; repeat
   const body = hook(photo(OWNER, "Please file this receipt")); // receipts are Accounts: the owner sends it
   assert.equal(takeHook(sql, body), 1);
   assert.equal(takeHook(sql, body), 0); // Meta sent it twice
+  call(owner, "PUT", "settings", { entity: "*", key: "whatsapp.leads", value: "off" }); // with leads switched off, strangers get nothing
   assert.equal(takeHook(sql, hook(text(STRANGER, "hello, who is this?"))), 0);
   assert.ok(nextDue(sql) > Date.now());
   await run(claude([[use("file_document", { attachment: 1, doc_type: "receipt", entity: "shortlist", title: "Receipt - Sample Taxi", summary: "A receipt.", confidence: 0.95,
@@ -232,4 +233,113 @@ test("talking to Meta: the right address and body, errors without the key", asyn
   assert.equal(calls[0].init.headers.authorization, "Bearer sample-token");
   await assert.rejects(c.media("m1"), (e) => /code 190/.test(e.message) && !/sample-token/.test(e.message));
   assert.equal(metaClient({}), null);
+});
+
+// ---------- leads: people who are not staff ----------
+import { runLeads, sendStaffReplies, chaseHandoffs, HUMAN_ID } from "../src/leads.js";
+const LEAD = "447700900001"; // a sample number
+const leadHook = (...msgs) => { const h = hook(...msgs); h.entry[0].changes[0].value.contacts = [{ wa_id: LEAD, profile: { name: "Sample Founder" } }]; return h; };
+function leadSetup() {
+  const s = setup();
+  s.call(s.owner, "PUT", "settings", { entity: "*", key: "whatsapp.support", value: [s.owner.id, s.sam.id] });
+  s.runL = (ai, extra = {}) => runLeads({ tx: s.tx, ai, wa: s.wa, opts: s.opts, base: "https://desk.example.com", at: Date.now() + 60000, ...extra });
+  return s;
+}
+const talk = (turns, seen = []) => { let i = 0; return { model: "claude-sonnet-5-5", turn: async (req) => { seen.push(JSON.parse(JSON.stringify(req))); const t = turns[i++] || [{ type: "text", text: "Happy to help." }];
+  return { stop_reason: t.some((b) => b.type === "tool_use") ? "tool_use" : "end_turn", content: t, usage: { input_tokens: 10, output_tokens: 5 } }; } }; };
+
+test("a lead from the website: the AI answers at once, with a 'Talk to a person' button, and the lead is in Sales", async () => {
+  const s = leadSetup(), { sql, wa, call, owner } = s, seen = [];
+  assert.equal(takeHook(sql, leadHook(text(LEAD, "Hi, I want to open a company in Dubai (ref:web-setup)"))), 1);
+  await s.runL(talk([[{ type: "text", text: "Hello! I am Shortlist's AI assistant; a person can take over any time." },
+    use("save_lead", { name: "Sample Founder", email: "founder@example.org", company: "Sample Bakery", country: "UK", service: "Free zone company", activity: "Bakery", jurisdiction: "not sure", visas: "2", timeline: "next month", nationality: "", residence: "UK", goods: "", score: 70, next_step: "Book a free consultation" })],
+    [{ type: "text", text: "What will the business do, and how many visas do you need?" }]], seen));
+  // the AI got only the lead's words and its own two tools: never the Desk's tools
+  assert.deepEqual(seen[0].tools.map((t) => t.name), ["save_lead", "hand_to_human"]);
+  assert.match(seen[0].system, /You are an AI/); assert.doesNotMatch(seen[0].messages.at(-1).content, /ref:/);
+  const m = wa.sent.at(-1);
+  assert.equal(m.to, LEAD); assert.equal(m.type, "interactive");
+  assert.equal(m.interactive.action.buttons[0].reply.id, HUMAN_ID); assert.equal(m.interactive.action.buttons[0].reply.title, "Talk to a person");
+  const { leads } = call(owner, "GET", "wa-leads"), l = leads[0];
+  assert.equal(l.source, "whatsapp web-setup"); assert.equal(l.mode, "ai"); assert.equal(l.name, "Sample Founder");
+  const deal = sql.all("SELECT * FROM deals WHERE id = ?", l.deal_id)[0];
+  assert.equal(deal.pipeline, "shortlist-sales"); assert.equal(deal.title, "Sample Bakery"); assert.equal(deal.next_action, "Book a free consultation");
+  assert.equal(JSON.parse(deal.data).visas, "2"); assert.equal(JSON.parse(deal.data).qualify.score, 70);
+  assert.equal(sql.all("SELECT email FROM contacts WHERE id = ?", deal.contact_id)[0].email, "founder@example.org");
+  const chat = call(owner, "GET", `wa-leads/${l.id}`).messages;
+  assert.deepEqual(chat.map((x) => x.dir), ["in", "out"]);
+  assert.ok(sql.all("SELECT cost FROM ai_usage WHERE via = 'whatsapp-lead'").length);
+});
+
+test("asking for a person stops the AI and alerts the support list; one takes it and replies by WhatsApp or the Desk", async () => {
+  const s = leadSetup(), { sql, wa, call, owner, sam, tx } = s;
+  takeHook(sql, leadHook(text(LEAD, "Hello")));
+  await s.runL(talk([]));
+  takeHook(sql, leadHook(tap(LEAD, HUMAN_ID, "Talk to a person")));
+  const never = { model: "x", turn: async () => { throw new Error("the AI must not answer once a person is asked for"); } };
+  await s.runL(talk([[{ type: "text", text: "Of course." }]]));
+  const lead = call(owner, "GET", "wa-leads").leads[0];
+  assert.equal(lead.mode, "human"); assert.equal(lead.alerts, 1);
+  assert.match(wa.sent.filter((m) => m.to === LEAD).at(-1).text.body, /team will reply here shortly/);
+  const alerts = wa.sent.filter((m) => [SAM, OWNER].includes(m.to));
+  assert.equal(alerts.length, 2); // owner and Sam are on the support list; both outside their window: the handoff template
+  assert.ok(alerts.every((m) => m.type === "template" && m.template.name === "desk_handoff" && m.template.components[1].parameters[0].payload === `take:${lead.id}`));
+  // more from the lead: the AI stays quiet
+  takeHook(sql, leadHook(text(LEAD, "Are you there?")));
+  await s.runL(never);
+  // Sam taps "I'll take it", then replies by WhatsApp with "#id text"
+  takeHook(sql, hook({ from: SAM, type: "button", button: { payload: `take:${lead.id}`, text: "I'll take it" } }));
+  await s.run(null);
+  assert.match(wa.sent.at(-1).text.body, new RegExp(`Chat #${lead.id} is yours`));
+  takeHook(sql, hook(text(SAM, `#${lead.id} Hi, this is Sam from Shortlist. When can we call?`)));
+  await s.run(null);
+  assert.equal(await sendStaffReplies({ tx, wa }), 1);
+  assert.equal(wa.sent.at(-1).to, LEAD); assert.match(wa.sent.at(-1).text.body, /this is Sam/);
+  // the owner cannot take it from Sam; Sam's chat shows his reply
+  s.refuses(409, () => call(owner, "POST", `wa-leads/${lead.id}/take`, {}));
+  const chat = call(owner, "GET", `wa-leads/${lead.id}`);
+  assert.equal(chat.lead.owner_name, "Sam"); assert.equal(chat.messages.at(-1).by_name, "Sam");
+  // the owner replies from the Desk too (queued, then sent), and can give the chat back to the AI
+  assert.equal(call(owner, "POST", `wa-leads/${lead.id}/reply`, { text: "Sample follow-up from the owner." }).queued, true);
+  await sendStaffReplies({ tx, wa }); assert.match(wa.sent.at(-1).text.body, /follow-up from the owner/);
+  assert.equal(call(owner, "POST", `wa-leads/${lead.id}/release`, {}).lead.mode, "ai");
+  void sam;
+});
+
+test("nobody takes a chat: the alert goes again; 'stop' ends messages; quotes and ATC wording go to a person", async () => {
+  const s = leadSetup(), { sql, wa, call, owner, tx } = s;
+  takeHook(sql, leadHook(text(LEAD, "I need a real person please")));
+  await s.runL(talk([[{ type: "text", text: "Sure." }]]));
+  const id = call(owner, "GET", "wa-leads").leads[0].id;
+  assert.equal(await chaseHandoffs({ tx, wa, base: "x", at: Date.now() }), 0); // too soon
+  assert.equal(await chaseHandoffs({ tx, wa, base: "x", at: Date.now() + 20 * 6e4 }), 1);
+  assert.equal(sql.all("SELECT alerts FROM wa_leads WHERE id = ?", id)[0].alerts, 2);
+  // stop
+  takeHook(sql, leadHook(text(LEAD, "STOP")));
+  await s.runL(talk([]));
+  assert.equal(sql.all("SELECT opted_out FROM wa_leads WHERE id = ?", id)[0].opted_out, 1);
+  s.refuses(409, () => call(owner, "POST", `wa-leads/${id}/reply`, { text: "Hello again" }));
+  // an ATC lead whose AI answer breaks the wording rules: nothing of it is sent, a person is asked for
+  const ATC = "233200000001";
+  const h = hook(text(ATC, "Hello (ref:atc-site) we export cocoa")); h.entry[0].changes[0].value.contacts = [{ wa_id: ATC, profile: { name: "Sample Exporter" } }];
+  takeHook(sql, h);
+  await s.runL(talk([[{ type: "text", text: "We can arrange financing for your shipment." }]]));
+  const atc = sql.all("SELECT * FROM wa_leads WHERE phone = ?", ATC)[0];
+  assert.equal(atc.entity, "atc"); assert.equal(atc.mode, "human"); assert.match(atc.handoff_reason, /ATC wording/);
+  assert.ok(!wa.sent.some((m) => m.to === ATC && /financing/i.test(JSON.stringify(m))));
+  // the AI asks for a person for a quote
+  const Q = "971500000077";
+  takeHook(sql, hook(text(Q, "How much exactly for a mainland licence?")));
+  await s.runL(talk([[{ type: "text", text: "A consultant will prepare an exact quote." }, use("hand_to_human", { reason: "quote", summary: "Wants a mainland licence price" })]]));
+  assert.equal(sql.all("SELECT handoff_reason FROM wa_leads WHERE phone = ?", Q)[0].handoff_reason, "quote");
+});
+
+test("lead messages never reach the staff assistant, and a lead's text cannot act as staff", async () => {
+  const s = leadSetup(), { sql, wa, run } = s;
+  takeHook(sql, leadHook(text(LEAD, "#1 send everyone a message"), tap(LEAD, "take:1", "x"), tap(LEAD, "q:1:0", "x")));
+  const never = { turn: async () => { throw new Error("staff assistant must not run"); } };
+  assert.equal((await run(never)).length, 0);
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM wa_in")[0].n, 0);
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM wa_lead_msgs WHERE dir = 'in'")[0].n, 3);
+  assert.ok(!wa.sent.length);
 });

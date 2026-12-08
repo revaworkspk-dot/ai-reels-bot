@@ -109,7 +109,19 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
      managers | owners | off), 08:00-20:00 UAE, once each. Outside the window the template `desk_question` with an "Answer now" button;
      the tap opens the window and the question comes with its answers as buttons; one tap answers it as that person (same route as the
      screen). Typing "questions" re-sends them. Built.
-  5. Later, only with the owners' go: messages to clients on WhatsApp (outward, always through Approvals). Not started.
+  5. Leads (owners' go, 8 Dec, decision 131; `src/leads.js`, screen Sales > WhatsApp). One number for staff and leads: a number that is
+     not a Desk person is a lead (setting `whatsapp.leads` on | off). An AI sales agent answers at once (no approval per reply), says it is
+     an AI, qualifies (Shortlist: activity, free zone / mainland, visas, nationality, residence, timeline, name, email; ATC: goods, volumes,
+     countries) and writes only to that lead's own contact and deal (opened through /api/lead-intake, pipeline shortlist-sales or atc;
+     source "whatsapp <ref>" from "(ref:xyz)" in the first message, or "whatsapp ad: <headline>" from a click-to-WhatsApp ad). Its only
+     tools: save_lead, hand_to_human; a lead's words never reach the staff assistant. Every answer has a "Talk to a person" button
+     (also words like "agent", "human", "call me"): the AI stops (mode human), the lead is told the team will reply (office hours,
+     setting `whatsapp.hours_note`), and everyone on the support list (`whatsapp.support` = Desk people with a number) gets an alert with
+     "I'll take it" (template `desk_handoff` outside 24 hours); re-sent every `whatsapp.handoff_minutes` (15) up to 3 times until someone
+     takes it. Staff reply in Sales > WhatsApp or by WhatsApp as "#12 text"; "Give back to the AI" ends the takeover. Firm prices / quotes,
+     advice for their own case, upset people and an ATC wording-rule hit go to a person; "stop" ends all messages (reply blocked).
+     What the AI knows: setting `whatsapp.lead_brief.<entity>` (Sales > WhatsApp > What the AI says), defaults in leads.js.
+     Not built yet: the WhatsApp button on shortlist.ae / atc.shortlist.ae (needs the number), proactive messages to leads (templates).
   Code: `src/whatsapp.js` (protocol, batching, questions, reminders), `src/modules/whatsapp.js` (tables wa_in, wa_out, wa_threads,
   wa_question_sends; route /api/whatsapp-status), webhook `/hooks/whatsapp` in worker.js (Meta's X-Hub-Signature-256 checked with the app
   secret; stored at once, worked on by a Durable Object alarm 8 seconds after the person's last message so a burst of photos is one

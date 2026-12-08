@@ -146,6 +146,39 @@ const messagesTab = async ({ params }) => {
 };
 
 // ---------- reports ----------
+/** WhatsApp lead chats (src/leads.js): the AI answers leads at once; a lead can ask for a person; the support list is alerted; staff take over here. */
+const MODE = { ai: ["AI answering", "green"], human: ["with a person", "gold"], stopped: ["asked us to stop", ""] };
+const whatsappTab = async ({ params }) => {
+  const w = writer(), boss = can("owner", "manager"), o = can("owner");
+  if (params.id) {
+    let got; try { got = await api("GET", `wa-leads/${params.id}`); } catch { setParams({ id: "" }); return [note("That chat is not there any more.")]; }
+    const l = got.lead, mine = l.owner_id === state.me.user.id;
+    const bubble = (m) => $("div", { className: `msg ${m.dir === "in" ? "assistant" : "user"}` }, $("small", { textContent: `${m.dir === "in" ? l.name || "Lead" : m.by_name || "AI"} · ${when(m.at)}${m.status === "failed" ? ` · NOT SENT: ${m.error || ""}` : ""}` }), $("div", { textContent: m.text || (m.media ? "(a file)" : "") }));
+    return [head(`${l.name || "Lead"} (+${l.phone})`, btn("All chats", () => setParams({ id: "" }), "ghost"),
+        w && !l.owner_id && btn("Take over", act(() => api("POST", `wa-leads/${l.id}/take`, {})), "ghost"),
+        w && l.mode === "human" && (mine || boss) && btn("Give back to the AI", act(() => api("POST", `wa-leads/${l.id}/release`, {})), "ghost"),
+        w && btn("Reply", () => ask(`Reply to ${l.name || "the lead"} on WhatsApp`, [{ key: "text", label: l.window_open ? "Message" : "More than 24 hours since they wrote: WhatsApp will refuse a normal message. Call them instead.", type: "textarea", required: true }],
+          async (v) => { await api("POST", `wa-leads/${l.id}/reply`, { text: v.text }); toast("Sending."); }))),
+      $("p", {}, etag(l.entity), tag(MODE[l.mode][0], MODE[l.mode][1]), l.owner_name && tag(`taken by ${l.owner_name}`), l.handoff_reason && l.mode === "human" && tag(`why: ${l.handoff_reason}`), tag(l.source || "whatsapp")),
+      l.deal && note(`Sales record ${l.deal.ref}: ${l.deal.title} (${l.deal.stage}).`), l.deal && $("a", { href: `#/sales/Pipeline?pipeline=${l.deal.pipeline}&deal=${l.deal.id}`, textContent: "Open the sales record" }),
+      section("Chat", $("div", { className: "chatlog" }, ...got.messages.map(bubble)))];
+  }
+  const { leads, support, leads_on } = await api("GET", scoped("wa-leads")), withPhone = state.people.filter((p) => p.phone && p.active && !p.house);
+  const waiting = leads.filter((l) => l.mode === "human" && !l.owner_id);
+  const setSupport = () => ask("Who is alerted when a lead asks for a person", withPhone.map((p) => ({ key: "u" + p.id, label: `${p.name} (+${p.phone})`, type: "checkbox", value: support.includes(p.id) })),
+    (v) => api("PUT", "settings", { entity: "*", key: "whatsapp.support", value: withPhone.filter((p) => v["u" + p.id]).map((p) => p.id) }));
+  const briefs = () => ask("What the AI tells leads about us", state.me.entities.map((e) => ({ key: e, label: `${e === "atc" ? "Africa Trade Connect" : "Shortlist"}: services, what a first consultation is, office hours (leave empty for the standard text). Prices only if you want the AI to quote them.`, type: "textarea" })),
+    async (v) => { for (const e of state.me.entities) if (v[e]) await api("PUT", "settings", { entity: "*", key: `whatsapp.lead_brief.${e}`, value: v[e] }); });
+  return [head("WhatsApp leads", o && btn("Support list", setSupport, "ghost"), o && btn("What the AI says", briefs, "ghost"),
+      o && btn(leads_on ? "Switch leads off" : "Switch leads on", act(() => api("PUT", "settings", { entity: "*", key: "whatsapp.leads", value: leads_on ? "off" : "on" })), leads_on ? "no" : "")),
+    note("People who are not Desk staff and write to the Desk's WhatsApp number (from the website button or an ad) are leads. The AI answers them at once, finds out what they need and keeps each one in the Sales pipeline. Every answer has a \"Talk to a person\" button: then the AI stops and everyone on the support list gets a WhatsApp alert. Take a chat here, or tap \"I'll take it\" on the alert and reply on WhatsApp as \"#12 your message\"."),
+    tiles([{ label: "Waiting for a person", value: String(waiting.length), tone: waiting.length ? "late" : "" }, { label: "AI answering", value: String(leads.filter((l) => l.mode === "ai").length) },
+      { label: "Support list", value: String(support.length), hint: support.length ? withPhone.filter((p) => support.includes(p.id)).map((p) => p.name).join(", ") : "nobody yet: add people (owner)", tone: support.length ? "" : "late" }]),
+    list(leads, (l) => row(`${l.name || "Lead"} (+${l.phone})`, [etag(l.entity), tag(MODE[l.mode][0], MODE[l.mode][1]), l.owner_name && tag(l.owner_name), l.handoff_reason && l.mode === "human" && !l.owner_id && tag(`waiting: ${l.handoff_reason}`, "late"),
+      `${l.source || "whatsapp"} · ${when(l.updated_at)}${l.last_text ? ` · ${l.last_text.slice(0, 80)}` : ""}`], [btn("Open", () => setParams({ id: l.id }), "small")]),
+      "No WhatsApp leads yet. Once WhatsApp is connected, put a WhatsApp button on the website (wa.me link to the Desk number with \"(ref:web)\" in the text) or run click-to-WhatsApp ads.")];
+};
+
 const reportsTab = async ({ params }) => {
   const days = params.days ?? "90", r = await api("GET", scoped(`sales-report?days=${encodeURIComponent(days)}`)), t = r.totals, cur = r.currency, pct = (n) => (n == null ? "n/a" : `${n}%`);
   const period = $("select", { ariaLabel: "Period", onchange: (e) => setParams({ days: e.target.value }) }, ...[["30", "Last 30 days"], ["90", "Last 90 days"], ["365", "Last 12 months"], ["0", "All time"]].map(([v, text]) => $("option", { value: v, textContent: text, selected: v === String(days) })));
@@ -164,4 +197,4 @@ const reportsTab = async ({ params }) => {
 };
 
 export default { id: "sales", label: "Sales", group: "Departments", area: "sales",
-  tabs: { Pipeline: pipelineView({ area: "sales", title: "Sales pipeline" }), "Follow-ups": followupsTab, Messages: messagesTab, Reports: reportsTab, Contacts: contactsTab } };
+  tabs: { Pipeline: pipelineView({ area: "sales", title: "Sales pipeline" }), "Follow-ups": followupsTab, WhatsApp: whatsappTab, Messages: messagesTab, Reports: reportsTab, Contacts: contactsTab } };

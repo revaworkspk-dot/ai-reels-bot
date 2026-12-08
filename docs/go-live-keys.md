@@ -98,8 +98,12 @@ Clients are not messaged (that is a later step, only with your go). Screen names
 12. **Two message templates** (WhatsApp Manager → Message templates → Create, category **Utility**, language **English**):
     - `desk_reminder`, body: `Reminder from the Desk: {{1}}` (sample: "File VAT for Q4").
     - `desk_question`, body: `The Desk has a question for you: {{1}}` (sample: "Is the licence being renewed?"), button **Quick reply** "Answer now".
-    Meta reviews them (minutes to a day). Until they are approved, reminders and questions reach only people who wrote to the Desk in the last 24 hours.
+    - `desk_handoff`, body: `A WhatsApp lead needs a person: {{1}}` (sample: "Sample Founder (+44...) - asked for a person"), button **Quick reply** "I'll take it".
+    Meta reviews them (minutes to a day). Until they are approved, reminders, questions and lead alerts reach only people who wrote to the Desk in the last 24 hours.
 13. **Payment**: WhatsApp Manager → Payment settings → add a card. Replies within 24 hours of a person's message are free; templates
     (reminders and questions outside that window) are charged per message by Meta.
 14. **People**: Desk → Admin → Team → **WhatsApp** next to each person → their number with country code.
-15. Test: send "hello" from your own number. Automation → Requests → "WhatsApp to the Desk" shows it; any error from Meta shows under "Sent by WhatsApp".
+15. **Leads**: Desk → Sales → WhatsApp → **Support list** (who is alerted when a lead asks for a person; each needs a WhatsApp number in
+    Admin > Team) and **What the AI says** (your services, office hours, prices only if the AI may quote them).
+    Any number that is not a Desk person is treated as a lead and answered by the AI. Test as a lead from a phone that is NOT in Admin > Team.
+16. Test: send "hello" from your own number. Automation → Requests → "WhatsApp to the Desk" shows it; any error from Meta shows under "Sent by WhatsApp".

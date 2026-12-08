@@ -13,6 +13,7 @@ import { dueReminders, sentReminder, reminderText, reminderFiles } from "./modul
 import { EmailMessage } from "cloudflare:email";
 import { claude } from "./ai.js";
 import { metaClient, hearer, signatureOk, challenge, takeHook, nextDue, runWhatsApp, sendQuestions, sendReminderWa } from "./whatsapp.js";
+import { runLeads, sendStaffReplies, chaseHandoffs } from "./leads.js";
 
 const TEST_PEOPLE = ["fahad", "sara"];
 const testKey = (env) => (typeof env.TEST_KEY === "string" && env.TEST_KEY.length >= 32 ? env.TEST_KEY : null);
@@ -48,7 +49,8 @@ export class ErpStore extends DurableObject {
   }
   public(token, req) { return this.guard((sql) => handlePublic(sql, token, req, this.opts())); }
   /** The queue: Claude jobs, then anything waiting to be sent out. */
-  async work() { await runJobs({ tx: this.tx, ai: claude(this.env), opts: this.opts() }); await runOutbox({ tx: this.tx, env: this.env }); await this.sendReminders(); }
+  async work() { await runJobs({ tx: this.tx, ai: claude(this.env), opts: this.opts() }); await runOutbox({ tx: this.tx, env: this.env }); await this.sendReminders();
+    try { await sendStaffReplies({ tx: this.tx, wa: metaClient(this.env) }); } catch (e) { console.error(e); } } // staff replies to WhatsApp leads
   /** Reminders that are due (src/modules/reminders.js), by email and / or WhatsApp. A channel that is not connected leaves its reminders waiting. */
   async sendReminders() {
     const on = !!this.env.SEND_EMAIL, from = this.env.REMINDER_FROM || "reminders@desk.shortlist.ae", wa = metaClient(this.env);
@@ -71,7 +73,9 @@ export class ErpStore extends DurableObject {
   /** The daily round: house agents, then the queue, then their questions by WhatsApp. */
   async tick() { this.tx((sql) => runAgents(sql, { test: !!testKey(this.env) })); await this.work(); await this.questions(); }
   /** New "Questions for you" to owners and managers by WhatsApp (08:00-20:00 UAE time). */
-  async questions() { try { await sendQuestions({ tx: this.tx, wa: metaClient(this.env) }); } catch (e) { console.error(e); } }
+  async questions() { const wa = metaClient(this.env);
+    try { await sendQuestions({ tx: this.tx, wa }); } catch (e) { console.error(e); }
+    try { await chaseHandoffs({ tx: this.tx, wa, base: this.env.DESK_URL || "https://desk.shortlist.ae" }); } catch (e) { console.error(e); } } // leads still waiting for a person
   /** A WhatsApp webhook call, already checked against Meta's signature: keep it, then work on it a few seconds later (photos in a burst go together). */
   async whatsappIn(body) {
     this.tx((sql) => takeHook(sql, body));
@@ -79,7 +83,9 @@ export class ErpStore extends DurableObject {
     if (due && (!cur || cur > due)) await this.ctx.storage.setAlarm(due);
   }
   async alarm() {
-    await runWhatsApp({ tx: this.tx, ai: claude(this.env), wa: metaClient(this.env), hear: hearer(this.env), opts: this.opts(), base: this.env.DESK_URL || "https://desk.shortlist.ae" });
+    const w = { tx: this.tx, ai: claude(this.env), wa: metaClient(this.env), hear: hearer(this.env), opts: this.opts(), base: this.env.DESK_URL || "https://desk.shortlist.ae" };
+    try { await runWhatsApp(w); } catch (e) { console.error(e); }
+    try { await runLeads(w); } catch (e) { console.error(e); }
     const due = this.tx((sql) => nextDue(sql));
     if (due) await this.ctx.storage.setAlarm(Math.max(due, Date.now() + 1000));
     await this.work();

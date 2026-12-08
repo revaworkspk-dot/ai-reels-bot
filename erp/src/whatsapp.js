@@ -8,6 +8,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { makeKit, handle, HttpError } from "./core.js";
 import { runAssistant } from "./jobs.js";
+import { takeLeadMsg, leadNextDue, takeOver, staffReply } from "./leads.js";
 
 const now = () => new Date().toISOString();
 const parse = (v, d) => { try { return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -35,11 +36,12 @@ export function challenge(query, token) {
 export function readHook(body) {
   const messages = [], statuses = [];
   for (const e of body?.entry || []) for (const c of e.changes || []) {
-    const v = c.value || {};
+    const v = c.value || {}, names = Object.fromEntries((v.contacts || []).map((x) => [String(x.wa_id || ""), x.profile?.name || ""]));
     for (const m of v.messages || []) {
       const media = m.image || m.document || m.audio || m.video || m.sticker || null;
       const reply = m.interactive?.button_reply || m.interactive?.list_reply || (m.button ? { id: m.button.payload, title: m.button.text } : null);
-      messages.push({ id: String(m.id || ""), from: String(m.from || "").replace(/\D/g, ""), at: m.timestamp ? new Date(+m.timestamp * 1000).toISOString() : now(), type: m.type || "unknown",
+      const r = m.referral; // a click-to-WhatsApp ad
+      messages.push({ id: String(m.id || ""), from: String(m.from || "").replace(/\D/g, ""), name: String(names[m.from] || "").slice(0, 120), referral: r ? { source_type: r.source_type || null, source_id: r.source_id || null, source_url: r.source_url || null, headline: r.headline || null } : null, at: m.timestamp ? new Date(+m.timestamp * 1000).toISOString() : now(), type: m.type || "unknown",
         text: m.text?.body || media?.caption || reply?.title || "", reply: reply && { id: String(reply.id || ""), title: String(reply.title || "") },
         media: media && { id: String(media.id || ""), mime: String(media.mime_type || "").split(";")[0].trim().toLowerCase(), name: media.filename || null, voice: !!m.audio } });
     }
@@ -124,8 +126,10 @@ export function takeHook(sql, body) {
   const { messages, statuses } = readHook(body), t = now();
   let fresh = 0;
   for (const m of messages) {
-    if (sql.all("SELECT 1 FROM wa_in WHERE msg_id = ?", m.id).length) continue; // Meta repeats calls it thinks were missed
-    const u = userForPhone(sql, m.from), status = u ? "queued" : "unknown-sender"; // read-only people are answered (nothing done) when their turn comes
+    if (sql.all("SELECT 1 FROM wa_in WHERE msg_id = ?", m.id).length || sql.all("SELECT 1 FROM wa_lead_msgs WHERE wamid = ? AND dir = 'in'", m.id).length) continue; // Meta repeats calls it thinks were missed
+    const u = userForPhone(sql, m.from);
+    if (!u && takeLeadMsg(sql, m)) { fresh++; continue; } // not staff: a lead (src/leads.js), unless the owners switched leads off
+    const status = u ? "queued" : "unknown-sender"; // read-only people are answered (nothing done) when their turn comes
     sql.run("INSERT INTO wa_in (msg_id, from_phone, user_id, kind, text, reply, media, status, note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)", m.id, m.from, u?.id ?? null, m.type,
       u ? cut(m.text, 8000) : null, u && m.reply ? JSON.stringify(m.reply) : null, u && m.media ? JSON.stringify(m.media) : null, status, !u ? "This number is not on any Desk person (Admin > Team)." : null, t);
     if (u) { saveThread(sql, u, { last_in_at: t }); fresh++; }
@@ -136,7 +140,8 @@ export function takeHook(sql, body) {
 /** When the next batch is due (ms since 1970), or null when nothing waits. */
 export function nextDue(sql) {
   const r = sql.all("SELECT MIN(last) AS at FROM (SELECT MAX(created_at) AS last FROM wa_in WHERE status = 'queued' GROUP BY user_id)")[0]; // each person's last message + the quiet time
-  return r?.at ? Date.parse(r.at) + QUIET_MS : null;
+  const times = [r?.at ? Date.parse(r.at) + QUIET_MS : null, leadNextDue(sql, QUIET_MS)].filter(Boolean);
+  return times.length ? Math.min(...times) : null;
 }
 
 const STATUS = { done: "done", waiting: "waiting for approval", check: "done, please check it", undone: "undone" };
@@ -171,6 +176,15 @@ export async function runWhatsApp({ tx, ai, wa, hear = null, opts = {}, base = "
       await sendTo({ tx, wa, user, kind: "reply", msg: textMsg(user.phone, "Your Desk role can read but not change things, so nothing was done."), summary: "refused: read-only" });
       finish("refused", { note: "Read-only people cannot ask the Desk to change things." }); continue;
     }
+    // Leads (src/leads.js): "I'll take it" on an alert, and "#12 text" relays a reply to lead chat 12.
+    const take = rows.length === 1 && /^take:\d+$/.test(rows[0].reply?.id || "") ? +rows[0].reply.id.slice(5) : null;
+    if (take) { const r = tx((sql) => takeOver(sql, user, take));
+      await sendTo({ tx, wa, user, kind: "reply", msg: textMsg(user.phone, r.error || `Chat #${take} is yours. Reply here as "#${take} your message", or in the Desk.`), summary: r.error || `took chat ${take}` });
+      finish("done", { reply: r.error || `took chat ${take}` }); continue; }
+    const relay = rows.length === 1 && /^\s*#(\d+)\s+([\s\S]+)$/.exec(rows[0].text || "");
+    if (relay) { let note; try { tx((sql) => staffReply(sql, user, +relay[1], relay[2])); note = `Sent to chat #${relay[1]}.`; } catch (e) { if (!(e instanceof HttpError)) throw e; note = `Not sent: ${e.message}`; }
+      if (note.startsWith("Not")) await sendTo({ tx, wa, user, kind: "reply", msg: textMsg(user.phone, note), summary: note });
+      finish("done", { reply: note }); continue; }
     // A tap on a question the Desk asked (house agents' "Questions for you"): answered at once, no AI needed.
     const tap = rows.length === 1 && rows[0].reply && /^q:\d+:\d+$/.test(rows[0].reply.id) ? rows[0].reply.id.split(":").map(Number) : null;
     if (tap) { const text = answerTap(tx, user, tap[1], tap[2], opts); await sendTo({ tx, wa, user, kind: "reply", msg: textMsg(user.phone, text.reply), ref_type: "question", ref_id: tap[1], summary: text.reply });
