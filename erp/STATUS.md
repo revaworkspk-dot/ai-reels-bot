@@ -144,6 +144,8 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   sure ones post at once; doubts, a question, a total that does not add up, another currency or a locked date drop the confidence and
   it waits in Approvals). No head fits: it proposes `new_account` under a group and the entry always waits for an owner (confidence 0).
   Agent "Books keeper" makes a task for drafts left a week. Checked at 1280 and 390 px wide.
+  Chat: step `books.open` opens books from a loosely typed client name with defaults (IFRS for SMEs, AED, January, VAT registered);
+  register searches (`?q=`) also match with spaces and punctuation ignored (8 Dec, after "Riverstone" missed "River Stone FZ-LLC").
 
 ## Next (do not start without the owners' go, in this order)
 1. Bank statement upload and matching (per client book).

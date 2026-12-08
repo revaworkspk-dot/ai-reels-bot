@@ -16,6 +16,8 @@ const VAT = { SR: 5, ZR: 0, EX: 0, OS: 0, RC: 5 }; // standard, zero-rated, exem
 const VAT_LABEL = { SR: "Standard 5%", ZR: "Zero-rated", EX: "Exempt", OS: "Out of scope", RC: "Reverse charge 5%" };
 const str = { type: ["string", "null"] }, numb = { type: ["number", "null"] };
 const fmt = (n, cur = "AED") => `${cur} ${Number(n || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** Name for matching: lower case, no spaces or punctuation, without the legal ending ("River Stone FZ-LLC" -> "riverstone"). */
+const squeeze = (s) => String(s || "").toLowerCase().replace(/\b(fz-?llc|fzco|fze|llc|l\.l\.c|ltd|limited|est|establishment|dmcc|plc|inc)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
 const norm = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const words = (s) => String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !["llc", "fze", "fzco", "ltd", "the", "and", "trading", "general", "est", "co"].includes(w));
 
@@ -316,6 +318,25 @@ const executable = {
       const j = post(kit, makeJournal(kit, b, { ...p, lines, source: p.source || "ai" }));
       return { resource: "book-journals", id: j.id, number: j.number, new_account: created?.code };
     } },
+  /** Open books for a client from the register; everything but the client has a default the person can change on the book's page. */
+  "books.open": { label: "Open books for a client", auto: true, chat: true,
+    payload: "{ client_id or client (the name as the person typed it; spaces, case and FZ-LLC / LLC endings do not matter), framework?: ifrs-sme (default) | ifrs, trn?, vat_registered? (default true), fy_start_month? (default 1), start_date?, currency? (default AED). Only the client is needed: do not ask for the rest, say the defaults used.",
+    run(kit, p) {
+      kit.need("books");
+      let c = p.client_id ? kit.sql.all(`SELECT * FROM clients WHERE id = ? AND entity IN (${kit.marks})`, +p.client_id, ...kit.mine)[0] : null;
+      if (!c && p.client) {
+        const want = squeeze(p.client), all = kit.sql.all(`SELECT * FROM clients WHERE entity IN (${kit.marks})${p.entity ? " AND entity = ?" : ""}`, ...kit.mine, ...(p.entity ? [p.entity] : []));
+        const exact = all.filter((x) => squeeze(x.name) === want || squeeze(x.trade_name) === want), part = exact.length ? exact : all.filter((x) => want && (squeeze(x.name).includes(want) || want.includes(squeeze(x.name))));
+        if (part.length > 1) kit.fail(400, `More than one client matches "${p.client}": ${part.slice(0, 6).map((x) => `${x.name} (id ${x.id})`).join(", ")}. Say which.`);
+        c = part[0];
+      }
+      if (!c) kit.fail(400, `No client in the register matches "${p.client || p.client_id}". Add the client first (or check the name).`);
+      const have = kit.sql.all("SELECT id FROM book_clients WHERE client_id = ?", c.id)[0];
+      if (have) return { resource: "book-clients", id: have.id, already: true };
+      const b = kit.create("book-clients", { client_id: c.id, framework: FRAMEWORKS.includes(p.framework) ? p.framework : "ifrs-sme", trn: p.trn || null, vat_registered: p.vat_registered === false ? 0 : 1,
+        fy_start_month: +p.fy_start_month || 1, start_date: kit.isDate(p.start_date) ? p.start_date : null, currency: p.currency || "AED" });
+      return { resource: "book-clients", id: b.id, client: c.name, defaults: "IFRS for SMEs unless said, AED, year from January unless said, VAT registered unless said" };
+    } },
   /** A new sub-head on its own (a person's request); the AI only proposes these. */
   "books.account": { label: "Add a head to a client's chart", auto: false, payload: "{ book_id, group_code (two digits, e.g. 63), name, vat_default? }",
     run(kit, p) { kit.need("books"); const a = addAccount(kit, book(kit, p.book_id), p); return { resource: "book-accounts", id: a.id, code: a.code }; } },
@@ -428,7 +449,7 @@ CREATE TABLE IF NOT EXISTS book_lines (id INTEGER PRIMARY KEY AUTOINCREMENT, ent
 CREATE INDEX IF NOT EXISTS book_lines_account ON book_lines (account_id, date);
 CREATE INDEX IF NOT EXISTS book_lines_book ON book_lines (book_id, date)`,
   resources, executable, intake, ai, agents,
-  links: { book: { table: "book_clients", go: (r) => `#/books/Books?id=${r.id}`, name: (r) => r.name } },
+  links: { "book-clients": { table: "book_clients", go: (r) => `#/books/Books?id=${r.id}`, name: (r) => r.name }, book: { table: "book_clients", go: (r) => `#/books/Books?id=${r.id}`, name: (r) => r.name } },
   routes: {
     /** GET /api/books/<book>/{tb|pl|bs|gl|csv}?from&to&account_id&kind ; POST /api/books/<book>/accounts { group_code, name, vat_default } */
     books: (kit, req) => {

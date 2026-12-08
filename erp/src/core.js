@@ -376,7 +376,12 @@ function listRecords(kit, name, q) {
   const where = [`entity IN (${kit.marks})`], args = [...kit.mine];
   if (q.entity) { where.push("entity = ?"); args.push(q.entity); }
   for (const f of def.filters || (def.fields.includes("status") ? ["status"] : [])) if (q[f] !== undefined && q[f] !== "") { where.push(`${f} = ?`); args.push(q[f]); }
-  if (q.q) { const cols = def.search || [def.fields.includes("title") ? "title" : "name"]; where.push(`(${cols.map((c) => `${c} LIKE ?`).join(" OR ")})`); args.push(...cols.map(() => `%${q.q}%`)); }
+  if (q.q) { // also matches with spaces and punctuation ignored: "Riverstone" finds "River Stone FZ-LLC"
+    const cols = def.search || [def.fields.includes("title") ? "title" : "name"], squeezed = String(q.q).toLowerCase().replace(/[\s.,'&()\/-]+/g, "");
+    const squash = (c) => `REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(lower(${c}), ' ', ''), '-', ''), '.', ''), ',', ''), '''', '')`;
+    where.push(`(${cols.map((c) => `${c} LIKE ?${squeezed ? ` OR ${squash(c)} LIKE ?` : ""}`).join(" OR ")})`);
+    for (const _ of cols) args.push(`%${q.q}%`, ...(squeezed ? [`%${squeezed}%`] : []));
+  }
   if (sc) { where.push(`(${sc.where})`); args.push(...sc.args); }
   return kit.sql.all(`SELECT * FROM ${table} WHERE ${where.join(" AND ")} ORDER BY ${def.order || "id DESC"} LIMIT ?`, ...args, Math.min(+q.limit || 500, 2000)).map((r) => shapeRec(kit, def, r));
 }

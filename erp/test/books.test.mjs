@@ -181,3 +181,19 @@ test("seed and the agent run", () => {
   agents("books-keeper");
   assert.ok(sql.all("SELECT 1 FROM book_journals").length);
 });
+
+test("the chat opens books from a loosely typed name with defaults, and register search ignores spaces", () => {
+  const w = world(), { call, owner, sys, refuses } = w;
+  call(owner, "POST", "clients", { entity: "shortlist", name: "River Stone FZ-LLC" });
+  call(owner, "POST", "clients", { entity: "shortlist", name: "Sample Blue Fin LLC" });
+  assert.equal(call(owner, "GET", "clients", undefined, { q: "Riverstone" }).clients.length, 1);
+  assert.equal(call(owner, "GET", "clients", undefined, { q: "river stone" }).clients.length, 1);
+  const run = (p) => w.REGISTRY.EXEC["books.open"].run(sys(), { entity: "shortlist", ...p });
+  const r = run({ client: "riverstone" });
+  const b = w.sql.all("SELECT * FROM book_clients WHERE id = ?", r.id)[0];
+  assert.equal(b.name, "River Stone FZ-LLC"); assert.equal(b.framework, "ifrs-sme"); assert.equal(b.vat_registered, 1); assert.equal(b.fy_start_month, 1);
+  assert.equal(run({ client: "River Stone" }).already, true);
+  assert.throws(() => run({ client: "Nowhere Trading" }), /No client/);
+  call(owner, "POST", "clients", { entity: "shortlist", name: "River Stone Holdings LLC" });
+  assert.throws(() => run({ client: "river" }), /More than one/);
+});
