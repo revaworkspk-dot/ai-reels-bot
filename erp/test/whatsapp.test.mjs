@@ -343,3 +343,19 @@ test("lead messages never reach the staff assistant, and a lead's text cannot ac
   assert.equal(sql.all("SELECT COUNT(*) AS n FROM wa_lead_msgs WHERE dir = 'in'")[0].n, 3);
   assert.ok(!wa.sent.length);
 });
+
+test("text is answered 2 seconds after the last message, files after 6; 'typing…' is asked for with the blue ticks", async () => {
+  const s = setup(), { sql, tx, wa } = s, seen = [], ids = [];
+  takeHook(sql, hook(text(SAM, "what is on my list?")), ids);
+  assert.equal(ids.length, 1);
+  const due = nextDue(sql) - Date.now();
+  assert.ok(due > 1000 && due <= 2100, `text due in ${due} ms`);
+  assert.equal((await runWhatsApp({ tx, ai: claude([], seen), wa, opts: s.opts, at: Date.now() + 2500 })).length, 1);
+  takeHook(sql, hook(photo(SAM)));
+  assert.equal((await runWhatsApp({ tx, ai: claude([], seen), wa, opts: s.opts, at: Date.now() + 2500 })).length, 0);
+  assert.ok(nextDue(sql) - Date.now() > 5000);
+  const calls = [];
+  const c = metaClient({ WHATSAPP_TOKEN: "t", WHATSAPP_PHONE_ID: "1" }, async (url, init) => { calls.push(JSON.parse(init.body)); return new Response("{}"); });
+  await c.read("wamid.A");
+  assert.deepEqual(calls[0], { messaging_product: "whatsapp", status: "read", message_id: "wamid.A", typing_indicator: { type: "text" } });
+});

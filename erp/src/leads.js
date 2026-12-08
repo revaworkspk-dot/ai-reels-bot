@@ -6,7 +6,7 @@
 // quotes go to a person. ATC wording rules are checked before anything is sent. "stop" ends all messages to that number.
 import { makeKit, houseUser, handle, wordingFlags, HttpError, PIPELINES } from "./core.js";
 import { MODELS, EFFORTS, costOf, addUsage } from "./models.js";
-import { chunks, LIMITS, sendTo, notify, windowOpen } from "./whatsapp.js";
+import { chunks, LIMITS, sendTo, notify, windowOpen, quietFor } from "./whatsapp.js";
 
 const now = () => new Date().toISOString();
 const parse = (v, d) => { try { return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -36,7 +36,7 @@ export function takeLeadMsg(sql, m) {
   sql.run("UPDATE wa_leads SET last_in_at = ?, name = COALESCE(name, ?), updated_at = ? WHERE id = ?", t, cut(m.name, 120) || null, t, lead.id);
   return lead.id;
 }
-export const leadNextDue = (sql, quiet) => { const r = sql.all("SELECT MIN(last) AS at FROM (SELECT MAX(at) AS last FROM wa_lead_msgs WHERE status = 'queued' GROUP BY lead_id)")[0]; return r?.at ? Date.parse(r.at) + quiet : null; };
+export const leadNextDue = (sql) => { const t = sql.all("SELECT MAX(at) AS last, MAX(media IS NOT NULL) AS m FROM wa_lead_msgs WHERE status = 'queued' AND dir = 'in' GROUP BY lead_id").map((r) => Date.parse(r.last) + quietFor(r.m)); return t.length ? Math.min(...t) : null; };
 
 // ---------- the lead's record in Sales ----------
 /** Open (or find) the contact and the deal for a lead, through the same intake as website enquiries. */
@@ -142,12 +142,12 @@ const TOOLS = [
 ];
 
 /** Answer waiting leads, one at a time (a burst of messages is one turn). wa = Meta or a stand-in; ai = claude() or a stand-in. */
-export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "https://desk.shortlist.ae", at = Date.now(), quiet = 8000 }) {
+export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "https://desk.shortlist.ae", at = Date.now(), quiet = null }) {
   const done = [];
   if (!wa) return done;
   for (let round = 0; round < 10; round++) {
     const job = tx((sql) => {
-      const who = sql.all("SELECT lead_id, MAX(at) AS last FROM wa_lead_msgs WHERE status = 'queued' AND dir = 'in' GROUP BY lead_id ORDER BY MIN(id)").find((r) => Date.parse(r.last) <= at - quiet);
+      const who = sql.all("SELECT lead_id, MAX(at) AS last, MAX(media IS NOT NULL) AS m FROM wa_lead_msgs WHERE status = 'queued' AND dir = 'in' GROUP BY lead_id ORDER BY MIN(id)").find((r) => Date.parse(r.last) <= at - (quiet ?? quietFor(r.m)));
       if (!who) return null;
       const rows = sql.all("SELECT * FROM wa_lead_msgs WHERE lead_id = ? AND status = 'queued' AND dir = 'in' ORDER BY id LIMIT 30", who.lead_id);
       sql.run(`UPDATE wa_lead_msgs SET status = 'seen' WHERE id IN (${rows.map(() => "?").join(",")})`, ...rows.map((r) => r.id));

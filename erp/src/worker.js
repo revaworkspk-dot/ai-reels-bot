@@ -78,7 +78,9 @@ export class ErpStore extends DurableObject {
     try { await chaseHandoffs({ tx: this.tx, wa, base: this.env.DESK_URL || "https://desk.shortlist.ae" }); } catch (e) { console.error(e); } } // leads still waiting for a person
   /** A WhatsApp webhook call, already checked against Meta's signature: keep it, then work on it a few seconds later (photos in a burst go together). */
   async whatsappIn(body) {
-    this.tx((sql) => takeHook(sql, body));
+    const seen = []; this.tx((sql) => takeHook(sql, body, seen));
+    const wa = metaClient(this.env); // blue ticks and "typing…" straight away, while the Desk works
+    if (wa) await Promise.all(seen.map((id) => wa.read(id).catch(() => {})));
     const due = this.tx((sql) => nextDue(sql)), cur = await this.ctx.storage.getAlarm();
     if (due && (!cur || cur > due)) await this.ctx.storage.setAlarm(due);
   }

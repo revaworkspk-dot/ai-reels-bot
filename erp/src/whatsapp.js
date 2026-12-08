@@ -13,7 +13,9 @@ import { takeLeadMsg, leadNextDue, takeOver, staffReply } from "./leads.js";
 const now = () => new Date().toISOString();
 const parse = (v, d) => { try { return v == null ? d : JSON.parse(v); } catch { return d; } };
 export const WINDOW_MS = 23.5 * 36e5; // Meta allows 24 hours; half an hour kept in hand
-export const QUIET_MS = 8000;          // photos sent one after another within 8 seconds go to the assistant as one request
+export const QUIET_MS = 6000;          // photos or files sent one after another within 6 seconds go to the assistant as one request
+export const TEXT_QUIET_MS = 2000;     // plain text: 2 seconds (owners, 8 Dec: "why the 20 second wait")
+export const quietFor = (media) => (media ? QUIET_MS : TEXT_QUIET_MS);
 export const LIMITS = { text: 4096, body: 1024, button: 20, buttons: 3, rows: 10, row: 24, rowDesc: 72, listButton: 20 };
 const READABLE = (mime) => mime === "application/pdf" || /^image\/(png|jpe?g|webp)$/.test(mime);
 const setting = (sql, key, fallback) => parse(sql.all("SELECT value FROM settings WHERE entity = '*' AND key = ?", key)[0]?.value, fallback) ?? fallback;
@@ -85,7 +87,7 @@ export function metaClient(env, fetchFn = fetch) {
   return {
     send: async (msg) => { const r = await call(`${base}/${env.WHATSAPP_PHONE_ID}/messages`, { method: "POST", body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", ...msg }) });
       return (await r.json()).messages?.[0]?.id || null; },
-    read: async (id) => { await call(`${base}/${env.WHATSAPP_PHONE_ID}/messages`, { method: "POST", body: JSON.stringify({ messaging_product: "whatsapp", status: "read", message_id: id }) }); },
+    read: async (id, typing = true) => { await call(`${base}/${env.WHATSAPP_PHONE_ID}/messages`, { method: "POST", body: JSON.stringify({ messaging_product: "whatsapp", status: "read", message_id: id, ...(typing ? { typing_indicator: { type: "text" } } : {}) }) }); }, // blue ticks + "typing…" (up to 25 s or until the reply)
     media: async (id) => {
       const info = await (await call(`${base}/${encodeURIComponent(id)}`)).json();
       if (+info.file_size > 15 * 1024 * 1024) throw new Error("over 15 MB");
@@ -122,25 +124,24 @@ export async function notify({ tx, wa, user, text, template, values, button, kin
 
 // ---------- in: store each message at once (Meta wants a quick 200), work on it a few seconds later ----------
 /** Keeps the messages of one webhook call; updates delivery states. Strangers are logged by number only, nothing they sent is kept. */
-export function takeHook(sql, body) {
+export function takeHook(sql, body, seen = []) { // seen: ids of messages from staff and leads, to show blue ticks and "typing…" at once
   const { messages, statuses } = readHook(body), t = now();
   let fresh = 0;
   for (const m of messages) {
     if (sql.all("SELECT 1 FROM wa_in WHERE msg_id = ?", m.id).length || sql.all("SELECT 1 FROM wa_lead_msgs WHERE wamid = ? AND dir = 'in'", m.id).length) continue; // Meta repeats calls it thinks were missed
     const u = userForPhone(sql, m.from);
-    if (!u && takeLeadMsg(sql, m)) { fresh++; continue; } // not staff: a lead (src/leads.js), unless the owners switched leads off
+    if (!u && takeLeadMsg(sql, m)) { fresh++; seen.push(m.id); continue; } // not staff: a lead (src/leads.js), unless the owners switched leads off
     const status = u ? "queued" : "unknown-sender"; // read-only people are answered (nothing done) when their turn comes
     sql.run("INSERT INTO wa_in (msg_id, from_phone, user_id, kind, text, reply, media, status, note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)", m.id, m.from, u?.id ?? null, m.type,
       u ? cut(m.text, 8000) : null, u && m.reply ? JSON.stringify(m.reply) : null, u && m.media ? JSON.stringify(m.media) : null, status, !u ? "This number is not on any Desk person (Admin > Team)." : null, t);
-    if (u) { saveThread(sql, u, { last_in_at: t }); fresh++; }
+    if (u) { saveThread(sql, u, { last_in_at: t }); fresh++; seen.push(m.id); }
   }
   for (const s of statuses) if (s.id) sql.run("UPDATE wa_out SET status = ?, error = COALESCE(?, error), updated_at = ? WHERE wamid = ?", s.status === "failed" ? "failed" : s.status, s.error, t, s.id);
   return fresh;
 }
 /** When the next batch is due (ms since 1970), or null when nothing waits. */
 export function nextDue(sql) {
-  const r = sql.all("SELECT MIN(last) AS at FROM (SELECT MAX(created_at) AS last FROM wa_in WHERE status = 'queued' GROUP BY user_id)")[0]; // each person's last message + the quiet time
-  const times = [r?.at ? Date.parse(r.at) + QUIET_MS : null, leadNextDue(sql, QUIET_MS)].filter(Boolean);
+  const times = [...sql.all("SELECT MAX(created_at) AS last, MAX(media IS NOT NULL) AS m FROM wa_in WHERE status = 'queued' GROUP BY user_id").map((r) => Date.parse(r.last) + quietFor(r.m)), leadNextDue(sql)].filter(Boolean); // each person's last message + the quiet time
   return times.length ? Math.min(...times) : null;
 }
 
@@ -154,14 +155,14 @@ const QUESTIONS_WORD = /^\s*(questions?|desk:questions)\s*$/i;
 
 /** Work through waiting messages, one person at a time, all their messages from a short burst as one request.
  *  wa = { send, read, media } (Meta, or a stand-in); hear(bytes, mime) -> text for voice notes, or null. */
-export async function runWhatsApp({ tx, ai, wa, hear = null, opts = {}, base = "https://desk.shortlist.ae", at = Date.now(), quiet = QUIET_MS }) {
+export async function runWhatsApp({ tx, ai, wa, hear = null, opts = {}, base = "https://desk.shortlist.ae", at = Date.now(), quiet = null }) {
   const handled = [];
   if (!wa) return handled;
   tx((sql) => sql.run("UPDATE wa_in SET status = 'failed', note = 'Stopped half way (the Desk was restarted): send it again.' WHERE status = 'working' AND created_at < ?", new Date(at - 15 * 6e4).toISOString()));
   for (let round = 0; round < 10; round++) {
     const batch = tx((sql) => {
-      const who = sql.all("SELECT user_id, MAX(created_at) AS last FROM wa_in WHERE status = 'queued' AND user_id IS NOT NULL GROUP BY user_id ORDER BY MIN(id)")
-        .find((r) => Date.parse(r.last) <= at - quiet);
+      const who = sql.all("SELECT user_id, MAX(created_at) AS last, MAX(media IS NOT NULL) AS m FROM wa_in WHERE status = 'queued' AND user_id IS NOT NULL GROUP BY user_id ORDER BY MIN(id)")
+        .find((r) => Date.parse(r.last) <= at - (quiet ?? quietFor(r.m)));
       if (!who) return null;
       const rows = sql.all("SELECT * FROM wa_in WHERE user_id = ? AND status = 'queued' ORDER BY id LIMIT 20", who.user_id);
       sql.run(`UPDATE wa_in SET status = 'working' WHERE id IN (${rows.map(() => "?").join(",")})`, ...rows.map((r) => r.id));
