@@ -290,10 +290,16 @@ const intake = {
     apply: intakeExpense("bill") },
   payment_proof: { label: "Proof of a payment received", hint: "A bank transfer screenshot, deposit slip or remittance advice showing money paid to the firm by a client. Copy any invoice number written in the reference or narration.",
     fields: { payer: str, amount: numb, date: str, reference: str, invoice_number: str, method: { type: ["string", "null"], enum: [...METHODS, null] }, currency: str },
-    apply(kit, { file, fields, entity, confidence }) {
+    apply(kit, { file, fields, entity, confidence, hint }) {
       const amount = kit.round2(fields.amount); if (!(amount > 0)) kit.fail(400, "The amount could not be read");
-      const { inv, score, why } = matchInvoice(kit, fields, entity);
-      if (!inv) return { summary: `Payment of ${fmt(amount)}${fields.payer ? ` from ${fields.payer}` : ""}: ${why}. Open Accounts > Invoices and record it by hand.`, review: true, links: [{ label: "Invoices", go: "#/accounts/Invoices" }] };
+      const chosen = hint?.invoice_id ? kit.sql.all(`SELECT * FROM invoices WHERE id = ? AND entity IN (${kit.marks})`, +hint.invoice_id, ...kit.mine)[0] : null;
+      const { inv, score, why } = chosen ? { inv: chosen, score: 1, why: "you chose this invoice" } : matchInvoice(kit, fields, entity);
+      if (!inv) { // ask which invoice, from the open ones with this amount (or this client's open ones)
+        const cands = kit.sql.all(`SELECT * FROM invoices WHERE entity IN (${kit.marks}) AND status IN ('sent','part-paid') AND balance >= ? ORDER BY balance = ? DESC, due_date LIMIT 6`, ...kit.mine, amount, amount);
+        return { summary: `Payment of ${fmt(amount)}${fields.payer ? ` from ${fields.payer}` : ""}: ${why}.`, review: true, links: [{ label: "Invoices", go: "#/accounts/Invoices" }],
+          question: cands.length ? { title: `Which invoice is this payment of ${fmt(amount)}${fields.payer ? ` from ${fields.payer}` : ""} for?`,
+            options: cands.map((i) => ({ label: `${i.number} · ${i.bill_to} · balance ${fmt(i.balance, i.currency)}`, hint: { invoice_id: i.id } })) } : null };
+      }
       const foreign = fields.currency && String(fields.currency).toUpperCase() !== inv.currency;
       const p = kit.act({ entity: inv.entity, kind: "payment.record", title: `Payment of ${fmt(amount, inv.currency)} for ${inv.number} (${inv.bill_to})`, body: `Matched because ${why}.${foreign ? ` The proof is in ${fields.currency}.` : ""}`, dedupe: `payment.file.${file.id}`,
         confidence: Math.min(confidence ?? 0.5, foreign ? 0.5 : score), payload: { invoice_id: inv.id, amount, date: kit.isDate(fields.date) ? fields.date : kit.today, method: METHODS.includes(fields.method) ? fields.method : "bank-transfer",

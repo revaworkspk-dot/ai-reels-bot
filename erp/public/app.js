@@ -70,7 +70,12 @@ function assistant() {
   box.ondragover = (e) => { e.preventDefault(); box.classList.add("over"); }; box.ondragleave = () => box.classList.remove("over");
   box.ondrop = (e) => { e.preventDefault(); box.classList.remove("over"); if (e.dataTransfer.files.length) add([...e.dataTransfer.files]); };
   form.elements.text.onpaste = (e) => { const pics = [...(e.clipboardData?.files || [])]; if (pics.length) { e.preventDefault(); add(pics.map((f, i) => f.name && f.name !== "image.png" ? f : new File([f], `Screenshot ${new Date().toISOString().slice(0, 16).replace("T", " ")}${pics.length > 1 ? ` ${i + 1}` : ""}.png`, { type: f.type }))); } };
-  document.getElementById("askbtn").onclick = () => { box.hidden = !box.hidden; if (!box.hidden) { if (!chat.children.length) say("assistant", state.me.ai ? "Ask me anything, or tell me what to do. Attach photos, screenshots or PDFs (receipts, bills, payment proofs, licences) and say what you want done: I will file them and do the work, and anything a client would see waits for approval." : "The AI key is not connected yet. Once it is, you can ask or instruct me here in plain words and attach documents."); form.elements.text.focus(); } };
+  const askQuestions = async () => { // the Desk's open questions show at the top of the chat when it opens
+    try { const { questions } = await api("GET", "questions"); chat.querySelector(".qs")?.remove();
+      if (questions.length) { const { questionCard } = await import("/views/home.js");
+        chat.prepend($("div", { className: "qs" }, $("p", { className: "note", textContent: `The Desk has ${questions.length} question${questions.length > 1 ? "s" : ""} for you:` }), ...questions.slice(0, 5).map((q) => questionCard(q, () => show())))); } } catch { /* the chat works without them */ }
+  };
+  document.getElementById("askbtn").onclick = () => { box.hidden = !box.hidden; if (!box.hidden) askQuestions(); if (!box.hidden) { if (!chat.children.length) say("assistant", state.me.ai ? "Ask me anything, or tell me what to do. Attach photos, screenshots or PDFs (receipts, bills, payment proofs, licences) and say what you want done: I will file them and do the work, and anything a client would see waits for approval." : "The AI key is not connected yet. Once it is, you can ask or instruct me here in plain words and attach documents."); form.elements.text.focus(); } };
   document.getElementById("askclose").onclick = () => { box.hidden = true; };
   form.elements.text.required = false;
   form.elements.text.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } };

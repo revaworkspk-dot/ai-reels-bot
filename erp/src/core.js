@@ -78,6 +78,9 @@ CREATE TABLE IF NOT EXISTS mail_in (id INTEGER PRIMARY KEY AUTOINCREMENT, messag
   status TEXT NOT NULL, note TEXT, reply TEXT, files INTEGER NOT NULL DEFAULT 0, steps INTEGER NOT NULL DEFAULT 0, created_at TEXT, done_at TEXT);
 CREATE TABLE IF NOT EXISTS ai_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, user_id INTEGER, via TEXT NOT NULL, model TEXT,
   input_tokens INTEGER, output_tokens INTEGER, cache_read INTEGER, cache_write INTEGER, cost REAL NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS questions (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, area TEXT NOT NULL DEFAULT 'core', kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT,
+  options TEXT NOT NULL, payload TEXT, ref_type TEXT, ref_id INTEGER, dedupe TEXT, status TEXT NOT NULL DEFAULT 'open', answer TEXT, result TEXT, answered_by INTEGER, answered_at TEXT, created_at TEXT, updated_at TEXT);
+CREATE INDEX IF NOT EXISTS questions_status ON questions (status, id);
 CREATE INDEX IF NOT EXISTS deals_stage ON deals (pipeline, stage);
 CREATE INDEX IF NOT EXISTS activities_deal ON activities (deal_id, id);
 CREATE INDEX IF NOT EXISTS events_record ON events (resource, record_id, id);
@@ -153,7 +156,7 @@ const AI = {};          // ai job kind -> { build(kit, job) -> request, apply(ki
 const INTAKE = {};      // document type -> { label, hint, fields, area, apply(kit, { file, fields, entity, confidence, summary }) -> { summary, links } }
 const PUBLIC = {};      // link kind -> { fn(kit, link, req), area }
 const CONNECTORS = {};  // outbox kind -> { label, needs: [env names], about }  (the sending itself is in src/connectors.js)
-const EXPORT_TABLES = ["users", "companies", "contacts", "tasks", "dated_items", "templates", "files", "deals", "activities", "proposals", "events", "settings", "chat_steps", "ai_usage",
+const EXPORT_TABLES = ["users", "companies", "contacts", "tasks", "dated_items", "templates", "files", "deals", "activities", "proposals", "events", "settings", "chat_steps", "ai_usage", "questions",
   "playbooks", "playbook_runs", "agent_runs", "blobs", "ai_jobs", "outbox"];
 for (const d of Object.values(RESOURCES)) d.area ??= "core";
 for (const mod of MODULES) {
@@ -166,6 +169,7 @@ for (const mod of MODULES) {
   for (const [n, a] of Object.entries(mod.ai || {})) AI[n] = { area, ...a };
   for (const [n, t] of Object.entries(mod.intake || {})) INTAKE[n] = { area, ...t };
   for (const [n, l] of Object.entries(mod.links || {})) LINKS[n] = l;
+  for (const [n, fn] of Object.entries(mod.questions || {})) ANSWER[n] ??= fn;
   for (const [n, fn] of Object.entries(mod.public || {})) PUBLIC[n] = { fn, area };
   Object.assign(CONNECTORS, mod.connectors || {});
   EXPORT_TABLES.push(...(mod.exportTables || []));
@@ -606,21 +610,48 @@ AI.intake = { area: "core",
   },
 };
 /** Files one read document: out = { doc_type, confidence, title, summary, entity, data: { [doc_type]: fields } }. Used by the inbox reader and the chat. */
-export function fileDocument(kit, file, out, entityFixed) {
+export function fileDocument(kit, file, out, entityFixed, hint) {
   const type = INTAKE[out.doc_type], fields = type && out.data?.[out.doc_type];
   const entity = entityFixed ? file.entity : ENTITIES.includes(out.entity) ? out.entity : file.entity;
   const set = { name: String(out.title || file.name).slice(0, 200), kind: out.doc_type, summary: String(out.summary || "").slice(0, 1000), data: JSON.stringify(fields || {}), area: type?.area || "core" };
   let filed = null, status = "needs-review", note = null;
   if (type && fields) {
-    try { filed = kit.atomic(() => type.apply(kit, { file: { ...file, ...set, entity }, fields, entity, confidence: out.confidence, summary: out.summary })) || {}; status = filed.review ? "needs-review" : "filed"; }
+    try { filed = kit.atomic(() => type.apply(kit, { file: { ...file, ...set, entity }, fields, entity, confidence: out.confidence, summary: out.summary, hint })) || {}; status = filed.review ? "needs-review" : "filed"; }
     catch (e) { if (!(e instanceof HttpError)) throw e; note = `Could not be filed automatically: ${e.message}`; }
   } else note = "The AI could not tell what this is. Open it and file it by hand.";
   kit.sql.run("UPDATE files SET name = ?, kind = ?, summary = ?, data = ?, area = ?, entity = ?, status = ?, notes = COALESCE(?, notes), ref_type = COALESCE(?, ref_type), ref_id = COALESCE(?, ref_id), expires = COALESCE(?, expires), updated_at = ? WHERE id = ?",
     set.name, set.kind, set.summary, set.data, set.area, entity, status, note, filed?.ref_type ?? null, filed?.ref_id ?? null, filed?.expires ?? null, nowIso(), file.id);
   kit.log("file", "files", file.id, entity, { status: file.status }, { status, kind: set.kind, name: set.name, filed: filed?.summary || null }, set.area);
-  return { doc_type: out.doc_type, confidence: out.confidence, status, summary: filed?.summary || note, links: filed?.links || [] };
+  let question = null;
+  if (filed?.question?.options?.length) question = askQuestion(kit, { entity, area: set.area, kind: "intake", title: filed.question.title, body: filed.summary,
+    options: [...filed.question.options, { label: "Leave it, I will do it by hand", hint: { skip: true } }], payload: { file_id: file.id, doc_type: out.doc_type }, ref_type: "file", ref_id: file.id, dedupe: `intake:${file.id}` });
+  return { doc_type: out.doc_type, confidence: out.confidence, status, summary: filed?.summary || note, links: filed?.links || [], question };
 }
 
+
+// ---------- questions for people: when the Desk is unsure, it asks, and the answer finishes the job ----------
+/** q = { entity, area, kind, title, body, options: [{ label, hint }], payload, ref_type, ref_id, dedupe }. An open question with the same dedupe is replaced. */
+export function askQuestion(kit, q) {
+  const t = nowIso();
+  if (q.dedupe) kit.sql.run("UPDATE questions SET status = 'replaced', updated_at = ? WHERE dedupe = ? AND status = 'open'", t, q.dedupe);
+  kit.sql.run("INSERT INTO questions (entity, area, kind, title, body, options, payload, ref_type, ref_id, dedupe, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", q.entity, q.area || "core", q.kind,
+    String(q.title).slice(0, 300), q.body ? String(q.body).slice(0, 2000) : null, JSON.stringify(q.options.slice(0, 12).map((o) => ({ label: String(o.label).slice(0, 200), hint: o.hint ?? null }))),
+    JSON.stringify(q.payload || {}), q.ref_type || null, q.ref_id ?? null, q.dedupe || null, t, t);
+  const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
+  kit.log("ask", "questions", id, q.entity, null, { title: q.title }, q.area || "core");
+  return id;
+}
+const shapeQuestion = (q) => q && { ...q, options: parse(q.options, []).map((o, i) => ({ i, label: o.label })), payload: parse(q.payload, {}), answer: parse(q.answer), result: parse(q.result) };
+/** What answering a question of each kind does. Modules add kinds through `questions: { kind: (kit, q, hint) => ({ summary, links }) }`. */
+const ANSWER = {
+  intake(kit, q, hint) { // re-run the document's filing with the chosen person, client or invoice
+    const p = parse(q.payload, {}), file = kit.sql.all("SELECT * FROM files WHERE id = ?", +p.file_id)[0] || fail(404, "The document is no longer stored");
+    if (hint?.skip) { kit.sql.run("UPDATE files SET notes = 'Left to be filed by hand.', updated_at = ? WHERE id = ?", nowIso(), file.id); return { summary: "Left for you to file by hand." }; }
+    const out = { doc_type: p.doc_type, confidence: 1, title: file.name, summary: file.summary, entity: file.entity, data: { [p.doc_type]: parse(file.data, {}) } };
+    const r = fileDocument(kit, file, out, true, hint);
+    return { summary: r.summary, links: r.links, next: r.question };
+  },
+};
 
 // ---------- Ask the Desk: attached files and the work done from the chat ----------
 // The assistant acts for a signed-in person. Before anything runs, the person's own fences are checked (entity, area, role);
@@ -888,6 +919,7 @@ export function handle(sql, user, req, opts = {}) {
         { label: "Done by the Desk", value: n(`SELECT COUNT(*) AS n FROM proposals WHERE status = 'auto' AND decided_at >= ? AND entity IN (${sm}) AND area IN (${am})`, addDays(kit.today, -7), ...sc, ...kit.areas), hint: "automatic actions, 7 days", go: "#/automation/Activity" },
         { label: "Overdue tasks", value: n(`SELECT COUNT(*) AS n FROM tasks WHERE status = 'open' AND due < ? AND entity IN (${sm})`, kit.today, ...sc), hint: "past their date", go: "#/home/Tasks", tone: "red" },
         { label: "Expiring in 30 days", value: n(`SELECT COUNT(*) AS n FROM dated_items WHERE status = 'active' AND expires <= ? AND entity IN (${sm})`, addDays(kit.today, 30), ...sc), hint: "licences, visas, filings", go: "#/home/Expiries" },
+        { label: "Questions for you", value: n(`SELECT COUNT(*) AS n FROM questions WHERE status = 'open' AND entity IN (${sm}) AND area IN (${am})`, ...sc, ...kit.areas), hint: "the Desk was unsure: one tap to answer", go: "#/home/Questions", tone: "gold" },
         { label: "Inbox to review", value: n(`SELECT COUNT(*) AS n FROM files WHERE status IN ('needs-review','failed') AND entity IN (${sm}) AND area IN (${am})`, ...sc, ...kit.areas), hint: "documents the AI was unsure about", go: "#/inbox/Inbox" },
       ];
       const sections = [];
@@ -962,6 +994,26 @@ export function handle(sql, user, req, opts = {}) {
       const mineOnly = !kit.can("owner", "manager");
       if (m === "GET" && !id) return ok({ steps: sql.all(`SELECT * FROM chat_steps${mineOnly ? " WHERE user_id = ?" : ""} ORDER BY id DESC LIMIT 50`, ...(mineOnly ? [user.id] : [])).map((s) => stepView(sql, s)) });
       if (m === "POST" && sub === "undo") { canWrite(); return ok(undoStep(kit, id)); }
+      fail(405, "Not supported");
+    }
+    if (name === "questions") { // what the Desk asks people, and their answers
+      const am = kit.areas.map(() => "?").join(","), one = () => { const q = sql.all("SELECT * FROM questions WHERE id = ?", +id)[0]; if (!q || !mine.includes(q.entity) || !kit.has(q.area)) fail(404, "No such question"); return q; };
+      if (m === "GET" && !id) return ok({ questions: sql.all(`SELECT * FROM questions WHERE status = ? AND entity IN (${marks}) AND area IN (${am}) ORDER BY id DESC LIMIT 200`, q.status || "open", ...mine, ...kit.areas).map(shapeQuestion) });
+      if (m === "POST" && (sub === "answer" || sub === "dismiss")) {
+        canWrite(); const qn = one(); if (qn.status !== "open") fail(409, "This was already answered");
+        let result = { summary: "Dismissed." }, answer = null;
+        if (sub === "answer") {
+          const opt = parse(qn.options, [])[+body.option] || fail(400, "Choose one of the answers");
+          answer = { option: +body.option, label: opt.label };
+          const handler = ANSWER[qn.kind] || fail(400, "This question cannot be answered here");
+          result = kit.atomic(() => handler(kit, qn, opt.hint)) || {};
+        }
+        const t = nowIso();
+        sql.run("UPDATE questions SET status = ?, answer = ?, result = ?, answered_by = ?, answered_at = ?, updated_at = ? WHERE id = ?", sub === "answer" ? "answered" : "dismissed", answer && JSON.stringify(answer),
+          JSON.stringify({ summary: result.summary, links: result.links || [] }), user.id, t, t, qn.id);
+        kit.log(sub === "answer" ? "answer" : "dismiss", "questions", qn.id, qn.entity, { status: "open" }, { status: sub === "answer" ? "answered" : "dismissed", answer }, qn.area);
+        return ok({ question: shapeQuestion(sql.all("SELECT * FROM questions WHERE id = ?", qn.id)[0]), next: result.next ? shapeQuestion(sql.all("SELECT * FROM questions WHERE id = ?", result.next)[0]) : null });
+      }
       fail(405, "Not supported");
     }
     if (name === "mail-in" && m === "GET") { // emails sent to the Desk: what came in, from whom, and what happened

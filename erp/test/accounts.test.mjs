@@ -253,3 +253,20 @@ test("the seed loads sample records that add up", () => {
   assert.equal(call(owner, "GET", "quotes").quotes[0].status, "sent");
   assert.ok(call(owner, "GET", "accounts-sheet/invoice/1").seller.name);
 });
+
+test("questions: a payment that could be one of two invoices is asked about, and the answer records it", async () => {
+  const w = world(), { owner, call, sql } = w;
+  const inv = (to) => { const r = call(owner, "POST", "invoices", { entity: "shortlist", bill_to: to, lines: [{ description: "Setup", qty: 1, unit_price: 1000, vat_rate: 5 }] }).record; call(owner, "POST", `invoices/${r.id}/send`, {}); return r; };
+  const one = inv("Sample Alpha LLC"), two = inv("Sample Beta LLC");
+  const { blob } = w.raw(owner, "POST", "upload", null, null, { bytes: new Uint8Array([1, 2, 3]), mime: "image/jpeg", filename: "proof.jpg" }).data;
+  call(owner, "POST", "inbox", { blob_id: blob.id, entity: "shortlist" });
+  await w.ai((req) => { const data = Object.fromEntries(req.schema.properties.data.required.map((k) => [k, null]));
+    data.payment_proof = { payer: "Someone", amount: 1050, date: null, reference: null, invoice_number: null, method: null, currency: "AED" };
+    return { doc_type: "payment_proof", confidence: 0.95, title: "proof", summary: "A transfer.", entity: "shortlist", data }; });
+  const [q] = call(owner, "GET", "questions").questions;
+  assert.match(q.title, /Which invoice is this payment of/); assert.equal(q.options.length, 3); // two invoices and "leave it"
+  const pick = q.options.findIndex((o) => o.label.startsWith(two.number));
+  call(owner, "POST", `questions/${q.id}/answer`, { option: pick });
+  assert.equal(call(owner, "GET", `invoices/${two.id}`).record.status, "paid"); assert.equal(call(owner, "GET", `invoices/${one.id}`).record.status, "sent");
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM payments")[0].n, 1);
+});

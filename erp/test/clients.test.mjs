@@ -353,3 +353,32 @@ test("an ID document is kept on the person with everything read from it, and cou
   for (const c of [a, b]) { const sh = sheet(w, c.id); assert.ok(sh.files.some((x) => x.id === f.id)); assert.ok(sh.checklist.find((d) => d.key === "passport")?.done ?? true); }
   const hist = JSON.stringify(sql.all("SELECT * FROM events WHERE resource = 'individuals'")); assert.ok(!hist.includes("PX1")); // ID numbers stay out of the history
 });
+
+test("questions: when a passport could be two people, the Desk asks, and the answer files it on the right one", async () => {
+  const w = world(), { owner, call, sql, refuses } = w;
+  const a = cl(w, { name: "Sample Q One" }), b = cl(w, { name: "Sample Q Two" });
+  call(owner, "POST", "client-people", { client_id: a.id, name: "Sample Twin", passport_no: "T1", roles: ["manager"] });
+  call(owner, "POST", "client-people", { client_id: b.id, name: "Sample Twin", passport_no: "T2", roles: ["manager"] }); // a different person with the same name
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM individuals")[0].n, 1, "same exact name links them"); // exact name links: make the second one a separate person
+  sql.run("UPDATE client_people SET individual_id = NULL WHERE client_id = ?", b.id); sql.run("INSERT INTO individuals (entity, name, passport_no, pep) VALUES ('shortlist', 'Sample Twin', 'T2', 0)");
+  sql.run("UPDATE client_people SET individual_id = last_insert_rowid() WHERE client_id = ?", b.id);
+  const f = await drop(w, "passport", { full_name: "Sample Twin", passport_no: "T9", nationality: null, date_of_birth: null, issue_date: null, expiry_date: days(2000) });
+  assert.equal(f.status, "needs-review");
+  const [q] = call(owner, "GET", "questions").questions;
+  assert.match(q.title, /Whose passport is this\? It reads "Sample Twin"/);
+  assert.deepEqual(q.options.map((o) => o.label), ["Sample Twin (Sample Q One)", "Sample Twin (Sample Q Two)", "Someone new", "Leave it, I will do it by hand"]);
+  assert.equal(call(owner, "GET", "dashboard").tiles.find((t) => t.label === "Questions for you").value, 1);
+  const r = call(owner, "POST", `questions/${q.id}/answer`, { option: 1 });
+  assert.equal(r.question.status, "answered"); assert.match(r.question.result.summary, /Updated Sample Twin/);
+  const second = sql.all("SELECT individual_id FROM client_people WHERE client_id = ?", b.id)[0].individual_id;
+  assert.equal(sql.all("SELECT passport_no FROM individuals WHERE id = ?", second)[0].passport_no, "T9");
+  assert.deepEqual([sql.all("SELECT ref_type, ref_id, status FROM files WHERE id = ?", f.id)[0].ref_id, sql.all("SELECT status FROM files WHERE id = ?", f.id)[0].status], [second, "filed"]);
+  refuses(409, () => call(owner, "POST", `questions/${q.id}/answer`, { option: 0 }));
+  assert.equal(call(owner, "GET", "questions").questions.length, 0);
+  // someone without the clients area does not see it
+  const sam = w.person("Sam", { areas: ["sales"] });
+  await drop(w, "passport", { full_name: "Sample Twin", passport_no: "T8", nationality: null, date_of_birth: null, issue_date: null, expiry_date: days(2000) });
+  assert.equal(call(sam, "GET", "questions").questions.length, 0); assert.equal(call(owner, "GET", "questions").questions.length, 1);
+  const q2 = call(owner, "GET", "questions").questions[0];
+  assert.equal(call(owner, "POST", `questions/${q2.id}/answer`, { option: 3 }).question.result.summary, "Left for you to file by hand.");
+});

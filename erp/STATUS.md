@@ -10,7 +10,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 
 ## Done
 - Kernel: department plug-ins, files stored in the Desk database, AI document reading (intake), autonomy rules with
-  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (112 pass).
+  approvals and undo, house agents on a daily cron, assistant, new shell and look. Tests: `cd erp && npm test` (114 pass).
 - Ask the Desk with attachments (8 Dec): attach (or drop, or paste) up to 10 photos, PDFs or screenshots with a message, e.g.
   "file these receipts", "make a client from this licence and raise their setup invoice". Claude reads them and works through three
   tools: `file_document` (the same filing as the Inbox: receipts, bills, payment proofs matched to invoices, licences, passports...),
@@ -71,6 +71,11 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   provider level (`vaultTree` exported from views/vault.js). A login at a well-known authority, free zone or bank with no address gets
   its official site (`KNOWN` in vault.js; homepages, check the exact login page). Modules can declare `links` ({ table, go, name }) so
   Ask the Desk's step cards name and link records kept behind module routes (vault logins and steps).
+- Questions for you (8 Dec): when a reading is ambiguous the Desk asks instead of only flagging (`questions` table, `askQuestion`).
+  An intake `apply` may return `question: { title, options: [{ label, hint }] }`; answering re-runs the filing with that hint
+  (passport / visa / Emirates ID: which person or someone new; licence: which client or a new one; tenancy: which client; payment
+  proof: which open invoice). Modules can add other kinds with `questions: { kind: (kit, q, hint) => ({ summary, links }) }`.
+  Shown on Home > Questions (tile "Questions for you") and at the top of Ask the Desk when it opens; one tap answers.
 - Next: WhatsApp (staff only, Meta WhatsApp Cloud API; needs a Meta Business app, a dedicated number and keys as GitHub secrets).
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,

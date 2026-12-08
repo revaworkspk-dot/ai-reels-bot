@@ -1,9 +1,18 @@
 // Home: the numbers that matter today, what is due, and what the Desk did by itself.
-import { $, api, state, scoped, head, tiles, section, split, list, row, etag, tag, day, when, btn, ask, act, writer, entityField, peopleOptions, person, note } from "/ui.js";
+import { $, api, state, scoped, head, tiles, section, split, list, row, etag, tag, day, when, btn, ask, act, writer, entityField, peopleOptions, person, note, toast } from "/ui.js";
 
 const taskFields = (t = {}) => [...(t.id ? [] : entityField()), { key: "title", label: "What needs doing", required: true, value: t.title }, { key: "due", label: "Due", type: "date", value: t.due },
   { key: "owner_id", label: "Who", options: peopleOptions(), value: String(t.owner_id ?? "") }, { key: "notes", label: "Notes", type: "textarea", value: t.notes }];
 const cleanTask = (v) => ({ ...v, owner_id: v.owner_id ? +v.owner_id : "" });
+
+/** One question from the Desk, with its answers as buttons. */
+export function questionCard(q, after) {
+  const box = $("div", { className: "panel question" });
+  const draw = (x) => box.replaceChildren($("b", { textContent: x.title }), x.body ? $("p", { className: "note", textContent: x.body }) : "",
+    x.status === "open" ? $("div", { className: "a" }, ...x.options.map((o) => btn(o.label, async () => { try { const r = await api("POST", `questions/${x.id}/answer`, { option: o.i }); draw(r.question); if (r.next) box.after(questionCard(r.next, after)); after?.(); } catch (e) { toast(e.message, "bad"); } }, o.label.startsWith("Leave it") ? "ghost small" : "small")))
+      : $("p", {}, tag(x.status === "answered" ? `Answered: ${x.answer?.label || ""}` : "Dismissed", x.status === "answered" ? "green" : ""), " ", x.result?.summary || "", ...(x.result?.links || []).map((l) => [" ", $("a", { href: l.go, textContent: l.label })])));
+  draw(q); return box;
+}
 
 export default { id: "home", label: "Home", tabs: {
   Overview: async () => {
@@ -17,6 +26,12 @@ export default { id: "home", label: "Home", tabs: {
       split(section("Next 14 days", list(agenda.slice(0, 14), (x) => row(x.title, [etag(x.entity), late(x.when), `${x.what} · ${day(x.when)}`]), "Nothing due in the next two weeks.")),
         section("Latest from the Desk and its agents", list(d.feed, (p) => row(p.title, [etag(p.entity), tag(p.status === "auto" ? "done automatically" : p.status, p.status === "auto" ? "green" : p.status === "pending" ? "gold" : ""), `${p.by_name} · ${when(p.decided_at || p.created_at)}`]),
           "Nothing yet. Drop a document in the Inbox, or wait for the daily round.")))];
+  },
+  Questions: async () => {
+    const [{ questions }, done] = await Promise.all([api("GET", scoped("questions")), api("GET", scoped("questions?status=answered"))]);
+    return [head("Questions for you"), note("When the Desk is not sure (whose passport, which client, which invoice), it asks here instead of guessing. One tap answers it and finishes the filing."),
+      questions.length ? $("div", {}, ...questions.map((q) => questionCard(q))) : note("Nothing to answer. Questions appear here when a document matches more than one person, client or invoice."),
+      done.questions.length > 0 && section("Answered lately", list(done.questions.slice(0, 15), (q) => row(q.title, [`${q.answer?.label || ""} · ${when(q.answered_at)}`, q.result?.summary || ""].filter(Boolean)), ""))];
   },
   Due: async () => {
     const d = await api("GET", scoped("due?days=90"));
