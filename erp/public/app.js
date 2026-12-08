@@ -1,22 +1,38 @@
-// The Desk shell: side menu of departments, sections across the top, search, entity switch and the assistant.
+// The Desk shell (Fiori layout with UI5 Web Components): shell bar with search, entity switch, assistant and profile;
+// side navigation of departments; an icon tab bar of sections; the page below.
 // Each department is a file in /views that exports { id, label, group, area?, tabs: { Name: async ({ params }) => nodes } }.
 import { $, api, state, route, go, toast, ENTITY, has, etag, tag, upload, shrink } from "/ui.js";
 import VIEWS from "/views/index.js";
 
 const main = document.getElementById("main"), nav = document.getElementById("nav"), tabs = document.getElementById("tabs");
 const mods = () => VIEWS.filter((v) => (!v.area || has(v.area)) && (!v.only || v.only(state.me)));
+const ICON = { home: "home", inbox: "inbox", sales: "crm-sales", clients: "customer", marketing: "marketing-campaign", accounts: "money-bills", hr: "employee",
+  vault: "locked", automation: "process", admin: "action-settings" };
+const narrow = () => matchMedia("(max-width: 899px)").matches;
+const setAttr = (el, attrs) => { for (const [k, v] of Object.entries(attrs)) if (v === true) el.setAttribute(k, ""); else if (v != null && v !== false) el.setAttribute(k, v); return el; };
+let navKey = "";
+/** The side navigation: one item per department, grouped; rebuilt only when the list changes. */
+function drawNav(list, current) {
+  const key = list.map((m) => m.id).join();
+  if (key !== navKey) {
+    navKey = key; nav.replaceChildren();
+    let group = null, holder = nav;
+    for (const m of list) {
+      if (m.group !== group) { group = m.group; holder = group ? setAttr($("ui5-side-navigation-group"), { text: group, expanded: true }) : nav; if (group) nav.append(holder); }
+      holder.append(setAttr($("ui5-side-navigation-item"), { text: m.label, icon: ICON[m.id] || "document", "data-id": m.id }));
+    }
+  }
+  for (const it of nav.querySelectorAll("[ui5-side-navigation-item]")) it.selected = it.dataset.id === current;
+}
 
 async function show() {
   const r = route(), list = mods(), mod = list.find((m) => m.id === r.mod) || list[0], names = Object.keys(mod.tabs), tab = names.includes(r.tab) ? r.tab : names[0];
-  let group = null; nav.replaceChildren();
-  for (const m of list) {
-    if (m.group !== group) { group = m.group; if (group) nav.append($("span", { className: "g", textContent: group })); }
-    const a = $("a", { href: `#/${m.id}`, textContent: m.label }); if (m.id === mod.id) a.setAttribute("aria-current", "page"); nav.append(a);
-  }
-  tabs.replaceChildren(...names.map((n) => { const a = $("a", { href: `#/${mod.id}/${encodeURIComponent(n)}`, textContent: n }); if (n === tab) a.setAttribute("aria-current", "page"); return a; }));
-  tabs.hidden = names.length < 2;
+  drawNav(list, mod.id);
+  tabs.replaceChildren(...names.map((n) => setAttr($("ui5-tab"), { text: n, selected: n === tab, "data-tab": n })));
+  tabs.dataset.mod = mod.id; tabs.hidden = names.length < 2;
   document.title = `${mod.label} · Desk`;
   document.body.classList.remove("open");
+  main.replaceChildren(setAttr($("ui5-busy-indicator", { className: "loading" }), { active: true, size: "M" }));
   try { ({ users: state.people } = await api("GET", "users")); main.replaceChildren(...(await mod.tabs[tab]({ params: r.params })).flat().filter(Boolean)); }
   catch (e) { main.replaceChildren($("p", { className: "err", textContent: e.message })); }
 }
@@ -29,10 +45,10 @@ function stepCard(s) {
   const draw = (st) => box.replaceChildren(...[$("b", { textContent: st.title }), st.summary ? $("p", { textContent: st.summary }) : null,
     st.waiting?.length ? $("p", { textContent: `Waiting: ${st.waiting.join("; ")}` }) : null,
     $("div", { className: "a" }, tag(STEP[st.status][0], STEP[st.status][1]), ...st.links.map((l) => $("a", { href: l.go, textContent: l.label })),
-      st.undo && $("button", { type: "button", className: "b no small", textContent: "Undo", onclick: async (e) => {
+      st.undo && setAttr($("ui5-button", { className: "b no small", textContent: "Undo", onclick: async (e) => {
         e.target.disabled = true;
         try { const r = await api("POST", `chat-steps/${st.id}/undo`, {}); box.className = "step undone"; draw(r.step); if (r.kept.length) toast(`Left as it was: ${r.kept.join("; ")}`); await show(); }
-        catch (err) { e.target.disabled = false; toast(err.message, "bad"); } } }))].filter(Boolean));
+        catch (err) { e.target.disabled = false; toast(err.message, "bad"); } } }), { design: "Negative" }))].filter(Boolean));
   draw(s); return box;
 }
 
@@ -49,7 +65,7 @@ function assistant() {
     if (files.length > 10) { files = files.slice(0, 10); toast("Up to 10 files at a time", "bad"); }
     drawChips(); form.elements.text.focus();
   };
-  form.prepend(chips); form.elements.text.before($("button", { type: "button", className: "b ghost attach", title: "Attach photos, screenshots or PDFs", ariaLabel: "Attach files", textContent: "Attach", onclick: () => input.click() }), input);
+  form.prepend(chips); form.elements.text.before(setAttr($("ui5-button", { className: "attach", onclick: () => input.click() }), { icon: "attachment", design: "Transparent", tooltip: "Attach photos, screenshots or PDFs", "accessible-name": "Attach files" }), input);
   form.elements.text.placeholder = "e.g. File these receipts. Make a client from this licence and raise their setup invoice. What is overdue this week?";
   box.ondragover = (e) => { e.preventDefault(); box.classList.add("over"); }; box.ondragleave = () => box.classList.remove("over");
   box.ondrop = (e) => { e.preventDefault(); box.classList.remove("over"); if (e.dataTransfer.files.length) add([...e.dataTransfer.files]); };
@@ -79,26 +95,38 @@ function assistant() {
 }
 
 function search() {
-  const form = document.getElementById("search");
-  form.onsubmit = async (ev) => {
-    ev.preventDefault(); const q = form.elements.q.value.trim(); if (q.length < 2) return;
+  const box = document.getElementById("q");
+  box.addEventListener("change", async () => {
+    const q = (box.value || "").trim(); if (q.length < 2) return;
     try { const { results } = await api("GET", "search?q=" + encodeURIComponent(q));
       tabs.hidden = true;
+      for (const it of nav.querySelectorAll("[ui5-side-navigation-item]")) it.selected = false;
       main.replaceChildren($("div", { className: "bar" }, $("h2", { textContent: `Search: ${q}` })), results.length ? $("ul", { className: "rows" }, ...results.map((r) => $("li", {}, $("div", {}, $("a", { className: "t", href: r.go, textContent: r.title }),
         $("div", { className: "m" }, r.entity && etag(r.entity), [r.type, r.sub].filter(Boolean).join(" · ")))))) : $("p", { className: "note", textContent: "Nothing found." }));
     } catch (e) { toast(e.message, "bad"); }
-  };
+  });
+}
+
+function shell() {
+  const u = state.me.user, who = document.getElementById("who"), pop = document.getElementById("whopop");
+  who.setAttribute("initials", u.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "D");
+  document.getElementById("whoname").textContent = u.name; document.getElementById("whorole").textContent = u.role;
+  document.getElementById("top").addEventListener("profile-click", (e) => { pop.opener = e.detail.targetRef; pop.open = !pop.open; });
+  if (state.me.test) document.getElementById("page").prepend(setAttr($("ui5-message-strip", { className: "testbar", textContent: "Test mode: anyone with the test link can see and change this. Sample records only, no real client details." }), { design: "Critical", "hide-close-button": true }));
+  const pick = document.getElementById("entity");
+  if (state.me.entities.length > 1) {
+    pick.append(...[["", "Both entities"], ...state.me.entities.map((e) => [e, ENTITY[e]])].map(([v, t]) => setAttr($("ui5-option", { textContent: t }), { value: v, selected: v === state.entity })));
+    pick.addEventListener("change", (e) => { state.entity = localStorage.deskEntity = e.detail.selectedOption.value; show(); });
+  } else { pick.remove(); state.entity = ""; }
+  document.getElementById("menu").onclick = () => { if (narrow()) { document.body.classList.toggle("open"); nav.collapsed = false; } else nav.collapsed = !nav.collapsed; };
+  document.getElementById("scrim").onclick = () => document.body.classList.remove("open");
+  nav.addEventListener("selection-change", (e) => { const id = e.detail.item?.dataset.id; if (id) location.hash = `#/${id}`; });
+  tabs.addEventListener("tab-select", (e) => { const n = e.detail.tab?.dataset.tab; if (n && tabs.dataset.mod) location.hash = `#/${tabs.dataset.mod}/${encodeURIComponent(n)}`; });
 }
 
 try {
   state.me = await api("GET", "me");
-  document.getElementById("who").replaceChildren($("b", { textContent: state.me.user.name }), $("span", { textContent: state.me.user.role }));
-  if (state.me.test) document.body.prepend($("div", { className: "testbar", textContent: "Test mode: anyone with the test link can see and change this. Sample records only, no real client details." }));
-  const pick = document.getElementById("entity");
-  if (state.me.entities.length > 1) { pick.append($("option", { value: "", textContent: "Both entities" }), ...state.me.entities.map((e) => $("option", { value: e, textContent: ENTITY[e] }))); pick.value = state.entity; pick.onchange = () => { state.entity = localStorage.deskEntity = pick.value; show(); }; }
-  else { pick.hidden = true; state.entity = ""; }
-  document.getElementById("menu").onclick = () => document.body.classList.toggle("open");
-  assistant(); search();
+  shell(); assistant(); search();
   addEventListener("hashchange", show);
   await show();
-} catch (e) { main.replaceChildren($("p", { className: "err", textContent: e.message })); document.getElementById("top").hidden = true; }
+} catch (e) { main.replaceChildren($("p", { className: "err", textContent: e.message })); for (const id of ["q", "entity", "askbtn", "who"]) document.getElementById(id)?.remove(); }

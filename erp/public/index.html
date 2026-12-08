@@ -5,30 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Desk</title>
+<link rel="stylesheet" href="/ui5/fonts.css">
 <link rel="stylesheet" href="/app.css">
+<script type="module" src="/ui5/ui5.js"></script>
 </head>
 <body>
+<ui5-shellbar id="top" primary-title="Desk" show-search-field>
+  <ui5-button id="menu" slot="startButton" icon="menu2" tooltip="Menu" accessible-name="Menu"></ui5-button>
+  <ui5-input id="q" slot="searchField" placeholder="Search people, companies, deals, documents" accessible-name="Search" show-clear-icon></ui5-input>
+  <ui5-select id="entity" slot="content" accessible-name="Entity"></ui5-select>
+  <ui5-shellbar-item id="askbtn" icon="ai" text="Ask the Desk" tooltip="Ask the Desk"></ui5-shellbar-item>
+  <ui5-avatar id="who" slot="profile" initials="D" color-scheme="Accent6" accessible-name="Signed in"></ui5-avatar>
+</ui5-shellbar>
+<ui5-popover id="whopop" placement="Bottom" horizontal-align="End"><div class="whobox"><b id="whoname"></b><span id="whorole"></span></div></ui5-popover>
 <div id="shell">
-  <aside id="side">
-    <a class="brand" href="#/home"><b>Desk</b><small>Shortlist · Africa Trade Connect</small></a>
-    <nav id="nav" aria-label="Departments"></nav>
-    <div id="who"></div>
-  </aside>
+  <ui5-side-navigation id="nav" accessible-name="Departments"></ui5-side-navigation>
+  <div id="scrim"></div>
   <div id="page">
-    <header id="top">
-      <button id="menu" type="button" aria-label="Menu">Menu</button>
-      <form id="search" role="search"><input name="q" type="search" placeholder="Search people, companies, deals, documents" aria-label="Search" autocomplete="off"></form>
-      <select id="entity" aria-label="Entity"></select>
-      <button id="askbtn" class="b gold" type="button">Ask the Desk</button>
-    </header>
-    <nav id="tabs" aria-label="Sections"></nav>
-    <main id="main"><p class="note">Loading…</p></main>
+    <ui5-tabcontainer id="tabs" collapsed aria-label="Sections"></ui5-tabcontainer>
+    <main id="main"><ui5-busy-indicator active size="M" class="loading"></ui5-busy-indicator></main>
   </div>
 </div>
 <aside id="assistant" hidden aria-label="Ask the Desk">
-  <div class="ah"><b>Ask the Desk</b><button type="button" class="b ghost" id="askclose">Close</button></div>
+  <div class="ah"><ui5-icon name="ai"></ui5-icon><b>Ask the Desk</b><ui5-button id="askclose" design="Transparent" icon="decline" tooltip="Close" accessible-name="Close"></ui5-button></div>
   <div id="chat"></div>
-  <form id="askform"><textarea name="text" rows="2" placeholder="e.g. What is overdue this week? Add a task to call the free zone tomorrow." required></textarea><button class="b">Send</button></form>
+  <form id="askform"><textarea name="text" rows="2" placeholder="e.g. What is overdue this week? Add a task to call the free zone tomorrow." required></textarea><ui5-button design="Emphasized" type="Submit" icon="paper-plane">Send</ui5-button></form>
 </aside>
 <dialog id="dlg"><form method="dialog" id="form"></form></dialog>
 <script type="module" src="/app.js"></script>

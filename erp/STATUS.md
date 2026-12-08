@@ -58,6 +58,14 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   (`public/upload.html`, served at `/u/<token>`) where a client sends photos/PDFs that are read and filed. A won sale proposes
   opening the client file and starting its checklist. Agents: Renewals (60/30/7 days), KYC reviews, Document chaser.
 
+- Fiori look (8 Dec, owners' decision 123): every screen uses UI5 Web Components with the Horizon theme and the 72 font (shell bar
+  with search, entity switch, Ask the Desk and profile; side navigation; icon tab bar; launchpad tiles; Fiori dialogs, tables, lists,
+  tags, toasts). Bundled by `npm run build` (`ui5/entry.js`, `ui5/build.mjs`) into `public/ui5/` (not committed; the deploy and test
+  workflows build it). To use another UI5 component, import it in `ui5/entry.js`. Invoice / quote sheets keep the letterhead.
+  Preview every screen locally: `npm run build && node scripts/preview.mjs` (serves public/ with the test world, sample records
+  loaded, signed in as owner) then open http://localhost:8787. Checked at 1280 and 390 px wide on 8 Dec (51 screens, dialogs, menu,
+  assistant, search, invoice print).
+
 ## Still to do
 All six departments are done (sales, clients, marketing, accounts, People/HR, vault). The known gaps are fixed. Next: securing the Desk
 (Cloudflare Access) before real data.

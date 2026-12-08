@@ -374,3 +374,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     ONE paid retry, then it is kept (owner accepted the retry cost). (3) `versus` / `logo_vs` only for a real rivalry;
     deals, partnerships and "either works" use a collage. (4) Captions never linger across a cut onto the next shot.
     Not adopted from the digest: "no AI passports" (decision 84 allows them).
+123. **The Desk looks and works like Fiori (Horizon theme)** (owners, 2026-12-08: the Desk's screens must look and feel like
+    SAP Fiori, current Horizon theme; colours and the old navy/gold/Bodoni look no longer matter). Built with UI5 Web
+    Components (`@ui5/webcomponents`, Apache 2.0) and the `sap_horizon` theme with its 72 font, bundled into the Desk's own
+    static files (`erp/ui5/`, `npm run build` -> `erp/public/ui5/`, no CDN at run time). Shell bar, side navigation,
+    icon tab bar, launchpad tiles, list reports, page headers with actions, dialogs, tables, message toasts. No SAP logo
+    and never the name "SAP" in the product: it stays "Desk". Printed invoices and quotes keep the company letterhead.

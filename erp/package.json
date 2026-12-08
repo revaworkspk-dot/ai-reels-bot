@@ -4,10 +4,21 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "dev": "wrangler dev --var DEV_EMAIL:dev@localhost.test --var OWNER_EMAILS:dev@localhost.test"
+    "dev": "wrangler dev --var DEV_EMAIL:dev@localhost.test --var OWNER_EMAILS:dev@localhost.test",
+    "build": "node ui5/build.mjs",
+    "predev": "npm run build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "postal-mime": "4.2.1"
+  },
+  "devDependencies": {
+    "@sap-theming/theming-base-content": "11.29.3",
+    "@ui5/webcomponents": "2.19.0",
+    "@ui5/webcomponents-base": "2.19.0",
+    "@ui5/webcomponents-fiori": "2.19.0",
+    "@ui5/webcomponents-icons": "2.19.0",
+    "@ui5/webcomponents-localization": "2.19.0",
+    "esbuild": "0.25.12"
   }
 }

@@ -72,8 +72,13 @@ export default { id: "accounts", label: "Accounts", group: "Departments", area: 
 A tab returns an array of DOM nodes built with `$` (always `textContent`, never HTML strings). After a change call `state.refresh()` (the
 `act(fn)` and `ask(...)` helpers do it). Lists respect the entity switch: wrap list addresses in `scoped("invoices?status=sent")`.
 One record's sheet opens with `setParams({ id })` and reads `params.id`. `pipelineView({ area, title })` from `/views/sales.js` gives a full
-pipeline board for any pipeline whose area is yours. Look: navy / gold / cream, Bodoni headings, hairlines, no emoji, no icons-as-decoration;
-every screen must work at 390px wide; empty states say what will appear and how. Reports use `tiles`, `bars` and `table`.
+pipeline board for any pipeline whose area is yours. Look (owners' decision 8 Dec 2026): Fiori with the Horizon theme and the 72 font,
+through UI5 Web Components (`ui5-*` tags, bundled by `npm run build` into `public/ui5/`). The `ui.js` helpers already give the Fiori parts
+(`btn` = ui5-button, `tag` = ui5-tag, `toast` = ui5-toast, `dialog`/`ask` = Fiori dialog, `tiles` = launchpad tiles, `table` = responsive
+table, `head` = page header with actions); other `ui5-*` components may be used if they are imported in `ui5/entry.js`. Colours only
+through the theme variables (`var(--sap...)`, or the short names at the top of `app.css`). No SAP logo or the name "SAP" in the product.
+No emoji; every screen must work at 390px wide; empty states say what will appear and how. Reports use `tiles`, `bars` and `table`.
+Printed invoices and quotes (`.sheet` in `views/accounts.css`) keep the company letterhead, not the Fiori look.
 
 ## Tests
 

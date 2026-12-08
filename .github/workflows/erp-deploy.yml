@@ -37,7 +37,7 @@ jobs:
           node-version: 22
       - name: Install and test
         working-directory: erp
-        run: npm ci && npm test
+        run: npm ci && npm run build && npm test
       - name: End test mode first (secure runs)
         if: inputs.mode != 'test'
         working-directory: erp

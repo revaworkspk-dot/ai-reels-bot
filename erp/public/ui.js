@@ -1,4 +1,5 @@
 // Shared building blocks for every screen of the Desk. All text is written with textContent, never as HTML.
+// The look is Fiori (Horizon theme) through UI5 Web Components (ui5-button, ui5-tag, ui5-toast, ...), loaded by /ui5/ui5.js.
 export const $ = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat().filter((k) => k != null && k !== false)); return e; };
 export const state = { me: null, people: [], entity: localStorage.deskEntity || "", refresh: () => {} };
 const dlg = () => document.getElementById("dlg"), form = () => document.getElementById("form");
@@ -30,13 +31,17 @@ export async function shrink(file, max = 2000) {
 }
 
 export const ENTITY = { shortlist: "Shortlist", atc: "Africa Trade Connect" };
-export const tag = (text, cls = "") => $("span", { className: "tag " + cls, textContent: text });
+const TAG = { green: ["Positive"], atc: ["Set2", "8"], gold: ["Critical"], shortlist: ["Set2", "6"], late: ["Negative"], red: ["Negative"], navy: ["Information"] };
+/** A status tag: cls "green" | "gold" | "red" | "late" | "navy" | "atc" | "shortlist" or "" (neutral). */
+export const tag = (text, cls = "") => { const [design, scheme] = TAG[cls.split(" ")[0]] || ["Neutral"]; const t = $("ui5-tag", { className: "tag " + cls, textContent: text }); t.setAttribute("design", design); if (scheme) t.setAttribute("color-scheme", scheme); t.setAttribute("hide-state-icon", ""); return t; };
 export const etag = (e) => tag(e === "atc" ? "ATC" : "Shortlist", e);
 export const day = (iso) => iso ? new Date(iso.length > 10 ? iso : iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
 export const when = (iso) => iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 export const today = () => new Date().toISOString().slice(0, 10);
 export const money = (n, cur = "AED") => n == null || n === "" ? "" : `${cur} ${Number(n).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const btn = (text, fn, cls = "") => $("button", { className: "b " + cls, type: "button", textContent: text, onclick: fn });
+const DESIGN = { ghost: "Default", no: "Negative", gold: "Emphasized" };
+/** A button: cls "" (main action) | "ghost" (other actions) | "no" (removes or refuses) | "gold", plus "small". */
+export const btn = (text, fn, cls = "") => { const b = $("ui5-button", { className: "b " + cls, textContent: text, onclick: fn }); b.setAttribute("design", DESIGN[cls.split(" ").find((c) => DESIGN[c])] || "Emphasized"); return b; };
 export const can = (...roles) => roles.includes(state.me.user.role);
 export const writer = () => can("owner", "manager", "staff");
 export const has = (area) => state.me.areas.includes(area);
@@ -45,7 +50,11 @@ export const peopleOptions = (none = "Nobody yet") => [{ value: "", label: none 
 export const label = (k) => k.replace(/[_-]/g, " ").replace(/^./, (c) => c.toUpperCase());
 /** Wrap an action: run it, show a problem if there is one, then redraw the screen. */
 export const act = (fn) => async () => { try { await fn(); await state.refresh(); } catch (e) { toast(e.message, "bad"); } };
-export function toast(text, cls = "") { const t = $("div", { className: "toast " + cls, textContent: text, role: "status" }); document.body.append(t); setTimeout(() => t.remove(), 4200); }
+/** A message toast at the bottom of the screen; cls "bad" for a problem. */
+export function toast(text, cls = "") {
+  const t = $("ui5-toast", { className: "toast " + cls, textContent: text, duration: cls === "bad" ? 6000 : 4000 }); t.setAttribute("placement", "BottomCenter");
+  t.addEventListener("close", () => t.remove()); document.body.append(t); requestAnimationFrame(() => { t.open = true; }); setTimeout(() => t.remove(), 9000);
+}
 
 /** Go to a screen: go("accounts", "Invoices", { id: 3 }). */
 export function go(mod, tab, params) { const qs = params ? "?" + new URLSearchParams(params) : ""; location.hash = `#/${mod}/${encodeURIComponent(tab || "")}${qs}`; }
@@ -70,7 +79,11 @@ export function ask(title, fields, submit, { save = "Save", wide = false } = {})
 export function dialog(title, nodes, onSave, { save = "Save", wide = false } = {}) {
   const f = form(), err = $("p", { className: "err" });
   dlg().className = wide ? "wide" : "";
-  f.replaceChildren(...[$("h2", { textContent: title }), ...nodes, err, $("div", { className: "a" }, btn(onSave ? "Cancel" : "Close", () => dlg().close(), "ghost"), onSave && $("button", { className: "b", textContent: save }))].flat().filter(Boolean));
+  const saveBtn = onSave && $("ui5-button", { textContent: save }); if (saveBtn) { saveBtn.setAttribute("design", "Emphasized"); saveBtn.setAttribute("type", "Submit"); }
+  const close = $("ui5-button", { textContent: onSave ? "Cancel" : "Close", onclick: () => dlg().close() }); close.setAttribute("design", "Transparent");
+  // Fiori dialog: title bar, scrolling content, footer toolbar. The hidden native button keeps Enter-to-save in text fields.
+  f.replaceChildren($("header", { className: "dh" }, $("h2", { textContent: title })), $("div", { className: "dc" }, ...[nodes].flat().filter(Boolean), err),
+    $("footer", { className: "a" }, onSave && $("button", { type: "submit", hidden: true, tabIndex: -1 }), saveBtn, close));
   f.onsubmit = async (ev) => { ev.preventDefault(); if (!onSave) return dlg().close(); try { await onSave(); dlg().close(); await state.refresh(); } catch (e) { err.textContent = e.message; } };
   dlg().showModal();
 }
@@ -109,7 +122,7 @@ export const fileLink = (f, text) => f.blob_id ? $("a", { href: `/api/blobs/${f.
 /** A box to drop or pick files. onFiles(FileList) */
 export function dropzone(text, onFiles, { multiple = true, accept = "application/pdf,image/*" } = {}) {
   const input = $("input", { type: "file", multiple, accept, hidden: true, onchange: () => input.files.length && onFiles([...input.files]) });
-  const z = $("button", { className: "drop", type: "button", onclick: () => input.click() }, $("b", { textContent: text }), $("span", { textContent: "Drop files here, or tap to choose or take a photo. PDF or picture, up to 15 MB each." }), input);
+  const z = $("button", { className: "drop", type: "button", onclick: () => input.click() }, $("ui5-icon", { name: "upload-to-cloud" }), $("b", { textContent: text }), $("span", { textContent: "Drop files here, or tap to choose or take a photo. PDF or picture, up to 15 MB each." }), input);
   z.ondragover = (e) => { e.preventDefault(); z.classList.add("over"); }; z.ondragleave = () => z.classList.remove("over");
   z.ondrop = (e) => { e.preventDefault(); z.classList.remove("over"); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); };
   return z;
