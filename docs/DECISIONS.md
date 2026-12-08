@@ -396,3 +396,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     people, runs at once) and `reminder.external` (outside addresses, waits for an owner). Once or repeating (daily, weekdays Mon-Fri,
     weekly, monthly, yearly, until a date), in Dubai or Pakistan time. Sent through Cloudflare Email Routing from desk@in.shortlist.ae
     (verified addresses only). The chat asks with tap-to-answer buttons (tool `offer_choices`) when who / when / which is missing.
+128. **The Desk's AI is a worker with as few limits as possible** (owners, 2026-12-08: "we want the ai within the system to be a
+    worker without limitations as much as possible"). Build every new feature so Ask the Desk, email requests and the agents can do
+    it themselves (a chat step or API action for everything a person can do on a screen), with defaults instead of questions and
+    tap-to-answer choices only when a fact is truly missing. Kept on purpose, and each one changeable by the owners in Automation >
+    Autonomy: anything a client or the public would see waits for approval unless an owner sets that step to "Let it run"; new
+    chart heads in client books wait for an owner; nothing is deleted by the AI (Undo and reversals instead); the vault's stored
+    passwords never reach the AI.

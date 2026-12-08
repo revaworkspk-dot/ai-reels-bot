@@ -169,6 +169,8 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 All departments are done (sales, clients, marketing, accounts, client books, People/HR, vault). The Desk is secured (Cloudflare Access) and live.
 
 ## How to work (owner's instruction: save usage)
+- Decision 128: the AI is a worker with as few limits as possible. Every new feature gets a chat step (`chat: true` executable) or an
+  API action the chat can call, defaults instead of questions, `offer_choices` only for truly missing facts.
 - One department per session, built directly, no parallel builders. Keep replies short.
 - Deploy (live, behind sign-in): `env -u GH_TOKEN gh api -X POST repos/revaworkspk-dot/ai-reels-bot/actions/workflows/erp-deploy.yml/dispatches -f ref=main -f 'inputs[mode]=secure'`
   Never `mode=test`: the Desk is live with real data.

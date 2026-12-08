@@ -149,7 +149,7 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     if (Object.keys(usage).length) tx((sql) => logUsage(sql, { user_id: userOf(sql)?.id, via: via || "chat", model, usage }));
     return { reply, ...(choices?.options?.length ? { choices } : {}), actions, steps, files: cat.attached.map((a) => ({ n: a.n, file_id: a.file_id, name: a.name })), usage: { ...usage, model, cost: Math.round(costOf(model, usage) * 10000) / 10000 } };
   };
-  for (let turn = 0; turn < 20; turn++) {
+  for (let turn = 0; turn < 40; turn++) { // decision 128: room for long jobs (many documents, many records) in one request
     let res;
     try { res = await ai.turn({ system, messages, tools, model: cat.model || undefined, effort: cat.effort }); addUsage(usage, res.usage); } catch (e) { return finish(ai.explain ? ai.explain(e) : "Something went wrong talking to Claude."); }
     if (res.stop_reason === "refusal") return finish("I can't help with that request.");
