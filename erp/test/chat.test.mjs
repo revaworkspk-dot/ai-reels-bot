@@ -190,3 +190,19 @@ test("cost: the owners' model and effort are used, every request's cost is kept 
   assert.equal(asks[1].model, undefined);
   assert.equal(call(owner, "GET", "me").ai_effort, "low");
 });
+
+test("a step with a wrong value goes back to the AI to fix, and nothing is filed or left waiting", async () => {
+  const w = world(), { owner, call, sql } = w;
+  const c = call(owner, "POST", "clients", { entity: "shortlist", type: "company", name: "Sample Consultancy FZE", status: "active" }).record;
+  const person = { resource: "client-people", client_id: c.id, name: "Sample Owner", share_pct: 100 };
+  const r = await chat(w, owner, { text: "add the owner from the licence", script: [[act("record.create", { ...person, role: "Shareholder and Manager" })],
+    [act("record.create", { ...person, role: "shareholder", position: "Manager" })]] });
+  assert.match(r.seen[0].system, /role \(one of: shareholder\|manager\|director/); // the AI is told the allowed values
+  assert.ok(r.results[0][0].is_error); assert.match(r.results[0][0].content, /Nothing was filed: Role must be one of/i);
+  assert.equal(r.steps.length, 1); assert.equal(r.steps[0].status, "done");
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM proposals")[0].n, 1); // only the corrected one, which ran
+  assert.equal(sql.all("SELECT role, position FROM client_people")[0].role, "shareholder");
+  // a step that would wait for approval is tried too: sending an invoice that does not exist is refused at once
+  const s = await chat(w, owner, { text: "send invoice 999", script: [[act("invoice.send", { invoice_id: 999 })]] });
+  assert.ok(s.results[0][0].is_error); assert.equal(call(owner, "GET", "proposals", undefined, { status: "pending" }).proposals.length, 0);
+});

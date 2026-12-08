@@ -89,7 +89,7 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
   const cat = tx((sql) => {
     const u = userOf(sql); if (!u) throw new HttpError(403, "You are not on the list of people who may use this system.");
     const kit = makeKit(sql, u, opts), c = chatCatalogue(sql, u, opts);
-    const res = Object.entries(REGISTRY.RESOURCES).filter(([, d]) => kit.has(d.area)).map(([n, d]) => `${n}: ${d.fields.join(", ")}${d.required ? ` (needs ${d.required.join(", ")})` : ""}`).join("\n");
+    const res = Object.entries(REGISTRY.RESOURCES).filter(([, d]) => kit.has(d.area)).map(([n, d]) => `${n}: ${d.fields.map((f) => (d.enums?.[f] ? `${f} (one of: ${d.enums[f].join("|")})` : f)).join(", ")}${d.required ? ` (needs ${d.required.join(", ")})` : ""}`).join("\n");
     const pipes = Object.entries(kit.PIPELINES).filter(([, p]) => kit.has(p.area) && kit.mine.includes(p.entity)).map(([k, p]) => `${k} (${p.entity}): ${p.stages.join(" > ")}; closed: ${p.closed.join(", ")}`).join("\n");
     const attached = chatAttach(sql, u, files, { entity, note: text }, opts);
     const model = kit.setting("*", "ai.model", null), effort = kit.setting("*", "ai.effort", "low");

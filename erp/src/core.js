@@ -691,7 +691,13 @@ export function chatAct(sql, user, input, attachments = [], opts = {}) {
   if (att && payload.file_id == null) payload = { ...payload, file_id: att.file_id };
   const outward = isOutward(kind), title = String(input.title || ex.label || kind).slice(0, 300);
   const body = [`Asked by ${user.name} in Ask the Desk.`, input.body].filter(Boolean).join("\n\n");
-  const ak = aiKitFor(sql, opts), p = act(ak, { entity, kind, title, body, payload, confidence: input.confidence,
+  const ak = aiKitFor(sql, opts);
+  // Try the step first and throw the trial away: a step that cannot work (a wrong value, a missing record) goes back to the AI to fix,
+  // instead of being filed or left in Approvals where it would fail again.
+  const TRIAL = new Error("trial");
+  try { ak.atomic(() => { runProposal(makeKit(sql, ak.user, { ...opts, system: true }), { entity, kind, title, body }, payload); throw TRIAL; }); }
+  catch (e) { if (e !== TRIAL) { if (e instanceof HttpError) fail(400, `Nothing was filed: ${e.message}. Correct the payload and try again.`); throw e; } }
+  const p = act(ak, { entity, kind, title, body, payload, confidence: input.confidence,
     text: outward ? [input.body, payload.message, payload.text, payload.body].filter(Boolean).join(" ") : undefined });
   if (att && p.status === "auto" && p.result?.resource && RESOURCES[p.result.resource]) {
     const res = p.result.resource, area = RESOURCES[res].area;
