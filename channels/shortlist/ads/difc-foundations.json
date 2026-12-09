@@ -8,19 +8,17 @@
   "cta": "Book your free consultation",
   "photos": {
     "cutout": {
-      "query": "DIFC Gate building (The Gate, Dubai International Financial Centre)",
-      "wikipedia": [
-        "The Gate (Dubai)",
-        "Dubai International Financial Centre"
-      ],
-      "categories": [
-        "The Gate (Dubai)",
-        "The Gate, Dubai",
-        "Dubai International Financial Centre"
+      "query": "DIFC Gate building (The Gate, Dubai International Financial Centre: the square arch-shaped granite headquarters building)",
+      "openverse": [
+        "DIFC Gate",
+        "The Gate DIFC Dubai",
+        "Dubai International Financial Centre gate",
+        "DIFC Dubai"
       ],
       "commons": [
-        "\"The Gate\" DIFC",
-        "Gate DIFC Dubai building"
+        "Dubai International Financial Centre",
+        "DIFC Dubai",
+        "DIFC gate"
       ]
     },
     "commons": [

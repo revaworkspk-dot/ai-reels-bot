@@ -79,6 +79,22 @@ def article_images(title: str, lang: str = "en", min_w: int = 1000) -> list[dict
     return _usable(list((r.json().get("query") or {}).get("pages", {}).values()), min_w)
 
 
+def openverse(query: str, min_w: int = 1000) -> list[dict]:
+    """Openverse (mostly Flickr): only licences that allow commercial use AND edits (a cut-out is an edit):
+    CC0, public domain mark, CC BY, CC BY-SA. Never NC or ND."""
+    r = requests.get("https://api.openverse.org/v1/images/", headers=UA, timeout=30,
+                     params={"q": query, "page_size": 20, "license": "cc0,pdm,by,by-sa"})
+    out = []
+    for x in r.json().get("results", []) if r.status_code == 200 else []:
+        if (x.get("width") or 0) and x["width"] < min_w:
+            continue
+        lic = f"CC {x.get('license', '').upper()} {x.get('license_version') or ''}".strip()
+        lic = {"CC CC0 1.0": "CC0", "CC PDM 1.0": "Public domain"}.get(lic, lic)
+        out.append({"title": x.get("title") or x["id"], "url": x["url"], "page": x.get("foreign_landing_url", ""),
+                    "licence": lic, "artist": (x.get("creator") or "Unknown")[:60], "via": x.get("source", "openverse")})
+    return out
+
+
 def main() -> int:
     ad = sys.argv[1]
     s = spec(ad)
@@ -128,7 +144,8 @@ def cutouts(s: dict, out: Path) -> list[dict]:
     seen, made, checks = set(), [], 0
     sources = ([("wikipedia article", t, lambda t=t: article_images(t)) for t in spec_c.get("wikipedia", [])]
                + [("commons category", c, lambda c=c: category(c)) for c in spec_c.get("categories", [])]
-               + [("commons search", q, lambda q=q: commons(q, n=15, min_w=1000)) for q in spec_c.get("commons", [])])
+               + [("commons search", q, lambda q=q: commons(q, n=15, min_w=1000)) for q in spec_c.get("commons", [])]
+               + [("openverse", q, lambda q=q: openverse(q)) for q in spec_c.get("openverse", [])])
     for kind, q, fetch in sources:
         try:
             found = fetch()
@@ -137,7 +154,7 @@ def cutouts(s: dict, out: Path) -> list[dict]:
             continue
         print(f"[ad] {kind} '{q}': {len(found)} usable files")
         for c in found:
-            if c["title"] in seen or len(made) >= 4 or checks >= 12:
+            if c["title"] in seen or len(made) >= 4 or checks >= 24:
                 continue
             seen.add(c["title"])
             r = requests.get(c["url"], headers=UA, timeout=60)
@@ -159,7 +176,8 @@ def cutouts(s: dict, out: Path) -> list[dict]:
             print(f"[ad] photo {k}: cut-out {'clean' if clean else 'NOT clean - skipped'}")
             if not clean:
                 continue
-            idea = {**s, "credit": f"Photo: {c['artist']} · {c['licence']} · Wikimedia Commons"}
+            where = "Wikimedia Commons" if "via" not in c else c["via"].capitalize()
+            idea = {**s, "credit": f"Photo: {c['artist']} · {c['licence']} · {where} · edited"}
             f = L.compose(p, idea, "cutout", out / f"{s['id']}-{len(made) + 1}.jpg")
             made.append({"file": f.name, "cutout": p.name, **c})
     return made
