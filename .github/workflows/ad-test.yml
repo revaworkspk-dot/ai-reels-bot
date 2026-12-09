@@ -9,6 +9,7 @@ on:
       channel: {description: 'Channel profile', required: false, default: 'shortlist'}
       budget: {description: 'Stop after this many ElevenLabs credits', required: false, default: '6000'}
       relayout_run: {description: 'FREE re-layout: run id of an earlier ad test whose pictures to re-use (no generation)', required: false, default: ''}
+      layouts: {description: 'Re-layout only these layouts, comma-separated (overlay,split,band,left; blank = all)', required: false, default: ''}
 
 concurrency:
   group: ad-test
@@ -46,6 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           FROM: ${{ inputs.relayout_run }}
+          AD_LAYOUTS: ${{ inputs.layouts }}
         run: |
           [[ "$FROM" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
           gh run download "$FROM" -n ad-test -D work/ads

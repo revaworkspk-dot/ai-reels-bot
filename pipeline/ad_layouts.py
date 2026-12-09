@@ -5,6 +5,7 @@ big readable headline, the real Shortlist logo, and the entity the ad is about a
   overlay - full photo, navy fade at the bottom, white headline, gold button, backdrop word over the photo
   split   - photo on top, ivory panel below with the backdrop word in sand behind a navy headline
   band    - full photo with the backdrop word as a masthead, headline in a solid navy block
+  left    - full photo, a soft navy fade from the left edge, text in the left column (owner's ask, 9 Dec)
 
 compose(photo, idea, layout, out) -> out. idea: headline, sub, cta, backdrop (the entity name, may be "").
 """
@@ -17,7 +18,7 @@ FONTS = ROOT / "render" / "public" / "fonts"
 LOGOS = ROOT / "brand" / "shortlist" / "ads"
 W, H = 1080, 1350  # 4:5 feed ad
 PAD = 76
-LAYOUTS = ("overlay", "split", "band")
+LAYOUTS = ("overlay", "split", "band", "left")
 
 NAVY, NAVY2, GOLD, GOLD_L, IVORY, SAND, INK = (15, 30, 61), (27, 45, 85), (176, 141, 87), (217, 190, 140), (251, 250, 247), (236, 232, 223), (34, 48, 77)
 
@@ -173,9 +174,37 @@ def band(photo, idea: dict):
     return img
 
 
+def left(photo, idea: dict):
+    """Full-page photo; a soft navy fade from the left edge (strong behind the text, gone before the right edge)."""
+    from PIL import Image, ImageDraw
+    img = cover(photo, W, H, bias=0.3).convert("RGBA")
+    solid, end, peak = int(W * 0.50), int(W * 0.92), 215
+
+    def alpha(x: int) -> int:
+        if x <= solid:
+            return peak
+        t = min(1.0, (x - solid) / (end - solid))
+        return int(peak * (1 - t * t * (3 - 2 * t)))  # smoothstep: no visible edge
+    row = Image.new("RGBA", (W, 1))
+    row.putdata([NAVY + (alpha(x),) for x in range(W)])
+    img.alpha_composite(row.resize((W, H)), (0, 0))
+    col = int(W * 0.52)  # text column
+    d = ImageDraw.Draw(img)
+    hf, lines = fit_head(d, idea["headline"], col, start=96, low=60, max_lines=4)
+    block = _text_block(d, 0, 0, idea, col, None, None, draw=False, hf=hf, lines=lines)
+    y = max(420, (H - block - 44 - 84) // 2 + 80)
+    backdrop(img, idea.get("backdrop", "").upper(), (PAD - 6, max(190, y - 300), PAD + col + 60, y - 60), (255, 255, 255), 40)
+    img.alpha_composite(logo(True, 240), (PAD, 72))
+    d = ImageDraw.Draw(img)
+    d.rectangle((PAD, y - 34, PAD + 80, y - 29), fill=GOLD_L)
+    y = _text_block(d, PAD, y, idea, col, (255, 255, 255), (236, 232, 222), hf=hf, lines=lines)
+    button(d, PAD, y + 44, idea["cta"], GOLD_L, NAVY)
+    return img
+
+
 def compose(photo_path: Path, idea: dict, layout: str, out: Path) -> Path:
     from PIL import Image
     photo = Image.open(photo_path).convert("RGB")
-    img = {"overlay": overlay, "split": split, "band": band}[layout](photo, idea)
+    img = {"overlay": overlay, "split": split, "band": band, "left": left}[layout](photo, idea)
     img.convert("RGB").save(out, quality=92)
     return out

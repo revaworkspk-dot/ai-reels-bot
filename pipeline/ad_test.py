@@ -244,7 +244,10 @@ def relayout() -> int:
     raws = {tuple(f.stem.split("__")): f for f in RAW.glob("*__*.*")}
     models = [m for m in MODELS if any(k[0] == m for k in raws)]
     tw, th, gap, head = 432, 540, 14, 70
-    for lay in L.LAYOUTS:
+    only = [x.strip() for x in os.environ.get("AD_LAYOUTS", "").split(",") if x.strip()]
+    lays = [x for x in L.LAYOUTS if not only or x in only]
+    (out / "layouts.json").write_text(json.dumps(lays))
+    for lay in lays:
         img = Image.new("RGB", (gap + len(models) * (tw + gap), head + len(IDEAS) * (th + gap) + gap), (236, 232, 223))
         d = ImageDraw.Draw(img)
         for c, m in enumerate(models):
@@ -268,13 +271,14 @@ def post_relayout() -> int:
     base = os.environ["ADS_BASE"]
     models = json.loads((OUT / "relayout" / "models.json").read_text())
     names = {"overlay": "1. Full photo, text on a navy fade", "split": "2. Photo on top, ivory panel",
-             "band": "3. Full photo, name as masthead, navy block"}
+             "band": "3. Full photo, name as masthead, navy block", "left": "4. Full photo, text on the left over a soft fade"}
+    lays = json.loads((OUT / "relayout" / "layouts.json").read_text())
     cols = " · ".join(f"{chr(65 + c)} = {MODELS[m][0]}" for c, m in enumerate(models))
     discord.post(content=("🖼️ **Static ads, new look** (no credits: the same photos re-laid). Website fonts, big headline, "
                           "real logo, the topic's name as a faint backdrop. One sheet per layout; columns are the picture "
                           f"models ({cols}). Tell Claude the layout number and the column you like.\n"
-                          + "\n".join(f"**{names[x]}**: {base}/sheet-{x}.jpg" for x in L.LAYOUTS)),
-                 embeds=[{"title": names[x], "image": {"url": f"{base}/sheet-{x}.jpg"}, "color": discord.GREEN} for x in L.LAYOUTS])
+                          + "\n".join(f"**{names[x]}**: {base}/sheet-{x}.jpg" for x in lays)),
+                 embeds=[{"title": names[x], "image": {"url": f"{base}/sheet-{x}.jpg"}, "color": discord.GREEN} for x in lays])
     return 0
 
 
