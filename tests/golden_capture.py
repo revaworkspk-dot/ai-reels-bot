@@ -212,6 +212,11 @@ mr.sound.even_out = lambda p: None
 import shutil  # noqa: E402
 assert not _GEN_EXISTED, "render/public/gen exists - move it away before capturing"
 mr.WORK.mkdir(exist_ok=True)
+# Every covered list (data/covered.json, data/<channel>/covered.json) is real bot state committed to the repo:
+# snapshot the exact bytes now and put them back in `finally`; only delete what this capture created.
+_DATA = ROOT / "data"
+_COVERED_BEFORE = {p: p.read_bytes() for p in _DATA.rglob("covered.json")}
+_DIRS_BEFORE = {d for d in _DATA.rglob("*") if d.is_dir()} | {_DATA}
 try:
     random.seed(9)
     script = json.loads(json.dumps(SCRIPT))
@@ -226,18 +231,23 @@ try:
     for t in OUT["topics_json"]["topics"]:
         t.pop("at", None)
     OUT["music_plan_file"] = json.loads((mr.GEN / "music.plan.json").read_text())
-    f = ROOT / "data" / "covered.json"
-    keep = f.read_text()
-    if _CH:  # another channel: its own covered file must be used; clean it up afterwards
-        f = ROOT / "data" / _CH / "covered.json"
+    ai_covered = _DATA / "covered.json"
+    keep = ai_covered.read_bytes()
+    f = _DATA / _CH / "covered.json" if _CH else ai_covered  # another channel must use its own covered file
     mr.remember(SCRIPT)
     OUT["covered_last"] = {k: v for k, v in json.loads(f.read_text())[-1].items() if k != "date"}
     if _CH:
-        shutil.rmtree(f.parent)
-        assert (ROOT / "data" / "covered.json").read_text() == keep, "another channel touched the AI covered list"
-    else:
-        f.write_text(keep)
+        assert ai_covered.read_bytes() == keep, "another channel touched the AI covered list"
 finally:
+    for p in _DATA.rglob("covered.json"):
+        if p not in _COVERED_BEFORE:
+            p.unlink()
+    for p, data in _COVERED_BEFORE.items():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+    for d in sorted((d for d in _DATA.rglob("*") if d.is_dir() and d not in _DIRS_BEFORE), key=lambda d: -len(d.parts)):
+        if not any(d.iterdir()):
+            d.rmdir()
     shutil.rmtree(mr.GEN, ignore_errors=True)
     if not work_existed:
         shutil.rmtree(mr.WORK, ignore_errors=True)
