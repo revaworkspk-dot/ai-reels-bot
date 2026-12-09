@@ -437,3 +437,4 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `channels/shortlist/`) is brought into the Desk's Marketing department: a reels studio replacing the Discord cards, then static
     and video ad creatives, then Meta ad placement and spend with approval. The ATC reels bot is connected later, to the ATC side of
     the Desk, as its own bot channel (the Desk's `marketing.reel_channel` for atc stays empty until then; ATC wording rules apply).
+    Built 9 Dec as Marketing > Studio: the bot reports with GitHub's identity token (no shared secret); Discord stays as it was.

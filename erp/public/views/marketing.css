@@ -6,3 +6,16 @@
 .mk-hook { font: 600 19px/1.3 var(--serif); color: var(--navy); margin: 14px 0 0; overflow-wrap: anywhere; }
 .mk-tags { color: var(--mute); overflow-wrap: anywhere; margin: 8px 0 0; }
 .board section.mk-today { border-color: var(--gold); border-top: 3px solid var(--gold); }
+/* Studio: the reels bot's cards. */
+.mk-acted { color: var(--mute); font-size: 13px; margin: 10px 0 0; overflow-wrap: anywhere; }
+.mk-audio { width: 100%; max-width: 520px; margin: 4px 0 10px; }
+.mk-video { display: block; width: 100%; max-width: 360px; aspect-ratio: 9 / 16; background: #000; margin: 4px 0 12px; }
+.mk-shots, .mk-covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: 10px 0 14px; }
+.mk-shot { margin: 0; border: 1px solid var(--line); background: #fff; display: flex; flex-direction: column; }
+.mk-shot.flagged { border-color: var(--red); border-left-width: 3px; }
+.mk-shot img, .mk-noimg { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: var(--paper); }
+.mk-noimg { display: grid; place-items: center; color: var(--mute); font-size: 13px; }
+.mk-shot figcaption { padding: 8px 10px 10px; display: grid; gap: 4px; font-size: 13.5px; overflow-wrap: anywhere; }
+.mk-shot figcaption q { color: var(--ink); font-style: italic; } .mk-shot figcaption .a { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.mk-ok { color: var(--green); }
+@media (max-width: 600px) { .mk-shots, .mk-covers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }

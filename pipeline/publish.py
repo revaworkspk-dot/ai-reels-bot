@@ -25,7 +25,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from pipeline import discord  # noqa: E402
+from pipeline import desk, discord  # noqa: E402
 from pipeline import topics as T  # noqa: E402
 from pipeline import profile  # noqa: E402
 
@@ -261,6 +261,8 @@ def publish_now(run: str) -> list[dict]:
     else:
         title, color = f"➖ Not published (no keys set): {meta['title'][:180]}", discord.AMBER
     buttons = [discord._btn("🔁 Try again (failed ones only)", f"publish|{run}|now", 1)] if failed else None
+    desk.note("published", reel=run, title=meta.get("title", ""), headline=title,
+              results=[{k: r.get(k) for k in ("platform", "url", "skipped", "earlier", "privacy")} | {"error": plain_error(r["error"]) if r.get("error") else None} for r in results])
     discord.post(embeds=[{"title": title, "description": "\n".join(lines), "color": color}], buttons=buttons)
     (OUT / "reported").write_text("1")
     print("\n".join(lines))
@@ -317,6 +319,7 @@ def main() -> int:
         save_queue(q)
         title = reel_meta(a.run)["title"]
         discord.post(content=f"🗓️ **Scheduled:** {title}\nGoes out at the next **{SLOTS[a.when]}** slot.")
+        desk.note("scheduled", reel=a.run, title=title, slot=a.when, slot_label=SLOTS[a.when])
     return 0
 
 

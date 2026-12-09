@@ -27,6 +27,7 @@
       "say": "at the next India / Pakistan evening slot"
     }
   },
+  "desk": {"url": "https://desk.shortlist.ae/hooks/reels", "note": "Cards also go to the Desk (Marketing > Studio): pipeline/desk.py"},
   "publish": {
     "platforms": [
       "instagram",

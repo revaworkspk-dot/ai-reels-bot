@@ -1,0 +1,165 @@
+// Marketing > Studio: the reels bot's Discord cards, in the Desk (decision 134).
+// The bot (pipeline/desk.py) sends each run's cards to /hooks/reels with GitHub's signed identity token; `take` files them
+// as cards grouped into one thread per reel. Every button here starts exactly the bot run the Discord button starts
+// (worker/src/index.js onButton), through the outbox (github.dispatch, needs GITHUB_DISPATCH_TOKEN on the Worker).
+// Nothing is published or spent without a person: owners and managers act at once (their tap is the approval, as in
+// Discord); anyone else's tap waits in Approvals as a "reel.step".
+
+export const MEDIA = "https://media.reva-works.com/";
+const STAGES = ["topics", "script", "voice", "storyboard", "reel", "caption", "error", "published", "scheduled"];
+const SUPERSEDES = ["script", "voice", "reel"]; // a new card of these closes the thread's earlier open cards
+const okBase = (b) => typeof b === "string" && /^https:\/\/media\.reva-works\.com\/reels\/(?:[a-z0-9_-]+\/)?\d{1,20}$/.test(b);
+const okFile = (f) => typeof f === "string" && /^[\w-]+(?:\/[\w-]+)*\.(?:mp3|mp4|png|jpg|json)$/.test(f);
+const runOf = (v) => { const m = String(v || "").match(/(?:^|\/)(\d{1,20})(?:\/[\w.-]+)?$/); return m ? m[1] : null; };
+const sameBase = (base, run) => base.replace(/\d{1,20}$/, run);
+const clip = (v, n) => String(v ?? "").slice(0, n);
+const marks = (a) => a.map(() => "?").join(",") || "''";
+
+export const STUDIO_SCHEMA = `
+CREATE TABLE IF NOT EXISTS mkt_reels (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, channel TEXT NOT NULL, thread TEXT NOT NULL, title TEXT, stage TEXT,
+  run_id TEXT, reel_run TEXT, post_id INTEGER, status TEXT NOT NULL DEFAULT 'open', created_at TEXT, updated_at TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS mkt_reels_thread ON mkt_reels (channel, thread);
+CREATE TABLE IF NOT EXISTS mkt_reel_cards (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, channel TEXT NOT NULL, thread TEXT NOT NULL, run_id TEXT NOT NULL,
+  stage TEXT NOT NULL, seq INTEGER NOT NULL DEFAULT 0, title TEXT, base TEXT, data TEXT, inputs TEXT, state TEXT NOT NULL DEFAULT 'open', acted TEXT, created_at TEXT, updated_at TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS mkt_reel_cards_one ON mkt_reel_cards (run_id, stage, seq);
+CREATE INDEX IF NOT EXISTS mkt_reel_cards_thread ON mkt_reel_cards (channel, thread, id);`;
+
+/** Which entity a bot channel belongs to: the entity whose Marketing setting "reels bot channel" names it. */
+const entityFor = (kit, channel, conf) => kit.mine.find((e) => conf(kit, e).reel_channel === channel) || null;
+
+function threadFor(kit, channel, run, inputs, ev) {
+  const find = (r) => r && kit.sql.all("SELECT thread FROM mkt_reel_cards WHERE channel = ? AND run_id = ? AND thread NOT LIKE 'topics:%' LIMIT 1", channel, r)[0]?.thread;
+  if (ev.stage === "topics") return `topics:${run}`;
+  if (["published", "scheduled"].includes(ev.stage)) { const r = runOf(ev.reel); return find(r) || r || run; }
+  if (inputs.scout_url && inputs.pick !== undefined) return find(run) || run; // a picked topic starts a new reel
+  for (const k of ["resume_run_id", "voice_run", "script_url", "revise_url", "prev_voice_run"]) { const r = runOf(inputs[k]); if (r && r !== run) return find(r) || r; }
+  return find(run) || run;
+}
+
+/** POST /hooks/reels body: { channel, run_id, inputs, workflow, events: [{ stage, run_id, base, title?, ... }] } */
+export function take(kit, body, conf) {
+  const channel = clip(body.channel, 40), entity = /^[a-z0-9_-]{1,40}$/.test(channel) ? entityFor(kit, channel, conf) : null;
+  if (!entity) return { ignored: "No entity has this reels bot channel (Marketing > Settings)." };
+  const inputs = Object.fromEntries(Object.entries(body.inputs && typeof body.inputs === "object" ? body.inputs : {}).slice(0, 40).map(([k, v]) => [clip(k, 40), clip(v, 4000)]));
+  const seen = {}, now = kit.now(); let n = 0;
+  for (const ev of (Array.isArray(body.events) ? body.events : []).slice(0, 40)) {
+    if (!ev || !STAGES.includes(ev.stage) || !/^\d{1,20}$/.test(String(ev.run_id)) || !okBase(ev.base)) continue;
+    const run = String(ev.run_id), seq = (seen[ev.stage] = (seen[ev.stage] ?? -1) + 1), thread = threadFor(kit, channel, run, inputs, ev);
+    const { stage, run_id, base, at, ...data } = ev, json = JSON.stringify(data);
+    if (json.length > 120000) continue;
+    const title = clip(ev.title || "", 300) || null;
+    const before = kit.sql.all("SELECT id FROM mkt_reel_cards WHERE run_id = ? AND stage = ? AND seq = ?", run, stage, seq)[0];
+    if (before) continue; // the same batch sent twice
+    if (SUPERSEDES.includes(stage) || (stage === "storyboard" && data.kind === "post"))
+      kit.sql.run("UPDATE mkt_reel_cards SET state = 'done', updated_at = ? WHERE channel = ? AND thread = ? AND state = 'open' AND stage NOT IN ('caption', 'published', 'scheduled')", now, channel, thread);
+    kit.sql.run("INSERT INTO mkt_reel_cards (entity, channel, thread, run_id, stage, seq, title, base, data, inputs, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+      entity, channel, thread, run, stage, seq, title, base, json, stage === "error" ? JSON.stringify({ workflow: clip(body.workflow, 80), inputs }) : null, now, now);
+    n++;
+    if (stage === "topics") continue;
+    const reel = kit.sql.all("SELECT * FROM mkt_reels WHERE channel = ? AND thread = ?", channel, thread)[0];
+    const status = stage === "published" && (data.results || []).some((r) => r && r.url) ? "published" : stage === "error" ? "error" : reel?.status === "killed" ? "killed" : reel?.status === "published" ? "published" : "open";
+    const show = ["caption", "published", "scheduled"].includes(stage) && reel?.stage ? reel.stage : stage;
+    if (reel) kit.sql.run("UPDATE mkt_reels SET title = COALESCE(?, title), stage = ?, run_id = ?, reel_run = COALESCE(?, reel_run), status = ?, updated_at = ? WHERE id = ?",
+      title, show, ["published", "scheduled"].includes(stage) ? reel.run_id : run, stage === "reel" ? run : null, status, now, reel.id);
+    else kit.sql.run("INSERT INTO mkt_reels (entity, channel, thread, title, stage, run_id, reel_run, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+      entity, channel, thread, title, show, run, stage === "reel" ? run : null, status, now, now);
+    if (stage === "script" && inputs.scout_url && inputs.pick !== undefined) { // tick the topic off on its card
+      const t = kit.sql.all("SELECT * FROM mkt_reel_cards WHERE channel = ? AND run_id = ? AND stage = 'topics'", channel, runOf(inputs.scout_url))[0];
+      if (t) { const acted = kit.parse(t.acted, []) || []; acted.push({ what: `pick:${inputs.pick}`, at: now, reel: thread }); kit.sql.run("UPDATE mkt_reel_cards SET acted = ? WHERE id = ?", JSON.stringify(acted), t.id); }
+    }
+  }
+  return { taken: n, entity };
+}
+
+// ---------- reading ----------
+const shape = (kit, c) => ({ ...c, data: kit.parse(c.data, {}) || {}, inputs: undefined, acted: kit.parse(c.acted, []) || [] });
+export function listReels(kit) {
+  const sc = kit.scope;
+  return { reels: kit.sql.all(`SELECT * FROM mkt_reels WHERE entity IN (${marks(sc)}) ORDER BY updated_at DESC, id DESC LIMIT 60`, ...sc),
+    topics: kit.sql.all(`SELECT * FROM mkt_reel_cards WHERE stage = 'topics' AND entity IN (${marks(sc)}) ORDER BY id DESC LIMIT 3`, ...sc).map((c) => shape(kit, c)) };
+}
+export function oneReel(kit, id) {
+  const reel = kit.sql.all(`SELECT * FROM mkt_reels WHERE id = ? AND entity IN (${marks(kit.mine)})`, +id, ...kit.mine)[0] || kit.fail(404, "That reel is not in the studio");
+  const cards = kit.sql.all("SELECT * FROM mkt_reel_cards WHERE channel = ? AND thread = ? ORDER BY id", reel.channel, reel.thread).map((c) => shape(kit, c));
+  // the storyboard as it stands: the first board's shots, each replaced by its latest change (whose still is in that run's folder)
+  let board = null;
+  for (const c of cards.filter((x) => x.stage === "storyboard")) {
+    if (c.data.kind === "post" || !board) board = { card_id: c.id, board: c.data.board || c.run_id, base: c.base, state: c.state, shots: {}, messages: [] };
+    for (const s of c.data.shots || []) board.shots[s.i] = { ...board.shots[s.i], ...s, still: s.still ? `${c.base}/${s.still}` : board.shots[s.i]?.still || "" };
+    if (c.data.message) board.messages.push(c.data.message);
+  }
+  if (board) board.shots = Object.values(board.shots).sort((a, b) => a.n - b.n);
+  return { reel, cards, board };
+}
+
+// ---------- acting ----------
+/** What each button starts: { workflow, inputs, note? (credits), close? } or { local } for Desk-only marks. */
+export function plan(kit, card, action, args, channel) {
+  const d = kit.parse(card.data, {}) || {}, rid = card.run_id, media = (f) => `${card.base}/${f}`, mk = (inputs) => ({ workflow: "make-reel.yml", inputs: { ...inputs, channel } });
+  const want = (stages) => stages.includes(card.stage) || kit.fail(400, "That button does not belong to this card");
+  switch (action) {
+    case "pick": { want(["topics"]); const i = Math.round(+args.i); if (!(i >= 0 && i < (d.topics || []).length)) kit.fail(400, "Pick one of the topics");
+      return { ...mk({ mode: "script", scout_url: media("scout.json"), pick: String(i) }), label: `Picked: ${d.topics[i].title}`, mark: `pick:${i}` }; }
+    case "approve": want(["script"]); return { ...mk({ mode: "voice", script_url: media("script.json") }), label: "Script approved: voice preview", note: "Spends about 800 ElevenLabs voice credits.", close: true };
+    case "revise": { want(["script", "voice"]); const why = ["hook", "long", "facts", "polish"].includes(args.why) ? args.why : kit.fail(400, "Choose what to change");
+      return { ...mk({ mode: "script", revise_url: media("script.json"), feedback: why }), label: `Rewrite: ${{ hook: "weak hook", long: "too long", facts: "check facts", polish: "polish" }[why]}`, close: true }; }
+    case "edit": { want(["script"]); const narration = String(args.narration || "").replace(/\s+/g, " ").trim().slice(0, 4000);
+      if (narration.length < 20) kit.fail(400, "That script is empty");
+      return { ...mk({ mode: "script", script_url: media("script.json"), edits: JSON.stringify({ narration }) }), label: "Exact words: new script card", close: true }; }
+    case "voice-ok": { want(["voice"]); const run = args.prev && /^\d{1,20}$/.test(String(d.prev || "")) ? String(d.prev) : rid, base = sameBase(card.base, run);
+      return { ...mk({ mode: "full", script_url: `${base}/script.json`, voice_run: run, ...(d.storyboard ? { board: "make" } : {}) }),
+        label: run === rid ? "Voice approved: pictures" : "Previous take chosen: pictures", note: "Makes the pictures (AI pictures use image credits).", close: true }; }
+    case "retake": { want(["voice"]); const style = ["energy", "calm", "same"].includes(args.style) ? args.style : "same", keep = args.music !== "new";
+      return { ...mk({ mode: "voice", script_url: media("script.json"), voice_style: style, ...(keep ? { music_run: rid } : {}), prev_voice_run: rid }),
+        label: `New take: ${{ energy: "more energy", calm: "calmer", same: "fresh take" }[style]}${keep ? "" : " and new music"}`, note: keep ? "About 600 voice credits." : "About 1,100 voice credits (voice and music).", close: true }; }
+    case "shot": { want(["storyboard"]); const i = Math.round(+args.i), kind = { redo: "redo", comment: "comment", photo: "photo", nohero: "nohero" }[args.do];
+      if (!(i >= 0) || !kind) kit.fail(400, "Choose a shot and a change"); const text = String(args.text || "").replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
+      if (["comment", "photo"].includes(kind) && !text) kit.fail(400, kind === "photo" ? "Give the search words for the real photo" : "Say what should change");
+      const board = String(d.board || rid);
+      return { ...mk({ mode: "full", resume_run_id: board, board: `shot:${i}:${kind}`, ...(text ? { feedback: text } : {}) }), label: `Shot ${args.n || i + 1}: ${{ redo: "new attempt", comment: "change", photo: "real photo", nohero: "no cut-out" }[kind]}${text ? ` (${text})` : ""}`,
+        note: kind === "photo" || kind === "nohero" ? "" : "A new AI picture uses image credits.", mark: `shot:${i}` }; }
+    case "keep": want(["storyboard"]); return { local: true, label: `Shot ${args.n || +args.i + 1}: kept`, mark: `keep:${Math.round(+args.i)}` };
+    case "render": want(["storyboard"]); return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: "render" }), label: "Render the video", close: true };
+    case "cover": { want(["reel"]); const c = String(args.c || ""); if (!(d.covers || []).includes(c)) kit.fail(400, "Choose one of the covers");
+      return { workflow: "set-cover.yml", inputs: { run_id: rid, choice: c, channel }, label: `Cover ${c.toUpperCase()} chosen`, mark: `cover:${c}` }; }
+    case "publish": { want(["reel", "published"]); const run = card.stage === "published" ? String(runOf(d.reel) || "") : rid, when = String(args.when || "now");
+      if (!/^\d{1,20}$/.test(run)) kit.fail(400, "No reel to publish");
+      const slots = card.stage === "reel" ? d.slots : (kit.parse(kit.sql.all("SELECT data FROM mkt_reel_cards WHERE run_id = ? AND stage = 'reel'", run)[0]?.data, {}) || {}).slots;
+      if (when !== "now" && !Object.keys(slots || {}).includes(when)) kit.fail(400, "Choose now or one of the posting slots");
+      return { workflow: "publish.yml", inputs: { run_id: run, when, channel }, label: when === "now" ? "Publish now" : `Publish at the ${when.replace(/_/g, " ")} slot`, close: card.stage === "published" }; }
+    case "redo": want(["reel"]); return { ...mk({ mode: "full", script_url: media("script.json"), voice_run: rid }), label: "New pictures (same voice and music)", note: "Uses image credits.", close: true };
+    case "kill": want(["reel", "voice", "script", "storyboard"]); return { local: true, label: "Killed", kill: true, close: true };
+    case "retry": { want(["error"]); const saved = kit.parse(card.inputs, {}) || {}, inputs = saved.inputs || {};
+      if (!Object.keys(inputs).length) kit.fail(409, "This run's settings were not sent with the card. Retry it from Discord.");
+      if (/publish/i.test(saved.workflow || "")) return { workflow: "publish.yml", inputs: { ...inputs, channel }, label: "Retry the publishing run", close: true };
+      return { ...mk(inputs), label: "Retry on the latest code", close: true }; }
+    default: kit.fail(400, "Unknown button");
+  }
+}
+
+/** Do it: queue the bot run (or the Desk-only mark) and write it on the card. Returns what happened. */
+export function perform(kit, cardId, action, args) {
+  const card = kit.sql.all(`SELECT * FROM mkt_reel_cards WHERE id = ? AND entity IN (${marks(kit.mine)})`, +cardId, ...kit.mine)[0] || kit.fail(404, "That card is gone");
+  if (card.state !== "open" && action !== "scout" && !["cover", "publish"].includes(action)) kit.fail(409, "This card has moved on: use the newest card of the reel");
+  const p = plan(kit, card, action, args || {}, card.channel), now = kit.now();
+  let outbox = null;
+  if (!p.local) outbox = kit.outbox.add("github.dispatch", { entity: card.entity, title: `Reels bot: ${p.label}`, area: "marketing", ref_type: "reel-card", ref_id: card.id, payload: { workflow: p.workflow, inputs: p.inputs } });
+  const acted = kit.parse(card.acted, []) || []; acted.push({ what: p.mark || action, label: p.label, by: kit.user.id, at: now, outbox });
+  kit.sql.run("UPDATE mkt_reel_cards SET acted = ?, state = ?, updated_at = ? WHERE id = ?", JSON.stringify(acted), p.close ? "done" : card.state, now, card.id);
+  if (p.close && card.stage === "storyboard") kit.sql.run("UPDATE mkt_reel_cards SET state = 'done', updated_at = ? WHERE channel = ? AND thread = ? AND stage = 'storyboard'", now, card.channel, card.thread);
+  if (p.kill) kit.sql.run("UPDATE mkt_reels SET status = 'killed', updated_at = ? WHERE channel = ? AND thread = ?", now, card.channel, card.thread);
+  kit.log("reel-step", "reel-cards", card.id, card.entity, null, { action, label: p.label, outbox }, "marketing");
+  return { card_id: card.id, label: p.label, outbox, note: p.note || null };
+}
+
+/** The approval text for someone who may not act at once. */
+export function proposal(kit, cardId, action, args) {
+  const card = kit.sql.all(`SELECT * FROM mkt_reel_cards WHERE id = ? AND entity IN (${marks(kit.mine)})`, +cardId, ...kit.mine)[0] || kit.fail(404, "That card is gone");
+  const p = plan(kit, card, action, args || {}, card.channel);
+  return { entity: card.entity, kind: "reel.step", title: `Reels bot: ${p.label}${card.title ? ` (${card.title})` : ""}`.slice(0, 300),
+    body: `${p.local ? "A mark on the studio card." : `Starts the reels bot (${p.workflow}).`}${p.note ? " " + p.note : ""}`, payload: { card_id: card.id, action, args: args || {} },
+    dedupe: `reel.step:${card.id}:${action}:${JSON.stringify(args || {}).slice(0, 200)}` };
+}
+
+/** Find new topics (no card): the bot's Scout for this entity's channel. */
+export const scoutPlan = (channel, focus) => ({ workflow: "make-reel.yml", inputs: { mode: "scout", channel, ...(focus ? { focus: clip(focus, 120) } : {}) }, label: focus ? `Find topics: ${clip(focus, 60)}` : "Find new topics" });

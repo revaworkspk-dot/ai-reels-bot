@@ -46,7 +46,7 @@ Nothing runs on the owner's PC. English only for now (multilingual parked for la
 Scout (9 AM PKT daily, `/scout [focus] [count]`, ➕ More topics, breaking-news alerts every 3h) → topic cards with
 permanent numbers **#T-101…** → pick → script card (verification badge ✅/⚠️/❌, format/hook/captions/series,
 my-take, 🎵 emotion, 🐄 stickers, 📍 location) → ✅ Approve → **voice preview with composed music** →
-✅ Voice good → (channels with `"storyboard": true`, i.e. Shortlist: a Discord thread with one card per shot - Keep / Redo / Redo with my comment / Real photo, then 🎬 Render; `pipeline/storyboard.py`, workflow input `board`) → video (covers A/B) → 🚀 Publish now / 🗓️ US prime / UK evening / PK evening.
+✅ Voice good → (Shortlist cards and buttons also in the Desk, Marketing > Studio: `pipeline/desk.py`, decision 134) → (channels with `"storyboard": true`, i.e. Shortlist: a Discord thread with one card per shot - Keep / Redo / Redo with my comment / Real photo, then 🎬 Render; `pipeline/storyboard.py`, workflow input `board`) → video (covers A/B) → 🚀 Publish now / 🗓️ US prime / UK evening / PK evening.
 `/topics [status]`, `/pick <n>`, `/pause`, `/resume`, `/status`, `/profile`, `/dial …`. `/fix at:<s> change:<image|photo|redo> [text] [reel]` repairs one shot of the latest reel (R2 `state/<ch>/last_reel.json`). Retry re-runs with saved inputs on latest code.
 Owner's exact wording - from Discord via the ✍️ Edit words button on a script card, or pasted here (a whole script or word-for-word replacements) - is applied in code: make-reel `mode=script`, `script_url=<reel>/script.json`, `edits={"replace":[["old","new"]]}` or `{"narration":"..."}` - never send exact edits as `feedback` (the writer/critic rewrite other lines).
 

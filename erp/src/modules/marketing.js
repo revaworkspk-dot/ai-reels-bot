@@ -1,6 +1,7 @@
 // Marketing: channels, the content calendar, campaigns with attribution, AI planning and drafting, and the bridge to the reels bots.
 // Nothing here posts by itself: a post goes out only through an approved "post.publish" step, and a reel is only made or published
 // through "reel.make" / "reel.publish". Sending is the kernel outbox's job (src/connectors.js); this file only queues items.
+import { STUDIO_SCHEMA, take, listReels, oneReel, perform, proposal as studioProposal, scoutPlan } from "./marketing-studio.js";
 const PLATFORMS = ["instagram", "facebook", "linkedin", "tiktok", "youtube", "whatsapp"];
 const KINDS = ["reel", "carousel", "image", "text"];
 const STATUSES = ["idea", "draft", "approved", "scheduled", "posted", "failed"];
@@ -280,7 +281,7 @@ CREATE TABLE IF NOT EXISTS mkt_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, enti
 CREATE INDEX IF NOT EXISTS mkt_posts_plan ON mkt_posts (entity, planned_date);
 CREATE INDEX IF NOT EXISTS mkt_posts_status ON mkt_posts (status, planned_date);
 CREATE UNIQUE INDEX IF NOT EXISTS mkt_channels_one ON mkt_channels (entity, platform);
-CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, code);`,
+CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, code);` + STUDIO_SCHEMA,
 
   resources: {
     channels: { table: "mkt_channels", fields: ["entity", "platform", "handle", "url", "status", "connector", "notes"], required: ["platform"], order: "entity, platform", write: ["owner", "manager"],
@@ -390,6 +391,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       const entity = kit.entityOf(req.body.entity);
       return kit.ok(req.body.action === "publish" ? decide(kit, publishReelProposal(kit, entity, req.body), publishReel) : decide(kit, makeProposal(kit, entity, req.body), makeReel), 201);
     },
+    /** The reels studio. GET: reels in progress and the latest topic ideas; GET /<id>: one reel's cards and storyboard.
+     *  POST { card_id, action, args } presses a card's button; POST { action: "scout", entity, focus? } asks the bot for topics. */
+    "marketing-studio": (kit, req) => {
+      if (req.m === "GET") return kit.ok(req.id ? oneReel(kit, req.id) : { ...listReels(kit), channels: kit.mine.map((e) => ({ entity: e, reel_channel: conf(kit, e).reel_channel })) });
+      if (req.m !== "POST") kit.fail(405, "Not supported"); kit.canWrite();
+      const b = req.body || {};
+      if (b.action === "scout") { const entity = kit.entityOf(b.entity), p = scoutPlan(reelChannel(kit, entity), b.focus);
+        const run = (k) => ({ outbox: k.outbox.add("github.dispatch", { entity, title: `Reels bot: ${p.label}`, area: "marketing", payload: { workflow: p.workflow, inputs: p.inputs } }), label: p.label });
+        return kit.ok(kit.can("owner", "manager") ? { done: run(kit) } : { proposal: kit.act({ entity, kind: "reel.step", title: `Reels bot: ${p.label}`, body: "Starts the reels bot's Scout. No credits.", payload: { scout: true, focus: b.focus || "" }, dedupe: `reel.scout:${entity}:${kit.today}` }), waiting: true }, 201); }
+      if (kit.can("owner", "manager")) return kit.ok({ done: perform(kit, b.card_id, b.action, b.args) }, 201);
+      return kit.ok({ proposal: kit.act(studioProposal(kit, b.card_id, b.action, b.args)), waiting: true }, 201);
+    },
     "marketing-report": (kit, req) => { noteAi(kit); sync(kit); return kit.ok(report(kit, req.q)); },
   },
 
@@ -397,6 +410,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
     "post.publish": { label: "Publish a post", auto: false, run: (kit, p, pr) => publishPost(kit, rawPost(kit, p.post_id, pr.entity)) },
     "reel.make": { label: "Make a reel with the bot (spends voice credits)", auto: false, run: makeReel },
     "reel.publish": { label: "Publish a finished reel through the bot", auto: false, run: publishReel },
+    "reel.step": { label: "A reels studio button (script, voice, pictures, publish)", auto: false, outward: true,
+      run: (kit, p, pr) => p.scout ? { outbox: kit.outbox.add("github.dispatch", { entity: pr.entity, title: "Reels bot: find new topics", area: "marketing", payload: scoutPlan(reelChannel(kit, pr.entity), p.focus) }) }
+        : perform(kit, p.card_id, p.action, p.args) },
     "content.plan.queue": { label: "Ask the AI for next week's post ideas", auto: true, run: (kit, p, pr) => ({ job: kit.ai.enqueue("content.plan", { entity: pr.entity, input: { week_start: p.week_start, count: p.count } }), week_start: p.week_start }) },
   },
   agents: AGENTS,
@@ -454,5 +470,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       hook: "Sample only: this draft is flagged on purpose.", caption: "Sample caption that wrongly mentions trade financing, so the wording check stops it from being approved.", hashtags: "#sample" });
     kit.createDeal({ pipeline: "shortlist-sales", title: "Sample lead from a reel", source: "instagram", reel_id: "sample-reel-001", campaign_id: c1.id, value: 8500 });
   },
-  exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts"],
+  hooks: { reels: (kit, body) => take(kit, body, conf) },
+  exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts", "mkt_reels", "mkt_reel_cards"],
 };

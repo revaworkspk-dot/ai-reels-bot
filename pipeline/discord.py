@@ -10,7 +10,7 @@ import re
 
 import requests
 
-from pipeline import dials, profile
+from pipeline import desk, dials, profile
 
 API = "https://discord.com/api/v10"
 MEDIA = os.environ.get("R2_PUBLIC_BASE", "https://media.reva-works.com")
@@ -82,6 +82,7 @@ PILLAR_EMOJI = {k: v.get("emoji", "•") for k, v in PROFILE["pillars"].items()}
 
 
 def topics(cands: list[dict]) -> None:
+    desk.note("topics", topics=[{k: c.get(k) for k in ("id", "title", "hook", "pillar", "score", "signal", "why_now")} for c in cands[:10]])
     lines = [f"**#T-{c.get('id', i + 1)} {PILLAR_EMOJI.get(c['pillar'], '•')} {c['title']}**  `{c['score']}`\n> {c['hook']}\n"
              + (f"🔥 {c['signal'][:120]}\n" if c.get("signal") else "") + f"{c.get('why_now', '')[:160]}"
              for i, c in enumerate(cands)]
@@ -127,6 +128,10 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
             + f"**Shots:** {shots}\n**Words:** {words} (~{round(words / 2)}s) · **Critic:** {critic.get('verdict')}"
             f"\n\n**Sources**\n{srcs}" + (f"\n\n⚠️ {'; '.join(problems)}" if problems else ""))
     rid = run_id()
+    desk.note("script", title=s.get("title"), topic_id=s.get("topic_id"), verification=ver, verification_note=note, style=style,
+              my_take=tag.sub("", take).strip(), lesson=s.get("lesson"), narration=s["narration"], caption=s.get("caption_full", s.get("caption", "")),
+              location=s.get("location"), shots=[b.get("shot") for b in s["beats"]], words=words, verdict=critic.get("verdict"),
+              sources=[{"title": x.get("title"), "url": x.get("url")} for x in s["sources"][:6]], problems=problems)
     post(embeds=[{"title": f"📝 {('#T-' + str(s['topic_id']) + ' ') if s.get('topic_id') else ''}{s['title']}", "description": desc[:4000], "color": GREEN, "url": run_url()}],
          buttons=[_btn("✅ Approve → voice preview", f"approve|{rid}", 3),
                   _btn("✏️ Weak hook", f"revise|{rid}|hook"), _btn("✏️ Too long", f"revise|{rid}|long"),
@@ -137,6 +142,8 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
 
 def voice(title: str, path, duration: float, credits: int, style: str, note: str = "", prev: str = "") -> None:
     rid = run_id()
+    desk.note("voice", title=title, audio=os.path.basename(str(path)), duration=round(duration, 1), credits=credits, style=style, music=note, prev=prev,
+              storyboard=bool(PROFILE.get("storyboard")))
     note = f"\n🎵 {note}" if note else ""
     post(content=f"🎙️ **Voice preview: {title}**\n`{duration:.0f}s · style: {style} · {credits:,} credits`{note}\nListen, then choose:",
          file=path,
@@ -151,6 +158,8 @@ def voice(title: str, path, duration: float, credits: int, style: str, note: str
 def reel(title: str, video_url: str, duration: float, credits: int, location: dict | None = None,
          covers: list[str] | None = None, qa: list[str] | None = None) -> None:
     rid = run_id()
+    desk.note("reel", title=title, video="reel.mp4", duration=round(duration, 1), credits=credits, location=location, covers=covers or [], qa=qa or [],
+              slots={k: v.get("label") or k for k, v in (PROFILE.get("slots") or {}).items()})
     loc = f"\n📍 {location['city']}, {location.get('region') or location['country']}" if location else ""
     covers = covers or []
     # covers are attached as small JPEGs (a link alone sometimes shows as an empty card in Discord)
@@ -195,9 +204,11 @@ def caption(title: str, text: str) -> None:
     if not text:
         return
     body = text.strip()[:1900]
+    desk.note("caption", title=title, text=text.strip()[:5000])
     post(content=f"📋 **Caption · {title[:80]}**\n```\n{body}\n```"[:2000])
 
 
 def error(stage: str, msg: str) -> None:
+    desk.note("error", what=stage, message=msg[:1500])
     post(embeds=[{"title": f"⚠️ {stage} failed", "description": f"{msg[:1500]}\n\n[Open run]({run_url()})", "color": 0xFF3355}],
          buttons=[_btn("🔁 Retry", f"retry|{run_id()}", 1)])

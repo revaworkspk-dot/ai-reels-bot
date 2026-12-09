@@ -1,0 +1,129 @@
+// Marketing > Studio: the reels bot's cards come in through /hooks/reels and every button starts the same bot run as in Discord.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { world } from "./helper.mjs";
+import { handleHook } from "../src/core.js";
+import { verifyGithubToken, _resetKeys } from "../src/oidc.js";
+
+const B = "https://media.reva-works.com/reels/shortlist/";
+const setup = () => { const w = world(); const hook = (body) => handleHook(w.sql, "reels", body, w.opts).data;
+  const outbox = () => w.sql.all("SELECT * FROM outbox ORDER BY id DESC LIMIT 1").map((o) => ({ ...JSON.parse(o.payload), status: o.status }))[0];
+  return { ...w, hook, outbox }; };
+const ev = (stage, run, data = {}) => ({ stage, run_id: String(run), base: B + run, at: "2026-12-09T10:00:00Z", ...data });
+
+test("cards from the bot become one reel per topic, and each button starts the same run as Discord", () => {
+  const { owner, call, hook, outbox } = setup();
+  assert.equal(hook({ channel: "shortlist", run_id: "100", inputs: { mode: "scout", channel: "shortlist" }, events: [ev("topics", 100, { topics: [{ title: "Free zones" }, { title: "Golden visa" }] })] }).taken, 1);
+  let s = call(owner, "GET", "marketing-studio");
+  assert.equal(s.topics.length, 1); assert.equal(s.reels.length, 0);
+  const topics = s.topics[0];
+  call(owner, "POST", "marketing-studio", { card_id: topics.id, action: "pick", args: { i: 1 } });
+  assert.deepEqual(outbox(), { workflow: "make-reel.yml", inputs: { mode: "script", scout_url: B + "100/scout.json", pick: "1", channel: "shortlist" }, status: "queued" });
+
+  // the script run, started by that pick
+  hook({ channel: "shortlist", run_id: "101", inputs: { mode: "script", scout_url: B + "100/scout.json", pick: "1" }, events: [ev("script", 101, { title: "Golden visa", narration: "[curious] Did you know..." })] });
+  s = call(owner, "GET", "marketing-studio");
+  assert.equal(s.reels.length, 1); assert.equal(s.reels[0].stage, "script"); assert.equal(s.reels[0].title, "Golden visa");
+  assert.ok(s.topics[0].acted.some((a) => a.what === "pick:1"));
+  const reelId = s.reels[0].id; let r = call(owner, "GET", `marketing-studio/${reelId}`);
+  const script = r.cards.at(-1);
+  const done = call(owner, "POST", "marketing-studio", { card_id: script.id, action: "approve" }).done;
+  assert.match(done.note, /800/);
+  assert.deepEqual(outbox().inputs, { mode: "voice", script_url: B + "101/script.json", channel: "shortlist" });
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: script.id, action: "approve" }), /moved on/); // pressed once only
+
+  // voice preview, then voice good on a storyboard channel
+  hook({ channel: "shortlist", run_id: "102", inputs: { mode: "voice", script_url: B + "101/script.json" }, events: [ev("voice", 102, { title: "Golden visa", audio: "voice_mix.mp3", storyboard: true })] });
+  r = call(owner, "GET", `marketing-studio/${reelId}`);
+  assert.equal(r.cards.length, 2); assert.equal(r.cards[0].state, "done"); assert.equal(r.reel.stage, "voice");
+  const voice = r.cards.at(-1);
+  call(owner, "POST", "marketing-studio", { card_id: voice.id, action: "retake", args: { style: "energy", music: "keep" } });
+  assert.deepEqual(outbox().inputs, { mode: "voice", script_url: B + "102/script.json", voice_style: "energy", music_run: "102", prev_voice_run: "102", channel: "shortlist" });
+
+  // the retake (103) carries prev = 102; "use the previous take" goes back to 102
+  hook({ channel: "shortlist", run_id: "103", inputs: { mode: "voice", script_url: B + "102/script.json", prev_voice_run: "102" }, events: [ev("voice", 103, { audio: "voice_mix.mp3", prev: "102", storyboard: true })] });
+  r = call(owner, "GET", `marketing-studio/${reelId}`);
+  call(owner, "POST", "marketing-studio", { card_id: r.cards.at(-1).id, action: "voice-ok", args: { prev: true } });
+  assert.deepEqual(outbox().inputs, { mode: "full", script_url: B + "102/script.json", voice_run: "102", board: "make", channel: "shortlist" });
+
+  // storyboard: post, a change to one shot, render
+  hook({ channel: "shortlist", run_id: "104", inputs: { mode: "full", script_url: B + "102/script.json", voice_run: "102", board: "make" },
+    events: [ev("storyboard", 104, { board: "104", kind: "post", shots: [{ i: 0, n: 1, still: "board/shot00.png", type: "cover", cover: true }, { i: 3, n: 2, still: "board/shot03.png", type: "image", note: "Looks off" }] })] });
+  r = call(owner, "GET", `marketing-studio/${reelId}`);
+  assert.equal(r.board.shots.length, 2); assert.equal(r.board.shots[1].still, B + "104/board/shot03.png");
+  call(owner, "POST", "marketing-studio", { card_id: r.board.card_id, action: "shot", args: { i: 3, n: 2, do: "comment", text: "a document graphic;\nstamp Granted" } });
+  assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "104", board: "shot:3:comment", feedback: "a document graphic stamp Granted", channel: "shortlist" });
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: r.board.card_id, action: "shot", args: { i: 3, do: "photo" } }), /search words/);
+  hook({ channel: "shortlist", run_id: "105", inputs: { mode: "full", resume_run_id: "104", board: "shot:3:comment" },
+    events: [ev("storyboard", 105, { board: "104", kind: "update", shots: [{ i: 3, n: 2, still: "board/shot03.png", changed: "new picture" }] })] });
+  r = call(owner, "GET", `marketing-studio/${reelId}`);
+  assert.equal(r.board.shots[1].still, B + "105/board/shot03.png"); assert.equal(r.board.shots[1].changed, "new picture"); assert.equal(r.board.shots[0].still, B + "104/board/shot00.png");
+  call(owner, "POST", "marketing-studio", { card_id: r.board.card_id, action: "render" });
+  assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "104", board: "render", channel: "shortlist" });
+
+  // the video, its caption, publishing at a slot, the publish result
+  hook({ channel: "shortlist", run_id: "106", inputs: { mode: "full", resume_run_id: "104", board: "render" }, events: [
+    ev("reel", 106, { title: "Golden visa", video: "reel.mp4", covers: ["a", "b"], slots: { uae_evening: "UAE evening" } }), ev("caption", 106, { text: "Caption #sample" })] });
+  r = call(owner, "GET", `marketing-studio/${reelId}`);
+  assert.equal(r.reel.stage, "reel"); assert.equal(r.reel.reel_run, "106");
+  const reel = r.cards.find((c) => c.stage === "reel");
+  call(owner, "POST", "marketing-studio", { card_id: reel.id, action: "cover", args: { c: "b" } });
+  assert.deepEqual(outbox(), { workflow: "set-cover.yml", inputs: { run_id: "106", choice: "b", channel: "shortlist" }, status: "queued" });
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: reel.id, action: "publish", args: { when: "us_prime" } }), /posting slots/);
+  call(owner, "POST", "marketing-studio", { card_id: reel.id, action: "publish", args: { when: "uae_evening" } });
+  assert.deepEqual(outbox(), { workflow: "publish.yml", inputs: { run_id: "106", when: "uae_evening", channel: "shortlist" }, status: "queued" });
+  hook({ channel: "shortlist", run_id: "900", inputs: { run_id: "106", when: "now" }, events: [ev("published", 900, { reel: "106", results: [{ platform: "Instagram Reels", url: "https://instagram.com/p/x" }] })] });
+  r = call(owner, "GET", `marketing-studio/${reelId}`);
+  assert.equal(r.reel.status, "published"); assert.equal(r.reel.stage, "reel"); assert.equal(r.cards.at(-1).stage, "published");
+  assert.equal(call(owner, "GET", "marketing-studio").reels.length, 1);
+});
+
+test("someone who is not an owner or manager files a reel step for approval; errors can be retried with their saved settings", () => {
+  const { owner, call, person, hook, outbox } = setup();
+  hook({ channel: "shortlist", run_id: "200", inputs: { mode: "script", topic: "VAT" }, events: [ev("script", 200, { title: "VAT" })] });
+  const sam = person("Sam", { areas: "marketing" });
+  const reel = call(owner, "GET", "marketing-studio").reels[0], card = call(owner, "GET", `marketing-studio/${reel.id}`).cards[0];
+  const asked = call(sam, "POST", "marketing-studio", { card_id: card.id, action: "approve" });
+  assert.equal(asked.waiting, true); assert.equal(asked.proposal.kind, "reel.step"); assert.equal(outbox(), undefined);
+  call(owner, "POST", `proposals/${asked.proposal.id}/approve`);
+  assert.equal(outbox().inputs.mode, "voice");
+  // a failed run carries its inputs, so Retry starts it again on the latest code
+  hook({ channel: "shortlist", run_id: "201", workflow: "Make reel", inputs: { mode: "voice", script_url: B + "200/script.json" }, events: [ev("error", 201, { what: "Make reel (voice)", message: "See the run log" })] });
+  const err = call(owner, "GET", `marketing-studio/${reel.id}`).cards.at(-1);
+  assert.equal(err.stage, "error"); assert.equal(err.inputs, undefined); // the saved settings are not sent to the screen
+  call(owner, "POST", "marketing-studio", { card_id: err.id, action: "retry" });
+  assert.deepEqual(outbox().inputs, { mode: "voice", script_url: B + "200/script.json", channel: "shortlist" });
+  // the scout button
+  call(owner, "POST", "marketing-studio", { action: "scout", entity: "shortlist", focus: "free zones" });
+  assert.deepEqual(outbox().inputs, { mode: "scout", channel: "shortlist", focus: "free zones" });
+  assert.throws(() => call(owner, "POST", "marketing-studio", { action: "scout", entity: "atc" }), /No reels bot channel/);
+});
+
+test("the hook ignores channels no entity uses, foreign media addresses, repeats; entity fences hold", () => {
+  const { owner, call, person, hook } = setup();
+  assert.match(hook({ channel: "ai", run_id: "1", events: [ev("script", 1)] }).ignored, /No entity/);
+  assert.equal(hook({ channel: "shortlist", run_id: "2", events: [{ ...ev("script", 2), base: "https://evil.example/reels/2" }, { ...ev("video", 2) }] }).taken, 0);
+  const batch = { channel: "shortlist", run_id: "3", inputs: {}, events: [ev("script", 3, { title: "Once" })] };
+  assert.equal(hook(batch).taken, 1); assert.equal(hook(batch).taken, 0);
+  const ana = person("Ana", { areas: "marketing", entities: ["atc"] });
+  assert.equal(call(ana, "GET", "marketing-studio").reels.length, 0);
+  const id = call(owner, "GET", "marketing-studio").reels[0].id;
+  assert.throws(() => call(ana, "GET", `marketing-studio/${id}`), /not in the studio/);
+});
+
+test("GitHub identity tokens: only GitHub's signature, for this host and this repository, unexpired", async () => {
+  const { publicKey, privateKey } = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+  const jwk = { ...(await crypto.subtle.exportKey("jwk", publicKey)), kid: "k1" };
+  const enc = (o) => Buffer.from(JSON.stringify(o)).toString("base64url"), now = Math.floor(Date.now() / 1000);
+  const sign = async (claims, kid = "k1") => { const h = enc({ alg: "RS256", kid }), p = enc(claims);
+    return `${h}.${p}.${Buffer.from(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", privateKey, new TextEncoder().encode(`${h}.${p}`))).toString("base64url")}`; };
+  const good = { iss: "https://token.actions.githubusercontent.com", aud: "desk.shortlist.ae", repository: "revaworkspk-dot/ai-reels-bot", exp: now + 300 };
+  const opts = { audience: "desk.shortlist.ae", repository: "revaworkspk-dot/ai-reels-bot", fetchJwks: async () => ({ ok: true, json: async () => ({ keys: [jwk] }) }) };
+  _resetKeys();
+  assert.equal((await verifyGithubToken(await sign(good), opts)).repository, "revaworkspk-dot/ai-reels-bot");
+  for (const [bad, why] of [[{ ...good, aud: "other.host" }, /audience/], [{ ...good, repository: "someone/fork" }, /repository/], [{ ...good, exp: now - 600 }, /expired/], [{ ...good, iss: "https://evil" }, /issuer/]])
+    await assert.rejects(verifyGithubToken(await sign(bad), opts), why);
+  const t = await sign(good); await assert.rejects(verifyGithubToken(t.slice(0, -4) + "AAAA", opts), /signature/);
+  await assert.rejects(verifyGithubToken(await sign(good, "k9"), opts), /unknown signing key/);
+  await assert.rejects(verifyGithubToken("nope", opts), /not a token/);
+});

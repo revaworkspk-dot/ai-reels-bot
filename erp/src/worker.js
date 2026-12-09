@@ -5,7 +5,7 @@
 // ("test"), so nothing created while trying things out - people, agent keys, records - exists in the real one ("live").
 import { DurableObject } from "cloudflare:workers";
 import { accessEmail } from "./access.js";
-import { migrate, handle, handlePublic, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError, makeKit, getBlob } from "./core.js";
+import { migrate, handle, handlePublic, handleHook, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError, makeKit, getBlob } from "./core.js";
 import { snapshot, makeBackup, prune, listBackups, readManifest, readBackup, restoreRows, checkCounts, backupKeys, tablesOf, logBackup, lastLog, LOG_SCHEMA } from "./backup.js";
 import { runJobs, runOutbox, runAssistant, runEmail } from "./jobs.js";
 import { replyMime, newMime, MAX_MAIL } from "./mail.js";
@@ -14,6 +14,7 @@ import { EmailMessage } from "cloudflare:email";
 import { claude } from "./ai.js";
 import { metaClient, hearer, signatureOk, challenge, takeHook, nextDue, runWhatsApp, sendQuestions, sendReminderWa } from "./whatsapp.js";
 import { runLeads, sendStaffReplies, chaseHandoffs } from "./leads.js";
+import { verifyGithubToken } from "./oidc.js";
 
 const TEST_PEOPLE = ["fahad", "sara"];
 const testKey = (env) => (typeof env.TEST_KEY === "string" && env.TEST_KEY.length >= 32 ? env.TEST_KEY : null);
@@ -48,6 +49,8 @@ export class ErpStore extends DurableObject {
     });
   }
   public(token, req) { return this.guard((sql) => handlePublic(sql, token, req, this.opts())); }
+  /** A verified call from one of our bots (/hooks/reels). */
+  hook(name, body) { return this.guard((sql) => handleHook(sql, name, body, this.opts())); }
   /** The queue: Claude jobs, then anything waiting to be sent out. */
   async work() { await runJobs({ tx: this.tx, ai: claude(this.env), opts: this.opts() }); await runOutbox({ tx: this.tx, env: this.env }); await this.sendReminders();
     try { await sendStaffReplies({ tx: this.tx, wa: metaClient(this.env) }); } catch (e) { console.error(e); } } // staff replies to WhatsApp leads
@@ -222,6 +225,14 @@ export default {
         let body; try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { return new Response("Bad request", { status: 400 }); }
         await store().whatsappIn(body);
         return new Response("ok");
+      }
+      if (path === "/hooks/reels") { // the reels bot's cards (pipeline/desk.py). Open in Access (erp-deploy.yml); every call carries GitHub's signed identity token.
+        if (request.method !== "POST") return new Response("Not supported", { status: 405 });
+        if (+request.headers.get("content-length") > 512 * 1024) return new Response("Too large", { status: 413 });
+        try { await verifyGithubToken((request.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), { audience: url.hostname, repository: env.GITHUB_REPO }); }
+        catch { return new Response("Forbidden", { status: 401 }); }
+        let body; try { body = JSON.parse(await request.text()); } catch { return new Response("Bad request", { status: 400 }); }
+        return after(await store().hook("reels", body));
       }
       if (!url.pathname.startsWith("/api/")) {
         if (url.pathname === "/enter") { // the private test link: set the cookie, then drop the key from the address bar

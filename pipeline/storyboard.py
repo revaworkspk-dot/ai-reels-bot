@@ -22,7 +22,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from pipeline import discord, profile  # noqa: E402
+from pipeline import desk, discord, profile  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 GEN = ROOT / "render" / "public" / "gen"
@@ -129,6 +129,18 @@ def card(board: str, i: int, n: int, edl: dict, script: dict, note: str = "", ch
                          discord._btn("📷 Real photo instead", f"sbp|{board}|{i}")]
 
 
+def desk_shots(edl: dict, script: dict, idx: list[int], order: list[int], files: dict, notes: dict, changed: dict | None = None) -> list[dict]:
+    """The shots for the Desk's storyboard card; stills are uploaded by the workflow to <run>/board/shotNN.png."""
+    out = []
+    for i in idx:
+        s = edl["shots"][i]
+        line, src = describe(i, edl, script)
+        out.append({"i": i, "n": order.index(i) + 1 if i in order else i + 1, "start": round(s["start"], 1), "type": s.get("type"),
+                    "line": line, "source": src, "note": notes.get(i, ""), "still": f"board/{files[i].name}" if i in files else "",
+                    "cover": s.get("type") == "cover", "changed": (changed or {}).get(str(i), "")})
+    return out
+
+
 def _api(method: str, path: str, body: dict, files: list[Path] = ()) -> dict:
     url = f"{discord.API}{path}"
     headers = {"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"}
@@ -175,6 +187,7 @@ def post() -> int:
     files = stills(edl, idx)
     notes = review(edl, script, files)
     state = {"board": board, "latest": board, "title": script.get("title", ""), "cards": {}, "order": idx}
+    desk.note("storyboard", board=board, title=state["title"], kind="post", shots=desk_shots(edl, script, idx, idx, files, notes))
     if not discord.enabled():
         print("[storyboard] Discord not configured")
         (WORK / "board.json").write_text(json.dumps(state))
@@ -216,6 +229,8 @@ def update() -> int:
         _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(i)]}", _msg(text, btns),
              [files[i]] if i in files else [])
     state["changes"] = state.get("changes", 0) + len(idx)
+    desk.note("storyboard", board=board, title=state.get("title", ""), kind="update", shots=desk_shots(edl, script, idx, order, files, notes, changed),
+              message="" if idx else (changed.get("_note") or "Nothing could be changed - try a comment or real-photo search words."))
     if not idx:  # nothing could be changed: say so on the card that was asked about
         shot = os.environ.get("SHOT", "").removeprefix("shot:").split(":")[0]
         if shot in state.get("cards", {}):

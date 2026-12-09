@@ -33,6 +33,7 @@ export default {
   ai: { "content.draft": { build(kit, job) { return { system, content, schema, effort? }; }, apply(kit, job, output) { return result; } } },
   intake: { receipt: { label, hint, fields: { vendor: { type: ["string","null"] }, ... }, apply(kit, { file, fields, entity, confidence, summary }) { return { summary, ref_type, ref_id, expires?, review?, links? }; } } },
   public: { "client-upload": (kit, link, req) => kit.ok({...}) },   // reached through kit.link.create(...) addresses
+  hooks: { reels: (kit, body) => ({...}) },             // a verified call from our own bots: /hooks/<name>, checked in worker.js (runs as a house user)
   connectors: { "github.dispatch": { label, about, needs: ["GITHUB_DISPATCH_TOKEN", "GITHUB_REPO"] } },
   tiles(kit) { return [{ label, value, hint, go: "#/accounts/Invoices", tone }]; },   // Home dashboard; respect kit.scope (entities)
   search(kit, term, like) { return [{ type, title, sub, entity, go }]; },

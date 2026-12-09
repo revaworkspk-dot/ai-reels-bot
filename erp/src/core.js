@@ -157,6 +157,7 @@ const AGENTS = [];      // house agents: { id, name, about, area, run(kit) -> [{
 const AI = {};          // ai job kind -> { build(kit, job) -> request, apply(kit, job, output) -> result, area }
 const INTAKE = {};      // document type -> { label, hint, fields, area, apply(kit, { file, fields, entity, confidence, summary }) -> { summary, links } }
 const PUBLIC = {};      // link kind -> { fn(kit, link, req), area }
+const HOOKS = {};       // verified calls from our own bots (/hooks/<name>, checked in worker.js) -> { fn(kit, body), area }
 const CONNECTORS = {};  // outbox kind -> { label, needs: [env names], about }  (the sending itself is in src/connectors.js)
 const EXPORT_TABLES = ["users", "companies", "contacts", "tasks", "dated_items", "templates", "files", "deals", "activities", "proposals", "events", "settings", "chat_steps", "ai_usage", "questions",
   "playbooks", "playbook_runs", "agent_runs", "blobs", "ai_jobs", "outbox"];
@@ -173,10 +174,11 @@ for (const mod of MODULES) {
   for (const [n, l] of Object.entries(mod.links || {})) LINKS[n] = l;
   for (const [n, fn] of Object.entries(mod.questions || {})) ANSWER[n] ??= fn;
   for (const [n, fn] of Object.entries(mod.public || {})) PUBLIC[n] = { fn, area };
+  for (const [n, fn] of Object.entries(mod.hooks || {})) HOOKS[n] = { fn, area };
   Object.assign(CONNECTORS, mod.connectors || {});
   EXPORT_TABLES.push(...(mod.exportTables || []));
 }
-export const REGISTRY = { RESOURCES, ROUTES, EXEC, AGENTS, AI, INTAKE, PUBLIC, CONNECTORS, MODULES, LINKS };
+export const REGISTRY = { RESOURCES, ROUTES, EXEC, AGENTS, AI, INTAKE, PUBLIC, HOOKS, CONNECTORS, MODULES, LINKS };
 
 // ---------- people ----------
 const entitiesOf = (user) => user.entities.split(",").filter((e) => ENTITIES.includes(e));
@@ -1217,6 +1219,14 @@ export function handle(sql, user, req, opts = {}) {
     }
     fail(405, "Not supported");
   }
+}
+
+/** A call from one of our own bots, already verified by the Worker (e.g. the reels bot's GitHub identity token). Runs as a house user. */
+export function handleHook(sql, name, body, opts = {}) {
+  const hook = HOOKS[name] || fail(404, "Not found");
+  const kit = makeKit(sql, houseUser(sql, `hook:${name}`, name === "reels" ? "Reels bot" : `Bot (${name})`), { ...opts, system: true });
+  const out = hook.fn(kit, body || {}) || {};
+  return { status: 200, data: out, wake: !!kit.wake };
 }
 
 /** A request from outside through a private link (/u/<token>): no sign-in, only what that link's kind allows. */

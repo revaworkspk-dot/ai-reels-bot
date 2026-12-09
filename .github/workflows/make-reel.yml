@@ -102,6 +102,7 @@ on:
 permissions:
   contents: write
   actions: read
+  id-token: write  # signs the cards sent to the Desk (pipeline/desk.py); no secret involved
 
 # Reels run in parallel (each run has its own files in R2 under reels/<run_id>/; other channels: reels/<channel>/<run_id>/).
 # No shared concurrency group: GitHub keeps only ONE waiting run per group and cancels the rest, which dropped owner
@@ -265,6 +266,7 @@ jobs:
           elif [ "${{ inputs.board }}" = "check" ]; then python pipeline/storyboard.py check
           else python pipeline/storyboard.py update; fi
           mkdir -p work/boards && cp work/board.json "work/boards/$BOARD_ID.json"
+          [ -n "$(ls work/board/shot*.png 2>/dev/null)" ] && scripts/publish-to-r2.sh "$R2_REELS/${{ github.run_id }}/board" work/board/shot*.png > /dev/null  # the Desk shows them
           scripts/publish-to-r2.sh "$R2_STATE/boards" "work/boards/$BOARD_ID.json" > /dev/null
       - name: Frame review (Claude checks one frame per shot - Max subscription, no credits)
         if: (inputs.mode == 'full' || inputs.resume_run_id != '') && hashFiles('render/out/reel.mp4') != ''
@@ -280,7 +282,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh "$R2_REELS/${{ github.run_id }}" render/out/reel.mp4 render/out/cover-a.png render/out/cover-b.png work/script.json work/scout.json render/public/gen/edl.json render/public/gen/voice.mp3 render/public/gen/words.json render/public/gen/music.mp3 work/inputs.json
+        run: scripts/publish-to-r2.sh "$R2_REELS/${{ github.run_id }}" render/out/reel.mp4 render/out/cover-a.png render/out/cover-b.png work/script.json work/scout.json render/public/gen/edl.json render/public/gen/voice.mp3 render/public/gen/voice_mix.mp3 render/public/gen/words.json render/public/gen/music.mp3 work/inputs.json
       - name: Remember the latest reel (for /fix)
         if: success() && hashFiles('render/out/reel.mp4') != ''
         env:
@@ -320,6 +322,10 @@ jobs:
         run: |
           if [ "${{ job.status }}" = "success" ] && [ -f render/out/reel.mp4 ]; then python pipeline/notify.py reel
           elif [ "${{ job.status }}" = "failure" ]; then python pipeline/notify.py error "Make reel (${{ inputs.mode }})"; fi
+      - name: Tell the Desk (Marketing > Studio; channels with "desk" in their profile)
+        if: always()
+        continue-on-error: true
+        run: python pipeline/desk.py send
       - name: Remember shared library items (photos, AI pictures, music - reused by later reels)
         if: always() && hashFiles('work/library_new.json') != ''
         run: |

@@ -3,6 +3,7 @@
 // "Post now" and the reel buttons either act at once for an owner or manager, or wait in Approvals.
 import { $, api, state, scoped, head, tiles, table, list, row, board, cardBtn, bars, facts, section, split, tag, etag, btn, ask, dialog, closeDialog, act, writer, can, note, day, when,
   money, label, today, setParams, entityField, toast, ENTITY } from "/ui.js";
+import { studioTab } from "/views/marketing-studio.js";
 
 if (!document.querySelector('link[href="/views/marketing.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/marketing.css" }));
 
@@ -10,7 +11,7 @@ const STATUS = { idea: ["Idea", ""], draft: ["Draft", "gold"], approved: ["Appro
 const status = (s) => tag(...(STATUS[s] || [label(s || ""), ""]));
 const PLATFORM = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube", whatsapp: "WhatsApp" };
 const CAMP = { planned: ["Planned", ""], live: ["Live", "green"], ended: ["Ended", "late"] };
-const WHEN = [["now", "Now"], ["us_prime", "US prime time"], ["uk_evening", "UK evening"], ["pk_evening", "PK evening"]];
+const WHEN = [["now", "Now"]]; // posting slots differ per bot channel: publish at a slot from Marketing, Studio
 const fail = (e) => toast(e.message, "bad");
 const boss = () => can("owner", "manager");
 const chans = (p) => (p.channels || []).map((c) => PLATFORM[c] || c).join(", ");
@@ -130,6 +131,7 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
       section("Last 30 days", tiles([{ label: "Posted", value: r.totals.posted }, { label: "Leads", value: r.totals.leads, tone: "green" }, { label: "Won", value: r.totals.won, hint: money(r.totals.won_value) },
         { label: "Cost per lead", value: r.totals.cost_per_lead != null ? money(r.totals.cost_per_lead) : "n/a", hint: r.totals.spent ? `${money(r.totals.spent)} spent` : "no spend logged" }]))];
   },
+  Studio: studioTab,
   Calendar: async ({ params }) => {
     const start = monday(params.week || today()), end = addDays(start, 6), { posts } = await api("GET", scoped("posts"));
     const days = [...Array(7)].map((_, i) => addDays(start, i)), unplanned = posts.filter((p) => !p.planned_date && ["idea", "draft"].includes(p.status));

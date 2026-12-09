@@ -12,6 +12,10 @@ on:
       channel: {description: 'Channel profile', required: false, default: 'ai'}
       due: {description: 'Scheduler: publish everything queued for this slot', required: false, default: ''}
 
+permissions:
+  contents: read
+  id-token: write  # signs the results sent to the Desk (pipeline/desk.py); no secret involved
+
 env:
   CHANNEL: ${{ inputs.channel || 'ai' }}
   DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
@@ -61,6 +65,10 @@ jobs:
         if: failure() && hashFiles('publish-out/reported') == ''
         run: |
           python -c "from pipeline import discord; discord.post(embeds=[{'title': '❌ Publish failed', 'color': discord.RED, 'description': 'Nothing was confirmed as posted. [Open run](' + discord.run_url() + ')'}])"
+      - name: Tell the Desk (Marketing > Studio; channels with "desk" in their profile)
+        if: always()
+        continue-on-error: true
+        run: python pipeline/desk.py send
       - name: Save results
         if: always() && hashFiles('publish-out/published.json') != '' && inputs.run_id != ''
         env:

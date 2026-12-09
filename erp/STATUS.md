@@ -169,6 +169,17 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   (make / publish, credit warning, approval unless owner or manager); reports by source, campaign, reel and pillar; per-entity settings
   and channels; AI week planning, drafting and reworking for other channels; agents Content planner, Publisher, Performance watcher).
   Screens checked at 1280 and 390 px wide on 8 Dec. Phone-width fix in `public/views/marketing.css`.
+- Reels studio (9 Dec, decision 134): Marketing > Studio shows the Shortlist reels bot's Discord cards (topics, script with its
+  check, voice preview player, storyboard pictures per shot, video with covers, caption, publish results) with the same buttons.
+  Bot side: `pipeline/desk.py` notes each card during the run (discord.py, storyboard.py, publish.py) and the last workflow step
+  sends them to /hooks/reels (make-reel.yml, publish.yml), signed with GitHub's OIDC identity token (`id-token: write`; no secret).
+  Only channels with `desk.url` in their profile take part (Shortlist). Storyboard stills and voice_mix.mp3 are now uploaded to R2.
+  Desk side: `src/oidc.js` (token check: GitHub's key, audience = the Desk's host, repository = GITHUB_REPO), kernel `hooks`
+  (core.js handleHook, worker.js /hooks/reels, opened in Access by erp-deploy.yml), `src/modules/marketing-studio.js` (cards ->
+  one thread per reel; each button = the Discord button's make-reel / publish / set-cover inputs, via the outbox), screen
+  `public/views/marketing-studio.js`. Owners / managers act at once; others file a `reel.step` for approval.
+  **Buttons only start the bot once GitHub secret DESK_DISPATCH_TOKEN exists** (fine-grained token, this repo, Actions read and
+  write) and the Desk is re-deployed; until then the steps wait in the outbox. Discord keeps working as before.
 - Clients department: complete (8 Dec). Register of companies and individuals, people with shares (100% cap, 25%+ = beneficial
   owner), KYC reviews (every check before approval, high risk needs owner/manager, next review 1/2/3 years by risk), dated items
   for licence / establishment card / tenancy / passport / visa / Emirates ID, Renewals list with "Renewed", delivery board,
@@ -231,8 +242,8 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 5. Later, owners to decide (8 Dec: "no need to upgrade now"): Cloudflare Workers Paid (US$5/month) for email to any address
    (clients) and higher limits (requests, CPU time, subrequests). Until then reminders go to verified addresses only.
 6. A parallel-run comparison for the first quarter (Desk books against the current books); the client above AED 50m (full IFRS) moves last.
-7. Marketing (decision 134): Shortlist reels studio in the Desk, then static / video ad creatives, then Meta ads and spend.
-   Later: connect the ATC reels bot to the ATC side of the Desk. Needs GitHub secret DESK_DISPATCH_TOKEN (empty on 9 Dec).
+7. Marketing (decision 134): reels studio BUILT 9 Dec (below). Next: static / video ad creatives, then Meta ads and spend.
+   Later: connect the ATC reels bot to the ATC side of the Desk.
 
 ## Still to do
 All departments are done (sales, clients, marketing, accounts, client books, People/HR, vault). The Desk is secured (Cloudflare Access) and live.
