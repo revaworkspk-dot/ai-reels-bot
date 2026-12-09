@@ -433,9 +433,9 @@ def print_page(photo, idea: dict):
     return img
 
 
-def compose(photo_path: Path, idea: dict, layout: str, out: Path) -> Path:
-    """Render one ad. If text would still cover a face (no free side in the photo), the ad falls back to the print
-    layout, where the text sits under the photo. AUDIT[out.name] records faces, any text on a face, and the fallback."""
+def compose(photo_path: Path, idea: dict, layout: str, out: Path) -> Path | None:
+    """Render one ad. If text would still cover a face (the photo has no free side for it), no ad is made (owner,
+    9 Dec: no substitute ads) and None is returned. AUDIT[out.name] records faces, any text on a face, and skips."""
     from PIL import Image
     photo = Image.open(photo_path).convert("RGB")
     draw = {"overlay": overlay, "split": split, "band": band, "left": left, "magazine": magazine, "print": print_page}
@@ -447,12 +447,10 @@ def compose(photo_path: Path, idea: dict, layout: str, out: Path) -> Path:
         return im, sum(1 for rect, off in _CTX.get("text", []) if faces_in(rect, off))
     faces = detect_faces(photo)
     img, hits = render(layout)
-    used = layout
-    if hits and layout != "print":
-        img, hits = render("print")
-        used = "print"
+    AUDIT[out.name] = {"faces": len(faces), "text_on_face": 0, "skipped": bool(hits)}
+    if hits:
+        return None
     img.convert("RGB").save(out, quality=92)
-    AUDIT[out.name] = {"faces": len(faces), "text_on_face": hits, "layout": used}
     return out
 
 
