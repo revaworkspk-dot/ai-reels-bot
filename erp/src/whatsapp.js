@@ -234,7 +234,7 @@ export async function runWhatsApp({ tx, ai, wa, hear = null, opts = {}, base = "
     }
     const history = tx((sql) => parse(thread(sql, user)?.history, []));
     const text = ["(This request came by WhatsApp: keep the answer short, it is read on a phone.)",
-      ...(confirmOn ? [confirmed ? "(The person confirmed your summary: do exactly those steps now, with the same files, and report what was done.)" : `(Look-ups and sending something to the person asking need no confirmation. ${CONFIRM_FIRST})`] : []),
+      ...(confirmOn ? [confirmed ? "(The person confirmed your plan: do exactly those steps now, for real, with the same files (new records get real ids now; the new-N refs were only placeholders), then report what was done and ask for the first thing still missing.)" : `(Look-ups and sending something to the person asking need no confirmation. ${CONFIRM_FIRST})`] : []),
       said.join("\n") || "(no text: do what the attached files call for)", ...notes.map((n) => `(${n})`)].join("\n\n");
     let out;
     try { out = await runAssistant({ tx, ai, via: "whatsapp", history, text, files: files.slice(0, 10), confirm: confirmOn ? { confirmed } : null, userOf: (sql) => sql.all("SELECT * FROM users WHERE id = ? AND active = 1", user.id)[0], opts }); }

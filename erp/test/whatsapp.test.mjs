@@ -478,9 +478,9 @@ test("WhatsApp: the Desk sums up what it will do and waits for Yes; the files go
     if (n === 1) return { stop_reason: "tool_use", content: [{ type: "text", text: "1. File the Sample Cab receipt (AED 30) as a Travel expense." }, receipt] }; // the summary written in an earlier step
     return { stop_reason: "tool_use", content: [use("offer_choices", { question: "Go ahead?", options: ["Yes, go ahead", "Change something", "Cancel"], multiple: false })] }; } };
   await run(ai1);
-  assert.equal(results[0].is_error, true); assert.match(results[0].content, /Not done yet/);
+  assert.equal(results[0].is_error, undefined); assert.match(results[0].content, /"planned":true,"ref":"new-1"/); // held, with a placeholder to plan the next steps
   assert.equal(call(owner, "GET", "expenses").expenses.length, 0); // nothing changed yet
-  assert.match(seen[0].messages[0].content.at(-1).text, /Yes, go ahead/);
+  assert.match(seen[0].messages[0].content.at(-1).text, /Still missing[\s\S]*Yes, go ahead/);
   const q = wa.sent.at(-1); assert.equal(q.type, "interactive"); assert.equal(q.interactive.action.buttons[0].reply.title, "Yes, go ahead");
   assert.match(q.interactive.body.text, /1\. File the Sample Cab receipt \(AED 30\)[\s\S]*Go ahead\?/); // the summary sits above the buttons
   assert.match(q.interactive.body.text, /What I will do:\n1\. File Receipt - Sample Cab: A receipt\./); // built from the held-back step itself
@@ -502,7 +502,7 @@ test("WhatsApp: the Desk sums up what it will do and waits for Yes; the files go
   takeHook(sql, hook(text(OWNER, "how many expenses?")));
   const seen3 = [];
   await run(claude([[use("desk_api", { method: "GET", path: "/api/expenses", body: "" })]], seen3));
-  assert.ok(!JSON.stringify(seen3[1].messages.at(-1).content).includes("Not done yet"));
+  assert.ok(!JSON.stringify(seen3[1].messages.at(-1).content).includes("planned"));
 });
 
 test("WhatsApp: a bare 'Go ahead?' with no plan goes back to the AI; the plan comes from the held-back steps even when the AI writes nothing", async () => {
@@ -512,7 +512,7 @@ test("WhatsApp: a bare 'Go ahead?' with no plan goes back to the AI; the plan co
   const task = use("desk_act", { entity: "shortlist", kind: "task.create", title: "Call Sample Bank", body: "", payload: JSON.stringify({ title: "Call Sample Bank", due: days(1), owner_id: owner.id }), confidence: 1, attachment: 0 });
   let n = 0;
   await run({ turn: async () => { n++; return { stop_reason: "tool_use", content: n === 1 ? [ask] : n === 2 ? [task] : [ask] }; } });
-  assert.equal(n, 3); // 1: bare question refused, 2: the task is held back, 3: asked again
+  assert.equal(n, 3); // 1: bare question refused, 2: the task is planned (held), 3: asked
   const body = wa.sent.at(-1).interactive.body.text;
   assert.match(body, /What I will do:\n1\. Call Sample Bank \(title: Call Sample Bank, due: \d{4}-\d{2}-\d{2}/);
   assert.equal(sql.all("SELECT COUNT(*) AS n FROM tasks")[0].n, 0);

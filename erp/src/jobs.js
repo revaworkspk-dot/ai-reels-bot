@@ -84,7 +84,7 @@ export async function runOutbox({ tx, env, limit = 10 }) {
  *  files them (file_document), does the work through the owners' automation rules (desk_act) and looks things up (desk_api).
  *  Every change is kept as a step with links and an Undo, returned in `steps`. */
 /** confirm = { confirmed } (WhatsApp, owners' request 9 Dec): until the person confirmed a summary, nothing may change; look-ups and sending files to the person asking are fine. */
-export const CONFIRM_FIRST = "Not done yet: nothing changes before the person confirms. Write a short numbered summary of what you understood and exactly what you will do (which records, which names and values, which phone numbers, which files) as text in the same reply, then call offer_choices with the options \"Yes, go ahead\", \"Change something\", \"Cancel\". Do the steps after they confirm.";
+export const CONFIRM_FIRST = "Plan first, act after Yes: every step that changes something is held and listed for the person (it answers \"planned\" with a ref such as new-1; use that ref wherever a later step needs the new record's id). Look things up first so you plan the right records and do not make duplicates. Plan ALL the steps the request needs (e.g. a person: add them, put them on the company with their role, then the access), not just the first. Then write, as text: \"Still missing:\" with the details the Desk usually keeps for these records that were not given (for a person on a company: role, share %, nationality, passport, Emirates ID, email; for WhatsApp access: whether they agreed; for a company: licence number, authority, expiry, shareholders) and ask the single most important one in plain words. Finally call offer_choices with \"Yes, go ahead\", \"Change something\", \"Cancel\": Yes runs the plan with what is known, and missing details are filled in as they come.";
 export async function runAssistant({ tx, ai, userOf, history = [], text, files = [], entity, via, confirm = null, opts: baseOpts = {} }) {
   const opts = via ? { ...baseOpts, via } : baseOpts;
   if (!ai) return { reply: "The AI key is not connected yet, so I cannot answer. Everything else in the Desk works.", actions: [], steps: [] };
@@ -158,7 +158,7 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
   /** One held-back step in plain words, from the call itself (not from the AI's prose), so the person sees exactly what Yes will do. */
   const describe = (c) => {
     const i = c.input || {}, p = (() => { try { return typeof i.payload === "string" ? JSON.parse(i.payload || "{}") : i.payload || {}; } catch { return {}; } })();
-    const vals = (o) => Object.entries(o || {}).filter(([k, v]) => !k.startsWith("_") && v != null && v !== "" && typeof v !== "object" && !/secret|password|pin/i.test(k)).slice(0, 8).map(([k, v]) => `${k.replace(/_/g, " ")}: ${String(v).slice(0, 80)}`).join(", ");
+    const vals = (o) => Object.entries(o || {}).filter(([k, v]) => !k.startsWith("_") && !["resource", "entity", "confidence"].includes(k) && v != null && v !== "" && typeof v !== "object" && !/secret|password|pin/i.test(k)).slice(0, 8).map(([k, v]) => `${k.replace(/_/g, " ")}: ${String(v).slice(0, 80)}`).join(", ");
     if (c.name === "desk_act") return `${i.title || i.kind}${vals(p) ? ` (${vals(p)})` : ""}`;
     if (c.name === "file_document") return `File ${i.title || i.doc_type}${i.summary ? `: ${i.summary}` : ""}`;
     const b = (() => { try { return JSON.parse(i.body || "{}"); } catch { return {}; } })(), what = String(i.path || "").split("?")[0].split("/").filter(Boolean).slice(1).join(" ").replace(/-/g, " ");
@@ -207,7 +207,10 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
   }
   function tool(c) {
     const i = c.input || {};
-    if (confirm && !confirm.confirmed && changes(c)) { const d = describe(c); if (!blocked.includes(d)) blocked.push(d); throw new HttpError(409, CONFIRM_FIRST); }
+    if (confirm && !confirm.confirmed && changes(c)) { // held for the Yes: the AI gets a placeholder so it can plan the steps that depend on this one
+      const d = describe(c); if (!blocked.includes(d)) blocked.push(d);
+      return { planned: true, ref: `new-${blocked.indexOf(d) + 1}`, note: "Held until the person says Yes. Use the ref where a later step needs this record's id; plan the remaining steps, then the summary with Still missing, then offer_choices." };
+    }
     if (c.name === "desk_act") return tx((sql) => { const u = userOf(sql);
       const { out: p, step } = chatStep(sql, u, { title: String(i.title || i.kind).slice(0, 200), entity: i.entity, via }, () => chatAct(sql, u, i, cat.attached, opts));
       if (step) steps.push(step);
