@@ -204,8 +204,13 @@ jobs:
           for s in (d.get("data") or {}).get("granular_scopes", []):
               if s.get("scope") in ("whatsapp_business_messaging", "whatsapp_business_management"):
                   wabas.update(s.get("target_ids") or [])
+          if not wabas:  # second way: the businesses the key belongs to, and their WhatsApp accounts
+              for b in g("me/businesses?fields=id").get("data", []):
+                  for edge in ("owned_whatsapp_business_accounts", "client_whatsapp_business_accounts"):
+                      wabas.update(x["id"] for x in g(f"{b['id']}/{edge}?fields=id").get("data", []))
           if not wabas:
-              out.append("No WhatsApp account found on the key (give the system user 'Desk' the account, then re-deploy).")
+              err = (d.get("error") or {}).get("message", "")[:120]
+              out.append(f"No WhatsApp account found on the key{' (' + err + ')' if err else ''}: give the system user 'Desk' the account, then re-deploy.")
           for i, w in enumerate(sorted(wabas), 1):
               phones = g(f"{w}/phone_numbers?fields=id")
               has = any(p.get("id") == PID for p in phones.get("data", []))
