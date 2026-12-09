@@ -63,6 +63,13 @@ export function take(kit, body, conf) {
       title, show, ["published", "scheduled"].includes(stage) ? reel.run_id : run, stage === "reel" ? run : null, status, now, reel.id);
     else kit.sql.run("INSERT INTO mkt_reels (entity, channel, thread, title, stage, run_id, reel_run, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
       entity, channel, thread, title, show, run, stage === "reel" ? run : null, status, now, now);
+    if (stage === "published" && status === "published") { // a calendar post linked to this reel is now posted
+      const reelRun = String(runOf(data.reel) || ""), links = (data.results || []).filter((r) => r && r.url).map((r) => ({ platform: r.platform, url: r.url, done: true }));
+      for (const p of kit.sql.all("SELECT * FROM mkt_posts WHERE entity = ? AND kind = 'reel' AND reel_id = ? AND status != 'posted'", entity, reelRun)) {
+        kit.sql.run("UPDATE mkt_posts SET status = 'posted', posted_at = ?, delivery = ?, updated_at = ? WHERE id = ?", now, JSON.stringify(links), now, p.id);
+        kit.log("posted", "posts", p.id, entity, { status: p.status }, { status: "posted", by: "reels bot" }, "marketing");
+      }
+    }
     if (stage === "script" && inputs.scout_url && inputs.pick !== undefined) { // tick the topic off on its card
       const t = kit.sql.all("SELECT * FROM mkt_reel_cards WHERE channel = ? AND run_id = ? AND stage = 'topics'", channel, runOf(inputs.scout_url))[0];
       if (t) { const acted = kit.parse(t.acted, []) || []; acted.push({ what: `pick:${inputs.pick}`, at: now, reel: thread }); kit.sql.run("UPDATE mkt_reel_cards SET acted = ? WHERE id = ?", JSON.stringify(acted), t.id); }

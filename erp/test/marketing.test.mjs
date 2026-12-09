@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { handleHook } from "../src/core.js";
 import { world, days } from "./helper.mjs";
 
 const monday = (iso) => { const d = new Date(iso + "T00:00:00Z"); return new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); };
@@ -10,7 +11,7 @@ test("fences: marketing is closed to other areas and to the other entity", () =>
   const { owner, call, person, refuses } = world();
   const p = call(owner, "POST", "posts", { entity: "atc", ...draft }).record;
   const hr = person("Hana", { areas: ["hr"] }), sl = person("Sam", { entities: ["shortlist"] });
-  for (const path of ["posts", "campaigns", "channels", "marketing-report", "marketing-settings", "marketing-reels"]) refuses(403, () => call(hr, "GET", path));
+  for (const path of ["posts", "campaigns", "channels", "marketing-report", "marketing-settings", "marketing-studio"]) refuses(403, () => call(hr, "GET", path));
   assert.equal(call(sl, "GET", "posts").posts.length, 0);
   refuses(404, () => call(sl, "GET", `posts/${p.id}`));
   refuses(403, () => call(sl, "POST", "posts", { entity: "atc", title: "x" }));
@@ -118,55 +119,44 @@ test("post.publish: staff ask, an owner may let it run by itself in Autonomy, an
   assert.equal(call(sam, "POST", `posts/${p.id}/posted`, {}).record.status, "posted");
 });
 
-test("reel.make is never automatic, says it spends voice credits, and queues the make-reel workflow", () => {
-  const w = world(), { owner, call, person, refuses, sys } = w, sam = person("Sam");
-  assert.equal(w.REGISTRY.EXEC["reel.make"].auto, false); assert.equal(w.REGISTRY.EXEC["reel.publish"].auto, false);
+test("reels belong to the Studio: a reel post cannot be posted, drafted or made from the calendar, and is ticked off when the bot publishes it", () => {
+  const w = world(), { owner, call, refuses, agents, sql } = w;
+  assert.equal(w.REGISTRY.EXEC["reel.make"], undefined); assert.equal(w.REGISTRY.EXEC["reel.publish"], undefined); assert.equal(w.REGISTRY.EXEC["reel.step"].auto, false);
   assert.deepEqual(w.REGISTRY.CONNECTORS["github.dispatch"].needs, ["GITHUB_DISPATCH_TOKEN", "GITHUB_REPO"]);
-  const p = call(owner, "POST", "posts", { entity: "shortlist", ...draft, kind: "reel", hook: "Three costs nobody mentions", script: "Sample script." }).record;
-  const asked = call(sam, "POST", `posts/${p.id}/reel`, { mode: "full" });
-  assert.equal(asked.proposal.kind, "reel.make"); assert.equal(asked.proposal.status, "pending");
-  assert.match(asked.proposal.body, /will spend ElevenLabs voice credits/); assert.match(asked.proposal.body, /make-reel\.yml/);
-  assert.equal(call(sam, "POST", `posts/${p.id}/reel`, { mode: "full" }).proposal, null); // already waiting
-  // even with Autonomy set to "by itself" it still waits for a person
-  call(owner, "PUT", "settings", { entity: "*", key: "auto.reel.make", value: "auto" });
-  const forced = sys().act({ entity: "shortlist", kind: "reel.make", title: "Make a reel", payload: { post_id: p.id, mode: "voice" } });
-  assert.equal(forced.status, "pending"); assert.match(forced.flags[0], /a person must approve/); assert.equal(outboxOf(w).length, 0);
-  const done = call(owner, "POST", `proposals/${asked.proposal.id}/approve`).proposal;
-  assert.equal(done.status, "executed");
-  const [o] = outboxOf(w);
-  assert.equal(o.kind, "github.dispatch"); assert.equal(o.status, "queued"); assert.equal(o.area, "marketing"); assert.equal(o.ref_type, "post"); assert.equal(o.ref_id, p.id);
-  assert.deepEqual(o.payload, { workflow: "make-reel.yml", inputs: { channel: "shortlist", mode: "full", topic: "Three costs nobody mentions", focus: "Setup nuances" } });
-  assert.match(sys().act({ entity: "shortlist", kind: "reel.make", title: "x", payload: { mode: "script", topic: "Sample" } }).flags[0], /person/);
-  // ATC has no reels bot channel until an owner sets one
-  refuses(400, () => call(owner, "POST", "marketing-reels", { entity: "atc", action: "make", topic: "Sample corridor" }));
+  refuses(404, () => call(owner, "GET", "marketing-reels"));
+  const p = call(owner, "POST", "posts", { entity: "shortlist", ...draft, kind: "reel", reel_id: "20270110", channels: ["instagram"], caption: "Sample", planned_date: days(-1), status: "approved" }).record;
+  refuses(409, () => call(owner, "POST", `posts/${p.id}/publish`));
+  refuses(405, () => call(owner, "POST", `posts/${p.id}/reel`, { mode: "full" }));
+  refuses(409, () => call(owner, "POST", `posts/${p.id}/draft`, {}));
+  agents("publisher");
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM proposals WHERE kind = 'post.publish'")[0].n, 0); // the publisher leaves reels to the Studio
   refuses(400, () => call(owner, "PUT", "marketing-settings", { entity: "atc", reel_channel: "Not A Folder" }));
-  call(owner, "PUT", "marketing-settings", { entity: "atc", reel_channel: "atc" });
-  const direct = call(owner, "POST", "marketing-reels", { entity: "atc", action: "make", topic: "Sample corridor", mode: "script" }).done;
-  assert.equal(direct.workflow, "make-reel.yml");
-  assert.deepEqual(outboxOf(w)[0].payload.inputs, { channel: "atc", mode: "script", topic: "Sample corridor", focus: "" });
-  assert.equal(call(owner, "GET", "marketing-reels").runs.length, 2);
+  // the bot reports the reel published: the linked calendar post is posted, with the links
+  handleHook(sql, "reels", { channel: "shortlist", run_id: "20270199", inputs: { run_id: "20270110", when: "now" },
+    events: [{ stage: "published", run_id: "20270199", base: "https://media.reva-works.com/reels/shortlist/20270199", reel: "20270110", results: [{ platform: "Instagram Reels", url: "https://instagram.com/p/x" }] }] }, w.opts);
+  const now = call(owner, "GET", `posts/${p.id}`).record;
+  assert.equal(now.status, "posted"); assert.equal(now.delivery[0].url, "https://instagram.com/p/x");
 });
 
-test("reel.publish queues the publish workflow with the reel's run id and marks the post as on its way", () => {
-  const w = world(), { owner, call, person, refuses } = w, sam = person("Sam");
-  const p = call(owner, "POST", "posts", { entity: "shortlist", ...draft, kind: "reel", channels: ["instagram", "youtube"] }).record;
-  refuses(400, () => call(owner, "POST", `posts/${p.id}/reel-publish`, {})); // no run id yet
-  refuses(400, () => call(owner, "PATCH", `posts/${p.id}`, { reel_id: "bad id!" }));
-  call(owner, "PATCH", `posts/${p.id}`, { reel_id: "20270110-0915" });
-  const asked = call(sam, "POST", `posts/${p.id}/reel-publish`, { when: "uae_evening" }).proposal;
-  assert.equal(asked.status, "pending"); assert.match(asked.body, /publish\.yml/);
-  refuses(400, () => call(owner, "POST", "marketing-reels", { entity: "shortlist", action: "publish", run_id: "20270110-0915", when: "Right Now!" }));
-  call(owner, "POST", `proposals/${asked.id}/approve`);
-  const [o] = outboxOf(w);
-  assert.deepEqual(o.payload, { workflow: "publish.yml", inputs: { run_id: "20270110-0915", when: "uae_evening", channel: "shortlist" } });
-  const now = call(owner, "GET", `posts/${p.id}`).record;
-  assert.equal(now.status, "scheduled"); assert.ok(now.delivery.every((d) => d.outbox_id === o.id));
-  // a channel connected to the bot: publishing an approved reel post dispatches one run for all the bot's accounts
-  for (const platform of ["instagram", "youtube"]) call(owner, "POST", "channels", { entity: "shortlist", platform, status: "connected", connector: "github.dispatch" });
-  const q = call(owner, "POST", "posts", { entity: "shortlist", ...draft, kind: "reel", channels: ["instagram", "youtube"], reel_id: "20270111-0915", status: "approved" }).record;
-  assert.equal(call(owner, "POST", `posts/${q.id}/publish`).done.queued, 2);
-  const runs = outboxOf(w).filter((x) => x.ref_id === q.id);
-  assert.equal(runs.length, 1); assert.deepEqual(runs[0].payload.inputs, { run_id: "20270111-0915", when: "now", channel: "shortlist" });
+test("an owner can empty Marketing to start afresh; settings, channels and campaigns with leads stay", () => {
+  const w = world(), { owner, call, person, refuses, sql } = w, sam = person("Sam");
+  call(owner, "PUT", "marketing-settings", { entity: "shortlist", posts_per_week: 2 });
+  call(owner, "POST", "channels", { entity: "shortlist", platform: "instagram", handle: "@sample" });
+  call(owner, "POST", "posts", { entity: "shortlist", ...draft });
+  call(owner, "POST", "posts", { entity: "atc", ...draft });
+  const keep = call(owner, "POST", "campaigns", { entity: "shortlist", name: "Sample with a lead" }).record;
+  call(owner, "POST", "campaigns", { entity: "shortlist", name: "Sample without leads" });
+  call(owner, "POST", "deals", { pipeline: "shortlist-sales", title: "Sample lead", campaign_id: keep.id });
+  handleHook(sql, "reels", { channel: "shortlist", run_id: "5", inputs: {}, events: [{ stage: "topics", run_id: "5", base: "https://media.reva-works.com/reels/shortlist/5", topics: [{ title: "x" }] }] }, w.opts);
+  refuses(403, () => call(sam, "POST", "marketing-reset", { confirm: "START AFRESH" }));
+  refuses(400, () => call(owner, "POST", "marketing-reset", { entity: "shortlist", confirm: "yes" }));
+  const r = call(owner, "POST", "marketing-reset", { entity: "shortlist", confirm: "START AFRESH" });
+  assert.deepEqual([r.posts, r.cards, r.campaigns, r.campaigns_kept], [1, 1, 1, 1]);
+  assert.equal(call(owner, "GET", "posts").posts.length, 1); // ATC's post is untouched
+  assert.deepEqual(call(owner, "GET", "campaigns").campaigns.map((c) => c.name), ["Sample with a lead"]);
+  assert.equal(call(owner, "GET", "marketing-studio").topics.length, 0);
+  assert.equal(call(owner, "GET", "channels").channels.length, 1);
+  assert.equal(call(owner, "GET", "marketing-settings").settings.find((s) => s.entity === "shortlist").posts_per_week, 2);
 });
 
 test("content.plan: a week of ideas arrives as idea posts in the entity's pillars, flagged where the wording is wrong", async () => {
@@ -191,13 +181,13 @@ test("content.plan: a week of ideas arrives as idea posts in the entity's pillar
 
 test("content.draft and content.repurpose: the AI writes drafts; a person still approves", async () => {
   const { owner, call, ai, refuses } = world();
-  const p = call(owner, "POST", "posts", { entity: "shortlist", title: "Sample: three costs", kind: "reel", channels: ["instagram"], pillar: "Setup nuances" }).record;
+  const p = call(owner, "POST", "posts", { entity: "shortlist", title: "Sample: three costs", kind: "carousel", channels: ["instagram"], pillar: "Setup nuances" }).record;
   refuses(400, () => call(owner, "POST", `posts/${p.id}/repurpose`, { channels: ["linkedin"] })); // nothing to rework yet
   call(owner, "POST", `posts/${p.id}/draft`, { note: "Keep it short" });
   await ai((req) => { assert.match(req.system, /Shortlist/); assert.match(req.content[0].text, /Sample: three costs/); assert.match(req.content[0].text, /Keep it short/);
     return { hook: "Three costs nobody mentions.", caption: "Sample caption.", hashtags: ["dubai", "#setup"], script: "Sample line one.\nSample line two." }; });
   const d = call(owner, "GET", `posts/${p.id}`).record;
-  assert.equal(d.status, "draft"); assert.equal(d.hashtags, "#dubai #setup"); assert.match(d.script, /line two/); assert.equal(d.approved_by, null);
+  assert.equal(d.status, "draft"); assert.equal(d.hashtags, "#dubai #setup"); assert.ok(!d.script); // only reels have a script, and reels are written in the Studio assert.equal(d.approved_by, null);
   refuses(400, () => call(owner, "POST", `posts/${p.id}/repurpose`, { channels: ["fax"] }));
   call(owner, "POST", `posts/${p.id}/repurpose`, { channels: ["linkedin", "whatsapp"] });
   await ai((req) => { assert.match(req.content[0].text, /linkedin, whatsapp/);

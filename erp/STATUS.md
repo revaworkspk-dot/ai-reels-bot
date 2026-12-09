@@ -180,6 +180,10 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   `public/views/marketing-studio.js`. Owners / managers act at once; others file a `reel.step` for approval.
   **Buttons only start the bot once GitHub secret DESK_DISPATCH_TOKEN exists** (fine-grained token, this repo, Actions read and
   write) and the Desk is re-deployed; until then the steps wait in the outbox. Discord keeps working as before.
+  9 Dec: the Studio is the ONLY place reels are made and published (owner: "architectural glitch"). Removed: the Reels tab, the
+  post buttons Make / Publish the reel, executables reel.make / reel.publish, route marketing-reels. A calendar post of kind "reel" only
+  links to a Studio reel ("Put on the calendar" there) and is marked posted when the bot reports it published; the AI no longer plans
+  or drafts reels. Owners can empty Marketing for testing: Settings > Start afresh (route marketing-reset, confirm "START AFRESH").
 - Clients department: complete (8 Dec). Register of companies and individuals, people with shares (100% cap, 25%+ = beneficial
   owner), KYC reviews (every check before approval, high risk needs owner/manager, next review 1/2/3 years by risk), dated items
   for licence / establishment card / tenancy / passport / visa / Emirates ID, Renewals list with "Renewed", delivery board,

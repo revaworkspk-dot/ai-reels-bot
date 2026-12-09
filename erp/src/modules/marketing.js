@@ -1,14 +1,13 @@
-// Marketing: channels, the content calendar, campaigns with attribution, AI planning and drafting, and the bridge to the reels bots.
-// Nothing here posts by itself: a post goes out only through an approved "post.publish" step, and a reel is only made or published
-// through "reel.make" / "reel.publish". Sending is the kernel outbox's job (src/connectors.js); this file only queues items.
+// Marketing: channels, the content calendar, campaigns with attribution, AI planning and drafting, and the reels studio.
+// Nothing here posts by itself: a post goes out only through an approved "post.publish" step. Reels are made and published in
+// one place only, the Studio (marketing-studio.js, "reel.step"); a calendar post of the kind "reel" just links to a Studio reel
+// and is ticked off when the bot reports it published. Sending is the kernel outbox's job (src/connectors.js).
 import { STUDIO_SCHEMA, take, listReels, oneReel, perform, proposal as studioProposal, scoutPlan } from "./marketing-studio.js";
 const PLATFORMS = ["instagram", "facebook", "linkedin", "tiktok", "youtube", "whatsapp"];
-const KINDS = ["reel", "carousel", "image", "text"];
+const KINDS = ["reel", "carousel", "image", "text"], POST_KINDS = KINDS.filter((k) => k !== "reel"); // reels come from the Studio
 const STATUSES = ["idea", "draft", "approved", "scheduled", "posted", "failed"];
 const CONTENT = ["hook", "caption", "hashtags", "script", "channels", "kind", "assets"];
 const RESULTS = ["views", "likes", "comments", "shares", "saves", "leads"];
-// The reels bots (repository root, .github/workflows). Inputs are the workflows' own workflow_dispatch inputs.
-const REEL_MAKE = "make-reel.yml", REEL_PUBLISH = "publish.yml", REEL_MODES = ["script", "voice", "full"];
 const DEFAULTS = {
   shortlist: { pillars: ["Gulf magnet", "Setup nuances", "Wealth structuring", "Culture facts"], reel_channel: "shortlist",
     voice: "Calm, precise and practical. Plain English, short sentences. One useful fact per post. No hype, no guarantees, no legal or tax promises." },
@@ -54,20 +53,17 @@ const utm = (kit, c, source) => `${site(kit, c.entity)}/?utm_source=${encodeURIC
 // ---------- posting ----------
 /** Queue an approved post: connected channels get an outbox item, manual ones wait as "ready to post". */
 function publishPost(kit, post) {
+  if (post.kind === "reel") kit.fail(409, "Reels are published from Marketing, Studio. This post is ticked off when the bot reports it published.");
   if (!["approved", "failed"].includes(post.status)) kit.fail(409, post.status === "posted" || post.status === "scheduled" ? "This post is already on its way out" : "Approve the post first");
   const flags = wording(kit, post.entity, post);
   if (flags.length) kit.fail(400, flags.join("; "));
   const want = channelsOf(kit, post);
   if (!want.length) kit.fail(400, "Choose at least one channel for this post");
   const rows = kit.sql.all("SELECT * FROM mkt_channels WHERE entity = ?", post.entity), camp = post.campaign_id && kit.sql.all("SELECT * FROM mkt_campaigns WHERE id = ?", post.campaign_id)[0];
-  const delivery = []; let bot = null;
+  const delivery = [];
   for (const platform of want) {
     const ch = rows.find((r) => r.platform === platform), live = ch?.status === "connected" && kit.REGISTRY.CONNECTORS[ch.connector];
-    if (live && ch.connector === "github.dispatch" && post.kind === "reel" && post.reel_id) { // the reels bot publishes a finished reel to its own accounts in one run
-      bot ??= kit.outbox.add("github.dispatch", { entity: post.entity, title: `Publish reel ${post.reel_id}`, area: "marketing", ref_type: "post", ref_id: post.id,
-        payload: { workflow: REEL_PUBLISH, inputs: { run_id: String(post.reel_id), when: "now", channel: reelChannel(kit, post.entity) } } });
-      delivery.push({ platform, via: "github.dispatch", outbox_id: bot, done: false });
-    } else if (live && ch.connector !== "github.dispatch") {
+    if (live && ch.connector !== "github.dispatch") {
       const id = kit.outbox.add(ch.connector, { entity: post.entity, title: `${platform}: ${post.title}`, area: "marketing", ref_type: "post", ref_id: post.id,
         payload: { post_id: post.id, entity: post.entity, platform, handle: ch.handle || null, kind: post.kind, text: postText(post), hook: post.hook || null, caption: post.caption || null, hashtags: post.hashtags || null,
           assets: list(post.assets), link: camp ? utm(kit, camp, platform) : null, planned: post.planned_date ? `${post.planned_date}T${post.planned_time || "09:00"}` : null } });
@@ -92,40 +88,6 @@ function sync(kit) {
 
 // ---------- the reels bots ----------
 const reelChannel = (kit, entity) => { const c = conf(kit, entity).reel_channel; return /^[a-z0-9_-]{1,40}$/.test(c) ? c : kit.fail(400, "No reels bot channel is set for this entity yet. An owner can add it under Marketing, Channels."); };
-const creditsNote = (mode) => mode === "script" ? "This run only writes and fact-checks a script, so it does not spend voice credits itself. Voicing it later in the bot will spend ElevenLabs voice credits."
-  : "This will spend ElevenLabs voice credits (paid): the bot voices the script" + (mode === "full" ? ", then makes the pictures and renders the video." : " and stops at the voice preview.");
-function reelPlan(kit, entity, body) {
-  const post = body.post_id ? rawPost(kit, body.post_id, entity) : null, mode = REEL_MODES.includes(body.mode) ? body.mode : "full";
-  const topic = String(body.topic || post?.hook || post?.title || "").replace(/\s+/g, " ").trim().slice(0, 300), focus = String(body.focus || post?.pillar || "").replace(/\s+/g, " ").trim().slice(0, 120);
-  return { post, mode, topic, focus, channel: reelChannel(kit, entity) };
-}
-const makeProposal = (kit, entity, body) => { const r = reelPlan(kit, entity, body);
-  return { entity, kind: "reel.make", title: `Make a reel: ${r.topic || "the bot picks today's best topic"}`, text: r.topic,
-    body: `Starts the reels bot (${REEL_MAKE}, channel "${r.channel}", mode ${r.mode}).\n${creditsNote(r.mode)}\nThe bot's own approval steps (script, voice, video) still apply. Nothing is published by this step.`,
-    payload: { post_id: r.post?.id ?? null, mode: r.mode, topic: r.topic, focus: r.focus }, dedupe: body.dedupe || `reel.make:${entity}:${r.post?.id ?? slug(r.topic)}:${r.mode}`, quiet_days: 1 }; };
-function makeReel(kit, payload, proposal) {
-  if (kit.system) kit.fail(409, "Making a reel spends voice credits, so a person must approve it each time.");
-  const r = reelPlan(kit, proposal.entity, payload);
-  const id = kit.outbox.add("github.dispatch", { entity: proposal.entity, title: `Make a reel: ${r.topic || "bot's pick"}`, area: "marketing", ref_type: r.post ? "post" : null, ref_id: r.post?.id,
-    payload: { workflow: REEL_MAKE, inputs: { channel: r.channel, mode: r.mode, topic: r.topic, focus: r.focus } } });
-  if (r.post) setPost(kit, r.post, { reel_requested_at: kit.now() }, "reel-make");
-  return { outbox_id: id, post_id: r.post?.id ?? null, workflow: REEL_MAKE, mode: r.mode };
-}
-function publishReel(kit, payload, proposal) {
-  const post = payload.post_id ? rawPost(kit, payload.post_id, proposal.entity) : null, run = String(payload.run_id || post?.reel_id || "").trim(), when = String(payload.when || "now");
-  if (!/^[\w.-]{1,80}$/.test(run)) kit.fail(400, "The reel's run id from the bot is needed first");
-  if (!/^[a-z_]{2,30}$/.test(when)) kit.fail(400, "When must be now or one of the bot's posting slots");
-  if (post) { const flags = wording(kit, post.entity, post); if (flags.length) kit.fail(400, flags.join("; ")); }
-  const id = kit.outbox.add("github.dispatch", { entity: proposal.entity, title: `Publish reel ${run} (${when.replace(/_/g, " ")})`, area: "marketing", ref_type: post ? "post" : null, ref_id: post?.id,
-    payload: { workflow: REEL_PUBLISH, inputs: { run_id: run, when, channel: reelChannel(kit, proposal.entity) } } });
-  if (post && ["idea", "draft", "approved", "failed"].includes(post.status)) setPost(kit, post, { status: "scheduled", reel_id: run, fail_reason: null,
-    delivery: JSON.stringify(channelsOf(kit, post).map((platform) => ({ platform, via: "github.dispatch", outbox_id: id, done: false }))) }, "reel-publish");
-  return { outbox_id: id, post_id: post?.id ?? null, workflow: REEL_PUBLISH, when };
-}
-const publishReelProposal = (kit, entity, body) => { const post = body.post_id ? rawPost(kit, body.post_id, entity) : null, run = String(body.run_id || post?.reel_id || "");
-  return { entity, kind: "reel.publish", title: `Publish reel ${run}${post ? `: ${post.title}` : ""}`, text: post ? postText(post) : "",
-    body: `Starts the reels bot's publishing run (${REEL_PUBLISH}) for reel ${run}, ${body.when && body.when !== "now" ? `at the "${String(body.when).replace(/_/g, " ")}" slot` : "now"}. It goes to every account the bot is connected to.`,
-    payload: { post_id: post?.id ?? null, run_id: run, when: body.when || "now" }, dedupe: `reel.publish:${entity}:${run}` }; };
 /** A person with the say-so does it at once (their click is the approval); anyone else leaves it in Approvals. */
 const decide = (kit, proposal, run) => kit.can("owner", "manager") ? { done: run(kit, { ...proposal.payload, entity: proposal.entity }, proposal) } : { proposal: kit.act(proposal), waiting: true };
 
@@ -160,13 +122,13 @@ const AI = {
         content: [{ type: "text", text: `Week starting Monday ${week}. Give exactly ${n} ideas.\nChannels in use: ${(chans.length ? chans : PLATFORMS).join(", ")}.\n${performance(kit, job.entity)}\n` +
           (have.length ? `Already planned that week:\n${have.map((p) => `- ${p.planned_date}: ${p.title} (${p.pillar || "no pillar"})`).join("\n")}` : "Nothing is planned for that week yet.") }],
         schema: { type: "object", additionalProperties: false, required: ["ideas"], properties: { ideas: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "pillar", "kind", "channels", "hook", "day", "why"],
-          properties: { title: str("A short working title for the team"), pillar: { type: "string", enum: c.pillars.length ? c.pillars : ["General"] }, kind: { type: "string", enum: KINDS },
+          properties: { title: str("A short working title for the team"), pillar: { type: "string", enum: c.pillars.length ? c.pillars : ["General"] }, kind: { type: "string", enum: POST_KINDS },
             channels: { type: "array", items: { type: "string", enum: PLATFORMS } }, hook: draftProps.hook, day: { type: "integer", description: "1 = Monday to 7 = Sunday" }, why: str("One sentence on why this idea, for the team") } } } } } };
     },
     apply(kit, job, out) {
       const week = job.input.week_start, ids = [], flagged = [];
       for (const i of (out.ideas || []).slice(0, 14)) {
-        const p = kit.create("posts", { entity: job.entity, title: String(i.title || i.hook || "Idea").slice(0, 200), pillar: i.pillar, kind: KINDS.includes(i.kind) ? i.kind : "text", channels: (i.channels || []).filter((c) => PLATFORMS.includes(c)),
+        const p = kit.create("posts", { entity: job.entity, title: String(i.title || i.hook || "Idea").slice(0, 200), pillar: i.pillar, kind: POST_KINDS.includes(i.kind) ? i.kind : "text", channels: (i.channels || []).filter((c) => PLATFORMS.includes(c)),
           hook: i.hook, planned_date: kit.addDays(week, Math.max(1, Math.min(7, Math.round(+i.day) || 1)) - 1), status: "idea", notes: i.why });
         ids.push(p.id); if (p.flags?.length) flagged.push(p.id);
       }
@@ -246,7 +208,7 @@ const AGENTS = [
         : [{ entity, kind: "task.create", title: `Plan ${missing} more post(s) for the week of ${week}`, body: say, payload: { title: `Plan ${missing} more post(s) for the week of ${week}`, due: kit.addDays(week, -3) < kit.today ? kit.today : kit.addDays(week, -3), notes: say }, dedupe: `content-plan:${entity}:${week}` }];
     }) },
   { id: "publisher", name: "Publisher", about: "Finds approved posts whose planned day has come and puts each one in Approvals to be posted. Also ticks off posts the connections have sent.",
-    run: (kit) => { sync(kit); return kit.sql.all(`SELECT * FROM mkt_posts WHERE status = 'approved' AND planned_date IS NOT NULL AND planned_date <= ? AND entity IN (${marks(kit.mine)}) ORDER BY planned_date, id`, kit.today, ...kit.mine)
+    run: (kit) => { sync(kit); return kit.sql.all(`SELECT * FROM mkt_posts WHERE status = 'approved' AND kind != 'reel' AND planned_date IS NOT NULL AND planned_date <= ? AND entity IN (${marks(kit.mine)}) ORDER BY planned_date, id`, kit.today, ...kit.mine)
       .map((p) => ({ entity: p.entity, kind: "post.publish", title: `Post: ${p.title}`, text: [postText(p), p.script].filter(Boolean).join("\n"),
         body: `Planned for ${p.planned_date}${p.planned_time ? " " + p.planned_time : ""} on ${channelsOf(kit, p).join(", ") || "no channel yet"}.\n\n${postText(p)}`.slice(0, 4000), payload: { post_id: p.id }, dedupe: `post.publish:${p.id}`, quiet_days: 2 })); } },
   { id: "performance", name: "Performance watcher", about: "Writes a weekly marketing digest into the history, and leaves a task for every post that has no results logged three days after it went out.",
@@ -347,11 +309,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
           const delivery = (kit.parse(p.delivery, []) || []).map((d) => d.via === "manual" && (!body.platform || body.platform === d.platform) ? { ...d, done: true, by: kit.user.id } : d), all = delivery.every((d) => d.done);
           setPost(kit, p, { delivery: JSON.stringify(delivery), ...(all ? { status: "posted", posted_at: kit.now() } : {}) }, all ? "posted" : "sync");
           return { record: kit.get("posts", p.id) }; },
-        draft: (kit, post, body) => ["idea", "draft"].includes(post.status) ? ask(kit, post, "content.draft", { note: body.note }) : kit.fail(409, "Move the post back to draft before asking for new wording"),
+        draft: (kit, post, body) => post.kind === "reel" ? kit.fail(409, "Reel scripts are written by the reels bot in Marketing, Studio") : ["idea", "draft"].includes(post.status) ? ask(kit, post, "content.draft", { note: body.note }) : kit.fail(409, "Move the post back to draft before asking for new wording"),
         repurpose(kit, post, body) { const to = list(body.channels).filter((c) => PLATFORMS.includes(c)); if (!to.length) kit.fail(400, "Choose the channels to rework it for");
           if (!String(post.caption || post.script || "").trim()) kit.fail(400, "There is nothing to rework yet: write the post first"); return ask(kit, post, "content.repurpose", { channels: to }); },
-        reel: (kit, post, body) => decide(kit, makeProposal(kit, post.entity, { ...body, post_id: post.id }), makeReel),
-        "reel-publish": (kit, post, body) => decide(kit, publishReelProposal(kit, post.entity, { ...body, post_id: post.id }), publishReel),
       },
       shape: (rec) => ({ ...rec, channels: rec.channels || [], flags: rec.flags || [], delivery: rec.delivery || [] }) },
   },
@@ -370,7 +330,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
         if (b.banned_words !== undefined) kit.setSetting(entity, "marketing.banned_words", list(b.banned_words).map((w) => w.toLowerCase().slice(0, 40)).slice(0, 60));
         kit.log("setting", "marketing", null, entity, before, conf(kit, entity), "marketing");
       }
-      return kit.ok({ settings: kit.mine.map((e) => conf(kit, e)), platforms: PLATFORMS, kinds: KINDS, statuses: STATUSES, ai: kit.ai.on, reel: { make: REEL_MAKE, publish: REEL_PUBLISH, modes: REEL_MODES },
+      return kit.ok({ settings: kit.mine.map((e) => conf(kit, e)), platforms: PLATFORMS, kinds: KINDS, statuses: STATUSES, ai: kit.ai.on,
         connectors: Object.entries(kit.REGISTRY.CONNECTORS).filter(([k]) => ["github.dispatch", "social.post"].includes(k)).map(([kind, c]) => ({ kind, label: c.label })) });
     },
     /** POST { entity, week_start?, count? }: ask the AI for a week of ideas. They arrive as posts with the status "idea". */
@@ -381,15 +341,28 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
     },
     /** POST { entity, text }: the wording check on its own, for the editor. */
     "marketing-check": (kit, req) => kit.ok({ flags: wording(kit, kit.entityOf(req.body.entity), { caption: String(req.body.text || ""), hashtags: String(req.body.hashtags || "") }) }),
-    /** GET: reels on the calendar and what was sent to the bots. POST { entity, action: "make" | "publish", ... }: start a bot run without a post. */
-    "marketing-reels": (kit, req) => {
-      if (req.m === "GET") { sync(kit); const sc = kit.scope;
-        return kit.ok({ posts: kit.sql.all(`SELECT * FROM mkt_posts WHERE kind = 'reel' AND entity IN (${marks(sc)}) ORDER BY COALESCE(planned_date, substr(created_at, 1, 10)) DESC, id DESC LIMIT 200`, ...sc).map((p) => ({ ...p, channels: channelsOf(kit, p), flags: kit.parse(p.flags, []) })),
-          runs: kit.sql.all(`SELECT id, entity, title, payload, status, error, ref_id, created_at, sent_at FROM outbox WHERE kind = 'github.dispatch' AND area = 'marketing' AND entity IN (${marks(sc)}) ORDER BY id DESC LIMIT 60`, ...sc).map((o) => ({ ...o, payload: kit.parse(o.payload, {}) })),
-          channels: kit.mine.map((e) => ({ entity: e, reel_channel: conf(kit, e).reel_channel })), workflows: { make: REEL_MAKE, publish: REEL_PUBLISH } }); }
-      if (req.m !== "POST") kit.fail(405, "Not supported"); kit.canWrite();
-      const entity = kit.entityOf(req.body.entity);
-      return kit.ok(req.body.action === "publish" ? decide(kit, publishReelProposal(kit, entity, req.body), publishReel) : decide(kit, makeProposal(kit, entity, req.body), makeReel), 201);
+    /** POST { entity?, confirm: "START AFRESH" }, owners only: empties Marketing (posts, campaigns without leads, the Studio's reels and
+     *  topic cards) for one entity or every entity the owner has, withdraws its waiting approvals and bot runs. Settings and channels stay. */
+    "marketing-reset": (kit, req) => {
+      if (req.m !== "POST") kit.fail(405, "Not supported");
+      if (kit.user.role !== "owner") kit.fail(403, "Only an owner can empty Marketing");
+      if (req.body?.confirm !== "START AFRESH") kit.fail(400, 'Type START AFRESH to confirm');
+      const ents = req.body.entity ? [kit.entityOf(req.body.entity)] : kit.mine, m = marks(ents), now = kit.now(), n = (q) => kit.sql.all(q, ...ents)[0].n;
+      const out = { posts: n(`SELECT COUNT(*) AS n FROM mkt_posts WHERE entity IN (${m})`), reels: n(`SELECT COUNT(*) AS n FROM mkt_reels WHERE entity IN (${m})`),
+        cards: n(`SELECT COUNT(*) AS n FROM mkt_reel_cards WHERE entity IN (${m})`),
+        campaigns: n(`SELECT COUNT(*) AS n FROM mkt_campaigns c WHERE entity IN (${m}) AND NOT EXISTS (SELECT 1 FROM deals d WHERE d.campaign_id = c.id)`),
+        campaigns_kept: n(`SELECT COUNT(*) AS n FROM mkt_campaigns c WHERE entity IN (${m}) AND EXISTS (SELECT 1 FROM deals d WHERE d.campaign_id = c.id)`),
+        approvals: n(`SELECT COUNT(*) AS n FROM proposals WHERE status = 'pending' AND area = 'marketing' AND entity IN (${m})`),
+        runs: n(`SELECT COUNT(*) AS n FROM outbox WHERE status = 'queued' AND area = 'marketing' AND entity IN (${m})`) };
+      kit.sql.run(`DELETE FROM mkt_posts WHERE entity IN (${m})`, ...ents);
+      kit.sql.run(`DELETE FROM mkt_reel_cards WHERE entity IN (${m})`, ...ents);
+      kit.sql.run(`DELETE FROM mkt_reels WHERE entity IN (${m})`, ...ents);
+      kit.sql.run(`DELETE FROM mkt_campaigns WHERE entity IN (${m}) AND NOT EXISTS (SELECT 1 FROM deals d WHERE d.campaign_id = mkt_campaigns.id)`, ...ents);
+      kit.sql.run(`UPDATE proposals SET status = 'rejected', decided_by = ?, decided_at = ?, decision_note = 'Marketing started afresh', updated_at = ? WHERE status = 'pending' AND area = 'marketing' AND entity IN (${m})`, kit.user.id, now, now, ...ents);
+      kit.sql.run(`UPDATE outbox SET status = 'failed', error = 'Cancelled: Marketing started afresh' WHERE status = 'queued' AND area = 'marketing' AND entity IN (${m})`, ...ents);
+      kit.sql.run(`UPDATE ai_jobs SET status = 'failed', error = 'Cancelled: Marketing started afresh', done_at = ? WHERE status = 'queued' AND kind LIKE 'content.%' AND entity IN (${m})`, now, ...ents);
+      for (const e of ents) kit.log("reset", "marketing", null, e, null, out, "marketing");
+      return kit.ok(out);
     },
     /** The reels studio. GET: reels in progress and the latest topic ideas; GET /<id>: one reel's cards and storyboard.
      *  POST { card_id, action, args } presses a card's button; POST { action: "scout", entity, focus? } asks the bot for topics. */
@@ -414,8 +387,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
 
   executable: {
     "post.publish": { label: "Publish a post", auto: false, run: (kit, p, pr) => publishPost(kit, rawPost(kit, p.post_id, pr.entity)) },
-    "reel.make": { label: "Make a reel with the bot (spends voice credits)", auto: false, run: makeReel },
-    "reel.publish": { label: "Publish a finished reel through the bot", auto: false, run: publishReel },
     "reel.step": { label: "A reels studio button (script, voice, pictures, publish)", auto: false, outward: true,
       run: (kit, p, pr) => p.scout ? { outbox: kit.outbox.add("github.dispatch", { entity: pr.entity, title: "Reels bot: find new topics", area: "marketing", payload: scoutPlan(reelChannel(kit, pr.entity), p.focus) }) }
         : perform(kit, p.card_id, p.action, p.args) },

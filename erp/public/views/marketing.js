@@ -1,6 +1,6 @@
 // Marketing: the content calendar, posts from idea to approved to posted, campaigns with tracking links, the reels bots,
 // reports (leads by campaign, source, reel and pillar) and the per-entity settings. Nothing here posts by itself:
-// "Post now" and the reel buttons either act at once for an owner or manager, or wait in Approvals.
+// "Post now" acts at once for an owner or manager, or waits in Approvals. Reels are made and published only in the Studio.
 import { $, api, state, scoped, head, tiles, table, list, row, board, cardBtn, bars, facts, section, split, tag, etag, btn, ask, dialog, closeDialog, act, writer, can, note, day, when,
   money, label, today, setParams, entityField, toast, ENTITY } from "/ui.js";
 import { studioTab } from "/views/marketing-studio.js";
@@ -11,7 +11,6 @@ const STATUS = { idea: ["Idea", ""], draft: ["Draft", "gold"], approved: ["Appro
 const status = (s) => tag(...(STATUS[s] || [label(s || ""), ""]));
 const PLATFORM = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube", whatsapp: "WhatsApp" };
 const CAMP = { planned: ["Planned", ""], live: ["Live", "green"], ended: ["Ended", "late"] };
-const WHEN = [["now", "Now"]]; // posting slots differ per bot channel: publish at a slot from Marketing, Studio
 const fail = (e) => toast(e.message, "bad");
 const boss = () => can("owner", "manager");
 const chans = (p) => (p.channels || []).map((c) => PLATFORM[c] || c).join(", ");
@@ -60,7 +59,7 @@ async function editPost(p, preset = {}) {
   const pillarOpts = (e) => [{ value: "", label: "No pillar" }, ...pillarsOf(c, e).map((x) => ({ value: x, label: x }))];
   const boxes = c.platforms.map((pl) => $("label", { className: "check" }, $("input", { type: "checkbox", value: pl, checked: (v.channels || []).includes(pl) }), PLATFORM[pl] || pl));
   const fields = [...(p ? [] : entityField(v.entity)), { key: "title", label: "Working title", value: v.title, required: true, hint: "For the team; not posted" },
-    { key: "kind", label: "Kind", options: c.kinds.map((k) => ({ value: k, label: label(k) })), value: v.kind }, { key: "pillar", label: "Pillar", options: pillarOpts(v.entity), value: v.pillar || "" },
+    { key: "kind", label: "Kind", options: c.kinds.filter((k) => k !== "reel" || v.kind === "reel").map((k) => ({ value: k, label: label(k) })), value: v.kind, hint: v.kind === "reel" ? null : "Reels are made in Marketing, Studio" }, { key: "pillar", label: "Pillar", options: pillarOpts(v.entity), value: v.pillar || "" },
     { key: "campaign_id", label: "Campaign", options: [{ value: "", label: "None" }, ...camps.map((x) => ({ value: String(x.id), label: `${x.name} (${ENTITY[x.entity] || x.entity})` }))], value: v.campaign_id ? String(v.campaign_id) : "" },
     { key: "planned_date", label: "Planned day", type: "date", value: v.planned_date }, { key: "planned_time", label: "Time", type: "time", value: v.planned_time, hint: "Empty: any time that day" },
     { key: "hook", label: "Hook", value: v.hook, hint: "The first line, or the first three seconds of a reel" }, { key: "caption", label: "Caption", type: "textarea", rows: 5, value: v.caption },
@@ -86,43 +85,31 @@ function results(p) {
   ask(`Results: ${p.title}`, keys.map((k) => ({ key: k, label: label(k), type: "number", value: p[k] ?? "", hint: k === "leads" ? "Enquiries that came from this post" : null })),
     (v) => api("PATCH", `posts/${p.id}`, Object.fromEntries(keys.filter((k) => v[k] !== "").map((k) => [k, Math.max(0, Math.round(+v[k]))]))));
 }
-async function reelDialog(p, entity) {
-  const c = await settings(), modes = c.reel.modes.map((m) => ({ value: m, label: { script: "Script only (no voice credits now)", voice: "Script and voice (spends voice credits)", full: "The whole reel (spends voice credits)" }[m] || label(m) }));
-  ask(p ? `Make a reel from "${p.title}"` : "Make a reel with the bot", [...(p ? [] : entityField(entity)),
-    { key: "topic", label: "Topic", value: p ? p.hook || p.title : "", hint: "Empty: the bot picks today's best topic" }, { key: "focus", label: "Angle or pillar", value: p?.pillar || "" },
-    { key: "mode", label: "How far", options: modes, value: "script" }],
-    async (v) => { const r = await api("POST", p ? `posts/${p.id}/reel` : "marketing-reels", p ? v : { ...v, action: "make" }); decided(r, "Sent to the reels bot. Its own approval steps in Discord still apply."); },
-    { save: "Start the bot" });
-}
-function reelPublish(p) {
-  ask(`Publish reel${p.reel_id ? " " + p.reel_id : ""}`, [{ key: "run_id", label: "Reel run id", value: p.reel_id || "", required: true }, { key: "when", label: "When", options: WHEN.map(([value, l]) => ({ value, label: l })), value: "now" }],
-    async (v) => { const r = await api("POST", `posts/${p.id}/reel-publish`, v); decided(r, "Sent to the reels bot for publishing."); }, { save: "Publish" });
-}
-
 async function postPage(id) {
   const [{ record: p, events }, c] = await Promise.all([api("GET", `posts/${id}`), settings()]), w = writer(), open = ["idea", "draft"].includes(p.status);
-  const manual = (p.delivery || []).filter((d) => d.via === "manual" && !d.done);
+  const manual = (p.delivery || []).filter((d) => d.via === "manual" && !d.done), reel = p.kind === "reel";
+  const studio = reel && p.reel_id ? (await api("GET", scoped("marketing-studio")).catch(() => ({ reels: [] }))).reels.find((r) => r.reel_run === String(p.reel_id) || r.run_id === String(p.reel_id)) : null;
   const rework = () => { const boxes = c.platforms.filter((x) => !(p.channels || []).includes(x)).map((pl) => $("label", { className: "check" }, $("input", { type: "checkbox", value: pl }), PLATFORM[pl]));
     dialog("Rework for other channels", [note("The AI writes one draft per channel, each as a new post linked to this one."), ...boxes],
       async () => aiNote(await api("POST", `posts/${p.id}/repurpose`, { channels: boxes.map((b) => b.firstChild).filter((i) => i.checked).map((i) => i.value) })), { save: "Ask the AI" }); };
   const actions = [btn("All posts", () => setParams({ id: "" }), "ghost"),
     w && ["idea", "draft", "approved", "failed"].includes(p.status) && btn("Change", () => editPost(p)),
-    w && open && btn("AI: write it", () => ask("Ask the AI to write this post", [{ key: "note", label: "Anything to add", type: "textarea", rows: 3, placeholder: "e.g. mention the new free zone fees" }],
+    w && open && !reel && btn("AI: write it", () => ask("Ask the AI to write this post", [{ key: "note", label: "Anything to add", type: "textarea", rows: 3, placeholder: "e.g. mention the new free zone fees" }],
       async (v) => aiNote(await api("POST", `posts/${p.id}/draft`, v)), { save: "Ask the AI" }), "ghost"),
     w && p.status === "idea" && btn("Move to draft", act(() => api("PATCH", `posts/${p.id}`, { status: "draft" })), "ghost"),
     boss() && open && !(p.flags || []).length && btn("Approve", act(() => api("PATCH", `posts/${p.id}`, { status: "approved" })), "gold"),
     w && p.status === "approved" && btn("Back to draft", act(() => api("PATCH", `posts/${p.id}`, { status: "draft" })), "ghost"),
-    w && ["approved", "failed"].includes(p.status) && btn(p.status === "failed" ? "Try again" : "Post now", () => api("POST", `posts/${p.id}/publish`, {})
+    w && !reel && ["approved", "failed"].includes(p.status) && btn(p.status === "failed" ? "Try again" : "Post now", () => api("POST", `posts/${p.id}/publish`, {})
       .then((r) => { decided(r, r.done?.manual?.length ? `Ready. Post it by hand on ${r.done.manual.map((m) => PLATFORM[m]).join(", ")}, then mark it as posted.` : "Handed to the connections."); state.refresh(); }).catch(fail), "gold"),
     w && manual.length && btn("Mark as posted", act(() => api("POST", `posts/${p.id}/posted`, {})), "gold"),
     btn("Copy the text", () => copy([p.hook, p.caption, p.hashtags].filter(Boolean).join("\n\n")), "ghost"),
-    w && (p.caption || p.script) && btn("Rework for other channels", rework, "ghost"),
-    w && p.kind === "reel" && !p.reel_id && btn("Make the reel", () => reelDialog(p), "ghost"),
-    w && p.kind === "reel" && p.reel_id && !["scheduled", "posted"].includes(p.status) && btn("Publish the reel", () => reelPublish(p), "ghost"),
+    w && !reel && (p.caption || p.script) && btn("Rework for other channels", rework, "ghost"),
+    reel && studio && btn("Open the reel in Studio", () => { location.hash = `#/marketing/Studio?id=${studio.id}`; }, "gold"),
     w && p.status === "posted" && btn("Log results", () => results(p), "gold"),
     boss() && !["scheduled", "posted"].includes(p.status) && btn("Delete", act(async () => { if (confirm(`Delete "${p.title}"?`)) { await api("DELETE", `posts/${p.id}`); setParams({ id: "" }); } }), "no")];
   const camp = p.campaign_id && (await api("GET", `campaigns/${p.campaign_id}`).then((r) => r.record).catch(() => null)), busy = await aiStatus(p);
   return [head(p.title, ...actions.filter(Boolean)), busy,
+    reel && note(studio ? "This reel is made and published in Marketing, Studio. It is ticked off here when the bot reports it published." : "Reels are made and published in Marketing, Studio. Use Put on the calendar on a finished reel there to link it to a calendar day."),
     (p.flags || []).length > 0 && $("p", { className: "mk-flag", textContent: p.flags.join(". ") + ". It cannot be approved or posted until the wording changes." }),
     p.status === "failed" && p.fail_reason && $("p", { className: "mk-flag", textContent: `It did not go out: ${p.fail_reason}` }),
     split(section("The post", facts([["Entity", ENTITY[p.entity]], ["Status", status(p.status)], ["Kind", label(p.kind)], ["Channels", chans(p) || "None chosen yet"], ["Pillar", p.pillar],
@@ -197,19 +184,6 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
         { label: "Posts", get: (x) => String(by[x.id]?.posts ?? 0), num: true }, { label: "Leads", get: (x) => String(by[x.id]?.leads ?? 0), num: true }, { label: "Cost per lead", get: (x) => (by[x.id]?.cost_per_lead != null ? money(by[x.id].cost_per_lead, x.currency) : ""), num: true }],
         campaigns, { onRow: open, empty: "No campaigns yet. A campaign gives its posts one tracking link, so the leads it brings are counted." })];
   },
-  Reels: async () => {
-    const r = await api("GET", scoped("marketing-reels")), w = writer(), runs = r.runs;
-    const unset = r.channels.filter((c) => !c.reel_channel).map((c) => ENTITY[c.entity]);
-    return [head("Reels", w && btn("Make a reel", () => reelDialog(null), "gold")),
-      note("The reels bots make and publish the short videos. A run here starts the bot; its own approval steps (script, voice, video) still happen in Discord. Making a voice or a full reel spends ElevenLabs voice credits."),
-      unset.length > 0 && note(`No reels bot is set for ${unset.join(" and ")} yet. An owner can set it under Marketing, Settings.`),
-      section("Reels on the calendar", table([{ label: "Planned", get: (p) => day(p.planned_date) }, { label: "Title", get: (p) => p.title }, { label: "Entity", get: (p) => etag(p.entity) }, { label: "Reel", get: (p) => p.reel_id || (p.reel_requested_at ? "Asked for" : "") },
-        { label: "Status", get: (p) => status(p.status) }], r.posts, { onRow: (p) => go(p.id), empty: "No reel posts yet. Add a post of the kind Reel to plan one." })),
-      section("Sent to the bots", table([{ label: "Asked", get: (o) => when(o.created_at) }, { label: "What", get: (o) => o.title }, { label: "Entity", get: (o) => etag(o.entity) },
-        { label: "Run", get: (o) => (o.payload?.workflow === r.workflows.publish ? "Publish" : "Make") + (o.payload?.inputs?.mode ? `, ${o.payload.inputs.mode}` : "") },
-        { label: "Status", get: (o) => (o.status === "sent" ? tag("Started", "green") : o.status === "failed" ? tag("Failed", "late") : tag("Waiting", "gold")) }], runs,
-        { onRow: (o) => o.error && toast(o.error, "bad"), empty: "Nothing sent yet. Approved reel runs appear here, then in GitHub Actions." }))];
-  },
   Reports: async ({ params }) => {
     const days = +params.days || 90, r = await api("GET", scoped(`marketing-report?days=${days}`)), cur = (r.by_campaign[0]?.currency) || "AED";
     return [head("Reports", pick("days", [["30", "Last 30 days"], ["365", "Last year"]], String(params.days || ""), "Last 90 days")),
@@ -244,7 +218,12 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
       section("Channels", table([{ label: "Platform", get: (x) => PLATFORM[x.platform] || x.platform }, { label: "Entity", get: (x) => etag(x.entity) }, { label: "Account", get: (x) => x.handle || "" },
         { label: "Posts go out", get: (x) => (x.status === "connected" ? tag(c.connectors.find((k) => k.kind === x.connector)?.label || "Connected", "green") : x.status === "paused" ? tag("Paused", "late") : tag("By hand")) }],
         channels, { onRow: b ? editCh : null, empty: "No channels yet. List each account; without a connection its posts are copied and posted by hand." })),
-      note("Connections need their keys set by an owner (Admin, Connections). Until then every post is put up by hand and ticked off on the post.")];
+      note("Connections need their keys set by an owner (Admin, Connections). Until then every post is put up by hand and ticked off on the post."),
+      can("owner") && section("Start afresh", note("Empties Marketing for testing: every post and idea, campaigns that have no leads, and the Studio's reels and topics. Waiting approvals and queued bot runs are withdrawn. Settings and channels stay. Nothing already published is touched."),
+        $("div", { className: "a" }, btn("Empty Marketing", () => ask("Empty Marketing", [...entityField(state.entity), { key: "confirm", label: "Type START AFRESH to confirm", required: true }],
+          async (v) => { const r = await api("POST", "marketing-reset", v); conf = null;
+            toast(`Emptied: ${r.posts} post(s), ${r.reels} reel(s), ${r.cards} studio card(s), ${r.campaigns} campaign(s)${r.campaigns_kept ? ` (${r.campaigns_kept} kept: they have leads)` : ""}; ${r.approvals} approval(s) and ${r.runs} bot run(s) withdrawn.`); },
+          { save: "Empty it" }), "no")))];
   },
 } };
 
