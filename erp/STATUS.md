@@ -256,7 +256,13 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
    Desk key ready (9 Dec): GitHub secret ERP_META_ADS_TOKEN = system user "Desk" token for app "Shortlist Desk" (992776946905599),
    never expires, 28 scopes incl. ads_read, leads_retrieval, pages_manage_ads, Instagram + WhatsApp; NO ads_management /
    ads_mcp_management (spending needs the owner's go, decision 135). Missing: pages_manage_posts, read_insights. Check any time with
-   workflow meta-check.yml (read-only). Not yet passed to the Desk Worker (erp-deploy.yml) - do that when phase A is built.
+   workflow meta-check.yml (read-only). The key stays in GitHub only: the Desk never holds it.
+   Phase A BUILT 9 Dec: Marketing > Ads (read-only). Workflow meta-ads-sync.yml (every 3 h, pipeline/meta_ads.py) reads
+   channels/<id>/profile.json "meta_ads.account" and posts to /hooks/ads (GitHub OIDC, like /hooks/reels; Access bypass made by
+   erp-deploy.yml). Desk: src/modules/marketing-ads.js (tables mkt_ad_accounts / mkt_ad_items / mkt_ad_daily, report route
+   marketing-ads, agent "ads-guard", Home tile), view public/views/marketing-ads.js, settings "Monthly ad budget" + "Target cost
+   per result" (Marketing > Settings). Meta campaign name containing a Desk campaign's tracking code links them (or link by hand);
+   the Desk campaign's "spent" then comes from Meta. Next: phase B (Meta form leads + WhatsApp ad chats into the CRM, Conversions API).
 
 ## Still to do
 All departments are done (sales, clients, marketing, accounts, client books, People/HR, vault). The Desk is secured (Cloudflare Access) and live.

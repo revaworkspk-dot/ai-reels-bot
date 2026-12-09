@@ -3,6 +3,7 @@
 // one place only, the Studio (marketing-studio.js, "reel.step"); a calendar post of the kind "reel" just links to a Studio reel
 // and is ticked off when the bot reports it published. Sending is the kernel outbox's job (src/connectors.js).
 import { STUDIO_SCHEMA, take, listReels, oneReel, perform, proposal as studioProposal, scoutPlan } from "./marketing-studio.js";
+import { ADS_SCHEMA, ADS_TABLES, adsConf, takeAds, linkCampaign, adsReport, adsGuard, adsTiles } from "./marketing-ads.js";
 const PLATFORMS = ["instagram", "facebook", "linkedin", "tiktok", "youtube", "whatsapp"];
 const KINDS = ["reel", "carousel", "image", "text"], POST_KINDS = KINDS.filter((k) => k !== "reel"); // reels come from the Studio
 const STATUSES = ["idea", "draft", "approved", "scheduled", "posted", "failed"];
@@ -27,7 +28,7 @@ const marks = (a) => a.map(() => "?").join(",") || "''";
 function conf(kit, entity) {
   const d = DEFAULTS[entity], get = (k, f) => kit.setting(entity, `marketing.${k}`, f);
   return { entity, pillars: list(get("pillars", d.pillars)), voice: String(get("voice", d.voice) || ""), posts_per_week: Math.max(0, Math.min(30, +get("posts_per_week", 5) || 0)),
-    reel_channel: String(get("reel_channel", d.reel_channel) || ""), banned_words: list(get("banned_words", [])), fixed_rules: (BANNED[entity] || []).length ? ["financing", "loans", "lending", "capital"] : [] };
+    reel_channel: String(get("reel_channel", d.reel_channel) || ""), banned_words: list(get("banned_words", [])), fixed_rules: (BANNED[entity] || []).length ? ["financing", "loans", "lending", "capital"] : [], ...adsConf(kit, entity) };
 }
 /** The wording check: returns warnings for anything outward (hook, caption, hashtags, script). Empty list = clean. */
 function wording(kit, entity, p) {
@@ -224,6 +225,8 @@ const AGENTS = [
       return kit.sql.all("SELECT * FROM mkt_posts WHERE entity = ? AND status = 'posted' AND results_at IS NULL AND posted_at <= ? ORDER BY posted_at", entity, kit.addDays(kit.today, -3) + "T23:59:59Z")
         .map((p) => ({ entity, kind: "task.create", title: `Log the results for "${p.title}"`, payload: { title: `Log the results for "${p.title}"`, due: kit.today, ref_type: "post", ref_id: p.id, notes: "Views, likes, comments and leads: Marketing, Posts, open the post, Results." }, dedupe: `post-results:${p.id}`, quiet_days: 30 }));
     }) },
+  { id: "ads-guard", name: "Ads guard", about: "Watches the Meta ad numbers each day: spend near this month's ad budget, ads spending with no leads or chats, ads costing far above the target per result, tired ads, and numbers that stopped updating. It leaves a task for a person; it never pauses or changes an ad.",
+    run: (kit) => adsGuard(kit, conf) },
 ];
 
 // ---------- the module ----------
@@ -243,7 +246,7 @@ CREATE TABLE IF NOT EXISTS mkt_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, enti
 CREATE INDEX IF NOT EXISTS mkt_posts_plan ON mkt_posts (entity, planned_date);
 CREATE INDEX IF NOT EXISTS mkt_posts_status ON mkt_posts (status, planned_date);
 CREATE UNIQUE INDEX IF NOT EXISTS mkt_channels_one ON mkt_channels (entity, platform);
-CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, code);` + STUDIO_SCHEMA,
+CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, code);` + STUDIO_SCHEMA + ADS_SCHEMA,
 
   resources: {
     channels: { table: "mkt_channels", fields: ["entity", "platform", "handle", "url", "status", "connector", "notes"], required: ["platform"], order: "entity, platform", write: ["owner", "manager"],
@@ -328,6 +331,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
         if (b.posts_per_week !== undefined) kit.setSetting(entity, "marketing.posts_per_week", Math.max(0, Math.min(30, Math.round(+b.posts_per_week) || 0)));
         if (b.reel_channel !== undefined) { if (b.reel_channel && !/^[a-z0-9_-]{1,40}$/.test(b.reel_channel)) kit.fail(400, "The reels bot channel is its folder name, e.g. shortlist"); kit.setSetting(entity, "marketing.reel_channel", b.reel_channel || ""); }
         if (b.banned_words !== undefined) kit.setSetting(entity, "marketing.banned_words", list(b.banned_words).map((w) => w.toLowerCase().slice(0, 40)).slice(0, 60));
+        for (const k of ["ads_monthly_budget", "ads_target_cpl"]) if (b[k] !== undefined) { const v = b[k] === "" || b[k] == null ? null : +b[k];
+          if (v != null && !(v >= 0 && v < 1e9)) kit.fail(400, "Enter an amount, or leave it empty"); kit.setSetting(entity, `marketing.${k}`, v == null ? null : kit.round2(v)); }
         kit.log("setting", "marketing", null, entity, before, conf(kit, entity), "marketing");
       }
       return kit.ok({ settings: kit.mine.map((e) => conf(kit, e)), platforms: PLATFORMS, kinds: KINDS, statuses: STATUSES, ai: kit.ai.on,
@@ -383,6 +388,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
         .map((j) => ({ ...j, result: kit.parse(j.result, null) })) });
     },
     "marketing-report": (kit, req) => { noteAi(kit); sync(kit); return kit.ok(report(kit, req.q)); },
+    /** Meta ads, read-only. GET ?days=30: spend and results by campaign and ad, against the Desk's leads and wins.
+     *  POST { meta_id, campaign_id|null }: link a Meta campaign to a Desk campaign (its spend then counts there). */
+    "marketing-ads": (kit, req) => {
+      if (req.m === "GET") return kit.ok(adsReport(kit, req.q, kit.PIPELINES));
+      if (req.m !== "POST") kit.fail(405, "Not supported"); kit.canWrite(["owner", "manager"]);
+      return kit.ok(linkCampaign(kit, req.body.meta_id, req.body.campaign_id ?? null));
+    },
   },
 
   executable: {
@@ -407,6 +419,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       { label: "Drafts to approve", value: n(`SELECT COUNT(*) AS n FROM mkt_posts WHERE entity IN (${sm}) AND status = 'draft'`, ...sc), hint: "written, waiting for a yes", go: "#/marketing/Posts", tone: "gold" },
       { label: "Ready to post by hand", value: ready, hint: "approved, copy and post", go: "#/marketing/Posts", tone: ready ? "red" : "" },
       { label: "Leads with a source", value: n(`SELECT COUNT(*) AS n FROM deals WHERE entity IN (${sm}) AND created_at >= ? AND (campaign_id IS NOT NULL OR reel_id IS NOT NULL OR source IS NOT NULL)`, ...sc, kit.addDays(kit.today, -30)), hint: "last 30 days", go: "#/marketing/Reports", tone: "green" },
+      ...adsTiles(kit),
     ];
   },
   search(kit, term, like) {
@@ -447,6 +460,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       hook: "Sample only: this draft is flagged on purpose.", caption: "Sample caption that wrongly mentions trade financing, so the wording check stops it from being approved.", hashtags: "#sample" });
     kit.createDeal({ pipeline: "shortlist-sales", title: "Sample lead from a reel", source: "instagram", reel_id: "sample-reel-001", campaign_id: c1.id, value: 8500 });
   },
-  hooks: { reels: (kit, body) => take(kit, body, conf) },
-  exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts", "mkt_reels", "mkt_reel_cards"],
+  hooks: { reels: (kit, body) => take(kit, body, conf), ads: (kit, body) => takeAds(kit, body, conf) },
+  exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts", "mkt_reels", "mkt_reel_cards", ...ADS_TABLES],
 };

@@ -28,6 +28,7 @@
     }
   },
   "desk": {"url": "https://desk.shortlist.ae/hooks/reels", "note": "Cards also go to the Desk (Marketing > Studio): pipeline/desk.py"},
+  "meta_ads": {"account": "1176799618229599", "note": "Shortlist – Ads (portfolio shortlist.consultancy). Read-only sync to the Desk, Marketing > Ads: pipeline/meta_ads.py, workflow meta-ads-sync.yml, key = secret ERP_META_ADS_TOKEN"},
   "publish": {
     "platforms": [
       "instagram",

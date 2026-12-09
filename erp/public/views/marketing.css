@@ -29,3 +29,7 @@
 .mk-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 14px; color: var(--mute); }
 .mk-crumbs a { color: inherit; text-decoration: underline; text-underline-offset: 3px; } .mk-crumbs a:hover { color: var(--navy); }
 .mk-crumbs [aria-current] { color: var(--ink); overflow-wrap: anywhere; } .mk-crumbs .sep { opacity: .6; }
+/* Marketing > Ads */
+.ad-cell { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+.ad-cell img { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--line); flex: none; }
+.ad-cell small { display: block; color: var(--mute); overflow-wrap: anywhere; }

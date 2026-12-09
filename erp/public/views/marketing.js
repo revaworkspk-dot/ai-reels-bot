@@ -4,6 +4,7 @@
 import { $, api, state, scoped, head, tiles, table, list, row, board, cardBtn, bars, facts, section, split, tag, etag, btn, ask, dialog, closeDialog, act, writer, can, note, day, when,
   money, label, today, setParams, entityField, toast, ENTITY } from "/ui.js";
 import { studioTab, crumbs } from "/views/marketing-studio.js";
+import { adsTab } from "/views/marketing-ads.js";
 
 if (!document.querySelector('link[href="/views/marketing.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/marketing.css" }));
 
@@ -184,6 +185,7 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
         { label: "Posts", get: (x) => String(by[x.id]?.posts ?? 0), num: true }, { label: "Leads", get: (x) => String(by[x.id]?.leads ?? 0), num: true }, { label: "Cost per lead", get: (x) => (by[x.id]?.cost_per_lead != null ? money(by[x.id].cost_per_lead, x.currency) : ""), num: true }],
         campaigns, { onRow: open, empty: "No campaigns yet. A campaign gives its posts one tracking link, so the leads it brings are counted." })];
   },
+  Ads: adsTab,
   Reports: async ({ params }) => {
     const days = +params.days || 90, r = await api("GET", scoped(`marketing-report?days=${days}`)), cur = (r.by_campaign[0]?.currency) || "AED";
     return [head("Reports", pick("days", [["30", "Last 30 days"], ["365", "Last year"]], String(params.days || ""), "Last 90 days")),
@@ -205,7 +207,9 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
     const edit = (s) => ask(`Settings: ${ENTITY[s.entity]}`, [{ key: "pillars", label: "Content pillars", type: "textarea", rows: 4, value: s.pillars.join("\n"), hint: "One per line" },
       { key: "voice", label: "Brand voice", type: "textarea", rows: 4, value: s.voice, hint: "How the AI should write" }, { key: "posts_per_week", label: "Posts a week", type: "number", value: s.posts_per_week, hint: "The Content planner fills the gap" },
       { key: "reel_channel", label: "Reels bot channel", value: s.reel_channel, hint: "The bot's channel folder, e.g. shortlist. Empty: no reels for this entity" },
-      { key: "banned_words", label: "Words never to use", type: "textarea", rows: 2, value: s.banned_words.join(", "), hint: s.fixed_rules.length ? `Always blocked as well: ${s.fixed_rules.join(", ")}` : "Separated by commas" }],
+      { key: "banned_words", label: "Words never to use", type: "textarea", rows: 2, value: s.banned_words.join(", "), hint: s.fixed_rules.length ? `Always blocked as well: ${s.fixed_rules.join(", ")}` : "Separated by commas" },
+      { key: "ads_monthly_budget", label: "Monthly ad budget", type: "number", value: s.ads_monthly_budget ?? "", hint: "The Ads guard warns at 80% and 100%. Empty: no warning" },
+      { key: "ads_target_cpl", label: "Target cost per result", type: "number", value: s.ads_target_cpl ?? "", hint: "Per lead or chat from an ad. The Ads guard flags ads far above it" }],
       (v) => api("POST", "marketing-settings", { ...v, entity: s.entity, posts_per_week: +v.posts_per_week || 0 }));
     const editCh = (x) => ask(x ? `Channel: ${PLATFORM[x.platform]}` : "New channel", [...(x ? [] : entityField()), ...(x ? [] : [{ key: "platform", label: "Platform", options: c.platforms.map((p) => ({ value: p, label: PLATFORM[p] || p })) }]),
       { key: "handle", label: "Account name", value: x?.handle, placeholder: "@account" }, { key: "url", label: "Page address", value: x?.url, placeholder: "https://" },
@@ -214,7 +218,8 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
       (v) => { const body = { ...v, connector: v.connector || null, url: v.url || null }; return x ? api("PATCH", `channels/${x.id}`, body) : api("POST", "channels", body); });
     return [head("Settings", b && btn("New channel", () => editCh(), "gold")),
       ...c.settings.filter((s) => !state.entity || s.entity === state.entity).map((s) => section(ENTITY[s.entity], facts([["Pillars", s.pillars.join(", ")], ["Brand voice", s.voice], ["Posts a week", String(s.posts_per_week)],
-        ["Reels bot channel", s.reel_channel || "Not set"], ["Words never to use", [...s.fixed_rules, ...s.banned_words].join(", ") || null]]), b && $("div", { className: "a" }, btn("Change", () => edit(s), "ghost small")))),
+        ["Reels bot channel", s.reel_channel || "Not set"], ["Words never to use", [...s.fixed_rules, ...s.banned_words].join(", ") || null],
+        ["Monthly ad budget", s.ads_monthly_budget != null ? money(s.ads_monthly_budget) : "Not set"], ["Target cost per result", s.ads_target_cpl != null ? money(s.ads_target_cpl) : "Not set"]]), b && $("div", { className: "a" }, btn("Change", () => edit(s), "ghost small")))),
       section("Channels", table([{ label: "Platform", get: (x) => PLATFORM[x.platform] || x.platform }, { label: "Entity", get: (x) => etag(x.entity) }, { label: "Account", get: (x) => x.handle || "" },
         { label: "Posts go out", get: (x) => (x.status === "connected" ? tag(c.connectors.find((k) => k.kind === x.connector)?.label || "Connected", "green") : x.status === "paused" ? tag("Paused", "late") : tag("By hand")) }],
         channels, { onRow: b ? editCh : null, empty: "No channels yet. List each account; without a connection its posts are copied and posted by hand." })),

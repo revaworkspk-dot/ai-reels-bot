@@ -226,13 +226,14 @@ export default {
         await store().whatsappIn(body);
         return new Response("ok");
       }
-      if (path === "/hooks/reels") { // the reels bot's cards (pipeline/desk.py). Open in Access (erp-deploy.yml); every call carries GitHub's signed identity token.
+      if (path === "/hooks/reels" || path === "/hooks/ads") { // our GitHub bots: the reels bot's cards (pipeline/desk.py) and the read-only Meta ads sync (pipeline/meta_ads.py).
+        // Open in Access (erp-deploy.yml); every call carries GitHub's signed identity token.
         if (request.method !== "POST") return new Response("Not supported", { status: 405 });
         if (+request.headers.get("content-length") > 512 * 1024) return new Response("Too large", { status: 413 });
         try { await verifyGithubToken((request.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), { audience: url.hostname, repository: env.GITHUB_REPO }); }
         catch { return new Response("Forbidden", { status: 401 }); }
         let body; try { body = JSON.parse(await request.text()); } catch { return new Response("Bad request", { status: 400 }); }
-        return after(await store().hook("reels", body));
+        return after(await store().hook(path.slice(7), body));
       }
       if (!url.pathname.startsWith("/api/")) {
         if (url.pathname === "/enter") { // the private test link: set the cookie, then drop the key from the address bar
