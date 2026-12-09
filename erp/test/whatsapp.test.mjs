@@ -517,3 +517,15 @@ test("WhatsApp: a bare 'Go ahead?' with no plan goes back to the AI; the plan co
   assert.match(body, /What I will do:\n1\. Call Sample Bank \(title: Call Sample Bank, due: \d{4}-\d{2}-\d{2}/);
   assert.equal(sql.all("SELECT COUNT(*) AS n FROM tasks")[0].n, 0);
 });
+
+test("client access to a company puts the person on it; a person on no company is refused", () => {
+  const s = clientSetup(), { call, owner, refuses, other, sql } = s;
+  const lone = call(owner, "POST", "individuals", { entity: "shortlist", name: "Sample Newcomer" }).record;
+  refuses(400, () => call(owner, "POST", `client-whatsapp/${lone.id}`, { phone: "+920000000077", access: "status", consent: true })); // on no company: would show nothing
+  const r = call(owner, "POST", `client-whatsapp/${lone.id}`, { phone: "+920000000077", access: "status", consent: true, client_id: other.id, roles: ["manager"] });
+  assert.equal(r.company, "Sample Other Co");
+  const link = sql.all("SELECT roles FROM client_people WHERE individual_id = ? AND client_id = ?", lone.id, other.id);
+  assert.equal(link.length, 1); assert.deepEqual(JSON.parse(link[0].roles), ["manager"]);
+  call(owner, "POST", `client-whatsapp/${lone.id}`, { phone: "+920000000077", access: "full", consent: true, client_id: other.id }); // already on it: no second link
+  assert.equal(sql.all("SELECT 1 FROM client_people WHERE individual_id = ?", lone.id).length, 1);
+});

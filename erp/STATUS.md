@@ -96,7 +96,9 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   options { label, do: { kind, title, payload } | task: {...} | later: days | close_dated }; not re-asked while open, answered
   within quiet_days, or put off ("ask me again", column `ask_again`). Renewals asks whether a licence 30 days out is being renewed;
   Collections asks what to do about an invoice a month late (final reminder, call, paid, later) instead of a third reminder.
-- WhatsApp to the Desk (8 Dec, built and tested with a stand-in for Meta; **waiting for the owners' Meta keys**, steps in
+- WhatsApp to the Desk (8 Dec; **LIVE on the UAE number since 9 Dec 2026**: production number in its own WhatsApp account, display
+  name "Shortlist Consultancy FZE", payment card added, system user "Desk" given the account; the deploy step "WhatsApp number check"
+  prints the number's state. Still to do: the 4 templates, business verification so the name shows, profile photo; steps in
   docs/go-live-keys.md "WhatsApp"). Plan, in order:
   1. Staff message the Desk's own WhatsApp number (text, photos, PDFs; voice notes read by Workers AI Whisper when the key allows it).
      The Desk finds the person by `users.phone` (Admin > Team > WhatsApp; full international number, one person each), works as them
@@ -128,6 +130,8 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
      shareholders and officers with passport / Emirates ID / visa details, beneficial owners, dates), list_documents / send_document (every
      file on their companies and those companies' people), and at "status" the work in progress and open invoices, at "full" make_request
      (a task). No PIN (owners). Never: passwords, logins, the vault, other clients. A role with an end date in the past gives no access.
+     Access only reaches companies the person is on: client.whatsapp takes client_id (+ roles) and puts them on that company in the
+     same step; access for a person on no company is refused (9 Dec, the first real plan left the link out).
      Files they send are kept on the person with a task to file them. Every copy sent is logged (event send-whatsapp on the file).
   7. Files on WhatsApp (9 Dec): reminder files go as documents; outside the 24 hours with the template `desk_document` (document header).
      "Send now" is due at once.

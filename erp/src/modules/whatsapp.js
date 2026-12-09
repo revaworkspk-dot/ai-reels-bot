@@ -15,10 +15,22 @@ function setClientAccess(kit, id, body) {
   if (phone && kit.sql.all("SELECT 1 FROM users WHERE phone = ? AND active = 1", phone).length) kit.fail(409, "That number belongs to a Desk user: staff use the Desk assistant, not client access");
   const other = phone && kit.sql.all("SELECT id, name FROM individuals WHERE wa_phone = ? AND id <> ? AND wa_access <> 'off'", phone, ind.id).find((o) => o.name.trim().toLowerCase() !== ind.name.trim().toLowerCase());
   if (other) kit.fail(409, `That number already gives access to ${other.name}`);
+  // 9 Dec: access only reaches companies the person is on, so the same step can put them on a company (client_id, roles)
+  let linked = null;
+  if (access !== "off" && body.client_id) {
+    const c = kit.sql.all("SELECT id, name, entity FROM clients WHERE id = ?", +body.client_id)[0];
+    if (!c || !kit.mine.includes(c.entity)) kit.fail(404, "No such client");
+    const on = kit.sql.all("SELECT id FROM client_people WHERE client_id = ? AND individual_id = ? AND (end_date IS NULL OR end_date >= ?)", c.id, ind.id, kit.now().slice(0, 10))[0];
+    if (!on) { const roles = (Array.isArray(body.roles) ? body.roles : body.role ? [body.role] : []).filter(Boolean);
+      kit.create("client-people", { client_id: c.id, individual_id: ind.id, name: ind.name, ...(roles.length ? { roles } : {}) }); }
+    linked = c.name;
+  }
+  const companies = kit.sql.all("SELECT COUNT(*) AS n FROM client_people WHERE individual_id = ? AND (end_date IS NULL OR end_date >= ?)", ind.id, kit.now().slice(0, 10))[0].n;
+  if (access !== "off" && !companies) kit.fail(400, `${ind.name} is not on any company yet, so WhatsApp access would show nothing: give client_id (and their role) to put them on the company`);
   const t = kit.now();
   kit.sql.run("UPDATE individuals SET wa_phone = ?, wa_access = ?, wa_consent_at = COALESCE(wa_consent_at, ?), wa_approved_by = ?, wa_approved_at = ?, updated_at = ? WHERE id = ?", phone, access, access !== "off" && body.consent ? t : null, kit.user.id, t, t, ind.id);
   kit.log("whatsapp-access", "individuals", ind.id, ind.entity, { wa_phone: ind.wa_phone, wa_access: ind.wa_access }, { wa_phone: phone, wa_access: access }, "clients");
-  return { individual_id: ind.id, name: ind.name, phone, access };
+  return { individual_id: ind.id, name: ind.name, phone, access, ...(linked ? { company: linked } : {}) };
 }
 const WA_ENV = ["WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"];
 
@@ -79,7 +91,7 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
   },
   executable: {
     "client.whatsapp": { area: "clients", auto: false, chat: true, label: "Give or remove a client contact's WhatsApp access to their companies (owners and managers asking in the chat or on WhatsApp: runs at once)",
-      payload: "{ individual_id (from GET /api/individuals?q=), phone (with country code), access: documents | status | full | off, consent: true when the person agreed }",
+      payload: "{ individual_id (from GET /api/individuals?q=), phone (with country code), access: documents | status | full | off, consent: true when the person agreed, client_id and roles: puts them on that company if they are not on it yet (access only covers companies they are on) }",
       run: (kit, p) => { // asked for in the chat: only an owner or manager may give access (9 Dec: owners command it on WhatsApp)
         if (p._asked_by) { const who = kit.sql.all("SELECT role FROM users WHERE id = ? AND active = 1", +p._asked_by)[0]; if (!who || !["owner", "manager"].includes(who.role)) kit.fail(403, "Only an owner or manager can give a client WhatsApp access"); }
         return { resource: "individuals", id: setClientAccess(kit, p.individual_id, p).individual_id }; } },
