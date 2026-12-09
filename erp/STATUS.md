@@ -253,6 +253,10 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
    (UAQ Free Trade Zone), Visa set. Meta monthly spending limit AED 1,500 (backstop; the Desk enforces its own cap). Concept agreed in chat:
    phase A read-only spend/results, B lead forms + WhatsApp ad leads into the CRM (+ Conversions API back), C create campaigns paused ->
    owner taps Go live, monthly cap per company, D guard rules + weekly AI suggestions. Nothing built yet.
+   Desk key ready (9 Dec): GitHub secret ERP_META_ADS_TOKEN = system user "Desk" token for app "Shortlist Desk" (992776946905599),
+   never expires, 28 scopes incl. ads_read, leads_retrieval, pages_manage_ads, Instagram + WhatsApp; NO ads_management /
+   ads_mcp_management (spending needs the owner's go, decision 135). Missing: pages_manage_posts, read_insights. Check any time with
+   workflow meta-check.yml (read-only). Not yet passed to the Desk Worker (erp-deploy.yml) - do that when phase A is built.
 
 ## Still to do
 All departments are done (sales, clients, marketing, accounts, client books, People/HR, vault). The Desk is secured (Cloudflare Access) and live.
