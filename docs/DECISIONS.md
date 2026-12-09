@@ -451,3 +451,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     provocative"; Meta rejects suggestive ads and UAE decency rules apply) - woman-led vs man-led vs place-led versions
     are A/B tested and the data decides. Layout code `pipeline/ad_layouts.py` (overlay / split / band); model test
     `ad-test.yml` (run 48366634061: 9 ads, ~2,580 credits; Seedream blocked - ElevenLabs needs to approve ByteDance models).
+    Same day: the owner wants ads to look "made in Photoshop, classical, real and grounded", not modern/AI - no pill
+    buttons or visible gradient fades; film grade on every photo (warm, muted, grain, vignette), hairline frame,
+    spaced-capitals kicker, headline with one italic word, a short paragraph, signature block (logo, site, WhatsApp).
+    Layouts `magazine` and `print` in ad_layouts.py. Photos briefed as 35mm film with quiet space for the text.

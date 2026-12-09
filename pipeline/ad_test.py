@@ -43,15 +43,21 @@ STYLE = (", realistic editorial photograph, bright natural daylight, premium and
 IDEAS = [
     {"id": "zone", "headline": "DMCC or mainland?", "sub": "Know which licence fits before you sign.",
      "cta": "Message us on WhatsApp", "backdrop": "DMCC",
+     "kicker": "Dubai · DMCC", "classic_headline": "DMCC or *mainland?*", "classic_cta": "Speak to our desk",
+     "body": "Two very different licences. One decides where you trade, who you hire and how you bank. Know which fits before you sign.",
      "prompt": "A focused international founder in her thirties at a light wooden desk in a bright modern Dubai office, "
                "floor-to-ceiling window behind her with the Dubai skyline softly out of focus, comparing two printed plans, "
                "warm morning light"},
     {"id": "move", "headline": "Moving your company to Dubai?",
      "sub": "Licence, visa and bank account, in the right order.", "cta": "Get your setup plan", "backdrop": "DUBAI",
+     "kicker": "Dubai · Company setup", "classic_headline": "Moving your company to *Dubai?*", "classic_cta": "Plan it with our desk",
+     "body": "Licence, visa and bank account depend on each other. Set them up in the right order from the first step.",
      "prompt": "Two business partners, one South Asian man and one European woman, walking through a sunlit modern office "
                "lobby in Dubai Internet City with palm trees visible outside, carrying laptop bags, confident and relaxed"},
     {"id": "visa", "headline": "A Golden Visa through your company?",
      "sub": "See what the rules ask of founders.", "cta": "Check if you qualify", "backdrop": "GOLDEN VISA",
+     "kicker": "UAE · Golden Visa", "classic_headline": "A *Golden Visa* through your company?", "classic_cta": "Check with our desk",
+     "body": "Founders and investors can qualify through the business they own. See what the rules ask for before you apply.",
      "prompt": "A Middle Eastern businessman in a light suit standing on a shaded terrace in Dubai Marina at golden hour, "
                "looking out over the water and towers, calm and thoughtful, shot from a slight angle"},
 ]
@@ -257,7 +263,10 @@ def relayout() -> int:
                 f = raws.get((m, idea["id"]))
                 if not f:
                     continue
-                ad = L.compose(f, idea, lay, out / f"{lay}_{idea['id']}_{m}.jpg")
+                use = idea
+                if lay in ("magazine", "print"):  # classical copy: italic accent, signature instead of a button
+                    use = {**idea, "headline": idea["classic_headline"], "cta": idea["classic_cta"]}
+                ad = L.compose(f, use, lay, out / f"{lay}_{idea['id']}_{m}.jpg")
                 img.paste(Image.open(ad).resize((tw, th), Image.LANCZOS), (x, head + r * (th + gap)))
         img.save(out / f"sheet-{lay}.jpg", quality=90)
     (out / "models.json").write_text(json.dumps(models))
@@ -271,7 +280,8 @@ def post_relayout() -> int:
     base = os.environ["ADS_BASE"]
     models = json.loads((OUT / "relayout" / "models.json").read_text())
     names = {"overlay": "1. Full photo, text on a navy fade", "split": "2. Photo on top, ivory panel",
-             "band": "3. Full photo, name as masthead, navy block", "left": "4. Full photo, text on the left over a soft fade"}
+             "band": "3. Full photo, name as masthead, navy block", "left": "4. Full photo, text on the left over a soft fade",
+             "magazine": "5. Classical magazine ad (film look, frame, signature)", "print": "6. Classical print page (framed photo on paper)"}
     lays = json.loads((OUT / "relayout" / "layouts.json").read_text())
     cols = " · ".join(f"{chr(65 + c)} = {MODELS[m][0]}" for c, m in enumerate(models))
     discord.post(content=("🖼️ **Static ads, new look** (no credits: the same photos re-laid). Website fonts, big headline, "

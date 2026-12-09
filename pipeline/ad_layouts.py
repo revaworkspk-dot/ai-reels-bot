@@ -6,6 +6,11 @@ big readable headline, the real Shortlist logo, and the entity the ad is about a
   split   - photo on top, ivory panel below with the backdrop word in sand behind a navy headline
   band    - full photo with the backdrop word as a masthead, headline in a solid navy block
   left    - full photo, a soft navy fade from the left edge, text in the left column (owner's ask, 9 Dec)
+  magazine - classical print ad: film-graded full photo, hairline frame, spaced-capitals kicker, headline with one
+             italic word, a short paragraph and a signature block (logo, site, WhatsApp) instead of a button
+  print    - classical print page: the photo framed on ivory paper, kicker, headline and copy set below it
+Classical ideas also carry: kicker, body, and *word* in the headline for the italic accent (owner, 9 Dec: "like an ad
+someone made in Photoshop, classical, real and grounded").
 
 compose(photo, idea, layout, out) -> out. idea: headline, sub, cta, backdrop (the entity name, may be "").
 """
@@ -18,14 +23,15 @@ FONTS = ROOT / "render" / "public" / "fonts"
 LOGOS = ROOT / "brand" / "shortlist" / "ads"
 W, H = 1080, 1350  # 4:5 feed ad
 PAD = 76
-LAYOUTS = ("overlay", "split", "band", "left")
+LAYOUTS = ("overlay", "split", "band", "left", "magazine", "print")
 
 NAVY, NAVY2, GOLD, GOLD_L, IVORY, SAND, INK = (15, 30, 61), (27, 45, 85), (176, 141, 87), (217, 190, 140), (251, 250, 247), (236, 232, 223), (34, 48, 77)
 
 
 def font(kind: str, size: int):
     from PIL import ImageFont
-    name = {"head": "bodoni-moda-latin-700-normal.woff2", "back": "bodoni-moda-latin-600-normal.woff2",
+    name = {"head": "bodoni-moda-latin-700-normal.woff2", "head_i": "bodoni-moda-latin-700-italic.woff2",
+            "kick": "hanken-grotesk-latin-600-normal.woff2", "back": "bodoni-moda-latin-600-normal.woff2",
             "text": "hanken-grotesk-latin-500-normal.woff2", "btn": "hanken-grotesk-latin-700-normal.woff2"}[kind]
     return ImageFont.truetype(str(FONTS / name), size)
 
@@ -202,9 +208,162 @@ def left(photo, idea: dict):
     return img
 
 
+# ---------- classical (magazine / print) ----------
+SIGN = "shortlist.ae  ·  WhatsApp +971 50 566 3645"
+
+
+def film(photo, strength: float = 1.0):
+    """Make a clean digital/AI picture read as photographed: warm muted grade, lifted blacks, soft vignette, grain."""
+    from PIL import Image, ImageChops, ImageEnhance, ImageFilter
+    im = photo.convert("RGB")
+    im = ImageEnhance.Color(im).enhance(1 - 0.16 * strength)
+    im = ImageEnhance.Contrast(im).enhance(1 - 0.08 * strength)
+    r, g, b = im.split()
+    r = r.point(lambda v: min(255, int(v * 1.03 + 6 * strength)))
+    g = g.point(lambda v: min(255, int(v * 1.0 + 4 * strength)))
+    b = b.point(lambda v: min(255, int(v * 0.93 + 8 * strength)))  # lifted, warm blacks
+    im = Image.merge("RGB", (r, g, b))
+    w, h = im.size
+    vig = Image.radial_gradient("L").resize((w, h)).point(lambda v: int(min(255, v * 1.25) * 0.42 * strength))
+    im = Image.composite(Image.new("RGB", (w, h), (20, 16, 12)), im, vig)
+    noise = Image.effect_noise((w // 2, h // 2), 34).resize((w, h)).filter(ImageFilter.GaussianBlur(0.6))
+    grain = Image.merge("RGB", (noise, noise, noise))
+    return ImageChops.overlay(im, Image.blend(Image.new("RGB", (w, h), (128, 128, 128)), grain, 0.22 * strength))
+
+
+def tracked(d, xy, text: str, f, fill, track: float = 0.22, anchor_right: bool = False) -> int:
+    """Spaced capitals (letter-spacing), the classical kicker. Returns the width."""
+    sp = f.size * track
+    width = int(sum(d.textlength(c, font=f) for c in text) + sp * (len(text) - 1))
+    x, y = xy
+    if anchor_right:
+        x -= width
+    for c in text:
+        d.text((x, y), c, font=f, fill=fill)
+        x += d.textlength(c, font=f) + sp
+    return width
+
+
+def rich_lines(d, text: str, size: int, width: int):
+    """Headline words with *italic* accents, wrapped: [[(word, font), ...], ...]."""
+    fn, fi = font("head", size), font("head_i", size)
+    words, ital = [], False
+    for w in text.split():
+        start, end = w.startswith("*"), w.endswith("*") or w.endswith("*?") or w.endswith("*.")
+        ital = ital or start
+        words.append((w.replace("*", ""), fi if ital else fn))
+        if end:
+            ital = False
+    sp = d.textlength(" ", font=fn)
+    lines, cur, cw = [], [], 0.0
+    for w, f in words:
+        ww = d.textlength(w, font=f)
+        if cur and cw + sp + ww > width:
+            lines.append(cur)
+            cur, cw = [], 0.0
+        cw += (sp if cur else 0) + ww
+        cur.append((w, f))
+    return lines + [cur] if cur else lines
+
+
+def fit_rich(d, text: str, width: int, start: int, low: int, max_lines: int):
+    size = start
+    while True:
+        lines = rich_lines(d, text, size, width)
+        if len(lines) <= max_lines or size <= low:
+            return size, lines
+        size -= 4
+
+
+def classic_block(d, x: int, y: int, idea: dict, width: int, ink, soft, accent, start: int, max_lines: int = 3,
+                  draw: bool = True) -> int:
+    """Kicker, headline (italic accent), short paragraph. Returns the y under it."""
+    kf = font("kick", 25)
+    if idea.get("kicker"):
+        if draw:
+            tracked(d, (x, y), idea["kicker"].upper(), kf, accent)
+        y += 62
+    size, lines = fit_rich(d, idea["headline"], width, start, 60, max_lines)
+    fn = font("head", size)
+    asc, desc = fn.getmetrics()
+    sp = d.textlength(" ", font=fn)
+    for k, ln in enumerate(lines):
+        if draw:
+            xx = x
+            for w, f in ln:
+                d.text((xx, y), w, font=f, fill=ink)
+                xx += d.textlength(w, font=f) + sp
+        y += int((asc + desc) * 0.86) if k < len(lines) - 1 else asc + desc
+    body = idea.get("body") or idea.get("sub")
+    if body:
+        bf = font("text", 33)
+        y += 26
+        for ln in wrap(d, body, bf, width):
+            if draw:
+                d.text((x, y), ln, font=bf, fill=soft)
+            y += 47
+    return y
+
+
+def signature(img, d, x0: int, x1: int, y: int, ink, rule, light: bool, cta: str = ""):
+    """Thin rule, then logo left and site + WhatsApp right (the classical ad's sign-off, no button)."""
+    d.line((x0, y, x1, y), fill=rule, width=2)
+    lg = logo(light, 200)
+    img.alpha_composite(lg, (x0, y + 30))
+    sf = font("kick", 22)
+    tracked(d, (x1, y + 30 + lg.height // 2 - 12), SIGN.upper(), sf, ink, track=0.12, anchor_right=True)
+    if cta:  # spaced capitals with a short rule under them (the fonts have no arrow glyph)
+        cf = font("kick", 24)
+        cw = tracked(d, (x1, y - 58), cta.upper(), cf, ink, track=0.16, anchor_right=True)
+        d.line((x1 - cw, y - 22, x1 - cw + 56, y - 22), fill=ink, width=2)
+
+
+def magazine(photo, idea: dict):
+    from PIL import Image, ImageDraw
+    img = film(cover(photo, W, H, bias=0.3)).convert("RGBA")
+    shade = Image.new("RGBA", (W, 1))
+    end = int(W * 0.95)
+    shade.putdata([(12, 14, 20, int(175 * max(0.0, 1 - x / end) ** 1.0)) for x in range(W)])  # light darkening, no visible edge
+    img.alpha_composite(shade.resize((W, H)), (0, 0))
+    bottom = Image.new("RGBA", (1, 360))
+    bottom.putdata([(12, 14, 20, int(170 * (y / 359) ** 1.4)) for y in range(360)])
+    img.alpha_composite(bottom.resize((W, 360)), (0, H - 360))
+    d = ImageDraw.Draw(img)
+    m = 34
+    d.rectangle((m, m, W - m, H - m), outline=(240, 230, 210, 200), width=2)  # hairline frame
+    x, col = PAD + 10, int(W * 0.56)
+    block = classic_block(d, 0, 0, idea, col, None, None, None, start=100, draw=False)
+    y = max(150, H - 250 - block)
+    classic_block(d, x, y, idea, col, (255, 255, 255), (236, 230, 218), GOLD_L, start=100)
+    signature(img, d, x, W - PAD - 10, H - 160, (236, 230, 218), (236, 230, 218, 150), True, idea.get("cta", ""))
+    return img
+
+
+def paper(w: int, h: int):
+    from PIL import Image, ImageFilter
+    base = Image.new("RGB", (w, h), (247, 243, 234))
+    n = Image.effect_noise((w, h), 18).filter(ImageFilter.GaussianBlur(0.8))
+    return Image.blend(base, Image.merge("RGB", (n, n, n)), 0.05).convert("RGBA")
+
+
+def print_page(photo, idea: dict):
+    from PIL import ImageDraw
+    img = paper(W, H)
+    m, ph = 64, 600
+    pic = film(cover(photo, W - 2 * m, ph, bias=0.3), 0.85).convert("RGBA")
+    img.alpha_composite(pic, (m, m))
+    d = ImageDraw.Draw(img)
+    d.rectangle((m - 12, m - 12, W - m + 12, m + ph + 12), outline=NAVY + (255,), width=2)  # fine border around the photo
+    x = m
+    under = classic_block(d, x, m + ph + 52, idea, W - 2 * m, NAVY, INK, GOLD, start=84, max_lines=2)
+    room = under < H - 130 - 76  # the call to action only when it does not crowd the copy
+    signature(img, d, m, W - m, H - 130, NAVY, NAVY + (110,), False, idea.get("cta", "") if room else "")
+    return img
+
+
 def compose(photo_path: Path, idea: dict, layout: str, out: Path) -> Path:
     from PIL import Image
     photo = Image.open(photo_path).convert("RGB")
-    img = {"overlay": overlay, "split": split, "band": band, "left": left}[layout](photo, idea)
+    img = {"overlay": overlay, "split": split, "band": band, "left": left, "magazine": magazine, "print": print_page}[layout](photo, idea)
     img.convert("RGB").save(out, quality=92)
     return out
