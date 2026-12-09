@@ -136,7 +136,13 @@ def main() -> int:
             with requests.Session() as s:
                 data = collect(s, token, account)
                 oidc = _oidc(urlparse(url).hostname or "")
-                codes = [s.post(url, json=b, headers={"Authorization": f"Bearer {oidc}"}, timeout=60).status_code for b in bodies(cid, data)]
+                codes = []
+                for b in bodies(cid, data):
+                    r = s.post(url, json=b, headers={"Authorization": f"Bearer {oidc}"}, timeout=60, allow_redirects=False)
+                    codes.append(r.status_code)
+                    if r.status_code != 200:  # who answered (the Desk's short error, or a sign-in redirect); never the body we sent
+                        where = r.headers.get("location", "")[:80] or (r.text or "")[:120].replace("\n", " ")
+                        print(f"[ads] {cid}: the Desk answered {r.status_code}: {where}")
             n = {k: sum(1 for i in data["items"] if i["level"] == k) for k in ("campaign", "adset", "ad")}
             print(f"[ads] {cid}: {n['campaign']} campaign(s), {n['adset']} ad set(s), {n['ad']} ad(s), {len(data['daily'])} day row(s) sent: HTTP {codes}")
             failed += any(c != 200 for c in codes)
