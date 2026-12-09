@@ -248,6 +248,11 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 6. A parallel-run comparison for the first quarter (Desk books against the current books); the client above AED 50m (full IFRS) moves last.
 7. Marketing (decision 134): reels studio BUILT 9 Dec (below). Next: static / video ad creatives, then Meta ads and spend.
    Later: connect the ATC reels bot to the ATC side of the Desk.
+   Meta ads setup (owner, 9 Dec): ad account "Shortlist – Ads", ID 1176799618229599, in business portfolio shortlist.consultancy
+   (business_id 2542745792797567; NOT the empty "Shortlist Consultancy" portfolio). AED, Dubai time, billed to Shortlist Consultancy FZE
+   (UAQ Free Trade Zone), Visa set. Meta monthly spending limit AED 1,500 (backstop; the Desk enforces its own cap). Concept agreed in chat:
+   phase A read-only spend/results, B lead forms + WhatsApp ad leads into the CRM (+ Conversions API back), C create campaigns paused ->
+   owner taps Go live, monthly cap per company, D guard rules + weekly AI suggestions. Nothing built yet.
 
 ## Still to do
 All departments are done (sales, clients, marketing, accounts, client books, People/HR, vault). The Desk is secured (Cloudflare Access) and live.
