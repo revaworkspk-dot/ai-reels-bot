@@ -23,7 +23,7 @@ FONTS = ROOT / "render" / "public" / "fonts"
 LOGOS = ROOT / "brand" / "shortlist" / "ads"
 W, H = 1080, 1350  # 4:5 feed ad
 PAD = 76
-LAYOUTS = ("overlay", "split", "band", "left", "magazine", "print")
+LAYOUTS = ("overlay", "split", "band", "left", "magazine", "print")  # + "cutout" (needs a cut-out building, ad_make.py)
 
 NAVY, NAVY2, GOLD, GOLD_L, IVORY, SAND, INK = (15, 30, 61), (27, 45, 85), (176, 141, 87), (217, 190, 140), (251, 250, 247), (236, 232, 223), (34, 48, 77)
 
@@ -440,10 +440,46 @@ def print_page(photo, idea: dict):
     return img
 
 
+def cutout_page(cut, idea: dict):
+    """Classical print page with a real building cut out (background removed) standing on the ivory paper, the
+    entity's name huge and faint behind it, a soft shadow at its base; kicker, headline, copy and signature below.
+    cut: RGBA cut-out of the building (owner, 9 Dec: "cut out just the building and use it")."""
+    from PIL import Image, ImageDraw, ImageFilter
+    img = paper(W, H)
+    m, top_h = 64, 640
+    probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    while top_h > 520 and classic_block(probe, 0, m + top_h + 40, idea, W - 2 * m, 0, 0, 0, start=84, max_lines=2,
+                                        draw=False) >= H - 130 - 76:
+        top_h -= 20
+    backdrop(img, idea.get("backdrop", "").upper(), (m - 10, m, W - m + 10, m + int(top_h * 0.62)), SAND, 255, anchor="mm")
+    rgb = film(cut.convert("RGB"), 0.7)
+    rgb.putalpha(cut.getchannel("A"))
+    box_w, box_h = W - 2 * m - 40, top_h - 40
+    s = min(box_w / rgb.width, box_h / rgb.height)
+    b = rgb.resize((max(1, int(rgb.width * s)), max(1, int(rgb.height * s))), Image.LANCZOS)
+    ground = m + top_h
+    bx, by = (W - b.width) // 2, ground - b.height
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse((bx + b.width * 0.08, ground - 16, bx + b.width * 0.92, ground + 16), fill=(40, 32, 20, 90))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(12)))
+    img.alpha_composite(b, (bx, by))
+    d = ImageDraw.Draw(img)
+    if idea.get("credit"):
+        d.text((W - m, ground + 14), idea["credit"], font=font("text", 17), fill=(120, 124, 135), anchor="ra")
+    under = classic_block(d, m, ground + 46, idea, W - 2 * m, NAVY, INK, GOLD, start=84, max_lines=2)
+    room = under < H - 130 - 76
+    signature(img, d, m, W - m, H - 130, NAVY, NAVY + (110,), False, idea.get("cta", "") if room else "")
+    return img
+
+
 def compose(photo_path: Path, idea: dict, layout: str, out: Path) -> Path | None:
     """Render one ad. If text would still cover a face (the photo has no free side for it), no ad is made (owner,
     9 Dec: no substitute ads) and None is returned. AUDIT[out.name] records faces, any text on a face, and skips."""
     from PIL import Image
+    if layout == "cutout":  # a background-free building: no faces, no crop
+        cutout_page(Image.open(photo_path).convert("RGBA"), idea).convert("RGB").save(out, quality=92)
+        AUDIT[out.name] = {"faces": 0, "text_on_face": 0, "skipped": False}
+        return out
     photo = Image.open(photo_path).convert("RGB")
     draw = {"overlay": overlay, "split": split, "band": band, "left": left, "magazine": magazine, "print": print_page}
 

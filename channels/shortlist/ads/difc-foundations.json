@@ -1,10 +1,26 @@
 {
   "id": "difc-foundations",
-  "notes": "Owner, 9 Dec 2026: an ad for a free consultation on DIFC foundations. Wording follows the website (wills-succession/will-or-foundation): a foundation is a legal entity with no shareholders that owns assets for the people you choose, run by a council under rules you set, assets kept together without probate. Shortlist is a corporate service provider, not a law firm: no legal-advice or outcome promises.",
-  "layout": "print",
+  "notes": "Owner, 9 Dec 2026: an ad for a free consultation on DIFC foundations. Wording follows the website (wills-succession/will-or-foundation): a foundation is a legal entity with no shareholders that owns assets for the people you choose, run by a council under rules you set, assets kept together without probate. Shortlist is a corporate service provider, not a law firm: no legal-advice or outcome promises. Owner, 9 Dec: real photo of the DIFC Gate building with the background removed (cut-out on the ivory page).",
+  "layout": "cutout",
   "kicker": "DIFC · Foundations",
   "headline": "Keep what your family built *together.*",
   "body": "A DIFC Foundation holds family assets for the people you choose, under rules you set. Your first consultation with our desk is free.",
   "cta": "Book your free consultation",
-  "photos": {"commons": ["DIFC Gate Building", "Dubai International Financial Centre", "DIFC Dubai"]}
+  "photos": {
+    "cutout": {
+      "query": "DIFC Gate building (The Gate, Dubai International Financial Centre)",
+      "commons": [
+        "The Gate DIFC",
+        "Gate building Dubai",
+        "The Gate Dubai International Financial Centre",
+        "DIFC Gate",
+        "Gate Village DIFC"
+      ]
+    },
+    "commons": [
+      "Dubai International Financial Centre",
+      "DIFC Dubai"
+    ]
+  },
+  "backdrop": "DIFC"
 }

@@ -33,7 +33,7 @@ def spec(ad: str) -> dict:
     return json.loads((Path(p["dir"]) / "ads" / f"{ad}.json").read_text())
 
 
-def commons(query: str, n: int = 12) -> list[dict]:
+def commons(query: str, n: int = 12, min_w: int = 1600) -> list[dict]:
     r = requests.get(API, headers=UA, timeout=30, params={
         "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrsearch": f"{query} filetype:bitmap",
         "gsrlimit": n, "prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": 2000})
@@ -43,7 +43,7 @@ def commons(query: str, n: int = 12) -> list[dict]:
         m = ii.get("extmetadata") or {}
         lic = (m.get("LicenseShortName") or {}).get("value", "").strip()
         artist = re.sub(r"<[^>]+>", "", (m.get("Artist") or {}).get("value", "")).strip() or "Unknown"
-        if not OK_LICENCE.match(lic) or ii.get("width", 0) < 1600:
+        if not OK_LICENCE.match(lic) or ii.get("width", 0) < min_w:
             continue
         out.append({"title": p["title"], "url": ii.get("thumburl") or ii["url"], "page": ii.get("descriptionurl", ""),
                     "licence": lic, "artist": artist[:60]})
@@ -60,7 +60,9 @@ def main() -> int:
     from pipeline import ad_layouts as L
     out.mkdir(parents=True, exist_ok=True)
     seen, made = set(), []
-    for q in s["photos"].get("commons", []):
+    if s["photos"].get("cutout"):
+        made = cutouts(s, out)
+    for q in ([] if s["photos"].get("cutout") else s["photos"].get("commons", [])):
         try:
             found = commons(q)
         except Exception as e:  # noqa: BLE001
@@ -82,6 +84,58 @@ def main() -> int:
             if f:
                 made.append({"file": f.name, **c})
     (out / "made.json").write_text(json.dumps(made, indent=1))
+    _sheet(made, out)
+    print(f"[ad] {ad}: {len(made)} ads made")
+    return 0 if made else 1
+
+
+def cutouts(s: dict, out: Path) -> list[dict]:
+    """Real photos of ONE building (spec.photos.cutout: query + commons searches): Claude checks each photo shows that
+    building, the background is removed, and only clean cut-outs make an ad (max 4)."""
+    from PIL import Image
+    from pipeline import ad_layouts as L
+    from pipeline.real_assets import cutout
+    spec_c = s["photos"]["cutout"]
+    seen, made, checks = set(), [], 0
+    for q in spec_c["commons"]:
+        try:
+            found = commons(q, n=15, min_w=1000)
+        except Exception as e:  # noqa: BLE001
+            print(f"[ad] commons '{q}' failed: {type(e).__name__}")
+            continue
+        print(f"[ad] commons '{q}': {len(found)} usable files")
+        for c in found:
+            if c["title"] in seen or len(made) >= 4 or checks >= 12:
+                continue
+            seen.add(c["title"])
+            r = requests.get(c["url"], headers=UA, timeout=60)
+            if r.status_code != 200:
+                continue
+            k = len(seen)
+            raw = out / f"source{k}.jpg"
+            Image.open(io.BytesIO(r.content)).convert("RGB").save(raw, quality=95)
+            checks += 1
+            try:
+                from pipeline import vision
+                ok, what = vision.check_photo(raw, spec_c["query"])
+            except Exception as e:  # noqa: BLE001
+                ok, what = True, f"check unavailable ({type(e).__name__})"
+            print(f"[ad] photo {k}: {'OK' if ok else 'REJECTED'} - {what}")
+            if not ok:
+                continue
+            p, clean = cutout(r.content, out / f"cut{k}")
+            print(f"[ad] photo {k}: cut-out {'clean' if clean else 'NOT clean - skipped'}")
+            if not clean:
+                continue
+            idea = {**s, "credit": f"Photo: {c['artist']} · {c['licence']} · Wikimedia Commons"}
+            f = L.compose(p, idea, "cutout", out / f"{s['id']}-{len(made) + 1}.jpg")
+            made.append({"file": f.name, "cutout": p.name, **c})
+    return made
+
+
+def _sheet(made: list[dict], out: Path) -> None:
+    from PIL import Image, ImageDraw
+    from pipeline import ad_layouts as L
     if made:  # contact sheet
         tw, th, gap = 432, 540, 14
         cols = min(3, len(made))
@@ -93,8 +147,6 @@ def main() -> int:
             sheet.paste(Image.open(out / m["file"]).resize((tw, th), Image.LANCZOS), (x, y))
             d.text((x, y - 34), str(k + 1), font=L.font("btn", 26), fill=L.NAVY)
         sheet.save(out / "sheet.jpg", quality=90)
-    print(f"[ad] {ad}: {len(made)} ads made")
-    return 0 if made else 1
 
 
 def post(s: dict, out: Path) -> int:
@@ -102,7 +154,7 @@ def post(s: dict, out: Path) -> int:
     made = json.loads((out / "made.json").read_text())
     base = os.environ["ADS_BASE"]
     lines = "\n".join(f"**{k + 1}.** {base}/{m['file']}  (photo: <{m['page']}>, {m['licence']})" for k, m in enumerate(made))
-    discord.post(content=(f"🖼️ **Ad: {s['id']}** - print layout, real licensed photos (no credits). "
+    discord.post(content=(f"🖼️ **Ad: {s['id']}** - {'real building cut out on the page' if s['photos'].get('cutout') else 'print layout'}, real licensed photos (no credits). "
                           f"Tell Claude the number you like.\n{lines}"),
                  embeds=[{"title": re.sub(r"\*", "", s["headline"]), "image": {"url": f"{base}/sheet.jpg"}, "color": discord.GREEN}])
     return 0
