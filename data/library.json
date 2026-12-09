@@ -13,6 +13,22 @@
    "used_in": [
     "47752806477"
    ]
+  },
+  {
+   "id": "6f118c40691c",
+   "kind": "music",
+   "path": "library/shared/music/6f118c40691c.mp3",
+   "text": "curious lo-fi electronic | Dubai brokerage setup: licence, then Trakheesi, then a card for every agent",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-09",
+   "run": "48328307622",
+   "used_in": [
+    "48328307622"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 40.1
   }
  ]
 }
