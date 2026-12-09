@@ -231,6 +231,8 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 5. Later, owners to decide (8 Dec: "no need to upgrade now"): Cloudflare Workers Paid (US$5/month) for email to any address
    (clients) and higher limits (requests, CPU time, subrequests). Until then reminders go to verified addresses only.
 6. A parallel-run comparison for the first quarter (Desk books against the current books); the client above AED 50m (full IFRS) moves last.
+7. Marketing (decision 134): Shortlist reels studio in the Desk, then static / video ad creatives, then Meta ads and spend.
+   Later: connect the ATC reels bot to the ATC side of the Desk. Needs GitHub secret DESK_DISPATCH_TOKEN (empty on 9 Dec).
 
 ## Still to do
 All departments are done (sales, clients, marketing, accounts, client books, People/HR, vault). The Desk is secured (Cloudflare Access) and live.

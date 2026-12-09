@@ -433,3 +433,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     judgment. "Talk to a person" shows on the first answer only ("agent" always works). Once the service, its key facts, a name and an email
     or call time are known, it marks the lead qualified: the deal moves to Qualified and the support list is alerted to take the chat.
     No prices are given (the site publishes none). Runs at medium effort (setting whatsapp.lead_effort).
+134. **Reels and ads in the Desk: Shortlist first, ATC later** (owners, 2026-12-09). The Shortlist reels bot (the engine with
+    `channels/shortlist/`) is brought into the Desk's Marketing department: a reels studio replacing the Discord cards, then static
+    and video ad creatives, then Meta ad placement and spend with approval. The ATC reels bot is connected later, to the ATC side of
+    the Desk, as its own bot channel (the Desk's `marketing.reel_channel` for atc stays empty until then; ATC wording rules apply).
