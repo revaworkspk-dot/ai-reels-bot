@@ -483,6 +483,7 @@ test("WhatsApp: the Desk sums up what it will do and waits for Yes; the files go
   assert.match(seen[0].messages[0].content.at(-1).text, /Yes, go ahead/);
   const q = wa.sent.at(-1); assert.equal(q.type, "interactive"); assert.equal(q.interactive.action.buttons[0].reply.title, "Yes, go ahead");
   assert.match(q.interactive.body.text, /1\. File the Sample Cab receipt \(AED 30\)[\s\S]*Go ahead\?/); // the summary sits above the buttons
+  assert.match(q.interactive.body.text, /What I will do:\n1\. File Receipt - Sample Cab: A receipt\./); // built from the held-back step itself
   // Yes: the same receipt is filed (the photo comes along from the first message)
   takeHook(sql, hook(tap(OWNER, "c:0", "Yes, go ahead")));
   const seen2 = [];
@@ -502,4 +503,17 @@ test("WhatsApp: the Desk sums up what it will do and waits for Yes; the files go
   const seen3 = [];
   await run(claude([[use("desk_api", { method: "GET", path: "/api/expenses", body: "" })]], seen3));
   assert.ok(!JSON.stringify(seen3[1].messages.at(-1).content).includes("Not done yet"));
+});
+
+test("WhatsApp: a bare 'Go ahead?' with no plan goes back to the AI; the plan comes from the held-back steps even when the AI writes nothing", async () => {
+  const s = setup(), { sql, wa, run, owner } = s;
+  takeHook(sql, hook(text(OWNER, "add a task to call Sample Bank tomorrow")));
+  const ask = use("offer_choices", { question: "Go ahead?", options: ["Yes, go ahead", "Change something", "Cancel"], multiple: false });
+  const task = use("desk_act", { entity: "shortlist", kind: "task.create", title: "Call Sample Bank", body: "", payload: JSON.stringify({ title: "Call Sample Bank", due: days(1), owner_id: owner.id }), confidence: 1, attachment: 0 });
+  let n = 0;
+  await run({ turn: async () => { n++; return { stop_reason: "tool_use", content: n === 1 ? [ask] : n === 2 ? [task] : [ask] }; } });
+  assert.equal(n, 3); // 1: bare question refused, 2: the task is held back, 3: asked again
+  const body = wa.sent.at(-1).interactive.body.text;
+  assert.match(body, /What I will do:\n1\. Call Sample Bank \(title: Call Sample Bank, due: \d{4}-\d{2}-\d{2}/);
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM tasks")[0].n, 0);
 });

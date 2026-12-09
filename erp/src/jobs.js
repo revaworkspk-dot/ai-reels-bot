@@ -154,7 +154,16 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     if (Object.keys(usage).length) tx((sql) => logUsage(sql, { user_id: userOf(sql)?.id, via: via || "chat", model, usage }));
     return { reply, ...(choices?.options?.length ? { choices } : {}), actions, steps, files: cat.attached.map((a) => ({ n: a.n, file_id: a.file_id, name: a.name })), usage: { ...usage, model, cost: Math.round(costOf(model, usage) * 10000) / 10000 } };
   };
-  const written = []; // everything the AI wrote along the way: a summary written before a question must reach the person with it (9 Dec)
+  const written = [], blocked = []; // what the AI wrote along the way, and the steps held back for a Yes: the summary is built from them (9 Dec)
+  /** One held-back step in plain words, from the call itself (not from the AI's prose), so the person sees exactly what Yes will do. */
+  const describe = (c) => {
+    const i = c.input || {}, p = (() => { try { return typeof i.payload === "string" ? JSON.parse(i.payload || "{}") : i.payload || {}; } catch { return {}; } })();
+    const vals = (o) => Object.entries(o || {}).filter(([k, v]) => !k.startsWith("_") && v != null && v !== "" && typeof v !== "object" && !/secret|password|pin/i.test(k)).slice(0, 8).map(([k, v]) => `${k.replace(/_/g, " ")}: ${String(v).slice(0, 80)}`).join(", ");
+    if (c.name === "desk_act") return `${i.title || i.kind}${vals(p) ? ` (${vals(p)})` : ""}`;
+    if (c.name === "file_document") return `File ${i.title || i.doc_type}${i.summary ? `: ${i.summary}` : ""}`;
+    const b = (() => { try { return JSON.parse(i.body || "{}"); } catch { return {}; } })(), what = String(i.path || "").split("?")[0].split("/").filter(Boolean).slice(1).join(" ").replace(/-/g, " ");
+    return `${i.method === "PATCH" ? "Change" : "Update"} ${what}${vals(b) ? ` (${vals(b)})` : ""}`;
+  };
   for (let turn = 0; turn < 40; turn++) { // decision 128: room for long jobs (many documents, many records) in one request
     let res;
     try { res = await ai.turn({ system, messages, tools, model: cat.model || undefined, effort: cat.effort }); addUsage(usage, res.usage); } catch (e) { return finish(ai.explain ? ai.explain(e) : "Something went wrong talking to Claude."); }
@@ -164,7 +173,15 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     const calls = res.content.filter((b) => b.type === "tool_use" && b.name !== "offer_choices");
     if (choice) { // run any other steps in the same answer, then show the question with its buttons and wait for the person
       for (const c of calls) { try { tool(c); } catch { /* reported by the next turn if it matters */ } }
-      const i = choice.input || {}, said = (confirm && !confirm.confirmed ? written : res.content.filter((b) => b.type === "text").map((b) => b.text.trim())).filter(Boolean).join("\n\n").trim();
+      const i = choice.input || {}, asking = confirm && !confirm.confirmed && (Array.isArray(i.options) ? i.options : []).some((o) => /^yes/i.test(String(o)));
+      if (asking && !blocked.length && !written.length) { // a bare "Go ahead?" with nothing to go ahead with: back to the AI
+        messages.push({ role: "assistant", content: res.content });
+        messages.push({ role: "user", content: [{ type: "tool_result", tool_use_id: choice.id, is_error: true, content: "Nothing to confirm yet: first try the steps (they are held back until Yes), or write the numbered summary, then ask again." },
+          ...calls.map((c) => ({ type: "tool_result", tool_use_id: c.id, content: "Not run." }))] });
+        continue;
+      }
+      const plan = asking && blocked.length ? `What I will do:\n${blocked.map((b, n) => `${n + 1}. ${b}`).join("\n")}` : "";
+      const said = [...(confirm && !confirm.confirmed ? written : res.content.filter((b) => b.type === "text").map((b) => b.text.trim())), plan].filter(Boolean).join("\n\n").trim();
       return finish([said, String(i.question || "Which one?")].filter(Boolean).join("\n\n"), { options: (Array.isArray(i.options) ? i.options : []).map((o) => String(o).slice(0, 160)).filter(Boolean).slice(0, 8), multiple: !!i.multiple });
     }
     if (res.stop_reason !== "tool_use" || !calls.length) return finish(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim() || "Done.");
@@ -190,7 +207,7 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
   }
   function tool(c) {
     const i = c.input || {};
-    if (confirm && !confirm.confirmed && changes(c)) throw new HttpError(409, CONFIRM_FIRST);
+    if (confirm && !confirm.confirmed && changes(c)) { const d = describe(c); if (!blocked.includes(d)) blocked.push(d); throw new HttpError(409, CONFIRM_FIRST); }
     if (c.name === "desk_act") return tx((sql) => { const u = userOf(sql);
       const { out: p, step } = chatStep(sql, u, { title: String(i.title || i.kind).slice(0, 200), entity: i.entity, via }, () => chatAct(sql, u, i, cat.attached, opts));
       if (step) steps.push(step);
