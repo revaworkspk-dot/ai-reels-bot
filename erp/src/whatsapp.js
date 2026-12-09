@@ -80,7 +80,7 @@ export function metaClient(env, fetchFn = fetch) {
   if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return null;
   const base = `https://graph.facebook.com/${env.WHATSAPP_API_VERSION || "v23.0"}`, auth = { authorization: `Bearer ${env.WHATSAPP_TOKEN}` };
   const call = async (url, init = {}) => {
-    const r = await fetchFn(url, { ...init, headers: { ...auth, ...(init.body ? { "content-type": "application/json" } : {}) } });
+    const r = await fetchFn(url, { ...init, headers: { ...auth, ...(typeof init.body === "string" ? { "content-type": "application/json" } : {}) } });
     if (!r.ok) { let e = {}; try { e = (await r.json()).error || {}; } catch { /* not JSON */ } throw new Error(`WhatsApp refused (${r.status}${e.code ? `, code ${e.code}` : ""}): ${String(e.message || r.statusText || "").slice(0, 200)}`); }
     return r;
   };
@@ -88,6 +88,11 @@ export function metaClient(env, fetchFn = fetch) {
     send: async (msg) => { const r = await call(`${base}/${env.WHATSAPP_PHONE_ID}/messages`, { method: "POST", body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", ...msg }) });
       return (await r.json()).messages?.[0]?.id || null; },
     read: async (id, typing = true) => { await call(`${base}/${env.WHATSAPP_PHONE_ID}/messages`, { method: "POST", body: JSON.stringify({ messaging_product: "whatsapp", status: "read", message_id: id, ...(typing ? { typing_indicator: { type: "text" } } : {}) }) }); }, // blue ticks + "typing…" (up to 25 s or until the reply)
+    /** Upload a file to Meta (for sending as a document or picture); returns the media id. */
+    upload: async ({ bytes, mime, name }) => {
+      const form = new FormData(); form.append("messaging_product", "whatsapp"); form.append("type", mime); form.append("file", new Blob([bytes], { type: mime }), name || "document");
+      return (await (await call(`${base}/${env.WHATSAPP_PHONE_ID}/media`, { method: "POST", body: form })).json()).id;
+    },
     media: async (id) => {
       const info = await (await call(`${base}/${encodeURIComponent(id)}`)).json();
       if (+info.file_size > 15 * 1024 * 1024) throw new Error("over 15 MB");
@@ -296,10 +301,26 @@ export function reminderPeople(sql, recipients) {
   for (const e of list) { const u = sql.all("SELECT * FROM users WHERE lower(email) = ? AND active = 1", e.toLowerCase())[0]; if (u?.phone) people.push(u); else missing.push(e); }
   return { people, missing };
 }
-export async function sendReminderWa({ tx, wa, r }) {
+/** A stored file as a WhatsApp message: pictures as pictures, everything else as a document with its file name. */
+export async function sendFile({ tx, wa, user, file, caption = "", ref_type = null, ref_id = null }) {
+  let wamid = null, error = null;
+  try {
+    const id = await wa.upload(file), image = /^image\/(jpe?g|png)$/.test(file.mime);
+    wamid = await wa.send({ to: user.phone, type: image ? "image" : "document", [image ? "image" : "document"]: { id, ...(image ? {} : { filename: cut(file.name || "document", 200) }), ...(caption ? { caption: cut(caption, 1000) } : {}) } });
+  } catch (e) { error = String(e?.message || e).slice(0, 400); }
+  tx((sql) => sql.run("INSERT INTO wa_out (user_id, phone, kind, ref_type, ref_id, summary, wamid, status, error, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)", user.id, user.phone, "file",
+    ref_type, ref_id, cut(file.name, 300), wamid, error ? "failed" : "sent", error, now(), now()));
+  return { ok: !error, error };
+}
+/** files = [{ name, mime, bytes }] (reminderFiles): sent as documents after the text. WhatsApp allows files only within the 24-hour window. */
+export async function sendReminderWa({ tx, wa, r, files = [] }) {
   const { people, missing } = tx((sql) => reminderPeople(sql, r.recipients)), results = missing.map((e) => ({ to: `WhatsApp ${e}`, ok: false, error: "no WhatsApp number on this person (Admin > Team)" }));
   const text = `⏰ ${r.title}${r.message && r.message !== r.title ? `\n\n${r.message}` : ""}`;
   for (const u of people) { const x = await notify({ tx, wa, user: u, kind: "reminder", ref_type: "reminder", ref_id: r.id, text, template: "reminder", values: [[r.title, r.message].filter(Boolean).join(": ")] });
-    results.push({ to: `WhatsApp ${u.name}`, ok: x.ok, error: x.error }); }
+    results.push({ to: `WhatsApp ${u.name}`, ok: x.ok, error: x.error });
+    if (!files.length || !x.ok) continue;
+    if (!tx((sql) => windowOpen(sql, u))) { results.push({ to: `WhatsApp ${u.name} (files)`, ok: false, error: `${files.length} file(s) not sent on WhatsApp: ${u.name} has not written to the Desk in the last 24 hours (WhatsApp's rule). They went by email if the reminder also goes by email.` }); continue; }
+    for (const f of files) { const y = await sendFile({ tx, wa, user: u, file: f, ref_type: "reminder", ref_id: r.id }); results.push({ to: `WhatsApp ${u.name}: ${f.name}`, ok: y.ok, error: y.error }); }
+  }
   return results;
 }

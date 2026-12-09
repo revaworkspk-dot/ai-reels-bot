@@ -359,3 +359,24 @@ test("text is answered 2 seconds after the last message, files after 6; 'typingâ
   await c.read("wamid.A");
   assert.deepEqual(calls[0], { messaging_product: "whatsapp", status: "read", message_id: "wamid.A", typing_indicator: { type: "text" } });
 });
+
+test("reminder files go on WhatsApp as documents inside the 24-hour window, and say why not outside it; 'send now' is due at once", async () => {
+  const s = setup(), { sql, tx, call, owner } = s, uploads = [];
+  const wa = { ...meta(), upload: async (f) => { uploads.push(f); return `media${uploads.length}`; } };
+  const pdf = { name: "Sample licence.pdf", mime: "application/pdf", bytes: new Uint8Array([37, 80, 68, 70]) };
+  const r = call(owner, "POST", "reminders", { entity: "shortlist", title: "Sample licence", at: `${days(1)}T09:00`, recipients: "sam@example.com", channel: "whatsapp" }).record;
+  const row = sql.all("SELECT * FROM reminders WHERE id = ?", r.id)[0];
+  let out = await sendReminderWa({ tx, wa, r: row, files: [pdf] }); // Sam has never written: template, no file
+  assert.equal(uploads.length, 0); assert.match(out.at(-1).error, /24 hours/);
+  takeHook(sql, hook(text(SAM, "hi")));
+  out = await sendReminderWa({ tx, wa, r: row, files: [pdf] });
+  assert.equal(uploads.length, 1);
+  const doc = wa.sent.at(-1);
+  assert.equal(doc.type, "document"); assert.equal(doc.document.id, "media1"); assert.equal(doc.document.filename, "Sample licence.pdf");
+  assert.ok(out.every((x) => x.ok));
+  // send_now: due straight away, not a minute later
+  const { dueReminders } = await import("../src/modules/reminders.js");
+  const k = s.sys(); const made = s.REGISTRY.EXEC["reminder.create"].run(k, { entity: "shortlist", title: "Now", recipients: ["sam@example.com"], send_now: true, channel: "whatsapp" });
+  assert.ok(dueReminders(sql).some((x) => x.id === made.id));
+  void call;
+});

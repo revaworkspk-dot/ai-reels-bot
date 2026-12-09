@@ -62,7 +62,7 @@ export class ErpStore extends DurableObject {
       return list;
     });
     for (const r of due) {
-      const results = r.channel === "email" ? [] : await sendReminderWa({ tx: this.tx, wa, r }), attachments = r.channel === "whatsapp" ? [] : this.tx((sql) => reminderFiles(sql, r, getBlob));
+      const attachments = this.tx((sql) => reminderFiles(sql, r, getBlob)), results = r.channel === "email" ? [] : await sendReminderWa({ tx: this.tx, wa, r, files: attachments }); // the files go on WhatsApp too (9 Dec)
       if (r.channel !== "whatsapp") for (const to of r.recipients.split(",").filter(Boolean)) {
         try { await this.env.SEND_EMAIL.send(new EmailMessage(from, to, newMime({ from, to, subject: r.title, text: reminderText(r), attachments }))); results.push({ to, ok: true }); }
         catch (e) { results.push({ to, ok: false, error: String(e?.message || e) }); }

@@ -81,11 +81,11 @@ test("Ask the Desk can show tap-to-answer choices and ends its turn there", asyn
   assert.deepEqual(out.choices, { options: ["Me (owner@example.com)", "Sam (sam@example.com)"], multiple: true });
 });
 
-test("send_now: a chat reminder for right away is due within a minute", () => {
+test("send_now: a chat reminder for right away is due at once", () => {
   const w = world();
   const r = w.REGISTRY.EXEC["reminder.create"].run(w.sys(), { entity: "shortlist", title: "Desk test", message: "Test", recipients: ["owner@example.com"], send_now: true });
-  assert.equal(r.sending, "within a minute");
-  assert.equal(dueReminders(w.sql, new Date(Date.now() + 2 * 6e4).toISOString()).length, 1);
+  assert.equal(r.sending, "now");
+  assert.equal(dueReminders(w.sql).length, 1); // due now, so the queue run straight after the request sends it
 });
 
 test("a reminder asked for in the chat belongs to the person: they list and cancel it", () => {

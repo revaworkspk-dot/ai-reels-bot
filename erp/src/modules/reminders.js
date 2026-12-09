@@ -93,7 +93,7 @@ const resources = {
     } },
 };
 
-const PAYLOAD = "{ title (the subject line), message (the email text; plain words), at (local date and time 'YYYY-MM-DDTHH:MM') or send_now: true (goes out within a minute; use it for 'now', a test, or 'send X an email'), files?: [Desk document ids to attach, up to 5] (find them with GET /api/files?ref_type=client&ref_id=<client id> or ?q=; a licence, passport, invoice...), tz: Asia/Dubai (default) | Asia/Karachi | UTC, " +
+const PAYLOAD = "{ title (the subject line), message (the email text; plain words), at (local date and time 'YYYY-MM-DDTHH:MM') or send_now: true (goes out straight away; use it for 'now', a test, or 'send X an email'), files?: [Desk document ids to attach, up to 5] (find them with GET /api/files?ref_type=client&ref_id=<client id> or ?q=; a licence, passport, invoice...) (by email they are attachments; on WhatsApp each goes as its own document, but WhatsApp allows files only to someone who wrote to the Desk in the last 24 hours: if not, say the file goes by email and offer channel both), tz: Asia/Dubai (default) | Asia/Karachi | UTC, " +
   "repeat: none | daily | weekdays | weekly | monthly | yearly, channel: email (default) | whatsapp | both (WhatsApp only to Desk people with a WhatsApp number; when the person asks by WhatsApp or says \"on WhatsApp\", use whatsapp), until? (YYYY-MM-DD, last date for repeats), recipients: [email addresses] (a Desk person's sign-in email from GET /api/users; the person asking is in GET /api/me), ref_type?, ref_id? }. " +
   "To send an existing reminder at once: POST /api/reminders/<id>/send-now. Needed: what, when and who. If any of them is missing or unclear, do not guess: call offer_choices with likely answers (e.g. for who: the person's own email, the people it concerns from GET /api/users, a client's email from their record; for when: tomorrow 9:00, Monday 9:00, a week before the date).";
 function make(kit, p, outside) {
@@ -101,12 +101,12 @@ function make(kit, p, outside) {
   if (list.some((e) => String(e).toLowerCase() === "me")) kit.fail(400, "Use the person's own email (GET /api/me), not \"me\"");
   if (!outside && outsiders(kit, cleanRecipients(kit, list)).length) kit.fail(400, "Some addresses are outside the Desk: use reminder.external (it waits for an owner's approval)");
   kit._outsideOk = !!outside;
-  const tz = p.tz || "Asia/Dubai", at = p.send_now ? toLocal(new Date(Date.now() + 6e4).toISOString(), tz) : p.at; // "now": the next minute, sent by the queue straight after
+  const tz = p.tz || "Asia/Dubai", at = p.send_now ? toLocal(new Date().toISOString(), tz) : p.at; // "now": due at once, sent by the queue straight after the request (9 Dec: was the next minute, so it waited for the 15-minute round)
   const { send_now, _asked_by, ...rest } = p;
   if (Array.isArray(rest.files)) rest.files = rest.files.join(",");
   try { const r = kit.create("reminders", { ...rest, tz, at, recipients: list.join(",") });
     if (_asked_by && kit.sql.all("SELECT 1 FROM users WHERE id = ?", +_asked_by).length) kit.sql.run("UPDATE reminders SET created_by = ? WHERE id = ?", +_asked_by, r.id); // the person who asked owns it
-    return { resource: "reminders", id: r.id, next: r.at, tz: r.tz, sending: send_now ? "within a minute" : undefined }; } finally { kit._outsideOk = false; }
+    return { resource: "reminders", id: r.id, next: r.at, tz: r.tz, sending: send_now ? "now" : undefined }; } finally { kit._outsideOk = false; }
 }
 const executable = {
   "reminder.create": { label: "Set a reminder (email or WhatsApp) for Desk people", auto: true, chat: true, payload: PAYLOAD, run: (kit, p) => make(kit, p, false) },
