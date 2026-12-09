@@ -490,7 +490,7 @@ test("WhatsApp: the Desk sums up what it will do and waits for Yes; the files go
   await run(claude([[receipt]], seen2));
   const yesTurn = seen2[0].messages.find((m) => m.role === "user" && Array.isArray(m.content) && m.content.some((c) => c.type === "image"));
   assert.ok(yesTurn, "the photo from the first message comes with the Yes");
-  assert.match(yesTurn.content.at(-1).text, /confirmed your summary/);
+  assert.match(yesTurn.content.at(-1).text, /confirmed your plan/);
   assert.equal(call(owner, "GET", "expenses").expenses[0].vendor, "Sample Cab");
   // Cancel: nothing runs
   takeHook(sql, hook(text(OWNER, "add a task to call Sample Bank")));
