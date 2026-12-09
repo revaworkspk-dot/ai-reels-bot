@@ -419,12 +419,19 @@ def paper(w: int, h: int):
 
 def print_page(photo, idea: dict):
     from PIL import ImageDraw
+    from PIL import Image
     img = paper(W, H)
     m, ph = 64, 600
+    probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    while ph > 500 and idea.get("cta") and classic_block(probe, 0, m + ph + 52, idea, W - 2 * m, 0, 0, 0, start=84,
+                                                          max_lines=2, draw=False) >= H - 130 - 76:
+        ph -= 20  # a smaller photo before dropping the call to action
     pic = film(cover(photo, W - 2 * m, ph, bias=0.3), 0.85).convert("RGBA")
     img.alpha_composite(pic, (m, m))
     d = ImageDraw.Draw(img)
     d.rectangle((m - 12, m - 12, W - m + 12, m + ph + 12), outline=NAVY + (255,), width=2)  # fine border around the photo
+    if idea.get("credit"):  # photo credit as the licence asks, small under the frame
+        d.text((W - m + 12, m + ph + 22), idea["credit"], font=font("text", 17), fill=(120, 124, 135), anchor="ra")
     x = m
     under = classic_block(d, x, m + ph + 52, idea, W - 2 * m, NAVY, INK, GOLD, start=84, max_lines=2)
     text_at((m, m + ph + 40, W - m, H - 40), offset=(m, m))

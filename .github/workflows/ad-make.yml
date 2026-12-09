@@ -1,0 +1,40 @@
+name: Make an ad
+
+# One static ad from channels/<channel>/ads/<ad>.json in the channel's ad look (pipeline/ad_make.py): real licensed
+# Wikimedia Commons photos, no ElevenLabs credits. One ad per photo (max 6), posted as a sheet to the channel's Discord.
+on:
+  workflow_dispatch:
+    inputs:
+      ad: {description: 'Ad id (file name in channels/<channel>/ads/, without .json)', required: true}
+      channel: {description: 'Channel profile', required: false, default: 'shortlist'}
+
+jobs:
+  ad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHANNEL: ${{ inputs.channel || 'shortlist' }}
+      AD: ${{ inputs.ad }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_NO_STAMP: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Channel profile (storage paths)
+        run: python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r pipeline/requirements.txt pillow numpy opencv-python-headless
+      - name: Make the ad
+        run: |
+          [[ "$AD" =~ ^[a-z0-9-]+$ ]] || { echo "bad ad id"; exit 1; }
+          python pipeline/ad_make.py "$AD"
+      - name: Upload + post to Discord
+        run: |
+          P="$R2_REELS/ads/$AD/${{ github.run_id }}"
+          scripts/publish-to-r2.sh "$P" work/ads/$AD/*.jpg
+          ADS_BASE="https://media.reva-works.com/$P" python pipeline/ad_make.py "$AD" --post
