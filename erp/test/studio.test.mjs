@@ -141,3 +141,22 @@ test("a post shows the AI's work on it: queued, then done, newest first; other e
   const ana = person("Ana", { areas: "marketing", entities: ["atc"] });
   assert.throws(() => call(ana, "GET", "marketing-jobs", undefined, { post: p.id }), /no longer exists/);
 });
+
+test("working now: a button press shows until the bot's next card arrives", () => {
+  const { owner, call, hook } = setup();
+  call(owner, "POST", "marketing-studio", { action: "scout", entity: "shortlist" });
+  assert.deepEqual(call(owner, "GET", "marketing-studio").working.map((w) => w.label), ["Find new topics"]);
+  hook({ channel: "shortlist", run_id: "300", inputs: { mode: "scout" }, events: [ev("topics", 300, { topics: [{ title: "Sample A" }] })] });
+  assert.equal(call(owner, "GET", "marketing-studio").working.length, 0);
+  const t = call(owner, "GET", "marketing-studio").topics[0];
+  call(owner, "POST", "marketing-studio", { card_id: t.id, action: "pick", args: { i: 0 } });
+  assert.equal(call(owner, "GET", "marketing-studio").working[0].label, "Picked: Sample A");
+  hook({ channel: "shortlist", run_id: "301", inputs: { scout_url: B + "300/scout.json", pick: "0" }, events: [ev("script", 301, { title: "Sample A" })] });
+  const s = call(owner, "GET", "marketing-studio"); assert.equal(s.working.length, 0);
+  const r = call(owner, "GET", `marketing-studio/${s.reels[0].id}`);
+  call(owner, "POST", "marketing-studio", { card_id: r.cards[0].id, action: "approve" });
+  const w = call(owner, "GET", `marketing-studio/${s.reels[0].id}`).working;
+  assert.equal(w.length, 1); assert.equal(w[0].reel_id, s.reels[0].id); assert.match(w[0].label, /voice preview/);
+  hook({ channel: "shortlist", run_id: "302", inputs: { script_url: B + "301/script.json" }, events: [ev("voice", 302, { audio: "voice_mix.mp3" })] });
+  assert.equal(call(owner, "GET", `marketing-studio/${s.reels[0].id}`).working.length, 0);
+});

@@ -80,9 +80,29 @@ export function take(kit, body, conf) {
 
 // ---------- reading ----------
 const shape = (kit, c) => ({ ...c, data: kit.parse(c.data, {}) || {}, inputs: undefined, acted: kit.parse(c.acted, []) || [] });
+/** What the bot was asked to do in the last two hours and has not answered yet (no newer card): shown as "working now". */
+export function working(kit, entities, thread = null) {
+  const since = new Date(Date.now() - 2 * 3600e3).toISOString(), out = [];
+  for (const o of kit.sql.all(`SELECT * FROM outbox WHERE kind = 'github.dispatch' AND area = 'marketing' AND entity IN (${marks(entities)}) AND created_at >= ? ORDER BY id DESC LIMIT 30`, ...entities, since)) {
+    const pay = kit.parse(o.payload, {}) || {}, inputs = pay.inputs || {}, wf = pay.workflow || "";
+    let th = null, answered = false;
+    if (o.ref_type === "reel-card") {
+      const card = kit.sql.all("SELECT * FROM mkt_reel_cards WHERE id = ?", o.ref_id)[0];
+      if (!card) continue;
+      if (card.stage === "topics") { const hit = (kit.parse(card.acted, []) || []).find((a) => a.what === `pick:${inputs.pick}` && a.reel); th = hit?.reel || null; answered = !!hit; }
+      else { th = card.thread; answered = wf === "set-cover.yml" ? o.status === "sent" : kit.sql.all("SELECT 1 FROM mkt_reel_cards WHERE channel = ? AND thread = ? AND created_at > ? LIMIT 1", card.channel, card.thread, o.created_at).length > 0; }
+    } else if (inputs.mode === "scout") answered = kit.sql.all("SELECT 1 FROM mkt_reel_cards WHERE stage = 'topics' AND entity = ? AND created_at > ? LIMIT 1", o.entity, o.created_at).length > 0;
+    else continue;
+    if (answered || (thread && th !== thread)) continue;
+    const reel = th && kit.sql.all("SELECT id FROM mkt_reels WHERE channel = ? AND thread = ?", inputs.channel || "", th)[0];
+    out.push({ id: o.id, entity: o.entity, label: String(o.title || "").replace(/^Reels bot: /, ""), at: o.created_at, status: o.status, error: o.error || null, workflow: wf, reel_id: reel?.id || null });
+  }
+  return out;
+}
+
 export function listReels(kit) {
   const sc = kit.scope;
-  return { reels: kit.sql.all(`SELECT * FROM mkt_reels WHERE entity IN (${marks(sc)}) ORDER BY updated_at DESC, id DESC LIMIT 60`, ...sc),
+  return { working: working(kit, sc), reels: kit.sql.all(`SELECT * FROM mkt_reels WHERE entity IN (${marks(sc)}) ORDER BY updated_at DESC, id DESC LIMIT 60`, ...sc),
     topics: kit.sql.all(`SELECT * FROM mkt_reel_cards WHERE stage = 'topics' AND entity IN (${marks(sc)}) ORDER BY id DESC LIMIT 3`, ...sc).map((c) => shape(kit, c)) };
 }
 export function oneReel(kit, id) {
@@ -96,7 +116,7 @@ export function oneReel(kit, id) {
     if (c.data.message) board.messages.push(c.data.message);
   }
   if (board) board.shots = Object.values(board.shots).sort((a, b) => a.n - b.n);
-  return { reel, cards, board };
+  return { reel, cards, board, working: working(kit, [reel.entity], reel.thread) };
 }
 
 // ---------- acting ----------

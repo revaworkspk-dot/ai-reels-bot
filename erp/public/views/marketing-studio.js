@@ -11,6 +11,20 @@ const STATUS = { published: ["Published", "green"], killed: ["Stopped", "late"],
 const stageTag = (r) => (STATUS[r.status] ? tag(...STATUS[r.status]) : tag(...(STAGE[r.stage] || [label(r.stage || ""), ""])));
 const fail = (e) => toast(e.message, "bad");
 let poll = null;
+const pillar = (k) => label(String(k || "").replace(/_/g, " "));
+const mins = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000)); return m < 1 ? "just now" : `${m} min so far`; };
+/** What the bot is doing for us right now; the page checks again every 20 seconds while anything is running. */
+function workingNow(items) {
+  if (!items.length) return null;
+  const box = section("Working now", ...items.map((w) => $("p", { className: w.status === "failed" ? "mk-flag" : "mk-busy", role: "status" },
+      w.status !== "failed" && $("span", { className: "mk-spin", ariaHidden: "true" }),
+      $("span", { textContent: w.status === "failed" ? `${w.label}: the bot could not be started (${w.error || "unknown error"}).`
+        : `${w.label}: ${w.status === "queued" ? "starting the bot" : "the bot is running"} (${mins(w.at)}). The next card appears here when its run ends; most take 3 to 15 minutes.` }),
+      w.reel_id && !location.hash.includes(`id=${w.reel_id}`) && btn("Open", () => setParams({ id: w.reel_id }), "ghost small"))),
+    $("p", { className: "note" }, "You can watch the runs on ", $("a", { href: "https://github.com/revaworkspk-dot/ai-reels-bot/actions/workflows/make-reel.yml", target: "_blank", rel: "noopener", textContent: "GitHub" }), "."));
+  if (items.some((w) => w.status !== "failed")) { clearTimeout(poll); poll = setTimeout(() => box.isConnected && state.refresh(), 20000); }
+  return box;
+}
 
 /** Press a card's button. */
 async function press(card_id, action, args = {}) {
@@ -18,7 +32,6 @@ async function press(card_id, action, args = {}) {
     const r = await api("POST", "marketing-studio", { card_id, action, args });
     toast(r.waiting ? "Waiting in Automation, Approvals for an owner or a manager." : `${r.done.label}. ${r.done.note ? r.done.note + " " : ""}The bot has been asked; the next card arrives when its run ends.`);
     await state.refresh();
-    clearTimeout(poll); poll = setTimeout(() => location.hash.includes("marketing/Studio") && state.refresh(), 120000);
   } catch (e) { fail(e); }
 }
 const b = (text, card, action, args, cls = "ghost small") => writer() && btn(text, () => press(card.id, action, args), cls);
@@ -96,7 +109,7 @@ async function reelPage(id) {
   const r = await api("GET", `marketing-studio/${id}`), reel = r.reel;
   reel._caption = [...r.cards].reverse().find((c) => c.stage === "caption")?.data.text || "";
   const cards = [...r.cards].reverse(); // newest first
-  return [head(clean(reel.title) || "Reel", btn("All reels", () => setParams({ id: "" }), "ghost"), btn("Refresh", () => state.refresh(), "ghost")),
+  return [head(clean(reel.title) || "Reel", btn("All reels", () => setParams({ id: "" }), "ghost"), btn("Refresh", () => state.refresh(), "ghost")), workingNow(r.working || []),
     facts([["Entity", ENTITY[reel.entity]], ["Where it is", stageTag(reel)], ["Updated", when(reel.updated_at)]]),
     r.board && boardView(r.board, reel.status !== "killed"),
     ...cards.map((c) => section(`${TITLE[c.stage] || label(c.stage)} · ${when(c.created_at)}${c.state === "done" && ["script", "voice"].includes(c.stage) ? " · earlier" : ""}`, ...cardBody(c, reel).flat().filter(Boolean), done(c)))];
@@ -111,8 +124,9 @@ export async function studioTab({ params }) {
   const picked = (i) => (t?.acted || []).find((a) => a.what === `pick:${i}`);
   return [head("Reels studio", writer() && btn("Find topics", scout, "gold"), btn("Refresh", () => state.refresh(), "ghost")),
     note("The reels bot's cards, with the same buttons as in Discord: pick a topic, approve the script, listen to the voice, check the pictures, publish. Each button starts the bot; the next card arrives when its run ends."),
+    workingNow(s.working || []),
     unset.length > 0 && note(`No reels bot is linked to ${unset.map((c) => ENTITY[c.entity]).join(" and ")} yet (Marketing, Settings).`),
-    t && section(`Topic ideas · ${when(t.created_at)}`, list((t.data.topics || []).map((x, i) => ({ ...x, i })), (x) => row(clean(x.title), [x.pillar && tag(clean(x.pillar)), x.score != null && `score ${x.score}`, clean(x.hook), x.why_now && clean(x.why_now)].filter(Boolean),
+    t && section(`Topic ideas · ${when(t.created_at)}`, list((t.data.topics || []).map((x, i) => ({ ...x, i })), (x) => row(clean(x.title), [x.pillar && tag(pillar(x.pillar)), " ", [x.score != null && `Score ${x.score}`, x.hook && `Hook: ${clean(x.hook)}`, x.why_now && clean(x.why_now)].filter(Boolean).join(" · ")],
       picked(x.i) ? tag("Picked", "green") : writer() && btn("Make this one", () => press(t.id, "pick", { i: x.i }), "gold small")), "No topics in this batch."),
       note("Picking writes and fact-checks the script (no voice credits yet).")),
     !t && note("No topic ideas yet. The bot sends its daily topics here, or ask now with Find topics."),
