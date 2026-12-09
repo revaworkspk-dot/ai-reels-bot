@@ -71,6 +71,44 @@ def check(cid: str, suffix: str) -> tuple[list[str], dict]:
     return out, seen
 
 
+SPENDS = {"ads_management", "ads_mcp_management"}  # scopes that can start paid ads (decision 135: discuss first)
+
+
+def check_ads(tok: str, account: str) -> list[str]:
+    """The Desk's ads key (ERP_META_ADS_TOKEN): expiry, scopes, and whether it can read the ad account. Never prints the key."""
+    out = ["### Desk ads key  (secret: ERP_META_ADS_TOKEN)"]
+    if not tok:
+        return out + ["➖ not set"]
+    me = get("me", tok, fields="id,name")
+    if "error" in me:
+        return out + [f"- ❌ key rejected by Meta: {me['error'].get('message', '')[:200]}"]
+    dbg = get("debug_token", tok, input_token=tok).get("data") or {}
+    exp = dbg.get("expires_at")
+    when = "never" if exp == 0 else datetime.fromtimestamp(exp, timezone.utc).strftime("%Y-%m-%d %H:%M UTC") if exp else "unknown"
+    scopes = sorted(dbg.get("scopes") or [])
+    out.append(f"- key belongs to: **{me.get('name')}** ({me.get('id')}) · expires: **{when}**")
+    out.append(f"- permissions ({len(scopes)}): {', '.join(scopes) or 'none listed'}")
+    spend = SPENDS & set(scopes)
+    out.append(f"- ⚠️ can SPEND money: {', '.join(sorted(spend))}" if spend else "- ✅ cannot start paid ads (no ads_management)")
+    for need in ("ads_read", "leads_retrieval"):
+        if need not in scopes:
+            out.append(f"- ❌ missing {need}")
+    acc = get(f"act_{account}", tok, fields="name,currency,timezone_name,account_status,spend_cap,amount_spent")
+    if "error" in acc:
+        out.append(f"- ❌ ad account {account}: {acc['error'].get('message', '')[:200]}")
+    else:
+        out.append(f"- ✅ ad account {account} = **{acc.get('name')}** · {acc.get('currency')} · {acc.get('timezone_name')} · "
+                   f"status {acc.get('account_status')} · spent so far {acc.get('amount_spent')} (minor units)")
+    pages = get("me/accounts", tok, fields="name,instagram_business_account{username}")
+    if "error" in pages:
+        out.append(f"- ❌ pages: {pages['error'].get('message', '')[:160]}")
+    else:
+        for pg in pages.get("data") or []:
+            ig = (pg.get("instagram_business_account") or {}).get("username")
+            out.append(f"- page **{pg.get('name')}** · Instagram: {('@' + ig) if ig else 'none'}")
+    return out
+
+
 def main() -> int:
     lines, used = ["## Meta keys check (read-only)", ""], {}
     for cid in profile.list_channels():
@@ -84,7 +122,8 @@ def main() -> int:
         for c2, k2, v2 in ids[i + 1:]:
             if c1 != c2 and k1 == k2 and v1 == v2:
                 clash.append(f"- ❌ {c1} and {c2} use the same {k1} ({v1}) - their posts would go to the same account")
-    lines += ["### Cross-check"] + (clash or ["- ✅ no two channels share a page or Instagram account"])
+    lines += ["### Cross-check"] + (clash or ["- ✅ no two channels share a page or Instagram account"]) + [""]
+    lines += check_ads(os.environ.get("ERP_META_ADS_TOKEN", ""), os.environ.get("META_AD_ACCOUNT_SHORTLIST", "1176799618229599"))
     md = "\n".join(lines) + "\n"
     print(md)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
