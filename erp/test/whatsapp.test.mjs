@@ -360,23 +360,99 @@ test("text is answered 2 seconds after the last message, files after 6; 'typingâ
   assert.deepEqual(calls[0], { messaging_product: "whatsapp", status: "read", message_id: "wamid.A", typing_indicator: { type: "text" } });
 });
 
-test("reminder files go on WhatsApp as documents inside the 24-hour window, and say why not outside it; 'send now' is due at once", async () => {
+test("reminder files go on WhatsApp: plain documents inside the 24-hour window, the desk_document template outside it; 'send now' is due at once", async () => {
   const s = setup(), { sql, tx, call, owner } = s, uploads = [];
   const wa = { ...meta(), upload: async (f) => { uploads.push(f); return `media${uploads.length}`; } };
   const pdf = { name: "Sample licence.pdf", mime: "application/pdf", bytes: new Uint8Array([37, 80, 68, 70]) };
   const r = call(owner, "POST", "reminders", { entity: "shortlist", title: "Sample licence", at: `${days(1)}T09:00`, recipients: "sam@example.com", channel: "whatsapp" }).record;
   const row = sql.all("SELECT * FROM reminders WHERE id = ?", r.id)[0];
-  let out = await sendReminderWa({ tx, wa, r: row, files: [pdf] }); // Sam has never written: template, no file
-  assert.equal(uploads.length, 0); assert.match(out.at(-1).error, /24 hours/);
+  let out = await sendReminderWa({ tx, wa, r: row, files: [pdf] }); // Sam has never written: the reminder template, then the file inside the desk_document template
+  assert.equal(uploads.length, 1);
+  const t = wa.sent.at(-1);
+  assert.equal(t.type, "template"); assert.equal(t.template.name, "desk_document");
+  assert.deepEqual(t.template.components[0], { type: "header", parameters: [{ type: "document", document: { id: "media1", filename: "Sample licence.pdf" } }] });
+  assert.ok(out.every((x) => x.ok));
   takeHook(sql, hook(text(SAM, "hi")));
   out = await sendReminderWa({ tx, wa, r: row, files: [pdf] });
-  assert.equal(uploads.length, 1);
+  assert.equal(uploads.length, 2);
   const doc = wa.sent.at(-1);
-  assert.equal(doc.type, "document"); assert.equal(doc.document.id, "media1"); assert.equal(doc.document.filename, "Sample licence.pdf");
+  assert.equal(doc.type, "document"); assert.equal(doc.document.id, "media2"); assert.equal(doc.document.filename, "Sample licence.pdf");
   assert.ok(out.every((x) => x.ok));
   // send_now: due straight away, not a minute later
   const { dueReminders } = await import("../src/modules/reminders.js");
   const k = s.sys(); const made = s.REGISTRY.EXEC["reminder.create"].run(k, { entity: "shortlist", title: "Now", recipients: ["sam@example.com"], send_now: true, channel: "whatsapp" });
   assert.ok(dueReminders(sql).some((x) => x.id === made.id));
   void call;
+});
+
+// ---------- clients: approved contacts see their own companies, nothing else ----------
+const CLIENT = "971500000555"; // a sample number
+function clientSetup() {
+  const s = leadSetup(), { call, owner, sql } = s;
+  const mine = call(owner, "POST", "clients", { entity: "shortlist", name: "Sample Alpha FZ-LLC", licence_no: "L-100", licence_expiry: days(40) }).record;
+  const second = call(owner, "POST", "clients", { entity: "shortlist", name: "Sample Beta LLC", licence_no: "L-200" }).record;
+  const other = call(owner, "POST", "clients", { entity: "shortlist", name: "Sample Other Co", licence_no: "L-999" }).record;
+  const me = call(owner, "POST", "client-people", { client_id: mine.id, name: "Sample Client", role: "shareholder", share_pct: 60, passport_no: "P-1" }).record;
+  call(owner, "POST", "client-people", { client_id: mine.id, name: "Sample Partner", role: "shareholder", share_pct: 40, passport_no: "P-2" });
+  call(owner, "POST", "client-people", { client_id: second.id, name: "Sample Client", role: "manager", passport_no: "P-1" });
+  call(owner, "POST", "client-people", { client_id: other.id, name: "Sample Stranger", role: "shareholder", share_pct: 100, passport_no: "P-9" });
+  const k = s.sys(), file = (name, ref_type, ref_id, kind) => { const b = k.blob.put(new Uint8Array([37, 80, 68, 70, 1]), { mime: "application/pdf", name }); return k.create("files", { entity: "shortlist", name, blob_id: b.id, kind, ref_type, ref_id, status: "filed" }); };
+  const partner = sql.all("SELECT individual_id FROM client_people WHERE name = 'Sample Partner'")[0].individual_id, stranger = sql.all("SELECT individual_id FROM client_people WHERE name = 'Sample Stranger'")[0].individual_id;
+  const f = { licence: file("Alpha licence.pdf", "client", mine.id, "trade_licence"), partnerPassport: file("Partner passport.pdf", "individual", partner, "passport"),
+    otherLicence: file("Other licence.pdf", "client", other.id, "trade_licence"), strangerPassport: file("Stranger passport.pdf", "individual", stranger, "passport") };
+  const uploads = []; s.wa.upload = async (x) => { uploads.push(x); return `media${uploads.length}`; };
+  return { ...s, mine, second, other, ind: me.individual_id, f, uploads };
+}
+const cHook = (...msgs) => { const h = hook(...msgs); h.entry[0].changes[0].value.contacts = [{ wa_id: CLIENT, profile: { name: "Sample Client" } }]; return h; };
+
+test("client access: owners and managers approve a number with consent; staff cannot; a staff number is refused", () => {
+  const s = clientSetup(), { call, owner, sam, ind, refuses } = s;
+  refuses(403, () => call(sam, "POST", `client-whatsapp/${ind}`, { phone: `+${CLIENT}`, access: "documents", consent: true }));
+  refuses(400, () => call(owner, "POST", `client-whatsapp/${ind}`, { phone: `+${CLIENT}`, access: "documents" })); // no consent
+  refuses(409, () => call(owner, "POST", `client-whatsapp/${ind}`, { phone: `+${SAM}`, access: "documents", consent: true })); // Sam's number
+  const r = call(owner, "POST", `client-whatsapp/${ind}`, { phone: `+${CLIENT}`, access: "full", consent: true });
+  assert.equal(r.phone, CLIENT); assert.equal(r.access, "full");
+  assert.ok(call(owner, "GET", "events", undefined, { resource: "individuals" }).events.some((e) => e.action === "whatsapp-access"));
+});
+
+test("an approved client sees only their own companies: details with shareholders and IDs, every document on them, sent as files; other clients never", async () => {
+  const s = clientSetup(), { sql, call, owner, ind, wa, f, mine, second, other, uploads } = s, seen = [];
+  call(owner, "POST", `client-whatsapp/${ind}`, { phone: `+${CLIENT}`, access: "documents", consent: true });
+  takeHook(sql, cHook(text(CLIENT, "send me the Alpha licence and my partner's passport")));
+  const lead = sql.all("SELECT * FROM wa_leads WHERE phone = ?", CLIENT)[0];
+  assert.equal(lead.kind, "client"); assert.equal(lead.deal_id, null);
+  const results = [];
+  const ai = { model: "x", turn: async (req) => { seen.push(JSON.parse(JSON.stringify(req)));
+    const n = seen.length, last = req.messages.at(-1).content; if (Array.isArray(last)) results.push(...last.map((b) => JSON.parse(b.content)));
+    if (n === 1) return { stop_reason: "tool_use", content: [use("my_companies", {}), use("company_details", { company_id: other.id }), use("company_details", { company_id: mine.id }), use("list_documents", { company_id: 0 })], usage: {} };
+    if (n === 2) return { stop_reason: "tool_use", content: [use("send_document", { file_id: f.licence.id }), use("send_document", { file_id: f.partnerPassport.id }), use("send_document", { file_id: f.otherLicence.id }), use("send_document", { file_id: f.strangerPassport.id })], usage: {} };
+    return { stop_reason: "end_turn", content: [{ type: "text", text: "Sent." }], usage: {} }; } };
+  await s.runL(ai);
+  assert.deepEqual(seen[0].tools.map((t) => t.name).sort(), ["company_details", "hand_to_human", "list_documents", "my_companies", "send_document"]); // no requests at "documents"; never the Desk's tools
+  const [companies, otherCo, alpha, docs] = results.slice(0, 4), sends = results.slice(4, 8);
+  assert.deepEqual(companies.map((c) => c.name).sort(), ["Sample Alpha FZ-LLC", "Sample Beta LLC"]);
+  assert.match(otherCo.error, /not one of yours/);
+  assert.equal(alpha.company.licence_no, "L-100");
+  assert.deepEqual(alpha.shareholders_and_officers.map((p) => [p.name, p.share_pct, p.passport_no]), [["Sample Client", 60, "P-1"], ["Sample Partner", 40, "P-2"]]); // owners' choice: ID details flow
+  assert.deepEqual(docs.map((d) => d.name).sort(), ["Alpha licence.pdf", "Partner passport.pdf"]);
+  assert.deepEqual(sends.map((x) => x.sent || "refused"), ["Alpha licence.pdf", "Partner passport.pdf", "refused", "refused"]);
+  assert.equal(uploads.length, 2);
+  assert.deepEqual(wa.sent.filter((m) => m.type === "document").map((m) => [m.to, m.document.filename]), [[CLIENT, "Alpha licence.pdf"], [CLIENT, "Partner passport.pdf"]]);
+  assert.match(seen[0].system, /Never give passwords/);
+  assert.ok(call(owner, "GET", "events", undefined, { resource: "files" }).events.some((e) => e.action === "send-whatsapp"));
+  void second;
+});
+
+test("full access adds requests as tasks; taking access away turns the number back into an ordinary lead", async () => {
+  const s = clientSetup(), { sql, call, owner, ind, mine } = s;
+  call(owner, "POST", `client-whatsapp/${ind}`, { phone: `+${CLIENT}`, access: "full", consent: true });
+  takeHook(sql, cHook(text(CLIENT, "please renew the Alpha licence")));
+  await s.runL(talk([[use("make_request", { company_id: mine.id, request: "Renew the licence" })]]));
+  assert.ok(call(owner, "GET", "tasks").tasks.some((t) => /WhatsApp request from Sample Client \(Sample Alpha FZ-LLC\): Renew the licence/.test(t.title)));
+  call(owner, "POST", `client-whatsapp/${ind}`, { access: "off" });
+  takeHook(sql, cHook(text(CLIENT, "hello again")));
+  const seen = [];
+  await s.runL(talk([], seen));
+  assert.equal(sql.all("SELECT kind FROM wa_leads WHERE phone = ?", CLIENT)[0].kind, "lead");
+  assert.deepEqual(seen[0].tools.map((t) => t.name), ["save_lead", "hand_to_human"]);
 });

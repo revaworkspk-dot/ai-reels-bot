@@ -159,7 +159,7 @@ const whatsappTab = async ({ params }) => {
         w && l.mode === "human" && (mine || boss) && btn("Give back to the AI", act(() => api("POST", `wa-leads/${l.id}/release`, {})), "ghost"),
         w && btn("Reply", () => ask(`Reply to ${l.name || "the lead"} on WhatsApp`, [{ key: "text", label: l.window_open ? "Message" : "More than 24 hours since they wrote: WhatsApp will refuse a normal message. Call them instead.", type: "textarea", required: true }],
           async (v) => { await api("POST", `wa-leads/${l.id}/reply`, { text: v.text }); toast("Sending."); }))),
-      $("p", {}, etag(l.entity), tag(MODE[l.mode][0], MODE[l.mode][1]), l.owner_name && tag(`taken by ${l.owner_name}`), l.handoff_reason && l.mode === "human" && tag(`why: ${l.handoff_reason}`), tag(l.source || "whatsapp")),
+      $("p", {}, etag(l.entity), l.kind === "client" && tag("client: own companies only"), tag(MODE[l.mode][0], MODE[l.mode][1]), l.owner_name && tag(`taken by ${l.owner_name}`), l.handoff_reason && l.mode === "human" && tag(`why: ${l.handoff_reason}`), tag(l.source || "whatsapp")),
       l.deal && note(`Sales record ${l.deal.ref}: ${l.deal.title} (${l.deal.stage}).`), l.deal && $("a", { href: `#/sales/Pipeline?pipeline=${l.deal.pipeline}&deal=${l.deal.id}`, textContent: "Open the sales record" }),
       section("Chat", $("div", { className: "chatlog" }, ...got.messages.map(bubble)))];
   }
@@ -174,7 +174,7 @@ const whatsappTab = async ({ params }) => {
     note("People who are not Desk staff and write to the Desk's WhatsApp number (from the website button or an ad) are leads. The AI answers them at once, finds out what they need and keeps each one in the Sales pipeline. Every answer has a \"Talk to a person\" button: then the AI stops and everyone on the support list gets a WhatsApp alert. Take a chat here, or tap \"I'll take it\" on the alert and reply on WhatsApp as \"#12 your message\"."),
     tiles([{ label: "Waiting for a person", value: String(waiting.length), tone: waiting.length ? "late" : "" }, { label: "AI answering", value: String(leads.filter((l) => l.mode === "ai").length) },
       { label: "Support list", value: String(support.length), hint: support.length ? withPhone.filter((p) => support.includes(p.id)).map((p) => p.name).join(", ") : "nobody yet: add people (owner)", tone: support.length ? "" : "late" }]),
-    list(leads, (l) => row(`${l.name || "Lead"} (+${l.phone})`, [etag(l.entity), tag(MODE[l.mode][0], MODE[l.mode][1]), l.owner_name && tag(l.owner_name), l.handoff_reason && l.mode === "human" && !l.owner_id && tag(`waiting: ${l.handoff_reason}`, "late"),
+    list(leads, (l) => row(`${l.name || "Lead"} (+${l.phone})`, [etag(l.entity), l.kind === "client" && tag("client"), tag(MODE[l.mode][0], MODE[l.mode][1]), l.owner_name && tag(l.owner_name), l.handoff_reason && l.mode === "human" && !l.owner_id && tag(`waiting: ${l.handoff_reason}`, "late"),
       `${l.source || "whatsapp"} · ${when(l.updated_at)}${l.last_text ? ` · ${l.last_text.slice(0, 80)}` : ""}`], [btn("Open", () => setParams({ id: l.id }), "small")]),
       "No WhatsApp leads yet. Once WhatsApp is connected, put a WhatsApp button on the website (wa.me link to the Desk number with \"(ref:web)\" in the text) or run click-to-WhatsApp ads.")];
 };

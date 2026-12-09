@@ -420,3 +420,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     for staff and leads. The AI sales agent replies to leads by itself, without approval per message (an exception to decision 128's
     approval rule, chosen by the owners); firm prices and quotes still go to a person. Every answer has "Talk to a person"; asking for
     one alerts everyone on the support list by WhatsApp, and staff take over in the Desk or by WhatsApp. "Stop" ends all messages.
+132. **Clients get WhatsApp access to their own companies** (owners, 2026-12-09). An owner or manager approves a client contact's WhatsApp
+    number on their People record, with the person's consent and a level (documents / status / full). From that number they can ask about
+    every company they are on and receive everything kept on it: licence details, shareholders, beneficial owners, passports, visas,
+    Emirates IDs and copies of every document ("all documents can flow freely and information related to them as well"). No PIN.
+    Passwords, logins and the vault are never available. The Shortlist owner emails stay the central sign-in for the Desk itself.
+    Also: a "desk_document" template so the Desk can send files outside WhatsApp's 24-hour window (option 2).

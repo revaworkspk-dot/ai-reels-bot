@@ -122,6 +122,15 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
      advice for their own case, upset people and an ATC wording-rule hit go to a person; "stop" ends all messages (reply blocked).
      What the AI knows: setting `whatsapp.lead_brief.<entity>` (Sales > WhatsApp > What the AI says), defaults in leads.js.
      Not built yet: the WhatsApp button on shortlist.ae / atc.shortlist.ae (needs the number), proactive messages to leads (templates).
+  6. Clients on WhatsApp (9 Dec, decision 132; `src/clientwa.js`). On a person (Clients > People > WhatsApp access; owners / managers, consent
+     tick; route POST /api/client-whatsapp/<id>; chat step client.whatsapp waits for approval) a number and a level: documents | status | full.
+     That number's chat is kind "client" (wa_leads.kind): a client assistant whose only tools are my_companies, company_details (licence,
+     shareholders and officers with passport / Emirates ID / visa details, beneficial owners, dates), list_documents / send_document (every
+     file on their companies and those companies' people), and at "status" the work in progress and open invoices, at "full" make_request
+     (a task). No PIN (owners). Never: passwords, logins, the vault, other clients. A role with an end date in the past gives no access.
+     Files they send are kept on the person with a task to file them. Every copy sent is logged (event send-whatsapp on the file).
+  7. Files on WhatsApp (9 Dec): reminder files go as documents; outside the 24 hours with the template `desk_document` (document header).
+     "Send now" is due at once.
   Code: `src/whatsapp.js` (protocol, batching, questions, reminders), `src/modules/whatsapp.js` (tables wa_in, wa_out, wa_threads,
   wa_question_sends; route /api/whatsapp-status), webhook `/hooks/whatsapp` in worker.js (Meta's X-Hub-Signature-256 checked with the app
   secret; stored at once, worked on by a Durable Object alarm 8 seconds after the person's last message so a burst of photos is one

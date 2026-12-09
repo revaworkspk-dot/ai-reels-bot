@@ -68,9 +68,10 @@ export function choiceMsg(to, question, options, idOf = (i) => `c:${i}`) {
     title: cut(`${i + 1}. ${o}`, LIMITS.row), ...(o.length > LIMITS.row - 3 ? { description: cut(o, LIMITS.rowDesc) } : {}) })) }] } } };
 }
 /** An approved template (needed outside the 24-hour window). Each body value is one line (templates refuse new lines and long runs of spaces). */
-export function templateMsg(to, name, lang, values = [], button = null) {
+export function templateMsg(to, name, lang, values = [], button = null, header = null) { // header: { type: "document", document: { id, filename } } for a template with a file on top
   const clean = (v) => cut(String(v ?? "").replace(/[\r\n\t]+/g, " · ").replace(/ {4,}/g, "   "), 900);
   return { to, type: "template", template: { name, language: { code: lang || "en" }, components: [
+    ...(header ? [{ type: "header", parameters: [header] }] : []),
     ...(values.length ? [{ type: "body", parameters: values.map((v) => ({ type: "text", text: clean(v) })) }] : []),
     ...(button ? [{ type: "button", sub_type: "quick_reply", index: "0", parameters: [{ type: "payload", payload: button }] }] : [])] } };
 }
@@ -306,21 +307,25 @@ export async function sendFile({ tx, wa, user, file, caption = "", ref_type = nu
   let wamid = null, error = null;
   try {
     const id = await wa.upload(file), image = /^image\/(jpe?g|png)$/.test(file.mime);
+    if (!tx((sql) => windowOpen(sql, user))) { // outside the 24-hour window: the approved template with the file on top (option 2, owners 9 Dec; Utility, charged per message)
+      const tpl = tx((sql) => setting(sql, "whatsapp.template.document", "desk_document")), lang = tx((sql) => setting(sql, "whatsapp.template_lang", "en"));
+      wamid = await wa.send(templateMsg(user.phone, tpl, lang, [caption || file.name || "a document"], null, { type: "document", document: { id, filename: cut(file.name || "document", 200) } }));
+    } else
     wamid = await wa.send({ to: user.phone, type: image ? "image" : "document", [image ? "image" : "document"]: { id, ...(image ? {} : { filename: cut(file.name || "document", 200) }), ...(caption ? { caption: cut(caption, 1000) } : {}) } });
   } catch (e) { error = String(e?.message || e).slice(0, 400); }
   tx((sql) => sql.run("INSERT INTO wa_out (user_id, phone, kind, ref_type, ref_id, summary, wamid, status, error, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)", user.id, user.phone, "file",
     ref_type, ref_id, cut(file.name, 300), wamid, error ? "failed" : "sent", error, now(), now()));
   return { ok: !error, error };
 }
-/** files = [{ name, mime, bytes }] (reminderFiles): sent as documents after the text. WhatsApp allows files only within the 24-hour window. */
+/** files = [{ name, mime, bytes }] (reminderFiles): sent as documents after the text (inside the 24-hour window as plain files, outside it with the desk_document template). */
 export async function sendReminderWa({ tx, wa, r, files = [] }) {
   const { people, missing } = tx((sql) => reminderPeople(sql, r.recipients)), results = missing.map((e) => ({ to: `WhatsApp ${e}`, ok: false, error: "no WhatsApp number on this person (Admin > Team)" }));
   const text = `⏰ ${r.title}${r.message && r.message !== r.title ? `\n\n${r.message}` : ""}`;
   for (const u of people) { const x = await notify({ tx, wa, user: u, kind: "reminder", ref_type: "reminder", ref_id: r.id, text, template: "reminder", values: [[r.title, r.message].filter(Boolean).join(": ")] });
     results.push({ to: `WhatsApp ${u.name}`, ok: x.ok, error: x.error });
     if (!files.length || !x.ok) continue;
-    if (!tx((sql) => windowOpen(sql, u))) { results.push({ to: `WhatsApp ${u.name} (files)`, ok: false, error: `${files.length} file(s) not sent on WhatsApp: ${u.name} has not written to the Desk in the last 24 hours (WhatsApp's rule). They went by email if the reminder also goes by email.` }); continue; }
-    for (const f of files) { const y = await sendFile({ tx, wa, user: u, file: f, ref_type: "reminder", ref_id: r.id }); results.push({ to: `WhatsApp ${u.name}: ${f.name}`, ok: y.ok, error: y.error }); }
+    for (const f of files) { // outside the 24 hours each file goes with the desk_document template
+      const y = await sendFile({ tx, wa, user: u, file: f, caption: r.title, ref_type: "reminder", ref_id: r.id }); results.push({ to: `WhatsApp ${u.name}: ${f.name}`, ok: y.ok, error: y.error }); }
   }
   return results;
 }

@@ -166,8 +166,16 @@ async function personPage(id) {
     { key: "visa_no", label: "Visa file number", value: p.visa_no }, d("visa_expiry", "Visa expires"), { key: "emirates_id", label: "Emirates ID number", value: p.emirates_id }, d("emirates_id_expiry", "Emirates ID expires"),
     { key: "email", label: "Email", type: "email", value: p.email }, { key: "phone", label: "Phone", value: p.phone }, { key: "notes", label: "Notes", type: "textarea", value: p.notes }],
     (x) => { for (const k of ["dob", "passport_expiry", "visa_expiry", "emirates_id_expiry"]) x[k] = x[k] || null; return api("PATCH", `individuals/${p.id}`, x); }, { wide: true });
-  return [head(p.name, copyButton(p.name, "Name"), btn("All people", () => setParams({ id: "" }), "ghost"), w && btn("Change", change)),
-    $("p", { className: "m" }, etag(p.entity), p.pep ? [" ", tag("PEP", "late")] : null, ` On ${s.roles.length} ${s.roles.length === 1 ? "company" : "companies"}. Details here are the same on every company.`),
+  const WA = { off: "No WhatsApp access", documents: "Documents and details", status: "Documents, details and status", full: "Full: also send files in and make requests" };
+  const waAccess = () => ask(`WhatsApp access for ${p.name}`, [
+    { key: "phone", label: "Their WhatsApp number, with country code", type: "tel", value: p.wa_phone ? `+${p.wa_phone}` : p.phone || "" },
+    { key: "access", label: "What they may get on WhatsApp", options: Object.entries(WA).map(([value, label]) => ({ value, label })), value: p.wa_access && p.wa_access !== "off" ? p.wa_access : "documents",
+      hint: "From that number they can ask about every company they are on: licence details, shareholders, beneficial owners, passports, visas, Emirates IDs and copies of every document. Never passwords or the vault." },
+    { key: "consent", label: "They agreed to receive their companies' documents and details on WhatsApp", type: "checkbox", value: !!p.wa_consent_at }],
+    async (v) => { await api("POST", `client-whatsapp/${p.id}`, { phone: v.phone, access: v.access, consent: v.consent }); toast(v.access === "off" ? "WhatsApp access is off." : "WhatsApp access is on."); });
+  return [head(p.name, copyButton(p.name, "Name"), btn("All people", () => setParams({ id: "" }), "ghost"), w && btn("Change", change), can("owner", "manager") && btn("WhatsApp access", waAccess, "ghost")),
+    $("p", { className: "m" }, etag(p.entity), p.pep ? [" ", tag("PEP", "late")] : null, p.wa_access && p.wa_access !== "off" ? [" ", tag(`WhatsApp: ${WA[p.wa_access]} (+${p.wa_phone})`, "green")] : null,
+      ` On ${s.roles.length} ${s.roles.length === 1 ? "company" : "companies"}. Details here are the same on every company.`),
     split(section("Details", facts([["Nationality", p.nationality], ["Date of birth", p.dob && day(p.dob)], ["Sex", p.sex], ["Place of birth", p.place_of_birth], ["Father's name", p.father_name],
         ["Passport number", p.passport_no], ["Passport details", [p.passport_country, p.passport_place, p.passport_issue && `issued ${day(p.passport_issue)}`, p.passport_expiry && `valid to ${day(p.passport_expiry)}`].filter(Boolean).join(" · ")],
         ["Visa number", p.visa_no], ["Visa details", [p.visa_type, p.visa_place, p.visa_issue && `issued ${day(p.visa_issue)}`, p.visa_expiry && `valid to ${day(p.visa_expiry)}`].filter(Boolean).join(" · ")], ["UID number", p.uid_no],

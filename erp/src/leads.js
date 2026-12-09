@@ -4,9 +4,10 @@
 // support list (Desk people with a WhatsApp number, Sales > WhatsApp). Staff take a chat over in the Desk or by WhatsApp ("#12 your text").
 // Safety: a lead's words never reach the staff assistant. The sales agent's only tools touch that one lead's own record. Firm prices and
 // quotes go to a person. ATC wording rules are checked before anything is sent. "stop" ends all messages to that number.
-import { makeKit, houseUser, handle, wordingFlags, HttpError, PIPELINES } from "./core.js";
+import { makeKit, houseUser, handle, wordingFlags, HttpError, PIPELINES, getBlob } from "./core.js";
 import { MODELS, EFFORTS, costOf, addUsage } from "./models.js";
 import { chunks, LIMITS, sendTo, notify, windowOpen, quietFor } from "./whatsapp.js";
+import { clientPeopleFor, levelOf, clientSystem, clientTools, clientTool } from "./clientwa.js";
 
 const now = () => new Date().toISOString();
 const parse = (v, d) => { try { return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -21,9 +22,14 @@ const agentUser = (sql) => houseUser(sql, "whatsapp", "WhatsApp sales agent");
 // ---------- in: keep a lead's message (called from the webhook) ----------
 /** A message from a number that is not a Desk person. Returns the lead id, or null when leads are switched off. */
 export function takeLeadMsg(sql, m) {
-  if (setting(sql, "whatsapp.leads", "on") === "off") return null;
+  const people = clientPeopleFor(sql, m.from), kind = people.length ? "client" : "lead"; // an approved client contact (clientwa.js), else a lead
+  if (kind === "lead" && setting(sql, "whatsapp.leads", "on") === "off") return null;
   const t = now();
   let lead = sql.all("SELECT * FROM wa_leads WHERE phone = ?", m.from)[0];
+  if (!lead && kind === "client") {
+    sql.run("INSERT INTO wa_leads (phone, entity, name, source, mode, kind, history, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)", m.from, people[0].entity, people[0].name, "whatsapp client", "ai", "client", "[]", t, t);
+    lead = sql.all("SELECT * FROM wa_leads WHERE phone = ?", m.from)[0];
+  } else if (lead && lead.kind !== kind) sql.run("UPDATE wa_leads SET kind = ?, name = ?, updated_at = ? WHERE id = ?", kind, kind === "client" ? people[0].name : lead.name, t, lead.id); // access given or taken away
   if (!lead) {
     const ref = /\(ref:\s*([\w.-]{1,40})\)/i.exec(m.text || "")?.[1]?.toLowerCase(), ad = m.referral;
     const entity = /^atc\b|\batc-/.test(ref || "") || /africa trade connect/i.test(m.text || "") ? "atc" : "shortlist";
@@ -152,12 +158,14 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
       const rows = sql.all("SELECT * FROM wa_lead_msgs WHERE lead_id = ? AND status = 'queued' AND dir = 'in' ORDER BY id LIMIT 30", who.lead_id);
       sql.run(`UPDATE wa_lead_msgs SET status = 'seen' WHERE id IN (${rows.map(() => "?").join(",")})`, ...rows.map((r) => r.id));
       let lead = sql.all("SELECT * FROM wa_leads WHERE id = ?", who.lead_id)[0];
-      try { lead = ensureDeal(sql, lead, opts); } catch (e) { if (!(e instanceof HttpError)) throw e; }
-      return { lead, rows: rows.map((r) => ({ ...r, media: parse(r.media, null), reply: parse(r.reply, null) })) };
+      const people = lead.kind === "client" ? clientPeopleFor(sql, lead.phone) : [];
+      if (lead.kind === "client" && !people.length) { sql.run("UPDATE wa_leads SET kind = 'lead' WHERE id = ?", lead.id); lead.kind = "lead"; } // access was taken away since
+      if (lead.kind !== "client") try { lead = ensureDeal(sql, lead, opts); } catch (e) { if (!(e instanceof HttpError)) throw e; }
+      return { lead, people, rows: rows.map((r) => ({ ...r, media: parse(r.media, null), reply: parse(r.reply, null) })) };
     });
     if (!job) break;
     const { lead } = job;
-    const { rows } = job, say = async (msg, kind = "lead-reply", summary = "") => {
+    const { rows, people } = job, client = lead.kind === "client", say = async (msg, kind = "lead-reply", summary = "") => {
       let wamid = null, error = null;
       try { wamid = await wa.send({ ...msg, to: lead.phone }); } catch (e) { error = String(e?.message || e).slice(0, 300); }
       tx((sql) => sql.run("INSERT INTO wa_lead_msgs (lead_id, dir, by_user, text, status, wamid, error, at) VALUES (?,?,?,?,?,?,?,?)", lead.id, "out", null, cut(summary || msg.text?.body || msg.interactive?.body?.text || "", 4000), error ? "failed" : "sent", wamid, error, now()));
@@ -176,8 +184,10 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
           if (r.media.voice || mime.startsWith("audio/")) { const heard = hear ? await hear(got.bytes, mime) : null; if (heard) said.push(`(voice note) ${heard}`); else notes.push("voice note (not readable yet)"); }
           else if (mime === "application/pdf" || /^image\/(png|jpe?g|webp)$/.test(mime)) {
             tx((sql) => { const k = makeKit(sql, agentUser(sql), { ...opts, system: true }), b = k.blob.put(got.bytes, { mime, name: r.media.name || `WhatsApp from +${lead.phone}.${mime.split("/")[1].replace("jpeg", "jpg")}` });
-              k.create("files", { entity: lead.entity, name: b.name, blob_id: b.id, source: "whatsapp", status: "filed", ref_type: lead.contact_id ? "contact" : null, ref_id: lead.contact_id || null, notes: `Sent by ${leadName(lead)} on WhatsApp` }); });
-            said.push(`(sent a file: ${r.media.name || r.kind || "a picture"}; it is kept for the consultant)`);
+              const ref = client ? { ref_type: "individual", ref_id: people[0].id } : { ref_type: lead.contact_id ? "contact" : null, ref_id: lead.contact_id || null }; // a client's file: on the person, for the team to file
+              const f = k.create("files", { entity: lead.entity, name: b.name, blob_id: b.id, source: "whatsapp", status: client ? "needs-review" : "filed", ...ref, notes: `Sent by ${leadName(lead)} on WhatsApp` });
+              if (client) k.create("tasks", { entity: lead.entity, title: cut(`File the document ${people[0].name} sent on WhatsApp: ${b.name}`, 200), due: k.today, ref_type: "individual", ref_id: people[0].id, notes: `Desk file ${f.id}` }); });
+            said.push(`(sent a file: ${r.media.name || r.kind || "a picture"}; it is kept for the ${client ? "team" : "consultant"})`);
           } else notes.push(`a file that cannot be kept (${mime})`);
         } catch { notes.push("a file that could not be fetched"); }
       }
@@ -186,7 +196,7 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
     if (stop) { tx((sql) => sql.run("UPDATE wa_leads SET opted_out = 1, mode = 'stopped', updated_at = ? WHERE id = ?", now(), lead.id));
       await say({ type: "text", text: { body: "Understood: we will not message you again. Write here any time if you need us." } }); continue; }
     if (lead.opted_out) tx((sql) => sql.run("UPDATE wa_leads SET opted_out = 0, mode = 'ai', updated_at = ? WHERE id = ?", now(), lead.id)); // they wrote again
-    const wantsHuman = rows.some((r) => r.reply?.id === HUMAN_ID) || HUMAN_WORDS.test(text);
+    const wantsHuman = rows.some((r) => r.reply?.id === HUMAN_ID) || (!client && HUMAN_WORDS.test(text)); // a client asking about "the manager" of a company is not asking for a person
     if (lead.mode === "human") { // a person has (or is being found for) this chat: the AI stays quiet; the owner hears about new messages
       const owner = lead.owner_id && tx((sql) => sql.all("SELECT * FROM users WHERE id = ? AND active = 1 AND phone IS NOT NULL", lead.owner_id)[0]);
       if (owner) await notify({ tx, wa, user: owner, kind: "lead-message", ref_type: "wa_lead", ref_id: lead.id, text: `💬 #${lead.id} ${leadName(lead)}: ${cut(text || notes.join(", "), 900)}\nReply here as "#${lead.id} your message".`, template: "handoff", values: [`${leadName(lead)} wrote again`], button: `take:${lead.id}` });
@@ -196,26 +206,30 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
     if (!ai) { await handOff(lead, "the AI is not connected", text); continue; }
     // The AI turn: the lead's history, these messages, two tools that touch only this lead.
     const history = parse(lead.history, []), model0 = tx((sql) => setting(sql, "ai.model", null)), effort0 = tx((sql) => setting(sql, "ai.effort", "low"));
-    const model = MODELS[model0] ? model0 : undefined, effort = EFFORTS.includes(effort0) ? effort0 : "low", sys = tx((sql) => system(sql, lead));
+    const model = MODELS[model0] ? model0 : undefined, effort = EFFORTS.includes(effort0) ? effort0 : "low", sys = tx((sql) => (client ? clientSystem(sql, lead, people) : system(sql, lead)));
+    const tools = client ? clientTools(levelOf(people)) : TOOLS;
     const messages = [...history.slice(-20), { role: "user", content: cut([text || "(no text)", notes.length ? `(also sent: ${notes.join(", ")})` : ""].filter(Boolean).join("\n"), 6000) }];
     const usage = {}; let reply = "", handed = null;
     try {
       for (let turn = 0; turn < 6; turn++) {
-        const res = await ai.turn({ system: sys, messages, tools: TOOLS, model, effort }); addUsage(usage, res.usage);
+        const res = await ai.turn({ system: sys, messages, tools, model, effort }); addUsage(usage, res.usage);
         reply = res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim() || reply;
         const calls = res.content.filter((b) => b.type === "tool_use");
         if (res.stop_reason !== "tool_use" || !calls.length) break;
         messages.push({ role: "assistant", content: res.content });
-        messages.push({ role: "user", content: calls.map((c) => {
+        const results = [];
+        for (const c of calls) {
           let out;
-          if (c.name === "save_lead") out = tx((sql) => saveLead(sql, tx((s) => s.all("SELECT * FROM wa_leads WHERE id = ?", lead.id)[0]), c.input || {}, opts));
-          else if (c.name === "hand_to_human") { handed = { reason: cut(c.input?.reason, 60), summary: cut(c.input?.summary, 600) }; out = { ok: true, note: "The team is alerted. Tell the person someone will reply shortly." }; }
+          if (c.name === "hand_to_human") { handed = { reason: cut(c.input?.reason, 60), summary: cut(c.input?.summary, 600) }; out = { ok: true, note: "The team is alerted. Tell the person someone will reply shortly." }; }
+          else if (client) out = await clientTool({ tx, call: c, people, lead, opts, sendFile: (f) => sendFileToChat(f) }); // only that person's companies (clientwa.js)
+          else if (c.name === "save_lead") out = tx((sql) => saveLead(sql, tx((s) => s.all("SELECT * FROM wa_leads WHERE id = ?", lead.id)[0]), c.input || {}, opts));
           else out = { error: "unknown tool" };
-          return { type: "tool_result", tool_use_id: c.id, content: JSON.stringify(out) };
-        }) });
+          results.push({ type: "tool_result", tool_use_id: c.id, content: JSON.stringify(out).slice(0, 12000) });
+        }
+        messages.push({ role: "user", content: results });
       }
     } catch (e) { console.error(e); reply = ""; handed = { reason: "the AI had a problem", summary: cut(text, 300) }; }
-    tx((sql) => sql.run("INSERT INTO ai_usage (at, user_id, via, model, input_tokens, output_tokens, cache_read, cache_write, cost) VALUES (?,?,?,?,?,?,?,?,?)", now(), null, "whatsapp-lead", model || ai.model || null,
+    tx((sql) => sql.run("INSERT INTO ai_usage (at, user_id, via, model, input_tokens, output_tokens, cache_read, cache_write, cost) VALUES (?,?,?,?,?,?,?,?,?)", now(), null, client ? "whatsapp-client" : "whatsapp-lead", model || ai.model || null,
       usage.input_tokens || 0, usage.output_tokens || 0, usage.cache_read_input_tokens || 0, usage.cache_creation_input_tokens || 0, costOf(model || ai.model, usage)));
     if (reply && wordingFlags(lead.entity, reply).length) { reply = ""; handed ??= { reason: "the AI's answer broke the ATC wording rules", summary: cut(text, 300) }; }
     if (wantsHuman && !handed) handed = { reason: "asked for a person", summary: cut(text, 300) };
@@ -223,6 +237,15 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
     else if (reply) await answer(reply);
     tx((sql) => sql.run("UPDATE wa_leads SET history = ?, updated_at = ? WHERE id = ?", JSON.stringify([...history, { role: "user", content: messages[history.slice(-20).length].content }, { role: "assistant", content: reply || "(handed to the team)" }].slice(-30)), now(), lead.id));
 
+    async function sendFileToChat(f) { // a stored document as a WhatsApp file in this chat (the person wrote just now, so the window is open)
+      const file = tx((sql) => { const b = getBlob(sql, f.blob_id); return b && { name: b.name || f.name, mime: b.mime, bytes: b.bytes }; });
+      if (!file) return { ok: false, error: "the file is no longer stored" };
+      let wamid = null, error = null;
+      try { const id = await wa.upload(file), image = /^image\/(jpe?g|png)$/.test(file.mime);
+        wamid = await wa.send({ to: lead.phone, type: image ? "image" : "document", [image ? "image" : "document"]: { id, ...(image ? {} : { filename: cut(file.name, 200) }) } }); } catch (e) { error = String(e?.message || e).slice(0, 300); }
+      tx((sql) => sql.run("INSERT INTO wa_lead_msgs (lead_id, dir, by_user, text, status, wamid, error, at) VALUES (?,?,?,?,?,?,?,?)", lead.id, "out", null, `(file) ${f.name}`, error ? "failed" : "sent", wamid, error, now()));
+      return { ok: !error, error };
+    }
     async function answer(body) { // the answer, always with the "Talk to a person" button
       const parts = chunks(body, LIMITS.body - 10), last = parts.pop();
       for (const p of parts) await say({ type: "text", text: { body: p } });

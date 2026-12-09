@@ -2,6 +2,24 @@
 // use the assistant in jobs.js). The kernel keeps each person's WhatsApp number on users.phone (Admin > Team).
 // Leads (src/leads.js): wa_leads (one per outside number) and wa_lead_msgs (the chat), screen Sales > WhatsApp.
 import { takeOver, staffReply } from "../leads.js";
+import { normPhone } from "../core.js";
+const LEVELS = ["off", "documents", "status", "full"];
+/** Give or change a client contact's WhatsApp access (clientwa.js). Owners and managers only; the person must have agreed (consent). */
+function setClientAccess(kit, id, body) {
+  kit.need("clients");
+  const ind = kit.sql.all("SELECT * FROM individuals WHERE id = ?", +id)[0];
+  if (!ind || !kit.mine.includes(ind.entity)) kit.fail(404, "No such person");
+  const access = LEVELS.includes(body.access) ? body.access : kit.fail(400, `access must be one of ${LEVELS.join(", ")}`);
+  const phone = access === "off" ? normPhone(body.phone ?? ind.wa_phone) : normPhone(body.phone ?? ind.wa_phone) || kit.fail(400, "Give the person's WhatsApp number with the country code");
+  if (access !== "off" && !body.consent && !ind.wa_consent_at) kit.fail(400, "Confirm the person agreed to receive their companies' documents on WhatsApp");
+  if (phone && kit.sql.all("SELECT 1 FROM users WHERE phone = ? AND active = 1", phone).length) kit.fail(409, "That number belongs to a Desk user: staff use the Desk assistant, not client access");
+  const other = phone && kit.sql.all("SELECT id, name FROM individuals WHERE wa_phone = ? AND id <> ? AND wa_access <> 'off'", phone, ind.id).find((o) => o.name.trim().toLowerCase() !== ind.name.trim().toLowerCase());
+  if (other) kit.fail(409, `That number already gives access to ${other.name}`);
+  const t = kit.now();
+  kit.sql.run("UPDATE individuals SET wa_phone = ?, wa_access = ?, wa_consent_at = COALESCE(wa_consent_at, ?), wa_approved_by = ?, wa_approved_at = ?, updated_at = ? WHERE id = ?", phone, access, access !== "off" && body.consent ? t : null, kit.user.id, t, t, ind.id);
+  kit.log("whatsapp-access", "individuals", ind.id, ind.entity, { wa_phone: ind.wa_phone, wa_access: ind.wa_access }, { wa_phone: phone, wa_access: access }, "clients");
+  return { individual_id: ind.id, name: ind.name, phone, access };
+}
 const WA_ENV = ["WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"];
 
 export default {
@@ -31,15 +49,21 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
           .map((r) => (boss || r.user_id === kit.user.id ? r : { ...r, from_phone: null })),
         outgoing: kit.sql.all(`SELECT id, user_id, kind, ref_type, ref_id, summary, status, error, created_at FROM wa_out${mine} ORDER BY id DESC LIMIT 100`, ...args) });
     },
+    /** POST /api/client-whatsapp/<individual id> { phone, access: off|documents|status|full, consent } - owners and managers. */
+    "client-whatsapp": (kit, req) => {
+      if (req.m !== "POST" || !req.id) kit.fail(405, "Not supported");
+      kit.canWrite(["owner", "manager"]);
+      return kit.ok(setClientAccess(kit, req.id, req.body || {}));
+    },
     /** Sales > WhatsApp: lead chats. GET list (?mode=ai|human|stopped), GET <id> (the chat), POST <id>/take | release | reply {text}. */
     "wa-leads": (kit, req) => {
       kit.need("sales");
-      const one = () => { const l = kit.sql.all("SELECT * FROM wa_leads WHERE id = ?", +req.id)[0]; if (!l || !kit.mine.includes(l.entity)) kit.fail(404, "No such chat"); return l; };
+      const one = () => { const l = kit.sql.all("SELECT * FROM wa_leads WHERE id = ?", +req.id)[0]; if (!l || !kit.mine.includes(l.entity) || (l.kind === "client" && !kit.has("clients"))) kit.fail(404, "No such chat"); return l; };
       const shape = (l) => ({ ...l, history: undefined, owner_name: kit.userName(l.owner_id), window_open: !!l.last_in_at && Date.parse(l.last_in_at) > Date.now() - 23.5 * 36e5,
         deal: l.deal_id ? kit.sql.all("SELECT id, ref, title, stage, pipeline FROM deals WHERE id = ?", l.deal_id)[0] || null : null });
       if (req.m === "GET" && !req.id) {
         const mode = ["ai", "human", "stopped"].includes(req.q.mode) ? req.q.mode : null;
-        return kit.ok({ leads: kit.sql.all(`SELECT l.*, (SELECT text FROM wa_lead_msgs WHERE lead_id = l.id ORDER BY id DESC LIMIT 1) AS last_text FROM wa_leads l WHERE entity IN (${kit.marks})${mode ? " AND mode = ?" : ""} ORDER BY (mode = 'human' AND owner_id IS NULL) DESC, updated_at DESC LIMIT 200`, ...kit.mine, ...(mode ? [mode] : [])).map(shape),
+        return kit.ok({ leads: kit.sql.all(`SELECT l.*, (SELECT text FROM wa_lead_msgs WHERE lead_id = l.id ORDER BY id DESC LIMIT 1) AS last_text FROM wa_leads l WHERE entity IN (${kit.marks})${kit.has("clients") ? "" : " AND kind <> 'client'"}${mode ? " AND mode = ?" : ""} ORDER BY (mode = 'human' AND owner_id IS NULL) DESC, updated_at DESC LIMIT 200`, ...kit.mine, ...(mode ? [mode] : [])).map(shape),
           support: kit.setting("*", "whatsapp.support", []), leads_on: kit.setting("*", "whatsapp.leads", "on") !== "off" });
       }
       if (req.m === "GET") { const l = one(); return kit.ok({ lead: shape(l), messages: kit.sql.all("SELECT id, dir, by_user, text, media, status, error, at FROM wa_lead_msgs WHERE lead_id = ? ORDER BY id LIMIT 500", l.id).map((m) => ({ ...m, by_name: kit.userName(m.by_user) })) }); }
@@ -53,5 +77,12 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
       kit.fail(404, "Not found");
     },
   },
+  executable: {
+    "client.whatsapp": { area: "clients", auto: false, label: "Give a client contact WhatsApp access to their companies (documents, details, status)",
+      payload: "{ individual_id (from GET /api/individuals?q=), phone (with country code), access: documents | status | full | off, consent: true when the person agreed }",
+      run: (kit, p) => ({ resource: "individuals", id: setClientAccess(kit, p.individual_id, p).individual_id }) },
+  },
+  // 9 Dec: clients on WhatsApp (src/clientwa.js) - the approved number and level on the person; a chat is a lead or a client
+  columns: { wa_leads: { kind: "TEXT NOT NULL DEFAULT 'lead'" }, individuals: { wa_phone: "TEXT", wa_access: "TEXT NOT NULL DEFAULT 'off'", wa_consent_at: "TEXT", wa_approved_by: "INTEGER", wa_approved_at: "TEXT" } },
   exportTables: ["wa_in", "wa_out", "wa_question_sends", "wa_leads", "wa_lead_msgs"],
 };
