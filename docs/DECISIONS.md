@@ -438,3 +438,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     and video ad creatives, then Meta ad placement and spend with approval. The ATC reels bot is connected later, to the ATC side of
     the Desk, as its own bot channel (the Desk's `marketing.reel_channel` for atc stays empty until then; ATC wording rules apply).
     Built 9 Dec as Marketing > Studio: the bot reports with GitHub's identity token (no shared secret); Discord stays as it was.
+135. **Access: generous, except money** (owner, 2026-12-09). When setting up any account, key or permission, grant everything a
+    foreseeable future feature will need while we are at it (saves the owner repeat trips through settings). The one exception is
+    anything that can spend money (e.g. Meta `ads_management`, payment or billing rights, paid-plan upgrades): raise a warning and
+    discuss with the owner first. Applied first to the Meta "Desk" system user and its ads key.
