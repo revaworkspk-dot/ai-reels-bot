@@ -3,7 +3,7 @@
 // "Post now" acts at once for an owner or manager, or waits in Approvals. Reels are made and published only in the Studio.
 import { $, api, state, scoped, head, tiles, table, list, row, board, cardBtn, bars, facts, section, split, tag, etag, btn, ask, dialog, closeDialog, act, writer, can, note, day, when,
   money, label, today, setParams, entityField, toast, ENTITY } from "/ui.js";
-import { studioTab } from "/views/marketing-studio.js";
+import { studioTab, crumbs } from "/views/marketing-studio.js";
 
 if (!document.querySelector('link[href="/views/marketing.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/marketing.css" }));
 
@@ -92,7 +92,7 @@ async function postPage(id) {
   const rework = () => { const boxes = c.platforms.filter((x) => !(p.channels || []).includes(x)).map((pl) => $("label", { className: "check" }, $("input", { type: "checkbox", value: pl }), PLATFORM[pl]));
     dialog("Rework for other channels", [note("The AI writes one draft per channel, each as a new post linked to this one."), ...boxes],
       async () => aiNote(await api("POST", `posts/${p.id}/repurpose`, { channels: boxes.map((b) => b.firstChild).filter((i) => i.checked).map((i) => i.value) })), { save: "Ask the AI" }); };
-  const actions = [btn("All posts", () => setParams({ id: "" }), "ghost"),
+  const actions = [btn("Back to all posts", () => setParams({ id: "" }), "ghost"),
     w && ["idea", "draft", "approved", "failed"].includes(p.status) && btn("Change", () => editPost(p)),
     w && open && !reel && btn("AI: write it", () => ask("Ask the AI to write this post", [{ key: "note", label: "Anything to add", type: "textarea", rows: 3, placeholder: "e.g. mention the new free zone fees" }],
       async (v) => aiNote(await api("POST", `posts/${p.id}/draft`, v)), { save: "Ask the AI" }), "ghost"),
@@ -108,7 +108,7 @@ async function postPage(id) {
     w && p.status === "posted" && btn("Log results", () => results(p), "gold"),
     boss() && !["scheduled", "posted"].includes(p.status) && btn("Delete", act(async () => { if (confirm(`Delete "${p.title}"?`)) { await api("DELETE", `posts/${p.id}`); setParams({ id: "" }); } }), "no")];
   const camp = p.campaign_id && (await api("GET", `campaigns/${p.campaign_id}`).then((r) => r.record).catch(() => null)), busy = await aiStatus(p);
-  return [head(p.title, ...actions.filter(Boolean)), busy,
+  return [crumbs({ text: "Posts", go: "#/marketing/Posts" }, { text: p.title }), head(p.title, ...actions.filter(Boolean)), busy,
     reel && note(studio ? "This reel is made and published in Marketing, Studio. It is ticked off here when the bot reports it published." : "Reels are made and published in Marketing, Studio. Use Put on the calendar on a finished reel there to link it to a calendar day."),
     (p.flags || []).length > 0 && $("p", { className: "mk-flag", textContent: p.flags.join(". ") + ". It cannot be approved or posted until the wording changes." }),
     p.status === "failed" && p.fail_reason && $("p", { className: "mk-flag", textContent: `It did not go out: ${p.fail_reason}` }),

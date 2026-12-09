@@ -10,7 +10,20 @@ const STAGE = { script: ["Script", "gold"], voice: ["Voice preview", "gold"], st
 const STATUS = { published: ["Published", "green"], killed: ["Stopped", "late"], error: ["Failed", "late"] };
 const stageTag = (r) => (STATUS[r.status] ? tag(...STATUS[r.status]) : tag(...(STAGE[r.stage] || [label(r.stage || ""), ""])));
 const fail = (e) => toast(e.message, "bad");
-let poll = null;
+let poll = null, watch = null;
+/** A trail back: Reels studio > this reel. */
+export const crumbs = (...parts) => $("nav", { className: "mk-crumbs", ariaLabel: "Breadcrumb" }, ...parts.flatMap((p, i) => [i ? $("span", { className: "sep", ariaHidden: "true", textContent: "›" }) : null,
+  p.go ? $("a", { href: p.go, textContent: p.text }) : $("span", { ariaCurrent: "page", textContent: p.text })]).filter(Boolean));
+/** New cards show up by themselves: every 30 seconds the page asks again and re-draws only if something changed (so reading is not disturbed). */
+function watchFor(path, sign, node) {
+  clearTimeout(watch);
+  const tick = async () => { if (!node.isConnected) return;
+    try { if (sign(await api("GET", path)) !== node.dataset.sign) return state.refresh(); } catch { /* try again next time */ }
+    watch = setTimeout(tick, 30000); };
+  watch = setTimeout(tick, 30000);
+}
+const signList = (s) => JSON.stringify([s.reels.map((r) => [r.id, r.updated_at]), s.topics.map((t) => [t.id, t.acted.length]), (s.working || []).map((w) => [w.id, w.status])]);
+const signReel = (r) => JSON.stringify([r.cards.map((c) => [c.id, c.state, c.acted.length]), r.reel.status, (r.working || []).map((w) => [w.id, w.status])]);
 const pillar = (k) => label(String(k || "").replace(/_/g, " "));
 const mins = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000)); return m < 1 ? "just now" : `${m} min so far`; };
 /** What the bot is doing for us right now; the page checks again every 20 seconds while anything is running. */
@@ -109,7 +122,9 @@ async function reelPage(id) {
   const r = await api("GET", `marketing-studio/${id}`), reel = r.reel;
   reel._caption = [...r.cards].reverse().find((c) => c.stage === "caption")?.data.text || "";
   const cards = [...r.cards].reverse(); // newest first
-  return [head(clean(reel.title) || "Reel", btn("All reels", () => setParams({ id: "" }), "ghost"), btn("Refresh", () => state.refresh(), "ghost")), workingNow(r.working || []),
+  const trail = crumbs({ text: "Reels studio", go: "#/marketing/Studio" }, { text: clean(reel.title) || "Reel" });
+  trail.dataset.sign = signReel(r); watchFor(`marketing-studio/${id}`, signReel, trail);
+  return [trail, head(clean(reel.title) || "Reel", btn("Back to all reels", () => setParams({ id: "" }), "ghost"), btn("Refresh", () => state.refresh(), "ghost")), workingNow(r.working || []),
     facts([["Entity", ENTITY[reel.entity]], ["Where it is", stageTag(reel)], ["Updated", when(reel.updated_at)]]),
     r.board && boardView(r.board, reel.status !== "killed"),
     ...cards.map((c) => section(`${TITLE[c.stage] || label(c.stage)} · ${when(c.created_at)}${c.state === "done" && ["script", "voice"].includes(c.stage) ? " · earlier" : ""}`, ...cardBody(c, reel).flat().filter(Boolean), done(c)))];
@@ -122,8 +137,10 @@ export async function studioTab({ params }) {
     async (v) => { const r = await api("POST", "marketing-studio", { action: "scout", entity: v.entity || s.channels.find((c) => c.reel_channel)?.entity, focus: v.focus });
       toast(r.waiting ? "Waiting in Approvals." : "The bot is looking for topics; they arrive here in a few minutes."); }, { save: "Find topics" });
   const picked = (i) => (t?.acted || []).find((a) => a.what === `pick:${i}`);
-  return [head("Reels studio", writer() && btn("Find topics", scout, "gold"), btn("Refresh", () => state.refresh(), "ghost")),
-    note("The reels bot's cards, with the same buttons as in Discord: pick a topic, approve the script, listen to the voice, check the pictures, publish. Each button starts the bot; the next card arrives when its run ends."),
+  const top = head("Reels studio", writer() && btn("Find topics", scout, "gold"), btn("Refresh", () => state.refresh(), "ghost"));
+  top.dataset.sign = signList(s); watchFor(scoped("marketing-studio"), signList, top);
+  return [top,
+    note("The reels bot's cards, with the same buttons as in Discord: pick a topic, approve the script, listen to the voice, check the pictures, publish. Each button starts the bot; the next card appears here by itself when its run ends."),
     workingNow(s.working || []),
     unset.length > 0 && note(`No reels bot is linked to ${unset.map((c) => ENTITY[c.entity]).join(" and ")} yet (Marketing, Settings).`),
     t && section(`Topic ideas · ${when(t.created_at)}`, list((t.data.topics || []).map((x, i) => ({ ...x, i })), (x) => row(clean(x.title), [x.pillar && tag(pillar(x.pillar)), " ", [x.score != null && `Score ${x.score}`, x.hook && `Hook: ${clean(x.hook)}`, x.why_now && clean(x.why_now)].filter(Boolean).join(" · ")],

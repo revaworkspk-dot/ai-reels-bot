@@ -90,8 +90,8 @@ export function working(kit, entities, thread = null) {
       const card = kit.sql.all("SELECT * FROM mkt_reel_cards WHERE id = ?", o.ref_id)[0];
       if (!card) continue;
       if (card.stage === "topics") { const hit = (kit.parse(card.acted, []) || []).find((a) => a.what === `pick:${inputs.pick}` && a.reel); th = hit?.reel || null; answered = !!hit; }
-      else { th = card.thread; answered = wf === "set-cover.yml" ? o.status === "sent" : kit.sql.all("SELECT 1 FROM mkt_reel_cards WHERE channel = ? AND thread = ? AND created_at > ? LIMIT 1", card.channel, card.thread, o.created_at).length > 0; }
-    } else if (inputs.mode === "scout") answered = kit.sql.all("SELECT 1 FROM mkt_reel_cards WHERE stage = 'topics' AND entity = ? AND created_at > ? LIMIT 1", o.entity, o.created_at).length > 0;
+      else { th = card.thread; answered = wf === "set-cover.yml" ? o.status === "sent" : kit.sql.all("SELECT 1 FROM mkt_reel_cards WHERE channel = ? AND thread = ? AND id > ? AND created_at >= ? LIMIT 1", card.channel, card.thread, card.id, o.created_at).length > 0; }
+    } else if (inputs.mode === "scout") answered = kit.sql.all("SELECT 1 FROM mkt_reel_cards WHERE stage = 'topics' AND entity = ? AND created_at >= ? LIMIT 1", o.entity, o.created_at).length > 0;
     else continue;
     if (answered || (thread && th !== thread)) continue;
     const reel = th && kit.sql.all("SELECT id FROM mkt_reels WHERE channel = ? AND thread = ?", inputs.channel || "", th)[0];

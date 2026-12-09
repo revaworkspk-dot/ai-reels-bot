@@ -25,3 +25,7 @@
 .mk-spin { flex: none; width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: mk-spin 0.9s linear infinite; }
 @keyframes mk-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .mk-spin { animation: none; border-top-color: var(--gold); } }
+/* A trail back (Reels studio > reel, Posts > post). */
+.mk-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 14px; color: var(--mute); }
+.mk-crumbs a { color: inherit; text-decoration: underline; text-underline-offset: 3px; } .mk-crumbs a:hover { color: var(--navy); }
+.mk-crumbs [aria-current] { color: var(--ink); overflow-wrap: anywhere; } .mk-crumbs .sep { opacity: .6; }
