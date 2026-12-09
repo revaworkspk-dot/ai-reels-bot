@@ -1,0 +1,55 @@
+name: Static ad test
+
+# PAID (ElevenLabs credits, owner's go 9 Dec 2026): the same 3 Shortlist ad ideas on 4 picture models, finished as
+# 4:5 feed ads, posted as one sheet to the channel's Discord (pipeline/ad_test.py). ~3,000-5,000 credits, hard stop
+# at the budget input. Each picture is made once: failures are skipped, never retried. Logs show counts only.
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel profile', required: false, default: 'shortlist'}
+      budget: {description: 'Stop after this many ElevenLabs credits', required: false, default: '6000'}
+
+concurrency:
+  group: ad-test
+  cancel-in-progress: false
+
+jobs:
+  ads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CHANNEL: ${{ inputs.channel || 'shortlist' }}
+      AD_TEST_BUDGET: ${{ inputs.budget || '6000' }}
+      EL_KEY_SHARED: ${{ secrets.ELEVENLABS_API_KEY }}
+      EL_KEY_CHANNEL: ${{ inputs.channel == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST || '' }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_NO_STAMP: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick ElevenLabs key (channel's own if it is a real sk_ key, else the shared one)
+        run: |
+          if [[ "$EL_KEY_CHANNEL" == sk_* ]]; then K="$EL_KEY_CHANNEL"; else K="$EL_KEY_SHARED"; fi
+          echo "::add-mask::$K"; echo "ELEVENLABS_API_KEY=$K" >> "$GITHUB_ENV"
+      - name: Channel profile (storage paths)
+        run: python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r pipeline/requirements.txt pillow
+      - name: Generate + compose (paid)
+        run: python pipeline/ad_test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ad-test
+          path: work/ads
+      - name: Upload + post to Discord
+        run: |
+          P="$R2_REELS/ad-test/${{ github.run_id }}"
+          scripts/publish-to-r2.sh "$P" work/ads/*.jpg work/ads/raw/*
+          ADS_BASE="https://media.reva-works.com/$P" SHEET_URL="https://media.reva-works.com/$P/ad-test-sheet.jpg" \
+            python pipeline/ad_test.py --post
