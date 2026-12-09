@@ -456,3 +456,13 @@ test("full access adds requests as tasks; taking access away turns the number ba
   assert.equal(sql.all("SELECT kind FROM wa_leads WHERE phone = ?", CLIENT)[0].kind, "lead");
   assert.deepEqual(seen[0].tools.map((t) => t.name), ["save_lead", "hand_to_human"]);
 });
+
+test("owners give a client WhatsApp access from the chat or WhatsApp at once; staff cannot", () => {
+  const s = clientSetup(), { sql, owner, sam, ind, REGISTRY } = s;
+  // through the chat step, as the Desk AI on the person's behalf
+  const run = (who) => REGISTRY.EXEC["client.whatsapp"].run(s.sys(), { individual_id: ind, phone: `+${CLIENT}`, access: "documents", consent: true, _asked_by: who.id });
+  assert.throws(() => run(sam), /Only an owner or manager/);
+  assert.equal(run(owner).id, ind);
+  assert.equal(sql.all("SELECT wa_access FROM individuals WHERE id = ?", ind)[0].wa_access, "documents");
+  assert.equal(s.call(owner, "GET", "me").actions.find((a) => a.kind === "client.whatsapp").chat, "auto");
+});

@@ -78,9 +78,11 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
     },
   },
   executable: {
-    "client.whatsapp": { area: "clients", auto: false, label: "Give a client contact WhatsApp access to their companies (documents, details, status)",
+    "client.whatsapp": { area: "clients", auto: false, chat: true, label: "Give or remove a client contact's WhatsApp access to their companies (owners and managers asking in the chat or on WhatsApp: runs at once)",
       payload: "{ individual_id (from GET /api/individuals?q=), phone (with country code), access: documents | status | full | off, consent: true when the person agreed }",
-      run: (kit, p) => ({ resource: "individuals", id: setClientAccess(kit, p.individual_id, p).individual_id }) },
+      run: (kit, p) => { // asked for in the chat: only an owner or manager may give access (9 Dec: owners command it on WhatsApp)
+        if (p._asked_by) { const who = kit.sql.all("SELECT role FROM users WHERE id = ? AND active = 1", +p._asked_by)[0]; if (!who || !["owner", "manager"].includes(who.role)) kit.fail(403, "Only an owner or manager can give a client WhatsApp access"); }
+        return { resource: "individuals", id: setClientAccess(kit, p.individual_id, p).individual_id }; } },
   },
   // 9 Dec: clients on WhatsApp (src/clientwa.js) - the approved number and level on the person; a chat is a lead or a client
   columns: { wa_leads: { kind: "TEXT NOT NULL DEFAULT 'lead'" }, individuals: { wa_phone: "TEXT", wa_access: "TEXT NOT NULL DEFAULT 'off'", wa_consent_at: "TEXT", wa_approved_by: "INTEGER", wa_approved_at: "TEXT" } },
