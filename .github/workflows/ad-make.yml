@@ -7,6 +7,7 @@ on:
     inputs:
       ad: {description: 'Ad id (file name in channels/<channel>/ads/, without .json)', required: true}
       channel: {description: 'Channel profile', required: false, default: 'shortlist'}
+      photo_url: {description: 'Optional: link to your own photo of the building (https), used first for cut-out ads', required: false, default: ''}
 
 jobs:
   ad:
@@ -15,6 +16,7 @@ jobs:
     env:
       CHANNEL: ${{ inputs.channel || 'shortlist' }}
       AD: ${{ inputs.ad }}
+      PHOTO_URL: ${{ inputs.photo_url }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}  # Claude checks each photo shows the right building
       DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
       DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
@@ -37,6 +39,7 @@ jobs:
       - name: Make the ad
         run: |
           [[ "$AD" =~ ^[a-z0-9-]+$ ]] || { echo "bad ad id"; exit 1; }
+          [[ -z "$PHOTO_URL" || "$PHOTO_URL" =~ ^https:// ]] || { echo "photo_url must be an https link"; exit 1; }
           python pipeline/ad_make.py "$AD"
       - name: Upload + post to Discord
         run: |

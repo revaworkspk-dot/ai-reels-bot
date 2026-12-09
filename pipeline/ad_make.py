@@ -1,6 +1,7 @@
 """Make one static ad from a spec in channels/<id>/ads/<ad>.json, in the channel's chosen layout (decision 136: print).
 
   python pipeline/ad_make.py <ad id>          # real photos: licensed Wikimedia Commons files (free, no credits)
+  PHOTO_URL=https://... python pipeline/ad_make.py <ad id>   # cut-out ads: the owner's own photo of the building first
   python pipeline/ad_make.py <ad id> --post   # post the sheet to the channel's Discord (ADS_BASE set by the workflow)
 
 Real photos: Commons search for each query in spec.photos.commons, only licences that allow commercial use with
@@ -142,7 +143,9 @@ def cutouts(s: dict, out: Path) -> list[dict]:
     from pipeline.real_assets import cutout
     spec_c = s["photos"]["cutout"]
     seen, made, checks = set(), [], 0
-    sources = ([("wikipedia article", t, lambda t=t: article_images(t)) for t in spec_c.get("wikipedia", [])]
+    own = os.environ.get("PHOTO_URL", "").strip()  # the owner's own photo (or a bought licence): used first, no credit line
+    sources = ([("owner's photo", own, lambda: [{"title": own, "url": own, "page": own, "licence": "own", "artist": "",
+                                                  "via": "own"}])] if own else []) + ([("wikipedia article", t, lambda t=t: article_images(t)) for t in spec_c.get("wikipedia", [])]
                + [("commons category", c, lambda c=c: category(c)) for c in spec_c.get("categories", [])]
                + [("commons search", q, lambda q=q: commons(q, n=15, min_w=1000)) for q in spec_c.get("commons", [])]
                + [("openverse", q, lambda q=q: openverse(q)) for q in spec_c.get("openverse", [])])
@@ -177,7 +180,8 @@ def cutouts(s: dict, out: Path) -> list[dict]:
             if not clean:
                 continue
             where = "Wikimedia Commons" if "via" not in c else c["via"].capitalize()
-            idea = {**s, "credit": f"Photo: {c['artist']} · {c['licence']} · {where} · edited"}
+            credit = "" if c.get("via") == "own" else f"Photo: {c['artist']} · {c['licence']} · {where} · edited"
+            idea = {**s, "credit": credit}
             f = L.compose(p, idea, "cutout", out / f"{s['id']}-{len(made) + 1}.jpg")
             made.append({"file": f.name, "cutout": p.name, **c})
     return made
