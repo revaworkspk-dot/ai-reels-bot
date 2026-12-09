@@ -169,3 +169,49 @@ jobs:
           printf '%s' "$ACCESS_AUD" | npx --yes wrangler@4.169.0 secret put ACCESS_AUD 2>&1 | hide
           printf '%s' "$OWNER_EMAILS" | npx --yes wrangler@4.169.0 secret put OWNER_EMAILS 2>&1 | hide
           echo "Desk deployed behind sign-in: https://$DESK_HOST" >> "$GITHUB_STEP_SUMMARY"
+      - name: WhatsApp number check
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          WA_TOKEN: ${{ secrets.ERP_WHATSAPP_TOKEN }}
+          WA_PHONE_ID: ${{ secrets.ERP_WHATSAPP_PHONE_ID }}
+          WA_VERSION: v23.0
+        run: |
+          # Shows the number's state (name, verified, status) and subscribes the app to every WhatsApp account the key reaches:
+          # a number added in WhatsApp Manager is often on an account the app is not subscribed to, and then no message reaches the Desk.
+          # Prints no key and only the last 4 digits of the number.
+          [ -n "$WA_TOKEN" ] && [ -n "$WA_PHONE_ID" ] || { echo "WhatsApp not set up: nothing to check."; exit 0; }
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          T, PID, V = os.environ["WA_TOKEN"], os.environ["WA_PHONE_ID"], os.environ["WA_VERSION"]
+          def g(path, method="GET"):
+              req = urllib.request.Request(f"https://graph.facebook.com/{V}/{path}", method=method, headers={"Authorization": f"Bearer {T}"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r: return json.load(r)
+              except urllib.error.HTTPError as e:
+                  try: return {"error": json.load(e).get("error", {})}
+                  except Exception: return {"error": {"message": f"HTTP {e.code}"}}
+          out = []
+          n = g(f"{PID}?fields=display_phone_number,verified_name,code_verification_status,name_status,status,quality_rating,platform_type")
+          if "error" in n:
+              out.append(f"Number: Meta refused ({n['error'].get('message','')[:160]}). Is the system user 'Desk' given this WhatsApp account?")
+          else:
+              num = "".join(c for c in n.get("display_phone_number", "") if c.isdigit())
+              out.append(f"Number ...{num[-4:]}: name '{n.get('verified_name','')}' ({n.get('name_status','?')}), code {n.get('code_verification_status','?')}, "
+                         f"status {n.get('status','?')}, platform {n.get('platform_type','?')}, quality {n.get('quality_rating','?')}")
+          d = g(f"debug_token?input_token={T}")
+          wabas = set()
+          for s in (d.get("data") or {}).get("granular_scopes", []):
+              if s.get("scope") in ("whatsapp_business_messaging", "whatsapp_business_management"):
+                  wabas.update(s.get("target_ids") or [])
+          if not wabas:
+              out.append("No WhatsApp account found on the key (give the system user 'Desk' the account, then re-deploy).")
+          for i, w in enumerate(sorted(wabas), 1):
+              phones = g(f"{w}/phone_numbers?fields=id")
+              has = any(p.get("id") == PID for p in phones.get("data", []))
+              r = g(f"{w}/subscribed_apps", "POST")
+              ok = r.get("success") is True
+              out.append(f"WhatsApp account {i}{' (has the Desk number)' if has else ''}: app subscribed {'yes' if ok else 'NO - ' + r.get('error',{}).get('message','')[:120]}")
+          print("\n".join(out))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f: f.write("\n".join(out) + "\n")
+          PY
