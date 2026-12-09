@@ -426,3 +426,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Emirates IDs and copies of every document ("all documents can flow freely and information related to them as well"). No PIN.
     Passwords, logins and the vault are never available. The Shortlist owner emails stay the central sign-in for the Desk itself.
     Also: a "desk_document" template so the Desk can send files outside WhatsApp's 24-hour window (option 2).
+133. **The WhatsApp sales agent guides, answers fully and hands over by itself** (owners, 2026-12-09, after the first live lead test: "only
+    option it gives is to speak to a real person"). The agent knows shortlist.ae's services and their options (setup: free zone, mainland,
+    offshore, bank account, golden visa; structuring; wills; tax, accounting and compliance), answers questions with substance (up to about
+    120 words), asks one question at a time with tappable answers (buttons, or a list of up to 10), and handles mixed or unusual cases with
+    judgment. "Talk to a person" shows on the first answer only ("agent" always works). Once the service, its key facts, a name and an email
+    or call time are known, it marks the lead qualified: the deal moves to Qualified and the support list is alerted to take the chat.
+    No prices are given (the site publishes none). Runs at medium effort (setting whatsapp.lead_effort).

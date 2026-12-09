@@ -256,7 +256,7 @@ test("a lead from the website: the AI answers at once, with a 'Talk to a person'
     use("save_lead", { name: "Sample Founder", email: "founder@example.org", company: "Sample Bakery", country: "UK", service: "Free zone company", activity: "Bakery", jurisdiction: "not sure", visas: "2", timeline: "next month", nationality: "", residence: "UK", goods: "", score: 70, next_step: "Book a free consultation" })],
     [{ type: "text", text: "What will the business do, and how many visas do you need?" }]], seen));
   // the AI got only the lead's words and its own two tools: never the Desk's tools
-  assert.deepEqual(seen[0].tools.map((t) => t.name), ["save_lead", "hand_to_human"]);
+  assert.deepEqual(seen[0].tools.map((t) => t.name), ["save_lead", "offer_choices", "mark_qualified", "hand_to_human"]);
   assert.match(seen[0].system, /You are an AI/); assert.doesNotMatch(seen[0].messages.at(-1).content, /ref:/);
   const m = wa.sent.at(-1);
   assert.equal(m.to, LEAD); assert.equal(m.type, "interactive");
@@ -455,7 +455,7 @@ test("full access adds requests as tasks; taking access away turns the number ba
   const seen = [];
   await s.runL(talk([], seen));
   assert.equal(sql.all("SELECT kind FROM wa_leads WHERE phone = ?", CLIENT)[0].kind, "lead");
-  assert.deepEqual(seen[0].tools.map((t) => t.name), ["save_lead", "hand_to_human"]);
+  assert.deepEqual(seen[0].tools.map((t) => t.name), ["save_lead", "offer_choices", "mark_qualified", "hand_to_human"]);
 });
 
 test("owners give a client WhatsApp access from the chat or WhatsApp at once; staff cannot", () => {
@@ -553,4 +553,30 @@ test("WhatsApp: a plan written only as prose goes back to the AI once; a new req
   const seen2 = []; await run(claude([[task]], seen2));
   assert.match(JSON.stringify(seen2[0].messages), /confirmed your plan[\s\S]*The plan:\\n1\. Call Sample Bank/);
   assert.equal(sql.all("SELECT COUNT(*) AS n FROM tasks")[0].n, 1);
+});
+
+test("a lead gets answers to tap; a tap reaches the AI as the full answer; once qualified a consultant is alerted and the deal moves to Qualified", async () => {
+  const s = leadSetup(), { sql, wa, call, owner } = s, seen = [];
+  takeHook(sql, leadHook(text(LEAD, "Hi, I'd like to set up a company in Dubai")));
+  const menu = ["Free zone", "Mainland", "Not sure yet"];
+  await s.runL(talk([[{ type: "text", text: "Hello, I'm Shortlist's AI assistant. Where will most of your customers be?" }, use("offer_choices", { options: menu })], [{ type: "text", text: "Where will most of your customers be?" }]], seen));
+  assert.equal(seen[0].effort, "medium"); assert.match(seen[0].system, /Free zone company: for importers/); // the site's services are in the brief
+  let m = wa.sent.at(-1); assert.equal(m.type, "interactive");
+  const rows = m.interactive.action.sections[0].rows; // 3 answers + "Talk to a person" on the first answer: a list
+  assert.deepEqual(rows.map((r) => r.id), ["o:0", "o:1", "o:2", HUMAN_ID]); assert.equal(rows[1].title, "2. Mainland");
+  takeHook(sql, leadHook(tap(LEAD, "o:1", "Mainland")));
+  const seen2 = [];
+  await s.runL(talk([[{ type: "text", text: "Mainland suits UAE customers. How many visas?" }, use("offer_choices", { options: ["None", "1 to 2", "3 to 5", "More than 5"] })], [{ type: "text", text: "How many visas?" }]], seen2));
+  assert.match(seen2[0].messages.at(-1).content, /^Mainland/);
+  m = wa.sent.at(-1); assert.equal(m.interactive.type, "list"); // 4 answers: a list, and no "Talk to a person" after the first answer
+  assert.equal(m.interactive.action.sections[0].rows.length, 4); assert.ok(!JSON.stringify(m).includes("lead:human"));
+  takeHook(sql, leadHook(text(LEAD, "2 visas, start next month. I'm Sample Founder, founder@example.org")));
+  await s.runL(talk([[use("mark_qualified", { summary: "Sample Founder: mainland trading company, 2 visas, next month. Book the free consultation." })],
+    [{ type: "text", text: "Thank you! A consultant will message you here shortly." }]]));
+  const lead = call(owner, "GET", "wa-leads").leads[0];
+  assert.equal(lead.mode, "human");
+  assert.equal(sql.all("SELECT stage FROM deals WHERE id = ?", lead.deal_id)[0].stage, "Qualified");
+  assert.match(wa.sent.filter((x) => x.to === LEAD).at(-1).text.body, /consultant will message you/);
+  const alerts = wa.sent.filter((x) => [SAM, OWNER].includes(x.to));
+  assert.equal(alerts.length, 2); assert.match(alerts[0].template.components[0].parameters[0].text, /qualified/);
 });

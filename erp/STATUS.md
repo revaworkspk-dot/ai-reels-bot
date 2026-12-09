@@ -123,6 +123,10 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
      takes it. Staff reply in Sales > WhatsApp or by WhatsApp as "#12 text"; "Give back to the AI" ends the takeover. Firm prices / quotes,
      advice for their own case, upset people and an ATC wording-rule hit go to a person; "stop" ends all messages (reply blocked).
      What the AI knows: setting `whatsapp.lead_brief.<entity>` (Sales > WhatsApp > What the AI says), defaults in leads.js.
+     Since 9 Dec (decision 133): the brief holds shortlist.ae's services and options; the agent answers fully, offers tappable answers
+     (offer_choices; taps map back through wa_leads.choices), shows "Talk to a person" on its first answer only, and calls mark_qualified
+     once the key facts, a name and an email or call time are known (deal to Qualified, support list alerted "qualified"). Effort: setting
+     whatsapp.lead_effort (medium).
      Not built yet: the WhatsApp button on shortlist.ae / atc.shortlist.ae (needs the number), proactive messages to leads (templates).
   6. Clients on WhatsApp (9 Dec, decision 132; `src/clientwa.js`). On a person (Clients > People > WhatsApp access; owners / managers, consent
      tick; route POST /api/client-whatsapp/<id>; chat step client.whatsapp waits for approval) a number and a level: documents | status | full.
