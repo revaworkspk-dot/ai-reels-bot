@@ -138,7 +138,8 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   8. Sum up first on WhatsApp (9 Dec, owners): staff requests that change anything get a numbered summary and "Yes, go ahead / Change
      something / Cancel" first; enforced in runAssistant (confirm option: changing tools refuse with CONFIRM_FIRST until confirmed); files sent
      with the request come along with the Yes; look-ups and files / reminders sent now to the person asking need no Yes. Setting
-     whatsapp.confirm on | off (Automation > Autonomy).
+     whatsapp.confirm on | off (Automation > Autonomy). A "Go ahead?" with no step held (a plan in prose only) goes back to the AI once; the held steps are
+     kept with the question, sent again with the Yes, and a different request while a plan waits drops it (the AI says so) (9 Dec screenshot).
   Code: `src/whatsapp.js` (protocol, batching, questions, reminders), `src/modules/whatsapp.js` (tables wa_in, wa_out, wa_threads,
   wa_question_sends; route /api/whatsapp-status), webhook `/hooks/whatsapp` in worker.js (Meta's X-Hub-Signature-256 checked with the app
   secret; stored at once, worked on by a Durable Object alarm 8 seconds after the person's last message so a burst of photos is one

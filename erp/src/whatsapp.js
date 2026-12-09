@@ -232,9 +232,10 @@ export async function runWhatsApp({ tx, ai, wa, hear = null, opts = {}, base = "
       await sendTo({ tx, wa, user, kind: "reply", msg: textMsg(user.phone, notes.join("\n") || "Send a message, photos or PDFs and say what you want done."), summary: "nothing to do" });
       finish("done", { note: notes.join(" ") || null }); continue;
     }
-    const history = tx((sql) => parse(thread(sql, user)?.history, []));
+    const history = tx((sql) => parse(thread(sql, user)?.history, [])), heldPlan = pending?.confirm && Array.isArray(pending.plan) ? pending.plan.map((b, n) => `${n + 1}. ${b}`).join("\n") : "";
     const text = ["(This request came by WhatsApp: keep the answer short, it is read on a phone.)",
-      ...(confirmOn ? [confirmed ? "(The person confirmed your plan: do exactly those steps now, for real, with the same files (new records get real ids now; the new-N refs were only placeholders), then report what was done and ask for the first thing still missing.)" : `(Look-ups and sending something to the person asking need no confirmation. ${CONFIRM_FIRST})`] : []),
+      ...(confirmOn ? [confirmed ? `(The person confirmed your plan: do exactly those steps now, for real, with the same files (new records get real ids now; the new-N refs were only placeholders), nothing from earlier plans, then report what was done and ask for the first thing still missing.${heldPlan ? `\nThe plan:\n${heldPlan}` : ""})`
+        : `(Look-ups and sending something to the person asking need no confirmation. ${CONFIRM_FIRST})${heldPlan ? `\n(A plan was waiting for Yes:\n${heldPlan}\nIf this message changes that plan, plan it again with the change. If it is a different request, that plan is dropped and nothing of it was done: say so in one short line and plan only the new request.)` : ""}`] : []),
       said.join("\n") || "(no text: do what the attached files call for)", ...notes.map((n) => `(${n})`)].join("\n\n");
     let out;
     try { out = await runAssistant({ tx, ai, via: "whatsapp", history, text, files: files.slice(0, 10), confirm: confirmOn ? { confirmed } : null, userOf: (sql) => sql.all("SELECT * FROM users WHERE id = ? AND active = 1", user.id)[0], opts }); }
@@ -249,7 +250,7 @@ export async function runWhatsApp({ tx, ai, wa, hear = null, opts = {}, base = "
       await sendTo({ tx, wa, user, kind: "choices", msg: choices.multiple ? textMsg(user.phone, q) : choiceMsg(user.phone, cut(q, 700), choices.options), summary: q });
     }
     tx((sql) => saveThread(sql, user, { history: [...history, { role: "user", content: text.slice(0, 6000) }, { role: "assistant", content: String(out.reply || "").slice(0, 6000) }].slice(-12),
-      pending: choices ? { options: choices.options, multiple: !!choices.multiple, ...(confirmOn && choices.options.some((o) => /^yes/i.test(o)) ? { confirm: true, files: files.slice(0, 10) } : {}) } : null }));
+      pending: choices ? { options: choices.options, multiple: !!choices.multiple, ...(confirmOn && choices.options.some((o) => /^yes/i.test(o)) ? { confirm: true, files: files.slice(0, 10), plan: out.planned || [] } : {}) } : null }));
     finish(out.failed ? "failed" : "done", { reply: body, steps: out.steps?.length || 0 });
   }
   return handled;

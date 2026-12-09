@@ -84,7 +84,7 @@ export async function runOutbox({ tx, env, limit = 10 }) {
  *  files them (file_document), does the work through the owners' automation rules (desk_act) and looks things up (desk_api).
  *  Every change is kept as a step with links and an Undo, returned in `steps`. */
 /** confirm = { confirmed } (WhatsApp, owners' request 9 Dec): until the person confirmed a summary, nothing may change; look-ups and sending files to the person asking are fine. */
-export const CONFIRM_FIRST = "Plan first, act after Yes: every step that changes something is held and listed for the person (it answers \"planned\" with a ref such as new-1; use that ref wherever a later step needs the new record's id). Look things up first so you plan the right records and do not make duplicates. Plan ALL the steps the request needs (e.g. a person with WhatsApp access to a company: add them, then client.whatsapp with that company's client_id and their role, which puts them on it), not just the first. Then write, as text: \"Still missing:\" with the details the Desk usually keeps for these records that were not given (for a person on a company: role, share %, nationality, passport, Emirates ID, email; for WhatsApp access: whether they agreed; for a company: licence number, authority, expiry, shareholders). Do not ask anything in the text. Finally call offer_choices with the single most important question as its question, ending \"Shall I go ahead?\" (e.g. \"Did they agree to WhatsApp access? Shall I go ahead?\"), and the options \"Yes, go ahead\", \"Change something\", \"Cancel\": Yes runs the plan with what is known, and missing details are filled in as they come.";
+export const CONFIRM_FIRST = "Plan first, act after Yes: every step that changes something is held and listed for the person (it answers \"planned\" with a ref such as new-1; use that ref wherever a later step needs the new record's id). Look things up first so you plan the right records and do not make duplicates. Plan ALL the steps the request needs (e.g. a person with WhatsApp access to a company: add them, then client.whatsapp with that company's client_id and their role, which puts them on it), not just the first. Do not list the steps yourself: the Desk lists the held steps under \"What I will do\". Then write, as text: \"Still missing:\" with the details the Desk usually keeps for these records that were not given (for a person on a company: role, share %, nationality, passport, Emirates ID, email; for WhatsApp access: whether they agreed; for a company: licence number, authority, expiry, shareholders). Do not ask anything in the text. Finally call offer_choices with the single most important question as its question, ending \"Shall I go ahead?\" (e.g. \"Did they agree to WhatsApp access? Shall I go ahead?\"), and the options \"Yes, go ahead\", \"Change something\", \"Cancel\": Yes runs the plan with what is known, and missing details are filled in as they come.";
 export async function runAssistant({ tx, ai, userOf, history = [], text, files = [], entity, via, confirm = null, opts: baseOpts = {} }) {
   const opts = via ? { ...baseOpts, via } : baseOpts;
   if (!ai) return { reply: "The AI key is not connected yet, so I cannot answer. Everything else in the Desk works.", actions: [], steps: [] };
@@ -152,9 +152,9 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
   const actions = [], steps = [], usage = {}, model = cat.model || ai.model;
   const finish = (reply, choices) => {
     if (Object.keys(usage).length) tx((sql) => logUsage(sql, { user_id: userOf(sql)?.id, via: via || "chat", model, usage }));
-    return { reply, ...(choices?.options?.length ? { choices } : {}), actions, steps, files: cat.attached.map((a) => ({ n: a.n, file_id: a.file_id, name: a.name })), usage: { ...usage, model, cost: Math.round(costOf(model, usage) * 10000) / 10000 } };
+    return { reply, ...(choices?.options?.length ? { choices } : {}), ...(blocked.length ? { planned: [...blocked] } : {}), actions, steps, files: cat.attached.map((a) => ({ n: a.n, file_id: a.file_id, name: a.name })), usage: { ...usage, model, cost: Math.round(costOf(model, usage) * 10000) / 10000 } };
   };
-  const written = [], blocked = []; // what the AI wrote along the way, and the steps held back for a Yes: the summary is built from them (9 Dec)
+  const written = [], blocked = []; let nudged = false; // what the AI wrote along the way, and the steps held back for a Yes: the summary is built from them (9 Dec)
   /** One held-back step in plain words, from the call itself (not from the AI's prose), so the person sees exactly what Yes will do. */
   const describe = (c) => {
     const i = c.input || {}, p = (() => { try { return typeof i.payload === "string" ? JSON.parse(i.payload || "{}") : i.payload || {}; } catch { return {}; } })();
@@ -174,9 +174,10 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     if (choice) { // run any other steps in the same answer, then show the question with its buttons and wait for the person
       for (const c of calls) { try { tool(c); } catch { /* reported by the next turn if it matters */ } }
       const i = choice.input || {}, asking = confirm && !confirm.confirmed && (Array.isArray(i.options) ? i.options : []).some((o) => /^yes/i.test(String(o)));
-      if (asking && !blocked.length && !written.length) { // a bare "Go ahead?" with nothing to go ahead with: back to the AI
+      if (asking && !blocked.length && !nudged) { // "Go ahead?" with no step held (only prose, 9 Dec screenshot): back to the AI once
+        nudged = true;
         messages.push({ role: "assistant", content: res.content });
-        messages.push({ role: "user", content: [{ type: "tool_result", tool_use_id: choice.id, is_error: true, content: "Nothing to confirm yet: first try the steps (they are held back until Yes), or write the numbered summary, then ask again." },
+        messages.push({ role: "user", content: [{ type: "tool_result", tool_use_id: choice.id, is_error: true, content: "Nothing to confirm yet: no step is held. Call the tools for every step now (they are held back until Yes and listed for the person), then ask again." },
           ...calls.map((c) => ({ type: "tool_result", tool_use_id: c.id, content: "Not run." }))] });
         continue;
       }

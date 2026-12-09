@@ -529,3 +529,28 @@ test("client access to a company puts the person on it; a person on no company i
   call(owner, "POST", `client-whatsapp/${lone.id}`, { phone: "+920000000077", access: "full", consent: true, client_id: other.id }); // already on it: no second link
   assert.equal(sql.all("SELECT 1 FROM client_people WHERE individual_id = ?", lone.id).length, 1);
 });
+
+test("WhatsApp: a plan written only as prose goes back to the AI once; a new request while a plan waits says the old one is dropped; Yes carries the plan", async () => {
+  const s = setup(), { sql, wa, run, owner } = s;
+  const ask = use("offer_choices", { question: "Shall I go ahead?", options: ["Yes, go ahead", "Change something", "Cancel"], multiple: false });
+  const task = use("desk_act", { entity: "shortlist", kind: "task.create", title: "Call Sample Bank", body: "", payload: JSON.stringify({ title: "Call Sample Bank", due: days(1), owner_id: owner.id }), confidence: 1, attachment: 0 });
+  takeHook(sql, hook(text(OWNER, "add a task to call Sample Bank tomorrow")));
+  let n = 0, results = [];
+  await run({ turn: async (req) => { n++; const last = req.messages.at(-1).content; if (Array.isArray(last)) results.push(...last.filter((b) => b.type === "tool_result"));
+    return { stop_reason: "tool_use", content: n === 1 ? [{ type: "text", text: "Plan: 1. Add a task." }, ask] : n === 2 ? [task] : [ask] }; } });
+  assert.equal(n, 3); assert.match(results[0].content, /no step is held/); // prose-only plan refused once
+  assert.match(wa.sent.at(-1).interactive.body.text, /What I will do:\n1\. Call Sample Bank/);
+  // a different request while that plan waits
+  takeHook(sql, hook(text(OWNER, "Hi, I'd like to set up a company in Dubai")));
+  const seen = [];
+  await run(claude([["Noted."]], seen));
+  const t = JSON.stringify(seen[0].messages.at(-1).content);
+  assert.match(t, /A plan was waiting for Yes:\\n1\. Call Sample Bank/); assert.match(t, /that plan is dropped/);
+  // a fresh plan, then Yes: the confirmed turn lists exactly that plan
+  takeHook(sql, hook(text(OWNER, "add a task to call Sample Bank tomorrow")));
+  n = 0; await run({ turn: async () => { n++; return { stop_reason: "tool_use", content: n === 1 ? [task] : [ask] }; } });
+  takeHook(sql, hook(tap(OWNER, "c:0", "Yes, go ahead")));
+  const seen2 = []; await run(claude([[task]], seen2));
+  assert.match(JSON.stringify(seen2[0].messages), /confirmed your plan[\s\S]*The plan:\\n1\. Call Sample Bank/);
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM tasks")[0].n, 1);
+});
