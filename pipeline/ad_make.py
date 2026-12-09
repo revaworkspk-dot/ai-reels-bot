@@ -33,21 +33,50 @@ def spec(ad: str) -> dict:
     return json.loads((Path(p["dir"]) / "ads" / f"{ad}.json").read_text())
 
 
-def commons(query: str, n: int = 12, min_w: int = 1600) -> list[dict]:
-    r = requests.get(API, headers=UA, timeout=30, params={
-        "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrsearch": f"{query} filetype:bitmap",
-        "gsrlimit": n, "prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": 2000})
-    out = []
-    for p in sorted((r.json().get("query") or {}).get("pages", {}).values(), key=lambda x: x.get("index", 99)):
+def _usable(pages: list[dict], min_w: int) -> list[dict]:
+    out, dropped = [], 0
+    for p in pages:
         ii = (p.get("imageinfo") or [{}])[0]
         m = ii.get("extmetadata") or {}
         lic = (m.get("LicenseShortName") or {}).get("value", "").strip()
         artist = re.sub(r"<[^>]+>", "", (m.get("Artist") or {}).get("value", "")).strip() or "Unknown"
-        if not OK_LICENCE.match(lic) or ii.get("width", 0) < min_w:
+        if not ii or not OK_LICENCE.match(lic) or ii.get("width", 0) < min_w:
+            dropped += 1
             continue
         out.append({"title": p["title"], "url": ii.get("thumburl") or ii["url"], "page": ii.get("descriptionurl", ""),
                     "licence": lic, "artist": artist[:60]})
+    if dropped:
+        print(f"[ad]   {dropped} files skipped (licence not for ads, or too small)")
     return out
+
+
+INFO = {"prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": 2000, "format": "json", "action": "query"}
+
+
+def commons(query: str, n: int = 12, min_w: int = 1600) -> list[dict]:
+    r = requests.get(API, headers=UA, timeout=30, params={**INFO, "generator": "search", "gsrnamespace": 6,
+                                                         "gsrsearch": f"{query} filetype:bitmap", "gsrlimit": n})
+    pages = sorted((r.json().get("query") or {}).get("pages", {}).values(), key=lambda x: x.get("index", 99))
+    return _usable(pages, min_w)
+
+
+def category(cat: str, n: int = 40, min_w: int = 1000) -> list[dict]:
+    """Files in a Commons category ("The Gate (Dubai)"), and one level of its sub-categories."""
+    r = requests.get(API, headers=UA, timeout=30, params={**INFO, "generator": "categorymembers", "gcmtitle": f"Category:{cat}",
+                                                         "gcmtype": "file", "gcmlimit": n})
+    return _usable(list((r.json().get("query") or {}).get("pages", {}).values()), min_w)
+
+
+def article_images(title: str, lang: str = "en", min_w: int = 1000) -> list[dict]:
+    """The photos a Wikipedia article uses (its own editors picked them as that building)."""
+    r = requests.get(f"https://{lang}.wikipedia.org/w/api.php", headers=UA, timeout=30, params={
+        "action": "query", "format": "json", "titles": title, "prop": "images", "imlimit": 50, "redirects": 1})
+    files = [i["title"] for p in (r.json().get("query") or {}).get("pages", {}).values() for i in p.get("images", [])
+             if re.search(r"\.(jpe?g|png|webp|tiff?)$", i["title"], re.I)]
+    if not files:
+        return []
+    r = requests.get(API, headers=UA, timeout=30, params={**INFO, "titles": "|".join(files[:50])})
+    return _usable(list((r.json().get("query") or {}).get("pages", {}).values()), min_w)
 
 
 def main() -> int:
@@ -97,13 +126,16 @@ def cutouts(s: dict, out: Path) -> list[dict]:
     from pipeline.real_assets import cutout
     spec_c = s["photos"]["cutout"]
     seen, made, checks = set(), [], 0
-    for q in spec_c["commons"]:
+    sources = ([("wikipedia article", t, lambda t=t: article_images(t)) for t in spec_c.get("wikipedia", [])]
+               + [("commons category", c, lambda c=c: category(c)) for c in spec_c.get("categories", [])]
+               + [("commons search", q, lambda q=q: commons(q, n=15, min_w=1000)) for q in spec_c.get("commons", [])])
+    for kind, q, fetch in sources:
         try:
-            found = commons(q, n=15, min_w=1000)
+            found = fetch()
         except Exception as e:  # noqa: BLE001
-            print(f"[ad] commons '{q}' failed: {type(e).__name__}")
+            print(f"[ad] {kind} '{q}' failed: {type(e).__name__}")
             continue
-        print(f"[ad] commons '{q}': {len(found)} usable files")
+        print(f"[ad] {kind} '{q}': {len(found)} usable files")
         for c in found:
             if c["title"] in seen or len(made) >= 4 or checks >= 12:
                 continue

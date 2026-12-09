@@ -9,12 +9,18 @@
   "photos": {
     "cutout": {
       "query": "DIFC Gate building (The Gate, Dubai International Financial Centre)",
+      "wikipedia": [
+        "The Gate (Dubai)",
+        "Dubai International Financial Centre"
+      ],
+      "categories": [
+        "The Gate (Dubai)",
+        "The Gate, Dubai",
+        "Dubai International Financial Centre"
+      ],
       "commons": [
-        "The Gate DIFC",
-        "Gate building Dubai",
-        "The Gate Dubai International Financial Centre",
-        "DIFC Gate",
-        "Gate Village DIFC"
+        "\"The Gate\" DIFC",
+        "Gate DIFC Dubai building"
       ]
     },
     "commons": [
