@@ -158,11 +158,12 @@ from pipeline.pages import other_page  # noqa: E402,F401  (moved to pipeline/pag
 
 
 def used_photos(edl: dict, but: int | None = None) -> set:
-    """Fingerprints of the photos/pictures already in the reel (except shot `but` and its split halves), so a new
-    search never brings back a picture that is on another card."""
+    """Fingerprints of the photos/pictures on the shots next to shot `but` (all shots when but is None), so a new
+    search never puts the same picture on two cards in a row (owner, 9 Dec: reuse is fine otherwise)."""
     skip = edl["shots"][but].get("src") if but is not None else None
     out = set()
-    for sh in edl["shots"]:
+    near = range(len(edl["shots"])) if but is None else [j for j in (but - 1, but + 1) if 0 <= j < len(edl["shots"])]
+    for sh in [edl["shots"][j] for j in near]:
         for el in [sh] + list(sh.get("elements") or []):
             src = el.get("src")
             if src and src != skip and (PUB / src).exists():

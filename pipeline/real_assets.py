@@ -639,6 +639,28 @@ def dhash(data: bytes) -> int | None:
         return None
 
 
+class ReelPhotos(set):
+    """Photos already placed in one reel (urls + fingerprints) plus candidates Claude rejected for it.
+    Owner, 9 Dec: suitable photos may be used as often as needed - a photo may come back later in the same reel, just
+    not on two shots in a row. Call start_shot(i) before each shot: photos placed before the previous shot are
+    forgotten; rejected candidates (added one by one with .add) stay out for the whole reel."""
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.shot, self.placed = 0, {}
+
+    def update(self, *others) -> None:  # real_photo adds a placed photo's url + fingerprint together with update()
+        for o in others:
+            o = set(o)
+            super().update(o)
+            self.placed.setdefault(self.shot, set()).update(o)
+
+    def start_shot(self, i: int) -> None:
+        self.shot = i
+        for s in [s for s in self.placed if s < i - 1]:
+            self.difference_update(self.placed.pop(s))
+
+
 def same_photo(h: int | None, used: set) -> bool:
     return h is not None and any(bin(h ^ u).count("1") <= 8 for u in used if u is not None)
 

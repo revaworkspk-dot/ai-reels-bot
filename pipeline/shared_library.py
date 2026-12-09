@@ -57,9 +57,10 @@ def channel_look() -> tuple[str, str]:
     return p["id"], ((p.get("look") or {}).get("theme") or {}).get("mode", "dark")
 
 
-def find(kind: str, text: str, limit: int = 3, **meta) -> list[dict]:
-    """Best matches by shared words (at least half the search words, and 2 - or all if the search is shorter).
-    AI pictures: only this channel's, in its current look. meta: extra exact matches (e.g. energy="tense")."""
+def find(kind: str, text: str, limit: int = 5, **meta) -> list[dict]:
+    """Best matches by shared words (at least half the search words, and 2 - or all if the search is shorter); on a tie
+    the most-used first (owner, 9 Dec: suitable photos can and should be used as often as needed - a proven photo is
+    no reason to look for another). AI pictures: only this channel's, in its current look. meta: exact matches."""
     q = words(text)
     if not q:
         return []
@@ -74,7 +75,7 @@ def find(kind: str, text: str, limit: int = 3, **meta) -> list[dict]:
             continue
         n = len(q & words(a.get("text", "")))
         if n >= min(2, len(q)) and n / len(q) >= 0.5:
-            hits.append((n / len(q), -len(a.get("used_in", [])), a))
+            hits.append((n / len(q), len(a.get("used_in", [])), a))
     hits.sort(key=lambda h: (h[0], h[1]), reverse=True)
     return [a for *_, a in hits[:limit]]
 

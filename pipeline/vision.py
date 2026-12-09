@@ -88,10 +88,11 @@ def check_reuse(path: Path, line: str, made_for: str) -> tuple[bool, str]:
     """(ok, what): can this library picture (made for another reel) be the visual for this spoken line?"""
     path = Path(path).resolve()
     task = (f"Image file: {path}\n\nThis picture was made earlier for: \"{made_for[:300]}\". A new short video wants "
-            f"to show it full screen while the narrator says: \"{line[:300]}\".\nok=true only if a viewer would instantly "
-            "see it as a literal, fitting picture of THIS line (same kind of place, object, people and situation). "
-            "ok=false if it fits only loosely, shows a different country, nationality or document than the line implies, "
-            "or contains anything specific to the earlier story.")
+            f"to show it full screen while the narrator says: \"{line[:300]}\".\nReuse is welcome: the same picture may "
+            "appear in many videos. ok=true if a viewer would see it as a literal, fitting picture of THIS line (same kind "
+            "of place, object, people and situation). ok=false only if it does not fit the line, shows a different "
+            "country, nationality or document than the line implies, or shows something that only makes sense in the "
+            "earlier story (a named event, a specific person, readable text about it).")
     out = run_agent("checker", task, PHOTO_SCHEMA, tools="Read", timeout=240, system=SYSTEM,
                     add_dirs=(str(path.parent),), max_turns=4)
     return bool(out.get("ok")), str(out.get("what", ""))[:100]

@@ -457,3 +457,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Layouts `magazine` and `print` in ad_layouts.py. Photos briefed as 35mm film with quiet space for the text.
     Owner's picks (9 Dec): layout **print** (classical print page); picture model **gemini-3.1-flash-lite-image**
     (~206 credits). Text never on a face (face check); a photo with no free side makes no ad - no substitutes.
+137. **Photo reuse: as often as needed** (owner, 2026-12-09: "suitable photos can and should be used as often as
+    needed"). The shared library ranks the best match, then the most-used (proven) photo, and offers up to 5; a photo
+    may come back later in the same reel, never on two shots in a row (`real_assets.ReelPhotos`; re-edits avoid only
+    the neighbouring shots); the AI-picture reuse check judges only the fit with the new line. Unchanged: every reuse is
+    still checked by Claude against its line, AI pictures stay inside their channel and look, rejected candidates stay
+    out for the whole reel.

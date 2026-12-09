@@ -324,13 +324,14 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
         spent += len(text)
 
     assets: dict[int, dict] = {}
-    used_photos: set = set()  # urls + fingerprints of real photos already in this reel (never the same photo twice)
+    used_photos = R.ReelPhotos()  # photos in this reel: a photo may return later, never on two shots in a row
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         for i, b in enumerate(script["beats"]):
             out = GEN / f"beat{i}"
             kind, res = b["shot"], None
+            used_photos.start_shot(i)
             try:
                 if kind == "ai_video" and ai_video and b.get("visual_prompt"):
                     res = A.ai_video(el, b["visual_prompt"], out, dark=sound.profile_for(script) in sound.DARK)
