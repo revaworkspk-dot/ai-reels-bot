@@ -29,6 +29,60 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 40.1
+  },
+  {
+   "id": "7385f0e4386f",
+   "kind": "image",
+   "path": "library/shared/image/7385f0e4386f.jpg",
+   "text": "Bright daylight view of Dubai Marina residential towers from a high balcony, calm water below, crisp blue sky, realistic editorial photo, vertical frame |  Dubai's Land Department lists twenty-one real-estate activities.",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-09",
+   "run": "48329116516",
+   "used_in": [
+    "48329116516"
+   ]
+  },
+  {
+   "id": "f880981754ad",
+   "kind": "photo",
+   "path": "library/shared/photo/f880981754ad.jpg",
+   "text": "Dubai Land Department building Deira",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-09",
+   "run": "48329116516",
+   "used_in": [
+    "48329116516"
+   ],
+   "source": "dubailand.gov.ae",
+   "img": "https://dubailand.gov.ae/media/e22hfs34/dld-picture.jpg"
+  },
+  {
+   "id": "a8c576dd4861",
+   "kind": "image",
+   "path": "library/shared/image/a8c576dd4861.jpg",
+   "text": "cinematic visual metaphor for:  It requires the annual brokerage exam and a Dubai Police good-conduct certificate. |  It requires the annual brokerage exam and a Dubai Police good-conduct certificate.",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-09",
+   "run": "48329116516",
+   "used_in": [
+    "48329116516"
+   ]
+  },
+  {
+   "id": "24d1d3df93ce",
+   "kind": "image",
+   "path": "library/shared/image/24d1d3df93ce.jpg",
+   "text": "Bright modern real-estate brokerage office in Dubai, an Emirati manager in a white kandura and a new Indian agent in a business suit at a desk with a closed paper diary between them, Dubai Marina towers through floor-to-ceiling windows, daylight, realistic editorial photo, no readable text, no logos",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-09",
+   "run": "48329116516",
+   "used_in": [
+    "48329116516"
+   ]
   }
  ]
 }
