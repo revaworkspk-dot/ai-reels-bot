@@ -84,7 +84,7 @@ export async function runOutbox({ tx, env, limit = 10 }) {
  *  files them (file_document), does the work through the owners' automation rules (desk_act) and looks things up (desk_api).
  *  Every change is kept as a step with links and an Undo, returned in `steps`. */
 /** confirm = { confirmed } (WhatsApp, owners' request 9 Dec): until the person confirmed a summary, nothing may change; look-ups and sending files to the person asking are fine. */
-export const CONFIRM_FIRST = "Not done yet: nothing changes before the person confirms. Reply with a short numbered summary of what you understood and exactly what you will do (which records, which values, which files), then call offer_choices with the options \"Yes, go ahead\", \"Change something\", \"Cancel\". Do the steps after they confirm.";
+export const CONFIRM_FIRST = "Not done yet: nothing changes before the person confirms. Write a short numbered summary of what you understood and exactly what you will do (which records, which names and values, which phone numbers, which files) as text in the same reply, then call offer_choices with the options \"Yes, go ahead\", \"Change something\", \"Cancel\". Do the steps after they confirm.";
 export async function runAssistant({ tx, ai, userOf, history = [], text, files = [], entity, via, confirm = null, opts: baseOpts = {} }) {
   const opts = via ? { ...baseOpts, via } : baseOpts;
   if (!ai) return { reply: "The AI key is not connected yet, so I cannot answer. Everything else in the Desk works.", actions: [], steps: [] };
@@ -154,15 +154,17 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     if (Object.keys(usage).length) tx((sql) => logUsage(sql, { user_id: userOf(sql)?.id, via: via || "chat", model, usage }));
     return { reply, ...(choices?.options?.length ? { choices } : {}), actions, steps, files: cat.attached.map((a) => ({ n: a.n, file_id: a.file_id, name: a.name })), usage: { ...usage, model, cost: Math.round(costOf(model, usage) * 10000) / 10000 } };
   };
+  const written = []; // everything the AI wrote along the way: a summary written before a question must reach the person with it (9 Dec)
   for (let turn = 0; turn < 40; turn++) { // decision 128: room for long jobs (many documents, many records) in one request
     let res;
     try { res = await ai.turn({ system, messages, tools, model: cat.model || undefined, effort: cat.effort }); addUsage(usage, res.usage); } catch (e) { return finish(ai.explain ? ai.explain(e) : "Something went wrong talking to Claude."); }
     if (res.stop_reason === "refusal") return finish("I can't help with that request.");
+    written.push(...res.content.filter((b) => b.type === "text").map((b) => b.text.trim()).filter(Boolean));
     const choice = res.content.find((b) => b.type === "tool_use" && b.name === "offer_choices");
     const calls = res.content.filter((b) => b.type === "tool_use" && b.name !== "offer_choices");
     if (choice) { // run any other steps in the same answer, then show the question with its buttons and wait for the person
       for (const c of calls) { try { tool(c); } catch { /* reported by the next turn if it matters */ } }
-      const i = choice.input || {}, said = res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
+      const i = choice.input || {}, said = (confirm && !confirm.confirmed ? written : res.content.filter((b) => b.type === "text").map((b) => b.text.trim())).filter(Boolean).join("\n\n").trim();
       return finish([said, String(i.question || "Which one?")].filter(Boolean).join("\n\n"), { options: (Array.isArray(i.options) ? i.options : []).map((o) => String(o).slice(0, 160)).filter(Boolean).slice(0, 8), multiple: !!i.multiple });
     }
     if (res.stop_reason !== "tool_use" || !calls.length) return finish(res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim() || "Done.");

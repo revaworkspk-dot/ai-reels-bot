@@ -475,13 +475,14 @@ test("WhatsApp: the Desk sums up what it will do and waits for Yes; the files go
   takeHook(sql, hook(photo(OWNER, "file this receipt")));
   let n = 0, results = [];
   const ai1 = { turn: async (req) => { seen.push(req); n++; const last = req.messages.at(-1).content; if (Array.isArray(last)) results.push(...last.filter((b) => b.type === "tool_result"));
-    if (n === 1) return { stop_reason: "tool_use", content: [receipt] };
-    return { stop_reason: "tool_use", content: [{ type: "text", text: "1. File the Sample Cab receipt (AED 30) as a Travel expense." }, use("offer_choices", { question: "Go ahead?", options: ["Yes, go ahead", "Change something", "Cancel"], multiple: false })] }; } };
+    if (n === 1) return { stop_reason: "tool_use", content: [{ type: "text", text: "1. File the Sample Cab receipt (AED 30) as a Travel expense." }, receipt] }; // the summary written in an earlier step
+    return { stop_reason: "tool_use", content: [use("offer_choices", { question: "Go ahead?", options: ["Yes, go ahead", "Change something", "Cancel"], multiple: false })] }; } };
   await run(ai1);
   assert.equal(results[0].is_error, true); assert.match(results[0].content, /Not done yet/);
   assert.equal(call(owner, "GET", "expenses").expenses.length, 0); // nothing changed yet
   assert.match(seen[0].messages[0].content.at(-1).text, /Yes, go ahead/);
   const q = wa.sent.at(-1); assert.equal(q.type, "interactive"); assert.equal(q.interactive.action.buttons[0].reply.title, "Yes, go ahead");
+  assert.match(q.interactive.body.text, /1\. File the Sample Cab receipt \(AED 30\)[\s\S]*Go ahead\?/); // the summary sits above the buttons
   // Yes: the same receipt is filed (the photo comes along from the first message)
   takeHook(sql, hook(tap(OWNER, "c:0", "Yes, go ahead")));
   const seen2 = [];
