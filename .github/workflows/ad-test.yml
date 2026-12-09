@@ -8,6 +8,7 @@ on:
     inputs:
       channel: {description: 'Channel profile', required: false, default: 'shortlist'}
       budget: {description: 'Stop after this many ElevenLabs credits', required: false, default: '6000'}
+      relayout_run: {description: 'FREE re-layout: run id of an earlier ad test whose pictures to re-use (no generation)', required: false, default: ''}
 
 concurrency:
   group: ad-test
@@ -40,14 +41,28 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -q -r pipeline/requirements.txt pillow
+      - name: Re-layout earlier pictures (free)
+        if: inputs.relayout_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROM: ${{ inputs.relayout_run }}
+        run: |
+          [[ "$FROM" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
+          gh run download "$FROM" -n ad-test -D work/ads
+          python pipeline/ad_test.py --relayout
+          P="$R2_REELS/ad-test/${{ github.run_id }}"
+          scripts/publish-to-r2.sh "$P" work/ads/relayout/*.jpg
+          ADS_BASE="https://media.reva-works.com/$P" python pipeline/ad_test.py --post-relayout
       - name: Generate + compose (paid)
+        if: inputs.relayout_run == ''
         run: python pipeline/ad_test.py
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && inputs.relayout_run == ''
         with:
           name: ad-test
           path: work/ads
       - name: Upload + post to Discord
+        if: inputs.relayout_run == ''
         run: |
           P="$R2_REELS/ad-test/${{ github.run_id }}"
           scripts/publish-to-r2.sh "$P" work/ads/*.jpg work/ads/raw/*

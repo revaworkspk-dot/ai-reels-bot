@@ -442,3 +442,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     foreseeable future feature will need while we are at it (saves the owner repeat trips through settings). The one exception is
     anything that can spend money (e.g. Meta `ads_management`, payment or billing rights, paid-plan upgrades): raise a warning and
     discuss with the owner first. Applied first to the Meta "Desk" system user and its ads key.
+136. **Static ads: quality first, Shortlist look** (owner, 2026-12-09). Be liberal with ElevenLabs credits on static ad
+    creatives when they truly look better (each paid batch still needs the owner's go; nothing paid is retried blindly).
+    Look: website fonts (Bodoni Moda headlines, Hanken Grotesk text - Inter rejected as "typical AI"), big readable
+    headline of 3-6 words, the real Shortlist logo, and the entity the ad is about (DIFC, ADGM, DMCC...) as a faint
+    typographic backdrop in our own lettering - sparing, never the entity's logo (implied endorsement; Meta + UAE risk).
+    People: elegant, confident, attention-getting (incl. women), never sexually suggestive (owner asked for "a bit
+    provocative"; Meta rejects suggestive ads and UAE decency rules apply) - woman-led vs man-led vs place-led versions
+    are A/B tested and the data decides. Layout code `pipeline/ad_layouts.py` (overlay / split / band); model test
+    `ad-test.yml` (run 48366634061: 9 ads, ~2,580 credits; Seedream blocked - ElevenLabs needs to approve ByteDance models).

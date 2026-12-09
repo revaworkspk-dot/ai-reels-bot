@@ -4,6 +4,8 @@ finished as 4:5 feed ads (picture + headline + button in the Shortlist look), so
   python pipeline/ad_test.py            # generate (PAID: ElevenLabs credits) + compose, writes work/ads/
   python pipeline/ad_test.py --compose  # compose only, from pictures already in work/ads/raw (free; layout checks)
   python pipeline/ad_test.py --post     # post the sheet to the channel's Discord (SHEET_URL, ADS_BASE set by the workflow)
+  python pipeline/ad_test.py --relayout       # free: the pictures in work/ads/raw in every layout of pipeline/ad_layouts.py
+  python pipeline/ad_test.py --post-relayout  # post the layout sheets (ADS_BASE)
 
 Each picture is generated once: a failed generation is logged and skipped, never retried. The real credit cost per
 picture is measured from the account balance before and after each call. The run stops if it passes BUDGET credits.
@@ -39,17 +41,17 @@ STYLE = (", realistic editorial photograph, bright natural daylight, premium and
 
 # Ad copy follows the Shortlist bible: no promises, no hype, "dirhams" never "AED", no "DM us" / "link in bio".
 IDEAS = [
-    {"id": "zone", "headline": "Free zone or mainland?", "sub": "Know which licence fits your business before you sign anything.",
-     "cta": "Message us on WhatsApp",
+    {"id": "zone", "headline": "DMCC or mainland?", "sub": "Know which licence fits before you sign.",
+     "cta": "Message us on WhatsApp", "backdrop": "DMCC",
      "prompt": "A focused international founder in her thirties at a light wooden desk in a bright modern Dubai office, "
                "floor-to-ceiling window behind her with the Dubai skyline softly out of focus, comparing two printed plans, "
                "warm morning light"},
-    {"id": "move", "headline": "Moving your company to the UAE?",
-     "sub": "Licence, visa and bank account, planned in the right order.", "cta": "Get your setup plan",
+    {"id": "move", "headline": "Moving your company to Dubai?",
+     "sub": "Licence, visa and bank account, in the right order.", "cta": "Get your setup plan", "backdrop": "DUBAI",
      "prompt": "Two business partners, one South Asian man and one European woman, walking through a sunlit modern office "
                "lobby in Dubai Internet City with palm trees visible outside, carrying laptop bags, confident and relaxed"},
-    {"id": "visa", "headline": "Can your business get you a Golden Visa?",
-     "sub": "See what the rules ask of founders and investors.", "cta": "Check if you qualify",
+    {"id": "visa", "headline": "A Golden Visa through your company?",
+     "sub": "See what the rules ask of founders.", "cta": "Check if you qualify", "backdrop": "GOLDEN VISA",
      "prompt": "A Middle Eastern businessman in a light suit standing on a shaded terrace in Dubai Marina at golden hour, "
                "looking out over the water and towers, calm and thoughtful, shot from a slight angle"},
 ]
@@ -184,9 +186,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--compose", action="store_true")
     ap.add_argument("--post", action="store_true")
+    ap.add_argument("--relayout", action="store_true")
+    ap.add_argument("--post-relayout", action="store_true")
     a = ap.parse_args()
     if a.post:
         return post()
+    if a.relayout:
+        return relayout()
+    if a.post_relayout:
+        return post_relayout()
     OUT.mkdir(parents=True, exist_ok=True)
     if a.compose:
         cells = {}
@@ -224,6 +232,49 @@ def post() -> int:
                           "are drawn by us, only the photo is AI. Tell Claude the column number you like best.\n"
                           + "\n".join(lines) + f"\nTotal: {total} ElevenLabs credits."),
                  embeds=[{"title": "Ad test: 3 ideas x 4 models", "image": {"url": os.environ["SHEET_URL"]}, "color": discord.GREEN}])
+    return 0
+
+
+def relayout() -> int:
+    """Free: the pictures already paid for, in every new layout. One sheet per layout (rows = ideas, columns = models)."""
+    from PIL import Image, ImageDraw
+    from pipeline import ad_layouts as L
+    out = OUT / "relayout"
+    out.mkdir(parents=True, exist_ok=True)
+    raws = {tuple(f.stem.split("__")): f for f in RAW.glob("*__*.*")}
+    models = [m for m in MODELS if any(k[0] == m for k in raws)]
+    tw, th, gap, head = 432, 540, 14, 70
+    for lay in L.LAYOUTS:
+        img = Image.new("RGB", (gap + len(models) * (tw + gap), head + len(IDEAS) * (th + gap) + gap), (236, 232, 223))
+        d = ImageDraw.Draw(img)
+        for c, m in enumerate(models):
+            x = gap + c * (tw + gap)
+            d.text((x, 22), f"{chr(65 + c)}. {MODELS[m][0]}", font=font("inter-latin-800-normal.woff2", 24), fill=NAVY)
+            for r, idea in enumerate(IDEAS):
+                f = raws.get((m, idea["id"]))
+                if not f:
+                    continue
+                ad = L.compose(f, idea, lay, out / f"{lay}_{idea['id']}_{m}.jpg")
+                img.paste(Image.open(ad).resize((tw, th), Image.LANCZOS), (x, head + r * (th + gap)))
+        img.save(out / f"sheet-{lay}.jpg", quality=90)
+    (out / "models.json").write_text(json.dumps(models))
+    print(f"[ads] relayout: {len(raws)} pictures x {len(L.LAYOUTS)} layouts")
+    return 0
+
+
+def post_relayout() -> int:
+    from pipeline import discord
+    from pipeline import ad_layouts as L
+    base = os.environ["ADS_BASE"]
+    models = json.loads((OUT / "relayout" / "models.json").read_text())
+    names = {"overlay": "1. Full photo, text on a navy fade", "split": "2. Photo on top, ivory panel",
+             "band": "3. Full photo, name as masthead, navy block"}
+    cols = " · ".join(f"{chr(65 + c)} = {MODELS[m][0]}" for c, m in enumerate(models))
+    discord.post(content=("🖼️ **Static ads, new look** (no credits: the same photos re-laid). Website fonts, big headline, "
+                          "real logo, the topic's name as a faint backdrop. One sheet per layout; columns are the picture "
+                          f"models ({cols}). Tell Claude the layout number and the column you like.\n"
+                          + "\n".join(f"**{names[x]}**: {base}/sheet-{x}.jpg" for x in L.LAYOUTS)),
+                 embeds=[{"title": names[x], "image": {"url": f"{base}/sheet-{x}.jpg"}, "color": discord.GREEN} for x in L.LAYOUTS])
     return 0
 
 
