@@ -455,3 +455,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     buttons or visible gradient fades; film grade on every photo (warm, muted, grain, vignette), hairline frame,
     spaced-capitals kicker, headline with one italic word, a short paragraph, signature block (logo, site, WhatsApp).
     Layouts `magazine` and `print` in ad_layouts.py. Photos briefed as 35mm film with quiet space for the text.
+    Owner's picks (9 Dec): layout **print** (classical print page); picture model **gemini-3.1-flash-lite-image**
+    (~206 credits). Text never on a face (face check); a photo with no free side makes no ad - no substitutes.
