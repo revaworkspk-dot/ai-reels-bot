@@ -58,13 +58,71 @@ def fit_head(d, text: str, width: int, start: int = 112, low: int = 72, max_line
         size -= 4
 
 
-def cover(src, w: int, h: int, bias: float = 0.35):
-    """Scale-to-fill crop; bias < 0.5 keeps more of the top (faces) than the bottom."""
+# ---------- faces: crops keep them whole, text never sits on them (owner, 9 Dec) ----------
+MODEL = ROOT / "brand" / "models" / "face_detection_yunet_2023mar.onnx"  # YuNet (MIT), OpenCV's face detector
+_CTX: dict = {}  # per compose(): faces in the photo, faces in the crop, text boxes drawn
+
+
+def detect_faces(photo) -> list[tuple[int, int, int, int]]:
+    """Faces in the photo as (x, y, w, h), grown to the whole head (hair, chin). [] when OpenCV is missing."""
+    try:
+        import cv2
+        import numpy as np
+    except ImportError:
+        print("[ads] face check skipped: opencv-python-headless not installed")
+        return []
+    im = cv2.cvtColor(np.array(photo.convert("RGB")), cv2.COLOR_RGB2BGR)
+    h, w = im.shape[:2]
+    det = cv2.FaceDetectorYN.create(str(MODEL), "", (w, h), 0.6)
+    _, found = det.detect(im)
+    out = []
+    for r in [] if found is None else found:
+        x, y, fw, fh = (float(v) for v in r[:4])
+        out.append((int(x - fw * 0.3), int(y - fh * 0.45), int(fw * 1.6), int(fh * 1.8)))
+    return out
+
+
+def cover(src, w: int, h: int, bias: float = 0.35, prefer: str = ""):
+    """Scale-to-fill crop. With faces known (compose), the window keeps the most heads whole (a cut head counts
+    against it), puts them near the top with headroom, and with prefer="right" leans them to the right half
+    (text goes left). Without faces, bias < 0.5 keeps more of the top. Records the faces' place in the crop."""
     from PIL import Image
     s = max(w / src.width, h / src.height)
-    src = src.resize((round(src.width * s), round(src.height * s)), Image.LANCZOS)
-    x, y = (src.width - w) // 2, int((src.height - h) * bias)
-    return src.crop((x, y, x + w, y + h))
+    sw, sh = round(src.width * s), round(src.height * s)
+    big = src.resize((sw, sh), Image.LANCZOS)
+    x, y = (sw - w) // 2, int((sh - h) * bias)
+    faces = [(fx * s, fy * s, fw * s, fh * s) for fx, fy, fw, fh in _CTX.get("faces", [])]
+
+    def score(ox: float, oy: float) -> float:
+        sc = 0.0
+        for fx, fy, fw, fh in faces:
+            inside = fx >= ox and fx + fw <= ox + w and fy >= oy and fy + fh <= oy + h
+            cut = not inside and fx < ox + w and fx + fw > ox and fy < oy + h and fy + fh > oy
+            sc += 1000 * inside - 600 * cut
+            if inside:
+                cx, cy = (fx + fw / 2 - ox) / w, (fy + fh / 2 - oy) / h
+                sc -= 200 * abs(cy - 0.3)  # heads in the upper third
+                if prefer == "right":
+                    sc += 150 * cx
+        return sc
+    if faces:
+        xs = range(0, sw - w + 1, max(1, (sw - w) // 40)) if sw > w else [0]
+        ys = range(0, sh - h + 1, max(1, (sh - h) // 40)) if sh > h else [0]
+        x, y = max(((ox, oy) for ox in xs for oy in ys), key=lambda p: score(*p))
+    _CTX["crop_faces"] = [(int(fx - x), int(fy - y), int(fw), int(fh)) for fx, fy, fw, fh in faces]
+    return big.crop((x, y, x + w, y + h))
+
+
+def faces_in(rect, offset=(0, 0)) -> bool:
+    """Does any face in the current crop (placed at offset on the ad) touch rect (x0, y0, x1, y1)?"""
+    ox, oy = offset
+    return any(fx + ox < rect[2] and fx + ox + fw > rect[0] and fy + oy < rect[3] and fy + oy + fh > rect[1]
+               for fx, fy, fw, fh in _CTX.get("crop_faces", []))
+
+
+def text_at(rect, offset=(0, 0)):
+    """Record a text area for the audit (any face under it is reported)."""
+    _CTX.setdefault("text", []).append((rect, offset))
 
 
 def gradient(w: int, h: int, color, a0: int, a1: int, ease: float = 1.6):
@@ -140,6 +198,7 @@ def overlay(photo, idea: dict):
     y = H - PAD - 84 - 44 - block
     _text_block(d, PAD, y, idea, W - 2 * PAD, (255, 255, 255), (232, 228, 218))
     button(d, PAD, H - PAD - 84, idea["cta"], GOLD_L, NAVY)
+    text_at((PAD, y - 20, W - PAD, H - PAD))
     return img
 
 
@@ -172,6 +231,7 @@ def band(photo, idea: dict):
     bh = 86 + _text_block(d, 0, 0, idea, bw - 112, None, None, draw=False, hf=hf, lines=lines) + 40 + 84 + 56
     x0, y0 = PAD - 20, H - PAD + 20 - bh
     d.rectangle((x0, y0, x0 + bw, y0 + bh), fill=NAVY + (242,))
+    text_at((x0, y0, x0 + bw, y0 + bh))
     d.rectangle((x0 + 56, y0 + 56, x0 + 56 + 80, y0 + 61), fill=GOLD_L)
     y = _text_block(d, x0 + 56, y0 + 86, idea, bw - 112, (255, 255, 255), (226, 222, 212), hf=hf, lines=lines)
     button(d, x0 + 56, y + 40, idea["cta"], GOLD_L, NAVY)
@@ -181,12 +241,21 @@ def band(photo, idea: dict):
 
 
 def left(photo, idea: dict):
-    """Full-page photo; a soft navy fade from the left edge (strong behind the text, gone before the right edge)."""
+    """Full-page photo; a soft navy fade from one edge (strong behind the text, gone before the other edge). The text
+    goes on the left, or on the right when a face would be under it."""
     from PIL import Image, ImageDraw
-    img = cover(photo, W, H, bias=0.3).convert("RGBA")
+    img = cover(photo, W, H, bias=0.3, prefer="right").convert("RGBA")
+    col = int(W * 0.52)  # text column
+    d = ImageDraw.Draw(img)
+    hf, lines = fit_head(d, idea["headline"], col, start=96, low=60, max_lines=4)
+    block = _text_block(d, 0, 0, idea, col, None, None, draw=False, hf=hf, lines=lines)
+    y = max(420, (H - block - 44 - 84) // 2 + 80)
+    right = faces_in((PAD, y - 60, PAD + col, y + block + 140)) and not faces_in((W - PAD - col, y - 60, W - PAD, y + block + 140))
+    tx = W - PAD - col if right else PAD
     solid, end, peak = int(W * 0.50), int(W * 0.92), 215
 
     def alpha(x: int) -> int:
+        x = W - 1 - x if right else x
         if x <= solid:
             return peak
         t = min(1.0, (x - solid) / (end - solid))
@@ -194,17 +263,13 @@ def left(photo, idea: dict):
     row = Image.new("RGBA", (W, 1))
     row.putdata([NAVY + (alpha(x),) for x in range(W)])
     img.alpha_composite(row.resize((W, H)), (0, 0))
-    col = int(W * 0.52)  # text column
+    backdrop(img, idea.get("backdrop", "").upper(), (tx - 6, max(190, y - 300), tx + col + 60, y - 60), (255, 255, 255), 40)
+    img.alpha_composite(logo(True, 240), (tx, 72))
     d = ImageDraw.Draw(img)
-    hf, lines = fit_head(d, idea["headline"], col, start=96, low=60, max_lines=4)
-    block = _text_block(d, 0, 0, idea, col, None, None, draw=False, hf=hf, lines=lines)
-    y = max(420, (H - block - 44 - 84) // 2 + 80)
-    backdrop(img, idea.get("backdrop", "").upper(), (PAD - 6, max(190, y - 300), PAD + col + 60, y - 60), (255, 255, 255), 40)
-    img.alpha_composite(logo(True, 240), (PAD, 72))
-    d = ImageDraw.Draw(img)
-    d.rectangle((PAD, y - 34, PAD + 80, y - 29), fill=GOLD_L)
-    y = _text_block(d, PAD, y, idea, col, (255, 255, 255), (236, 232, 222), hf=hf, lines=lines)
-    button(d, PAD, y + 44, idea["cta"], GOLD_L, NAVY)
+    d.rectangle((tx, y - 34, tx + 80, y - 29), fill=GOLD_L)
+    y2 = _text_block(d, tx, y, idea, col, (255, 255, 255), (236, 232, 222), hf=hf, lines=lines)
+    button(d, tx, y2 + 44, idea["cta"], GOLD_L, NAVY)
+    text_at((tx, y - 40, tx + col, y2 + 130))
     return img
 
 
@@ -320,22 +385,28 @@ def signature(img, d, x0: int, x1: int, y: int, ink, rule, light: bool, cta: str
 
 def magazine(photo, idea: dict):
     from PIL import Image, ImageDraw
-    img = film(cover(photo, W, H, bias=0.3)).convert("RGBA")
+    img = film(cover(photo, W, H, bias=0.3, prefer="right")).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    col = int(W * 0.56)
+    block = classic_block(d, 0, 0, idea, col, None, None, None, start=100, draw=False)
+    y = max(150, H - 250 - block)
+    zone = lambda x0: (x0, y - 10, x0 + col, H - 190)  # noqa: E731
+    right = faces_in(zone(PAD + 10)) and not faces_in(zone(W - PAD - 10 - col))
+    x = W - PAD - 10 - col if right else PAD + 10
     shade = Image.new("RGBA", (W, 1))
     end = int(W * 0.95)
-    shade.putdata([(12, 14, 20, int(175 * max(0.0, 1 - x / end) ** 1.0)) for x in range(W)])  # light darkening, no visible edge
+    shade.putdata([(12, 14, 20, int(175 * max(0.0, 1 - (W - 1 - i if right else i) / end))) for i in range(W)])  # no visible edge
     img.alpha_composite(shade.resize((W, H)), (0, 0))
     bottom = Image.new("RGBA", (1, 360))
-    bottom.putdata([(12, 14, 20, int(170 * (y / 359) ** 1.4)) for y in range(360)])
+    bottom.putdata([(12, 14, 20, int(170 * (v / 359) ** 1.4)) for v in range(360)])
     img.alpha_composite(bottom.resize((W, 360)), (0, H - 360))
     d = ImageDraw.Draw(img)
     m = 34
     d.rectangle((m, m, W - m, H - m), outline=(240, 230, 210, 200), width=2)  # hairline frame
-    x, col = PAD + 10, int(W * 0.56)
-    block = classic_block(d, 0, 0, idea, col, None, None, None, start=100, draw=False)
-    y = max(150, H - 250 - block)
     classic_block(d, x, y, idea, col, (255, 255, 255), (236, 230, 218), GOLD_L, start=100)
-    signature(img, d, x, W - PAD - 10, H - 160, (236, 230, 218), (236, 230, 218, 150), True, idea.get("cta", ""))
+    text_at(zone(x))
+    signature(img, d, PAD + 10, W - PAD - 10, H - 160, (236, 230, 218), (236, 230, 218, 150), True, idea.get("cta", ""))
+    text_at((PAD + 10, H - 220, W - PAD - 10, H - 60))
     return img
 
 
@@ -356,14 +427,33 @@ def print_page(photo, idea: dict):
     d.rectangle((m - 12, m - 12, W - m + 12, m + ph + 12), outline=NAVY + (255,), width=2)  # fine border around the photo
     x = m
     under = classic_block(d, x, m + ph + 52, idea, W - 2 * m, NAVY, INK, GOLD, start=84, max_lines=2)
+    text_at((m, m + ph + 40, W - m, H - 40), offset=(m, m))
     room = under < H - 130 - 76  # the call to action only when it does not crowd the copy
     signature(img, d, m, W - m, H - 130, NAVY, NAVY + (110,), False, idea.get("cta", "") if room else "")
     return img
 
 
 def compose(photo_path: Path, idea: dict, layout: str, out: Path) -> Path:
+    """Render one ad. If text would still cover a face (no free side in the photo), the ad falls back to the print
+    layout, where the text sits under the photo. AUDIT[out.name] records faces, any text on a face, and the fallback."""
     from PIL import Image
     photo = Image.open(photo_path).convert("RGB")
-    img = {"overlay": overlay, "split": split, "band": band, "left": left, "magazine": magazine, "print": print_page}[layout](photo, idea)
+    draw = {"overlay": overlay, "split": split, "band": band, "left": left, "magazine": magazine, "print": print_page}
+
+    def render(lay: str):
+        _CTX.clear()
+        _CTX["faces"] = faces
+        im = draw[lay](photo, idea)
+        return im, sum(1 for rect, off in _CTX.get("text", []) if faces_in(rect, off))
+    faces = detect_faces(photo)
+    img, hits = render(layout)
+    used = layout
+    if hits and layout != "print":
+        img, hits = render("print")
+        used = "print"
     img.convert("RGB").save(out, quality=92)
+    AUDIT[out.name] = {"faces": len(faces), "text_on_face": hits, "layout": used}
     return out
+
+
+AUDIT: dict = {}

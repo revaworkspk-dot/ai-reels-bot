@@ -268,8 +268,19 @@ def relayout() -> int:
                     use = {**idea, "headline": idea["classic_headline"], "cta": idea["classic_cta"]}
                 ad = L.compose(f, use, lay, out / f"{lay}_{idea['id']}_{m}.jpg")
                 img.paste(Image.open(ad).resize((tw, th), Image.LANCZOS), (x, head + r * (th + gap)))
+                a = L.AUDIT.get(ad.name, {})
+                flag = "TEXT ON A FACE" if a.get("text_on_face") else ("NO FREE SIDE: PRINT LAYOUT USED" if a.get("layout") != lay else "")
+                if flag:  # flag it on the sheet
+                    yy = head + r * (th + gap)
+                    d.rectangle((x, yy, x + tw, yy + 36), fill=(170, 30, 30) if a.get("text_on_face") else (150, 110, 40))
+                    d.text((x + 10, yy + 6), flag, font=font("inter-latin-800-normal.woff2", 20), fill=(255, 255, 255))
         img.save(out / f"sheet-{lay}.jpg", quality=90)
     (out / "models.json").write_text(json.dumps(models))
+    (out / "audit.json").write_text(json.dumps(L.AUDIT, indent=1))
+    bad = [k for k, v in L.AUDIT.items() if v["text_on_face"]]
+    moved = [k for k, v in L.AUDIT.items() if not k.startswith(v["layout"] + "_")]
+    print(f"[ads] face audit: {len(L.AUDIT)} ads, {sum(1 for v in L.AUDIT.values() if v['faces'])} with faces, "
+          f"{len(moved)} moved to the print layout {moved}, {len(bad)} still with text on a face {bad}")
     print(f"[ads] relayout: {len(raws)} pictures x {len(L.LAYOUTS)} layouts")
     return 0
 
@@ -283,10 +294,17 @@ def post_relayout() -> int:
              "band": "3. Full photo, name as masthead, navy block", "left": "4. Full photo, text on the left over a soft fade",
              "magazine": "5. Classical magazine ad (film look, frame, signature)", "print": "6. Classical print page (framed photo on paper)"}
     lays = json.loads((OUT / "relayout" / "layouts.json").read_text())
+    audit = json.loads((OUT / "relayout" / "audit.json").read_text())
+    with_faces = sum(1 for v in audit.values() if v["faces"])
+    bad = sorted(k.removesuffix(".jpg") for k, v in audit.items() if v["text_on_face"])
+    moved = sorted(k.removesuffix(".jpg") for k, v in audit.items() if not k.startswith(v["layout"] + "_"))
+    check = (f"Face check: {with_faces} of {len(audit)} ads have people. Text covers a face in "
+             + (f"{len(bad)}: {', '.join(bad)} (red on the sheet)." if bad else "none.")
+             + (f" {len(moved)} photos had no free side for text, so they use the print layout (gold label)." if moved else ""))
     cols = " · ".join(f"{chr(65 + c)} = {MODELS[m][0]}" for c, m in enumerate(models))
     discord.post(content=("🖼️ **Static ads, new look** (no credits: the same photos re-laid). Website fonts, big headline, "
                           "real logo, the topic's name as a faint backdrop. One sheet per layout; columns are the picture "
-                          f"models ({cols}). Tell Claude the layout number and the column you like.\n"
+                          f"models ({cols}). Tell Claude the layout number and the column you like.\n{check}\n"
                           + "\n".join(f"**{names[x]}**: {base}/sheet-{x}.jpg" for x in lays)),
                  embeds=[{"title": names[x], "image": {"url": f"{base}/sheet-{x}.jpg"}, "color": discord.GREEN} for x in lays])
     return 0
