@@ -403,6 +403,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       if (kit.can("owner", "manager")) return kit.ok({ done: perform(kit, b.card_id, b.action, b.args) }, 201);
       return kit.ok({ proposal: kit.act(studioProposal(kit, b.card_id, b.action, b.args)), waiting: true }, 201);
     },
+    /** GET ?post=<id>: the AI's work on one post (writing, reworking), newest first, so the screen can show it is busy. */
+    "marketing-jobs": (kit, req) => {
+      const post = rawPost(kit, req.q.post);
+      return kit.ok({ ai: kit.ai.on, jobs: kit.sql.all("SELECT id, kind, status, error, result, attempts, created_at, done_at FROM ai_jobs WHERE ref_type = 'post' AND ref_id = ? AND entity = ? ORDER BY id DESC LIMIT 5", post.id, post.entity)
+        .map((j) => ({ ...j, result: kit.parse(j.result, null) })) });
+    },
     "marketing-report": (kit, req) => { noteAi(kit); sync(kit); return kit.ok(report(kit, req.q)); },
   },
 

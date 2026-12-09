@@ -127,3 +127,17 @@ test("GitHub identity tokens: only GitHub's signature, for this host and this re
   await assert.rejects(verifyGithubToken(await sign(good, "k9"), opts), /unknown signing key/);
   await assert.rejects(verifyGithubToken("nope", opts), /not a token/);
 });
+
+test("a post shows the AI's work on it: queued, then done, newest first; other entities' posts stay fenced", async () => {
+  const { owner, call, person, ai } = setup();
+  const p = call(owner, "POST", "posts", { entity: "shortlist", title: "Sample idea", kind: "text", channels: ["linkedin"] }).record;
+  assert.deepEqual(call(owner, "GET", "marketing-jobs", undefined, { post: p.id }).jobs, []);
+  call(owner, "POST", `posts/${p.id}/draft`, {});
+  let j = call(owner, "GET", "marketing-jobs", undefined, { post: p.id }).jobs;
+  assert.equal(j.length, 1); assert.equal(j[0].status, "queued"); assert.equal(j[0].kind, "content.draft");
+  await ai(() => ({ hook: "Sample hook", caption: "Sample caption", hashtags: ["#sample"], script: "" }));
+  j = call(owner, "GET", "marketing-jobs", undefined, { post: p.id }).jobs;
+  assert.equal(j[0].status, "done"); assert.equal(j[0].result.post_id, p.id);
+  const ana = person("Ana", { areas: "marketing", entities: ["atc"] });
+  assert.throws(() => call(ana, "GET", "marketing-jobs", undefined, { post: p.id }), /no longer exists/);
+});

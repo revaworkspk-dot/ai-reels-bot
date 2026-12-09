@@ -24,7 +24,32 @@ async function copy(text) { try { await navigator.clipboard.writeText(text); toa
 let conf = null; // settings, platforms and the AI switch come from the server once per visit
 async function settings(fresh) { if (!conf || fresh) conf = await api("GET", "marketing-settings"); return conf; }
 const pillarsOf = (c, entity) => c.settings.find((s) => s.entity === entity)?.pillars || [];
-const aiNote = (r) => toast(r.ai === false ? "Queued. The AI is not connected yet, so it runs once the key is added." : "Asked. The wording arrives in a minute; open the post again to see it.");
+const aiNote = (r) => toast(r.ai === false ? "Queued. The AI is not connected yet, so it runs once the key is added." : "Asked. The AI is writing it; the post page shows its progress and updates by itself.");
+const KIND = { "content.draft": "writing this post", "content.repurpose": "reworking this post for other channels" };
+/** The AI's work on a post: a live "writing..." line that checks every few seconds and reloads the page when the AI is done. */
+async function aiStatus(p) {
+  const { jobs, ai } = await api("GET", `marketing-jobs?post=${p.id}`).catch(() => ({ jobs: [] })), j = jobs[0];
+  if (!j) return null;
+  const age = (t) => Math.round((Date.now() - new Date(t).getTime()) / 1000), ago = (t) => { const a = age(t); return a < 60 ? `${a} seconds` : `${Math.round(a / 60)} minute(s)`; };
+  if (["queued", "running"].includes(j.status)) {
+    const text = $("span"), box = $("p", { className: "mk-busy", role: "status" }, $("span", { className: "mk-spin", ariaHidden: "true" }), text);
+    const say = (job) => { text.textContent = !ai ? "Waiting: the AI is not connected yet, so this runs once the key is added."
+      : `The AI is ${KIND[job.kind] || "working on this post"}${job.status === "queued" ? " (in the queue)" : ""}: ${ago(job.created_at)} so far. This page updates by itself.`
+        + (age(job.created_at) > 240 ? " It is taking longer than usual; if nothing changes, see Automation, Queue, or ask again." : ""); };
+    say(j);
+    const tick = async () => { if (!box.isConnected) return;
+      const now = (await api("GET", `marketing-jobs?post=${p.id}`).catch(() => ({ jobs: [] }))).jobs.find((x) => x.id === j.id);
+      if (now && !["queued", "running"].includes(now.status)) return state.refresh();
+      say(now || j); setTimeout(tick, 4000); };
+    setTimeout(tick, 4000);
+    return box;
+  }
+  if (age(j.done_at || j.created_at) > 86400) return null;
+  if (j.status === "failed") return $("p", { className: "mk-flag", textContent: `The AI could not finish ${KIND[j.kind] || "its work"} (${ago(j.done_at || j.created_at)} ago): ${j.error || "unknown error"}. Ask again, or write it with Change.` });
+  if (j.result?.skipped || j.result?.error) return $("p", { className: "mk-flag", textContent: `The AI's wording was not used: ${j.result.skipped || j.result.error}.` });
+  if (age(j.done_at) < 600) return $("p", { className: "mk-done", textContent: j.kind === "content.repurpose" ? `The AI made ${(j.result?.post_ids || []).length} new draft(s) for other channels: see Posts.` : "The AI has written this post: check the wording below, change anything, then Approve." });
+  return null;
+}
 /** What a reel or post button did: done now (an owner or manager) or waiting in Approvals. */
 const decided = (r, done) => toast(r.waiting ? "Waiting in Automation, Approvals for an owner or a manager." : done);
 
@@ -96,8 +121,8 @@ async function postPage(id) {
     w && p.kind === "reel" && p.reel_id && !["scheduled", "posted"].includes(p.status) && btn("Publish the reel", () => reelPublish(p), "ghost"),
     w && p.status === "posted" && btn("Log results", () => results(p), "gold"),
     boss() && !["scheduled", "posted"].includes(p.status) && btn("Delete", act(async () => { if (confirm(`Delete "${p.title}"?`)) { await api("DELETE", `posts/${p.id}`); setParams({ id: "" }); } }), "no")];
-  const camp = p.campaign_id && (await api("GET", `campaigns/${p.campaign_id}`).then((r) => r.record).catch(() => null));
-  return [head(p.title, ...actions.filter(Boolean)),
+  const camp = p.campaign_id && (await api("GET", `campaigns/${p.campaign_id}`).then((r) => r.record).catch(() => null)), busy = await aiStatus(p);
+  return [head(p.title, ...actions.filter(Boolean)), busy,
     (p.flags || []).length > 0 && $("p", { className: "mk-flag", textContent: p.flags.join(". ") + ". It cannot be approved or posted until the wording changes." }),
     p.status === "failed" && p.fail_reason && $("p", { className: "mk-flag", textContent: `It did not go out: ${p.fail_reason}` }),
     split(section("The post", facts([["Entity", ENTITY[p.entity]], ["Status", status(p.status)], ["Kind", label(p.kind)], ["Channels", chans(p) || "None chosen yet"], ["Pillar", p.pillar],
