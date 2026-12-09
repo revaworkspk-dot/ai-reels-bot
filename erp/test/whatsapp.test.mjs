@@ -68,6 +68,7 @@ test("messages are read from Meta's shape, and answers fit WhatsApp's limits", (
 
 test("a Desk person's photo is filed and answered; strangers get nothing; repeats are ignored", async () => {
   const s = setup(), { sql, tx, wa, run, call, owner } = s, seen = [];
+  call(owner, "PUT", "settings", { entity: "*", key: "whatsapp.confirm", value: "off" }); // this test files at once; the summary step has its own test
   const body = hook(photo(OWNER, "Please file this receipt")); // receipts are Accounts: the owner sends it
   assert.equal(takeHook(sql, body), 1);
   assert.equal(takeHook(sql, body), 0); // Meta sent it twice
@@ -465,4 +466,39 @@ test("owners give a client WhatsApp access from the chat or WhatsApp at once; st
   assert.equal(run(owner).id, ind);
   assert.equal(sql.all("SELECT wa_access FROM individuals WHERE id = ?", ind)[0].wa_access, "documents");
   assert.equal(s.call(owner, "GET", "me").actions.find((a) => a.kind === "client.whatsapp").chat, "auto");
+});
+
+test("WhatsApp: the Desk sums up what it will do and waits for Yes; the files go with the Yes; Cancel does nothing", async () => {
+  const s = setup(), { sql, wa, run, call, owner } = s, seen = [];
+  const receipt = use("file_document", { attachment: 1, doc_type: "receipt", entity: "shortlist", title: "Receipt - Sample Cab", summary: "A receipt.", confidence: 0.95,
+    fields: JSON.stringify({ vendor: "Sample Cab", amount: 30, vat: 0, date: days(-1), currency: "AED", category: "Travel" }) });
+  takeHook(sql, hook(photo(OWNER, "file this receipt")));
+  let n = 0, results = [];
+  const ai1 = { turn: async (req) => { seen.push(req); n++; const last = req.messages.at(-1).content; if (Array.isArray(last)) results.push(...last.filter((b) => b.type === "tool_result"));
+    if (n === 1) return { stop_reason: "tool_use", content: [receipt] };
+    return { stop_reason: "tool_use", content: [{ type: "text", text: "1. File the Sample Cab receipt (AED 30) as a Travel expense." }, use("offer_choices", { question: "Go ahead?", options: ["Yes, go ahead", "Change something", "Cancel"], multiple: false })] }; } };
+  await run(ai1);
+  assert.equal(results[0].is_error, true); assert.match(results[0].content, /Not done yet/);
+  assert.equal(call(owner, "GET", "expenses").expenses.length, 0); // nothing changed yet
+  assert.match(seen[0].messages[0].content.at(-1).text, /Yes, go ahead/);
+  const q = wa.sent.at(-1); assert.equal(q.type, "interactive"); assert.equal(q.interactive.action.buttons[0].reply.title, "Yes, go ahead");
+  // Yes: the same receipt is filed (the photo comes along from the first message)
+  takeHook(sql, hook(tap(OWNER, "c:0", "Yes, go ahead")));
+  const seen2 = [];
+  await run(claude([[receipt]], seen2));
+  const yesTurn = seen2[0].messages.find((m) => m.role === "user" && Array.isArray(m.content) && m.content.some((c) => c.type === "image"));
+  assert.ok(yesTurn, "the photo from the first message comes with the Yes");
+  assert.match(yesTurn.content.at(-1).text, /confirmed your summary/);
+  assert.equal(call(owner, "GET", "expenses").expenses[0].vendor, "Sample Cab");
+  // Cancel: nothing runs
+  takeHook(sql, hook(text(OWNER, "add a task to call Sample Bank")));
+  await run({ turn: async () => ({ stop_reason: "tool_use", content: [{ type: "text", text: "1. Add a task." }, use("offer_choices", { question: "Go ahead?", options: ["Yes, go ahead", "Change something", "Cancel"], multiple: false })] }) });
+  takeHook(sql, hook(text(OWNER, "cancel")));
+  await run({ turn: async () => { throw new Error("must not run"); } });
+  assert.equal(wa.sent.at(-1).text.body, "Cancelled. Nothing was done.");
+  // look-ups need no Yes
+  takeHook(sql, hook(text(OWNER, "how many expenses?")));
+  const seen3 = [];
+  await run(claude([[use("desk_api", { method: "GET", path: "/api/expenses", body: "" })]], seen3));
+  assert.ok(!JSON.stringify(seen3[1].messages.at(-1).content).includes("Not done yet"));
 });

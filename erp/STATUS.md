@@ -131,6 +131,10 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
      Files they send are kept on the person with a task to file them. Every copy sent is logged (event send-whatsapp on the file).
   7. Files on WhatsApp (9 Dec): reminder files go as documents; outside the 24 hours with the template `desk_document` (document header).
      "Send now" is due at once.
+  8. Sum up first on WhatsApp (9 Dec, owners): staff requests that change anything get a numbered summary and "Yes, go ahead / Change
+     something / Cancel" first; enforced in runAssistant (confirm option: changing tools refuse with CONFIRM_FIRST until confirmed); files sent
+     with the request come along with the Yes; look-ups and files / reminders sent now to the person asking need no Yes. Setting
+     whatsapp.confirm on | off (Automation > Autonomy).
   Code: `src/whatsapp.js` (protocol, batching, questions, reminders), `src/modules/whatsapp.js` (tables wa_in, wa_out, wa_threads,
   wa_question_sends; route /api/whatsapp-status), webhook `/hooks/whatsapp` in worker.js (Meta's X-Hub-Signature-256 checked with the app
   secret; stored at once, worked on by a Durable Object alarm 8 seconds after the person's last message so a burst of photos is one

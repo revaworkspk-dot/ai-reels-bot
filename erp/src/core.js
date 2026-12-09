@@ -878,7 +878,7 @@ export function handle(sql, user, req, opts = {}) {
   function route() {
     if (name === "me") return ok({ user: publicUser(user), entities: mine, roles: ROLES, areas: kit.areas, all_areas: AREAS, ai: kit.ai.on, test: kit.test || undefined,
       intake: Object.entries(INTAKE).map(([k, t]) => ({ id: k, label: t.label })), actions: Object.entries(EXEC).map(([k, e]) => ({ kind: k, label: e.label || k, area: e.area, auto: modeFor(kit, k), chat: modeFor(aiKitFor(sql, opts), k), outward: isOutward(k) })),
-      chat_mode: kit.setting("*", "auto.chat", "internal"), ai_model: kit.setting("*", "ai.model", null), ai_effort: kit.setting("*", "ai.effort", "low"), email_mode: kit.setting("*", "auto.email", "internal"), whatsapp_mode: kit.setting("*", "auto.whatsapp", "internal") });
+      chat_mode: kit.setting("*", "auto.chat", "internal"), ai_model: kit.setting("*", "ai.model", null), ai_effort: kit.setting("*", "ai.effort", "low"), email_mode: kit.setting("*", "auto.email", "internal"), whatsapp_mode: kit.setting("*", "auto.whatsapp", "internal"), whatsapp_confirm: kit.setting("*", "whatsapp.confirm", "on") });
 
     if (name === "users") {
       if (m === "GET") return ok({ users: sql.all("SELECT * FROM users ORDER BY agent_key IS NOT NULL, name").map(publicUser) });

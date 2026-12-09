@@ -83,7 +83,9 @@ export async function runOutbox({ tx, env, limit = 10 }) {
 /** "Ask the Desk": Claude works for the signed-in person and can do nothing they cannot. It reads attached photos, PDFs and screenshots,
  *  files them (file_document), does the work through the owners' automation rules (desk_act) and looks things up (desk_api).
  *  Every change is kept as a step with links and an Undo, returned in `steps`. */
-export async function runAssistant({ tx, ai, userOf, history = [], text, files = [], entity, via, opts: baseOpts = {} }) {
+/** confirm = { confirmed } (WhatsApp, owners' request 9 Dec): until the person confirmed a summary, nothing may change; look-ups and sending files to the person asking are fine. */
+export const CONFIRM_FIRST = "Not done yet: nothing changes before the person confirms. Reply with a short numbered summary of what you understood and exactly what you will do (which records, which values, which files), then call offer_choices with the options \"Yes, go ahead\", \"Change something\", \"Cancel\". Do the steps after they confirm.";
+export async function runAssistant({ tx, ai, userOf, history = [], text, files = [], entity, via, confirm = null, opts: baseOpts = {} }) {
   const opts = via ? { ...baseOpts, via } : baseOpts;
   if (!ai) return { reply: "The AI key is not connected yet, so I cannot answer. Everything else in the Desk works.", actions: [], steps: [] };
   const cat = tx((sql) => {
@@ -175,8 +177,18 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
   }
   return finish("That took more steps than I am allowed in one go. Here is where I got to: ask me to continue.");
 
+  /** Whether a tool call changes anything. Sending a reminder or file now to the person asking alone is not a change. */
+  function changes(c) {
+    const i = c.input || {};
+    if (c.name === "desk_api") return i.method !== "GET";
+    if (c.name === "desk_act" && /^reminder\./.test(i.kind)) { const p = (() => { try { return JSON.parse(i.payload || "{}"); } catch { return {}; } })(), me = tx((sql) => userOf(sql)?.email || "").toLowerCase();
+      const to = (Array.isArray(p.recipients) ? p.recipients : String(p.recipients || "").split(/[,;\s]+/)).map((e) => String(e).toLowerCase()).filter(Boolean);
+      return !(p.send_now && to.length && to.every((e) => e === me)); }
+    return c.name === "desk_act" || c.name === "file_document";
+  }
   function tool(c) {
     const i = c.input || {};
+    if (confirm && !confirm.confirmed && changes(c)) throw new HttpError(409, CONFIRM_FIRST);
     if (c.name === "desk_act") return tx((sql) => { const u = userOf(sql);
       const { out: p, step } = chatStep(sql, u, { title: String(i.title || i.kind).slice(0, 200), entity: i.entity, via }, () => chatAct(sql, u, i, cat.attached, opts));
       if (step) steps.push(step);

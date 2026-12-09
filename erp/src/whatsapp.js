@@ -7,7 +7,7 @@
 // Nothing here messages clients: outward client messages are a later stage, only with the owners' go, always through Approvals.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { makeKit, handle, HttpError } from "./core.js";
-import { runAssistant } from "./jobs.js";
+import { runAssistant, CONFIRM_FIRST } from "./jobs.js";
 import { takeLeadMsg, leadNextDue, takeOver, staffReply } from "./leads.js";
 
 const now = () => new Date().toISOString();
@@ -203,7 +203,7 @@ export async function runWhatsApp({ tx, ai, wa, hear = null, opts = {}, base = "
       finish("done", { reply: `${n} question(s) sent` }); continue;
     }
     // Files: photos and PDFs are kept as the person's own uploads (so Ask the Desk files them as usual); voice notes become text.
-    const pending = tx((sql) => parse(thread(sql, user)?.pending, null)), notes = [], files = [], said = [];
+    const pending = tx((sql) => parse(thread(sql, user)?.pending, null)), notes = [], files = [], said = [], confirmOn = tx((sql) => setting(sql, "whatsapp.confirm", "on")) !== "off";
     for (const r of rows) {
       let line = r.text || "";
       if (r.reply?.id?.startsWith("c:") && pending?.options) line = pending.options[+r.reply.id.slice(2)] ?? r.reply.title; // a tap on the assistant's choices
@@ -221,14 +221,23 @@ export async function runWhatsApp({ tx, ai, wa, hear = null, opts = {}, base = "
       }
       if (line) said.push(line);
     }
+    // A summary waiting for "Yes" (owners, 9 Dec): yes runs it (with the files sent before), cancel ends it, anything else is a change.
+    const answer = said.join(" ").trim(), confirmed = !!pending?.confirm && /^\s*(yes|y|ok|okay|go ahead|confirm(ed)?|do it|proceed|sure|👍)\b/i.test(answer) && !files.length;
+    if (pending?.confirm && /^\s*(cancel|no|stop|forget it)\b/i.test(answer)) {
+      await sendTo({ tx, wa, user, kind: "reply", msg: textMsg(user.phone, "Cancelled. Nothing was done."), summary: "cancelled" });
+      tx((sql) => saveThread(sql, user, { pending: null })); finish("done", { reply: "cancelled" }); continue;
+    }
+    if (confirmed && Array.isArray(pending.files)) files.push(...pending.files.filter((id) => !files.includes(id)));
     if (!said.length && !files.length) {
       await sendTo({ tx, wa, user, kind: "reply", msg: textMsg(user.phone, notes.join("\n") || "Send a message, photos or PDFs and say what you want done."), summary: "nothing to do" });
       finish("done", { note: notes.join(" ") || null }); continue;
     }
     const history = tx((sql) => parse(thread(sql, user)?.history, []));
-    const text = ["(This request came by WhatsApp: keep the answer short, it is read on a phone.)", said.join("\n") || "(no text: do what the attached files call for)", ...notes.map((n) => `(${n})`)].join("\n\n");
+    const text = ["(This request came by WhatsApp: keep the answer short, it is read on a phone.)",
+      ...(confirmOn ? [confirmed ? "(The person confirmed your summary: do exactly those steps now, with the same files, and report what was done.)" : `(Look-ups and sending something to the person asking need no confirmation. ${CONFIRM_FIRST})`] : []),
+      said.join("\n") || "(no text: do what the attached files call for)", ...notes.map((n) => `(${n})`)].join("\n\n");
     let out;
-    try { out = await runAssistant({ tx, ai, via: "whatsapp", history, text, files: files.slice(0, 10), userOf: (sql) => sql.all("SELECT * FROM users WHERE id = ? AND active = 1", user.id)[0], opts }); }
+    try { out = await runAssistant({ tx, ai, via: "whatsapp", history, text, files: files.slice(0, 10), confirm: confirmOn ? { confirmed } : null, userOf: (sql) => sql.all("SELECT * FROM users WHERE id = ? AND active = 1", user.id)[0], opts }); }
     catch (e) { out = { reply: e instanceof HttpError ? `Nothing was done: ${e.message}` : "Something went wrong, so nothing more was done. Try again or use Ask the Desk.", steps: [], failed: true }; if (!(e instanceof HttpError)) console.error(e); }
     const body = replyFor({ reply: out.reply, steps: out.steps, notes: [...notes, ...(files.length > 10 ? ["Only the first 10 files were read: send the rest in another message."] : [])], base });
     const choices = out.choices?.options?.length ? out.choices : null;
@@ -240,7 +249,7 @@ export async function runWhatsApp({ tx, ai, wa, hear = null, opts = {}, base = "
       await sendTo({ tx, wa, user, kind: "choices", msg: choices.multiple ? textMsg(user.phone, q) : choiceMsg(user.phone, cut(q, 700), choices.options), summary: q });
     }
     tx((sql) => saveThread(sql, user, { history: [...history, { role: "user", content: text.slice(0, 6000) }, { role: "assistant", content: String(out.reply || "").slice(0, 6000) }].slice(-12),
-      pending: choices ? { options: choices.options, multiple: !!choices.multiple } : null }));
+      pending: choices ? { options: choices.options, multiple: !!choices.multiple, ...(confirmOn && choices.options.some((o) => /^yes/i.test(o)) ? { confirm: true, files: files.slice(0, 10) } : {}) } : null }));
     finish(out.failed ? "failed" : "done", { reply: body, steps: out.steps?.length || 0 });
   }
   return handled;
