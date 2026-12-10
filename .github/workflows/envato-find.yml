@@ -37,4 +37,4 @@ jobs:
         run: |
           IFS=';' read -ra S <<< "$SUBJECTS"
           args=(); for s in "${S[@]}"; do s="$(echo "$s" | xargs)"; [ -n "$s" ] && args+=("$s"); done
-          if [ "$PICK" = "true" ]; then python pipeline/envato_find.py --pick "${args[@]}"; else python pipeline/envato_find.py "${args[@]}"; fi
+          if [ "$PICK" = "true" ]; then python -m pipeline.envato_find --pick "${args[@]}"; else python -m pipeline.envato_find "${args[@]}"; fi
