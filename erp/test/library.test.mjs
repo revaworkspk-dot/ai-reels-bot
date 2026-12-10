@@ -133,3 +133,16 @@ test("a logo as the main subject: reels and posts at once, ads only once an owne
   const u = hook({ op: "tagged", id: q.id, title: "Crowd", tags: [], people: 4, logo: true }).data;
   assert.equal(u.usable, false); assert.equal(u.ads_ok, false);
 });
+
+test("one licence file covers a batch of photos from one purchase", () => {
+  const { owner, call, upload } = setup();
+  const licence = upload(owner, "license_certificate.pdf", "application/pdf");
+  const a = call(owner, "POST", "marketing-library", { blob_id: upload(owner, "gate1.jpg").id, rights: "bought", licence: "Envato UF7BGERAVH", licence_blob_id: licence.id }).photo;
+  const b = call(owner, "POST", "marketing-library", { file_url: "https://x.example/gate2.jpg", rights: "bought", licence: "Envato UF7BGERAVH", licence_blob_id: licence.id }).photo;
+  assert.equal(a.licence_file, true); assert.equal(b.licence_file, true);
+  const photo = upload(owner, "gate3.jpg");
+  call(owner, "POST", "marketing-library", { blob_id: photo.id, rights: "own" });
+  assert.throws(() => call(owner, "POST", "marketing-library", { blob_id: photo.id, rights: "own" }), /already in the library/);
+  assert.throws(() => call(owner, "POST", "marketing-library", { file_url: "https://x.example/gate4.jpg", rights: "bought", licence: "x", licence_blob_id: photo.id }), /already filed/);
+  assert.throws(() => call(owner, "POST", "marketing-library", { blob_id: licence.id, rights: "own" }), /Photos must be|already/);
+});

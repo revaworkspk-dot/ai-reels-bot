@@ -17,7 +17,7 @@ function rightsForm(p = {}) {
   const rights = select("rights", RIGHTS, p.rights || "own"), licence = $("input", { name: "licence", value: p.licence || "", placeholder: "e.g. CC BY-SA 4.0, or Shutterstock standard licence #123" });
   const credit = $("input", { name: "credit", value: p.credit || "", placeholder: "Photographer or owner" }), page = $("input", { name: "page_url", type: "url", value: p.page_url || "", placeholder: "https://..." });
   const file = $("input", { type: "file", accept: "application/pdf,image/*" }), cut = $("input", { type: "checkbox", checked: !!p.cutout });
-  const hint = $("small"), say = () => { hint.textContent = { own: "You took it, or your company owns it. Used in ads and reels.", bought: "Name the seller and licence, or attach the licence. Used in ads and reels.",
+  const sentLicence = {}, hint = $("small"), say = () => { hint.textContent = { own: "You took it, or your company owns it. Used in ads and reels.", bought: "Name the seller and licence, or attach the licence. Used in ads and reels.",
     free: "Only Public domain, CC0, CC BY or CC BY-SA (they allow ads and edits). Give the photographer for the credit.", unknown: "Kept here for drafts and mock-ups. Never used in ads or reels, never uploaded to the public media store." }[rights.value]; };
   rights.onchange = say; say();
   return { nodes: [$("label", {}, "Whose photo is it?", rights, hint), field("Licence", licence), field("Credit", credit), field("Where it comes from (page)", page, "Optional: the page you found it on"),
@@ -25,7 +25,8 @@ function rightsForm(p = {}) {
       $("label", { className: "check" }, cut, "Make a cut-out (the subject without its background)")],
     async read() {
       const out = { rights: rights.value, licence: licence.value, credit: credit.value, page_url: page.value || null, cutout: cut.checked };
-      if (file.files[0]) out.licence_blob_id = (await upload(await shrink(file.files[0]))).id;
+      const f = file.files[0]; // sent once, even if Add is pressed again after a problem
+      if (f) { if (sentLicence.file !== f) Object.assign(sentLicence, { file: f, id: (await upload(await shrink(f))).id }); out.licence_blob_id = sentLicence.id; }
       return out;
     } };
 }
@@ -34,17 +35,17 @@ function entityPick() { return state.me.entities.length > 1 ? select("entity", O
 
 function addPhotos() {
   const files = $("input", { type: "file", multiple: true, accept: "image/jpeg,image/png,image/webp" }), link = $("input", { type: "url", placeholder: "https://... a direct link to the photo" });
-  const title = $("input", { placeholder: "Optional: the AI names it otherwise" }), tags = $("input", { placeholder: "e.g. difc, gate, skyline (the AI adds more)" }), ent = entityPick(), r = rightsForm();
+  const title = $("input", { placeholder: "Optional: the AI names it otherwise" }), tags = $("input", { placeholder: "e.g. difc, gate, skyline (the AI adds more)" }), ent = entityPick(), r = rightsForm(), sent = new Set();
   dialog("Add photos", [field("Photos from your phone or computer", files, "JPG, PNG or WebP. Large photos are shrunk to 3,000 pixels before sending."), field("Or a link to a photo", link),
     ent && field("Added for", ent, "One library for both companies: this only says who added it"), field("Title", title), field("Search words", tags), ...r.nodes,
     note("The bot then names and tags each photo, checks for people and logos, and makes the cut-out. It takes a few minutes.")],
   async () => {
     const base = { ...(await r.read()), title: title.value || undefined, tags: tags.value || undefined, entity: ent?.value || state.entity || undefined };
     if (!files.files.length && !link.value) throw new Error("Choose photos, or paste a link");
-    let n = 0;
-    for (const f of files.files) { const blob = await upload(await shrink(f, 3000)); await api("POST", "marketing-library", { ...base, blob_id: blob.id }); n++; }
-    if (link.value) { await api("POST", "marketing-library", { ...base, file_url: link.value.trim() }); n++; }
-    toast(`${n} photo(s) added. The bot tags them in a few minutes.`);
+    // Photos already added stay added: pressing Add again after a problem sends only the rest (no doubles).
+    for (const f of files.files) { if (sent.has(f)) continue; const blob = await upload(await shrink(f, 3000)); await api("POST", "marketing-library", { ...base, blob_id: blob.id }); sent.add(f); }
+    if (link.value && !sent.has(link.value.trim())) { await api("POST", "marketing-library", { ...base, file_url: link.value.trim() }); sent.add(link.value.trim()); }
+    toast(`${sent.size} photo(s) added. The bot tags them in a few minutes.`);
   }, { save: "Add", wide: true });
 }
 

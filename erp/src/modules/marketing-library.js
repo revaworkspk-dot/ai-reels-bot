@@ -66,10 +66,13 @@ const touch = (kit, p, set, action) => {
 };
 
 /** A file the person uploaded themselves (never someone else's document from another part of the Desk). */
-function ownBlob(kit, id, mimes) {
+/** licence: one licence file may cover several photos (a batch from one purchase), so it may already be another photo's licence. */
+function ownBlob(kit, id, mimes, { licence = false } = {}) {
   const meta = kit.blob.meta(id) || kit.fail(400, "Upload the file first");
   if (meta.created_by !== kit.user.id) kit.fail(403, "Upload the file yourself");
-  if (kit.sql.all("SELECT 1 FROM files WHERE blob_id = ? LIMIT 1", meta.id).length || kit.sql.all("SELECT 1 FROM mkt_photos WHERE blob_id = ? OR licence_blob_id = ? LIMIT 1", meta.id, meta.id).length) kit.fail(409, "That file is already filed elsewhere");
+  const taken = kit.sql.all("SELECT 1 FROM files WHERE blob_id = ? LIMIT 1", meta.id).length || kit.sql.all("SELECT 1 FROM mkt_photos WHERE blob_id = ? LIMIT 1", meta.id).length
+    || (!licence && kit.sql.all("SELECT 1 FROM mkt_photos WHERE licence_blob_id = ? LIMIT 1", meta.id).length);
+  if (taken) kit.fail(409, licence ? "That licence file is already filed elsewhere" : "That photo is already in the library");
   if (!mimes.includes(meta.mime)) kit.fail(400, mimes.includes("application/pdf") ? "The licence must be a PDF or a picture" : "Photos must be JPG, PNG or WebP");
   return meta;
 }
@@ -84,7 +87,7 @@ function fields(kit, b, before) {
   if (b.credit !== undefined) row.credit = clip(b.credit, 200);
   if (b.page_url !== undefined) row.page_url = httpsUrl(kit, b.page_url, "The page address");
   if (b.cutout !== undefined) row.cutout = b.cutout ? 1 : 0;
-  if (b.licence_blob_id !== undefined) row.licence_blob_id = b.licence_blob_id ? ownBlob(kit, b.licence_blob_id, [...IMAGE, "application/pdf"]).id : null;
+  if (b.licence_blob_id !== undefined) row.licence_blob_id = b.licence_blob_id ? ownBlob(kit, b.licence_blob_id, [...IMAGE, "application/pdf"], { licence: true }).id : null;
   const m = { ...before, ...row };
   if (m.rights === "free" && m.licence && !licenceOk(m.licence)) kit.fail(400, "That licence does not allow ads and edits. Use PD, CC0, CC BY or CC BY-SA, or mark the photo as Source unknown.");
   if (m.rights === "bought" && !m.licence && !m.licence_blob_id) kit.fail(400, "For a bought photo, attach the licence or name the seller and the licence");
