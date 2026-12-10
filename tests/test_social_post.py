@@ -121,9 +121,10 @@ def test_slides_are_made_from_library_photos_only(tmp_path, monkeypatch):
     fetched = []
     order = {"post_id": 7, "title": "Sample", "slides": [{"headline": "Cover", "body": "", "photo": "Dubai Marina skyline"},
                                                           {"headline": "Two", "body": "Text.", "photo": "dubai free zone office"},
-                                                          {"headline": "Three", "body": "Save it.", "photo": "lib-1"}]}
+                                                          {"headline": "Three", "body": "Save it.", "photo": "lib-1"},
+                                                          {"headline": "Save this", "body": "The SAVE THIS card: type only.", "photo": "lib-1"}]}
     files = post_slides.make(order, tmp_path / "out", fetch=lambda a, p: (fetched.append(a["id"]), pic)[1])
-    assert [f.name for f in files] == ["slide-1.jpg", "slide-2.jpg", "slide-3.jpg"]
+    assert [f.name for f in files] == ["slide-1.jpg", "slide-2.jpg", "slide-3.jpg", "slide-4.jpg"]
     assert fetched == ["lib-1", "lib-1"]  # the web photo is never used; an exact lib id may repeat
     assert all(Image.open(f).size == (1080, 1350) for f in files)
     try:
@@ -210,15 +211,16 @@ def test_slide_pictures_library_first_then_approved_ai_only(tmp_path, monkeypatc
         {"headline": "Cover", "photo": "Dubai Marina skyline"},     # Library
         {"headline": "Two", "photo": "visa paperwork"},             # no photo, AI not approved: text
         {"headline": "Three", "photo": "deadline"},                 # AI approved
-        {"headline": "Four", "photo": "ai:0123456789ab"}]}         # an AI picture made before: reused, nothing spent
+        {"headline": "Four", "photo": "ai:0123456789ab"},          # an AI picture made before: reused, nothing spent
+        {"headline": "Save this", "photo": "deadline"}]}           # the SAVE THIS card: never a picture
     report = []
     files = post_slides.make(order, tmp_path / "out", fetch=lambda a, p: pic, ai_maker=ai_maker, report=report)
-    assert len(files) == 4
-    assert [(r["n"], r["source"], r.get("id")) for r in report] == [(1, "lib-1", None), (2, "text", None), (3, "ai", "fedcba987654"), (4, "ai", "0123456789ab")]
+    assert len(files) == 5
+    assert [(r["n"], r["source"], r.get("id")) for r in report] == [(1, "lib-1", None), (2, "text", None), (3, "ai", "fedcba987654"), (4, "ai", "0123456789ab"), (5, "text", None)]
     assert made == ["Three"]
     report = []
     post_slides.make({**order, "ai": []}, tmp_path / "o2", fetch=lambda a, p: pic, ai_maker=ai_maker, report=report)
-    assert [r["source"] for r in report] == ["lib-1", "text", "text", "ai"] and made == ["Three"]  # no approval: no AI
+    assert [r["source"] for r in report] == ["lib-1", "text", "text", "ai", "text"] and made == ["Three"]  # no approval: no AI
 
     def broken(s, out):
         raise RuntimeError("Sample")
@@ -241,11 +243,12 @@ def test_a_library_photo_that_does_not_fit_is_not_forced(tmp_path, monkeypatch):
     Image.new("RGB", (1600, 1200), "#556677").save(pic)
     order = {"post_id": 1, "title": "Sample", "ai": [1], "slides": [
         {"headline": "A clear route to formation", "photo": "company formation"},
+        {"headline": "Inside", "photo": "lib-7"},
         {"headline": "Save this", "photo": "lib-7"}]}
     report, checked = [], []
     post_slides.make(order, tmp_path / "out", fetch=lambda a, p: pic, report=report,
                      fits=lambda p, s: (checked.append(s["headline"]), False)[1], ai_maker=lambda s, out: (pic, "aaaaaaaaaaaa"))
-    assert [r["source"] for r in report] == ["ai", "lib-7"]  # both word matches turned down -> AI; an exact id is trusted
+    assert [r["source"] for r in report] == ["ai", "lib-7", "text"]  # word matches turned down -> AI; an exact id is trusted; SAVE THIS stays type
     assert checked == ["A clear route to formation", "A clear route to formation"]
 
 
