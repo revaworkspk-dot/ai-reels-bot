@@ -1,18 +1,23 @@
 # Desk Library - Chrome extension
 
-Sends the Envato Elements photos you download straight to the Desk photo library (Marketing > Library).
+Sends the photos you download straight to the Desk photo library (Marketing > Library): Envato Elements (Bought),
+Wikimedia Commons (licence and author read from Commons), or any other image (you say whose it is).
 Decision 140 (`docs/DECISIONS.md`). Code here; zip at `extension/desk-library.zip` (`scripts/build-extension.sh`).
 
 ## What it does
-1. A download started from Envato (elements.envato.com or Envato's file servers) is saved in
-   **Downloads > Desk Library** instead of the Downloads folder itself (Chrome lets an extension choose only a subfolder of Downloads).
-2. When it finishes, a small window opens: the photo, a title (from the Envato item page), search words, the
-   **optional** licence code and project name, Shortlist or ATC, and "Make a cut-out".
-3. **Send to the Desk** uploads it with rights **Bought**, licence "Envato Elements subscription licence" (+ the code if
-   given), credit Envato Elements and the item page link. The library sync bot then tags it, counts faces and cuts it out.
-   The first time, Chrome asks once to let the extension read files from Envato's download server (it fetches the
-   same file again; an extension cannot read your disk). If that fails, the window lets you pick the file from Downloads > Desk Library.
-4. Zip downloads: the photos inside are sent. Videos, templates and other files are skipped.
+1. **Every image and video download, from any site**, is saved in **Downloads > Desk Library** instead of the Downloads
+   folder itself (owner, 10 Dec; Chrome lets an extension choose only a subfolder of Downloads). Envato zips too.
+2. When an **image** finishes, a small window opens. Videos are only filed in the folder (the Desk Library holds photos).
+   - **Envato**: rights Bought, "Envato Elements subscription licence"; the licence code and project are optional.
+   - **Wikimedia Commons**: rights Free licence, with the licence, author and file page read from Commons itself. A licence
+     that does not allow ads and edits (NC, ND, GFDL only...) is switched to Source unknown (drafts only).
+   - **Any other site**: rights start as Source unknown; choose Bought, Free licence or Our own photo and fill in the rest.
+3. **Right-click any image** on a web page > "Send this image to the Desk Library" opens the same window without downloading.
+4. **Send to the Desk** uploads it (GIF, SVG and other formats become PNG; big photos are shrunk to 3,000 pixels) with the
+   page it came from. The library sync bot then tags it, counts faces and cuts it out.
+   Chrome asks once per site to let the extension read the image again (an extension cannot read your disk). If that
+   fails, the window lets you pick the file from Downloads > Desk Library.
+5. The extension's button: switch off the folder rule or the window, send a photo by hand, see what was sent lately.
 
 It signs in to the Desk with your normal Desk sign-in in that Chrome (Cloudflare Access). It stores no password or key;
 someone without Desk access gets nothing from it. It never downloads from Envato by itself: you press Download.

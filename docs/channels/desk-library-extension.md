@@ -11,15 +11,17 @@ Before submitting: Claude adds the extension paragraph to the privacy policy (sh
 
 ## Listing
 - **Name:** Desk Library
-- **Summary:** Sends the Envato Elements photos you download straight to your company's Desk photo library, with the licence noted.
-- **Description:** For the Shortlist / Africa Trade Connect team. When you download a photo from Envato Elements with the company plan, it is saved in Downloads > Desk Library and a small window offers to send it to the Desk photo library (desk.shortlist.ae) with the licence noted. Works only for people who can sign in to the Desk. It never downloads anything by itself and never reads your files or browsing.
+- **Summary:** Files your image and video downloads in one folder and sends photos to your company's Desk photo library, with the licence noted.
+- **Description:** For the Shortlist / Africa Trade Connect team. Image and video downloads are saved in Downloads > Desk Library. When a photo finishes downloading (Envato Elements, Wikimedia Commons or any site), or when you right-click an image, a small window offers to send it to the company Desk photo library (desk.shortlist.ae) with its licence: Commons licences and authors are filled in from Commons. Works only for people who can sign in to the Desk. It never downloads anything by itself and never reads your files or browsing.
 - **Category:** Workflow & planning. **Language:** English.
-- **Single purpose:** Send photos the user downloads from Envato Elements to the company's photo library.
+- **Single purpose:** File the user's image downloads and send the photos they choose to the company's photo library.
 - **Permission reasons:**
-  - `downloads`: to put Envato downloads in a Desk Library subfolder and notice when one finishes.
+  - `downloads`: to put image and video downloads in a Desk Library subfolder and notice when one finishes.
+  - `contextMenus`: the right-click "Send this image to the Desk Library".
   - `storage`: to remember the user's settings and the last photos sent.
   - Host `desk.shortlist.ae`: to send the photo to the company Desk with the user's own sign-in.
-  - Optional hosts: asked once per Envato download server, only when the user presses Send, to read the file they just downloaded.
+  - Hosts `commons.wikimedia.org`, `upload.wikimedia.org`: to read a Commons file's licence and author, and the file.
+  - Optional hosts: asked once per site, only when the user presses Send, to read the image they just downloaded or right-clicked.
 - **Remote code:** No.
 - **Data use:** Collects nothing about the user; the chosen photo and the optional licence code go only to the company's own Desk. Not sold, not used for anything else.
 - **Privacy policy:** https://shortlist.ae/privacy-policy/

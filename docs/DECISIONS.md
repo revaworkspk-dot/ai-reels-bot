@@ -502,3 +502,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     really fit with a one-line reason (no pick beats a wrong pick), and the Library shows them under "Photos to
     download" with **Open on Envato**. A pick shows "In the library" once a photo with that Envato page arrives (the
     Desk Library extension saves the page). Bots asking by themselves (ads, storyboards) and Discord cards: not yet.
+143. **Desk Library extension for every site** (owner, 2026-12-10; extension 1.1.0). Every image and video download, from
+    any site, goes to Downloads > Desk Library while the extension is on (switchable in its button); images open the send
+    window (videos are only filed: the Desk Library holds photos). Wikimedia Commons downloads get rights Free with the
+    licence, author and file page read from Commons' API (licences that do not allow ads and edits fall back to Source
+    unknown); other sites start as Source unknown until the person says whose it is. Right-click any image > "Send this
+    image to the Desk Library". GIF/SVG/other formats are converted to PNG before upload.

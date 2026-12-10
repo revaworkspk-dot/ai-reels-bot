@@ -17,15 +17,22 @@ export async function uploadFile(desk, file) {
 }
 export const addPhoto = (desk, body) => call(desk, "marketing-library", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
-/** Same as the Desk's own upload: big photos are shrunk to 3,000 pixels (JPEG) before sending; files stay under the 15 MB limit. */
-export async function shrink(file, max = 3000) {
-  if (!file.type.startsWith("image/") || file.size < 900_000) return file;
+/** Ready for the Desk: JPG, PNG or WebP under 15 MB. GIF, SVG, AVIF and others become PNG; big photos are shrunk to
+ *  3,000 pixels (JPEG), like the Desk's own upload. Needs a page (the send window), not the background worker. */
+export async function prepare(file, max = 3000) {
+  const ok = ["image/jpeg", "image/png", "image/webp"].includes(file.type);
+  if (ok && file.size < 900_000) return file;
+  const url = URL.createObjectURL(file);
   try {
-    const img = await createImageBitmap(file), k = Math.min(1, max / Math.max(img.width, img.height));
-    if (k === 1 && file.size < 14_000_000) return file;
-    const c = new OffscreenCanvas(Math.round(img.width * k), Math.round(img.height * k));
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("This image could not be opened")); i.src = url; });
+    let w = img.naturalWidth || 2000, h = img.naturalHeight || 2000;
+    if (file.type === "image/svg+xml" && Math.max(w, h) < 2000) { const k = 2000 / Math.max(w, h); w *= k; h *= k; } // a drawing (logo) is drawn large
+    const k = Math.min(1, max / Math.max(w, h));
+    if (ok && k === 1 && file.size < 14_000_000) return file;
+    const c = Object.assign(document.createElement("canvas"), { width: Math.round(w * k), height: Math.round(h * k) });
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    const blob = await c.convertToBlob({ type: "image/jpeg", quality: 0.88 });
-    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
-  } catch { return file; }
+    const png = !ok || file.type === "image/png"; // keep see-through backgrounds (logos)
+    const blob = await new Promise((res) => c.toBlob(res, png ? "image/png" : "image/jpeg", 0.88));
+    return new File([blob], file.name.replace(/\.\w+$/, "") + (png ? ".png" : ".jpg"), { type: png ? "image/png" : "image/jpeg" });
+  } finally { URL.revokeObjectURL(url); }
 }
