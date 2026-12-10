@@ -2,14 +2,17 @@
 
 The Desk starts workflow social-post.yml when someone taps Make the slides or Ready to post. This script asks the Desk for
 its orders (POST /hooks/posts, op "orders", signed with GitHub's identity token: no shared secret), then:
-  - slides: makes each carousel's slides (pipeline/post_slides.py, Library photos only), puts them on R2 under
-    posts/<channel>/<post id>/<run>/ and tells the Desk ("slides"), which makes them the post's pictures;
+  - slides: makes each carousel's slides (pipeline/post_slides.py: Library photos first; an AI picture only for a slide an
+    owner or manager approved in the Desk, decision 152 - that spends ElevenLabs credits), puts them on R2 under
+    posts/<channel>/<post id>/<run>/ and tells the Desk ("slides", with which picture each slide got), which makes them
+    the post's pictures;
   - posts: puts every picture on R2 as a JPEG Instagram accepts (4:5 to 1.91:1, at most 1440 wide), then posts as the
     company's Facebook page and its Instagram account with the channel's own publishing keys - the ones its reels use
     (META_PAGE_TOKEN, META_PAGE_ID, IG_USER_ID + the channel's suffix, checked by meta-check.yml) - or, without them, the
     Desk's Meta key (ERP_META_ADS_TOKEN), and reports each channel ("posted" with the link, or "post_failed" with Meta's
     short reason). Keys live in GitHub secrets only.
-Every post was approved by an owner or manager in the Desk first; this script never chooses what to post. Nothing is spent.
+Every post was approved by an owner or manager in the Desk first; this script never chooses what to post. Nothing is spent,
+except AI slide pictures an owner or manager approved for that post.
 Public repo: the log shows post numbers, channels and HTTP outcomes only - never words, people or keys.
 """
 from __future__ import annotations
@@ -164,14 +167,42 @@ def post_facebook(meta: Meta, page: str, token: str, text: str, images: list[str
     return {"id": pid, "url": url or f"https://www.facebook.com/{pid}"}
 
 
+def ai_maker():
+    """Makes one approved AI slide picture: (file, shared-library id) or None. Reuses a picture the channel already paid for
+    when Claude agrees it fits (free); otherwise one paid picture, checked by Claude, one paid retry if faulty (assets.ai_image)."""
+    state: dict = {}
+
+    def make(s: dict, out: Path):
+        import hashlib
+        from pipeline import shared_library as SL
+        from pipeline.assets import ai_image
+        from pipeline.elevenlabs_client import ElevenLabs
+        if "el" not in state:
+            state["el"] = ElevenLabs()
+        words = str(s.get("photo") or "").strip()
+        line = str(s.get("headline") or s.get("body") or "").strip()
+        prompt = (f"{words}. " if words and not words.lower().startswith(("lib-", "ai:")) else "") + \
+            f"A realistic editorial photograph that shows the idea: {line}. No text, no logos, no recognisable real people"
+        got = ai_image(state["el"], prompt, out, line=line)
+        f = out.parent / got["src"]
+        aid = got.get("reused") or ""
+        if not aid:
+            h = hashlib.sha1(f.read_bytes()).hexdigest()[:12]
+            aid = h if any(a.get("id") == h for a in SL._pending()["add"]) else ""
+        print(f"AI picture: {'reused' if got.get('reused') else 'made'}, {got.get('credits', 0)} credits")
+        return f, aid
+    return make
+
+
 def make_slides(order: dict, channel: str, run: str, ask) -> None:
     from pipeline import post_slides
     pid = order["post_id"]
     try:
-        files = post_slides.make(order, WORK / f"slides-{pid}")
+        report: list = []
+        files = post_slides.make(order, WORK / f"slides-{pid}", ai_maker=ai_maker() if order.get("ai") else None, report=report)
         links = upload(f"posts/{channel}/{pid}/{run}", files)
-        ask("slides", post_id=pid, assets=links)
-        print(f"post {pid}: {len(links)} slides made")
+        ask("slides", post_id=pid, assets=links, report=report)
+        print(f"post {pid}: {len(links)} slides made ({sum(r['source'] != 'text' for r in report)} with a picture)")
     except Exception as e:  # noqa: BLE001
         print(f"post {pid}: slides failed")
         ask("slides_failed", post_id=pid, error=str(e)[:300])

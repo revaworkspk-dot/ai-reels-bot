@@ -193,3 +193,40 @@ def test_the_channels_own_publishing_keys_come_first(monkeypatch, tmp_path):
     assert [c[1] for c in s.calls if c[0] == "POST"] == ["own-page/feed"]  # no page lookup with the Desk key
     assert all(c[2]["access_token"] == "own-page-token" for c in s.calls)
     assert sent[-1][0] == "posted"
+
+def test_slide_pictures_library_first_then_approved_ai_only(tmp_path, monkeypatch):
+    lib = [{"id": "lib-1", "kind": "photo", "path": "a.jpg", "text": "dubai marina skyline towers", "rights": "free", "credit": "Sample credit"},
+           {"id": "0123456789ab", "kind": "image", "path": "b.jpg", "text": "paperwork"}]
+    from pipeline import shared_library as SL
+    monkeypatch.setattr(SL, "load", lambda: lib)
+    pic = tmp_path / "pic.jpg"
+    Image.new("RGB", (1600, 1200), "#556677").save(pic)
+    made = []
+
+    def ai_maker(s, out):
+        made.append(s["headline"])
+        return pic, "fedcba987654"
+    order = {"post_id": 7, "title": "Sample", "ai": [3, 4], "slides": [
+        {"headline": "Cover", "photo": "Dubai Marina skyline"},     # Library
+        {"headline": "Two", "photo": "visa paperwork"},             # no photo, AI not approved: text
+        {"headline": "Three", "photo": "deadline"},                 # AI approved
+        {"headline": "Four", "photo": "ai:0123456789ab"}]}         # an AI picture made before: reused, nothing spent
+    report = []
+    files = post_slides.make(order, tmp_path / "out", fetch=lambda a, p: pic, ai_maker=ai_maker, report=report)
+    assert len(files) == 4
+    assert [(r["n"], r["source"], r.get("id")) for r in report] == [(1, "lib-1", None), (2, "text", None), (3, "ai", "fedcba987654"), (4, "ai", "0123456789ab")]
+    assert made == ["Three"]
+    report = []
+    post_slides.make({**order, "ai": []}, tmp_path / "o2", fetch=lambda a, p: pic, ai_maker=ai_maker, report=report)
+    assert [r["source"] for r in report] == ["lib-1", "text", "text", "ai"] and made == ["Three"]  # no approval: no AI
+
+    def broken(s, out):
+        raise RuntimeError("Sample")
+    report = []
+    post_slides.make(order, tmp_path / "o3", fetch=lambda a, p: pic, ai_maker=broken, report=report)
+    assert report[2]["source"] == "text"  # a failed paid call is never retried: a text slide
+
+
+def test_workflow_has_the_keys_for_approved_ai_pictures():
+    wf = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "social-post.yml").read_text()
+    assert "ELEVENLABS_API_KEY" in wf and "add-mask" in wf and "CLAUDE_CODE_OAUTH_TOKEN" in wf and "shared_library.py merge" in wf

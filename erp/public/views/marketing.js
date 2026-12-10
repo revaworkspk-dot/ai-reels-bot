@@ -26,6 +26,27 @@ let conf = null; // settings, platforms and the AI switch come from the server o
 async function settings(fresh) { if (!conf || fresh) conf = await api("GET", "marketing-settings"); return conf; }
 const pillarsOf = (c, entity) => c.settings.find((s) => s.entity === entity)?.pillars || [];
 const aiNote = (r) => toast(r.ai === false ? "Queued. The AI is not connected yet, so it runs once the key is added." : "Asked. The AI is writing it; the post page shows its progress and updates by itself.");
+// Slide pictures (decision 152): what each slide got last time, Envato find for a slide without a photo, AI pictures (owners and managers; credits).
+const AI_CREDITS = 206; // one AI picture (channels/shortlist/profile.json image_credits); at most one paid retry if Claude finds it faulty
+const noPhoto = (p) => (p.slides_report || []).filter((r) => r.source === "text" && r.n <= (p.slides || []).length);
+function slideGot(p, n) {
+  const r = (p.slides_report || []).find((x) => x.n === n); if (!r || !pics(p).length) return "";
+  return $("small", { textContent: r.source === "text" ? " · Made as a text slide (no fitting photo)" : r.source === "ai" ? " · AI picture" : ` · Library photo ${r.source}` });
+}
+function envatoFind(p, n) {
+  const sl = p.slides[n - 1] || {}, subject = /^(lib-|ai:)/i.test(sl.photo || "") ? sl.headline : sl.photo || sl.headline;
+  ask(`Envato find for slide ${n}`, [{ key: "subject", label: "What the photo should show", value: subject, placeholder: "e.g. Dubai Marina skyline at dusk" }],
+    async (v) => { await api("POST", "marketing-library", { op: "want", subject: v.subject, purpose: `Carousel slide ${n} of "${p.title}": ${sl.headline || ""}`.slice(0, 300), via: "slides", entity: p.entity });
+      toast("Asked. The bot's Envato picks show in Marketing, Library, Photos to download, in a few minutes."); }, { save: "Find" });
+}
+function aiPictures(p) {
+  const boxes = noPhoto(p).map((r) => $("label", { className: "check" }, $("input", { type: "checkbox", value: String(r.n) }), `Slide ${r.n}: ${p.slides[r.n - 1]?.headline || ""}${r.want ? ` (${r.want})` : ""}`));
+  dialog("AI pictures for slides without a photo", [note(`For an idea only (a deadline, paperwork, growth): never for a real place, brand or person. Those get a real photo: use Envato find. Each picture costs about ${AI_CREDITS} ElevenLabs credits (twice that if Claude finds the first one faulty and it is made again). Claude checks each picture; the slide says "AI picture". A picture already made for this channel is reused for free when it fits.`), ...boxes],
+    async () => { const ai = boxes.map((b) => b.firstChild).filter((i) => i.checked).map((i) => +i.value);
+      if (!ai.length) throw new Error("Tick at least one slide");
+      if (!confirm(`Spend about ${ai.length * AI_CREDITS} to ${ai.length * AI_CREDITS * 2} ElevenLabs credits on ${ai.length} AI picture(s)?`)) return;
+      await api("POST", `posts/${p.id}/slides`, { ai, credits_ok: true }); toast("The slides are being made with the AI pictures: they show here in 3 to 8 minutes."); state.refresh(); }, { save: "Make them" });
+}
 const KIND = { "content.draft": "writing this post", "content.repurpose": "reworking this post for other channels" };
 /** The AI's work on a post: a live "writing..." line that checks every few seconds and reloads the page when the AI is done. */
 async function aiStatus(p) {
@@ -109,7 +130,8 @@ async function postPage(id) {
       .then((r) => { const bot = r.done?.bot || [], hand = r.done?.manual || [], names = (l) => l.map((m) => PLATFORM[m] || m).join(", ");
         decided(r, [bot.length && `Posting to ${names(bot)} now: it shows here in a few minutes.`, hand.length && `Copy the text, put it up by hand on ${names(hand)}, then tick it off.`].filter(Boolean).join(" ")); state.refresh(); }).catch(fail), "gold"),
     w && carousel && open && (p.slides || []).length >= 2 && !["queued", "making"].includes(p.slides_state) && btn(pics(p).length ? "Make the slides again" : "Make the slides",
-      () => api("POST", `posts/${p.id}/slides`, {}).then(() => { toast("The slides are being made from the Library photos: they show here in 2 to 5 minutes."); state.refresh(); }).catch(fail), pics(p).length ? "ghost" : "gold"),
+      () => api("POST", `posts/${p.id}/slides`, {}).then(() => { toast("The slides are being made from the Library photos (and the AI pictures already made for them): they show here in 2 to 5 minutes."); state.refresh(); }).catch(fail), pics(p).length ? "ghost" : "gold"),
+    boss() && carousel && open && noPhoto(p).length > 0 && !["queued", "making"].includes(p.slides_state) && btn("AI pictures", () => aiPictures(p), "ghost"),
     w && manual.length && btn("Mark as posted", act(() => api("POST", `posts/${p.id}/posted`, {})), "gold"),
     btn("Copy the text", () => copy([p.hook, p.caption, p.hashtags].filter(Boolean).join("\n\n")), "ghost"),
     w && !reel && (p.caption || p.script) && btn("Rework for other channels", rework, "ghost"),
@@ -125,7 +147,10 @@ async function postPage(id) {
         ["Planned", p.planned_date && `${day(p.planned_date)}${p.planned_time ? " at " + p.planned_time : ""}`], ["Campaign", camp?.name], ["Reel", p.reel_id], ["Made by", p.origin === "ai" ? "The AI, for a person to check" : null], ["Notes", p.notes]]),
         p.hook && $("p", { className: "mk-hook", textContent: p.hook }), p.caption && $("pre", { textContent: p.caption }), p.hashtags && $("p", { className: "mk-tags", textContent: p.hashtags }),
         p.script && [$("h3", { textContent: "Reel script" }), $("pre", { textContent: p.script })],
-        carousel && (p.slides || []).length > 0 && [$("h3", { textContent: `Slides (${p.slides.length})` }), $("ol", {}, ...p.slides.map((x) => $("li", {}, $("b", { textContent: x.headline }), x.body ? ` ${x.body}` : "", x.photo ? $("small", { textContent: ` · Photo: ${x.photo}` }) : "")))],
+        carousel && (p.slides || []).length > 0 && [$("h3", { textContent: `Slides (${p.slides.length})` }), $("ol", {}, ...p.slides.map((x, i) => $("li", {}, $("b", { textContent: x.headline }), x.body ? ` ${x.body}` : "",
+          x.photo ? $("small", { textContent: ` · Photo: ${/^ai:/i.test(x.photo) ? "the AI picture made for it" : x.photo}` }) : "", slideGot(p, i + 1),
+          w && open && noPhoto(p).some((r) => r.n === i + 1) && btn("Envato find", () => envatoFind(p, i + 1), "ghost small"))))],
+        carousel && w && open && noPhoto(p).length > 0 && !["queued", "making"].includes(p.slides_state) && note(`${noPhoto(p).length} slide(s) had no fitting Library photo and are text slides. Envato find looks for a real photo (a person downloads it into the Library, then Make the slides again)${boss() ? "; AI pictures makes one for an idea, for ElevenLabs credits" : ""}.`),
         carousel && ["queued", "making"].includes(p.slides_state) && $("p", { className: "mk-busy", role: "status" }, $("span", { className: "mk-spin", ariaHidden: "true" }), $("span", { textContent: "The slides are being made. Refresh in a few minutes." })),
         carousel && p.slides_state === "failed" && $("p", { className: "mk-flag", textContent: `The slides could not be made: ${p.slides_error || "unknown error"}` }),
         p.assets && [$("h3", { textContent: "Pictures" }), $("div", { className: "mk-covers" }, ...pics(p).map((a) => isPic(a) ? $("a", { href: a, target: "_blank", rel: "noopener" }, $("img", { src: a, alt: "", loading: "lazy", style: "width:150px;height:auto;border-radius:6px;margin:0 8px 8px 0" }))

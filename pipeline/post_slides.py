@@ -1,8 +1,10 @@
 """Carousel slides for a Studio post (Desk, Marketing > Studio; decision 149): 1080 x 1350 JPEGs in the Shortlist look
 (Bodoni Moda headlines, Hanken Grotesk text, navy, gold and white; the light Swiss editorial look of decision 104).
 
-Pictures come only from the Desk's photo Library (`lib-<id>` in data/library.json, rights checked there; decision 138):
-a slide's "photo" is a lib id or a few words matched against the Library. No match: a text slide (never stock, never AI).
+Pictures (decision 152): first the Desk's photo Library (`lib-<id>` in data/library.json, rights checked there; decision 138):
+a slide's "photo" is a lib id or a few words matched against the Library. No match: a text slide (never stock), unless an
+owner or manager tapped "AI pictures" for that slide in the Desk (it costs ElevenLabs credits): then `ai_maker` makes a
+realistic editorial picture, kept in the shared library and named on the slide as `ai:<id>` so a remake reuses it free.
 The first slide is the cover, the last one carries SAVE THIS. Free: no credits are spent.
 
   python pipeline/post_slides.py demo out/            # sample slides with a made-up photo, to look at the design
@@ -156,12 +158,17 @@ def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") 
 
 
 # ---------- pictures from the Library ----------
+AI_CREDIT = "AI picture"  # said on the slide, like a photo credit: an AI picture is never passed off as a photo
 def library_photo(want: str) -> dict | None:
-    """A Library photo for a slide: an exact lib id, else the best match for the words (Library photos only)."""
+    """A Library photo for a slide: an exact lib id (or `ai:<id>`, an AI picture made for a slide before), else the best
+    match for the words (Library photos only)."""
     from pipeline import shared_library as SL
     want = str(want or "").strip()
     if not want:
         return None
+    if want.lower().startswith("ai:"):
+        aid = want[3:].strip()
+        return next((a for a in SL.load() if a.get("kind") == "image" and a.get("id") == aid), None)
     items = [a for a in SL.load() if a.get("kind") == "photo" and str(a.get("id", "")).startswith("lib-")]
     if want.startswith("lib-"):
         return next((a for a in items if a["id"] == want), None)
@@ -169,30 +176,61 @@ def library_photo(want: str) -> dict | None:
     return hits[0] if hits else None
 
 
-def make(order: dict, out: Path, fetch=None) -> list[Path]:
-    """All slides of one post as JPEGs in out/. fetch(asset, path) -> local file (defaults to the Library's R2 copy)."""
+def _open(p: Path | None) -> Image.Image | None:
+    if not p:
+        return None
+    try:
+        im = Image.open(p)
+        im.load()
+        return im
+    except Exception as e:  # noqa: BLE001
+        print(f"photo unreadable ({str(e)[:80]}), text slide instead")
+        return None
+
+
+def make(order: dict, out: Path, fetch=None, ai_maker=None, report: list | None = None) -> list[Path]:
+    """All slides of one post as JPEGs in out/. fetch(asset, path) -> local file (defaults to the Library's R2 copy).
+    order["ai"]: slide numbers (1-based) an owner approved AI pictures for; ai_maker(slide, path) -> (file, id) or None.
+    report (filled when given): one {"n", "source": lib-id | "ai" | "text", "want", "id"?} per slide, for the Desk."""
     from pipeline import shared_library as SL
     fetch = fetch or SL.fetch
     slides = [s for s in order.get("slides") or [] if (s.get("headline") or s.get("body"))][:10]
     if len(slides) < 2:
         raise ValueError("a carousel needs at least 2 slides")
+    ai_ok = {int(n) for n in order.get("ai") or [] if str(n).isdigit()}
     out.mkdir(parents=True, exist_ok=True)
     used: set[str] = set()
     files = []
     for i, s in enumerate(slides):
-        asset = library_photo(s.get("photo") or (order.get("title") if i == 0 else ""))
-        photo, credit = None, ""
-        if asset and (asset["id"] not in used or s.get("photo", "").startswith("lib-")):
-            p = fetch(asset, out / f"photo-{i + 1}")
-            if p:
-                try:
-                    photo = Image.open(p)
-                    photo.load()
-                    used.add(asset["id"])
+        n, want = i + 1, str(s.get("photo") or "")
+        asset = library_photo(want or (order.get("title") if i == 0 else ""))
+        photo, credit, entry = None, "", {"n": n, "source": "text", "want": want[:120]}
+        exact = want.startswith("lib-") or want.lower().startswith("ai:")
+        if asset and (asset["id"] not in used or exact):
+            photo = _open(fetch(asset, out / f"photo-{n}"))
+            if photo is not None:
+                used.add(asset["id"])
+                if asset.get("kind") == "image":
+                    entry.update(source="ai", id=asset["id"])
+                    credit = AI_CREDIT
+                else:
+                    entry["source"] = asset["id"]
                     credit = str(asset.get("credit") or "") if asset.get("rights") not in ("own", "owned", "bought") else ""
-                except Exception as e:  # noqa: BLE001
-                    print(f"slide {i + 1}: photo unreadable ({str(e)[:80]}), text slide instead")
-        f = out / f"slide-{i + 1}.jpg"
+        if photo is None and n in ai_ok and ai_maker:
+            try:
+                got = ai_maker(s, out / f"ai-{n}")
+            except Exception as e:  # noqa: BLE001 - never retried here: a paid call is not repeated blindly
+                print(f"slide {n}: AI picture failed ({type(e).__name__})")
+                got = None
+            if got:
+                photo = _open(got[0])
+                if photo is not None:
+                    entry.update(source="ai", id=got[1] or "")
+                    credit = AI_CREDIT
+        print(f"slide {n}: {entry['source']}")
+        if report is not None:
+            report.append(entry)
+        f = out / f"slide-{n}.jpg"
         slide(i, len(slides), s, photo, credit).save(f, "JPEG", quality=90, optimize=True, progressive=True)
         files.append(f)
     return files

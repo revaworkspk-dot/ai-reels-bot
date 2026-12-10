@@ -3,11 +3,14 @@
 // outbox, github.dispatch); the workflow (pipeline/social_post.py) asks /hooks/posts for its orders with GitHub's signed
 // identity token, makes the slides (Library photos, Shortlist look) and posts with the company's publishing keys (the ones
 // its reels use; GitHub secrets only), then reports each result here. LinkedIn and every other channel stay by hand.
+// Slide pictures (decision 152): Library photos first; a slide with none is a text slide, unless an owner or manager
+// approves AI pictures for it (ElevenLabs credits) or someone finds an Envato photo for it (Marketing > Library).
 
 export const META = ["facebook", "instagram"]; // the platforms the Desk can post to itself
 export const META_CONNECTOR = "meta.post";
-export const POSTS_COLUMNS = { mkt_posts: { slides: "TEXT", slides_state: "TEXT", slides_error: "TEXT" } };
+export const POSTS_COLUMNS = { mkt_posts: { slides: "TEXT", slides_state: "TEXT", slides_error: "TEXT", slides_report: "TEXT", slides_ai: "TEXT" } };
 export const MAX_SLIDES = 10;
+export const AI_PICTURE_CREDITS = 206; // channels/shortlist/profile.json image_credits: what one AI picture costs (one paid retry if Claude finds it faulty)
 const clip = (s, n) => String(s ?? "").trim().slice(0, n);
 const https = (u) => /^https:\/\/\S+$/.test(u);
 
@@ -26,6 +29,16 @@ export function parseSlides(v) {
 }
 export const slidesText = (slides) => (slides || []).map((s) => [s.headline, s.body, s.photo && `Photo: ${s.photo}`].filter(Boolean).join("\n")).join("\n\n");
 export const assetsOf = (p) => String(p.assets || "").split(/\n/).map((a) => a.trim()).filter(https);
+
+/** The slide numbers (1-based) an owner or manager approved AI pictures for, on the next Make the slides. */
+export const aiSlides = (kit, p) => (kit.parse(p.slides_ai, []) || []).filter((n) => Number.isInteger(n) && n >= 1 && n <= MAX_SLIDES);
+
+/** What picture each slide got, as the workflow reports it: a Library photo id, "ai" (with its shared-library id) or "text". */
+export function slidesReport(v, n) {
+  return (Array.isArray(v) ? v : []).slice(0, MAX_SLIDES).map((r) => ({ n: Math.round(+r?.n) || 0, source: String(r?.source || ""), want: clip(r?.want, 120), id: String(r?.id || "") }))
+    .filter((r) => r.n >= 1 && r.n <= n).map((r) => ({ n: r.n, want: r.want,
+      source: /^lib-\d{1,9}$/.test(r.source) || r.source === "ai" ? r.source : "text", ...(r.source === "ai" && /^[0-9a-f]{12}$/.test(r.id) ? { id: r.id } : {}) }));
+}
 
 /** Which of a post's channels the Desk posts itself: Facebook or Instagram rows connected to "meta.post". */
 export function metaChannels(kit, entity, want) {
@@ -62,7 +75,7 @@ export function postsHook(kit, body, h) {
   if (op === "orders") {
     const slides = kit.sql.all("SELECT * FROM mkt_posts WHERE entity = ? AND slides_state = 'queued' ORDER BY id LIMIT 10", entity).map((p) => {
       h.setPost(kit, p, { slides_state: "making" }, "slides_start");
-      return { post_id: p.id, title: p.title, pillar: p.pillar || "", slides: parseSlides(p.slides) }; });
+      return { post_id: p.id, title: p.title, pillar: p.pillar || "", slides: parseSlides(p.slides), ai: aiSlides(kit, p) }; });
     const posts = [];
     for (const p of kit.sql.all("SELECT * FROM mkt_posts WHERE entity = ? AND status = 'scheduled' ORDER BY id LIMIT 20", entity)) {
       const delivery = kit.parse(p.delivery, []) || [], mine = delivery.filter((d) => d.via === "meta" && !d.done && !d.sending);
@@ -79,10 +92,13 @@ export function postsHook(kit, body, h) {
     const urls = (Array.isArray(body.assets) ? body.assets : []).map((u) => clip(u, 500)).filter((u) => /^https:\/\/media\.reva-works\.com\/posts\//.test(u)).slice(0, MAX_SLIDES);
     if (urls.length < 2) kit.fail(400, "A carousel needs at least 2 slides");
     if (["scheduled", "posted"].includes(p.status)) return { ignored: "The post is already on its way out" };
-    h.setPost(kit, p, { assets: urls.join("\n"), slides_state: "ready", slides_error: null }, "slides");
+    const report = slidesReport(body.report, urls.length), slides = parseSlides(p.slides);
+    for (const r of report) if (r.source === "ai" && r.id && slides[r.n - 1]) slides[r.n - 1].photo = `ai:${r.id}`; // a remake reuses the paid picture
+    h.setPost(kit, p, { assets: urls.join("\n"), slides_state: "ready", slides_error: null, slides_report: JSON.stringify(report), slides_ai: null,
+      ...(report.some((r) => r.source === "ai" && r.id) ? { slides: JSON.stringify(slides) } : {}) }, "slides");
     return { post_id: p.id, slides: urls.length };
   }
-  if (op === "slides_failed") { h.setPost(kit, p, { slides_state: "failed", slides_error: clip(body.error || "unknown error", 300) }, "slides_failed"); return { post_id: p.id }; }
+  if (op === "slides_failed") { h.setPost(kit, p, { slides_state: "failed", slides_error: clip(body.error || "unknown error", 300), slides_ai: null }, "slides_failed"); return { post_id: p.id }; } // never re-spent by itself
   if (op === "posted" || op === "post_failed") {
     const delivery = kit.parse(p.delivery, []) || [], d = delivery.find((x) => x.via === "meta" && x.platform === body.platform);
     if (!d) kit.fail(400, "That channel is not waiting for the bot on this post");

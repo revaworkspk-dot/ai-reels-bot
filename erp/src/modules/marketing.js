@@ -6,7 +6,7 @@ import { STUDIO_SCHEMA, take, listReels, oneReel, perform, proposal as studioPro
 import { ADS_SCHEMA, ADS_TABLES, adsConf, takeAds, adsEntity, linkCampaign, adsReport, adsGuard, adsTiles } from "./marketing-ads.js";
 import { ADPLANS_SCHEMA, ADPLANS_TABLES, plansRoute, adOps, afterSync, seedCaps } from "./marketing-adplans.js";
 import { LIBRARY_SCHEMA, LIBRARY_TABLES, LIBRARY_COLUMNS, libraryRoute, libraryHook } from "./marketing-library.js";
-import { META, META_CONNECTOR, POSTS_COLUMNS, parseSlides, metaChannels, metaProblems, dispatch, postsHook } from "./marketing-posts.js";
+import { META, META_CONNECTOR, POSTS_COLUMNS, AI_PICTURE_CREDITS, parseSlides, metaChannels, metaProblems, dispatch, postsHook } from "./marketing-posts.js";
 const PLATFORMS = ["instagram", "facebook", "linkedin", "tiktok", "youtube", "whatsapp"];
 const KINDS = ["reel", "carousel", "image", "text"], POST_KINDS = KINDS.filter((k) => k !== "reel"); // reels come from the Studio (decision 148); carousels: Make the slides (decision 149)
 const STATUSES = ["idea", "draft", "approved", "scheduled", "posted", "failed"];
@@ -267,7 +267,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       shape: (rec, kit) => ({ ...rec, link: utm(kit, rec) }) },
     posts: { table: "mkt_posts", fields: ["entity", "title", "channels", "kind", "pillar", "hook", "caption", "hashtags", "script", "assets", "slides", "planned_date", "planned_time", "status", "campaign_id", "reel_id", "owner_id",
         "source_post_id", ...RESULTS, "notes"], required: ["title"], order: "planned_date IS NULL, planned_date, planned_time, id",
-      enums: { kind: KINDS, status: STATUSES }, dates: ["planned_date"], numbers: ["campaign_id", "owner_id", "source_post_id", ...RESULTS], json: ["channels", "flags", "delivery", "slides"],
+      enums: { kind: KINDS, status: STATUSES }, dates: ["planned_date"], numbers: ["campaign_id", "owner_id", "source_post_id", ...RESULTS], json: ["channels", "flags", "delivery", "slides", "slides_report", "slides_ai"],
       filters: ["status", "kind", "campaign_id", "pillar", "reel_id", "owner_id"], search: ["title", "hook", "caption"], defaults: { status: "idea", kind: "text" },
       prepare(kit, row, before) {
         if (row.channels !== undefined && row.channels !== null) { const c = [...new Set(list(kit.parse(row.channels, null) ?? row.channels))];
@@ -308,13 +308,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
           setPost(kit, p, { delivery: JSON.stringify(delivery), ...(all ? { status: "posted", posted_at: kit.now() } : {}) }, all ? "posted" : "sync");
           return { record: kit.get("posts", p.id) }; },
         draft: (kit, post, body) => post.kind === "reel" ? kit.fail(409, "Reel scripts are written by the reels bot in Marketing, Studio") : ["idea", "draft"].includes(post.status) ? ask(kit, post, "content.draft", { note: body.note }) : kit.fail(409, "Move the post back to draft before asking for new wording"),
-        slides(kit, post) { // decision 149: the workflow makes the carousel's slides from the slide texts and Library photos
+        slides(kit, post, body) { // decision 149: the workflow makes the carousel's slides from the slide texts and Library photos
           const p = rawPost(kit, post.id); if (p.kind !== "carousel") kit.fail(400, "Only a carousel has slides");
           if (!["idea", "draft"].includes(p.status)) kit.fail(409, "Move the post back to draft before making new slides (they need a fresh approval)");
           const n = parseSlides(p.slides).length; if (n < 2) kit.fail(400, "Write at least 2 slides first (Change, Slides), or let the AI write the post");
           const channel = conf(kit, p.entity).reel_channel; if (!/^[a-z0-9_-]{1,40}$/.test(channel)) kit.fail(400, "Making slides needs the reels bot channel (Marketing, Settings)");
-          setPost(kit, p, { slides_state: "queued", slides_error: null }, "slides_ask");
-          return { queued: n, outbox: dispatch(kit, p.entity, channel, `make the slides of "${p.title}"`) }; },
+          if (["queued", "making"].includes(p.slides_state)) kit.fail(409, "The slides are already being made");
+          // decision 152: AI pictures spend ElevenLabs credits, so only an owner or manager can ask for them, slide by slide
+          const ai = [...new Set((Array.isArray(body?.ai) ? body.ai : []).map((x) => Math.round(+x)))].filter((x) => x >= 1 && x <= n).sort((a, b) => a - b);
+          if (Array.isArray(body?.ai) && body.ai.length && !ai.length) kit.fail(400, "Choose the slides that should get an AI picture");
+          if (ai.length) { kit.canWrite(["owner", "manager"]); if (body.credits_ok !== true) kit.fail(400, "Confirm the ElevenLabs credits first"); }
+          setPost(kit, p, { slides_state: "queued", slides_error: null, slides_ai: ai.length ? JSON.stringify(ai) : null }, ai.length ? "slides_ai" : "slides_ask");
+          return { queued: n, ai: ai.length, credits: ai.length * AI_PICTURE_CREDITS, outbox: dispatch(kit, p.entity, channel, `make the slides of "${p.title}"`) }; },
         repurpose(kit, post, body) { const to = list(body.channels).filter((c) => PLATFORMS.includes(c)); if (!to.length) kit.fail(400, "Choose the channels to rework it for");
           if (!String(post.caption || post.script || "").trim()) kit.fail(400, "There is nothing to rework yet: write the post first"); return ask(kit, post, "content.repurpose", { channels: to }); },
       },

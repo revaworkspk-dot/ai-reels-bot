@@ -563,3 +563,18 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     option and "Use it anyway" stay for the odd photo that cuts well; nothing asks for cut-outs by default. The guided
     code (vision.subject_box, real_assets.guided_masks) is kept but not used. DIFC Foundations ad: print layout, the
     bought Envato Gate photo from the Desk Library (spec.photos.library).
+152. **Carousel slide pictures: Library first, then AI pictures the owner approves, plus Envato find** (owner, 2026-12-10,
+    quiz; asked "why are the slides being made from the library photos only"). Order for each slide: (1) a Desk Library
+    photo (own/bought/free, rights checked; `lib-<id>` or the `Photo:` words); (2) an **AI picture**, only for slides an
+    owner or manager ticks under **AI pictures** on the post (Desk, Marketing > Studio), after a confirm that names the
+    ElevenLabs credits (about 206 each, twice if Claude finds the first faulty and it is made once more). For ideas only,
+    never a real place, brand or person. Realistic editorial style (channel look), Claude-checked
+    (`assets.ai_image`), a picture this channel already paid for is reused free when Claude agrees it fits, the slide
+    says "AI picture", and it is kept in the shared library and named on the slide as `ai:<id>`, so a remake costs
+    nothing. A failed run clears the approval: a paid call is never retried by itself. (3) Otherwise a text slide.
+    **Envato find** sits on every slide that came out as text: it files a "Photos to download" request (decision 142)
+    and a person downloads the pick into the Library (decision 140: the bot never downloads from Envato). The run now
+    reports and logs what each slide got (Library id / ai / text); the post page shows it per slide. Not chosen: free
+    Commons/Openverse photos and designed no-photo slides. Code: `pipeline/post_slides.py`, `pipeline/social_post.py`,
+    `social-post.yml` (now gets the ElevenLabs key, Claude, and commits `data/library.json`),
+    `erp/src/modules/marketing-posts.js`, `marketing.js` (slides action), `erp/public/views/marketing.js`.

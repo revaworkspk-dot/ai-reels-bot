@@ -360,3 +360,31 @@ test("carousel slides (decision 149): typed or written by the AI, made by the wo
   assert.deepEqual(call(owner, "GET", `posts/${q.id}`).record.slides.map((x) => x.photo), ["", "Dubai skyline"]);
 });
 
+
+test("slide pictures (decision 152): the workflow reports what each slide got; AI pictures only on an owner's or manager's say, slide by slide, never re-spent by themselves", () => {
+  const w = world(), { owner, call, refuses, person } = w, hook = (body) => handleHook(w.sql, "posts", { channel: "shortlist", ...body }, w.opts).data;
+  let p = call(owner, "POST", "posts", { entity: "shortlist", ...draft, kind: "carousel", slides: "Why the Gulf\nPhoto: Dubai skyline\n\nThe paperwork\nOne form.\nPhoto: paperwork stack\n\nSave this\nThree steps." }).record;
+  call(owner, "POST", `posts/${p.id}/slides`);
+  assert.deepEqual(hook({ op: "orders" }).slides[0].ai, []);
+  const urls = [1, 2, 3].map((i) => `https://media.reva-works.com/posts/shortlist/${p.id}/slide-${i}.jpg`);
+  hook({ op: "slides", post_id: p.id, assets: urls, report: [{ n: 1, source: "lib-2", want: "Dubai skyline" }, { n: 2, source: "text", want: "paperwork stack" }, { n: 3, source: "web-9" }, { n: 9, source: "lib-1" }] });
+  p = call(owner, "GET", `posts/${p.id}`).record;
+  assert.deepEqual(p.slides_report.map((r) => [r.n, r.source]), [[1, "lib-2"], [2, "text"], [3, "text"]]); // only Library ids, AI or text; slide numbers in range
+  refuses(400, () => call(owner, "POST", `posts/${p.id}/slides`, { ai: [2] })); // the credits must be confirmed
+  refuses(400, () => call(owner, "POST", `posts/${p.id}/slides`, { ai: [7], credits_ok: true })); // no such slide
+  refuses(403, () => call(person("Sam"), "POST", `posts/${p.id}/slides`, { ai: [2], credits_ok: true })); // owners and managers only
+  const r = call(owner, "POST", `posts/${p.id}/slides`, { ai: [2, 2], credits_ok: true });
+  assert.equal(r.ai, 1); assert.equal(r.credits, 206);
+  refuses(409, () => call(owner, "POST", `posts/${p.id}/slides`)); // already being made
+  assert.deepEqual(hook({ op: "orders" }).slides[0].ai, [2]);
+  hook({ op: "slides", post_id: p.id, assets: urls, report: [{ n: 1, source: "lib-2" }, { n: 2, source: "ai", id: "0123456789ab" }, { n: 3, source: "text" }] });
+  p = call(owner, "GET", `posts/${p.id}`).record;
+  assert.equal(p.slides[1].photo, "ai:0123456789ab"); // a remake reuses the paid picture, free
+  assert.equal(p.slides_ai, null);
+  call(owner, "POST", `posts/${p.id}/slides`, { ai: [3], credits_ok: true });
+  hook({ op: "orders" }); hook({ op: "slides_failed", post_id: p.id, error: "Sample failure" });
+  p = call(owner, "GET", `posts/${p.id}`).record;
+  assert.equal(p.slides_state, "failed"); assert.equal(p.slides_ai, null); // a failed run is not paid for again by itself
+  call(owner, "POST", `posts/${p.id}/slides`);
+  assert.deepEqual(hook({ op: "orders" }).slides[0].ai, []);
+});

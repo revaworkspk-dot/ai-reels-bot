@@ -2,7 +2,8 @@ name: Studio posts (slides, Facebook, Instagram)
 
 # The Desk (Marketing > Studio) starts this when someone taps Make the slides or Ready to post (decision 149).
 # pipeline/social_post.py asks the Desk for its orders with GitHub's identity token, makes carousel slides from Library
-# photos, and posts approved posts to Facebook and Instagram with the channel's publishing keys. Nothing is spent.
+# photos (AI pictures only for slides an owner or manager approved in the Desk: ElevenLabs credits, decision 152), and
+# posts approved posts to Facebook and Instagram with the channel's publishing keys. Nothing else is spent.
 # The schedule is a backstop for a start the Desk could not make. Public logs: post numbers and outcomes only.
 on:
   schedule:
@@ -12,7 +13,7 @@ on:
       channel: {description: 'Channel profile (the company in the Desk)', required: false, default: 'shortlist'}
 
 permissions:
-  contents: read
+  contents: write  # an approved AI slide picture is remembered in data/library.json (reused free by a remake)
   id-token: write  # signs the calls to the Desk; no secret involved
 
 concurrency:
@@ -29,6 +30,9 @@ jobs:
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}  # checks an AI picture before it is used
+      EL_KEY_SHARED: ${{ secrets.ELEVENLABS_API_KEY }}
+      EL_KEY_CHANNEL: ${{ (inputs.channel || 'shortlist') == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST || '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Channel profile
@@ -40,8 +44,29 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -q requests pillow
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: ElevenLabs key (used only for approved AI slide pictures)
+        run: |
+          if [[ "$EL_KEY_CHANNEL" == sk_* ]]; then K="$EL_KEY_CHANNEL"; else K="$EL_KEY_SHARED"; fi
+          [ -n "$K" ] && { echo "::add-mask::$K"; echo "ELEVENLABS_API_KEY=$K" >> "$GITHUB_ENV"; } || true
       - run: python pipeline/social_post.py
         env:  # the channel's own publishing keys (the ones its reels use); the Desk key is the fallback
           META_PAGE_TOKEN: ${{ secrets[format('META_PAGE_TOKEN{0}', steps.ch.outputs.suffix)] }}
           META_PAGE_ID: ${{ secrets[format('META_PAGE_ID{0}', steps.ch.outputs.suffix)] }}
           IG_USER_ID: ${{ secrets[format('IG_USER_ID{0}', steps.ch.outputs.suffix)] }}
+      - name: Remember AI slide pictures (shared library, reused free by a remake)
+        if: always() && hashFiles('work/library_new.json') != ''
+        run: |
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          cp work/library_new.json /tmp/library_new.json
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p work && cp /tmp/library_new.json work/library_new.json
+            python pipeline/shared_library.py merge
+            git add data/library.json && git commit -qm "Library: $CHANNEL slides run ${{ github.run_id }}" || break
+            git push -q origin HEAD:main && break
+            sleep 5
+          done
