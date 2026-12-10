@@ -388,3 +388,16 @@ test("slide pictures (decision 152): the workflow reports what each slide got; A
   call(owner, "POST", `posts/${p.id}/slides`);
   assert.deepEqual(hook({ op: "orders" }).slides[0].ai, []);
 });
+
+test("a post already going out by hand can still be sent through the Desk once Facebook/Instagram are connected (owner, 10 Dec)", () => {
+  const w = world(), { owner, call, refuses, person } = w, hook = (body) => handleHook(w.sql, "posts", { channel: "shortlist", ...body }, w.opts).data;
+  let p = call(owner, "POST", "posts", { entity: "shortlist", ...draft, channels: ["facebook", "linkedin"], status: "approved", assets: "https://media.reva-works.com/library/shortlist/sample.jpg" }).record;
+  assert.deepEqual(call(owner, "POST", `posts/${p.id}/publish`).done.manual, ["facebook", "linkedin"]); // nothing connected yet: all by hand
+  refuses(400, () => call(owner, "POST", `posts/${p.id}/reroute`)); // still not connected
+  call(owner, "POST", "channels", { entity: "shortlist", platform: "facebook", status: "connected", connector: "meta.post" });
+  refuses(403, () => call(person("Sam"), "POST", `posts/${p.id}/reroute`));
+  assert.deepEqual(call(owner, "POST", `posts/${p.id}/reroute`).bot, ["facebook"]);
+  p = call(owner, "GET", `posts/${p.id}`).record;
+  assert.deepEqual(p.delivery.map((d) => [d.platform, d.via]), [["facebook", "meta"], ["linkedin", "manual"]]);
+  assert.deepEqual(hook({ op: "orders" }).posts.map((x) => x.platform), ["facebook"]);
+});

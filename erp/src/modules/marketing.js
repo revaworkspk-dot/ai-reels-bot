@@ -320,6 +320,17 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
           if (ai.length) { kit.canWrite(["owner", "manager"]); if (body.credits_ok !== true) kit.fail(400, "Confirm the ElevenLabs credits first"); }
           setPost(kit, p, { slides_state: "queued", slides_error: null, slides_ai: ai.length ? JSON.stringify(ai) : null }, ai.length ? "slides_ai" : "slides_ask");
           return { queued: n, ai: ai.length, credits: ai.length * AI_PICTURE_CREDITS, outbox: dispatch(kit, p.entity, channel, `make the slides of "${p.title}"`) }; },
+        reroute(kit, post) { // a post already going out by hand on Facebook/Instagram: send those through the Desk after all
+          kit.canWrite(["owner", "manager"]); const p = rawPost(kit, post.id);
+          if (p.status !== "scheduled") kit.fail(409, "Only a post that is going out can be sent through the Desk");
+          const delivery = kit.parse(p.delivery, []) || [], pend = delivery.filter((d) => !d.done && d.via === "manual").map((d) => d.platform);
+          const bot = metaChannels(kit, p.entity, pend);
+          if (!bot.length) kit.fail(400, "Facebook and Instagram are not set to By the Desk yet (Marketing, Settings, Channels)");
+          const problems = metaProblems(p, bot); if (problems.length) kit.fail(400, problems.join(". "));
+          const channel = conf(kit, p.entity).reel_channel; if (!/^[a-z0-9_-]{1,40}$/.test(channel)) kit.fail(400, "Facebook and Instagram posting needs the reels bot channel (Marketing, Settings)");
+          for (const d of delivery) if (!d.done && bot.includes(d.platform)) { d.via = "meta"; delete d.error; delete d.sending; }
+          setPost(kit, p, { delivery: JSON.stringify(delivery) }, "reroute");
+          return { bot, outbox: dispatch(kit, p.entity, channel, `post "${p.title}" to ${bot.join(" and ")}`) }; },
         repurpose(kit, post, body) { const to = list(body.channels).filter((c) => PLATFORMS.includes(c)); if (!to.length) kit.fail(400, "Choose the channels to rework it for");
           if (!String(post.caption || post.script || "").trim()) kit.fail(400, "There is nothing to rework yet: write the post first"); return ask(kit, post, "content.repurpose", { channels: to }); },
       },

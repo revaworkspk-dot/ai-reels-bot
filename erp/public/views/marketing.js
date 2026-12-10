@@ -153,6 +153,8 @@ async function postPage(id) {
     w && carousel && open && (p.slides || []).length >= 2 && !["queued", "making"].includes(p.slides_state) && btn(pics(p).length ? "Make the slides again" : "Make the slides",
       () => makeSlides(p), pics(p).length ? "ghost" : "gold"),
     boss() && carousel && open && noPhoto(p).length > 0 && !["queued", "making"].includes(p.slides_state) && btn("AI pictures", () => aiPictures(p), "ghost"),
+    boss() && p.status === "scheduled" && manual.some((d) => ["facebook", "instagram"].includes(d.platform)) && btn("Post via the Desk", () => api("POST", `posts/${p.id}/reroute`, {})
+      .then((r) => { toast(`Posting to ${r.bot.map((m) => PLATFORM[m] || m).join(" and ")} now: it shows here in a few minutes.`); state.refresh(); }).catch(fail), "gold"),
     w && manual.length && btn("Mark as posted", act(() => api("POST", `posts/${p.id}/posted`, {})), "gold"),
     btn("Copy the text", () => copy([p.hook, p.caption, p.hashtags].filter(Boolean).join("\n\n")), "ghost"),
     w && !reel && (p.caption || p.script) && btn("Rework for other channels", rework, "ghost"),
