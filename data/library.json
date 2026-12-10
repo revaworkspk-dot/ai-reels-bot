@@ -101,6 +101,24 @@
    "desk_id": 1,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "lib-2",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-2.jpg",
+   "text": "DIFC Gate Building | difc gate building dubai uae financial district skyscrapers skyline office towers architecture palm trees glass buildings business daytime city | The arch-shaped Gate Building in Dubai International Financial Centre (DIFC), framed by glass office towers, with palm trees and lawn",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-10",
+   "run": "48498279419",
+   "used_in": [],
+   "source": "",
+   "rights": "bought",
+   "licence": "UF7BGERAVH",
+   "page": "https://app.envato.com/search/photos/1e3ae510-cea9-4b0e-b625-d4d930fe7a38?itemType=photos&term=difc+gate",
+   "desk_id": 2,
+   "entity": "shortlist",
+   "ads_ok": true
   }
  ]
 }
