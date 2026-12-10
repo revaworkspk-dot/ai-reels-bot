@@ -64,7 +64,8 @@ export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
   const {fps} = useVideoConfig();
   const items = shot.items ?? [];
   return (
-    <AbsoluteFill style={{padding: '230px 90px 0'}}>
+    // centred in the frame above the captions (owner, 11 Dec: the checker saw the bottom 40% blank)
+    <AbsoluteFill style={{padding: '160px 90px 420px', justifyContent: 'center'}}>
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       {items.map((it, k) => {
         const at = (shot.reveal?.[k] ?? 0.5 + k * 0.6) * fps;
@@ -79,7 +80,7 @@ export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
               : {background: on ? theme.primary : '#ffffff10', color: on ? theme.bgBottom ?? '#22345E' : `${theme.secondary}66`,
                  border: `2px solid ${on ? theme.primary : theme.primary + '44'}`, boxShadow: on ? '0 20px 50px #0006' : 'none'}),
             transform: `scale(${on ? 0.96 + 0.04 * p : 0.97})`}}>
-            <Icon d={iconFor(it)} />
+            {iconFor(it) !== ICONS.check ? <Icon d={iconFor(it)} /> : null /* the tick at the end is enough: never two ticks */}
             <span style={{flex: 1}}>{it}</span>
             <span style={{opacity: p, transform: `scale(${p})`, display: 'flex'}}><Icon d={ICONS.check} size={60} /></span>
           </div>

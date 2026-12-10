@@ -255,12 +255,22 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
     return {str(i): plan.get("note") or "cover changed"}
 
 
+def _board() -> dict:
+    try:
+        return json.loads((WORK / "board_prev.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
 def checker_note(i: int) -> str:
     """The frame checker's issue on shot i of this storyboard (saved with the board's state), or ''."""
-    try:
-        return str((json.loads((WORK / "board_prev.json").read_text()).get("notes") or {}).get(str(i), "")).strip()
-    except (OSError, ValueError):
-        return ""
+    return str((_board().get("notes") or {}).get(str(i), "")).strip()
+
+
+def shot_history(i: int) -> str:
+    """What earlier changes of shot i did and what the checker said after each: so the AI never repeats a failed idea."""
+    rows = (_board().get("tried") or {}).get(str(i)) or []
+    return "\n".join(f"- tried: {r.get('change', '')} -> checker then said: {r.get('checker_after', '')}" for r in rows)
 
 
 REDO_TAKES = ["a different camera angle", "seen from street level", "a wider establishing view", "a closer, tighter framing",
@@ -320,9 +330,14 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
                                      "designed graphic - whatever shows the line best without the problem.")
     if kind == "comment":
         from pipeline.claude_cli import run_agent
+        still = WORK / "board" / f"shot{i:02d}.png"  # the current picture, as the owner and the checker saw it
+        history = shot_history(i)
         task = (f"A short-form video shot needs changing. The owner's comment decides what changes.\n"
                 f"Voice during the shot: \"{line}\"\nCurrent shot: {sh.get('type')} - prompt: {b.get('visual_prompt', '')} "
                 f"url: {sh.get('url') or b.get('url', '')} photo query: {b.get('query', '')}\n"
+                + (f"The current frame is this image - open it with the Read tool and look before deciding: {still.resolve()}\n" if still.exists() else "")
+                + (f"Earlier attempts at this shot (do NOT repeat an approach that the checker flagged; pick a clearly different one):\n{history}\n" if history else "")
+                + "A real photo or a clean single picture usually beats a text-heavy graphic; a graphic must fill the frame.\n"
                 f"Owner's comment: \"{feedback}\"\n\n"
                 f"Choose ONE action: 'image' (write a full literal AI picture prompt: realistic editorial photo, subject, "
                 f"setting, people's nationality as the story says, no readable text, no passports unless asked), 'photo' "
@@ -332,7 +347,8 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
                 f"checklist = items 1-3 words each in the order said; steps = 2-3 steps; compare = left/right columns; "
                 f"always a short headline and kicker; use only facts said in the line). Follow the comment literally.")
         out = run_agent("checker", task, SHOT_SCHEMA, tools="Read", timeout=300,
-                        system="You turn a video owner's comment into one precise visual instruction.", max_turns=4)
+                        system="You turn a video owner's comment into one precise visual instruction.", max_turns=6,
+                        **({"add_dirs": (str(still.parent.resolve()),)} if still.exists() else {}))
         kind, feedback = out.get("action", "image"), out.get("text", feedback)
         note = f"{'fixing the checker' if issue else 'from your comment'}: {out.get('note', '')}"
         if kind == "page":

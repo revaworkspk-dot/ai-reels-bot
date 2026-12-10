@@ -231,7 +231,10 @@ def update() -> int:
              [files[i]] if i in files else [])
     state["changes"] = state.get("changes", 0) + len(idx)
     kept = state.setdefault("notes", {})
-    for i in idx:  # a changed shot's new check replaces its old one
+    tried = state.setdefault("tried", {})
+    for i in idx:  # a changed shot's new check replaces its old one; what was tried is remembered so Redo never goes in circles
+        tried.setdefault(str(i), []).append({"change": str(changed.get(str(i), ""))[:300], "checker_after": notes.get(i, "") or "looks fine"})
+        tried[str(i)] = tried[str(i)][-6:]
         kept.pop(str(i), None)
         if notes.get(i):
             kept[str(i)] = notes[i]
