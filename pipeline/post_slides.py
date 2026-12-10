@@ -25,7 +25,7 @@ W, H = 1080, 1350
 # Source Serif headlines, Source Sans text, red kickers and numerals.
 INK, PAPER, CARD, MUTED, LINE = "#121212", "#FFFFFF", "#FFFFFF", "#5C6470", "#E3E3E3"
 RED, BLUE, PANEL = "#E3120B", "#2E6F8E", "#E3ECF0"
-GUILLOCHE = {"tab": 120, "page": 48}  # owner, 10 Dec: "slightly more pronounced" - B on pages, C on the tab  # line strength (0-255) of the banknote texture on the tab and on pages
+GUILLOCHE = {"tab": 78, "page": 34}  # owner, 10 Dec: halfway between the first (40 / 22) and the loud (120 / 48) setting
 NAVY, GOLD = INK, RED  # older names: headline ink and the accent
 PAD = 84
 
