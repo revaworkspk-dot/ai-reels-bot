@@ -142,7 +142,7 @@ def add(kind: str, src: Path, text: str, **meta) -> dict | None:
         if up.returncode != 0 or f"library/shared/{kind}/{f.name}" not in up.stdout:
             print(f"library: upload of {kind} {aid} failed - not indexed")
             return None
-        rec = {"id": aid, "kind": kind, "path": f"library/shared/{kind}/{f.name}", "text": text[:300], "channel": ch,
+        rec = {"id": aid, "kind": kind, "path": f"library/shared/{kind}/{f.name}", "text": text[:900], "channel": ch,
                "look": look, "added": time.strftime("%Y-%m-%d"), "run": run_id(), "used_in": [run_id()], **meta}
         with _LOCK:
             d = _pending()

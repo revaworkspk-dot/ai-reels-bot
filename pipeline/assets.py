@@ -45,7 +45,7 @@ def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: s
                 SL.mark_used(rec)
                 return {"src": p.name, "credits": 0, "reused": rec["id"]}
             p.unlink(missing_ok=True)
-    base, cost = out, 0
+    base, cost, what = out, 0, ""
     for attempt in (1, 2):  # owner 2026-12-07: Claude looks at each AI picture; ONE paid retry if it is faulty
         data, mime = el.image(prompt + (STYLE_DARK if dark else STYLE))
         cost += IMAGE_CREDITS
@@ -62,8 +62,8 @@ def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: s
         print(f"AI picture check '{line[:50]}': {'OK' if ok else 'FAULTY - one new attempt'} - {what}")
         if ok:
             break
-    if line:
-        SL.add("image", out, f"{prompt} | {line}")
+    if line:  # owner, 10 Dec: describe it fully, so later posts and reels can find and reuse it
+        SL.add("image", out, f"{prompt} | for: {line}" + (f" | shows: {what}" if what else ""))
     return {"src": out.name, "credits": cost}
 
 

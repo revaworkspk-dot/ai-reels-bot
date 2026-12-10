@@ -616,3 +616,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Bodoni, then 3 numbered steps (gold numerals, hairlines), "Send this to a founder who is choosing" and shortlist.ae.
     Claude writes the 3 steps (3-7 words, verb first) from the slide when the slides are made (`social_post.save_steps`,
     free); without Claude the slide's own sentences are used (`post_slides.steps_of`). Built for saves and sends.
+158. **AI pictures are logged in the shared library with a full description** (owner, 2026-12-10: "needs to be a way to
+    log ai images in the library once they are created with ample description to be picked up later and used"). Every
+    AI picture made through `assets.ai_image` (reels, slides, mock-ups) is kept in `data/library.json` with its full scene
+    brief, what it was for, and Claude's own words on what it shows (`... | for: <line> | shows: <what>`, up to 900
+    characters, was 300), so word search and Claude's reuse check find it later. Mock-up pictures: `mockup-assets.yml`.
