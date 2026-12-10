@@ -464,3 +464,16 @@ def test_numbers_rounded_for_the_ear():
     assert se.signposts("Can you skip it? Dubai expects over twelve point two million passengers.")
     assert se.signposts("Can you skip it? That's 241,000 people a day.")
     assert not se.signposts("Can you skip it? Over twelve million people fly through in 2026.")
+
+
+def test_a_figure_the_sources_state_is_exact_on_purpose():
+    """Owner, 11 Dec: AED 375,000 (the UAE corporate tax threshold, in the cited source) kept coming back as 'too precise'
+    after every Polish, and the warning read as 'announces its structure'."""
+    from pipeline import script_engine as se
+    text = "Dubai taxes profits above three hundred seventy-five thousand dirhams at nine percent, and 241,000 founders came."
+    beats = [{"text": text, "shot": "photo"}]
+    script = {"narration": text, "beats": beats, "sources": [{"title": "UAE Ministry of Finance: Cabinet Decision 116 of 2022 - 0% up to 375,000, 9% above"}]}
+    probs = [p for p in se.validate(script) if "precise" in p]
+    assert len(probs) == 1 and "241,000" in probs[0] and "three hundred" not in probs[0]
+    assert not any("announces its structure" in p for p in se.validate(script))
+    assert not [p for p in se.validate({**script, "narration": text.replace(", and 241,000 founders came", ""), "beats": [{"text": text.replace(", and 241,000 founders came", ""), "shot": "photo"}]}) if "precise" in p]

@@ -691,3 +691,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `data/library.json` as kind `video`. Reels (`real_assets.library_video`) use a matching clip of at least 3 s
     **before** library or web photos, stock clips and AI pictures, never the same clip twice in a reel. Videos are for
     reels only, never ads.
+166. **Exact figures from the sources are not "too precise"** (owner, 2026-12-11: "polish script essentially brought back
+    the same script check warning"). The free number check (`voice_rules.precise_numbers`) skips a figure that one of
+    the script's own sources states in its title (e.g. "0% up to 375,000" lets "three hundred seventy-five thousand"
+    through): a legal threshold or a tax rate is the point and must not be rounded. Other precise numbers still get a
+    warning, now on its own line instead of inside "announces its structure".

@@ -176,7 +176,7 @@ def spoken_words(text: str) -> list[str]:
 SIGNPOSTS = voice_rules.PATTERNS
 
 
-def signposts(narration: str) -> list[str]:
+def signposts(narration: str, numbers: bool = True) -> list[str]:
     text = " ".join(spoken_words(narration))
     hits = [m.group(0).strip(" .!?") for p in SIGNPOSTS for m in re.finditer(p, text, re.I)]
     starts = {w.lower() for w in re.findall(r"(?:^|[.!?]\s+)(Before|After|Now|Then)\b", text)}
@@ -184,7 +184,7 @@ def signposts(narration: str) -> list[str]:
         hits.append("sentences opening with 'Before' ... 'After/Now'")
     if len(qa := voice_rules.qa_pairs(text)) > 1:
         hits.append(f"{len(qa)} 'Question? Answer.' pairs ({' / '.join(qa)}) - keep at most one after the hook")
-    if nums := voice_rules.precise_numbers(text):
+    if numbers and (nums := voice_rules.precise_numbers(text)):
         hits.append(f"numbers too precise for the ear ({' / '.join(nums)}) - round them (over twelve million, nearly a "
                     "quarter of a million) unless the exact figure is the point")
     return hits
@@ -207,8 +207,13 @@ def validate(script: dict) -> list[str]:
         problems.append("more than one stat beat")
     if sum(b["shot"] == "ai_video" for b in script["beats"]) > 1:
         problems.append("more than one ai_video beat")
-    if hits := signposts(script["narration"]):
+    if hits := signposts(script["narration"], numbers=False):
         problems.append("narration announces its structure instead of telling the story ("
                         + "; ".join(f'"{h}"' for h in hits) + ") - rewrite those lines so the content itself moves "
                         "the story on, as a person would tell it; keep every fact and the word count")
+    # a figure one of the reel's own sources states (a legal threshold, a tax rate) is exact on purpose (owner, 11 Dec)
+    exact = set().union(*(voice_rules.figures(f"{s.get('title', '')} {s.get('note', '')}") for s in script.get("sources") or [] if isinstance(s, dict)))
+    if nums := voice_rules.precise_numbers(" ".join(spoken_words(script["narration"])), exact):
+        problems.append(f"numbers too precise for the ear ({' / '.join(nums)}) - round them (over twelve million, nearly a "
+                        "quarter of a million) unless the exact figure is the point; a figure the sources state is kept")
     return problems

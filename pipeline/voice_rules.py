@@ -56,9 +56,50 @@ _NUM_WORD = (r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve
              r"seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|zero)")
 
 
-def precise_numbers(text: str) -> list[str]:
+_UNITS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+                                     "sixteen seventeen eighteen nineteen".split())} | \
+    {w: 10 * (i + 2) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())}
+_SCALES = {"thousand": 1_000, "million": 1_000_000, "billion": 1_000_000_000}
+
+
+def value(phrase: str) -> float | None:
+    """The number a figure stands for: '375,000', '8.25', 'three hundred seventy-five thousand', 'eight point two five'."""
+    import re
+    s = phrase.lower().replace(",", "").strip()
+    if re.fullmatch(r"\d+(?:\.\d+)?", s):
+        return float(s)
+    words = [w for w in re.split(r"[\s-]+", s) if w and w != "and"]
+    total, cur, dec, after = 0.0, 0.0, "", False
+    for w in words:
+        if after:
+            if w not in _UNITS or _UNITS[w] > 9:
+                return None
+            dec += str(_UNITS[w])
+        elif w in _UNITS:
+            cur += _UNITS[w]
+        elif w == "hundred":
+            cur = (cur or 1) * 100
+        elif w in _SCALES:
+            total += (cur or 1) * _SCALES[w]
+            cur = 0
+        elif w == "point":
+            after = True
+        else:
+            return None
+    n = total + cur
+    return n + float(f"0.{dec}") if dec else n
+
+
+def figures(text: str) -> set[float]:
+    """Every figure written in a text (sources' titles): '0% up to 375,000' -> {0, 375000}; '8.25%' -> {8.25}."""
+    import re
+    return {float(m.group(0).replace(",", "")) for m in re.finditer(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?", text)}
+
+
+def precise_numbers(text: str, exact: set[float] | None = None) -> list[str]:
     """Numbers said more precisely than a person would ("twelve point two million", "12.29 million", "241,000").
-    Years (1900-2099) and small numbers are fine."""
+    Years (1900-2099) and small numbers are fine. exact: figures the reel's cited sources state (a legal threshold, a tax
+    rate) - there the exact figure is the point, so they pass (owner, 11 Dec: AED 375,000 kept coming back as a problem)."""
     import re
     hits = [m.group(0) for m in re.finditer(rf"\b{_NUM_WORD}(?:[- ]{_NUM_WORD})* point {_NUM_WORD}\b", text, re.I)]
     hits += [m.group(0) for m in re.finditer(r"\b\d+\.\d+\b", text)]
@@ -70,4 +111,6 @@ def precise_numbers(text: str) -> list[str]:
             hits.append(m.group(0))
     hits += [m.group(0) for m in re.finditer(
         rf"\b{_NUM_WORD} hundred (?:and )?{_NUM_WORD}(?:[- ]{_NUM_WORD})? (?:thousand|million|billion)\b", text, re.I)]
+    if exact:
+        hits = [h for h in hits if value(h) not in exact]
     return hits
