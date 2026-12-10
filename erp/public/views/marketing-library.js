@@ -46,7 +46,7 @@ async function sendVideo(f, base) {
 function addPhotos() {
   const files = $("input", { type: "file", multiple: true, accept: "image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" }), link = $("input", { type: "url", placeholder: "https://... a direct link to the photo" });
   const title = $("input", { placeholder: "Optional: the AI names it otherwise" }), tags = $("input", { placeholder: "e.g. difc, gate, skyline (the AI adds more)" }), ent = entityPick(), r = rightsForm(), sent = new Set();
-  dialog("Add photos and videos", [field("Photos or videos from your phone or computer", files, "Photos: JPG, PNG or WebP (large ones are shrunk before sending). Videos: MP4, MOV or WebM up to 95 MB, used in reels."), field("Or a link to a photo", link),
+  dialog("Upload photos or videos", [field("Photos or videos from your phone or computer", files, "Photos: JPG, PNG or WebP (large ones are shrunk before sending). Videos: MP4, MOV or WebM up to 95 MB, used in reels."), field("Or a link to a photo", link),
     ent && field("Added for", ent, "One library for both companies: this only says who added it"), field("Title", title), field("Search words", tags), ...r.nodes,
     note("The bot then names and tags each photo, checks for people and logos, and makes the cut-out. It takes a few minutes.")],
   async () => {
@@ -64,11 +64,14 @@ function addPhotos() {
 
 function findPhotos(initial = "") {
   const q = $("input", { type: "search", value: initial, placeholder: "e.g. DIFC Gate, Dubai Marina at night, Lagos port" }), out = $("div", { className: "lib-grid" }), msg = $("p", { className: "note" });
-  const ent = entityPick();
+  const ent = entityPick(), shape = select("shape", { "": "Any shape", vertical: "Vertical", landscape: "Landscape" }, "");
+  shape.ariaLabel = "Shape"; shape.onchange = () => go();
   const go = async () => {
     msg.textContent = "Searching Wikimedia Commons and Openverse..."; out.replaceChildren();
     try {
       const r = await api("GET", `marketing-library/find?q=${encodeURIComponent(q.value)}`);
+      const fits = (x) => !shape.value || !x.width || (shape.value === "vertical" ? x.height > x.width : x.width > x.height); // owner, 11 Dec
+      r.results = r.results.filter(fits);
       msg.textContent = r.results.length ? `${r.results.length} photo(s) whose licence allows ads and edits.${r.error ? ` (${r.error})` : ""}` : r.error || "Nothing found with a licence that allows ads. Try other words.";
       out.replaceChildren(...r.results.map((x) => { const b = btn(x.have ? "In the library" : "Add", act(async () => {
         await api("POST", "marketing-library", { file_url: x.file_url, page_url: x.page_url || null, title: x.title, rights: "free", licence: x.licence, credit: x.credit, source: x.source.slice(0, 60), width: x.width, height: x.height, entity: ent?.value || state.entity || undefined });
@@ -78,7 +81,7 @@ function findPhotos(initial = "") {
     } catch (e) { msg.textContent = e.message; }
   };
   q.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } };
-  dialog("Find photos", [$("div", { className: "lib-find" }, q, btn("Search", go)), ent && field("Added for", ent), msg, out,
+  dialog("Free photos: Wikimedia Commons and Openverse", [$("div", { className: "lib-find" }, q, shape, btn("Search", go)), ent && field("Added for", ent), msg, out,
     note("Only photos whose licence allows ads and edits (Public domain, CC0, CC BY, CC BY-SA). Credit and licence fill in by themselves. Check each photo shows what you need: the bot checks for people and logos.")], null, { wide: true });
   if (initial) go();
 }
@@ -128,7 +131,7 @@ async function openPhoto(id) {
 function askPhotos() {
   const subject = $("input", { placeholder: "e.g. DIFC Gate building in daylight" }), purpose = $("input", { placeholder: "Optional: e.g. the DIFC Foundations ad, room for a headline on top" }), ent = entityPick();
   const kind = select("kind", { photo: "Photos", video: "Videos", both: "Photos and videos" }, "photo"), shape = select("shape", { "": "Any shape", vertical: "Vertical (for reels)", landscape: "Landscape" }, "");
-  dialog("Ask for photos or videos to download", [field("What should it show?", subject), field("Photos or videos", kind, "Videos are used in reels, never in ads"), field("Shape", shape),
+  dialog("Envato: the AI picks photos or videos for you to download", [field("What should it show?", subject), field("Photos or videos", kind, "Videos are used in reels, never in ads"), field("Shape", shape),
     field("What is it for?", purpose, "Helps the AI pick: the ad or reel, the mood, space for text"), ent && field("For", ent),
     note("The bot searches Envato Elements (your company plan) and the AI picks up to 5 that fit. It takes a few minutes. You open a pick, press Download on Envato, and the Desk Library extension sends it here.")],
   async () => { await api("POST", "marketing-library", { op: "want", subject: subject.value, kind: kind.value, shape: shape.value || undefined, purpose: purpose.value || undefined, entity: ent?.value || state.entity || undefined }); toast("Asked. The picks appear here in a few minutes."); }, { save: "Ask" });
@@ -158,14 +161,14 @@ export async function libraryTab({ params }) {
   const show = select("show", { "": "Any state", ads: "Ready for ads", usable: "Ready for reels and posts", blocked: "Not usable yet" }, params.show || ""); show.ariaLabel = "Show"; show.onchange = () => setParams({ show: show.value });
   const rights = select("rights", { "": "Any rights", ...RIGHTS }, params.rights || ""); rights.ariaLabel = "Rights"; rights.onchange = () => setParams({ rights: rights.value });
   if (params.id) setTimeout(() => openPhoto(params.id).catch(fail));
-  return [head("Library", $("span", { className: "inline" }, search), kind, shape, show, rights, writer() && btn("Ask for photos or videos", askPhotos, "ghost"), writer() && btn("Find photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Add photos or videos", addPhotos, "gold")),
+  return [head("Library", $("span", { className: "inline" }, search), kind, shape, show, rights, writer() && btn("Envato: AI picks", askPhotos, "ghost"), writer() && btn("Free photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Upload photos or videos", addPhotos, "gold")),
     note("One library for Shortlist and ATC. Usable photos go to the reels and the static ads by themselves, as often as they fit. Only \"Source unknown\" photos and photos with recognisable people (until someone confirms) stay out. A logo as the main subject is fine in reels and posts, and stays out of ads until someone confirms."),
-    r.wants?.length ? $("div", { className: "lib-wants" }, $("h3", { textContent: "To download from Envato" }),
-      note("Open a pick, press Download on Envato (register it to your project), and the Desk Library extension sends it to this library. No extension? Download it and use Add photos, rights Bought."),
+    r.wants?.length ? $("div", { className: "lib-wants" }, $("h3", { textContent: "Envato: the AI's picks, to download" }),
+      note("Open a pick, press Download on Envato (register it to your project), and the Desk Library extension sends it to this library. No extension? Download it and use Upload photos or videos, rights Bought."),
       ...r.wants.map(wantCard)) : null,
     r.waiting ? note(`${r.waiting} photo(s) waiting for the bot (tagging, cut-outs, sharing). It takes a few minutes; open the page again to see them.`) : null,
     r.photos.length ? $("div", { className: "lib-grid" }, ...r.photos.map((p) => { const card = $("button", { type: "button", className: "mk-shot lib-card", onclick: () => openPhoto(p.id).catch(fail) },
       p.kind === "video" && !p.view ? $("div", { className: "mk-noimg", textContent: "Video" }) : img(p.view, p.title || ""), $("span", { className: "lib-cap" }, $("b", { textContent: `${p.kind === "video" ? "▶ " : ""}${p.title || "Untitled"}` }), $("span", {}, tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights]), " ", state_(p), state.me.entities.length > 1 && !state.entity ? [" ", etag(p.entity)] : null),
         p.cut_url ? $("small", { textContent: "Cut-out ready" }) : p.cutout && p.cut_choice === "anyway" ? $("small", { textContent: "Cut-out: used anyway, on the next run" }) : p.cutout && p.error && p.status === "ready" ? $("small", { className: "lib-bad", textContent: "Cut-out not clean: open to use it anyway" }) : p.cutout ? $("small", { textContent: "Cut-out asked for" }) : null)); return card; }))
-      : note(qs ? "Nothing matches." : "No photos yet. Add your own photos, paste a link, or use Find photos to search free photos whose licence allows ads.")];
+      : note(qs ? "Nothing matches." : "Nothing here yet. Upload photos or videos, ask Envato: AI picks, or search Free photos (licences that allow ads).")];
 }
