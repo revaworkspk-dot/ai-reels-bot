@@ -15,10 +15,21 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(path, Astro.site)} />
     <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#0f1e3d" />
+    <meta property="og:url" content={new URL(path, Astro.site)} />
+    <meta property="og:site_name" content="Shortlist" />
+    <meta property="og:image" content={new URL("/brand/og.png", Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Shortlist. UAE business setup, structuring and succession" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#FFFFFF" />
     <script is:inline>document.documentElement.classList.add("js")</script>
     {import.meta.env.PUBLIC_NOINDEX && <meta name="robots" content="noindex, nofollow" />}
   </head>
@@ -27,14 +38,14 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
       <div class="wrap">
         <a href={SITE.atc}>Africa Trade Connect <span aria-hidden="true">↗</span><small>our desk for African importers</small></a>
         <span class="tb-right">
-          <a href={SITE.whatsapp}>WhatsApp {SITE.phone}</a>
+          <a href={SITE.whatsapp}>WhatsApp<span class="tb-num"> {SITE.phone}</span></a>
           {SITE.deskLive && <a href={SITE.desk}>Team sign-in</a>}
         </span>
       </div>
     </div>
     <header class="site-head">
       <div class="wrap">
-        <a class="logo" href="/" aria-label="Shortlist home"><img src="/brand/shortlist-logo.svg" alt="Shortlist" width="114" height="26" /></a>
+        <a class="logo" href="/" aria-label="Shortlist home"><img src="/brand/shortlist-tab.svg" alt="Shortlist." width="215" height="70" /></a>
         <nav class="nav" aria-label="Main">
           {NAV.map((n) => <a href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}>{n.label}</a>)}
           <a class="btn" href="#enquire">Enquire</a>
@@ -53,11 +64,11 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
       <div class="ticker" aria-hidden="true"><div>{[0, 1].map(() => zones.map((z) => <span>{z}</span>))}</div></div>
       <div class="wrap">
         <div class="foot-top">
-          <a class="foot-word" href="/" aria-label="Shortlist home">Shortlist<i>.</i></a>
+          <a class="foot-word" href="/" aria-label="Shortlist home"><img src="/brand/shortlist-tab.svg" alt="Shortlist." width="369" height="120" loading="lazy" /></a>
           <div class="foot-now">
             <p><span class="dot"></span><span data-dubai>Dubai, United Arab Emirates</span></p>
             <p class="foot-reply" data-reply>We reply the same working day.</p>
-            <div class="actions"><a class="btn gold" href={SITE.whatsapp}>Message us on WhatsApp</a><a class="btn ghost" href="#enquire">Send an enquiry</a></div>
+            <div class="actions"><a class="btn" href={SITE.whatsapp}>Message us on WhatsApp</a><a class="btn ghost" href="#enquire">Send an enquiry</a></div>
           </div>
         </div>
         <nav class="foot-grid" aria-label="Footer">

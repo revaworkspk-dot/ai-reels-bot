@@ -1,7 +1,7 @@
 ---
 // Hand-drawn line diagrams (no icon kits). Text is live SVG text in the site fonts.
 const { id, caption } = Astro.props;
-const N = "#0f1e3d", G = "#b08d57", GD = "#7a6033", L = "#e4dfd3", C = "#fbf7ee", M = "#5c667d";
+const N = "#121212", G = "#C8001E", GD = "#C8001E", L = "#E3E3E3", C = "#E3ECF0", M = "#5C6470"; // house chart style: ink, red leads, pale panel
 ---
 <figure class="diagram">
   <div class="scroll">
@@ -12,7 +12,7 @@ const N = "#0f1e3d", G = "#b08d57", GD = "#7a6033", L = "#e4dfd3", C = "#fbf7ee"
         <path d="M640 48 H742" stroke-dasharray="4 5" />
       </g>
       <g font-family="var(--sans)" text-anchor="middle">
-        <rect x="320" y="18" width="320" height="60" fill={N} /><text x="480" y="44" fill="#fff" font-size="17" font-family="var(--serif)">Founder and family</text><text x="480" y="64" fill="#c9d0e0" font-size="12">the people behind the structure</text>
+        <rect x="320" y="18" width="320" height="60" fill={N} /><text x="480" y="44" fill="#fff" font-size="17" font-family="var(--serif)">Founder and family</text><text x="480" y="64" fill="#D5D7DB" font-size="12">the people behind the structure</text>
         <rect x="742" y="22" width="196" height="52" fill="#fff" stroke={G} stroke-dasharray="4 5" /><text x="840" y="44" fill={N} font-size="15" font-family="var(--serif)">Registered will</text><text x="840" y="62" fill={M} font-size="11.5">personal assets, guardianship</text>
         <rect x="320" y="118" width="320" height="78" fill={C} stroke={N} /><text x="480" y="148" fill={N} font-size="19" font-family="var(--serif)">Foundation</text><text x="480" y="169" fill={M} font-size="12.5">DIFC or ADGM · holds the assets for the</text><text x="480" y="185" fill={M} font-size="12.5">family and keeps them together</text>
         <rect x="320" y="236" width="320" height="78" fill="#fff" stroke={N} /><text x="480" y="266" fill={N} font-size="19" font-family="var(--serif)">Holding company</text><text x="480" y="287" fill={M} font-size="12.5">owns the shares · separates assets</text><text x="480" y="303" fill={M} font-size="12.5">from trading risk</text>

@@ -6,11 +6,13 @@ const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - 
 ---
 <Base description="Company setup, structuring, compliance and succession in the UAE. One boutique firm that sets it up properly, then keeps it in order year after year.">
   <section class="hero film" data-film>
-    <video class="film-bg" autoplay muted loop playsinline preload="metadata" poster="/media/hero-poster.jpg" aria-hidden="true" tabindex="-1">
-      <source src="/media/hero.mp4" type="video/mp4" />
-    </video>
+    <div class="film-frame">
+      <video class="film-bg" autoplay muted loop playsinline preload="metadata" poster="/media/hero-poster.jpg" aria-hidden="true" tabindex="-1">
+        <source src="/media/hero.mp4" type="video/mp4" />
+      </video>
+    </div>
     <div class="wrap">
-      <p class="eyebrow">UAE corporate services · Mainland · Free zones · DIFC · ADGM</p>
+      <p class="eyebrow">UAE corporate services</p>
       <h1><span class="ln"><span>Set up properly.</span></span><span class="ln"><span>Then kept <em>in order.</em></span></span></h1>
       <p class="lede">Shortlist forms your UAE company, builds the structure around it and keeps it compliant year after year. One firm, from the first licence to succession.</p>
       <div class="actions">
