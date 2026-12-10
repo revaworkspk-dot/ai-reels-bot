@@ -587,3 +587,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     run for all slides at once and up to 4 AI pictures are made at once (owner asked for speed): about 2-3 minutes.
     **No credit prompt** (owner, 10 Dec, "lets not cap the spend here"): an owner's or manager's Make the slides goes
     straight to Library-photos-that-fit plus AI pictures for the rest; staff taps stay Library-only.
+153. **ElevenLabs may be spent liberally in Marketing for the best results** (owner, 2026-12-10, quiz answer: "Lets spend
+    on eleven labs liberally for best results across the marketing department"). Marketing work in the Desk (carousel
+    slides, Studio posts, ads) may use ElevenLabs pictures without a per-use credit prompt or cap when that gives a better
+    result than a text slide or a loose photo; the first use is Make the slides (decision 152: no credit box for owners
+    and managers). Still kept: real places, brands and people get real photos; Claude checks every AI picture; a failed
+    paid call is not retried blindly; staff (not owners or managers) do not start spending; reels and tests keep the
+    old rule (ask before spending on tests). Meta ad money is not covered by this.
