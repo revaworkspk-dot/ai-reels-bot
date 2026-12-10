@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import requests
@@ -38,6 +39,13 @@ def board(png: Path | None, size: int = 520) -> Image.Image:
     return tile
 
 
+T0 = time.time()
+
+
+def log(msg: str) -> None:
+    print(f"[{time.time() - T0:6.0f}s] {msg}", flush=True)
+
+
 def main(ids: list[str]) -> int:
     WORK.mkdir(parents=True, exist_ok=True)
     lib = {a["id"]: a for a in json.loads((ROOT / "data" / "library.json").read_text())["assets"]}
@@ -51,19 +59,21 @@ def main(ids: list[str]) -> int:
         r = requests.get(f"{MEDIA}/{a['path']}", headers=UA, timeout=60)
         src = WORK / f"lib-{i}.jpg"
         src.write_bytes(r.content)
-        print(f"\n=== lib-{i}: {subject}")
+        log(f"=== lib-{i}: {subject}")
         box = vision.subject_box(src, subject)
-        print(f"  Claude's box: {box}")
+        log(f"  Claude's box: {box}")
         cols = []
+        log("  cutting: today's way")
         old, clean = cutout(r.content, WORK / f"lib-{i}-now")
         cols.append(("now (rembg isnet)", old if clean else WORK / f"lib-{i}-now_try.png"))
         if box:
             for how in ("sam", "birefnet", "sam+birefnet"):
+                log(f"  cutting: {how}")
                 try:
                     p, st = cutout_guided(r.content, WORK / f"lib-{i}-{how.replace('+', '_')}", box, how)
-                    print(f"  {how}: {st}")
+                    log(f"  {how}: {st}")
                 except Exception as e:  # noqa: BLE001
-                    print(f"  {how}: failed ({type(e).__name__}: {str(e)[:120]})")
+                    log(f"  {how}: failed ({type(e).__name__}: {str(e)[:120]})")
                     p = None
                 cols.append((how, p))
         tiles = []
@@ -77,7 +87,7 @@ def main(ids: list[str]) -> int:
                     verdict = f"check unavailable ({type(e).__name__})"
             else:
                 p = None
-            print(f"  {name:>16} -> {verdict or 'no cut-out'}")
+            log(f"  {name:>16} -> {verdict or 'no cut-out'}")
             tiles.append((name, verdict, board(p)))
         orig = Image.open(src).convert("RGB")
         orig.thumbnail((520, 520))
@@ -99,6 +109,7 @@ def main(ids: list[str]) -> int:
                             env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"})
         if up.returncode == 0:
             urls.append(f"{MEDIA}/{prefix}/{out.name}")
+            log(f"  sheet: {MEDIA}/{prefix}/{out.name}")
     print("\nSheets:\n" + "\n".join(urls))
     return 0
 
