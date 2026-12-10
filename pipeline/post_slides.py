@@ -1,0 +1,228 @@
+"""Carousel slides for a Studio post (Desk, Marketing > Studio; decision 149): 1080 x 1350 JPEGs in the Shortlist look
+(Bodoni Moda headlines, Hanken Grotesk text, navy, gold and white; the light Swiss editorial look of decision 104).
+
+Pictures come only from the Desk's photo Library (`lib-<id>` in data/library.json, rights checked there; decision 138):
+a slide's "photo" is a lib id or a few words matched against the Library. No match: a text slide (never stock, never AI).
+The first slide is the cover, the last one carries SAVE THIS. Free: no credits are spent.
+
+  python pipeline/post_slides.py demo out/            # sample slides with a made-up photo, to look at the design
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+FONTS = ROOT / "render" / "public" / "fonts"
+W, H = 1080, 1350
+INK, PAPER, CARD, MUTED, LINE = "#111418", "#FFFFFF", "#F4F5F7", "#5C6470", "#E3E6EA"
+NAVY, GOLD = "#1E3A8A", "#E8B04B"
+PAD = 84
+
+
+def font(kind: str, size: int) -> ImageFont.FreeTypeFont:
+    name = {"head": "bodoni-moda-latin-700-normal.woff2", "text": "hanken-grotesk-latin-500-normal.woff2",
+            "kick": "hanken-grotesk-latin-700-normal.woff2"}[kind]
+    return ImageFont.truetype(str(FONTS / name), size)
+
+
+def wrap(text: str, f: ImageFont.FreeTypeFont, width: int) -> list[str]:
+    lines: list[str] = []
+    for para in str(text or "").split("\n"):
+        line = ""
+        for word in para.split():
+            test = f"{line} {word}".strip()
+            if f.getlength(test) <= width or not line:
+                line = test
+            else:
+                lines.append(line)
+                line = word
+        if line:
+            lines.append(line)
+    return lines
+
+
+def fit(text: str, kind: str, width: int, big: int, small: int, max_lines: int) -> tuple[ImageFont.FreeTypeFont, list[str]]:
+    """The biggest size (big down to small) at which the text fits in max_lines; at the smallest, extra lines are cut."""
+    for size in range(big, small - 1, -4):
+        f = font(kind, size)
+        lines = wrap(text, f, width)
+        if len(lines) <= max_lines:
+            return f, lines
+    f = font(kind, small)
+    return f, wrap(text, f, width)[:max_lines]
+
+
+def spaced(d: ImageDraw.ImageDraw, xy: tuple[int, int], text: str, f, fill, gap: int = 4) -> None:
+    """Letter-spaced small capitals (kickers)."""
+    x, y = xy
+    for ch in text:
+        d.text((x, y), ch, font=f, fill=fill)
+        x += f.getlength(ch) + gap
+
+
+def arrow(d: ImageDraw.ImageDraw, x: int, y: int, fill, w: int = 34) -> None:
+    """A drawn arrow (the web fonts' latin subset has no arrow glyph). x, y: its right end, vertical middle."""
+    d.line((x - w, y, x, y), fill=fill, width=4)
+    d.line((x - 12, y - 11, x, y), fill=fill, width=4)
+    d.line((x - 12, y + 11, x, y), fill=fill, width=4)
+
+
+def block(d: ImageDraw.ImageDraw, x: int, y: int, lines: list[str], f, fill, lead: float) -> int:
+    step = int(f.size * lead)
+    for ln in lines:
+        d.text((x, y), ln, font=f, fill=fill)
+        y += step
+    return y
+
+
+def cover_crop(img: Image.Image, w: int, h: int) -> Image.Image:
+    return ImageOps.fit(ImageOps.exif_transpose(img).convert("RGB"), (w, h), Image.LANCZOS, centering=(0.5, 0.45))
+
+
+def shade(img: Image.Image, top: int, strength: int = 225) -> Image.Image:
+    """A dark fade from y=top to the bottom, so white words stay readable on any photo."""
+    grad = Image.new("L", (1, img.height), 0)
+    for y in range(img.height):
+        t = max(0.0, (y - top) / max(1, img.height - top))
+        grad.putpixel((0, y), int(strength * min(1.0, t * 1.3)))
+    dark = Image.new("RGB", img.size, INK)
+    return Image.composite(dark, img, grad.resize(img.size))
+
+
+def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") -> Image.Image:
+    head, body = str(s.get("headline") or "").strip(), str(s.get("body") or "").strip()
+    last = i == n - 1 and n > 1
+    if i == 0:  # the cover
+        if photo is not None:
+            im = shade(cover_crop(photo, W, H), int(H * 0.38))
+            d = ImageDraw.Draw(im)
+            f, lines = fit(head, "head", W - 2 * PAD, 104, 64, 5)
+            y = H - PAD - 90 - int(f.size * 1.12) * len(lines)
+            spaced(d, (PAD, y - 64), "SHORTLIST", font("kick", 26), GOLD, 6)
+            block(d, PAD, y, lines, f, PAPER, 1.12)
+            if body:
+                d.text((PAD, H - PAD - 40), wrap(body, font("text", 30), W - 2 * PAD - 220)[0], font=font("text", 30), fill="#D9DDE3")
+        else:
+            im = Image.new("RGB", (W, H), NAVY)
+            d = ImageDraw.Draw(im)
+            spaced(d, (PAD, PAD), "SHORTLIST", font("kick", 26), GOLD, 6)
+            f, lines = fit(head, "head", W - 2 * PAD, 120, 72, 6)
+            y = (H - int(f.size * 1.1) * len(lines)) // 2 - 40
+            d.rectangle((PAD, y - 56, PAD + 96, y - 50), fill=GOLD)
+            y = block(d, PAD, y, lines, f, PAPER, 1.1)
+            if body:
+                block(d, PAD, y + 30, wrap(body, font("text", 36), W - 2 * PAD)[:3], font("text", 36), "#C9D2E8", 1.4)
+        if n > 1:
+            fk = font("kick", 28)
+            d.text((W - PAD - 52 - fk.getlength("Swipe"), H - PAD - 34), "Swipe", font=fk, fill=GOLD)
+            arrow(d, W - PAD, H - PAD - 34 + 18, GOLD)
+    else:
+        im = Image.new("RGB", (W, H), PAPER if photo is not None else CARD)
+        d = ImageDraw.Draw(im)
+        top = PAD
+        if photo is not None:
+            ph = 620
+            im.paste(cover_crop(photo, W, ph), (0, 0))
+            top = ph + 64
+        kick = "SAVE THIS" if last else f"{i + 1:02d} / {n:02d}"
+        spaced(d, (PAD, top), kick, font("kick", 26), GOLD if last else MUTED, 5)
+        d.rectangle((PAD, top + 52, PAD + 72, top + 56), fill=GOLD)
+        f, lines = fit(head, "head", W - 2 * PAD, 72 if photo is not None else 96, 52, 3 if photo is not None else 5)
+        fb = font("text", 36 if photo is not None else 44)
+        start, bottom = top + 96, H - 150
+        blines = wrap(body, fb, W - 2 * PAD) if body else []
+        hh = int(f.size * 1.12) * len(lines)
+        blines = blines[:max(0, (bottom - start - hh - 36) // int(fb.size * 1.4))]
+        total = hh + (36 + int(fb.size * 1.4) * len(blines) if blines else 0)
+        if photo is None:  # a text slide: the words sit in the middle of the page, not at the top
+            start = max(start, start + (bottom - start - total) // 2 - 40)
+        y = block(d, PAD, start, lines, f, NAVY if last else INK, 1.12)
+        if blines:
+            block(d, PAD, y + 36, blines, fb, MUTED, 1.4)
+        d.line((PAD, H - 110, W - PAD, H - 110), fill=LINE, width=2)
+        d.text((PAD, H - 88), "shortlist.ae", font=font("kick", 26), fill=NAVY)
+        if n > 1 and not last:
+            arrow(d, W - PAD, H - 88 + 16, GOLD)
+    if credit and photo is not None:
+        fc = font("text", 20)
+        txt = credit[:80]
+        y = H - 30 if i == 0 else 590
+        d.text((W - 24 - fc.getlength(txt), y), txt, font=fc, fill="#E6E9EE")
+    return im
+
+
+# ---------- pictures from the Library ----------
+def library_photo(want: str) -> dict | None:
+    """A Library photo for a slide: an exact lib id, else the best match for the words (Library photos only)."""
+    from pipeline import shared_library as SL
+    want = str(want or "").strip()
+    if not want:
+        return None
+    items = [a for a in SL.load() if a.get("kind") == "photo" and str(a.get("id", "")).startswith("lib-")]
+    if want.startswith("lib-"):
+        return next((a for a in items if a["id"] == want), None)
+    hits = [a for a in SL.find("photo", want, limit=8) if str(a.get("id", "")).startswith("lib-")]
+    return hits[0] if hits else None
+
+
+def make(order: dict, out: Path, fetch=None) -> list[Path]:
+    """All slides of one post as JPEGs in out/. fetch(asset, path) -> local file (defaults to the Library's R2 copy)."""
+    from pipeline import shared_library as SL
+    fetch = fetch or SL.fetch
+    slides = [s for s in order.get("slides") or [] if (s.get("headline") or s.get("body"))][:10]
+    if len(slides) < 2:
+        raise ValueError("a carousel needs at least 2 slides")
+    out.mkdir(parents=True, exist_ok=True)
+    used: set[str] = set()
+    files = []
+    for i, s in enumerate(slides):
+        asset = library_photo(s.get("photo") or (order.get("title") if i == 0 else ""))
+        photo, credit = None, ""
+        if asset and (asset["id"] not in used or s.get("photo", "").startswith("lib-")):
+            p = fetch(asset, out / f"photo-{i + 1}")
+            if p:
+                try:
+                    photo = Image.open(p)
+                    photo.load()
+                    used.add(asset["id"])
+                    credit = str(asset.get("credit") or "") if asset.get("rights") not in ("own", "owned", "bought") else ""
+                except Exception as e:  # noqa: BLE001
+                    print(f"slide {i + 1}: photo unreadable ({str(e)[:80]}), text slide instead")
+        f = out / f"slide-{i + 1}.jpg"
+        slide(i, len(slides), s, photo, credit).save(f, "JPEG", quality=90, optimize=True, progressive=True)
+        files.append(f)
+    return files
+
+
+def demo(out: Path) -> list[Path]:
+    """Sample slides with a made-up 'photo' (a gradient), to check the design locally."""
+    pic = Image.linear_gradient("L").resize((1600, 1200)).convert("RGB")
+    pic = ImageOps.colorize(pic.convert("L"), "#2b3f5c", "#d8c7a4")
+    order = {"title": "Sample", "slides": [
+        {"headline": "Three costs nobody mentions when you set up in Dubai", "body": "From our desk", "photo": "x"},
+        {"headline": "The licence renewal", "body": "It comes back every year, and the fee is rarely the same as the first one.", "photo": "x"},
+        {"headline": "Visas are per person", "body": "Each partner and each employee needs one. Budget for the medical and the Emirates ID too."},
+        {"headline": "Choose the bank first", "body": "Then the zone. A bank that will not open the account decides more than the licence does."}]}
+    return _demo(order, pic, out)
+
+
+def _demo(order: dict, pic: Image.Image, out: Path) -> list[Path]:
+    out.mkdir(parents=True, exist_ok=True)
+    files = []
+    for i, s in enumerate(order["slides"]):
+        f = out / f"slide-{i + 1}.jpg"
+        slide(i, len(order["slides"]), s, pic if s.get("photo") else None, "Sample credit").save(f, "JPEG", quality=90)
+        files.append(f)
+    return files
+
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "demo":
+        for p in demo(Path(sys.argv[2])):
+            print(p)
+    else:
+        print(__doc__)

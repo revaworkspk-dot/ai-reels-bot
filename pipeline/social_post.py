@@ -1,0 +1,246 @@
+"""Studio posts (Desk, Marketing > Studio; decision 149): make carousel slides and post to Facebook and Instagram.
+
+The Desk starts workflow social-post.yml when someone taps Make the slides or Ready to post. This script asks the Desk for
+its orders (POST /hooks/posts, op "orders", signed with GitHub's identity token: no shared secret), then:
+  - slides: makes each carousel's slides (pipeline/post_slides.py, Library photos only), puts them on R2 under
+    posts/<channel>/<post id>/<run>/ and tells the Desk ("slides"), which makes them the post's pictures;
+  - posts: puts every picture on R2 as a JPEG Instagram accepts (4:5 to 1.91:1, at most 1440 wide), then posts as the
+    company's Facebook page and its Instagram account with the channel's own publishing keys - the ones its reels use
+    (META_PAGE_TOKEN, META_PAGE_ID, IG_USER_ID + the channel's suffix, checked by meta-check.yml) - or, without them, the
+    Desk's Meta key (ERP_META_ADS_TOKEN), and reports each channel ("posted" with the link, or "post_failed" with Meta's
+    short reason). Keys live in GitHub secrets only.
+Every post was approved by an owner or manager in the Desk first; this script never chooses what to post. Nothing is spent.
+Public repo: the log shows post numbers, channels and HTTP outcomes only - never words, people or keys.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+from urllib.parse import urlparse
+
+import requests
+from PIL import Image, ImageOps
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from pipeline import desk, profile  # noqa: E402
+
+G = f"https://graph.facebook.com/{os.environ.get('META_GRAPH_VERSION', 'v23.0')}"
+WORK = ROOT / "work" / "social"
+MEDIA = os.environ.get("R2_PUBLIC_BASE", "https://media.reva-works.com")
+
+
+def hook_url(prof: dict) -> str:
+    url = str((prof.get("desk") or {}).get("url") or "")
+    return url.rsplit("/hooks/", 1)[0] + "/hooks/posts" if url.startswith("https://") and "/hooks/" in url else ""
+
+
+class Desk:
+    def __init__(self, s, url: str, channel: str):
+        self.s, self.url, self.channel = s, url, channel
+        self.token = desk._oidc(urlparse(url).hostname or "")
+
+    def __call__(self, op: str, **body) -> dict:
+        r = self.s.post(self.url, json={"channel": self.channel, "op": op, **body}, headers={"Authorization": f"Bearer {self.token}"},
+                        timeout=60, allow_redirects=False)
+        if r.status_code != 200:
+            raise RuntimeError(f"the Desk answered {r.status_code} to {op}")
+        return r.json() if r.content else {}
+
+
+def upload(prefix: str, files: list[Path]) -> list[str]:
+    """Put files on R2 (scripts/publish-to-r2.sh); returns their public links in order."""
+    if not files:
+        return []
+    out = subprocess.run(["bash", str(ROOT / "scripts" / "publish-to-r2.sh"), prefix, *map(str, files)], check=True,
+                         capture_output=True, text=True, env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"})
+    links = [ln.strip() for ln in out.stdout.splitlines() if ln.strip().startswith("https://")]
+    if len(links) != len(files):
+        raise RuntimeError("the pictures could not be put on R2 (are the R2 keys set?)")
+    return links
+
+
+def instagram_jpeg(raw: bytes, out: Path) -> Path:
+    """A JPEG Instagram takes: RGB, aspect between 4:5 and 1.91:1 (cropped in the middle), at most 1440 px wide."""
+    from io import BytesIO
+    im = ImageOps.exif_transpose(Image.open(BytesIO(raw))).convert("RGB")
+    w, h = im.size
+    ratio = w / h
+    if ratio < 0.8:
+        im = ImageOps.fit(im, (w, int(w / 0.8)), Image.LANCZOS)
+    elif ratio > 1.91:
+        im = ImageOps.fit(im, (int(h * 1.91), h), Image.LANCZOS)
+    if im.width > 1440:
+        im = im.resize((1440, round(im.height * 1440 / im.width)), Image.LANCZOS)
+    im.save(out, "JPEG", quality=90, optimize=True)
+    return out
+
+
+class Meta:
+    """Graph API with the Desk's key. Errors come back as RuntimeError with Meta's short message (no ids, no keys)."""
+
+    def __init__(self, s, token: str):
+        self.s, self.token = s, token
+
+    def call(self, method: str, path: str, token: str | None = None, **data) -> dict:
+        data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in data.items() if v is not None}
+        tok = token or self.token
+        if method == "GET":
+            r = self.s.get(f"{G}/{path}", params={**data, "access_token": tok}, timeout=60)
+        else:
+            r = self.s.post(f"{G}/{path}", data={**data, "access_token": tok}, timeout=120)
+        out = r.json() if r.content else {}
+        if isinstance(out, dict) and "error" in out:
+            e = out["error"]
+            raise RuntimeError((e.get("error_user_msg") or e.get("message") or "Meta refused")[:240])
+        if r.status_code >= 300:
+            raise RuntimeError(f"Meta answered {r.status_code}")
+        return out
+
+
+def page_and_ig(meta: Meta, prof: dict) -> tuple[str, str, str]:
+    """The company's Facebook page (meta_ads.page in the profile, else the only page the key sees), the page's own token
+    (falls back to the key itself) and the Instagram account linked to the page ("" when none)."""
+    page = str((prof.get("meta_ads") or {}).get("page") or "")
+    if not page:
+        pages = meta.call("GET", "me/accounts", fields="id").get("data") or []
+        if len(pages) != 1:
+            raise RuntimeError(f"set meta_ads.page in the channel profile (the key sees {len(pages)} pages)")
+        page = pages[0]["id"]
+    info = meta.call("GET", page, fields="access_token,instagram_business_account")
+    return page, info.get("access_token") or meta.token, str((info.get("instagram_business_account") or {}).get("id") or "")
+
+
+def wait_ready(meta: Meta, container: str, token: str, tries: int = 30) -> None:
+    for _ in range(tries):
+        st = meta.call("GET", container, token=token, fields="status_code").get("status_code")
+        if st in (None, "FINISHED"):
+            return
+        if st in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram could not take the picture ({st.lower()})")
+        time.sleep(4)
+    raise RuntimeError("Instagram took too long to take the picture")
+
+
+def post_instagram(meta: Meta, ig: str, token: str, text: str, images: list[str]) -> dict:
+    if not ig:
+        raise RuntimeError("no Instagram account is linked to the Facebook page")
+    if not images:
+        raise RuntimeError("Instagram needs a picture")
+    caption = text[:2200]
+    if len(images) == 1:
+        container = meta.call("POST", f"{ig}/media", token=token, image_url=images[0], caption=caption)["id"]
+    else:
+        kids = [meta.call("POST", f"{ig}/media", token=token, image_url=u, is_carousel_item="true")["id"] for u in images[:10]]
+        for k in kids:
+            wait_ready(meta, k, token)
+        container = meta.call("POST", f"{ig}/media", token=token, media_type="CAROUSEL", children=",".join(kids), caption=caption)["id"]
+    wait_ready(meta, container, token)
+    media = meta.call("POST", f"{ig}/media_publish", token=token, creation_id=container)["id"]
+    link = meta.call("GET", media, token=token, fields="permalink").get("permalink")
+    return {"id": media, "url": link}
+
+
+def post_facebook(meta: Meta, page: str, token: str, text: str, images: list[str], link: str | None) -> dict:
+    if not images:
+        out = meta.call("POST", f"{page}/feed", token=token, message=text, link=link)
+    elif len(images) == 1:
+        out = meta.call("POST", f"{page}/photos", token=token, url=images[0], caption=text + (f"\n\n{link}" if link else ""))
+        out = {"id": out.get("post_id") or out.get("id")}
+    else:
+        ids = [meta.call("POST", f"{page}/photos", token=token, url=u, published="false")["id"] for u in images[:10]]
+        out = meta.call("POST", f"{page}/feed", token=token, message=text + (f"\n\n{link}" if link else ""),
+                        attached_media=[{"media_fbid": i} for i in ids])
+    pid = out.get("id")
+    url = ""
+    try:
+        url = meta.call("GET", pid, token=token, fields="permalink_url").get("permalink_url") or ""
+    except RuntimeError:
+        pass
+    return {"id": pid, "url": url or f"https://www.facebook.com/{pid}"}
+
+
+def make_slides(order: dict, channel: str, run: str, ask) -> None:
+    from pipeline import post_slides
+    pid = order["post_id"]
+    try:
+        files = post_slides.make(order, WORK / f"slides-{pid}")
+        links = upload(f"posts/{channel}/{pid}/{run}", files)
+        ask("slides", post_id=pid, assets=links)
+        print(f"post {pid}: {len(links)} slides made")
+    except Exception as e:  # noqa: BLE001
+        print(f"post {pid}: slides failed")
+        ask("slides_failed", post_id=pid, error=str(e)[:300])
+
+
+def rehost(s, pid: int, images: list[str], channel: str, run: str, cache: dict) -> list[str]:
+    """Every picture of a post as an Instagram-safe JPEG on our own R2 (done once per post per run)."""
+    if pid in cache:
+        return cache[pid]
+    files = []
+    for n, u in enumerate(images[:10], 1):
+        r = s.get(u, timeout=60)
+        if r.status_code != 200:
+            raise RuntimeError(f"picture {n} could not be fetched ({r.status_code})")
+        files.append(instagram_jpeg(r.content, WORK / f"post-{pid}-{n}.jpg"))
+    cache[pid] = upload(f"posts/{channel}/{pid}/{run}/out", files)
+    return cache[pid]
+
+
+def main() -> int:
+    prof = profile.load()
+    channel = prof.get("id") or os.environ.get("CHANNEL") or ""
+    url = hook_url(prof)
+    if not url:
+        print(f"{channel}: no Desk in the profile, nothing to do")
+        return 0
+    WORK.mkdir(parents=True, exist_ok=True)
+    s = requests.Session()
+    ask = Desk(s, url, channel)
+    run = os.environ.get("GITHUB_RUN_ID", "local")
+    orders = ask("orders")
+    for o in orders.get("slides") or []:
+        make_slides(o, channel, run, ask)
+    posts = orders.get("posts") or []
+    if not posts:
+        print(f"{channel}: {len(orders.get('slides') or [])} slide order(s), no posts waiting")
+        return 0
+    own = [os.environ.get(k, "") for k in ("META_PAGE_TOKEN", "META_PAGE_ID", "IG_USER_ID")]
+    token = own[0] or os.environ.get("ERP_META_ADS_TOKEN", "")
+    meta = Meta(s, token)
+    try:
+        if not token:
+            raise RuntimeError("no Meta key: set the channel's publishing keys (META_PAGE_TOKEN...) or ERP_META_ADS_TOKEN")
+        page, ptoken, ig = (own[1], own[0], own[2]) if all(own[:2]) else page_and_ig(meta, prof)
+    except Exception as e:  # noqa: BLE001
+        for p in posts:
+            ask("post_failed", post_id=p["post_id"], platform=p["platform"], error=str(e)[:300])
+        print(f"{channel}: Meta not reachable, {len(posts)} post(s) failed")
+        return 1
+    cache: dict = {}
+    failed = 0
+    for p in posts:
+        pid, platform = p["post_id"], p["platform"]
+        try:
+            images = rehost(s, pid, p.get("images") or [], channel, run, cache) if p.get("images") else []
+            if platform == "instagram":
+                res = post_instagram(meta, ig, ptoken, p.get("text") or "", images)
+            elif platform == "facebook":
+                res = post_facebook(meta, page, ptoken, p.get("text") or "", images, p.get("link"))
+            else:
+                raise RuntimeError(f"{platform} is posted by hand")
+            ask("posted", post_id=pid, platform=platform, url=res.get("url"), id=str(res.get("id") or ""))
+            print(f"post {pid}: {platform} posted")
+        except Exception as e:  # noqa: BLE001
+            failed += 1
+            ask("post_failed", post_id=pid, platform=platform, error=str(e)[:300])
+            print(f"post {pid}: {platform} failed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

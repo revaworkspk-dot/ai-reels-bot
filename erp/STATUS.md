@@ -249,7 +249,10 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 7. Marketing (decision 134): reels studio BUILT 9 Dec (below). Next: static / video ad creatives, then Meta ads and spend.
    10 Dec (decision 148): the Posts tab is folded into Studio (one place to make and publish). Text and picture posts are written
    with the AI, approved, then "Ready to post" and put up by hand, ticked off per channel; the never-built `social.post` connector
-   and Carousel (no slides) are removed. Possible next: real Facebook/Instagram posting through a workflow, carousels from the Library.
+   and Carousel (no slides) are removed.
+   10 Dec (decision 149): BUILT real Facebook/Instagram posting (channel "By the Desk" -> social-post.yml with the channel's
+   publishing keys, results back through /hooks/posts) and carousels (AI or typed slides -> Make the slides -> Library photos,
+   pipeline/post_slides.py). Not yet tried with a real post: the first one needs the owner's go.
    Later: connect the ATC reels bot to the ATC side of the Desk.
    Meta ads setup (owner, 9 Dec): ad account "Shortlist – Ads", ID 1176799618229599, in business portfolio shortlist.consultancy
    (business_id 2542745792797567; NOT the empty "Shortlist Consultancy" portfolio). AED, Dubai time, billed to Shortlist Consultancy FZE

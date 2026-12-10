@@ -227,8 +227,8 @@ export default {
         await store().whatsappIn(body);
         return new Response("ok");
       }
-      if (path === "/hooks/reels" || path === "/hooks/ads" || path === "/hooks/library") { // our GitHub bots: the reels bot's cards (pipeline/desk.py), the read-only Meta ads sync
-        // (pipeline/meta_ads.py) and the photo library sync (pipeline/library_sync.py).
+      if (path === "/hooks/reels" || path === "/hooks/ads" || path === "/hooks/library" || path === "/hooks/posts") { // our GitHub bots: the reels bot's cards (pipeline/desk.py), the Meta ads sync
+        // (pipeline/meta_ads.py), the photo library sync (pipeline/library_sync.py) and Studio's posts (pipeline/social_post.py).
         // Open in Access (erp-deploy.yml); every call carries GitHub's signed identity token.
         if (request.method !== "POST") return new Response("Not supported", { status: 405 });
         if (+request.headers.get("content-length") > 512 * 1024) return new Response("Too large", { status: 413 });

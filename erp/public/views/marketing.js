@@ -1,5 +1,5 @@
 // Marketing: Studio (the one place to make and publish: reels through the reels bot, text and picture posts from idea to
-// approved to put up by hand, decision 148), the content calendar, campaigns with tracking links, reports and settings.
+// approved to posted: Facebook and Instagram by the Desk, the rest by hand, decisions 148-149), the content calendar, campaigns with tracking links, reports and settings.
 // Nothing here posts by itself: "Ready to post" acts at once for an owner or manager, or waits in Approvals.
 import { $, api, state, scoped, head, tiles, table, list, row, board, cardBtn, bars, facts, section, split, tag, etag, btn, ask, dialog, closeDialog, act, writer, can, note, day, when,
   money, label, today, setParams, entityField, toast, ENTITY } from "/ui.js";
@@ -9,7 +9,7 @@ import { libraryTab } from "/views/marketing-library.js";
 
 if (!document.querySelector('link[href="/views/marketing.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/marketing.css" }));
 
-const STATUS = { idea: ["Idea", ""], draft: ["Draft", "gold"], approved: ["Approved", "navy"], scheduled: ["To post by hand", "red"], posted: ["Posted", "green"], failed: ["Failed", "late"] };
+const STATUS = { idea: ["Idea", ""], draft: ["Draft", "gold"], approved: ["Approved", "navy"], scheduled: ["Going out", "navy"], posted: ["Posted", "green"], failed: ["Failed", "late"] };
 const status = (s) => tag(...(STATUS[s] || [label(s || ""), ""]));
 const PLATFORM = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube", whatsapp: "WhatsApp" };
 const CAMP = { planned: ["Planned", ""], live: ["Live", "green"], ended: ["Ended", "late"] };
@@ -52,6 +52,9 @@ async function aiStatus(p) {
   return null;
 }
 /** What a reel or post button did: done now (an owner or manager) or waiting in Approvals. */
+const slidesText = (sl) => (sl || []).map((x) => [x.headline, x.body, x.photo && `Photo: ${x.photo}`].filter(Boolean).join("\n")).join("\n\n");
+const pics = (p) => String(p.assets || "").split(/\n/).map((a) => a.trim()).filter(Boolean);
+const isPic = (u) => /^https:\/\/media\.reva-works\.com\/.+\.(jpe?g|png|webp)$/i.test(u);
 const decided = (r, done) => toast(r.waiting ? "Waiting in Automation, Approvals for an owner or a manager." : done);
 
 // ---------- one post ----------
@@ -61,12 +64,13 @@ async function editPost(p, preset = {}) {
   const pillarOpts = (e) => [{ value: "", label: "No pillar" }, ...pillarsOf(c, e).map((x) => ({ value: x, label: x }))];
   const boxes = c.platforms.map((pl) => $("label", { className: "check" }, $("input", { type: "checkbox", value: pl, checked: (v.channels || []).includes(pl) }), PLATFORM[pl] || pl));
   const fields = [...(p ? [] : entityField(v.entity)), { key: "title", label: "Working title", value: v.title, required: true, hint: "For the team; not posted" },
-    { key: "kind", label: "Kind", options: c.kinds.filter((k) => c.post_kinds.includes(k) || k === v.kind).map((k) => ({ value: k, label: label(k) })), value: v.kind, hint: v.kind === "reel" ? null : v.kind === "carousel" ? "Carousels cannot be made yet: add the slide links below, or change it to a picture post" : "Reels are made in Studio with the reels bot" }, { key: "pillar", label: "Pillar", options: pillarOpts(v.entity), value: v.pillar || "" },
+    { key: "kind", label: "Kind", options: c.kinds.filter((k) => c.post_kinds.includes(k) || k === v.kind).map((k) => ({ value: k, label: label(k) })), value: v.kind, hint: v.kind === "reel" ? null : "Carousel: write the slides below, then Make the slides. Reels are made in Studio with the reels bot" }, { key: "pillar", label: "Pillar", options: pillarOpts(v.entity), value: v.pillar || "" },
     { key: "campaign_id", label: "Campaign", options: [{ value: "", label: "None" }, ...camps.map((x) => ({ value: String(x.id), label: `${x.name} (${ENTITY[x.entity] || x.entity})` }))], value: v.campaign_id ? String(v.campaign_id) : "" },
     { key: "planned_date", label: "Planned day", type: "date", value: v.planned_date }, { key: "planned_time", label: "Time", type: "time", value: v.planned_time, hint: "Empty: any time that day" },
     { key: "hook", label: "Hook", value: v.hook, hint: "The first line, or the first three seconds of a reel" }, { key: "caption", label: "Caption", type: "textarea", rows: 5, value: v.caption },
     { key: "hashtags", label: "Hashtags", value: v.hashtags }, { key: "script", label: "Reel script", type: "textarea", rows: 5, value: v.script, hint: "Reels only: the spoken words" },
-    { key: "assets", label: "Pictures or video links", type: "textarea", rows: 2, value: v.assets, hint: "One address per line, e.g. a photo from Marketing, Library" }, { key: "reel_id", label: "Reel run id", value: v.reel_id, hint: "From the reels bot, once the reel is made" },
+    { key: "slides", label: "Slides (carousels)", type: "textarea", rows: 6, value: slidesText(v.slides), hint: "One block per slide, an empty line between. First line: the headline; then the text; a line \"Photo: <words or lib-id>\" picks a Library photo. The first slide is the cover, the last one SAVE THIS" },
+    { key: "assets", label: "Pictures", type: "textarea", rows: 2, value: v.assets, hint: "One address per line: a photo from Marketing, Library (Instagram needs at least one). A carousel's slides land here by themselves" }, { key: "reel_id", label: "Reel run id", value: v.reel_id, hint: "From the reels bot, once the reel is made" },
     { key: "notes", label: "Notes for the team", type: "textarea", rows: 2, value: v.notes }];
   const shown = ["idea", "draft", "approved", "failed"].includes(v.status) || !p;
   if (!shown) return toast("This post is on its way out, so it can no longer change.", "bad");
@@ -89,7 +93,7 @@ function results(p) {
 }
 async function postPage(id) {
   const [{ record: p, events }, c] = await Promise.all([api("GET", `posts/${id}`), settings()]), w = writer(), open = ["idea", "draft"].includes(p.status);
-  const manual = (p.delivery || []).filter((d) => !d.done), reel = p.kind === "reel";
+  const manual = (p.delivery || []).filter((d) => d.via === "manual" && !d.done), reel = p.kind === "reel", carousel = p.kind === "carousel";
   const studio = reel && p.reel_id ? (await api("GET", scoped("marketing-studio")).catch(() => ({ reels: [] }))).reels.find((r) => r.reel_run === String(p.reel_id) || r.run_id === String(p.reel_id)) : null;
   const rework = () => { const boxes = c.platforms.filter((x) => !(p.channels || []).includes(x)).map((pl) => $("label", { className: "check" }, $("input", { type: "checkbox", value: pl }), PLATFORM[pl]));
     dialog("Rework for other channels", [note("The AI writes one draft per channel, each as a new post linked to this one."), ...boxes],
@@ -101,8 +105,11 @@ async function postPage(id) {
     w && p.status === "idea" && btn("Move to draft", act(() => api("PATCH", `posts/${p.id}`, { status: "draft" })), "ghost"),
     boss() && open && !(p.flags || []).length && btn("Approve", act(() => api("PATCH", `posts/${p.id}`, { status: "approved" })), "gold"),
     w && p.status === "approved" && btn("Back to draft", act(() => api("PATCH", `posts/${p.id}`, { status: "draft" })), "ghost"),
-    w && !reel && ["approved", "failed"].includes(p.status) && btn("Ready to post", () => api("POST", `posts/${p.id}/publish`, {})
-      .then((r) => { decided(r, `Ready. Copy the text, put it up by hand on ${(r.done?.manual || []).map((m) => PLATFORM[m] || m).join(", ")}, then tick each channel off.`); state.refresh(); }).catch(fail), "gold"),
+    w && !reel && ["approved", "failed"].includes(p.status) && btn(p.status === "failed" ? "Try again" : "Ready to post", () => api("POST", `posts/${p.id}/publish`, {})
+      .then((r) => { const bot = r.done?.bot || [], hand = r.done?.manual || [], names = (l) => l.map((m) => PLATFORM[m] || m).join(", ");
+        decided(r, [bot.length && `Posting to ${names(bot)} now: it shows here in a few minutes.`, hand.length && `Copy the text, put it up by hand on ${names(hand)}, then tick it off.`].filter(Boolean).join(" ")); state.refresh(); }).catch(fail), "gold"),
+    w && carousel && open && (p.slides || []).length >= 2 && !["queued", "making"].includes(p.slides_state) && btn(pics(p).length ? "Make the slides again" : "Make the slides",
+      () => api("POST", `posts/${p.id}/slides`, {}).then(() => { toast("The slides are being made from the Library photos: they show here in 2 to 5 minutes."); state.refresh(); }).catch(fail), pics(p).length ? "ghost" : "gold"),
     w && manual.length && btn("Mark as posted", act(() => api("POST", `posts/${p.id}/posted`, {})), "gold"),
     btn("Copy the text", () => copy([p.hook, p.caption, p.hashtags].filter(Boolean).join("\n\n")), "ghost"),
     w && !reel && (p.caption || p.script) && btn("Rework for other channels", rework, "ghost"),
@@ -118,11 +125,16 @@ async function postPage(id) {
         ["Planned", p.planned_date && `${day(p.planned_date)}${p.planned_time ? " at " + p.planned_time : ""}`], ["Campaign", camp?.name], ["Reel", p.reel_id], ["Made by", p.origin === "ai" ? "The AI, for a person to check" : null], ["Notes", p.notes]]),
         p.hook && $("p", { className: "mk-hook", textContent: p.hook }), p.caption && $("pre", { textContent: p.caption }), p.hashtags && $("p", { className: "mk-tags", textContent: p.hashtags }),
         p.script && [$("h3", { textContent: "Reel script" }), $("pre", { textContent: p.script })],
-        p.assets && [$("h3", { textContent: "Pictures and video" }), ...String(p.assets).split(/\n/).filter(Boolean).map((a) => $("p", {}, /^https:\/\//.test(a) ? $("a", { href: a, target: "_blank", rel: "noopener", textContent: a }) : a))],
+        carousel && (p.slides || []).length > 0 && [$("h3", { textContent: `Slides (${p.slides.length})` }), $("ol", {}, ...p.slides.map((x) => $("li", {}, $("b", { textContent: x.headline }), x.body ? ` ${x.body}` : "", x.photo ? $("small", { textContent: ` · Photo: ${x.photo}` }) : "")))],
+        carousel && ["queued", "making"].includes(p.slides_state) && $("p", { className: "mk-busy", role: "status" }, $("span", { className: "mk-spin", ariaHidden: "true" }), $("span", { textContent: "The slides are being made. Refresh in a few minutes." })),
+        carousel && p.slides_state === "failed" && $("p", { className: "mk-flag", textContent: `The slides could not be made: ${p.slides_error || "unknown error"}` }),
+        p.assets && [$("h3", { textContent: "Pictures" }), $("div", { className: "mk-covers" }, ...pics(p).map((a) => isPic(a) ? $("a", { href: a, target: "_blank", rel: "noopener" }, $("img", { src: a, alt: "", loading: "lazy", style: "width:150px;height:auto;border-radius:6px;margin:0 8px 8px 0" }))
+          : $("p", {}, /^https:\/\//.test(a) ? $("a", { href: a, target: "_blank", rel: "noopener", textContent: a }) : a)))],
         !p.hook && !p.caption && !p.script && note("No wording yet. Write it with Change, or let the AI write a first draft.")),
-      section("Going out", (p.delivery || []).length ? list(p.delivery, (d) => row(PLATFORM[d.platform] || d.platform, [d.via === "github.dispatch" ? "Reels bot" : "By hand", d.done ? tag("Done", "green") : tag("Waiting", "gold")],
-          w && !d.done && btn("Posted", act(() => api("POST", `posts/${p.id}/posted`, { platform: d.platform })), "ghost small")), "")
-        : note(reel ? "The reels bot publishes this reel from Studio and ticks it off here." : "The Desk does not post by itself. Once approved, Ready to post lists the channels; copy the text, put it up on each one by hand and tick it off here."),
+      section("Going out", (p.delivery || []).length ? list(p.delivery, (d) => row(PLATFORM[d.platform] || d.platform, [d.via === "github.dispatch" ? "Reels bot" : d.via === "meta" ? "By the Desk" : "By hand", " ",
+            d.done ? tag("Done", "green") : d.error ? tag("Failed", "late") : tag(d.via === "meta" ? "Posting" : "Waiting", "gold"), d.url ? [" ", $("a", { href: d.url, target: "_blank", rel: "noopener", textContent: "Open" })] : null],
+          w && d.via === "manual" && !d.done && btn("Posted", act(() => api("POST", `posts/${p.id}/posted`, { platform: d.platform })), "ghost small")), "")
+        : note(reel ? "The reels bot publishes this reel from Studio and ticks it off here." : "Once approved, Ready to post sends it to Facebook and Instagram when they are connected (Marketing, Settings). Other channels: copy the text, put it up by hand and tick it off here."),
         p.status === "posted" && facts([["Posted", when(p.posted_at)], ["Views", p.views], ["Likes", p.likes], ["Comments", p.comments], ["Shares", p.shares], ["Saves", p.saves], ["Leads", p.leads], ["Results logged", p.results_at && when(p.results_at)]]),
         $("h3", { textContent: "History" }), list(events.slice(0, 12), (e) => row(label(e.action), [when(e.at), e.actor].filter(Boolean).join(" · ")), "No changes yet.")))];
 }
@@ -213,16 +225,16 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
       (v) => api("POST", "marketing-settings", { ...v, entity: s.entity, posts_per_week: +v.posts_per_week || 0 }));
     const editCh = (x) => ask(x ? `Channel: ${PLATFORM[x.platform]}` : "New channel", [...(x ? [] : entityField()), ...(x ? [] : [{ key: "platform", label: "Platform", options: c.platforms.map((p) => ({ value: p, label: PLATFORM[p] || p })) }]),
       { key: "handle", label: "Account name", value: x?.handle, placeholder: "@account" }, { key: "url", label: "Page address", value: x?.url, placeholder: "https://" },
-      { key: "status", label: "Posting", options: [{ value: "manual", label: "By hand (copy and post)" }, { value: "paused", label: "Paused" }], value: x?.status === "paused" ? "paused" : "manual" }, { key: "notes", label: "Notes", type: "textarea", rows: 2, value: x?.notes }],
-      (v) => { const body = { ...v, url: v.url || null }; return x ? api("PATCH", `channels/${x.id}`, body) : api("POST", "channels", body); });
+      { key: "status", label: "Posting", options: [{ value: "manual", label: "By hand (copy and post)" }, { value: "connected", label: "By the Desk (Facebook and Instagram only)" }, { value: "paused", label: "Paused" }], value: x?.status || "manual" }, { key: "notes", label: "Notes", type: "textarea", rows: 2, value: x?.notes }],
+      (v) => { const body = { ...v, url: v.url || null, connector: v.status === "connected" ? c.meta_connector : null }; return x ? api("PATCH", `channels/${x.id}`, body) : api("POST", "channels", body); });
     return [head("Settings", b && btn("New channel", () => editCh(), "gold")),
       ...c.settings.filter((s) => !state.entity || s.entity === state.entity).map((s) => section(ENTITY[s.entity], facts([["Pillars", s.pillars.join(", ")], ["Brand voice", s.voice], ["Posts a week", String(s.posts_per_week)],
         ["Reels bot channel", s.reel_channel || "Not set"], ["Words never to use", [...s.fixed_rules, ...s.banned_words].join(", ") || null],
         ["Monthly ad budget", s.ads_monthly_budget != null ? money(s.ads_monthly_budget) : "Not set"], ["Target cost per result", s.ads_target_cpl != null ? money(s.ads_target_cpl) : "Not set"]]), b && $("div", { className: "a" }, btn("Change", () => edit(s), "ghost small")))),
       section("Channels", table([{ label: "Platform", get: (x) => PLATFORM[x.platform] || x.platform }, { label: "Entity", get: (x) => etag(x.entity) }, { label: "Account", get: (x) => x.handle || "" },
-        { label: "Posting", get: (x) => (x.status === "paused" ? tag("Paused", "late") : tag("By hand")) }],
+        { label: "Posting", get: (x) => (x.status === "connected" ? tag("By the Desk", "green") : x.status === "paused" ? tag("Paused", "late") : tag("By hand")) }],
         channels, { onRow: b ? editCh : null, empty: "No channels yet. List each account; posts are copied and put up by hand." })),
-      note("Text and picture posts are put up by hand and ticked off on the post. Reels are published by the reels bot from Studio."),
+      note("Facebook and Instagram set to By the Desk are posted from Studio with the Desk's Meta key once a post is approved and Ready to post is tapped. Other channels are put up by hand and ticked off on the post. Reels are published by the reels bot from Studio."),
       can("owner") && section("Start afresh", note("Empties Marketing for testing: every post and idea, campaigns that have no leads, and the Studio's reels and topics. Waiting approvals and queued bot runs are withdrawn. Settings and channels stay. Nothing already published is touched."),
         $("div", { className: "a" }, btn("Empty Marketing", () => ask("Empty Marketing", [...entityField(state.entity), { key: "confirm", label: "Type START AFRESH to confirm", required: true }],
           async (v) => { const r = await api("POST", "marketing-reset", v); conf = null;
@@ -242,6 +254,6 @@ async function postsSection() {
   const { posts } = await api("GET", scoped("posts")), mine = posts.filter((p) => p.kind !== "reel");
   return section("Posts (text and pictures)", $("div", { className: "a" }, writer() && btn("New post", () => editPost(), "gold"), writer() && btn("Plan a week with the AI", () => planWeek(), "ghost"),
       btn("Calendar", () => { location.hash = "#/marketing/Calendar"; }, "ghost")),
-    note("Write with the AI, approve, then Ready to post: copy the text and put it up by hand on each channel. Reels are made above with the reels bot."),
+    note("Write with the AI (a carousel gets its slides; Make the slides builds them from Library photos), approve, then Ready to post: Facebook and Instagram go out by themselves when connected, other channels by hand."),
     table(postCols, mine, { onRow: (x) => go(x.id), empty: "No posts yet. Add one with New post, or ask the AI to plan a week." }));
 }

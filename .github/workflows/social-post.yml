@@ -1,0 +1,47 @@
+name: Studio posts (slides, Facebook, Instagram)
+
+# The Desk (Marketing > Studio) starts this when someone taps Make the slides or Ready to post (decision 149).
+# pipeline/social_post.py asks the Desk for its orders with GitHub's identity token, makes carousel slides from Library
+# photos, and posts approved posts to Facebook and Instagram with the channel's publishing keys. Nothing is spent.
+# The schedule is a backstop for a start the Desk could not make. Public logs: post numbers and outcomes only.
+on:
+  schedule:
+    - cron: '23 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel profile (the company in the Desk)', required: false, default: 'shortlist'}
+
+permissions:
+  contents: read
+  id-token: write  # signs the calls to the Desk; no secret involved
+
+concurrency:
+  group: social-post-${{ inputs.channel || 'shortlist' }}
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHANNEL: ${{ inputs.channel || 'shortlist' }}
+      ERP_META_ADS_TOKEN: ${{ secrets.ERP_META_ADS_TOKEN }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Channel profile
+        id: ch
+        run: |
+          python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+          echo "suffix=$(python3 pipeline/profile.py env | sed -n 's/^SECRET_SUFFIX=//p')" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q requests pillow
+      - run: python pipeline/social_post.py
+        env:  # the channel's own publishing keys (the ones its reels use); the Desk key is the fallback
+          META_PAGE_TOKEN: ${{ secrets[format('META_PAGE_TOKEN{0}', steps.ch.outputs.suffix)] }}
+          META_PAGE_ID: ${{ secrets[format('META_PAGE_ID{0}', steps.ch.outputs.suffix)] }}
+          IG_USER_ID: ${{ secrets[format('IG_USER_ID{0}', steps.ch.outputs.suffix)] }}

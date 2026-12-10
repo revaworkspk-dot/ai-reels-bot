@@ -6,11 +6,11 @@ import { STUDIO_SCHEMA, take, listReels, oneReel, perform, proposal as studioPro
 import { ADS_SCHEMA, ADS_TABLES, adsConf, takeAds, adsEntity, linkCampaign, adsReport, adsGuard, adsTiles } from "./marketing-ads.js";
 import { ADPLANS_SCHEMA, ADPLANS_TABLES, plansRoute, adOps, afterSync, seedCaps } from "./marketing-adplans.js";
 import { LIBRARY_SCHEMA, LIBRARY_TABLES, LIBRARY_COLUMNS, libraryRoute, libraryHook } from "./marketing-library.js";
+import { META, META_CONNECTOR, POSTS_COLUMNS, parseSlides, metaChannels, metaProblems, dispatch, postsHook } from "./marketing-posts.js";
 const PLATFORMS = ["instagram", "facebook", "linkedin", "tiktok", "youtube", "whatsapp"];
-const KINDS = ["reel", "carousel", "image", "text"]; // "carousel" stays only for posts made before 10 Dec: nothing can make or carry the slides yet
-const POST_KINDS = ["image", "text"]; // what people and the AI can choose; reels come from the Studio (decision 148)
+const KINDS = ["reel", "carousel", "image", "text"], POST_KINDS = KINDS.filter((k) => k !== "reel"); // reels come from the Studio (decision 148); carousels: Make the slides (decision 149)
 const STATUSES = ["idea", "draft", "approved", "scheduled", "posted", "failed"];
-const CONTENT = ["hook", "caption", "hashtags", "script", "channels", "kind", "assets"];
+const CONTENT = ["hook", "caption", "hashtags", "script", "channels", "kind", "assets", "slides"];
 const RESULTS = ["views", "likes", "comments", "shares", "saves", "leads"];
 const DEFAULTS = {
   shortlist: { pillars: ["Gulf magnet", "Setup nuances", "Wealth structuring", "Culture facts"], reel_channel: "shortlist",
@@ -55,18 +55,25 @@ const site = (kit, entity) => String(kit.setting(entity, "company.website", enti
 const utm = (kit, c, source) => `${site(kit, c.entity)}/?utm_source=${encodeURIComponent(source || c.source || "social")}&utm_medium=social&utm_campaign=${encodeURIComponent(c.code)}`;
 
 // ---------- posting ----------
-/** An approved post is put up by hand on each of its channels and ticked off here (decision 148: no posting service exists;
- *  the Desk never posts text or picture posts by itself). Reels are published from the Studio by the reels bot. */
+/** An approved post goes out: Facebook and Instagram channels set to "By the Desk" are posted by the workflow
+ *  social-post.yml (decision 149); every other channel (LinkedIn, WhatsApp, ...) is put up by hand and ticked off here.
+ *  Trying again after a failure keeps the channels that already have it. Reels are published from the Studio by the reels bot. */
 function publishPost(kit, post) {
   if (post.kind === "reel") kit.fail(409, "Reels are published from Marketing, Studio. This post is ticked off when the bot reports it published.");
-  if (!["approved", "failed"].includes(post.status)) kit.fail(409, post.status === "posted" || post.status === "scheduled" ? "This post is already marked ready to post" : "Approve the post first");
+  if (!["approved", "failed"].includes(post.status)) kit.fail(409, post.status === "posted" || post.status === "scheduled" ? "This post is already on its way out" : "Approve the post first");
   const flags = wording(kit, post.entity, post);
   if (flags.length) kit.fail(400, flags.join("; "));
   const want = channelsOf(kit, post);
   if (!want.length) kit.fail(400, "Choose at least one channel for this post");
-  const delivery = want.map((platform) => ({ platform, via: "manual", done: false }));
+  const had = Object.fromEntries((kit.parse(post.delivery, []) || []).filter((d) => d.done).map((d) => [d.platform, d]));
+  const bot = metaChannels(kit, post.entity, want.filter((pl) => !had[pl])), problems = bot.length ? metaProblems(post, bot) : [];
+  if (problems.length) kit.fail(400, problems.join(". "));
+  const channel = bot.length ? conf(kit, post.entity).reel_channel : "";
+  if (bot.length && !/^[a-z0-9_-]{1,40}$/.test(channel)) kit.fail(400, "Facebook and Instagram posting needs the reels bot channel (Marketing, Settings)");
+  const delivery = want.map((platform) => had[platform] || { platform, via: bot.includes(platform) ? "meta" : "manual", done: false });
   setPost(kit, post, { status: "scheduled", delivery: JSON.stringify(delivery), fail_reason: null }, "publish");
-  return { post_id: post.id, queued: 0, manual: want };
+  if (bot.length) dispatch(kit, post.entity, channel, `post "${post.title}" to ${bot.join(" and ")}`);
+  return { post_id: post.id, queued: bot.length, bot, manual: delivery.filter((d) => d.via === "manual" && !d.done).map((d) => d.platform) };
 }
 
 // ---------- the reels bots ----------
@@ -91,6 +98,9 @@ function performance(kit, entity) {
     (leads.length ? `\nLeads by pillar, last 90 days: ${leads.map((l) => `${l.pillar} ${l.n}`).join(", ")}.` : "");
 }
 const str = (description) => ({ type: "string", description });
+const SLIDES = { type: "array", description: "For a carousel: 4 to 8 slides (the first is the cover: a short promise; the last: one takeaway to save). Empty for other kinds.",
+  items: { type: "object", additionalProperties: false, required: ["headline", "body", "photo_words"], properties: { headline: str("At most 8 words"), body: str("At most 30 words; empty on the cover"),
+    photo_words: str("2 to 4 plain words for a real photo of a UAE place or thing that fits (e.g. 'Dubai Marina skyline'); empty for a text-only slide") } } };
 const draftProps = { hook: str("The first line or first three seconds: one short sentence that stops the scroll"), caption: str("The caption, ready to paste, without hashtags"),
   hashtags: { type: "array", items: { type: "string" }, description: "5 to 10 hashtags, each starting with #" }, script: str("For a reel: a 30 to 45 second voiceover script (about 80 to 120 words), one line per beat. Empty text for other kinds.") };
 const tags = (v) => list(v).map((t) => "#" + t.replace(/^#+/, "").replace(/\s+/g, "")).join(" ");
@@ -124,12 +134,13 @@ const AI = {
       return { system: brief(kit, job.entity) + `\nWrite one post. Keep the hook under 12 words. A reel script is spoken: 30 to 45 seconds, no stage directions, ending on one clear next step.`,
         content: [{ type: "text", text: `Working title: ${p.title}\nKind: ${p.kind}\nChannels: ${channelsOf(kit, p).join(", ") || "not chosen yet"}\nPillar: ${p.pillar || "none"}\n` +
           `${p.hook ? `Hook idea: ${p.hook}\n` : ""}${p.caption ? `Current caption (improve it): ${p.caption}\n` : ""}${p.notes ? `Notes from the team: ${String(p.notes).slice(0, 1500)}\n` : ""}${job.input.note ? `Asked for: ${String(job.input.note).slice(0, 1000)}\n` : ""}${performance(kit, job.entity)}` }],
-        schema: { type: "object", additionalProperties: false, required: Object.keys(draftProps), properties: draftProps } };
+        schema: { type: "object", additionalProperties: false, required: [...Object.keys(draftProps), "slides"], properties: { ...draftProps, slides: SLIDES } } };
     },
     apply(kit, job, out) {
       const p = rawPost(kit, job.input.post_id, job.entity);
       if (!["idea", "draft"].includes(p.status)) return { skipped: "the post was already approved" };
-      const rec = kit.update("posts", p.id, { hook: out.hook, caption: out.caption, hashtags: tags(out.hashtags), script: p.kind === "reel" ? out.script : "", status: "draft" });
+      const rec = kit.update("posts", p.id, { hook: out.hook, caption: out.caption, hashtags: tags(out.hashtags), script: p.kind === "reel" ? out.script : "", status: "draft",
+        ...(p.kind === "carousel" ? { slides: parseSlides(out.slides || []) } : {}) });
       return { post_id: p.id, status: rec.status, flags: rec.flags || [] };
     },
   },
@@ -235,7 +246,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       enums: { platform: PLATFORMS, status: ["connected", "manual", "paused"] }, filters: ["status", "platform"], search: ["platform", "handle"],
       prepare(kit, row, before) {
         const m = { ...before, ...row };
-        if (row.status === "connected" || row.connector) kit.fail(400, "Posts are put up by hand: the Desk has no posting connection (decision 148)");
+        if (m.connector && m.connector !== META_CONNECTOR) kit.fail(400, "Unknown connection");
+        if (m.status === "connected" && (m.connector !== META_CONNECTOR || !META.includes(m.platform))) kit.fail(400, "Only Facebook and Instagram can be posted by the Desk (connection: Facebook and Instagram). Other channels are put up by hand");
+        if (m.status === "connected" && !/^[a-z0-9_-]{1,40}$/.test(conf(kit, m.entity).reel_channel)) kit.fail(400, "Set the reels bot channel for this entity first (Marketing, Settings): the posting workflow runs under it");
         if (m.url && !/^https:\/\//.test(m.url)) kit.fail(400, "The page address must start with https://");
         if (kit.sql.all("SELECT 1 FROM mkt_channels WHERE entity = ? AND platform = ? AND id != ?", m.entity, m.platform, before?.id ?? 0).length) kit.fail(409, "That channel is already listed for this entity");
       } },
@@ -252,9 +265,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       beforeDelete(kit, rec) { if (kit.sql.all("SELECT 1 FROM deals WHERE campaign_id = ? LIMIT 1", rec.id).length) kit.fail(409, "Leads are linked to this campaign. Mark it as ended instead.");
         kit.sql.run("UPDATE mkt_posts SET campaign_id = NULL WHERE campaign_id = ?", rec.id); },
       shape: (rec, kit) => ({ ...rec, link: utm(kit, rec) }) },
-    posts: { table: "mkt_posts", fields: ["entity", "title", "channels", "kind", "pillar", "hook", "caption", "hashtags", "script", "assets", "planned_date", "planned_time", "status", "campaign_id", "reel_id", "owner_id",
+    posts: { table: "mkt_posts", fields: ["entity", "title", "channels", "kind", "pillar", "hook", "caption", "hashtags", "script", "assets", "slides", "planned_date", "planned_time", "status", "campaign_id", "reel_id", "owner_id",
         "source_post_id", ...RESULTS, "notes"], required: ["title"], order: "planned_date IS NULL, planned_date, planned_time, id",
-      enums: { kind: KINDS, status: STATUSES }, dates: ["planned_date"], numbers: ["campaign_id", "owner_id", "source_post_id", ...RESULTS], json: ["channels", "flags", "delivery"],
+      enums: { kind: KINDS, status: STATUSES }, dates: ["planned_date"], numbers: ["campaign_id", "owner_id", "source_post_id", ...RESULTS], json: ["channels", "flags", "delivery", "slides"],
       filters: ["status", "kind", "campaign_id", "pillar", "reel_id", "owner_id"], search: ["title", "hook", "caption"], defaults: { status: "idea", kind: "text" },
       prepare(kit, row, before) {
         if (row.channels !== undefined && row.channels !== null) { const c = [...new Set(list(kit.parse(row.channels, null) ?? row.channels))];
@@ -263,14 +276,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
         for (const f of RESULTS) if (row[f] != null && (row[f] < 0 || !Number.isInteger(row[f]))) kit.fail(400, `${f} must be a whole number`);
         if (row.reel_id != null && !/^[\w.-]{1,80}$/.test(row.reel_id)) kit.fail(400, "The reel id is the bot's run id (letters, numbers, dashes)");
         const m = { ...before, ...row }, from = before?.status ?? null;
-        if (row.kind === "carousel" && before?.kind !== "carousel") kit.fail(400, "Carousels cannot be made yet: nothing makes or carries the slides. Choose a picture or a text post");
+        if (row.slides !== undefined) { const sl = parseSlides(row.slides); row.slides = sl.length ? JSON.stringify(sl) : null; }
         if (row.campaign_id != null && kit.sql.all("SELECT entity FROM mkt_campaigns WHERE id = ?", row.campaign_id)[0]?.entity !== m.entity) kit.fail(400, "That campaign belongs to the other entity or no longer exists");
         const edited = before && CONTENT.some((f) => f in row && (row[f] ?? null) !== (before[f] ?? null));
         if (edited && ["scheduled", "posted"].includes(from)) kit.fail(409, "This post is already marked ready to post, so its content can no longer change");
         if (row.status && row.status !== from && ["scheduled", "posted", "failed"].includes(row.status)) kit.fail(400, "Use Ready to post or Mark as posted: that status is set by the Desk");
         if (row.status && row.status !== from && from === "posted") kit.fail(409, "This post has already gone out");
         if (row.status && row.status !== from && from === "scheduled") { // pulling it back is fine while nothing has been handed to a connection
-          if ((kit.parse(before.delivery, []) || []).some((d) => d.outbox_id || d.done)) kit.fail(409, "This post is already on its way out");
+          if ((kit.parse(before.delivery, []) || []).some((d) => d.done || d.via === "meta")) kit.fail(409, "This post is already on its way out");
           row.delivery = null; }
         if (edited && from === "approved" && row.status === undefined) row.status = m.status = "draft"; // changed wording needs a fresh approval
         const flags = wording(kit, m.entity, m);
@@ -295,6 +308,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
           setPost(kit, p, { delivery: JSON.stringify(delivery), ...(all ? { status: "posted", posted_at: kit.now() } : {}) }, all ? "posted" : "sync");
           return { record: kit.get("posts", p.id) }; },
         draft: (kit, post, body) => post.kind === "reel" ? kit.fail(409, "Reel scripts are written by the reels bot in Marketing, Studio") : ["idea", "draft"].includes(post.status) ? ask(kit, post, "content.draft", { note: body.note }) : kit.fail(409, "Move the post back to draft before asking for new wording"),
+        slides(kit, post) { // decision 149: the workflow makes the carousel's slides from the slide texts and Library photos
+          const p = rawPost(kit, post.id); if (p.kind !== "carousel") kit.fail(400, "Only a carousel has slides");
+          if (!["idea", "draft"].includes(p.status)) kit.fail(409, "Move the post back to draft before making new slides (they need a fresh approval)");
+          const n = parseSlides(p.slides).length; if (n < 2) kit.fail(400, "Write at least 2 slides first (Change, Slides), or let the AI write the post");
+          const channel = conf(kit, p.entity).reel_channel; if (!/^[a-z0-9_-]{1,40}$/.test(channel)) kit.fail(400, "Making slides needs the reels bot channel (Marketing, Settings)");
+          setPost(kit, p, { slides_state: "queued", slides_error: null }, "slides_ask");
+          return { queued: n, outbox: dispatch(kit, p.entity, channel, `make the slides of "${p.title}"`) }; },
         repurpose(kit, post, body) { const to = list(body.channels).filter((c) => PLATFORMS.includes(c)); if (!to.length) kit.fail(400, "Choose the channels to rework it for");
           if (!String(post.caption || post.script || "").trim()) kit.fail(400, "There is nothing to rework yet: write the post first"); return ask(kit, post, "content.repurpose", { channels: to }); },
       },
@@ -317,7 +337,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
           if (v != null && !(v >= 0 && v < 1e9)) kit.fail(400, "Enter an amount, or leave it empty"); kit.setSetting(entity, `marketing.${k}`, v == null ? null : kit.round2(v)); }
         kit.log("setting", "marketing", null, entity, before, conf(kit, entity), "marketing");
       }
-      return kit.ok({ settings: kit.mine.map((e) => conf(kit, e)), platforms: PLATFORMS, kinds: KINDS, post_kinds: POST_KINDS, statuses: STATUSES, ai: kit.ai.on });
+      return kit.ok({ settings: kit.mine.map((e) => conf(kit, e)), platforms: PLATFORMS, kinds: KINDS, post_kinds: POST_KINDS, statuses: STATUSES, ai: kit.ai.on, meta_platforms: META, meta_connector: META_CONNECTOR });
     },
     /** POST { entity, week_start?, count? }: ask the AI for a week of ideas. They arrive as posts with the status "idea". */
     "marketing-plan": (kit, req) => {
@@ -395,11 +415,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
   ai: AI,
   connectors: {
     "github.dispatch": { label: "Reels bots (GitHub Actions)", about: "Starts the reel-making and reel-publishing runs of the bots in this repository", needs: ["GITHUB_DISPATCH_TOKEN", "GITHUB_REPO"] },
+    [META_CONNECTOR]: { label: "Facebook and Instagram", about: "Approved posts on Facebook and Instagram go out through the workflow social-post.yml with the company's publishing keys (GitHub secrets, the ones its reels use)", needs: ["GITHUB_DISPATCH_TOKEN", "GITHUB_REPO"] },
   },
 
   tiles(kit) {
     const sc = kit.scope, sm = marks(sc), n = (s, ...a) => kit.sql.all(s, ...a)[0].n, week = weekStart(kit, kit.today);
-    const ready = kit.sql.all(`SELECT delivery FROM mkt_posts WHERE status = 'scheduled' AND entity IN (${sm})`, ...sc).filter((p) => (kit.parse(p.delivery, []) || []).some((d) => !d.done)).length;
+    const ready = kit.sql.all(`SELECT delivery FROM mkt_posts WHERE status = 'scheduled' AND entity IN (${sm})`, ...sc).filter((p) => (kit.parse(p.delivery, []) || []).some((d) => d.via !== "meta" && !d.done)).length;
     return [
       { label: "Posts this week", value: n(`SELECT COUNT(*) AS n FROM mkt_posts WHERE entity IN (${sm}) AND planned_date BETWEEN ? AND ?`, ...sc, week, kit.addDays(week, 6)), hint: "on the calendar", go: "#/marketing/Calendar" },
       { label: "Drafts to approve", value: n(`SELECT COUNT(*) AS n FROM mkt_posts WHERE entity IN (${sm}) AND status = 'draft'`, ...sc), hint: "written, waiting for a yes", go: "#/marketing/Studio", tone: "gold" },
@@ -449,8 +470,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
   hooks: { reels: (kit, body) => take(kit, body, conf), ads: (kit, body) => {
     if (!body.op) { const out = takeAds(kit, body, conf); if (out.entity && (!body.parts || +body.part === +body.parts)) afterSync(kit, out.entity); return out; }
     const entity = adsEntity(kit, body.channel, conf); return entity ? adOps(kit, entity, body) : { ignored: "No entity has this bot channel (Marketing > Settings, Reels bot channel)." };
-  }, library: libraryHook },
+  }, library: libraryHook, posts: (kit, body) => postsHook(kit, body, { entityOf: (ch) => adsEntity(kit, ch, conf), setPost, utm, textFor: (p) => postText(p) }) },
   exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts", "mkt_reels", "mkt_reel_cards", ...ADS_TABLES, ...ADPLANS_TABLES, ...LIBRARY_TABLES],
   backfill: seedCaps, // decision 146: the monthly ad caps, written once
-  columns: LIBRARY_COLUMNS, // 10 Dec: the tried cut-out and the person's call on it
+  columns: { ...LIBRARY_COLUMNS, ...POSTS_COLUMNS }, // 10 Dec: the tried cut-out and the person's call on it
 };

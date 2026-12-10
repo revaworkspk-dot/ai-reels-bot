@@ -530,3 +530,15 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     removed; channels are "By hand" or "Paused"; **Ready to post** (was Post now) lists the channels to put it up on by hand and tick
     off. Carousel can no longer be chosen (posts made before stay). Real Facebook/Instagram posting from Studio through a workflow
     and the Meta key, and carousel slides from the Library, are possible next steps - each needs the owner's go.
+149. **Studio posts: real Facebook/Instagram posting and carousels from the Library** (owner, 2026-12-10, quiz: "Both").
+    Channels in Marketing > Settings can be set to **By the Desk** (Facebook and Instagram only; connector `meta.post`). An
+    approved post's **Ready to post** then starts workflow `social-post.yml` (`pipeline/social_post.py`), which takes its orders
+    from `/hooks/posts` (GitHub identity token, no shared secret; `erp/src/modules/marketing-posts.js`) and posts as the
+    company's page and Instagram account with the channel's own publishing keys (`META_PAGE_TOKEN_SHORTLIST`, ..., the ones the
+    reels use; the Desk key `ERP_META_ADS_TOKEN` is only a fallback). Every picture is re-hosted on R2 as an Instagram-safe JPEG
+    (`posts/<channel>/<post>/<run>/`). Instagram needs a picture; a carousel needs 2-10. Each channel reports back with its
+    link; a failure fails the post with Meta's reason and Try again re-sends only what has not gone out. LinkedIn and the rest
+    stay by hand. **Carousel** is back: the AI writes 4-8 slides (or people type them: one block per slide, `Photo: <words or
+    lib-id>`), **Make the slides** builds 1080x1350 JPEGs (`pipeline/post_slides.py`: Bodoni Moda + Hanken Grotesk, navy/gold,
+    cover + SAVE THIS slide) from **Library photos only** (no stock, no AI); they become the post's pictures and need approval.
+    Nothing is spent. Posting is always behind an owner's or manager's approval.

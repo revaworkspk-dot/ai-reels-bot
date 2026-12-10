@@ -61,7 +61,7 @@ test("ATC wording: banned words are flagged and block approval and posting; owne
   assert.deepEqual(call(owner, "POST", "marketing-check", { entity: "atc", text: "A lending desk" }).flags.length, 1);
 });
 
-test("post.publish: waits for approval by default; every channel is put up by hand and ticked off (decision 148: no posting service)", () => {
+test("post.publish: waits for approval by default; channels without the Desk's connection are put up by hand and ticked off", () => {
   const w = world(), { owner, call, person, refuses, sys } = w;
   refuses(400, () => call(owner, "POST", "channels", { entity: "shortlist", platform: "linkedin", status: "connected" })); // no posting connection exists
   refuses(400, () => call(owner, "POST", "channels", { entity: "shortlist", platform: "linkedin", status: "manual", connector: "social.post" }));
@@ -69,7 +69,6 @@ test("post.publish: waits for approval by default; every channel is put up by ha
   call(owner, "POST", "channels", { entity: "shortlist", platform: "linkedin", status: "manual", handle: "sample-page" });
   call(owner, "POST", "channels", { entity: "shortlist", platform: "instagram", status: "manual", handle: "sample-page" });
   refuses(409, () => call(owner, "POST", "channels", { entity: "shortlist", platform: "instagram" }));
-  refuses(400, () => call(owner, "POST", "posts", { entity: "shortlist", ...draft, kind: "carousel" })); // nothing makes or carries the slides
   const camp = call(owner, "POST", "campaigns", { entity: "shortlist", name: "Sample Launch 2027" }).record;
   assert.equal(camp.code, "sample-launch-2027"); assert.match(camp.link, /^https:\/\/shortlist\.ae\/\?utm_source=social&utm_medium=social&utm_campaign=sample-launch-2027$/);
   const p = call(owner, "POST", "posts", { entity: "shortlist", ...draft, channels: ["linkedin", "instagram"], campaign_id: camp.id, planned_date: days(0), status: "approved" }).record;
@@ -292,3 +291,66 @@ test("seed, tiles, search and export", () => {
   assert.ok(ex.mkt_posts.length && ex.mkt_campaigns.length && ex.mkt_channels.length);
   assert.ok(call(owner, "GET", "marketing-report").by_reel.some((x) => x.reel_id === "sample-reel-001"));
 });
+
+test("Facebook and Instagram go out through the workflow (decision 149): orders handed out once, results tick each channel off, a retry keeps what went out", () => {
+  const w = world(), { owner, call, person, refuses } = w, hook = (body) => handleHook(w.sql, "posts", { channel: "shortlist", ...body }, w.opts).data;
+  refuses(400, () => call(owner, "POST", "channels", { entity: "shortlist", platform: "linkedin", status: "connected", connector: "meta.post" })); // Meta platforms only
+  refuses(400, () => call(owner, "POST", "channels", { entity: "atc", platform: "facebook", status: "connected", connector: "meta.post" })); // ATC has no bot channel
+  for (const platform of ["facebook", "instagram"]) call(owner, "POST", "channels", { entity: "shortlist", platform, status: "connected", connector: "meta.post" });
+  call(owner, "POST", "channels", { entity: "shortlist", platform: "linkedin", status: "manual" });
+  let p = call(owner, "POST", "posts", { entity: "shortlist", ...draft, channels: ["facebook", "instagram", "linkedin"], status: "approved" }).record;
+  refuses(400, () => call(owner, "POST", `posts/${p.id}/publish`)); // Instagram needs a picture
+  call(owner, "PATCH", `posts/${p.id}`, { assets: "https://media.reva-works.com/library/shortlist/sample.jpg" });
+  call(owner, "PATCH", `posts/${p.id}`, { status: "approved" });
+  const r = call(owner, "POST", `posts/${p.id}/publish`).done;
+  assert.deepEqual([r.bot, r.manual], [["facebook", "instagram"], ["linkedin"]]);
+  const runs = outboxOf(w).filter((o) => o.kind === "github.dispatch");
+  assert.equal(runs.length, 1); assert.deepEqual(runs[0].payload, { workflow: "social-post.yml", inputs: { channel: "shortlist" } });
+  const { posts, slides } = hook({ op: "orders" });
+  assert.equal(slides.length, 0); assert.deepEqual(posts.map((x) => x.platform), ["facebook", "instagram"]);
+  assert.deepEqual(posts[0].images, ["https://media.reva-works.com/library/shortlist/sample.jpg"]); assert.equal(posts[0].text, "Sample hook\n\nSample caption\n\n#sample");
+  assert.equal(hook({ op: "orders" }).posts.length, 0); // handed out once
+  refuses(409, () => call(owner, "PATCH", `posts/${p.id}`, { status: "draft" })); // the bot has it
+  call(person("Sam"), "POST", `posts/${p.id}/posted`, { platform: "linkedin" }); // put up by hand
+  hook({ op: "posted", post_id: p.id, platform: "facebook", url: "https://www.facebook.com/sample", id: "1" });
+  hook({ op: "post_failed", post_id: p.id, platform: "instagram", error: "Sample: the picture is too small" });
+  p = call(owner, "GET", `posts/${p.id}`).record;
+  assert.equal(p.status, "failed"); assert.match(p.fail_reason, /instagram: Sample/);
+  assert.deepEqual(call(owner, "POST", `posts/${p.id}/publish`).done.bot, ["instagram"]); // try again: only what has not gone out
+  assert.deepEqual(hook({ op: "orders" }).posts.map((x) => x.platform), ["instagram"]);
+  hook({ op: "posted", post_id: p.id, platform: "instagram", url: "https://www.instagram.com/p/sample" });
+  p = call(owner, "GET", `posts/${p.id}`).record;
+  assert.equal(p.status, "posted"); assert.deepEqual(p.delivery.map((d) => [d.platform, d.via, d.done]), [["facebook", "meta", true], ["instagram", "meta", true], ["linkedin", "manual", true]]);
+  assert.equal(p.delivery[0].url, "https://www.facebook.com/sample");
+  assert.ok(handleHook(w.sql, "posts", { channel: "nope", op: "orders" }, w.opts).data.ignored);
+});
+
+test("carousel slides (decision 149): typed or written by the AI, made by the workflow, then they are the post's pictures", async () => {
+  const w = world(), { owner, call, refuses, ai } = w, hook = (body) => handleHook(w.sql, "posts", { channel: "shortlist", ...body }, w.opts).data;
+  call(owner, "POST", "channels", { entity: "shortlist", platform: "instagram", status: "connected", connector: "meta.post" });
+  let p = call(owner, "POST", "posts", { entity: "shortlist", ...draft, kind: "carousel", slides: "Three costs nobody mentions\n\nThe licence\nRenewed every year.\nPhoto: Dubai free zone office\n\nThe visa\nPer person." }).record;
+  assert.deepEqual(p.slides.map((x) => [x.headline, x.body, x.photo]), [["Three costs nobody mentions", "", ""], ["The licence", "Renewed every year.", "Dubai free zone office"], ["The visa", "Per person.", ""]]);
+  call(owner, "PATCH", `posts/${p.id}`, { status: "approved" });
+  refuses(400, () => call(owner, "POST", `posts/${p.id}/publish`)); // no slides made yet
+  refuses(409, () => call(owner, "POST", `posts/${p.id}/slides`)); // approved: back to draft first
+  call(owner, "PATCH", `posts/${p.id}`, { status: "draft" });
+  assert.equal(call(owner, "POST", `posts/${p.id}/slides`).queued, 3);
+  const { slides } = hook({ op: "orders" });
+  assert.equal(slides.length, 1); assert.equal(slides[0].slides[1].photo, "Dubai free zone office");
+  assert.equal(hook({ op: "orders" }).slides.length, 0);
+  assert.throws(() => hook({ op: "slides", post_id: p.id, assets: ["https://example.com/a.jpg", "https://example.com/b.jpg"] })); // only our own R2 files
+  const urls = [1, 2, 3].map((i) => `https://media.reva-works.com/posts/shortlist/${p.id}/slide-${i}.jpg`);
+  hook({ op: "slides", post_id: p.id, assets: urls });
+  p = call(owner, "GET", `posts/${p.id}`).record;
+  assert.equal(p.slides_state, "ready"); assert.equal(p.assets, urls.join("\n")); assert.equal(p.status, "draft");
+  call(owner, "PATCH", `posts/${p.id}`, { status: "approved" });
+  assert.deepEqual(call(owner, "POST", `posts/${p.id}/publish`).done.bot, ["instagram"]);
+  assert.deepEqual(hook({ op: "orders" }).posts[0].images, urls);
+  // the AI writes a carousel's slides with its words
+  const q = call(owner, "POST", "posts", { entity: "shortlist", title: "Sample: four visas", kind: "carousel", channels: ["instagram"] }).record;
+  call(owner, "POST", `posts/${q.id}/draft`, {});
+  await ai((req) => { assert.ok(req.schema.required.includes("slides"));
+    return { hook: "Four visas.", caption: "Sample.", hashtags: [], script: "", slides: [{ headline: "Four visas", body: "", photo_words: "" }, { headline: "Golden", body: "Ten years.", photo_words: "Dubai skyline" }] }; });
+  assert.deepEqual(call(owner, "GET", `posts/${q.id}`).record.slides.map((x) => x.photo), ["", "Dubai skyline"]);
+});
+
