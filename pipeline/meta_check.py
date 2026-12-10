@@ -108,6 +108,11 @@ def check_ads(tok: str, account: str) -> list[str]:
             out.append(f"- page **{pg.get('name')}** (id {pg.get('id')}) · Instagram: {('@' + ig) if ig else 'none'}  → profile meta_ads.page")
     # the IDs the Desk's Conversions API needs (decision 147): datasets (pixels) of the ad account, WhatsApp Business Accounts
     sets = get(f"act_{account}/adspixels", tok, fields="id,name")
+    want = os.environ.get("CREATE_DATASET", "").strip()[:60]
+    if want and "error" not in sets and not sets.get("data"):  # the one write, only when asked: a free dataset, spends nothing
+        made = requests.post(f"{G}/act_{account}/adspixels", data={"name": want, "access_token": tok}, timeout=30).json()
+        out.append(f"- ❌ dataset not created: {made['error'].get('message', '')[:160]}" if "error" in made else f"- ✅ dataset created: **{want}**")
+        sets = get(f"act_{account}/adspixels", tok, fields="id,name")
     if "error" in sets:
         out.append(f"- ❌ datasets: {sets['error'].get('message', '')[:160]}")
     else:

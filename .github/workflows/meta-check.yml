@@ -1,8 +1,11 @@
 name: Meta keys check
 
 # Read-only: the Desk's ads key (scopes, ad account), and which page / Instagram account each channel's Meta secrets point to, and when tokens expire.
+# One write, only when asked: create_dataset makes a free Conversions API dataset on the ad account if it has none (decision 147; spends nothing).
 on:
   workflow_dispatch:
+    inputs:
+      create_dataset: {description: 'Name for a new dataset on the ad account (empty: read-only check)', required: false, default: ''}
 
 permissions:
   contents: read
@@ -19,6 +22,7 @@ jobs:
       META_PAGE_ID_SHORTLIST: ${{ secrets.META_PAGE_ID_SHORTLIST }}
       IG_USER_ID_SHORTLIST: ${{ secrets.IG_USER_ID_SHORTLIST }}
       ERP_META_ADS_TOKEN: ${{ secrets.ERP_META_ADS_TOKEN }}
+      CREATE_DATASET: ${{ inputs.create_dataset || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

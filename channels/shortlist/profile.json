@@ -28,7 +28,7 @@
     }
   },
   "desk": {"url": "https://desk.shortlist.ae/hooks/reels", "note": "Cards also go to the Desk (Marketing > Studio): pipeline/desk.py"},
-  "meta_ads": {"account": "1176799618229599", "page": "", "dataset": "", "waba": "", "link": "https://shortlist.ae/", "note": "Shortlist – Ads (portfolio shortlist.consultancy). Sync + Desk orders: pipeline/meta_ads.py, workflow meta-ads-sync.yml, key = secret ERP_META_ADS_TOKEN. page = Facebook page id the ads run from (empty: the only page the key sees); dataset = Meta Events Manager dataset id for the Conversions API; waba = WhatsApp Business Account id (WhatsApp events); link = lead-form ads link"},
+  "meta_ads": {"account": "1176799618229599", "page": "", "dataset": "", "waba": "1163954976225839", "link": "https://shortlist.ae/", "note": "Shortlist – Ads (portfolio shortlist.consultancy). Sync + Desk orders: pipeline/meta_ads.py, workflow meta-ads-sync.yml, key = secret ERP_META_ADS_TOKEN. page = Facebook page id the ads run from (empty: the only page the key sees); dataset = Meta Events Manager dataset id for the Conversions API; waba = WhatsApp Business Account id (WhatsApp events); link = lead-form ads link"},
   "publish": {
     "platforms": [
       "instagram",
