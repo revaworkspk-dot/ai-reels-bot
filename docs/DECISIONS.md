@@ -549,10 +549,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     My status); on a computer it opens the video to download. Each reel's first "published" report leaves one task "Put the
     reel on WhatsApp Status". The Status is that of the WhatsApp on the phone used. The Desk's number is **Cloud API only** (owner,
     10 Dec), so it has no Status of its own: reels go on the Status of the WhatsApp on the phone that shares them.
-148. **The Desk runs on Dubai time** (owner, 2026-12-10, quiz: "Everything"). Every time on screen shows Asia/Dubai on any
+151. **The Desk runs on Dubai time** (owner, 2026-12-10, quiz: "Everything"). Every time on screen shows Asia/Dubai on any
     device (`erp/public/ui.js` `when`/`day`/`today`), and the Desk's "today" (due dates, this month's ad spend and cap, agents,
     links' expiry) turns over at midnight Dubai, not UTC (`dubaiDate()` in `erp/src/core.js`). The daily agents stay at
-    03:00 UTC = 07:00 Dubai. The reels bot's schedules were not part of this (still PKT-based).
+    03:00 UTC = 07:00 Dubai. The reels bot's schedules were not part of this (still PKT-based). Built and pushed;
+    NOT deployed yet: the owner said "not yet" and parked it.
 144. **Cut-outs dropped: whole photos** (owner, 2026-12-10). A test of Claude's subject box + SAM / BiRefNet against
     today's rembg cut-out on four Library photos (DIFC Gate, First National NYC, Citi, UBL; sheets at R2
     library/tests/cutout-48552635882/) failed Claude's check every time: free tools cannot cleanly cut a building out of
