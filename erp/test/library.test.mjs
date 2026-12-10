@@ -1,0 +1,116 @@
+// Marketing > Library: photos in, the light rights rule, the sync bot's hook, and the Worker's Find search.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { world } from "./helper.mjs";
+import { handleHook } from "../src/core.js";
+import { licenceOk, blockers } from "../src/modules/marketing-library.js";
+import { findPhotos } from "../src/photofind.js";
+
+const JPG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 0xff, 0xd9]);
+const setup = () => {
+  const w = world(), hook = (body) => handleHook(w.sql, "library", body, w.opts);
+  const upload = (user, name = "gate.jpg", mime = "image/jpeg") => w.call(user, "POST", "upload", undefined, undefined, { bytes: JPG, mime, filename: name }).blob;
+  const runs = () => w.sql.all("SELECT * FROM outbox WHERE kind = 'github.dispatch' AND ref_type = 'photo'").map((o) => ({ ...JSON.parse(o.payload), status: o.status }));
+  return { ...w, hook, upload, runs };
+};
+
+test("licences that allow ads and edits only", () => {
+  for (const ok of ["CC BY-SA 4.0", "CC BY 2.0", "CC0", "Public domain", "CC-BY-SA-3.0", "cc by", "Public domain mark", "PD-US"]) assert.ok(licenceOk(ok), ok);
+  for (const no of ["CC BY-NC 2.0", "CC BY-ND 4.0", "CC BY-NC-SA 3.0", "All rights reserved", "", "GFDL"]) assert.ok(!licenceOk(no), no);
+});
+
+test("an upload waits for the bot, which tags it; the rights rule decides what goes to ads and reels", () => {
+  const { owner, call, hook, upload, runs } = setup();
+  const blob = upload(owner);
+  const p = call(owner, "POST", "marketing-library", { entity: "shortlist", blob_id: blob.id, rights: "own", cutout: true }).photo;
+  assert.equal(p.status, "new"); assert.equal(p.usable, false); assert.match(p.blockers.join(), /AI check/);
+  assert.equal(p.view, `/api/marketing-library/${p.id}/file`);
+  assert.deepEqual(runs(), [{ workflow: "library-sync.yml", inputs: {}, status: "queued" }]);
+  call(owner, "POST", "marketing-library", { entity: "atc", file_url: "https://upload.wikimedia.org/a/b/Gate.jpg", rights: "free", licence: "CC BY-SA 4.0", credit: "A. Photographer" });
+  assert.equal(runs().length, 1, "one waiting run is enough");
+
+  // the bot: what waits, the file, the AI look, then done
+  const pending = hook({ op: "pending" }).data.photos;
+  assert.equal(pending.length, 2); assert.equal(pending[0].has_file, true); assert.equal(pending[0].cutout, true); assert.equal(pending[0].tagged, false);
+  const file = hook({ op: "file", id: p.id });
+  assert.deepEqual([...file.binary.bytes], [...JPG]); assert.equal(file.binary.mime, "image/jpeg");
+  let t = hook({ op: "tagged", id: p.id, title: "The Gate, DIFC", tags: ["difc", "gate building"], about: "The Gate building at dusk", people: 0, logo: false, width: 3000, height: 2000 }).data;
+  assert.equal(t.usable, true);
+  hook({ op: "done", id: p.id, rev: pending[0].rev, media_url: "https://media.reva-works.com/library/shared/photo/lib-1.jpg", cut_url: "https://media.reva-works.com/library/shared/photo/lib-1-cut.png", in_library: true });
+  let got = call(owner, "GET", `marketing-library/${p.id}`).photo;
+  assert.equal(got.status, "ready"); assert.equal(got.title, "The Gate, DIFC"); assert.deepEqual(got.tags, ["difc", "gate building"]); assert.equal(got.in_library, 1);
+  assert.equal(got.view, "https://media.reva-works.com/library/shared/photo/lib-1.jpg");
+  assert.equal(hook({ op: "pending" }).data.photos.length, 1);
+
+  // people in the photo: out until an owner or manager confirms
+  const second = hook({ op: "pending" }).data.photos[0];
+  t = hook({ op: "tagged", id: second.id, title: "ignored: a title came with it?", tags: ["street"], people: 2, logo: false }).data;
+  assert.equal(t.usable, false); assert.match(t.blockers.join(), /2 identifiable people/);
+  call(owner, "POST", `marketing-library/${second.id}/clear`, { confirm: true });
+  assert.equal(call(owner, "GET", `marketing-library/${second.id}`).photo.usable, true);
+  // changing whose photo it is asks for the confirmation again
+  call(owner, "PATCH", `marketing-library/${second.id}`, { rights: "own" });
+  got = call(owner, "GET", `marketing-library/${second.id}`).photo;
+  assert.equal(got.cleared, 0); assert.equal(got.usable, false);
+
+  // a change while the bot works: the bot's answer does not close it
+  hook({ op: "done", id: second.id, rev: second.rev, in_library: false });
+  assert.equal(call(owner, "GET", `marketing-library/${second.id}`).photo.sync, 1);
+
+  // list filters
+  assert.equal(call(owner, "GET", "marketing-library", undefined, { show: "usable" }).photos.length, 1);
+  assert.equal(call(owner, "GET", "marketing-library", undefined, { q: "gate" }).photos.length, 2);
+  assert.equal(call(owner, "GET", "marketing-library", undefined, { entity: "atc" }).photos.length, 1);
+
+  // removing it sends it to the bot once more (to take it out of the shared library), and hides it
+  call(owner, "DELETE", `marketing-library/${p.id}`);
+  assert.equal(call(owner, "GET", "marketing-library").photos.length, 1);
+  const gone = hook({ op: "pending" }).data.photos.find((x) => x.id === p.id);
+  assert.equal(gone.removed, true); assert.equal(gone.usable, false);
+});
+
+test("the rights rule, and who may do what", () => {
+  const { owner, call, refuses, person, upload } = setup();
+  assert.deepEqual(blockers({ rights: "unknown", people: 0, status: "ready" }), ["Source unknown: kept for drafts and mock-ups only"]);
+  assert.deepEqual(blockers({ rights: "free", licence: "CC0", people: 0, status: "ready" }), []);
+  assert.match(blockers({ rights: "free", licence: "CC BY 4.0", people: 0, status: "ready" }).join(), /credit/);
+  assert.deepEqual(blockers({ rights: "own", people: 0, logo: 1, cleared: 1, status: "ready" }), []);
+  refuses(400, () => call(owner, "POST", "marketing-library", { file_url: "https://x.example/p.jpg", rights: "free", licence: "CC BY-NC 2.0" }));
+  refuses(400, () => call(owner, "POST", "marketing-library", { file_url: "https://x.example/p.jpg", rights: "bought" }));
+  refuses(400, () => call(owner, "POST", "marketing-library", { file_url: "http://x.example/p.jpg" }));
+  refuses(400, () => call(owner, "POST", "marketing-library", {}));
+  const ok = call(owner, "POST", "marketing-library", { file_url: "https://x.example/p.jpg" }).photo;
+  assert.equal(ok.rights, "unknown");
+  refuses(409, () => call(owner, "POST", "marketing-library", { file_url: "https://x.example/p.jpg" }));
+
+  // someone else's file (say a passport in the vault) cannot be pulled in as a "photo"
+  const sara = person("Sara", { areas: "marketing" });
+  const hers = upload(owner, "passport.jpg");
+  refuses(403, () => call(sara, "POST", "marketing-library", { blob_id: hers.id, rights: "own" }));
+  refuses(400, () => call(owner, "POST", "marketing-library", { blob_id: upload(owner, "doc.pdf", "application/pdf").id, rights: "own" }));
+  const mine = call(sara, "POST", "marketing-library", { blob_id: upload(sara).id, rights: "own" }).photo;
+  refuses(409, () => call(owner, "POST", `marketing-library/${mine.id}/clear`, { confirm: true })); // nothing to confirm yet
+  refuses(403, () => call(sara, "POST", `marketing-library/${ok.id}/clear`, { confirm: true }));
+  refuses(403, () => call(sara, "DELETE", `marketing-library/${ok.id}`)); // only her own, or an owner or manager
+  call(sara, "DELETE", `marketing-library/${mine.id}`);
+});
+
+test("Find: Commons and Openverse, ad-safe licences only, one source failing does not stop the other", async () => {
+  const fake = async (url) => {
+    const u = String(url);
+    if (u.includes("commons.wikimedia.org")) return { ok: true, json: async () => ({ query: { pages: {
+      1: { index: 1, title: "File:The Gate DIFC.jpg", imageinfo: [{ url: "https://upload.wikimedia.org/g.jpg", thumburl: "https://upload.wikimedia.org/t.jpg", descriptionurl: "https://commons.wikimedia.org/wiki/File:The_Gate_DIFC.jpg", width: 4000, height: 3000,
+        extmetadata: { LicenseShortName: { value: "CC BY-SA 4.0" }, Artist: { value: '<a href="x">Jane &amp; Co</a>' } } }] },
+      2: { index: 2, title: "File:NC.jpg", imageinfo: [{ url: "https://upload.wikimedia.org/n.jpg", width: 4000, height: 3000, extmetadata: { LicenseShortName: { value: "CC BY-NC 2.0" } } }] },
+      3: { index: 3, title: "File:Small.jpg", imageinfo: [{ url: "https://upload.wikimedia.org/s.jpg", width: 300, height: 200, extmetadata: { LicenseShortName: { value: "CC0" } } }] } } } }) };
+    return { ok: false, status: 429 };
+  };
+  const r = await findPhotos("  difc gate ", fake);
+  assert.equal(r.q, "difc gate"); assert.equal(r.results.length, 1); assert.match(r.error, /Openverse answered 429/);
+  assert.deepEqual(r.results[0], { source: "Wikimedia Commons", title: "The Gate DIFC", thumb: "https://upload.wikimedia.org/t.jpg", file_url: "https://upload.wikimedia.org/g.jpg",
+    page_url: "https://commons.wikimedia.org/wiki/File:The_Gate_DIFC.jpg", licence: "CC BY-SA 4.0", credit: "Jane & Co", width: 4000, height: 3000 });
+  const { owner, call } = setup();
+  call(owner, "POST", "marketing-library", { file_url: "https://upload.wikimedia.org/g.jpg", rights: "free", licence: "CC BY-SA 4.0", credit: "Jane & Co", source: "Wikimedia Commons" });
+  const shown = call(owner, "POST", "marketing-library", { op: "found", ...r });
+  assert.equal(shown.results[0].have, true);
+});

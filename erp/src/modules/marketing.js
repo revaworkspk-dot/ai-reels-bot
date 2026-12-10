@@ -4,6 +4,7 @@
 // and is ticked off when the bot reports it published. Sending is the kernel outbox's job (src/connectors.js).
 import { STUDIO_SCHEMA, take, listReels, oneReel, perform, proposal as studioProposal, scoutPlan } from "./marketing-studio.js";
 import { ADS_SCHEMA, ADS_TABLES, adsConf, takeAds, linkCampaign, adsReport, adsGuard, adsTiles } from "./marketing-ads.js";
+import { LIBRARY_SCHEMA, LIBRARY_TABLES, libraryRoute, libraryHook } from "./marketing-library.js";
 const PLATFORMS = ["instagram", "facebook", "linkedin", "tiktok", "youtube", "whatsapp"];
 const KINDS = ["reel", "carousel", "image", "text"], POST_KINDS = KINDS.filter((k) => k !== "reel"); // reels come from the Studio
 const STATUSES = ["idea", "draft", "approved", "scheduled", "posted", "failed"];
@@ -246,7 +247,7 @@ CREATE TABLE IF NOT EXISTS mkt_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, enti
 CREATE INDEX IF NOT EXISTS mkt_posts_plan ON mkt_posts (entity, planned_date);
 CREATE INDEX IF NOT EXISTS mkt_posts_status ON mkt_posts (status, planned_date);
 CREATE UNIQUE INDEX IF NOT EXISTS mkt_channels_one ON mkt_channels (entity, platform);
-CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, code);` + STUDIO_SCHEMA + ADS_SCHEMA,
+CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, code);` + STUDIO_SCHEMA + ADS_SCHEMA + LIBRARY_SCHEMA,
 
   resources: {
     channels: { table: "mkt_channels", fields: ["entity", "platform", "handle", "url", "status", "connector", "notes"], required: ["platform"], order: "entity, platform", write: ["owner", "manager"],
@@ -387,6 +388,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       return kit.ok({ ai: kit.ai.on, jobs: kit.sql.all("SELECT id, kind, status, error, result, attempts, created_at, done_at FROM ai_jobs WHERE ref_type = 'post' AND ref_id = ? AND entity = ? ORDER BY id DESC LIMIT 5", post.id, post.entity)
         .map((j) => ({ ...j, result: kit.parse(j.result, null) })) });
     },
+    /** The photo library (decision 138): GET list (?q, entity, rights, show=usable|blocked), GET /<id>, /<id>/file, /<id>/licence;
+     *  POST add (upload blob_id or file_url), PATCH /<id>, POST /<id>/clear (owners and managers), POST /<id>/retry, DELETE /<id>. */
+    "marketing-library": libraryRoute,
     "marketing-report": (kit, req) => { noteAi(kit); sync(kit); return kit.ok(report(kit, req.q)); },
     /** Meta ads, read-only. GET ?days=30: spend and results by campaign and ad, against the Desk's leads and wins.
      *  POST { meta_id, campaign_id|null }: link a Meta campaign to a Desk campaign (its spend then counts there). */
@@ -460,6 +464,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       hook: "Sample only: this draft is flagged on purpose.", caption: "Sample caption that wrongly mentions trade financing, so the wording check stops it from being approved.", hashtags: "#sample" });
     kit.createDeal({ pipeline: "shortlist-sales", title: "Sample lead from a reel", source: "instagram", reel_id: "sample-reel-001", campaign_id: c1.id, value: 8500 });
   },
-  hooks: { reels: (kit, body) => take(kit, body, conf), ads: (kit, body) => takeAds(kit, body, conf) },
-  exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts", "mkt_reels", "mkt_reel_cards", ...ADS_TABLES],
+  hooks: { reels: (kit, body) => take(kit, body, conf), ads: (kit, body) => takeAds(kit, body, conf), library: libraryHook },
+  exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts", "mkt_reels", "mkt_reel_cards", ...ADS_TABLES, ...LIBRARY_TABLES],
 };

@@ -1,0 +1,112 @@
+// Marketing > Library: one photo library for Shortlist and ATC (decision 138). Upload, paste a link, or Find (Wikimedia Commons
+// and Openverse, ad-safe licences only). One tap says whose photo it is (the light rights rule); the bot tags each photo,
+// counts faces, makes cut-outs on request and shares usable photos with the reels and the static ads.
+import { $, api, state, scoped, head, facts, section, tag, etag, btn, dialog, closeDialog, act, writer, can, note, when, label, toast, setParams, upload, shrink, ENTITY } from "/ui.js";
+
+const RIGHTS = { own: "My own photo", bought: "Bought (licence attached)", free: "Free licence", unknown: "Source unknown" };
+const RIGHTS_TAG = { own: "green", bought: "green", free: "navy", unknown: "late" };
+const fail = (e) => toast(e.message, "bad");
+const boss = () => can("owner", "manager");
+const img = (src, alt = "") => (src ? $("img", { src, alt, loading: "lazy", referrerPolicy: "no-referrer", decoding: "async" }) : $("div", { className: "mk-noimg", textContent: "No preview" }));
+const select = (name, opts, value) => $("select", { name }, ...Object.entries(opts).map(([v, t]) => $("option", { value: v, textContent: t, selected: v === (value ?? "") })));
+const field = (text, input, hint) => $("label", {}, text, input, hint && $("small", { textContent: hint }));
+const state_ = (p) => (p.status === "failed" ? tag("Bot could not use it", "late") : p.usable ? tag("Ready for ads and reels", "green") : p.status === "new" && p.people == null ? tag("Waiting for the bot", "gold") : tag("Not for ads yet", "gold"));
+
+/** The rights questions, shared by Add and Change. Returns { nodes, read() }. */
+function rightsForm(p = {}) {
+  const rights = select("rights", RIGHTS, p.rights || "own"), licence = $("input", { name: "licence", value: p.licence || "", placeholder: "e.g. CC BY-SA 4.0, or Shutterstock standard licence #123" });
+  const credit = $("input", { name: "credit", value: p.credit || "", placeholder: "Photographer or owner" }), page = $("input", { name: "page_url", type: "url", value: p.page_url || "", placeholder: "https://..." });
+  const file = $("input", { type: "file", accept: "application/pdf,image/*" }), cut = $("input", { type: "checkbox", checked: !!p.cutout });
+  const hint = $("small"), say = () => { hint.textContent = { own: "You took it, or your company owns it. Used in ads and reels.", bought: "Name the seller and licence, or attach the licence. Used in ads and reels.",
+    free: "Only Public domain, CC0, CC BY or CC BY-SA (they allow ads and edits). Give the photographer for the credit.", unknown: "Kept here for drafts and mock-ups. Never used in ads or reels, never uploaded to the public media store." }[rights.value]; };
+  rights.onchange = say; say();
+  return { nodes: [$("label", {}, "Whose photo is it?", rights, hint), field("Licence", licence), field("Credit", credit), field("Where it comes from (page)", page, "Optional: the page you found it on"),
+      field("Licence file", file, p.licence_file ? "A licence file is attached. Choose another to replace it." : "Optional: the receipt or licence, PDF or picture"),
+      $("label", { className: "check" }, cut, "Make a cut-out (the subject without its background)")],
+    async read() {
+      const out = { rights: rights.value, licence: licence.value, credit: credit.value, page_url: page.value || null, cutout: cut.checked };
+      if (file.files[0]) out.licence_blob_id = (await upload(await shrink(file.files[0]))).id;
+      return out;
+    } };
+}
+
+function entityPick() { return state.me.entities.length > 1 ? select("entity", Object.fromEntries(state.me.entities.map((e) => [e, ENTITY[e]])), state.entity || state.me.entities[0]) : null; }
+
+function addPhotos() {
+  const files = $("input", { type: "file", multiple: true, accept: "image/jpeg,image/png,image/webp" }), link = $("input", { type: "url", placeholder: "https://... a direct link to the photo" });
+  const title = $("input", { placeholder: "Optional: the AI names it otherwise" }), tags = $("input", { placeholder: "e.g. difc, gate, skyline (the AI adds more)" }), ent = entityPick(), r = rightsForm();
+  dialog("Add photos", [field("Photos from your phone or computer", files, "JPG, PNG or WebP. Large photos are shrunk to 3,000 pixels before sending."), field("Or a link to a photo", link),
+    ent && field("Added for", ent, "One library for both companies: this only says who added it"), field("Title", title), field("Search words", tags), ...r.nodes,
+    note("The bot then names and tags each photo, checks for people and logos, and makes the cut-out. It takes a few minutes.")],
+  async () => {
+    const base = { ...(await r.read()), title: title.value || undefined, tags: tags.value || undefined, entity: ent?.value || state.entity || undefined };
+    if (!files.files.length && !link.value) throw new Error("Choose photos, or paste a link");
+    let n = 0;
+    for (const f of files.files) { const blob = await upload(await shrink(f, 3000)); await api("POST", "marketing-library", { ...base, blob_id: blob.id }); n++; }
+    if (link.value) { await api("POST", "marketing-library", { ...base, file_url: link.value.trim() }); n++; }
+    toast(`${n} photo(s) added. The bot tags them in a few minutes.`);
+  }, { save: "Add", wide: true });
+}
+
+function findPhotos(initial = "") {
+  const q = $("input", { type: "search", value: initial, placeholder: "e.g. DIFC Gate, Dubai Marina at night, Lagos port" }), out = $("div", { className: "lib-grid" }), msg = $("p", { className: "note" });
+  const ent = entityPick();
+  const go = async () => {
+    msg.textContent = "Searching Wikimedia Commons and Openverse..."; out.replaceChildren();
+    try {
+      const r = await api("GET", `marketing-library/find?q=${encodeURIComponent(q.value)}`);
+      msg.textContent = r.results.length ? `${r.results.length} photo(s) whose licence allows ads and edits.${r.error ? ` (${r.error})` : ""}` : r.error || "Nothing found with a licence that allows ads. Try other words.";
+      out.replaceChildren(...r.results.map((x) => { const b = btn(x.have ? "In the library" : "Add", act(async () => {
+        await api("POST", "marketing-library", { file_url: x.file_url, page_url: x.page_url || null, title: x.title, rights: "free", licence: x.licence, credit: x.credit, source: x.source.slice(0, 60), width: x.width, height: x.height, entity: ent?.value || state.entity || undefined });
+        b.textContent = "Added"; b.disabled = true; }), "ghost small"); if (x.have) b.disabled = true;
+        return $("figure", { className: "mk-shot lib-card" }, img(x.thumb, x.title), $("figcaption", {}, $("b", { textContent: x.title }), $("span", { textContent: `${x.licence} · ${x.credit}` }),
+          $("span", { className: "m", textContent: `${x.source}${x.width ? ` · ${x.width}×${x.height}` : ""}` }), $("div", { className: "a" }, b, x.page_url && $("a", { href: x.page_url, target: "_blank", rel: "noopener", textContent: "Source" })))); }));
+    } catch (e) { msg.textContent = e.message; }
+  };
+  q.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+  dialog("Find photos", [$("div", { className: "lib-find" }, q, btn("Search", go)), ent && field("Added for", ent), msg, out,
+    note("Only photos whose licence allows ads and edits (Public domain, CC0, CC BY, CC BY-SA). Credit and licence fill in by themselves. Check each photo shows what you need: the bot checks for people and logos.")], null, { wide: true });
+  if (initial) go();
+}
+
+async function openPhoto(id) {
+  const { photo: p, events } = await api("GET", `marketing-library/${id}`);
+  const change = () => { const r = rightsForm(p), title = $("input", { value: p.title || "" }), tags = $("input", { value: (p.tags || []).join(", ") }), notes = $("textarea", { rows: 3, value: p.notes || "" });
+    dialog(`Change: ${p.title || "photo"}`, [field("Title", title), field("Search words", tags, "Comma between words. Reels and ads find the photo by these"), field("Notes", notes), ...r.nodes],
+      async () => { await api("PATCH", `marketing-library/${p.id}`, { ...(await r.read()), title: title.value, tags: tags.value, notes: notes.value }); }, { wide: true }); };
+  const clear = () => { const ok = $("input", { type: "checkbox" });
+    dialog("Confirm this photo may be used", [note(p.people > 0 ? `The AI sees ${p.people} identifiable ${p.people === 1 ? "person" : "people"}. In the UAE, publishing a recognisable person without consent can be a criminal privacy offence.` : ""),
+      note(p.logo ? "An authority's or company's logo is the main subject. In an ad it can read as an endorsement or partnership." : ""),
+      $("label", { className: "check" }, ok, p.people > 0 ? "I have their consent, or no one is recognisable at the size we use it" : "We may show this logo: it is not an endorsement claim")],
+    async () => { if (!ok.checked) throw new Error("Tick the box to confirm"); await api("POST", `marketing-library/${p.id}/clear`, { confirm: true }); }, { save: "Confirm" }); };
+  dialog(p.title || "Photo", [$("div", { className: "lib-big" }, img(p.view, p.title || "")),
+    state_(p), p.blockers.length ? $("ul", { className: "lib-why" }, ...p.blockers.map((b) => $("li", { textContent: b }))) : null, p.error && note(`The bot: ${p.error}`),
+    facts([["Whose", tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights])], ["Licence", p.licence], ["Credit", p.credit], ["Added for", ENTITY[p.entity]], ["What the AI sees", p.about],
+      ["Search words", (p.tags || []).join(", ")], ["Notes", p.notes], ["People", p.people == null ? "not checked yet" : String(p.people)], ["Logo as the subject", p.logo ? "yes" : null],
+      ["Confirmed by", p.cleared ? "an owner or manager" : null], ["Size", p.width ? `${p.width} × ${p.height}` : null], ["Found via", label(p.source || "")], ["Added", `${when(p.created_at)}${p.added_by_name ? ` by ${p.added_by_name}` : ""}`],
+      ["Last bot check", p.synced_at ? when(p.synced_at) : "not yet"]]),
+    $("div", { className: "a lib-acts" }, p.page_url && $("a", { href: p.page_url, target: "_blank", rel: "noopener", textContent: "Source page" }),
+      p.media_url && $("a", { href: p.media_url, target: "_blank", rel: "noopener", textContent: "Full photo" }), p.cut_url && $("a", { href: p.cut_url, target: "_blank", rel: "noopener", textContent: "Cut-out" }),
+      p.licence_file && $("a", { href: `/api/marketing-library/${p.id}/licence`, target: "_blank", rel: "noopener", textContent: "Licence file" })),
+    $("div", { className: "a lib-acts" }, writer() && btn("Change", () => { closeDialog(); change(); }, "ghost small"),
+      boss() && (p.people > 0 || p.logo) && !p.cleared && btn("Confirm it may be used", () => { closeDialog(); clear(); }, "gold small"),
+      writer() && p.status === "failed" && btn("Try again", act(async () => { await api("POST", `marketing-library/${p.id}/retry`, {}); closeDialog(); }), "ghost small"),
+      (boss() || p.added_by === state.me.user.id) && btn("Remove", act(async () => { if (confirm("Remove this photo? It leaves ads and reels on the next sync; reels already published keep it.")) { await api("DELETE", `marketing-library/${p.id}`); closeDialog(); } }), "no small")),
+    events.length ? $("details", {}, $("summary", { textContent: "History" }), $("ul", {}, ...events.map((e) => $("li", { textContent: `${when(e.at)} · ${e.actor} · ${e.action}` })))) : null], null, { wide: true });
+}
+
+export async function libraryTab({ params }) {
+  const qs = new URLSearchParams(Object.entries({ q: params.q, show: params.show, rights: params.rights }).filter(([, v]) => v)).toString();
+  const r = await api("GET", scoped("marketing-library" + (qs ? "?" + qs : "")));
+  const search = $("input", { type: "search", placeholder: "Words, place, credit", value: params.q || "", onchange: (e) => setParams({ q: e.target.value }) });
+  const show = select("show", { "": "Every photo", usable: "Ready for ads and reels", blocked: "Not for ads yet" }, params.show || ""); show.ariaLabel = "Show"; show.onchange = () => setParams({ show: show.value });
+  const rights = select("rights", { "": "Any rights", ...RIGHTS }, params.rights || ""); rights.ariaLabel = "Rights"; rights.onchange = () => setParams({ rights: rights.value });
+  if (params.id) setTimeout(() => openPhoto(params.id).catch(fail));
+  return [head("Library", $("span", { className: "inline" }, search), show, rights, writer() && btn("Find photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Add photos", addPhotos, "gold")),
+    note("One library for Shortlist and ATC. Usable photos go to the reels and the static ads by themselves, as often as they fit. Only \"Source unknown\" photos, and photos with recognisable people or a logo until someone confirms, stay out."),
+    r.waiting ? note(`${r.waiting} photo(s) waiting for the bot (tagging, cut-outs, sharing). It takes a few minutes; open the page again to see them.`) : null,
+    r.photos.length ? $("div", { className: "lib-grid" }, ...r.photos.map((p) => { const card = $("button", { type: "button", className: "mk-shot lib-card", onclick: () => openPhoto(p.id).catch(fail) },
+      img(p.view, p.title || ""), $("span", { className: "lib-cap" }, $("b", { textContent: p.title || "Untitled" }), $("span", {}, tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights]), " ", state_(p), state.me.entities.length > 1 && !state.entity ? [" ", etag(p.entity)] : null),
+        p.cut_url ? $("small", { textContent: "Cut-out ready" }) : p.cutout ? $("small", { textContent: "Cut-out asked for" }) : null)); return card; }))
+      : note(qs ? "Nothing matches." : "No photos yet. Add your own photos, paste a link, or use Find photos to search free photos whose licence allows ads.")];
+}

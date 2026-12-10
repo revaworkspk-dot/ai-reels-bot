@@ -1,0 +1,182 @@
+// Marketing > Library: one photo library for Shortlist and ATC (decision 138, docs/channels/library-plan.md).
+// People add photos (upload, a link, or Find: Commons + Openverse searched by the Worker, src/photofind.js) and say whose
+// they are with one tap (the light rights rule). The GitHub workflow library-sync.yml does the heavy work: it asks
+// /hooks/library which photos wait, tags them with Claude, counts faces, cuts out on request, puts usable photos in the
+// shared reel library (data/library.json + R2) and reports back. The rule of what may be used lives here only (`usable`).
+
+const RIGHTS = ["own", "bought", "free", "unknown"];
+export const RIGHTS_LABEL = { own: "My own photo", bought: "Bought (licence attached)", free: "Free licence", unknown: "Source unknown" };
+const IMAGE = ["image/jpeg", "image/png", "image/webp"];
+const clip = (v, n) => (v == null ? null : String(v).replace(/\s+/g, " ").trim().slice(0, n) || null);
+const marks = (a) => a.map(() => "?").join(",") || "''";
+const tagList = (v) => [...new Set((Array.isArray(v) ? v : String(v ?? "").split(/[,;\n]/)).map((t) => String(t).toLowerCase().replace(/[^\p{L}\p{N} &'-]/gu, "").trim().slice(0, 40)).filter(Boolean))].slice(0, 30);
+const httpsUrl = (kit, v, what) => { const u = clip(v, 1000); if (u && !/^https:\/\/[^\s/]+\.[^\s/]+\/\S*$/.test(u)) kit.fail(400, `${what} must be a full https:// address`); return u; };
+
+/** Licences that allow ads and edits (a cut-out is an edit): public domain, CC0, CC BY, CC BY-SA. Never NC or ND. */
+export function licenceOk(text) {
+  const s = String(text || "").replace(/[_\s]+/g, " ").trim().toLowerCase()
+    .replace(/^cc[ -]?by(?:[ -](sa))?\b[ -]?/, (_, sa) => (sa ? "cc by-sa " : "cc by ")).replace(/^cc[ -]?zero\b|^cc[ -]0\b/, "cc0").trim();
+  return !/\b(nc|nd)\b/.test(s) && /^(public domain( mark)?( [0-9.]+)?|pd\b.*|pdm( [0-9.]+)?|cc0( [0-9.]+)?|cc by(-sa)?( [0-9.]+)?( [a-z]{2,3})?)$/.test(s);
+}
+
+/** Why a photo may not be used in ads and reels yet ([] = it may). The one place the rights rule is written. */
+export function blockers(p) {
+  const out = [];
+  if (p.status === "removed") return ["removed"];
+  if (p.rights === "unknown" || !RIGHTS.includes(p.rights)) out.push("Source unknown: kept for drafts and mock-ups only");
+  if (p.rights === "bought" && !p.licence && !p.licence_blob_id) out.push("Bought: attach the licence or name the seller and licence");
+  if (p.rights === "free" && !licenceOk(p.licence)) out.push("Free licence: name a licence that allows ads and edits (PD, CC0, CC BY, CC BY-SA)");
+  if (p.rights === "free" && !p.credit && !/^(public domain|pd|cc0)/i.test(p.licence || "")) out.push("Free licence: the credit (photographer) is needed");
+  if (p.people == null && p.status !== "ready") out.push("Waiting for the AI check");
+  if (p.people > 0 && !p.cleared) out.push(`${p.people} identifiable ${p.people === 1 ? "person" : "people"}: an owner or manager confirms consent first`);
+  if (p.logo && !p.cleared) out.push("An authority's logo is the main subject: an owner or manager confirms first");
+  return out;
+}
+export const usable = (p) => !blockers(p).length;
+
+export const LIBRARY_SCHEMA = `
+CREATE TABLE IF NOT EXISTS mkt_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, title TEXT, tags TEXT, about TEXT, notes TEXT, rights TEXT NOT NULL DEFAULT 'unknown',
+  licence TEXT, credit TEXT, page_url TEXT, file_url TEXT, blob_id INTEGER, licence_blob_id INTEGER, source TEXT, cutout INTEGER NOT NULL DEFAULT 0, people INTEGER, logo INTEGER NOT NULL DEFAULT 0,
+  cleared INTEGER NOT NULL DEFAULT 0, cleared_by INTEGER, width INTEGER, height INTEGER, media_url TEXT, cut_url TEXT, in_library INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'new',
+  sync INTEGER NOT NULL DEFAULT 1, rev INTEGER NOT NULL DEFAULT 1, error TEXT, added_by INTEGER, synced_at TEXT, created_at TEXT, updated_at TEXT);
+CREATE INDEX IF NOT EXISTS mkt_photos_sync ON mkt_photos (sync, id);`;
+export const LIBRARY_TABLES = ["mkt_photos"];
+
+const raw = (kit, id) => kit.sql.all(`SELECT * FROM mkt_photos WHERE id = ? AND entity IN (${marks(kit.mine)})`, +id, ...kit.mine)[0] || kit.fail(404, "That photo is not in the library");
+const shape = (kit, p) => ({ ...p, tags: kit.parse(p.tags, []) || [], has_file: !!p.blob_id, blob_id: undefined, licence_file: !!p.licence_blob_id, licence_blob_id: undefined,
+  blockers: blockers(p), usable: usable(p), view: p.media_url || (p.blob_id ? `/api/marketing-library/${p.id}/file` : p.file_url), added_by_name: kit.userName(p.added_by) });
+
+/** Start the sync run, unless one is already waiting to be sent. */
+function wake(kit, entity, id) {
+  const waiting = kit.sql.all("SELECT 1 FROM outbox WHERE kind = 'github.dispatch' AND status = 'queued' AND ref_type = 'photo' LIMIT 1").length;
+  if (!waiting) kit.outbox.add("github.dispatch", { entity, title: "Photo library: tag, cut out and share", area: "marketing", ref_type: "photo", ref_id: id, payload: { workflow: "library-sync.yml", inputs: {} } });
+}
+const touch = (kit, p, set, action) => {
+  const cols = Object.keys(set), now = kit.now();
+  kit.sql.run(`UPDATE mkt_photos SET ${cols.map((c) => `${c} = ?`).join(", ")}, sync = 1, rev = rev + 1, updated_at = ? WHERE id = ?`, ...Object.values(set), now, p.id);
+  kit.log(action, "photos", p.id, p.entity, Object.fromEntries(cols.map((c) => [c, p[c]])), set, "marketing");
+  wake(kit, p.entity, p.id);
+};
+
+/** A file the person uploaded themselves (never someone else's document from another part of the Desk). */
+function ownBlob(kit, id, mimes) {
+  const meta = kit.blob.meta(id) || kit.fail(400, "Upload the file first");
+  if (meta.created_by !== kit.user.id) kit.fail(403, "Upload the file yourself");
+  if (kit.sql.all("SELECT 1 FROM files WHERE blob_id = ? LIMIT 1", meta.id).length || kit.sql.all("SELECT 1 FROM mkt_photos WHERE blob_id = ? OR licence_blob_id = ? LIMIT 1", meta.id, meta.id).length) kit.fail(409, "That file is already filed elsewhere");
+  if (!mimes.includes(meta.mime)) kit.fail(400, mimes.includes("application/pdf") ? "The licence must be a PDF or a picture" : "Photos must be JPG, PNG or WebP");
+  return meta;
+}
+
+function fields(kit, b, before) {
+  const row = {};
+  if (b.title !== undefined) row.title = clip(b.title, 160);
+  if (b.tags !== undefined) row.tags = JSON.stringify(tagList(b.tags));
+  if (b.notes !== undefined) row.notes = clip(b.notes, 1000);
+  if (b.rights !== undefined) row.rights = RIGHTS.includes(b.rights) ? b.rights : kit.fail(400, `Say whose photo it is: ${RIGHTS.join(", ")}`);
+  if (b.licence !== undefined) row.licence = clip(b.licence, 200);
+  if (b.credit !== undefined) row.credit = clip(b.credit, 200);
+  if (b.page_url !== undefined) row.page_url = httpsUrl(kit, b.page_url, "The page address");
+  if (b.cutout !== undefined) row.cutout = b.cutout ? 1 : 0;
+  if (b.licence_blob_id !== undefined) row.licence_blob_id = b.licence_blob_id ? ownBlob(kit, b.licence_blob_id, [...IMAGE, "application/pdf"]).id : null;
+  const m = { ...before, ...row };
+  if (m.rights === "free" && m.licence && !licenceOk(m.licence)) kit.fail(400, "That licence does not allow ads and edits. Use PD, CC0, CC BY or CC BY-SA, or mark the photo as Source unknown.");
+  if (m.rights === "bought" && !m.licence && !m.licence_blob_id) kit.fail(400, "For a bought photo, attach the licence or name the seller and the licence");
+  return row;
+}
+
+/** POST body: { entity, blob_id } (an upload) or { entity, file_url } (a link), plus rights, licence, credit, title, tags, notes, cutout, page_url. */
+function add(kit, b) {
+  kit.canWrite();
+  const entity = kit.entityOf(b.entity), now = kit.now(), row = fields(kit, { rights: b.rights || "unknown", ...b }, null);
+  let blob = null, file = null;
+  if (b.blob_id) blob = ownBlob(kit, b.blob_id, IMAGE);
+  else file = httpsUrl(kit, b.file_url, "The photo link") || kit.fail(400, "Upload a photo or paste a link to one");
+  if (file && kit.sql.all("SELECT 1 FROM mkt_photos WHERE file_url = ? AND status != 'removed' LIMIT 1", file).length) kit.fail(409, "That photo is already in the library");
+  const source = clip(b.source, 60) || (blob ? "upload" : "link");
+  kit.sql.run(`INSERT INTO mkt_photos (entity, title, tags, notes, rights, licence, credit, page_url, file_url, blob_id, licence_blob_id, source, cutout, width, height, added_by, created_at, updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, entity, row.title ?? null, row.tags ?? "[]", row.notes ?? null,
+    row.rights, row.licence ?? null, row.credit ?? null, row.page_url ?? null, file, blob?.id ?? null, row.licence_blob_id ?? null, source, row.cutout ?? 0,
+    Math.round(+b.width) || null, Math.round(+b.height) || null, kit.user.id, now, now);
+  const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
+  kit.log("create", "photos", id, entity, null, { rights: row.rights, source }, "marketing");
+  wake(kit, entity, id);
+  return shape(kit, kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", id)[0]);
+}
+
+export function libraryRoute(kit, req) {
+  const b = req.body || {};
+  if (req.m === "GET" && req.id && req.sub === "file") { // the photo itself, for the screen
+    const p = raw(kit, req.id); if (!p.blob_id) kit.fail(404, "This photo is a link: open the link");
+    const got = kit.blob.get(p.blob_id); return { status: 200, data: null, binary: { bytes: got.bytes, mime: got.mime, name: got.name } };
+  }
+  if (req.m === "GET" && req.id && req.sub === "licence") {
+    const p = raw(kit, req.id); if (!p.licence_blob_id) kit.fail(404, "No licence file");
+    const got = kit.blob.get(p.licence_blob_id); return { status: 200, data: null, binary: { bytes: got.bytes, mime: got.mime, name: got.name } };
+  }
+  if (req.m === "GET" && req.id) return kit.ok({ photo: shape(kit, raw(kit, req.id)), events: kit.sql.all("SELECT id, at, actor, action FROM events WHERE resource = 'photos' AND record_id = ? ORDER BY id DESC LIMIT 30", +req.id) });
+  if (req.m === "GET") {
+    const sc = req.q.entity ? [kit.entityOf(req.q.entity)] : kit.mine, where = [`entity IN (${marks(sc)})`, "status != 'removed'"], args = [...sc];
+    if (req.q.q) { where.push("(title LIKE ? OR tags LIKE ? OR about LIKE ? OR notes LIKE ? OR credit LIKE ? OR file_url LIKE ?)"); const like = `%${String(req.q.q).slice(0, 60)}%`; args.push(like, like, like, like, like, like); }
+    if (req.q.rights && RIGHTS.includes(req.q.rights)) { where.push("rights = ?"); args.push(req.q.rights); }
+    let photos = kit.sql.all(`SELECT * FROM mkt_photos WHERE ${where.join(" AND ")} ORDER BY id DESC LIMIT 300`, ...args).map((p) => shape(kit, p));
+    if (req.q.show === "usable") photos = photos.filter((p) => p.usable); else if (req.q.show === "blocked") photos = photos.filter((p) => !p.usable);
+    return kit.ok({ photos, rights: RIGHTS_LABEL, waiting: kit.sql.all(`SELECT COUNT(*) AS n FROM mkt_photos WHERE sync = 1 AND entity IN (${marks(kit.mine)})`, ...kit.mine)[0].n });
+  }
+  if (req.m === "POST" && !req.id && b.op === "found") { // the Worker's search results (src/photofind.js), marked when already in the library
+    const have = new Set(kit.sql.all("SELECT file_url FROM mkt_photos WHERE file_url IS NOT NULL AND status != 'removed'").map((r) => r.file_url));
+    return kit.ok({ q: clip(b.q, 120), results: (Array.isArray(b.results) ? b.results : []).slice(0, 60).map((r) => ({ ...r, have: have.has(r.file_url) })), error: clip(b.error, 300) });
+  }
+  if (req.m === "POST" && !req.id) return kit.ok({ photo: add(kit, b) }, 201);
+  if (req.m === "PATCH" && req.id) {
+    kit.canWrite(); const p = raw(kit, req.id); if (p.status === "removed") kit.fail(409, "That photo was removed");
+    const row = fields(kit, b, p);
+    if (row.rights && row.rights !== p.rights && p.cleared) Object.assign(row, { cleared: 0, cleared_by: null }); // a new rights answer needs a fresh confirmation
+    if (Object.keys(row).length) touch(kit, p, row, "update");
+    return kit.ok({ photo: shape(kit, raw(kit, p.id)) });
+  }
+  if (req.m === "POST" && req.id && req.sub === "clear") { // an owner or manager confirms the people (consent) or the logo
+    kit.canWrite(["owner", "manager"]); const p = raw(kit, req.id);
+    if (!(p.people > 0 || p.logo)) kit.fail(409, "Nothing to confirm on this photo");
+    if (b.confirm !== true) kit.fail(400, "Tick the confirmation");
+    touch(kit, p, { cleared: 1, cleared_by: kit.user.id }, "clear");
+    return kit.ok({ photo: shape(kit, raw(kit, p.id)) });
+  }
+  if (req.m === "POST" && req.id && req.sub === "retry") { kit.canWrite(); const p = raw(kit, req.id); touch(kit, p, { status: p.status === "failed" ? "new" : p.status, error: null }, "retry"); return kit.ok({ photo: shape(kit, raw(kit, p.id)) }); }
+  if (req.m === "DELETE" && req.id) { // taken out of ads and reels on the next sync; reels already published keep it
+    const p = raw(kit, req.id); kit.canWrite(p.added_by === kit.user.id ? undefined : ["owner", "manager"]);
+    touch(kit, p, { status: "removed" }, "delete");
+    return kit.ok({ removed: true });
+  }
+  kit.fail(405, "Not supported");
+}
+
+// ---------- the sync bot (POST /hooks/library, GitHub's signed identity) ----------
+const forBot = (kit, p) => ({ id: p.id, rev: p.rev, entity: p.entity, title: p.title, tags: kit.parse(p.tags, []) || [], about: p.about, notes: p.notes, rights: p.rights, licence: p.licence,
+  credit: p.credit, page_url: p.page_url, file_url: p.file_url, has_file: !!p.blob_id, cutout: !!p.cutout, tagged: p.people != null, status: p.status, removed: p.status === "removed",
+  usable: usable(p), media_url: p.media_url, cut_url: p.cut_url, in_library: !!p.in_library });
+
+export function libraryHook(kit, body) {
+  const op = body.op, p = body.id != null ? kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", +body.id)[0] : null;
+  if (op === "pending") return { photos: kit.sql.all("SELECT * FROM mkt_photos WHERE sync = 1 ORDER BY id LIMIT 25").map((x) => forBot(kit, x)) };
+  if (!p) return { error: "unknown photo" };
+  if (op === "file") { if (!p.blob_id) return { error: "no file" }; const got = kit.blob.get(p.blob_id); return { binary: { bytes: got.bytes, mime: got.mime, name: got.name } }; }
+  const now = kit.now();
+  if (op === "tagged") { // Claude's look and the face count; answers whether the photo may go into the shared library
+    const set = { about: clip(body.about, 400), people: Math.max(0, Math.min(99, Math.round(+body.people) || 0)), logo: body.logo ? 1 : 0, width: Math.round(+body.width) || p.width, height: Math.round(+body.height) || p.height };
+    if (!p.title) set.title = clip(body.title, 160); // a title someone typed stays
+    const tags = tagList([...(kit.parse(p.tags, []) || []), ...tagList(body.tags)]); set.tags = JSON.stringify(tags);
+    kit.sql.run(`UPDATE mkt_photos SET ${Object.keys(set).map((c) => `${c} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), now, p.id);
+    const q = kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", p.id)[0];
+    return { usable: usable(q), blockers: blockers(q), photo: forBot(kit, q) };
+  }
+  if (op === "done") {
+    const ok = body.ok !== false, current = +body.rev === p.rev;
+    kit.sql.run("UPDATE mkt_photos SET status = ?, error = ?, media_url = ?, cut_url = ?, in_library = ?, sync = ?, synced_at = ?, updated_at = ? WHERE id = ?",
+      p.status === "removed" ? "removed" : ok ? "ready" : "failed", clip(body.error, 300) || (ok ? null : "The bot could not use this photo"),
+      body.media_url === undefined ? p.media_url : clip(body.media_url, 300), body.cut_url === undefined ? p.cut_url : clip(body.cut_url, 300), body.in_library ? 1 : 0,
+      current ? 0 : 1, now, now, p.id);
+    if (!current) wake(kit, p.entity, p.id); // changed while the bot worked: once more
+    return { ok: true, again: !current };
+  }
+  return { error: "unknown op" };
+}

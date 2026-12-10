@@ -5,6 +5,7 @@ import { $, api, state, scoped, head, tiles, table, list, row, board, cardBtn, b
   money, label, today, setParams, entityField, toast, ENTITY } from "/ui.js";
 import { studioTab, crumbs } from "/views/marketing-studio.js";
 import { adsTab } from "/views/marketing-ads.js";
+import { libraryTab } from "/views/marketing-library.js";
 
 if (!document.querySelector('link[href="/views/marketing.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/marketing.css" }));
 
@@ -186,6 +187,7 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
         campaigns, { onRow: open, empty: "No campaigns yet. A campaign gives its posts one tracking link, so the leads it brings are counted." })];
   },
   Ads: adsTab,
+  Library: libraryTab,
   Reports: async ({ params }) => {
     const days = +params.days || 90, r = await api("GET", scoped(`marketing-report?days=${days}`)), cur = (r.by_campaign[0]?.currency) || "AED";
     return [head("Reports", pick("days", [["30", "Last 30 days"], ["365", "Last year"]], String(params.days || ""), "Last 90 days")),

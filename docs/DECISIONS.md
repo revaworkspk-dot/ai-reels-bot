@@ -463,3 +463,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     the neighbouring shots); the AI-picture reuse check judges only the fit with the new line. Unchanged: every reuse is
     still checked by Claude against its line, AI pictures stay inside their channel and look, rejected candidates stay
     out for the whole reel.
+138. **Photo library in the Desk** (owner, 2026-12-09). Marketing > Library: upload, paste a link, or Find (Commons +
+    Openverse, ad-safe licences only); one library for Shortlist and ATC; Claude tags every photo; cut-outs on request;
+    usable photos feed the shared reel library and the static ads. **Light rights rule**: one tap - My own / Bought
+    (licence attached) / Free licence (PD, CC0, CC BY, CC BY-SA, credit filled in) / Source unknown. Only "Source
+    unknown" is blocked from ads and reels (kept in the Desk for mock-ups, never uploaded to the public bucket).
+    Identifiable people (UAE privacy law) or an authority's logo as the main subject keep a photo out until an owner
+    or manager confirms. Plan: `docs/channels/library-plan.md`.

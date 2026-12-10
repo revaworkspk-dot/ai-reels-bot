@@ -2,6 +2,7 @@
 
   python pipeline/ad_make.py <ad id>          # real photos: licensed Wikimedia Commons files (free, no credits)
   PHOTO_URL=https://... python pipeline/ad_make.py <ad id>   # cut-out ads: the owner's own photo of the building first
+Photos in the Desk's Marketing > Library (decision 138) are tried before any search, their cut-outs too.
   python pipeline/ad_make.py <ad id> --post   # post the sheet to the channel's Discord (ADS_BASE set by the workflow)
 
 Real photos: Commons search for each query in spec.photos.commons, only licences that allow commercial use with
@@ -96,6 +97,19 @@ def openverse(query: str, min_w: int = 1000) -> list[dict]:
     return out
 
 
+def library(query: str) -> list[dict]:
+    """Photos from the Desk's Marketing > Library (decision 138), tried before any search. Only photos the light rights
+    rule lets into ads are in the index (lib-<id>); a ready cut-out comes with them. Own photos carry no credit line."""
+    from pipeline import shared_library as SL
+    out = []
+    for a in SL.find("photo", query, limit=8):
+        if not str(a.get("id", "")).startswith("lib-"):
+            continue  # other shared photos were found for reels (official sites): not licensed for ads
+        out.append({"title": a["id"], "url": f"{SL.MEDIA}/{a['path']}", "page": a.get("page", ""), "licence": a.get("licence") or a.get("rights", ""),
+                    "artist": "", "via": "library", "credit": a.get("source", ""), "cut": f"{SL.MEDIA}/{a['cut']}" if a.get("cut") else ""})
+    return out
+
+
 def main() -> int:
     ad = sys.argv[1]
     s = spec(ad)
@@ -109,12 +123,12 @@ def main() -> int:
     if s["photos"].get("cutout"):
         made = cutouts(s, out)
     for q in ([] if s["photos"].get("cutout") else s["photos"].get("commons", [])):
+        found = library(q)
         try:
-            found = commons(q)
+            found += commons(q)
         except Exception as e:  # noqa: BLE001
             print(f"[ad] commons '{q}' failed: {type(e).__name__}")
-            continue
-        print(f"[ad] commons '{q}': {len(found)} usable files")
+        print(f"[ad] '{q}': {len(found)} usable photos (library first, then Commons)")
         for c in found:
             if c["title"] in seen or len(made) >= MAX_ADS:
                 continue
@@ -124,7 +138,7 @@ def main() -> int:
                 continue
             raw = out / f"photo{len(made) + 1}.jpg"
             Image.open(io.BytesIO(r.content)).convert("RGB").save(raw, quality=95)
-            credit = f"Photo: {c['artist']} · {c['licence']} · Wikimedia Commons"
+            credit = c["credit"] if c.get("via") == "library" else f"Photo: {c['artist']} · {c['licence']} · Wikimedia Commons"
             idea = {**s, "credit": credit}
             f = L.compose(raw, idea, s.get("layout", "print"), out / f"{ad}-{len(made) + 1}.jpg")
             if f:
@@ -145,7 +159,7 @@ def cutouts(s: dict, out: Path) -> list[dict]:
     seen, made, checks = set(), [], 0
     own = os.environ.get("PHOTO_URL", "").strip()  # the owner's own photo (or a bought licence): used first, no credit line
     sources = ([("owner's photo", own, lambda: [{"title": own, "url": own, "page": own, "licence": "own", "artist": "",
-                                                  "via": "own"}])] if own else []) + ([("wikipedia article", t, lambda t=t: article_images(t)) for t in spec_c.get("wikipedia", [])]
+                                                  "via": "own"}])] if own else []) + [("library", spec_c["query"], lambda: library(spec_c["query"]))] + ([("wikipedia article", t, lambda t=t: article_images(t)) for t in spec_c.get("wikipedia", [])]
                + [("commons category", c, lambda c=c: category(c)) for c in spec_c.get("categories", [])]
                + [("commons search", q, lambda q=q: commons(q, n=15, min_w=1000)) for q in spec_c.get("commons", [])]
                + [("openverse", q, lambda q=q: openverse(q)) for q in spec_c.get("openverse", [])])
@@ -175,12 +189,20 @@ def cutouts(s: dict, out: Path) -> list[dict]:
             print(f"[ad] photo {k}: {'OK' if ok else 'REJECTED'} - {what}")
             if not ok:
                 continue
-            p, clean = cutout(r.content, out / f"cut{k}")
+            ready = requests.get(c["cut"], headers=UA, timeout=60) if c.get("cut") else None  # the library's own cut-out
+            if ready is not None and ready.status_code == 200:
+                p, clean = out / f"cut{k}.png", True
+                p.write_bytes(ready.content)
+            else:
+                p, clean = cutout(r.content, out / f"cut{k}")
             print(f"[ad] photo {k}: cut-out {'clean' if clean else 'NOT clean - skipped'}")
             if not clean:
                 continue
             where = "Wikimedia Commons" if "via" not in c else c["via"].capitalize()
-            credit = "" if c.get("via") == "own" else f"Photo: {c['artist']} · {c['licence']} · {where} · edited"
+            if c.get("via") == "library":
+                credit = f"{c['credit']} · edited" if c.get("credit") else ""
+            else:
+                credit = "" if c.get("via") == "own" else f"Photo: {c['artist']} · {c['licence']} · {where} · edited"
             idea = {**s, "credit": credit}
             f = L.compose(p, idea, "cutout", out / f"{s['id']}-{len(made) + 1}.jpg")
             made.append({"file": f.name, "cutout": p.name, **c})

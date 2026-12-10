@@ -1226,6 +1226,7 @@ export function handleHook(sql, name, body, opts = {}) {
   const hook = HOOKS[name] || fail(404, "Not found");
   const kit = makeKit(sql, houseUser(sql, `hook:${name}`, name === "reels" ? "Reels bot" : `Bot (${name})`), { ...opts, system: true });
   const out = hook.fn(kit, body || {}) || {};
+  if (out.binary) return { status: 200, data: null, binary: out.binary, wake: !!kit.wake }; // a file the bot asked for (/hooks/library)
   return { status: 200, data: out, wake: !!kit.wake };
 }
 

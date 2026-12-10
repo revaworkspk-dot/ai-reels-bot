@@ -3,6 +3,7 @@
 // Test mode (owners' decision 7 Dec 2026, to try the system before sign-in is set up): when the secret TEST_KEY is set, the private
 // link /enter?k=<TEST_KEY> (optionally &as=sara) signs the browser in as a stand-in owner for 7 days. Test mode has its OWN database
 // ("test"), so nothing created while trying things out - people, agent keys, records - exists in the real one ("live").
+import { findPhotos } from "./photofind.js";
 import { DurableObject } from "cloudflare:workers";
 import { accessEmail } from "./access.js";
 import { migrate, handle, handlePublic, handleHook, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError, makeKit, getBlob } from "./core.js";
@@ -226,7 +227,8 @@ export default {
         await store().whatsappIn(body);
         return new Response("ok");
       }
-      if (path === "/hooks/reels" || path === "/hooks/ads") { // our GitHub bots: the reels bot's cards (pipeline/desk.py) and the read-only Meta ads sync (pipeline/meta_ads.py).
+      if (path === "/hooks/reels" || path === "/hooks/ads" || path === "/hooks/library") { // our GitHub bots: the reels bot's cards (pipeline/desk.py), the read-only Meta ads sync
+        // (pipeline/meta_ads.py) and the photo library sync (pipeline/library_sync.py).
         // Open in Access (erp-deploy.yml); every call carries GitHub's signed identity token.
         if (request.method !== "POST") return new Response("Not supported", { status: 405 });
         if (+request.headers.get("content-length") > 512 * 1024) return new Response("Too large", { status: 413 });
@@ -282,6 +284,10 @@ export default {
       if (request.method === "POST" && path === "/api/users" && body.role === "agent") {
         newToken = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
         body.token_hash = sha256(newToken);
+      }
+      if (path === "/api/marketing-library/find" && request.method === "GET") { // search Commons and Openverse first (no database), then the Desk checks the person and marks what it has
+        const found = await findPhotos(query.q);
+        return after(await store().call(who, { method: "POST", path: "/api/marketing-library", query: {}, body: { op: "found", ...found } }, owners));
       }
       const out = await store().call(who, { method: request.method, path, query, body }, owners);
       if (newToken && out.status === 201) out.data.token = newToken;

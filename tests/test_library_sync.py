@@ -1,0 +1,115 @@
+"""Photo library sync (decision 138): what goes into data/library.json and R2, with the Desk and R2 faked."""
+import io
+import json
+
+from PIL import Image
+
+from pipeline import library_sync as LS
+
+
+def _jpeg(w=1200, h=800):
+    buf = io.BytesIO()
+    Image.new("RGB", (w, h), (120, 140, 160)).save(buf, "JPEG")
+    return buf.getvalue()
+
+
+def _fakes(monkeypatch, tmp_path, answer_usable=True):
+    calls, put, rm = [], [], []
+
+    def desk(op, **body):
+        calls.append((op, body))
+        if op == "file":
+            return _jpeg(4000, 3000)
+        if op == "tagged":
+            return {"usable": answer_usable, "photo": {"title": body["title"], "tags": body["tags"], "about": body["about"]}}
+        return {}
+
+    monkeypatch.setattr(LS, "desk", desk)
+    monkeypatch.setattr(LS, "WORK", tmp_path / "work")
+    monkeypatch.setattr(LS, "look", lambda path, p: {"title": "The Gate, DIFC", "tags": ["difc", "gate"], "about": "The Gate building", "people": 0, "logo": False})
+    monkeypatch.setattr(LS, "faces", lambda path: 0)
+    monkeypatch.setattr(LS, "r2_put", lambda f: put.append(f.name) or f"{LS.MEDIA}/{LS.PREFIX}/{f.name}")
+    monkeypatch.setattr(LS, "r2_rm", lambda names: rm.extend(names))
+    return calls, put, rm
+
+
+def test_new_upload_is_tagged_shrunk_and_shared(monkeypatch, tmp_path):
+    calls, put, rm = _fakes(monkeypatch, tmp_path)
+    p = {"id": 7, "rev": 1, "entity": "shortlist", "rights": "own", "has_file": True, "tagged": False, "usable": False, "cutout": False, "tags": []}
+    changes = {"put": [], "drop": []}
+    rep = LS.handle(p, changes)
+    tagged = dict(calls)["tagged"]
+    assert (tagged["width"], tagged["height"]) == (3000, 2250)  # shrunk to MAX_SIDE before anything else
+    assert put == ["lib-7.jpg"] and rm == []
+    assert rep["in_library"] is True and rep["media_url"].endswith("/library/shared/photo/lib-7.jpg")
+    e = changes["put"][0]
+    assert e["id"] == "lib-7" and e["kind"] == "photo" and e["path"] == "library/shared/photo/lib-7.jpg"
+    assert "difc gate" in e["text"] and e["source"] == "" and e["rights"] == "own" and "cut" not in e
+
+
+def test_not_usable_never_leaves_the_desk(monkeypatch, tmp_path):
+    calls, put, rm = _fakes(monkeypatch, tmp_path, answer_usable=False)
+    p = {"id": 8, "rev": 1, "rights": "unknown", "file_url": "https://example.org/x.jpg", "has_file": False, "tagged": False, "usable": False, "tags": []}
+    monkeypatch.setattr(LS, "fetch", lambda p: _jpeg())
+    changes = {"put": [], "drop": []}
+    rep = LS.handle(p, changes)
+    assert put == [] and changes == {"put": [], "drop": []} and rep["in_library"] is False
+
+
+def test_removed_or_no_longer_usable_leaves_index_and_r2(monkeypatch, tmp_path):
+    _, put, rm = _fakes(monkeypatch, tmp_path)
+    changes = {"put": [], "drop": []}
+    LS.handle({"id": 9, "rev": 2, "removed": True, "rights": "own"}, changes)
+    LS.handle({"id": 10, "rev": 3, "rights": "own", "tagged": True, "usable": False, "in_library": True, "media_url": "x"}, changes)
+    assert changes["drop"] == ["lib-9", "lib-10"] and put == []
+    assert rm == ["lib-9.jpg", "lib-9-cut.png", "lib-10.jpg", "lib-10-cut.png"]
+
+
+def test_edit_of_a_shared_photo_only_rewrites_its_entry(monkeypatch, tmp_path):
+    calls, put, _ = _fakes(monkeypatch, tmp_path)
+    p = {"id": 11, "rev": 4, "rights": "free", "licence": "CC BY-SA 4.0", "credit": "Jane", "tagged": True, "usable": True,
+         "media_url": "https://media.reva-works.com/library/shared/photo/lib-11.jpg", "cutout": False, "title": "Marina", "tags": ["marina"]}
+    changes = {"put": [], "drop": []}
+    LS.handle(p, changes)
+    assert calls == [] and put == []  # nothing downloaded or uploaded again
+    assert changes["put"][0]["source"] == "Photo: Jane · CC BY-SA 4.0"
+
+
+def test_apply_keeps_reel_use_counts(monkeypatch, tmp_path):
+    idx, ch = tmp_path / "library.json", tmp_path / "changes.json"
+    idx.write_text(json.dumps({"about": "x", "assets": [
+        {"id": "abc", "kind": "photo", "used_in": ["1"]},
+        {"id": "lib-1", "kind": "photo", "text": "old", "added": "2026-12-01", "used_in": ["5", "6"]},
+        {"id": "lib-2", "kind": "photo", "used_in": []}]}))
+    ch.write_text(json.dumps({"put": [{"id": "lib-1", "kind": "photo", "text": "new words", "added": "2026-12-10", "used_in": []}], "drop": ["lib-2"]}))
+    monkeypatch.setattr(LS, "INDEX", idx)
+    monkeypatch.setattr(LS, "CHANGES", ch)
+    assert LS.apply() == 2
+    got = {a["id"]: a for a in json.loads(idx.read_text())["assets"]}
+    assert set(got) == {"abc", "lib-1"}
+    assert got["lib-1"]["text"] == "new words" and got["lib-1"]["used_in"] == ["5", "6"] and got["lib-1"]["added"] == "2026-12-01"
+
+
+def test_library_photos_are_found_by_the_reels(monkeypatch, tmp_path):
+    from pipeline import shared_library as SL
+    idx = tmp_path / "library.json"
+    idx.write_text(json.dumps({"assets": [LS.entry({"id": 3, "rights": "own", "title": "The Gate, DIFC", "tags": ["difc", "gate building", "dubai"], "about": ""}, None)]}))
+    monkeypatch.setattr(SL, "INDEX", idx)
+    monkeypatch.setattr(SL, "NEW", tmp_path / "none.json")
+    monkeypatch.setattr(SL, "channel_look", lambda: ("ai", "dark"))
+    assert [a["id"] for a in SL.find("photo", "DIFC gate building")] == ["lib-3"]
+
+
+def test_ads_use_only_desk_library_photos(monkeypatch, tmp_path):
+    from pipeline import ad_make
+    from pipeline import shared_library as SL
+    idx = tmp_path / "library.json"
+    lib = LS.entry({"id": 4, "rights": "free", "licence": "CC BY 4.0", "credit": "Jane", "title": "DIFC Gate", "tags": ["difc", "gate"], "about": ""}, "library/shared/photo/lib-4-cut.png")
+    reel = {"id": "f00", "kind": "photo", "path": "library/shared/photo/f00.jpg", "text": "DIFC gate building", "source": "difc.ae"}
+    idx.write_text(json.dumps({"assets": [reel, lib]}))
+    monkeypatch.setattr(SL, "INDEX", idx)
+    monkeypatch.setattr(SL, "NEW", tmp_path / "none.json")
+    monkeypatch.setattr(SL, "channel_look", lambda: ("shortlist", "light"))
+    got = ad_make.library("DIFC gate")
+    assert [g["title"] for g in got] == ["lib-4"]
+    assert got[0]["credit"] == "Photo: Jane · CC BY 4.0" and got[0]["cut"].endswith("/library/shared/photo/lib-4-cut.png")

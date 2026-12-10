@@ -89,6 +89,7 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
 
 ## Conventions
 - Owner guidance: when telling the owner to open a page on any website (Meta, Cloudflare, GitHub, the Desk), always give the direct link (owner, 8 Dec).
+- **Photo library (Desk, Marketing > Library, decision 138)**: owners add photos (upload, link, Find on Commons/Openverse) with one rights tap; `library-sync.yml` (`pipeline/library_sync.py`) tags them, cuts out on request and puts usable ones in `data/library.json` as `lib-<id>` - reels and `ad_make.py` use them first. Plan: `docs/channels/library-plan.md`.
 - **Asset library**: before generating any image/SFX/music, search `python pipeline/library.py find <words>` (index
   `brand/<channel>/library/index.json`, files in R2 `library/<channel>/`). Add new assets via `library-ingest.yml` (decision 114).
 - Commit with attribution lines; push to `main` (the bot itself also commits `data/covered.json` → always

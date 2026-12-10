@@ -110,10 +110,10 @@ jobs:
                   print("WhatsApp is not set up: its webhook path is closed again.")
           except SystemExit as e:
               print(f"::warning::WhatsApp webhook path not opened: {e}")
-          # Our GitHub bots report to the Desk: the reels bot's cards (Marketing > Studio) and the read-only Meta ads sync
-          # (Marketing > Ads). They cannot sign in either; the Desk checks GitHub's signed identity token on every call
+          # Our GitHub bots report to the Desk: the reels bot's cards (Marketing > Studio), the read-only Meta ads sync and the photo library sync
+          # (Marketing > Ads, Library). They cannot sign in either; the Desk checks GitHub's signed identity token on every call
           # (issued to this repository, for this host).
-          for hook_path, hook_name in (("/hooks/reels", "Desk - reels bot"), ("/hooks/ads", "Desk - Meta ads sync")):
+          for hook_path, hook_name in (("/hooks/reels", "Desk - reels bot"), ("/hooks/ads", "Desk - Meta ads sync"), ("/hooks/library", "Desk - photo library sync")):
               try:
                   rh = HOST + hook_path
                   old_rh = next((a for a in cf("GET", base + "/apps") or [] if a.get("domain") == rh), None)
