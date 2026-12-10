@@ -1,0 +1,37 @@
+name: Social profiles brand
+
+# Shortlist house brand on the social profiles we hold keys for (decision 168; pipeline/social_brand.py).
+# "check" is read-only. Every other action changes a public profile: run it only after the owner's yes on that preview.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'check (read-only) or one change'
+        type: choice
+        options: [check, facebook_picture, facebook_cover, whatsapp_picture]
+        default: check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-brand
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_PAGE_TOKEN_SHORTLIST: ${{ secrets.META_PAGE_TOKEN_SHORTLIST }}
+      META_PAGE_ID_SHORTLIST: ${{ secrets.META_PAGE_ID_SHORTLIST }}
+      ERP_WHATSAPP_TOKEN: ${{ secrets.ERP_WHATSAPP_TOKEN }}
+      ERP_WHATSAPP_PHONE_ID: ${{ secrets.ERP_WHATSAPP_PHONE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q requests pillow
+      - run: python pipeline/social_brand.py "${{ inputs.action }}" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

@@ -43,3 +43,8 @@ English; one takeaway; no hype; UAE-safe (`channels/shortlist/bible.md`).
 - Website `sites/shortlist/` (done, live on shortlist.ae, decision 160).
 - Still on the old navy/gold Bodoni look until moved: reels (`render/`, `channels/shortlist/look.json`), static ads,
   the Desk.
+
+## Social profiles and app icons
+`social/` holds the profile picture, covers and banners per platform, `logo/shortlist-icon-round.svg` the round S. for
+circle crops, `logo/favicon.ico` (16/32/48) and 128/192/maskable-512 icons. Rebuild: `node scripts/brand_social.mjs`.
+How they go live: `social/README.md` (decision 168).

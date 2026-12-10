@@ -16,7 +16,10 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
     <link rel="canonical" href={new URL(path, Astro.site)} />
     <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="icon" href="/brand/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={full} />
@@ -29,7 +32,8 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Shortlist. UAE business setup, structuring and succession" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="twitter:image" content={new URL("/brand/og.png", Astro.site)} />
+    <meta name="theme-color" content="#C8001E" />
     <script is:inline>document.documentElement.classList.add("js")</script>
     {import.meta.env.PUBLIC_NOINDEX && <meta name="robots" content="noindex, nofollow" />}
   </head>

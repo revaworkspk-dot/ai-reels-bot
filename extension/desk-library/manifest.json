@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Desk Library",
   "short_name": "Desk Library",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Sends photos you download from Envato Elements or Wikimedia Commons (or any image, by right-click) to your company's Desk photo library, with the licence noted.",
   "homepage_url": "https://shortlist.ae",
   "permissions": [

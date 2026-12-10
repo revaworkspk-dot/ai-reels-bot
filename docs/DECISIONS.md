@@ -710,3 +710,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     any kind - a new AI picture, a real photo, a logo, a page or a designed graphic. The checker's notes are kept with the
     storyboard's state (`notes` in `state/<ch>/boards/<board>.json`), and the Desk's Redo sends the shot's note too. A shot
     the checker passed gets the plain Redo above.
+168. **The Shortlist S. icon everywhere, and the house brand on the social profiles** (owner, 2026-12-10: "push favicons
+    etc and also push new logo and branding to social if possible through our api connections"; quiz: the Desk and its
+    extension use the Shortlist S. icon too, though the Desk also serves ATC). shortlist.ae gets a real favicon.ico
+    (16/32/48 inside; it was a 32 px PNG renamed), a 16 px PNG, `site.webmanifest` with 192/512 and a round maskable 512
+    icon, theme-color #C8001E and a twitter:image. The Desk (`erp/public`, also its client upload page) gets favicon +
+    apple-touch-icon; the Desk Library extension (1.2.1) the S. icon and red accent instead of the navy/gold picture.
+    Social files in `brand/shortlist/social/` (made by `scripts/brand_social.mjs`; round S. for circle crops, white
+    leader-page banners with the tab inside each platform's safe area). Changes through our keys only by the workflow
+    `social-brand.yml` (`pipeline/social_brand.py`): `check` is read-only; `facebook_picture`, `facebook_cover` and
+    `whatsapp_picture` each run only after the owner's yes on that preview. Instagram (no API for the profile picture),
+    YouTube (no keys; no API for the picture) and LinkedIn (no connection) are by hand: steps in the social README.
