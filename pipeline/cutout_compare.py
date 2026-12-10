@@ -15,7 +15,7 @@ import requests
 from PIL import Image, ImageDraw
 
 from pipeline import vision
-from pipeline.real_assets import UA, cutout, cutout_guided
+from pipeline.real_assets import UA, cutout, cutout_from_masks, guided_masks
 
 ROOT = Path(__file__).resolve().parent.parent
 MEDIA = os.environ.get("R2_PUBLIC_BASE", "https://media.reva-works.com")
@@ -67,14 +67,17 @@ def main(ids: list[str]) -> int:
         old, clean = cutout(r.content, WORK / f"lib-{i}-now")
         cols.append(("now (rembg isnet)", old if clean else WORK / f"lib-{i}-now_try.png"))
         if box:
+            log("  masks: SAM and BiRefNet (each once)")
+            try:
+                masks = guided_masks(r.content, box)
+            except Exception as e:  # noqa: BLE001
+                log(f"  masks failed ({type(e).__name__}: {str(e)[:120]})")
+                masks = None
             for how in ("sam", "birefnet", "sam+birefnet"):
-                log(f"  cutting: {how}")
-                try:
-                    p, st = cutout_guided(r.content, WORK / f"lib-{i}-{how.replace('+', '_')}", box, how)
+                p = None
+                if masks:
+                    p, st = cutout_from_masks(masks, WORK / f"lib-{i}-{how.replace('+', '_')}", how)
                     log(f"  {how}: {st}")
-                except Exception as e:  # noqa: BLE001
-                    log(f"  {how}: failed ({type(e).__name__}: {str(e)[:120]})")
-                    p = None
                 cols.append((how, p))
         tiles = []
         for name, p in cols:

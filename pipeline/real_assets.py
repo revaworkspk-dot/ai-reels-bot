@@ -624,11 +624,11 @@ def cutout(data: bytes, out: Path, model: str = "isnet-general-use") -> tuple[Pa
     return p, False
 
 
-def cutout_guided(data: bytes, out: Path, box: dict, how: str = "sam+birefnet") -> tuple[Path | None, dict]:
-    """A cut-out of ONE subject inside a box (0-1 fractions, from vision.subject_box) - decision 144.
-    how: "sam" (Segment Anything, told the box: picks the right object, soft edges), "birefnet" (BiRefNet on the box only,
-    outside erased: sharp edges, may keep neighbours inside the box), "sam+birefnet" (SAM decides which pixels belong to the
-    subject, BiRefNet draws the edge inside SAM's area). Returns (png or None, stats)."""
+def guided_masks(data: bytes, box: dict, which: tuple[str, ...] = ("sam", "birefnet")) -> dict:
+    """The two masks for one subject inside a box (0-1 fractions, from vision.subject_box) - decision 144. Each model runs
+    once (running them again in one job ran a GitHub runner out of memory). "sam": Segment Anything told the box (which
+    object). "birefnet": BiRefNet on the box only (sharp edges). Arrays are 0-1, full photo size."""
+    import gc
     import numpy as np
     from PIL import Image
     from rembg import remove
@@ -637,37 +637,53 @@ def cutout_guided(data: bytes, out: Path, box: dict, how: str = "sam+birefnet") 
     bx = [round(box["x0"] * W), round(box["y0"] * H), round(box["x1"] * W), round(box["y1"] * H)]
     pad = round(0.04 * max(bx[2] - bx[0], bx[3] - bx[1]))
     crop = [max(0, bx[0] - pad), max(0, bx[1] - pad), min(W, bx[2] + pad), min(H, bx[3] + pad)]
-    inside = np.zeros((H, W), np.float32)
-    inside[crop[1]:crop[3], crop[0]:crop[2]] = 1
-    alpha = None
-    if "sam" in how:
+    out = {"im": im, "box": bx, "crop": crop}
+    if "sam" in which:
         cx, cy = (bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2
         m = remove(im, session=_session("sam"), only_mask=True,
                    sam_prompt=[{"type": "rectangle", "data": bx, "label": 1}, {"type": "point", "data": [cx, cy], "label": 1}])
-        sam = np.asarray(m.convert("L").resize((W, H)), np.float32) / 255
-        alpha = sam
-    if "birefnet" in how:
+        out["sam"] = np.asarray(m.convert("L").resize((W, H)), np.float32) / 255
+        gc.collect()
+    if "birefnet" in which:
         part = im.crop(crop)
         bm = remove(part, session=_session("birefnet-general"), only_mask=True).convert("L").resize(part.size)
         bir = np.zeros((H, W), np.float32)
         bir[crop[1]:crop[3], crop[0]:crop[2]] = np.asarray(bm, np.float32) / 255
-        if alpha is None:
-            alpha = bir * inside
-        else:  # SAM's area, grown a little so BiRefNet's finer edge can sit just outside it
-            import cv2  # PIL's MaxFilter on a full-size photo takes many minutes; OpenCV's dilate takes milliseconds
-            grown = cv2.dilate(alpha, np.ones((15, 15), np.uint8))
-            alpha = np.where(alpha > 0.5, np.maximum(bir, alpha * 0.9), bir * grown)
+        out["birefnet"] = bir
+        gc.collect()
+    return out
+
+
+def cutout_from_masks(masks: dict, out: Path, how: str = "sam+birefnet") -> tuple[Path | None, dict]:
+    """how: "sam" (the right object, soft edges), "birefnet" (sharp edges, may keep neighbours inside the box),
+    "sam+birefnet" (SAM decides which pixels belong to the subject, BiRefNet draws the edge inside SAM's area)."""
+    import numpy as np
+    from PIL import Image
+    im, bx = masks["im"], masks["box"]
+    if how == "sam":
+        alpha = masks["sam"]
+    elif how == "birefnet":
+        alpha = masks["birefnet"]
+    else:
+        import cv2  # PIL's MaxFilter on a full-size photo takes many minutes; OpenCV's dilate takes milliseconds
+        sam, bir = masks["sam"], masks["birefnet"]
+        grown = cv2.dilate(sam, np.ones((15, 15), np.uint8))
+        alpha = np.where(sam > 0.5, np.maximum(bir, sam * 0.9), bir * grown)
     a = (np.clip(alpha, 0, 1) * 255).astype("uint8")
+    stats = {"how": how, "box": bx, "solid": round(float((a > 200).mean()), 3)}
+    bbox = Image.fromarray(a).point(lambda v: 255 if v > 30 else 0).getbbox()
+    if not bbox or stats["solid"] < 0.01:
+        return None, stats
     rgba = im.copy()
     rgba.putalpha(Image.fromarray(a))
-    solid = float((a > 200).mean())
-    stats = {"how": how, "box": bx, "solid": round(solid, 3)}
-    bbox = Image.fromarray(a).point(lambda v: 255 if v > 30 else 0).getbbox()
-    if not bbox or solid < 0.01:
-        return None, stats
     p = out.with_suffix(".png")
     rgba.crop(bbox).save(p)
     return p, stats
+
+
+def cutout_guided(data: bytes, out: Path, box: dict, how: str = "sam+birefnet") -> tuple[Path | None, dict]:
+    """One guided cut-out (see guided_masks / cutout_from_masks)."""
+    return cutout_from_masks(guided_masks(data, box, tuple(how.split("+"))), out, how)
 
 
 _SESSIONS: dict = {}
