@@ -423,6 +423,71 @@
    "used_in": [
     "48610465893"
    ]
+  },
+  {
+   "id": "0bfd4dd523f9",
+   "kind": "image",
+   "path": "library/shared/image/0bfd4dd523f9.png",
+   "text": "Early morning in a modern Gulf financial district, shot through three layers of reflecting glass towers: deep inside, one woman in a dark blazer stands clearly at an office window holding a coffee, sharply in focus while the reflections around her blur. Soft natural light, candid, true-to-life colour. | for: Why regulators ask - They want to see who stands behind a company, however many layers sit in between. Clear ownership supports compliance and smoother banking. | shows: Woman in navy blazer with coffee behind reflective tower glass",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48617817026",
+   "used_in": [
+    "48617817026"
+   ]
+  },
+  {
+   "id": "382f2f66c2cc",
+   "kind": "image",
+   "path": "library/shared/image/382f2f66c2cc.png",
+   "text": "Early morning in a quiet modern Gulf trading district: a woman in her forties, sleeves rolled up, lifts the metal shutter of her own small import shop by hand, a heavy ring of keys in her other hand. Low golden sidelight, empty street, candid, true-to-life colour, no signage visible. | for: What is a UBO? - The real person who ultimately owns or controls a company. Not a holding company or a nominee. A natural person, with a name. | shows: Woman lifting import shop shutter holding key ring, quiet Gulf street",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48617817026",
+   "used_in": [
+    "48617817026"
+   ]
+  },
+  {
+   "id": "152d64714976",
+   "kind": "image",
+   "path": "library/shared/image/152d64714976.png",
+   "text": "Close-up of a founder's hands at a shaded balcony table, holding two thick document folders side by side, one slim and blue, one bulky and grey with many coloured tabs. Their pages are visibly different but unreadable. Behind them, out of focus, a generic modern Gulf waterfront business district glows in soft late-afternoon light. | for: Where they differ - Each registrar sets its own forms, filing steps and timelines. Do not assume one free zone's process applies to the other. | shows: Hands hold blue and tabbed grey folders, balcony, waterfront towers",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48617817026",
+   "used_in": [
+    "48617817026"
+   ]
+  },
+  {
+   "id": "c832e1889003",
+   "kind": "image",
+   "path": "library/shared/image/c832e1889003.png",
+   "text": "Close-up from just above a home desk by a sunlit window in a modern Gulf apartment: a founder's hand lays a closed passport on a thin stack of out-of-focus company papers, a fountain pen beside them. Soft morning light, warm true colour, shallow depth of field, a hazy city of mid-rise towers blurred beyond the glass. | for: UBO in plain English | shows: Passport cover reads garbled \"PAXSPORT\" instead of PASSPORT",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48617817026",
+   "used_in": [
+    "48617817026"
+   ]
+  },
+  {
+   "id": "9192d3a7dce0",
+   "kind": "image",
+   "path": "library/shared/image/9192d3a7dce0.png",
+   "text": "Overhead view of a wooden desk by a sunlit window in a modern Gulf apartment: three passports stacked neatly beside matching manila folders, each with a paper clip, a hand-drawn ownership tree sketched in pencil on blank paper, a woman's hand aligning the folder edges, morning shadows across the desk. | for: What to prepare early - Identity documents for each owner, a clear ownership chart, and a note of who holds control. Keep them consistent across every file. | shows: Woman aligning folders, passports, handwritten ownership tree on sunlit desk",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48617817026",
+   "used_in": [
+    "48617817026"
+   ]
   }
  ]
 }
