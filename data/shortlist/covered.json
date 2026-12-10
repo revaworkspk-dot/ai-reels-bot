@@ -7,5 +7,14 @@
     "hook_style": "specific_number",
     "caption_style": null,
     "series": "SETUP IN 60 SECONDS"
+  },
+  {
+    "title": "The substance reports stopped. The substance test didn't.",
+    "pillar": "wealth_structuring",
+    "date": "2026-12-10",
+    "format": "myth_reality",
+    "hook_style": "common_mistake",
+    "caption_style": null,
+    "series": "TAX TRUTH"
   }
 ]
