@@ -29,7 +29,7 @@ if str(ROOT) not in sys.path:
 INDEX = ROOT / "data" / "library.json"
 NEW = ROOT / "work" / "library_new.json"  # this run's additions + uses, merged into INDEX by the workflow
 MEDIA = os.environ.get("R2_PUBLIC_BASE", "https://media.reva-works.com")
-SHARED_KINDS = {"photo", "music"}  # any channel may reuse these; "image" (AI) stays in its own channel + look
+SHARED_KINDS = {"photo", "music", "video"}  # video: people's own clips from the Desk Library (decision 165)  # any channel may reuse these; "image" (AI) stays in its own channel + look
 
 STOP = set("a an the of in on at to for and or with without from by into over under is are was were be this that "
            "it its as your you our their his her them they we photo image picture realistic editorial vertical "

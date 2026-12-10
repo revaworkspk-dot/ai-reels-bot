@@ -32,6 +32,9 @@ INDEX = ROOT / "data" / "library.json"
 CHANGES = Path(os.environ.get("LIB_CHANGES") or ROOT / "work" / "library_desk.json")
 WORK = ROOT / "work" / "library_sync"
 PREFIX = "library/shared/photo"
+VPREFIX = "library/shared/video"  # decision 165: people's videos, a light 1080p copy without sound + a still
+VIDEO_HOOK = HOOK.replace("/hooks/library", "/hooks/library-video")
+MAX_VIDEO_SECONDS = 60
 UA = {"User-Agent": "ai-reels-bot/0.2 (https://github.com/revaworkspk-dot/ai-reels-bot; photo library) python-requests"}
 MAX_SIDE = 3000
 
@@ -150,22 +153,22 @@ def _r2() -> bool:
     return all(os.environ.get(k) for k in ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"))
 
 
-def r2_put(f: Path) -> str | None:
+def r2_put(f: Path, prefix: str = PREFIX) -> str | None:
     if not _r2():
         return None
-    up = subprocess.run(["scripts/publish-to-r2.sh", PREFIX, str(f)], cwd=ROOT, check=False, capture_output=True, text=True,
+    up = subprocess.run(["scripts/publish-to-r2.sh", prefix, str(f)], cwd=ROOT, check=False, capture_output=True, text=True,
                         env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"})
-    url = f"{MEDIA}/{PREFIX}/{f.name}"
+    url = f"{MEDIA}/{prefix}/{f.name}"
     return url if up.returncode == 0 and url in up.stdout else None
 
 
-def r2_rm(names: list[str]) -> None:
+def r2_rm(names: list[str], prefix: str = PREFIX) -> None:
     if not _r2():
         return
     env = {**os.environ, "AWS_ACCESS_KEY_ID": os.environ["R2_ACCESS_KEY_ID"], "AWS_SECRET_ACCESS_KEY": os.environ["R2_SECRET_ACCESS_KEY"],
            "AWS_DEFAULT_REGION": "auto", "AWS_REQUEST_CHECKSUM_CALCULATION": "when_required"}
     for n in names:
-        subprocess.run(["aws", "s3", "rm", f"s3://{os.environ.get('R2_BUCKET', 'ai-reels-media')}/{PREFIX}/{n}", "--only-show-errors",
+        subprocess.run(["aws", "s3", "rm", f"s3://{os.environ.get('R2_BUCKET', 'ai-reels-media')}/{prefix}/{n}", "--only-show-errors",
                         "--endpoint-url", f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com"], env=env, check=False)
 
 
@@ -190,8 +193,126 @@ def fetch(p: dict) -> bytes:
     return r.content
 
 
+# ---------------------------------------------------------------- one video (decision 165)
+def fetch_video(p: dict, out: Path) -> Path:
+    """The person's original, streamed from the Desk's own bucket (desk-media) through /hooks/library-video."""
+    import requests
+    with requests.post(VIDEO_HOOK, json={"id": p["id"]}, headers={"Authorization": f"Bearer {_oidc()}"}, timeout=300, stream=True) as r:
+        if r.status_code != 200:
+            raise RuntimeError(f"the Desk answered {r.status_code} for the video")
+        with out.open("wb") as f:
+            for chunk in r.iter_content(1 << 20):
+                f.write(chunk)
+    return out
+
+
+def probe(path: Path) -> dict:
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:stream_tags=rotate:format=duration",
+                          "-of", "json", str(path)], capture_output=True, text=True, check=False)
+    try:
+        j = json.loads(out.stdout or "{}")
+        st = (j.get("streams") or [{}])[0]
+        w, h = int(st.get("width") or 0), int(st.get("height") or 0)
+        if str((st.get("tags") or {}).get("rotate", "0")) in ("90", "270", "-90"):
+            w, h = h, w
+        return {"width": w, "height": h, "duration": float((j.get("format") or {}).get("duration") or 0)}
+    except (ValueError, IndexError, TypeError):
+        return {"width": 0, "height": 0, "duration": 0.0}
+
+
+def video_copy(src: Path, out: Path) -> None:
+    """The light copy reels use: longest side 1920, H.264, no sound (reels have their own voice and music), web-ready, at most a minute."""
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-t", str(MAX_VIDEO_SECONDS), "-an", "-vf",
+           "scale='if(gt(iw,ih),min(1920,iw),-2)':'if(gt(iw,ih),-2,min(1920,ih))',fps=30,format=yuv420p",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-movflags", "+faststart", str(out)]
+    if subprocess.run(cmd, check=False).returncode != 0 or not out.exists():
+        raise RuntimeError("The bot could not read this video. Try exporting it again as MP4 (H.264).")
+
+
+def video_stills(src: Path, duration: float, out: Path) -> tuple[Path, Path]:
+    """A still for the screen (one second in) and a strip of three stills for Claude's look and the face count."""
+    from PIL import Image
+    times = [max(0.0, min(duration - 0.1, t)) for t in (duration * 0.15, duration * 0.5, duration * 0.85)] if duration > 1 else [0.0]
+    frames = []
+    for i, t in enumerate(times):
+        f = out.with_name(f"{out.stem}-f{i}.jpg")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.2f}", "-i", str(src), "-frames:v", "1", "-q:v", "3", str(f)], check=False)
+        if f.exists():
+            frames.append(Image.open(f).convert("RGB"))
+    if not frames:
+        raise RuntimeError("The bot could not take a still from this video.")
+    poster = out.with_suffix(".jpg")
+    frames[len(frames) // 2].save(poster, "JPEG", quality=88)
+    h = 720
+    strip = [im.resize((round(im.width * h / im.height), h)) for im in frames]
+    sheet = Image.new("RGB", (sum(im.width for im in strip) + 20 * (len(strip) - 1), h), "white")
+    x = 0
+    for im in strip:
+        sheet.paste(im, (x, 0))
+        x += im.width + 20
+    look_at = out.with_name(f"{out.stem}-look.jpg")
+    sheet.save(look_at, "JPEG", quality=88)
+    return poster, look_at
+
+
+def video_entry(p: dict, duration: float, w: int, h: int) -> dict:
+    e = entry(p, None)
+    e.update(kind="video", path=f"{VPREFIX}/lib-{p['id']}.mp4", poster=f"{VPREFIX}/lib-{p['id']}.jpg", duration=round(duration, 1),
+             landscape=w > h, ads_ok=False)  # videos are for reels only
+    return e
+
+
+def handle_video(p: dict, changes: dict) -> dict:
+    pid, name = p["id"], f"lib-{p['id']}"
+    report = {"media_url": p.get("media_url"), "in_library": False}
+    gone = [f"{name}.mp4", f"{name}.jpg"]
+    if p.get("removed"):
+        changes["drop"].append(name)
+        r2_rm(gone, VPREFIX)
+        return {**report, "media_url": None, "poster_url": None}
+    usable = bool(p.get("usable"))
+    if p.get("tagged") and (not usable or p.get("media_url")):  # nothing new to make
+        if not usable and (p.get("in_library") or p.get("media_url")):
+            changes["drop"].append(name)
+            r2_rm(gone, VPREFIX)
+            return {**report, "media_url": None, "poster_url": None}
+        if usable:
+            changes["put"].append(video_entry(p, float(p.get("duration") or 0), int(p.get("width") or 0), int(p.get("height") or 0)))
+            return {**report, "in_library": True}
+        return report
+    WORK.mkdir(parents=True, exist_ok=True)
+    orig = fetch_video(p, WORK / f"{name}-orig")
+    light = WORK / f"{name}.mp4"
+    video_copy(orig, light)
+    info = probe(light)
+    poster, look_at = video_stills(light, info["duration"], WORK / name)
+    orig.unlink(missing_ok=True)
+    if info["duration"] < 1.5:
+        raise RuntimeError("The video is shorter than 1.5 seconds: too short for a reel shot.")
+    if not p.get("tagged"):
+        try:
+            seen = look(look_at, {**p, "notes": ((p.get("notes") or "") + " (three stills from one video clip)").strip()})
+        except Exception as e:  # noqa: BLE001
+            print(f"  video {pid}: AI look unavailable ({type(e).__name__})")
+            seen = {"title": "", "tags": [], "about": "", "people": 0, "logo": False}
+        seen["people"] = max(seen["people"], faces(look_at))
+        ans = desk("tagged", id=pid, width=info["width"], height=info["height"], **seen)
+        usable, p = bool(ans.get("usable")), {**p, **(ans.get("photo") or {})}
+        print(f"  video {pid}: tagged, {info['duration']:.1f}s, {seen['people']} person(s), usable {usable}")
+    if not usable:
+        return {**report, "duration": info["duration"]}
+    report["media_url"] = r2_put(light, VPREFIX)
+    report["poster_url"] = r2_put(poster, VPREFIX)
+    if not report["media_url"] or not report["poster_url"]:
+        raise RuntimeError("upload to the media store failed")
+    changes["put"].append(video_entry(p, info["duration"], info["width"], info["height"]))
+    return {**report, "duration": info["duration"], "in_library": True}
+
+
 def handle(p: dict, changes: dict) -> dict:
     """Returns the 'done' report for the Desk."""
+    if p.get("kind") == "video":
+        return handle_video(p, changes)
     pid, name = p["id"], f"lib-{p['id']}"
     report = {"media_url": p.get("media_url"), "cut_url": p.get("cut_url"), "in_library": False}
     if p.get("removed"):

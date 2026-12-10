@@ -36,6 +36,7 @@ jobs:
           node-version: 22
       - run: npm install -g @anthropic-ai/claude-code
       - run: pip install -q -r pipeline/requirements.txt pillow numpy opencv-python-headless "rembg[cpu]==2.0.59"
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)  # library videos (decision 165)
       - name: Find photos to download, then tag, cut out and share the waiting photos
         run: python pipeline/library_sync.py
       - name: Update the shared library index

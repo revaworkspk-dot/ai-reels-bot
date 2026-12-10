@@ -10,7 +10,7 @@ const boss = () => can("owner", "manager");
 const img = (src, alt = "") => (src ? $("img", { src, alt, loading: "lazy", referrerPolicy: "no-referrer", decoding: "async" }) : $("div", { className: "mk-noimg", textContent: "No preview" }));
 const select = (name, opts, value) => $("select", { name }, ...Object.entries(opts).map(([v, t]) => $("option", { value: v, textContent: t, selected: v === (value ?? "") })));
 const field = (text, input, hint) => $("label", {}, text, input, hint && $("small", { textContent: hint }));
-const state_ = (p) => (p.status === "failed" ? tag("Bot could not use it", "late") : p.ads_ok ? tag("Ready for ads and reels", "green") : p.usable ? tag("Reels and posts only", "navy") : p.status === "new" && p.people == null ? tag("Waiting for the bot", "gold") : tag("Not for ads yet", "gold"));
+const state_ = (p) => (p.status === "failed" ? tag("Bot could not use it", "late") : p.kind === "video" ? (p.usable && p.status === "ready" ? tag("Ready for reels", "green") : p.usable ? tag("Being prepared", "gold") : p.people == null ? tag("Waiting for the bot", "gold") : tag("Not usable yet", "gold")) : p.ads_ok ? tag("Ready for ads and reels", "green") : p.usable ? tag("Reels and posts only", "navy") : p.status === "new" && p.people == null ? tag("Waiting for the bot", "gold") : tag("Not for ads yet", "gold"));
 
 /** The rights questions, shared by Add and Change. Returns { nodes, read() }. */
 function rightsForm(p = {}) {
@@ -33,19 +33,32 @@ function rightsForm(p = {}) {
 
 function entityPick() { return state.me.entities.length > 1 ? select("entity", Object.fromEntries(state.me.entities.map((e) => [e, ENTITY[e]])), state.entity || state.me.entities[0]) : null; }
 
+/** A video goes straight to the Desk's video store (decision 165), then into the library like a photo. */
+const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"], MAX_VIDEO = 95 * 1024 * 1024;
+async function sendVideo(f, base) {
+  if (!VIDEO_TYPES.includes(f.type)) throw new Error(`${f.name}: videos must be MP4, MOV or WebM`);
+  if (f.size > MAX_VIDEO) throw new Error(`${f.name} is ${Math.round(f.size / 1048576)} MB: videos can be up to 95 MB. Shorten or compress it first.`);
+  const r = await fetch("/api/library-video", { method: "POST", headers: { "content-type": f.type, "x-file-name": encodeURIComponent(f.name) }, body: f });
+  const d = await r.json().catch(() => ({ error: "The upload failed." }));
+  if (!r.ok) throw new Error(d.error || "The upload failed.");
+  await api("POST", "marketing-library", { ...base, cutout: false, video_key: d.video_key });
+}
 function addPhotos() {
-  const files = $("input", { type: "file", multiple: true, accept: "image/jpeg,image/png,image/webp" }), link = $("input", { type: "url", placeholder: "https://... a direct link to the photo" });
+  const files = $("input", { type: "file", multiple: true, accept: "image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" }), link = $("input", { type: "url", placeholder: "https://... a direct link to the photo" });
   const title = $("input", { placeholder: "Optional: the AI names it otherwise" }), tags = $("input", { placeholder: "e.g. difc, gate, skyline (the AI adds more)" }), ent = entityPick(), r = rightsForm(), sent = new Set();
-  dialog("Add photos", [field("Photos from your phone or computer", files, "JPG, PNG or WebP. Large photos are shrunk to 3,000 pixels before sending."), field("Or a link to a photo", link),
+  dialog("Add photos and videos", [field("Photos or videos from your phone or computer", files, "Photos: JPG, PNG or WebP (large ones are shrunk before sending). Videos: MP4, MOV or WebM up to 95 MB, used in reels."), field("Or a link to a photo", link),
     ent && field("Added for", ent, "One library for both companies: this only says who added it"), field("Title", title), field("Search words", tags), ...r.nodes,
     note("The bot then names and tags each photo, checks for people and logos, and makes the cut-out. It takes a few minutes.")],
   async () => {
     const base = { ...(await r.read()), title: title.value || undefined, tags: tags.value || undefined, entity: ent?.value || state.entity || undefined };
     if (!files.files.length && !link.value) throw new Error("Choose photos, or paste a link");
     // Photos already added stay added: pressing Add again after a problem sends only the rest (no doubles).
-    for (const f of files.files) { if (sent.has(f)) continue; const blob = await upload(await shrink(f, 3000)); await api("POST", "marketing-library", { ...base, blob_id: blob.id }); sent.add(f); }
+    for (const f of files.files) { if (sent.has(f)) continue;
+      if (f.type.startsWith("video/")) { toast(`Sending ${f.name}...`); await sendVideo(f, base); }
+      else { const blob = await upload(await shrink(f, 3000)); await api("POST", "marketing-library", { ...base, blob_id: blob.id }); }
+      sent.add(f); }
     if (link.value && !sent.has(link.value.trim())) { await api("POST", "marketing-library", { ...base, file_url: link.value.trim() }); sent.add(link.value.trim()); }
-    toast(`${sent.size} photo(s) added. The bot tags them in a few minutes.`);
+    toast(`${sent.size} added. The bot tags them in a few minutes.`);
   }, { save: "Add", wide: true });
 }
 
@@ -92,18 +105,18 @@ async function openPhoto(id) {
       note(p.logo ? "A logo is the main subject. Reels and posts may already use it (editorial). In an ad or a boosted post it can read as an endorsement or partnership." : ""),
       $("label", { className: "check" }, ok, p.people > 0 ? "I have their consent, or no one is recognisable at the size we use it" : "We may show this logo in ads: it is not an endorsement claim")],
     async () => { if (!ok.checked) throw new Error("Tick the box to confirm"); await api("POST", `marketing-library/${p.id}/clear`, { confirm: true }); }, { save: "Confirm" }); };
-  dialog(p.title || "Photo", [$("div", { className: "lib-big" }, img(p.view, p.title || "")),
+  dialog(p.title || (p.kind === "video" ? "Video" : "Photo"), [$("div", { className: "lib-big" }, p.video ? $("video", { src: p.video, poster: p.view || "", controls: true, muted: true, playsInline: true, preload: "metadata", style: "max-width:100%;max-height:60vh" }) : img(p.view, p.title || "")),
     state_(p), cutCall(p), p.blockers.length ? $("ul", { className: "lib-why" }, ...p.blockers.map((b) => $("li", { textContent: b }))) : null, p.error && note(`The bot: ${p.error}`),
     facts([["Whose", tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights])], ["Licence", p.licence], ["Credit", p.credit], ["Added for", ENTITY[p.entity]], ["What the AI sees", p.about],
       ["Search words", (p.tags || []).join(", ")], ["Notes", p.notes], ["People", p.people == null ? "not checked yet" : String(p.people)], ["Logo as the subject", p.logo ? "yes" : null],
-      ["Confirmed by", p.cleared ? "an owner or manager" : null], ["Size", p.width ? `${p.width} × ${p.height}` : null], ["Found via", label(p.source || "")], ["Added", `${when(p.created_at)}${p.added_by_name ? ` by ${p.added_by_name}` : ""}`],
+      ["Confirmed by", p.cleared ? "an owner or manager" : null], ["Kind", p.kind === "video" ? `Video${p.duration ? `, ${p.duration} seconds` : ""}: used in reels, not in ads` : null], ["Size", p.width ? `${p.width} × ${p.height}` : null], ["Found via", label(p.source || "")], ["Added", `${when(p.created_at)}${p.added_by_name ? ` by ${p.added_by_name}` : ""}`],
       ["Last bot check", p.synced_at ? when(p.synced_at) : "not yet"]]),
     $("div", { className: "a lib-acts" }, p.page_url && $("a", { href: p.page_url, target: "_blank", rel: "noopener", textContent: "Source page" }),
       p.media_url && $("a", { href: p.media_url, target: "_blank", rel: "noopener", textContent: "Full photo" }), p.cut_url && $("a", { href: p.cut_url, target: "_blank", rel: "noopener", textContent: "Cut-out" }),
       p.licence_file && $("a", { href: `/api/marketing-library/${p.id}/licence`, target: "_blank", rel: "noopener", textContent: "Licence file" })),
     $("div", { className: "a lib-acts" }, writer() && btn("Change", () => { closeDialog(); change(); }, "ghost small"),
       boss() && (p.people > 0 || !!p.logo) && !p.cleared && btn("Confirm it may be used", () => { closeDialog(); clear(); }, "gold small"),
-      writer() && !p.cutout && p.status !== "removed" && btn("Make a cut-out", act(async () => { await api("PATCH", `marketing-library/${p.id}`, { cutout: true }); closeDialog(); toast("The bot makes the cut-out in a few minutes."); }), "ghost small"),
+      writer() && !p.cutout && p.kind !== "video" && p.status !== "removed" && btn("Make a cut-out", act(async () => { await api("PATCH", `marketing-library/${p.id}`, { cutout: true }); closeDialog(); toast("The bot makes the cut-out in a few minutes."); }), "ghost small"),
       writer() && p.status === "failed" && btn("Try again", act(async () => { await api("POST", `marketing-library/${p.id}/retry`, {}); closeDialog(); }), "ghost small"),
       (boss() || p.added_by === state.me.user.id) && btn("Remove", act(async () => { if (confirm("Remove this photo? It leaves ads and reels on the next sync; reels already published keep it.")) { await api("DELETE", `marketing-library/${p.id}`); closeDialog(); } }), "no small")),
     events.length ? $("details", {}, $("summary", { textContent: "History" }), $("ul", {}, ...events.map((e) => $("li", { textContent: `${when(e.at)} · ${e.actor} · ${e.action}` })))) : null], null, { wide: true });
@@ -138,14 +151,14 @@ export async function libraryTab({ params }) {
   const show = select("show", { "": "Every photo", ads: "Ready for ads", usable: "Ready for reels and posts", blocked: "Not usable yet" }, params.show || ""); show.ariaLabel = "Show"; show.onchange = () => setParams({ show: show.value });
   const rights = select("rights", { "": "Any rights", ...RIGHTS }, params.rights || ""); rights.ariaLabel = "Rights"; rights.onchange = () => setParams({ rights: rights.value });
   if (params.id) setTimeout(() => openPhoto(params.id).catch(fail));
-  return [head("Library", $("span", { className: "inline" }, search), show, rights, writer() && btn("Ask for photos", askPhotos, "ghost"), writer() && btn("Find photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Add photos", addPhotos, "gold")),
+  return [head("Library", $("span", { className: "inline" }, search), show, rights, writer() && btn("Ask for photos", askPhotos, "ghost"), writer() && btn("Find photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Add photos or videos", addPhotos, "gold")),
     note("One library for Shortlist and ATC. Usable photos go to the reels and the static ads by themselves, as often as they fit. Only \"Source unknown\" photos and photos with recognisable people (until someone confirms) stay out. A logo as the main subject is fine in reels and posts, and stays out of ads until someone confirms."),
     r.wants?.length ? $("div", { className: "lib-wants" }, $("h3", { textContent: "Photos to download" }),
       note("Open a pick, press Download on Envato (register it to your project), and the Desk Library extension sends it to this library. No extension? Download it and use Add photos, rights Bought."),
       ...r.wants.map(wantCard)) : null,
     r.waiting ? note(`${r.waiting} photo(s) waiting for the bot (tagging, cut-outs, sharing). It takes a few minutes; open the page again to see them.`) : null,
     r.photos.length ? $("div", { className: "lib-grid" }, ...r.photos.map((p) => { const card = $("button", { type: "button", className: "mk-shot lib-card", onclick: () => openPhoto(p.id).catch(fail) },
-      img(p.view, p.title || ""), $("span", { className: "lib-cap" }, $("b", { textContent: p.title || "Untitled" }), $("span", {}, tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights]), " ", state_(p), state.me.entities.length > 1 && !state.entity ? [" ", etag(p.entity)] : null),
+      p.kind === "video" && !p.view ? $("div", { className: "mk-noimg", textContent: "Video" }) : img(p.view, p.title || ""), $("span", { className: "lib-cap" }, $("b", { textContent: `${p.kind === "video" ? "▶ " : ""}${p.title || "Untitled"}` }), $("span", {}, tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights]), " ", state_(p), state.me.entities.length > 1 && !state.entity ? [" ", etag(p.entity)] : null),
         p.cut_url ? $("small", { textContent: "Cut-out ready" }) : p.cutout && p.cut_choice === "anyway" ? $("small", { textContent: "Cut-out: used anyway, on the next run" }) : p.cutout && p.error && p.status === "ready" ? $("small", { className: "lib-bad", textContent: "Cut-out not clean: open to use it anyway" }) : p.cutout ? $("small", { textContent: "Cut-out asked for" }) : null)); return card; }))
       : note(qs ? "Nothing matches." : "No photos yet. Add your own photos, paste a link, or use Find photos to search free photos whose licence allows ads.")];
 }

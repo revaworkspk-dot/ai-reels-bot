@@ -7,7 +7,7 @@ Decision 140 (`docs/DECISIONS.md`). Code here; zip at `extension/desk-library.zi
 ## What it does
 1. **Every image and video download, from any site**, is saved in **Downloads > Desk Library** instead of the Downloads
    folder itself (owner, 10 Dec; Chrome lets an extension choose only a subfolder of Downloads). Envato zips too.
-2. When an **image** finishes, a small window opens. Videos are only filed in the folder (the Desk Library holds photos).
+2. When an **image** or a **video** (MP4, MOV or WebM up to 95 MB; reels use videos, ads do not) finishes, a small window opens. Other videos are only filed in the folder.
    - **Envato**: rights Bought, "Envato Elements subscription licence"; the licence code and project are optional.
    - **Wikimedia Commons**: rights Free licence, with the licence, author and file page read from Commons itself. A licence
      that does not allow ads and edits (NC, ND, GFDL only...) is switched to Source unknown (drafts only).

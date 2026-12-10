@@ -870,6 +870,28 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
     return None
 
 
+# ---------------------------------------------------------------- the team's own videos (decision 165)
+def library_video(query: str, out: Path, used: set | None = None, line: str = "") -> dict | None:
+    """A clip from the Desk Library (people's own or bought videos) whose words match: used before any photo, stock clip or
+    AI picture (owner, 11 Dec: video first). Clips of at least 3 seconds (a Shortlist shot runs up to 4); never twice in a reel."""
+    from pipeline import shared_library as SL
+    used = used if used is not None else set()
+    seen: set[str] = set()
+    for text in (query, line):
+        for rec in SL.find("video", text or ""):
+            if rec["id"] in seen or rec["id"] in used or float(rec.get("duration") or 0) < 3:
+                continue
+            seen.add(rec["id"])
+            p = SL.fetch(rec, out)
+            if not p:
+                continue
+            used.add(rec["id"])
+            SL.mark_used(rec)
+            print(f"  video '{query[:60]}': the team's own clip {rec['id']}")
+            return {"src": p.name, "landscape": bool(rec.get("landscape")), "source": rec.get("source", ""), "library": rec["id"]}
+    return None
+
+
 # ---------------------------------------------------------------- stock b-roll
 def broll(query: str, out: Path) -> dict | None:
     """Real stock footage: Pexels (portrait first) then Pixabay. Landscape clips get a slow pan in the template."""

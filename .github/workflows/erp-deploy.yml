@@ -113,7 +113,7 @@ jobs:
           # Our GitHub bots report to the Desk: the reels bot's cards (Marketing > Studio), the read-only Meta ads sync and the photo library sync
           # (Marketing > Ads, Library). They cannot sign in either; the Desk checks GitHub's signed identity token on every call
           # (issued to this repository, for this host).
-          for hook_path, hook_name in (("/hooks/reels", "Desk - reels bot"), ("/hooks/ads", "Desk - Meta ads sync"), ("/hooks/library", "Desk - photo library sync"), ("/hooks/posts", "Desk - Studio posts")):
+          for hook_path, hook_name in (("/hooks/reels", "Desk - reels bot"), ("/hooks/ads", "Desk - Meta ads sync"), ("/hooks/library", "Desk - photo library sync"), ("/hooks/library-video", "Desk - library video download"), ("/hooks/posts", "Desk - Studio posts")):
               try:
                   rh = HOST + hook_path
                   old_rh = next((a for a in cf("GET", base + "/apps") or [] if a.get("domain") == rh), None)
@@ -147,6 +147,15 @@ jobs:
           else
             echo "::warning::Backups are OFF: the bucket $BUCKET could not be made or seen. Switch on R2 in the Shortlist Cloudflare account and give the key 'Workers R2 Storage: Edit' (docs/go-live-keys.md, Backups)."
             echo "Backups are OFF (no R2 bucket): see docs/go-live-keys.md, Backups." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          # Library videos (decision 165): people's uploaded clips, kept in the Desk's own bucket; without it video upload is off.
+          VBUCKET=desk-media
+          npx --yes wrangler@4.169.0 r2 bucket create "$VBUCKET" >/dev/null 2>&1 || true
+          if npx --yes wrangler@4.169.0 r2 bucket list 2>/dev/null | grep -qE "(^|[^a-z0-9-])$VBUCKET([^a-z0-9-]|$)"; then
+            printf '\n[[r2_buckets]]\nbinding = "MEDIA_IN"\nbucket_name = "%s"\n' "$VBUCKET" >> wrangler.toml
+            echo "Library videos: bucket $VBUCKET connected." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Library videos are OFF: the bucket $VBUCKET could not be made or seen (same R2 permission as backups)."
           fi
           # Voice notes by WhatsApp are read with Workers AI when the key may use it; without it voice notes are not read.
           if [ -n "$WA_TOKEN" ] && npx --yes wrangler@4.169.0 ai models >/dev/null 2>&1; then

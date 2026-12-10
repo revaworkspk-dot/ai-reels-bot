@@ -680,3 +680,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     approved carousel with no slides). Approving a carousel with no pictures is refused ("Make the slides first"). A
     carousel already approved without pictures shows a note and Make the slides again; making them sends it back to
     draft, so the owner approves the finished slides (an approval always covers what goes out).
+165. **Videos in the Desk Library, used first in reels** (owner, 2026-12-11: "when do new downloads in the library folder
+    show up ... I added some videos and photos"; quiz: "Smaller first", "Video first"). Plan and design:
+    `docs/channels/library-video-plan.md`. Files in Downloads > Desk Library never sync by themselves: they go in through
+    Library > Add or the extension's Send window. Now Library > Add (and the extension 1.2.0) also takes **MP4, MOV and
+    WebM up to 95 MB**: the Worker streams the file into the Desk's own R2 bucket `desk-media` (binding `MEDIA_IN`, made by
+    `erp-deploy.yml`), the same rights tap applies, and `library-sync.yml` fetches it through `/hooks/library-video`
+    (GitHub's identity token), makes a light 1080p copy without sound (at most 60 s), a still and a three-still strip
+    for Claude's tags and the face count, and puts usable clips in R2 `library/shared/video/lib-<id>.mp4` + `.jpg` and
+    `data/library.json` as kind `video`. Reels (`real_assets.library_video`) use a matching clip of at least 3 s
+    **before** library or web photos, stock clips and AI pictures, never the same clip twice in a reel. Videos are for
+    reels only, never ads.

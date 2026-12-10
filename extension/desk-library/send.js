@@ -1,7 +1,7 @@
 // The send window: after an image download (any site), from the right-click menu, or by hand. Fills what it can
 // (Envato: Bought; Wikimedia Commons: licence and author from Commons itself) and sends the photo to the Desk.
-import { settings, itemPage, niceTitle, hostOf, sourceOf, commonsTitle, commonsInfo, licenceOk } from "./common.js";
-import { me, uploadFile, addPhoto, prepare, NotSignedIn } from "./desk.js";
+import { settings, itemPage, niceTitle, hostOf, sourceOf, commonsTitle, commonsInfo, licenceOk, VIDEO_TYPES, MAX_VIDEO } from "./common.js";
+import { me, uploadFile, uploadVideo, addPhoto, prepare, NotSignedIn } from "./desk.js";
 import { isZip, zipImages } from "./zip.js";
 
 const $ = (id) => document.getElementById(id);
@@ -17,14 +17,17 @@ async function toFiles(blob, name) {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   if (isZip(bytes)) return zipImages(bytes);
   const ext = name.split(".").pop().toLowerCase();
-  const type = blob.type && blob.type !== "application/octet-stream" ? blob.type : { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml" }[ext] || "";
-  return type.startsWith("image/") ? [new File([bytes], name, { type })] : [];
+  const type = blob.type && blob.type !== "application/octet-stream" ? blob.type : { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml", ...VIDEO_TYPES }[ext] || "";
+  if (type.startsWith("video/") && !Object.values(VIDEO_TYPES).includes(type)) return [];
+  if (type.startsWith("video/") && bytes.length > MAX_VIDEO) throw new Error(`This video is ${Math.round(bytes.length / 1048576)} MB: the Desk takes videos up to 95 MB. Shorten or compress it, then add it in the Desk.`);
+  return type.startsWith("image/") || type.startsWith("video/") ? [new File([bytes], name, { type })] : [];
 }
 function show(list) {
   files = list;
-  $("preview").replaceChildren(...list.map((f) => Object.assign(document.createElement("img"), { src: URL.createObjectURL(f), alt: f.name })));
+  $("preview").replaceChildren(...list.map((f) => f.type.startsWith("video/") ? Object.assign(document.createElement("video"), { src: URL.createObjectURL(f), muted: true, controls: true, style: "max-width:100%" })
+    : Object.assign(document.createElement("img"), { src: URL.createObjectURL(f), alt: f.name })));
   $("send").disabled = !list.length;
-  if (!list.length) say("No photo in this download. Only photos go to the library.", "bad");
+  if (!list.length) say("No photo or video the Desk takes in this download (photos, or MP4, MOV and WebM videos).", "bad");
 }
 async function readRemote(allowed, name) {
   if (!(await allowed)) throw new Error("no permission");
@@ -104,13 +107,14 @@ $("send").onclick = async () => {
     let n = 0;
     for (const f of files) {
       say(`Sending ${n + 1} of ${files.length}...`);
-      const blob = await uploadFile(s.desk, await prepare(f));
-      await addPhoto(s.desk, { ...body, blob_id: blob.id, title: (files.length > 1 ? `${$("title").value} ${n + 1}` : $("title").value).trim() || undefined });
+      const title = (files.length > 1 ? `${$("title").value} ${n + 1}` : $("title").value).trim() || undefined;
+      if (f.type.startsWith("video/")) await addPhoto(s.desk, { ...body, cutout: false, video_key: await uploadVideo(s.desk, f), title }); // decision 165
+      else await addPhoto(s.desk, { ...body, blob_id: (await uploadFile(s.desk, await prepare(f))).id, title });
       n++;
     }
     const sent = [{ at: Date.now(), title: $("title").value || files[0].name, n, page }, ...s.sent].slice(0, 15);
     await chrome.storage.local.set({ sent });
-    say(`Sent ${n} photo${n > 1 ? "s" : ""} to the Desk Library. The bot tags ${n > 1 ? "them" : "it"} in a few minutes.`, "ok");
+    say(`Sent ${n} file${n > 1 ? "s" : ""} to the Desk Library. The bot tags ${n > 1 ? "them" : "it"} in a few minutes.`, "ok");
     b.textContent = "Done"; $("skip").textContent = "Close";
     setTimeout(() => window.close(), 2500);
   } catch (e) {

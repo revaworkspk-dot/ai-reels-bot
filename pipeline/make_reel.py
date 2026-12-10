@@ -358,6 +358,9 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                         res = {"src": la["src"], "srcB": lb["src"]}
                 elif kind == "website" and b.get("url"):
                     res = page_shot(b, i, out, browser, script, used_photos)
+                elif kind in ("photo", "broll") and (vid := R.library_video(b.get("query") or se.TAG.sub("", b.get("text", "")), out, used_photos,
+                                                                           line=se.TAG.sub("", b.get("text", "")))):
+                    res, b["shot"] = vid, "broll"  # the team's own clip first (decision 165)
                 elif kind == "photo" and (b.get("query") or b.get("text")):
                     res = R.real_photo(b.get("query") or se.TAG.sub("", b["text"]), b.get("domain", ""), out, used=used_photos,
                                        line=se.TAG.sub("", b.get("text", "")))
@@ -380,6 +383,10 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     res = {}  # drawn by the renderer - no picture needed
                 if res is None and kind in ("logo", "logo_vs"):
                     res = logo_fallback(b, i, out)  # real photos of the brands; else their names, joined as the line says
+                elif res is None and kind not in ("stat", "checklist", "steps", "compare", "document", "hook") and \
+                        (vid := R.library_video(b.get("query") or se.TAG.sub("", b.get("text", "")), out, used_photos, line=se.TAG.sub("", b.get("text", "")))):
+                    res, b["shot"] = vid, "broll"  # before an AI picture (decision 165)
+                    b["_fallback"] = f"{kind} not available - used the team's own video"
                 elif res is None and kind not in ("stat", "checklist", "steps", "compare", "document"):
                     prompt = b.get("visual_prompt") or f"cinematic visual metaphor for: {se.TAG.sub('', b['text'])}"
                     if kind != "hook" or b.get("visual_prompt"):

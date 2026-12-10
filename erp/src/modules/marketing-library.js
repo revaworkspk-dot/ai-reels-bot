@@ -7,6 +7,9 @@
 const RIGHTS = ["own", "bought", "free", "unknown"];
 export const RIGHTS_LABEL = { own: "My own photo", bought: "Bought (licence attached)", free: "Free licence", unknown: "Source unknown" };
 const IMAGE = ["image/jpeg", "image/png", "image/webp"];
+/** Videos (decision 165): streamed by the Worker straight into the Desk's own bucket desk-media (binding MEDIA_IN), at most 95 MB. */
+export const VIDEO = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
+export const MAX_VIDEO = 95 * 1024 * 1024;
 const clip = (v, n) => (v == null ? null : String(v).replace(/\s+/g, " ").trim().slice(0, n) || null);
 const marks = (a) => a.map(() => "?").join(",") || "''";
 const tagList = (v) => [...new Set((Array.isArray(v) ? v : String(v ?? "").split(/[,;\n]/)).map((t) => String(t).toLowerCase().replace(/[^\p{L}\p{N} &'-]/gu, "").trim().slice(0, 40)).filter(Boolean))].slice(0, 30);
@@ -49,14 +52,17 @@ CREATE TABLE IF NOT EXISTS mkt_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, ent
 CREATE INDEX IF NOT EXISTS mkt_photos_sync ON mkt_photos (sync, id);
 CREATE TABLE IF NOT EXISTS mkt_photo_wants (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, subject TEXT NOT NULL, purpose TEXT, status TEXT NOT NULL DEFAULT 'searching',
   picks TEXT, error TEXT, asked_by INTEGER, asked_via TEXT, created_at TEXT, updated_at TEXT);
-CREATE INDEX IF NOT EXISTS mkt_photo_wants_status ON mkt_photo_wants (status, id);`;
-export const LIBRARY_TABLES = ["mkt_photos", "mkt_photo_wants"];
+CREATE INDEX IF NOT EXISTS mkt_photo_wants_status ON mkt_photo_wants (status, id);
+CREATE TABLE IF NOT EXISTS mkt_video_in (key TEXT PRIMARY KEY, created_by INTEGER NOT NULL, mime TEXT, size INTEGER, name TEXT, photo_id INTEGER, created_at TEXT);`;
+export const LIBRARY_TABLES = ["mkt_photos", "mkt_photo_wants", "mkt_video_in"];
 /** 10 Dec: a cut-out the checks turned down is kept to look at (cut_try_url); a person may say "use it anyway" (cut_choice = 'anyway'). */
-export const LIBRARY_COLUMNS = { mkt_photos: { cut_try_url: "TEXT", cut_choice: "TEXT" } };
+export const LIBRARY_COLUMNS = { mkt_photos: { cut_try_url: "TEXT", cut_choice: "TEXT", kind: "TEXT", video_key: "TEXT", poster_url: "TEXT", duration: "REAL" } }; // kind: photo (empty) or video (decision 165)
 
 const raw = (kit, id) => kit.sql.all(`SELECT * FROM mkt_photos WHERE id = ? AND entity IN (${marks(kit.mine)})`, +id, ...kit.mine)[0] || kit.fail(404, "That photo is not in the library");
-const shape = (kit, p) => ({ ...p, tags: kit.parse(p.tags, []) || [], has_file: !!p.blob_id, blob_id: undefined, licence_file: !!p.licence_blob_id, licence_blob_id: undefined,
-  blockers: adBlockers(p), usable: usable(p), ads_ok: adsOk(p), view: p.media_url || (p.blob_id ? `/api/marketing-library/${p.id}/file` : p.file_url), added_by_name: kit.userName(p.added_by) });
+const isVideo = (p) => p.kind === "video";
+const shape = (kit, p) => ({ ...p, kind: isVideo(p) ? "video" : "photo", video_key: undefined, tags: kit.parse(p.tags, []) || [], has_file: !!p.blob_id, blob_id: undefined, licence_file: !!p.licence_blob_id, licence_blob_id: undefined,
+  blockers: isVideo(p) ? blockers(p) : adBlockers(p), usable: usable(p), ads_ok: !isVideo(p) && adsOk(p), // videos are for reels only (ads stay photos)
+  view: isVideo(p) ? p.poster_url || null : p.media_url || (p.blob_id ? `/api/marketing-library/${p.id}/file` : p.file_url), video: isVideo(p) ? p.media_url || null : null, added_by_name: kit.userName(p.added_by) });
 
 /** Start the sync run, unless one is already waiting to be sent. */
 function wake(kit, entity, id) {
@@ -103,16 +109,22 @@ function fields(kit, b, before) {
 function add(kit, b) {
   kit.canWrite();
   const entity = kit.entityOf(b.entity), now = kit.now(), row = fields(kit, { rights: b.rights || "unknown", ...b }, null);
-  let blob = null, file = null;
-  if (b.blob_id) blob = ownBlob(kit, b.blob_id, IMAGE);
-  else file = httpsUrl(kit, b.file_url, "The photo link") || kit.fail(400, "Upload a photo or paste a link to one");
+  let blob = null, file = null, video = null;
+  if (b.video_key) { // decision 165: a video the Worker already put in desk-media for this person
+    video = kit.sql.all("SELECT * FROM mkt_video_in WHERE key = ?", String(b.video_key))[0] || kit.fail(400, "Upload the video first");
+    if (video.created_by !== kit.user.id) kit.fail(403, "Upload the video yourself");
+    if (video.photo_id) kit.fail(409, "That video is already in the library");
+    row.cutout = 0;
+  } else if (b.blob_id) blob = ownBlob(kit, b.blob_id, IMAGE);
+  else file = httpsUrl(kit, b.file_url, "The photo link") || kit.fail(400, "Upload a photo or a video, or paste a link to a photo");
   if (file && kit.sql.all("SELECT 1 FROM mkt_photos WHERE file_url = ? AND status != 'removed' LIMIT 1", file).length) kit.fail(409, "That photo is already in the library");
-  const source = clip(b.source, 60) || (blob ? "upload" : "link");
+  const source = clip(b.source, 60) || (blob || video ? "upload" : "link");
   kit.sql.run(`INSERT INTO mkt_photos (entity, title, tags, notes, rights, licence, credit, page_url, file_url, blob_id, licence_blob_id, source, cutout, width, height, added_by, created_at, updated_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, entity, row.title ?? null, row.tags ?? "[]", row.notes ?? null,
     row.rights, row.licence ?? null, row.credit ?? null, row.page_url ?? null, file, blob?.id ?? null, row.licence_blob_id ?? null, source, row.cutout ?? 0,
     Math.round(+b.width) || null, Math.round(+b.height) || null, kit.user.id, now, now);
   const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
+  if (video) { kit.sql.run("UPDATE mkt_photos SET kind = 'video', video_key = ? WHERE id = ?", video.key, id); kit.sql.run("UPDATE mkt_video_in SET photo_id = ? WHERE key = ?", id, video.key); }
   kit.log("create", "photos", id, entity, null, { rights: row.rights, source }, "marketing");
   wake(kit, entity, id);
   return shape(kit, kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", id)[0]);
@@ -142,6 +154,13 @@ function want(kit, b) {
 
 export function libraryRoute(kit, req) {
   const b = req.body || {};
+  if (req.m === "POST" && !req.id && b.op === "video-in") { // the Worker stored a video in desk-media for this person (decision 165)
+    kit.canWrite();
+    const key = String(b.key || ""); if (!/^library-video\/[0-9a-f-]{36}\.(mp4|mov|webm)$/.test(key)) kit.fail(400, "Bad video key");
+    if (!VIDEO[b.mime]) kit.fail(400, "Videos must be MP4, MOV or WebM");
+    kit.sql.run("INSERT INTO mkt_video_in (key, created_by, mime, size, name, created_at) VALUES (?,?,?,?,?,?)", key, kit.user.id, b.mime, Math.round(+b.size) || null, clip(b.name, 200), kit.now());
+    return kit.ok({ video_key: key }, 201);
+  }
   if (req.m === "POST" && !req.id && b.op === "want") { const id = want(kit, b); return kit.ok({ wants: wants(kit), id }, 201); }
   if (req.m === "POST" && !req.id && (b.op === "want-done" || b.op === "want-again")) {
     kit.canWrite();
@@ -209,7 +228,7 @@ export function libraryRoute(kit, req) {
 // ---------- the sync bot (POST /hooks/library, GitHub's signed identity) ----------
 const forBot = (kit, p) => ({ id: p.id, rev: p.rev, entity: p.entity, title: p.title, tags: kit.parse(p.tags, []) || [], about: p.about, notes: p.notes, rights: p.rights, licence: p.licence,
   credit: p.credit, page_url: p.page_url, file_url: p.file_url, has_file: !!p.blob_id, cutout: !!p.cutout, tagged: p.people != null, status: p.status, removed: p.status === "removed",
-  usable: usable(p), ads_ok: adsOk(p), media_url: p.media_url, cut_url: p.cut_url, cut_try_url: p.cut_try_url, cut_anyway: p.cut_choice === "anyway", in_library: !!p.in_library });
+  usable: usable(p), ads_ok: !isVideo(p) && adsOk(p), kind: isVideo(p) ? "video" : "photo", has_video: !!p.video_key, poster_url: p.poster_url, duration: p.duration, width: p.width, height: p.height, media_url: p.media_url, cut_url: p.cut_url, cut_try_url: p.cut_try_url, cut_anyway: p.cut_choice === "anyway", in_library: !!p.in_library });
 
 export function libraryHook(kit, body) {
   const op = body.op;
@@ -229,6 +248,7 @@ export function libraryHook(kit, body) {
   }
   const p = body.id != null ? kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", +body.id)[0] : null;
   if (!p) return { error: "unknown photo" };
+  if (op === "video-key") return p.video_key ? { key: p.video_key } : { error: "no video" }; // the Worker streams it from desk-media
   if (op === "file") { if (!p.blob_id) return { error: "no file" }; const got = kit.blob.get(p.blob_id); return { binary: { bytes: got.bytes, mime: got.mime, name: got.name } }; }
   const now = kit.now();
   if (op === "tagged") { // Claude's look and the face count; answers whether the photo may go into the shared library
@@ -246,6 +266,8 @@ export function libraryHook(kit, body) {
       body.media_url === undefined ? p.media_url : clip(body.media_url, 300), body.cut_url === undefined ? p.cut_url : clip(body.cut_url, 300),
       body.cut_try_url === undefined ? p.cut_try_url : clip(body.cut_try_url, 300), body.in_library ? 1 : 0,
       current ? 0 : 1, now, now, p.id);
+    if (body.poster_url !== undefined || body.duration !== undefined) kit.sql.run("UPDATE mkt_photos SET poster_url = ?, duration = ? WHERE id = ?",
+      body.poster_url === undefined ? p.poster_url : clip(body.poster_url, 300), body.duration === undefined ? p.duration : Math.round((+body.duration || 0) * 10) / 10 || null, p.id);
     if (!current) wake(kit, p.entity, p.id); // changed while the bot worked: once more
     return { ok: true, again: !current };
   }

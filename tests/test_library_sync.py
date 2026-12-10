@@ -213,3 +213,27 @@ def test_envato_pick_keeps_claudes_choice(monkeypatch, tmp_path):
     monkeypatch.setattr(claude_cli, "run_agent", lambda *a, **k: {"picks": [{"n": 3, "why": "best"}, {"n": 3, "why": "again"}, {"n": 9, "why": "no such"}, {"n": 1, "why": "ok"}]})
     got = envato_find.pick("DIFC Gate", "ad", tmp_path)
     assert [g["id"] for g in got] == ["ID3XXXX", "ID1XXXX"] and got[0]["why"] == "best"
+
+
+def test_team_videos_come_first_long_enough_and_once_per_reel(monkeypatch, tmp_path):
+    """Decision 165: the Desk Library's videos are kind 'video', reels only, found by their words; clips under 3 s are
+    skipped and one clip is never used twice in a reel."""
+    from pipeline import real_assets as R
+    from pipeline import shared_library as SL
+    p = {"id": 7, "rights": "bought", "licence": "Envato Elements", "title": "Dubai Marina at dusk", "tags": ["dubai marina", "boats", "dusk"], "about": ""}
+    v = LS.video_entry(p, 12.34, 1920, 1080)
+    assert (v["kind"], v["path"], v["poster"], v["landscape"], v["ads_ok"], v["duration"]) == \
+        ("video", "library/shared/video/lib-7.mp4", "library/shared/video/lib-7.jpg", True, False, 12.3)
+    short = {**LS.video_entry({**p, "id": 8}, 2.0, 1080, 1920)}
+    idx = tmp_path / "library.json"
+    idx.write_text(json.dumps({"assets": [short, v]}))
+    monkeypatch.setattr(SL, "INDEX", idx)
+    monkeypatch.setattr(SL, "NEW", tmp_path / "none.json")
+    monkeypatch.setattr(SL, "channel_look", lambda: ("shortlist", "light"))
+    monkeypatch.setattr(SL, "mark_used", lambda rec: None)
+    monkeypatch.setattr(SL, "fetch", lambda rec, out: out.with_suffix(".mp4"))
+    used: set = set()
+    got = R.library_video("Dubai Marina boats", tmp_path / "beat2", used)
+    assert got == {"src": "beat2.mp4", "landscape": True, "source": "", "library": "lib-7"}
+    assert R.library_video("Dubai Marina boats", tmp_path / "beat5", used) is None  # once per reel; the 2 s clip is too short
+    assert R.library_video("free zone licence", tmp_path / "beat6", set()) is None

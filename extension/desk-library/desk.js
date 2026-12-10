@@ -15,6 +15,11 @@ export async function uploadFile(desk, file) {
   const d = await call(desk, "upload", { method: "POST", headers: { "content-type": file.type || "application/octet-stream", "x-file-name": encodeURIComponent(file.name) }, body: file });
   return d.blob;
 }
+/** A video goes straight to the Desk's video store (decision 165); its key is then added like a photo. */
+export async function uploadVideo(desk, file) {
+  const d = await call(desk, "library-video", { method: "POST", headers: { "content-type": file.type, "x-file-name": encodeURIComponent(file.name) }, body: file });
+  return d.video_key;
+}
 export const addPhoto = (desk, body) => call(desk, "marketing-library", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
 /** Ready for the Desk: JPG, PNG or WebP under 15 MB. GIF, SVG, AVIF and others become PNG; big photos are shrunk to

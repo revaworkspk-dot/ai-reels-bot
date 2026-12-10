@@ -1,5 +1,5 @@
 // Every image and video download (any site, plus Envato zips) goes to Downloads/Desk Library (owner, 10 Dec); when an image
-// finishes, a small window offers to send it to the Desk (videos are only filed: the Desk Library holds photos). Any other image: right-click > "Send this image to the Desk Library".
+// finishes, a small window offers to send it to the Desk (MP4, MOV and WebM videos up to 95 MB too, decision 165; other videos are only filed). Any other image: right-click > "Send this image to the Desk Library".
 import { settings, fromWatched, offerFor, FOLDER } from "./common.js";
 
 const open = (q) => chrome.windows.create({ url: `send.html?${new URLSearchParams(q)}`, type: "popup", width: 480, height: 760 });

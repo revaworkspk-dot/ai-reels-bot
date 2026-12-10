@@ -16,6 +16,7 @@ import { claude } from "./ai.js";
 import { metaClient, hearer, signatureOk, challenge, takeHook, nextDue, runWhatsApp, sendQuestions, sendReminderWa } from "./whatsapp.js";
 import { runLeads, sendStaffReplies, chaseHandoffs } from "./leads.js";
 import { verifyGithubToken } from "./oidc.js";
+import { VIDEO, MAX_VIDEO } from "./modules/marketing-library.js";
 
 const TEST_PEOPLE = ["fahad", "sara"];
 const testKey = (env) => (typeof env.TEST_KEY === "string" && env.TEST_KEY.length >= 32 ? env.TEST_KEY : null);
@@ -227,6 +228,18 @@ export default {
         await store().whatsappIn(body);
         return new Response("ok");
       }
+      if (path === "/hooks/library-video") { // decision 165: the library sync bot downloads a person's video from desk-media (GitHub's signed identity, like the hooks below)
+        if (request.method !== "POST") return new Response("Not supported", { status: 405 });
+        try { await verifyGithubToken((request.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), { audience: url.hostname, repository: env.GITHUB_REPO }); }
+        catch { return new Response("Forbidden", { status: 401 }); }
+        if (!env.MEDIA_IN) return json({ error: "Video storage is not connected" }, 503);
+        let body; try { body = JSON.parse(await request.text()); } catch { return new Response("Bad request", { status: 400 }); }
+        const out = await store().hook("library", { op: "video-key", id: body.id });
+        if (!out.data?.key) return json({ error: out.data?.error || "no video" }, 404);
+        const obj = await env.MEDIA_IN.get(out.data.key);
+        if (!obj) return json({ error: "The video file is missing" }, 404);
+        return new Response(obj.body, { headers: { "content-type": obj.httpMetadata?.contentType || "video/mp4", "cache-control": "no-store" } });
+      }
       if (path === "/hooks/reels" || path === "/hooks/ads" || path === "/hooks/library" || path === "/hooks/posts") { // our GitHub bots: the reels bot's cards (pipeline/desk.py), the Meta ads sync
         // (pipeline/meta_ads.py), the photo library sync (pipeline/library_sync.py) and Studio's posts (pipeline/social_post.py).
         // Open in Access (erp-deploy.yml); every call carries GitHub's signed identity token.
@@ -262,9 +275,10 @@ export default {
       }
 
       const upload = path === "/api/upload" && request.method === "POST";
+      const videoUp = path === "/api/library-video" && request.method === "POST"; // decision 165: a library video, streamed into desk-media
       const bare = request.method === "DELETE" && !+(request.headers.get("content-length") || 0) && !request.headers.get("transfer-encoding"); // a Delete button sends no body (10 Dec fix)
-      if (request.method !== "GET" && !upload && !isJson && !bare) return json({ error: "Send JSON" }, 415);
-      if (upload && !request.headers.get("x-file-name")) return json({ error: "Send the file name" }, 400); // also stops other sites posting files with a signed-in browser
+      if (request.method !== "GET" && !upload && !videoUp && !isJson && !bare) return json({ error: "Send JSON" }, 415);
+      if ((upload || videoUp) && !request.headers.get("x-file-name")) return json({ error: "Send the file name" }, 400); // also stops other sites posting files with a signed-in browser
 
       const agentToken = request.headers.get("x-agent-token");
       const tester = agentToken ? null : testPerson(request, env);
@@ -281,6 +295,19 @@ export default {
       }
 
       if (upload) return after(await store().call(who, { method: "POST", path, query, ...(await readBody(request)) }, owners));
+      if (videoUp) {
+        if (!env.MEDIA_IN) return json({ error: "Video storage is not connected yet. Deploy the Desk again (erp-deploy.yml) to make it." }, 503);
+        const mime = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase(), size = +request.headers.get("content-length") || 0;
+        if (!VIDEO[mime]) return json({ error: "Videos must be MP4, MOV or WebM" }, 415);
+        if (!size) return json({ error: "Send the video's size" }, 411);
+        if (size > MAX_VIDEO) return json({ error: "Videos can be up to 95 MB. Shorten or compress it first." }, 413);
+        let name = "video"; try { name = decodeURIComponent(request.headers.get("x-file-name") || "video"); } catch { /* keep the default */ }
+        const key = `library-video/${crypto.randomUUID()}.${VIDEO[mime]}`;
+        await env.MEDIA_IN.put(key, request.body, { httpMetadata: { contentType: mime } });
+        const out = await store().call(who, { method: "POST", path: "/api/marketing-library", query: {}, body: { op: "video-in", key, mime, size, name } }, owners);
+        if (out.status >= 400) await env.MEDIA_IN.delete(key); // not a writer, or refused: the file does not stay
+        return respond(out);
+      }
       let body = {};
       if (request.method !== "GET" && !bare) { try { body = await request.json(); } catch { return json({ error: "Send JSON" }, 400); } }
       if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Send a JSON object" }, 400);

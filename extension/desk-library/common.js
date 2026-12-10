@@ -25,8 +25,11 @@ export function mediaKind(item) {
 }
 /** Every image or video download, from any site, plus Envato and Commons downloads (Envato photos can come as a zip). */
 export const fromWatched = (item) => !!mediaKind(item) || !!sourceOf(item.finalUrl || item.url, item.referrer || "");
-/** The send window is offered for images, and for Envato zips (photos inside); videos are only filed in the folder. */
-export const offerFor = (item) => mediaKind(item) === "image" || (sourceOf(item.finalUrl || item.url, item.referrer || "") === "envato" && mediaKind(item) !== "video");
+/** The send window is offered for images, videos the Desk takes (MP4, MOV, WebM; decision 165) and Envato zips (photos inside). */
+export const VIDEO_TYPES = { mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm" };
+export const MAX_VIDEO = 95 * 1024 * 1024;
+const deskVideo = (item) => mediaKind(item) === "video" && /\.(mp4|m4v|mov|webm)$/i.test(String(item.filename || item.finalUrl || item.url || "").split("?")[0]);
+export const offerFor = (item) => mediaKind(item) === "image" || deskVideo(item) || (sourceOf(item.finalUrl || item.url, item.referrer || "") === "envato" && mediaKind(item) !== "video");
 
 /** The Elements item page (https://elements.envato.com/<slug>-<ID>), if the download was started from one. */
 export function itemPage(u) {

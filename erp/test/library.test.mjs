@@ -195,3 +195,25 @@ test("photos to download: asked in the Desk, picked by the bot, marked when the 
   call(owner, "POST", "marketing-library", { op: "want-done", id: r.id });
   assert.ok(!call(owner, "GET", "marketing-library").wants.some((x) => x.id === r.id));
 });
+
+test("videos (decision 165): the Worker files the upload for its person; the bot gets the key; reels only, never ads", () => {
+  const { owner, call, hook, person, refuses, sql } = setup();
+  const key = "library-video/0f8fad5b-d9cb-469f-a165-70867728950e.mp4";
+  refuses(400, () => call(owner, "POST", "marketing-library", { op: "video-in", key: "../etc/passwd", mime: "video/mp4", size: 10 }));
+  refuses(400, () => call(owner, "POST", "marketing-library", { op: "video-in", key, mime: "video/avi", size: 10 }));
+  refuses(403, () => call(person("Rae", { role: "readonly" }), "POST", "marketing-library", { op: "video-in", key, mime: "video/mp4", size: 10 }));
+  assert.equal(call(owner, "POST", "marketing-library", { op: "video-in", key, mime: "video/mp4", size: 1000, name: "marina.mp4" }).video_key, key);
+  refuses(403, () => call(person("Sam"), "POST", "marketing-library", { entity: "shortlist", video_key: key, rights: "own" })); // someone else's upload
+  const v = call(owner, "POST", "marketing-library", { entity: "shortlist", video_key: key, rights: "bought", licence: "Envato Elements", cutout: true }).photo;
+  assert.deepEqual([v.kind, v.cutout, v.video_key, v.ads_ok], ["video", 0, undefined, false]);
+  refuses(409, () => call(owner, "POST", "marketing-library", { entity: "shortlist", video_key: key, rights: "own" })); // added once
+  const pend = hook({ op: "pending" }).data.photos.find((x) => x.id === v.id);
+  assert.deepEqual([pend.kind, pend.has_video, pend.has_file], ["video", true, false]);
+  assert.equal(hook({ op: "video-key", id: v.id }).data.key, key);
+  assert.equal(hook({ op: "tagged", id: v.id, title: "Dubai Marina at dusk", tags: ["dubai marina"], about: "Boats", people: 0, logo: true }).data.usable, true);
+  hook({ op: "done", id: v.id, rev: pend.rev, media_url: "https://media.reva-works.com/library/shared/video/lib-1.mp4", poster_url: "https://media.reva-works.com/library/shared/video/lib-1.jpg", duration: 12.34, in_library: true });
+  const got = call(owner, "GET", `marketing-library/${v.id}`).photo;
+  assert.deepEqual([got.status, got.usable, got.ads_ok, got.duration], ["ready", true, false, 12.3]);
+  assert.equal(got.video, "https://media.reva-works.com/library/shared/video/lib-1.mp4"); assert.equal(got.view, "https://media.reva-works.com/library/shared/video/lib-1.jpg");
+  assert.equal(sql.all("SELECT photo_id FROM mkt_video_in WHERE key = ?", key)[0].photo_id, v.id);
+});
