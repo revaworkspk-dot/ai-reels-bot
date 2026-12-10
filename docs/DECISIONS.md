@@ -658,7 +658,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     26% header) and turned solid white once the film has scrolled away, so the menu stays readable over text. The last white fade at
     the film's foot was removed too (owner: "kill the white foreground at the bottom completely"): it ends on a clean edge. Then (owner: "reset all to fit the hero
     section completely and uniformly", quiz) the film box takes the film's own 16:9 shape full width, so every scene shows
-    whole with no cropping and no per-scene framing; the headline starts below it. On phones the film sits below the bars.
+    whole with no cropping and no per-scene framing; the headline starts below it. Then (owner, 11 Dec: "now that the hero is full bleed it needs text
+    on the hero so there is continuity") the words sit on the film: one screen tall (16:9 up to the screen height, growing
+    only if the words need it), a dark shade rising from the lower left, white kicker/headline/standfirst, "in order." white
+    on a red block like the tab, red + white-outline buttons, the chapters along the film's foot; phones crop the sides.
 161. **WhatsApp button and pop-up on shortlist.ae** (owner, 2026-12-10: "a whats app pop up with what app icon i supply").
     A round WhatsApp button (the owner's own icon, `public/brand/whatsapp.webp`/`.png`) sits bottom right on every page;
     7 seconds into a visit a small house-style card pops out once ("Questions about your company? Message an adviser. We

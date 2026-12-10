@@ -347,4 +347,22 @@ body:has(.hero.film) .site-head.solid { background: rgb(255 255 255 / .97); bord
 .wa-x:hover { color: var(--ink); }
 @keyframes wa-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (max-width: 640px) { .wa-btn { width: 54px; height: 54px; } }
-@media (max-width: 640px) { .hero.film .film-frame { margin-top: 0; } } /* phones: the short 16:9 film sits below the bars, not under them */
+
+/* home hero: the words sit on the film (owner, 11 Dec: "it needs text to be on the hero so there is continuity").
+   One screen tall (16:9 up to the screen height, so scenes are framed alike), a dark shade rising from the lower left
+   behind the words, white type; "in order." white on a red block, like the tab. */
+.hero.film { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; margin-top: calc(-1 * var(--headh)); padding: calc(var(--headh) + 40px) 0 0; min-height: max(560px, min(56.25vw, 100svh)); background: var(--ink); color: #fff; }
+.hero.film .film-frame { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; height: auto; background: var(--ink); }
+.hero.film .film-frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(12 12 12 / .82) 0%, rgb(12 12 12 / .5) 38%, rgb(12 12 12 / 0) 68%), linear-gradient(90deg, rgb(12 12 12 / .45) 0%, rgb(12 12 12 / 0) 62%); }
+.hero.film > .wrap { margin-top: 0; width: 100%; }
+.hero.film h1 { color: #fff; font-size: clamp(2.4rem, min(5.4vw, 8.4svh), 4.8rem); max-width: 14ch; }
+.hero.film h1 em { display: inline-block; color: #fff; background: var(--red); line-height: 1; padding: .06em .14em .12em; margin-top: .16em; }
+.hero.film .eyebrow { color: #fff; display: flex; align-items: center; gap: 10px; } .hero.film .eyebrow::before { content: ""; width: 28px; height: 3px; background: var(--red); }
+.hero.film .lede { color: rgb(255 255 255 / .88); max-width: 54ch; }
+.hero.film .btn.ghost { color: #fff; border-color: rgb(255 255 255 / .8); } .hero.film .btn.ghost:hover { background: #fff; color: var(--ink); }
+.hero.film > .chapters.wrap { margin-top: clamp(32px, 4vw, 56px); padding-bottom: clamp(20px, 2.6vw, 32px); }
+.hero.film .chapters a { color: rgb(255 255 255 / .66); } .hero.film .chapters a::before { background: rgb(255 255 255 / .28); }
+.hero.film .chapters a.on, .hero.film .chapters a:hover { color: #fff; } .hero.film .chapters b { color: #fff; }
+@media (max-height: 760px) and (min-width: 761px) { .hero.film .chapters small { display: none; } .hero.film .lede { margin-top: 14px; } .hero.film .actions { margin-top: 20px; } }
+@media (max-width: 760px) { .hero.film { min-height: 88svh; padding-top: calc(var(--headh) + 120px); } .hero.film .chapters { display: none; } .hero.film > .wrap { padding-bottom: 36px; } }
+.hero.film + .proof-band { padding-top: clamp(28px, 4vw, 48px); } .hero.film + .proof-band .proof { border-top: 0; }
