@@ -410,6 +410,19 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Jumeirah_Lake_Towers_on_13_June_2007.jpg"
+  },
+  {
+   "id": "8b630260db95",
+   "kind": "image",
+   "path": "library/shared/image/8b630260db95.png",
+   "text": "realistic editorial photo of: Corporate tax has its own test. | for: Corporate tax has its own test. | shows: Businessman reviewing financial documents in Dubai office, Burj Khalifa view",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48610465893",
+   "used_in": [
+    "48610465893"
+   ]
   }
  ]
 }
