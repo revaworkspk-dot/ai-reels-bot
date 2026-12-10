@@ -119,7 +119,7 @@ export function oneReel(kit, id) {
   for (const c of cards.filter((x) => x.stage === "storyboard")) {
     if (c.data.kind === "post" || !board) board = { card_id: c.id, board: c.data.board || c.run_id, base: c.base, state: c.state, shots: {}, messages: [] };
     for (const s of c.data.shots || []) board.shots[s.i] = { ...board.shots[s.i], ...s, still: s.still ? `${c.base}/${s.still}` : board.shots[s.i]?.still || "" };
-    if (c.data.message) board.messages.push(c.data.message);
+    board.messages = c.data.message ? [c.data.message] : []; // only the latest change's answer (an old "could not" note must not linger)
   }
   if (board) board.shots = Object.values(board.shots).sort((a, b) => a.n - b.n);
   return { reel, cards, board, working: working(kit, [reel.entity], reel.thread) };
