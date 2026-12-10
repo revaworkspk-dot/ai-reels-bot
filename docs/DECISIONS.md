@@ -512,3 +512,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `ads_management` (and the missing `pages_manage_posts`, `read_insights`) so the Desk can create ads (phase C,
     erp/STATUS.md). The plan stays: the Desk creates campaigns **paused**; nothing spends until a person taps Go live,
     under a monthly cap per company. Who may tap Go live and the cap amounts: asked, not yet answered.
+146. **Meta ads phase C rules** (owner, 2026-12-10, answering decision 145's questions): only an **owner** may tap
+    Go live (managers can draft paused campaigns, not start spending). Monthly caps the Desk enforces: **Shortlist
+    AED 1,000, ATC AED 500** (total stays under Meta's AED 1,500 account limit). First campaign objective: **leads to
+    WhatsApp** (chats go into the CRM, phase B). Starting audience: not answered yet.
