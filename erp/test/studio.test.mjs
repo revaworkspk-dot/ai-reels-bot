@@ -183,3 +183,49 @@ test("Redo on a flagged storyboard shot carries the checker's note to the bot (d
   call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 4, n: 5, do: "redo" } });
   assert.equal(outbox().inputs.feedback, undefined);
 });
+
+test("Create (decision 169): a reel from the team's own subject skips the Scout; a post is written by the AI from the brief", async () => {
+  const { owner, call, hook, outbox, person, ai, sql } = setup();
+  const brief = "what are SPVs, with 3 examples of their uses";
+  // a reel: the bot's script run for exactly this subject, no Scout, no voice credits
+  const r = call(owner, "POST", "marketing-create", { entity: "shortlist", kind: "reel", brief });
+  assert.equal(r.done.label, `Write a reel: ${brief}`);
+  assert.deepEqual(outbox(), { workflow: "make-reel.yml", inputs: { mode: "script", channel: "shortlist", topic: brief }, status: "queued" });
+  let s = call(owner, "GET", "marketing-studio");
+  assert.equal(s.working.length, 1); assert.match(s.working[0].label, /Write a reel/);
+  hook({ channel: "shortlist", run_id: "501", inputs: { mode: "script", channel: "shortlist", topic: brief }, events: [ev("script", 501, { title: "SPVs in three uses", narration: "[curious] An SPV..." })] });
+  s = call(owner, "GET", "marketing-studio");
+  assert.equal(s.working.length, 0, "the script card answers the run");
+  assert.equal(s.reels.length, 1); assert.equal(s.reels[0].brief, brief); assert.equal(s.reels[0].stage, "script"); assert.equal(s.reels[0].title, "SPVs in three uses");
+  // a rewrite of that script stays the same reel and keeps the brief
+  hook({ channel: "shortlist", run_id: "502", inputs: { mode: "script", revise_url: B + "501/script.json", feedback: "polish" }, events: [ev("script", 502, { title: "SPVs" })] });
+  s = call(owner, "GET", "marketing-studio"); assert.equal(s.reels.length, 1); assert.equal(s.reels[0].brief, brief);
+  assert.throws(() => call(owner, "POST", "marketing-create", { entity: "atc", kind: "reel", brief }), /No reels bot channel/);
+  assert.throws(() => call(owner, "POST", "marketing-create", { entity: "shortlist", kind: "reel", brief: "" }), /Write the subject/);
+  assert.throws(() => call(owner, "POST", "marketing-create", { entity: "shortlist", kind: "story", brief }), /Choose the format/);
+
+  // staff: the reel waits in Approvals; approving it starts the same run
+  const sam = person("Sam");
+  const before = sql.all("SELECT COUNT(*) AS n FROM outbox")[0].n;
+  const w = call(sam, "POST", "marketing-create", { entity: "shortlist", kind: "reel", brief: "golden visa for founders" });
+  assert.equal(w.waiting, true); assert.equal(sql.all("SELECT COUNT(*) AS n FROM outbox")[0].n, before);
+  call(owner, "POST", `proposals/${w.proposal.id}/approve`, {});
+  assert.deepEqual(outbox(), { workflow: "make-reel.yml", inputs: { mode: "script", channel: "shortlist", topic: "golden visa for founders" }, status: "queued" });
+
+  // a carousel: a post made from the brief, written by the AI (slides and a working title), then the usual gates
+  const c = call(sam, "POST", "marketing-create", { entity: "shortlist", kind: "carousel", brief, channels: ["instagram", "linkedin"] });
+  let post = call(owner, "GET", `posts/${c.post_id}`).record;
+  assert.equal(post.kind, "carousel"); assert.equal(post.status, "idea"); assert.deepEqual(post.channels, ["instagram", "linkedin"]); assert.match(post.notes, /Brief: what are SPVs/);
+  assert.deepEqual(call(owner, "GET", "marketing-studio").writing, [c.post_id]);
+  let asked = "";
+  await ai((req) => { asked = req.content[0].text; return { title: "SPVs: three uses", hook: "One company, one job.", caption: "An SPV holds one asset.", hashtags: ["#spv"], script: "",
+    slides: [{ headline: "What is an SPV", body: "", photo_words: "" }, { headline: "1. Property", body: "Hold one building.", photo_words: "Dubai towers" }, { headline: "2. Joint ventures", body: "Ring-fence a deal.", photo_words: "" }, { headline: "3. IP", body: "Hold a brand.", photo_words: "" }] }; });
+  assert.match(asked, /follow it exactly.*what are SPVs, with 3 examples/);
+  post = call(owner, "GET", `posts/${c.post_id}`).record;
+  assert.equal(post.status, "draft"); assert.equal(post.title, "SPVs: three uses"); assert.equal(post.slides.length, 4);
+  assert.deepEqual(call(owner, "GET", "marketing-studio").writing, []);
+  assert.throws(() => call(sam, "PATCH", `posts/${c.post_id}`, { status: "approved" }), /owner or a manager/);
+  // no channels given: the company's own channels
+  const t = call(owner, "POST", "marketing-create", { entity: "shortlist", kind: "text", brief: "three costs people forget" });
+  assert.ok(Array.isArray(call(owner, "GET", `posts/${t.post_id}`).record.channels));
+});

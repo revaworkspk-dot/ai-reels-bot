@@ -96,7 +96,9 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
     elif isinstance(topic, dict):
         chosen = topic
     elif topic:
-        chosen = {"title": topic, "angle": "creator-chosen topic"}
+        # the owner's own subject (Desk Studio > Create, decision 169): research it and cover exactly what it asks for
+        chosen = {"title": topic, "angle": "creator-chosen topic: the owner's own brief. Cover exactly what it asks for "
+                  "(if it asks for three examples, give three real, sourced ones)."}
     else:
         cands = scout_stage(focus)
         chosen = cands[0]

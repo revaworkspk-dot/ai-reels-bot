@@ -24,6 +24,11 @@ CREATE TABLE IF NOT EXISTS mkt_reel_cards (id INTEGER PRIMARY KEY AUTOINCREMENT,
 CREATE UNIQUE INDEX IF NOT EXISTS mkt_reel_cards_one ON mkt_reel_cards (run_id, stage, seq);
 CREATE INDEX IF NOT EXISTS mkt_reel_cards_thread ON mkt_reel_cards (channel, thread, id);`;
 
+/** A script run for the team's own subject (Create > Reel): mode script with a topic and nothing to pick, revise or reuse. */
+const fromBrief = (inputs) => inputs.mode === "script" && !!String(inputs.topic || "").trim() && !inputs.scout_url && !inputs.script_url && !inputs.revise_url && !inputs.resume_run_id;
+/** mkt_reels.brief (decision 169): the subject the team typed in Create, when the reel started from it. */
+export const STUDIO_COLUMNS = { mkt_reels: { brief: "TEXT" } };
+
 /** Which entity a bot channel belongs to: the entity whose Marketing setting "reels bot channel" names it. */
 const entityFor = (kit, channel, conf) => kit.mine.find((e) => conf(kit, e).reel_channel === channel) || null;
 
@@ -56,13 +61,14 @@ export function take(kit, body, conf) {
       entity, channel, thread, run, stage, seq, title, base, json, stage === "error" ? JSON.stringify({ workflow: clip(body.workflow, 80), inputs }) : null, now, now);
     n++;
     if (stage === "topics") continue;
+    const brief = fromBrief(inputs) ? clip(inputs.topic, 500) : null; // decision 169: a reel written straight from the team's own subject
     const reel = kit.sql.all("SELECT * FROM mkt_reels WHERE channel = ? AND thread = ?", channel, thread)[0];
     const status = stage === "published" && (data.results || []).some((r) => r && r.url) ? "published" : stage === "error" ? "error" : reel?.status === "killed" ? "killed" : reel?.status === "published" ? "published" : "open";
     const show = ["caption", "published", "scheduled"].includes(stage) && reel?.stage ? reel.stage : stage;
-    if (reel) kit.sql.run("UPDATE mkt_reels SET title = COALESCE(?, title), stage = ?, run_id = ?, reel_run = COALESCE(?, reel_run), status = ?, updated_at = ? WHERE id = ?",
-      title, show, ["published", "scheduled"].includes(stage) ? reel.run_id : run, stage === "reel" ? run : null, status, now, reel.id);
-    else kit.sql.run("INSERT INTO mkt_reels (entity, channel, thread, title, stage, run_id, reel_run, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-      entity, channel, thread, title, show, run, stage === "reel" ? run : null, status, now, now);
+    if (reel) kit.sql.run("UPDATE mkt_reels SET title = COALESCE(?, title), stage = ?, run_id = ?, reel_run = COALESCE(?, reel_run), status = ?, brief = COALESCE(brief, ?), updated_at = ? WHERE id = ?",
+      title, show, ["published", "scheduled"].includes(stage) ? reel.run_id : run, stage === "reel" ? run : null, status, brief, now, reel.id);
+    else kit.sql.run("INSERT INTO mkt_reels (entity, channel, thread, title, stage, run_id, reel_run, status, brief, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+      entity, channel, thread, title || (brief ? clip(brief, 300) : null), show, run, stage === "reel" ? run : null, status, brief, now, now);
     if (stage === "published" && status === "published" && reel?.status !== "published") { // decision 150: WhatsApp Status has no API, so a person shares it from a phone
       const r = kit.sql.all("SELECT id, title FROM mkt_reels WHERE channel = ? AND thread = ?", channel, thread)[0];
       if (r) kit.act({ entity, kind: "task.create", title: `Put the reel "${r.title || "new reel"}" on WhatsApp Status`, dedupe: `wa-status:${r.id}`, quiet_days: 400,
@@ -97,6 +103,8 @@ export function working(kit, entities, thread = null) {
       if (!card) continue;
       if (card.stage === "topics") { const hit = (kit.parse(card.acted, []) || []).find((a) => a.what === `pick:${inputs.pick}` && a.reel); th = hit?.reel || null; answered = !!hit; }
       else { th = card.thread; answered = wf === "set-cover.yml" ? o.status === "sent" : kit.sql.all("SELECT 1 FROM mkt_reel_cards WHERE channel = ? AND thread = ? AND id > ? AND created_at >= ? LIMIT 1", card.channel, card.thread, card.id, o.created_at).length > 0; }
+    } else if (fromBrief(inputs)) { // Create > Reel: answered once a reel with this brief exists (its script card, or the error)
+      answered = kit.sql.all("SELECT 1 FROM mkt_reels WHERE entity = ? AND brief = ? AND created_at >= ? LIMIT 1", o.entity, clip(inputs.topic, 500), o.created_at).length > 0;
     } else if (inputs.mode === "scout") answered = kit.sql.all("SELECT 1 FROM mkt_reel_cards WHERE stage = 'topics' AND entity = ? AND created_at >= ? LIMIT 1", o.entity, o.created_at).length > 0;
     else continue;
     if (answered || (thread && th !== thread)) continue;
@@ -201,3 +209,7 @@ export function proposal(kit, cardId, action, args) {
 
 /** Find new topics (no card): the bot's Scout for this entity's channel. */
 export const scoutPlan = (channel, focus) => ({ workflow: "make-reel.yml", inputs: { mode: "scout", channel, ...(focus ? { focus: clip(focus, 120) } : {}) }, label: focus ? `Find topics: ${clip(focus, 60)}` : "Find new topics" });
+
+/** Create > Reel (decision 169): the bot writes and fact-checks a script for exactly this subject, skipping the Scout.
+ *  No voice credits: those are spent only when the script card is approved. */
+export const createPlan = (channel, brief) => ({ workflow: "make-reel.yml", inputs: { mode: "script", channel, topic: clip(brief, 500) }, label: `Write a reel: ${clip(brief, 60)}` });

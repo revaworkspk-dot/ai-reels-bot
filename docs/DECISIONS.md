@@ -730,3 +730,19 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Same day: WhatsApp photo set through the API; Facebook first refused (the Page key lacked pages_manage_metadata);
     the owner added the use case and a new never-expiring Page key, then the picture and cover were set through the API;
     shortlist.ae icons live.
+169. **Studio: one Create button for every format, and one list** (owner, 2026-12-11, on the phone: "need to have a write
+    script button where I put in a subject like 'what are SPVs, with 3 examples of their uses' and it creates a reel or post
+    from there ... I believe the posts and reels don't need to be separate"; quiz: one form, script straight away, list
+    grouped by who acts). Studio's top has **Create**: format chips (Reel, Carousel, Static image, Text post), a free-text
+    subject or brief, the company, and for posts an optional pillar and channels (empty: the company's own channels).
+    `POST /api/marketing-create`: a **Reel** starts `make-reel.yml` mode `script` with `topic` = the brief (no Scout; the
+    writer is told to cover exactly what the brief asks for) and lands as the normal script card with its fact-check badge;
+    owners and managers start it at once, anyone else's waits in Approvals (`reel.step` with `create`). The brief is kept on
+    the reel (`mkt_reels.brief`) so "Working now" knows when the run has answered. A **carousel, image or text post** is made
+    as a post and the AI (`content.draft` with `brief`) writes it, slides and a working title included, then it opens on its
+    post page. Every gate after that is unchanged: voice credits only at Approve, posts approved by an owner or manager,
+    carousels approved only with slides (164), nothing published without a tap. The two Studio sections became **one list**:
+    Needs you / Being made (bot or AI working) / Ideas (reel topics and post ideas, with Make this one / Write this one /
+    Remove) / Done in the last 30 days, each row with format, stage and company. **Get ideas** asks the reels bot for topics
+    or the AI for post ideas (the old Find topics and New post). Write a post myself and Plan a week stay under Ideas; the
+    Calendar, reel pages and post pages are unchanged.

@@ -4,11 +4,11 @@
 import { $, api, state, scoped, head, table, list, row, facts, section, tag, etag, btn, ask, act, writer, can, note, when, label, toast, setParams, entityField, ENTITY } from "/ui.js";
 
 const MEDIA = "https://media.reva-works.com/";
-const clean = (t) => String(t ?? "").replace(/\p{Extended_Pictographic}️?/gu, "").replace(/\*\*|__|`/g, "").replace(/[ \t]{2,}/g, " ").trim();
+export const clean = (t) => String(t ?? "").replace(/\p{Extended_Pictographic}️?/gu, "").replace(/\*\*|__|`/g, "").replace(/[ \t]{2,}/g, " ").trim();
 const file = (base, f) => (typeof f === "string" && /^[\w-]+(?:\/[\w-]+)*\.(?:mp3|mp4|png|jpg)$/.test(f) && String(base).startsWith(MEDIA) ? `${base}/${f}` : "");
 const STAGE = { script: ["Script", "gold"], voice: ["Voice preview", "gold"], storyboard: ["Pictures", "gold"], reel: ["Video ready", "navy"], error: ["Failed", "late"] };
 const STATUS = { published: ["Published", "green"], killed: ["Stopped", "late"], error: ["Failed", "late"] };
-const stageTag = (r) => (STATUS[r.status] ? tag(...STATUS[r.status]) : tag(...(STAGE[r.stage] || [label(r.stage || ""), ""])));
+export const stageTag = (r) => (STATUS[r.status] ? tag(...STATUS[r.status]) : tag(...(STAGE[r.stage] || [label(r.stage || ""), ""])));
 const fail = (e) => toast(e.message, "bad");
 let poll = null, watch = null;
 /** A trail back: Reels studio > this reel. */
@@ -22,12 +22,12 @@ function watchFor(path, sign, node) {
     watch = setTimeout(tick, 30000); };
   watch = setTimeout(tick, 30000);
 }
-const signList = (s) => JSON.stringify([s.reels.map((r) => [r.id, r.updated_at]), s.topics.map((t) => [t.id, t.acted.length]), (s.working || []).map((w) => [w.id, w.status])]);
+const signList = (s) => JSON.stringify([s.reels.map((r) => [r.id, r.updated_at]), s.topics.map((t) => [t.id, t.acted.length]), (s.working || []).map((w) => [w.id, w.status]), s.writing || []]);
 const signReel = (r) => JSON.stringify([r.cards.map((c) => [c.id, c.state, c.acted.length]), r.reel.status, (r.working || []).map((w) => [w.id, w.status])]);
-const pillar = (k) => label(String(k || "").replace(/_/g, " "));
+export const pillar = (k) => label(String(k || "").replace(/_/g, " "));
 const mins = (t) => { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000)); return m < 1 ? "just now" : `${m} min so far`; };
 /** What the bot is doing for us right now; the page checks again every 20 seconds while anything is running. */
-function workingNow(items) {
+export function workingNow(items) {
   if (!items.length) return null;
   const box = section("Working now", ...items.map((w) => $("p", { className: w.status === "failed" ? "mk-flag" : "mk-busy", role: "status" },
       w.status !== "failed" && $("span", { className: "mk-spin", ariaHidden: "true" }),
@@ -40,7 +40,7 @@ function workingNow(items) {
 }
 
 /** Press a card's button. */
-async function press(card_id, action, args = {}) {
+export async function press(card_id, action, args = {}) {
   try {
     const r = await api("POST", "marketing-studio", { card_id, action, args });
     toast(r.waiting ? "Waiting in Automation, Approvals for an owner or a manager." : !r.done.outbox ? `${r.done.label}.` : `${r.done.label}. ${r.done.note ? r.done.note + " " : ""}The bot has been asked; the next card arrives when its run ends.`);
@@ -149,34 +149,24 @@ async function reelPage(id) {
   reel._caption = [...r.cards].reverse().find((c) => c.stage === "caption")?.data.text || "";
   const vid = [...r.cards].reverse().find((c) => c.stage === "reel" && c.data?.video), video = vid ? file(vid.base, vid.data.video) : "";
   const cards = [...r.cards].reverse(); // newest first
-  const trail = crumbs({ text: "Reels studio", go: "#/marketing/Studio" }, { text: clean(reel.title) || "Reel" });
+  const trail = crumbs({ text: "Studio", go: "#/marketing/Studio" }, { text: clean(reel.title) || "Reel" });
   trail.dataset.sign = signReel(r); watchFor(`marketing-studio/${id}`, signReel, trail);
-  return [trail, head(clean(reel.title) || "Reel", btn("Back to all reels", () => setParams({ id: "" }), "ghost"), btn("Refresh", () => state.refresh(), "ghost"),
+  return [trail, head(clean(reel.title) || "Reel", btn("Back to Studio", () => setParams({ id: "" }), "ghost"), btn("Refresh", () => state.refresh(), "ghost"),
       reel.status === "published" && waBtn(video, reel._caption)), workingNow(r.working || []),
     facts([["Entity", ENTITY[reel.entity]], ["Where it is", stageTag(reel)], ["Updated", when(reel.updated_at)]]),
     r.board && boardView(r.board, reel.status !== "killed"),
     ...cards.map((c) => section(`${TITLE[c.stage] || label(c.stage)} · ${when(c.created_at)}${c.state === "done" && ["script", "voice"].includes(c.stage) ? " · earlier" : ""}`, ...cardBody(c, reel).flat().filter(Boolean), done(c)))];
 }
 
-export async function studioTab({ params }) {
-  if (params.id) return reelPage(params.id);
-  const s = await api("GET", scoped("marketing-studio")), t = s.topics[0], unset = s.channels.filter((c) => !c.reel_channel);
-  const scout = () => ask("Find new topics", [...entityField(s.channels.find((c) => c.reel_channel)?.entity), { key: "focus", label: "Steer it (optional)", placeholder: "e.g. golden visa changes" }],
-    async (v) => { const r = await api("POST", "marketing-studio", { action: "scout", entity: v.entity || s.channels.find((c) => c.reel_channel)?.entity, focus: v.focus });
-      toast(r.waiting ? "Waiting in Approvals." : "The bot is looking for topics; they arrive here in a few minutes."); }, { save: "Find topics" });
-  const picked = (i) => (t?.acted || []).find((a) => a.what === `pick:${i}`), dropped = (i) => (t?.acted || []).some((a) => a.what === `drop:${i}`);
-  const left = t ? (t.data.topics || []).map((x, i) => ({ ...x, i })).filter((x) => !dropped(x.i)) : [];
-  const top = head("Studio", writer() && btn("Find topics", scout, "gold"), btn("Refresh", () => state.refresh(), "ghost"));
-  top.dataset.sign = signList(s); watchFor(scoped("marketing-studio"), signList, top);
-  return [top,
-    note("The reels bot's cards, with the same buttons as in Discord: pick a topic, approve the script, listen to the voice, check the pictures, publish. Each button starts the bot; the next card appears here by itself when its run ends."),
-    workingNow(s.working || []),
-    unset.length > 0 && note(`No reels bot is linked to ${unset.map((c) => ENTITY[c.entity]).join(" and ")} yet (Marketing, Settings).`),
-    t && section(`Topic ideas · ${when(t.created_at)}`, list(left, (x) => row(clean(x.title), [x.pillar && tag(pillar(x.pillar)), " ", [x.score != null && `Score ${x.score}`, x.hook && `Hook: ${clean(x.hook)}`, x.why_now && clean(x.why_now)].filter(Boolean).join(" · ")],
-      picked(x.i) ? tag("Picked", "green") : writer() && $("span", { className: "a" }, btn("Make this one", () => press(t.id, "pick", { i: x.i }), "gold small"),
-        btn("Remove", () => press(t.id, "drop", { i: x.i }), "no small"))), "No topics left in this batch. Find topics again, with a steer if you like."),
-      note("Picking writes and fact-checks the script (no voice credits yet). Remove takes an idea off this list; it starts nothing.")),
-    !t && note("No topic ideas yet. The bot sends its daily topics here, or ask now with Find topics."),
-    section("Reels", table([{ label: "Reel", get: (r) => clean(r.title) || "Untitled" }, { label: "Entity", get: (r) => etag(r.entity) }, { label: "Where it is", get: stageTag }, { label: "Updated", get: (r) => when(r.updated_at) }],
-      s.reels, { onRow: (r) => setParams({ id: r.id }), empty: "No reels yet. Pick a topic above; each reel's script, voice, pictures and video appear here." }))];
+/** One reel's page (Studio?id=); the Studio home with Create and the one list lives in marketing.js (decision 169). */
+export const studioReel = (id) => reelPage(id);
+/** What the Studio home needs from the reels bot side: reels, the latest topic ideas, runs in progress, posts the AI is writing. */
+export async function studioData() {
+  const s = await api("GET", scoped("marketing-studio"));
+  return { ...s, watch: (node) => { node.dataset.sign = signList(s); watchFor(scoped("marketing-studio"), signList, node); } };
+}
+/** Find reel topics with the bot (no credits), optionally steered. */
+export async function findTopics(entity, focus) {
+  const r = await api("POST", "marketing-studio", { action: "scout", entity, focus });
+  toast(r.waiting ? "Waiting in Approvals for an owner or a manager." : "The reels bot is looking for topics; they arrive under Ideas in a few minutes.");
 }

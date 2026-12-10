@@ -22,6 +22,16 @@
 /* The AI at work on a post. */
 .mk-busy, .mk-done { display: flex; align-items: center; gap: 10px; border-left: 3px solid var(--gold); background: #fff; padding: 10px 14px; margin: 0 0 16px; overflow-wrap: anywhere; }
 .mk-done { border-left-color: var(--green); color: var(--green); }
+.mk-busy > span:not(.mk-spin) { flex: 1 1 auto; min-width: 0; }
+.mk-busy > [ui5-button], .mk-busy > ui5-button { flex: none; } /* the Open button kept its width: on a phone it shrank to an empty pill (11 Dec) */
+@media (max-width: 599px) { .mk-busy { flex-wrap: wrap; } .mk-busy > span:not(.mk-spin) { flex-basis: calc(100% - 26px); } }
+/* Studio: Create's format choice (decision 169) and the one list. */
+.mk-formats { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.mk-format { font: inherit; padding: 8px 14px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; cursor: pointer; }
+.mk-format.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.mk-format:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+a.mk-go { color: inherit; text-decoration: none; overflow-wrap: anywhere; } a.mk-go:hover, a.mk-go:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+
 .mk-spin { flex: none; width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: mk-spin 0.9s linear infinite; }
 @keyframes mk-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .mk-spin { animation: none; border-top-color: var(--gold); } }

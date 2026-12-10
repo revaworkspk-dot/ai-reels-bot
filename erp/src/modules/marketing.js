@@ -2,7 +2,7 @@
 // Studio is the one place to make and publish (decision 148): reels through the reels bot (marketing-studio.js, "reel.step"),
 // text and picture posts here, written with the AI, approved, then put up by hand and ticked off (no posting service exists).
 // A calendar post of the kind "reel" just links to a Studio reel and is ticked off when the bot reports it published.
-import { STUDIO_SCHEMA, take, listReels, oneReel, perform, proposal as studioProposal, scoutPlan } from "./marketing-studio.js";
+import { STUDIO_SCHEMA, STUDIO_COLUMNS, take, listReels, oneReel, perform, proposal as studioProposal, scoutPlan, createPlan } from "./marketing-studio.js";
 import { ADS_SCHEMA, ADS_TABLES, adsConf, takeAds, adsEntity, linkCampaign, adsReport, adsGuard, adsTiles } from "./marketing-ads.js";
 import { ADPLANS_SCHEMA, ADPLANS_TABLES, plansRoute, adOps, afterSync, seedCaps } from "./marketing-adplans.js";
 import { LIBRARY_SCHEMA, LIBRARY_TABLES, LIBRARY_COLUMNS, libraryRoute, libraryHook } from "./marketing-library.js";
@@ -139,15 +139,17 @@ const AI = {
   "content.draft": {
     build(kit, job) {
       const p = rawPost(kit, job.input.post_id, job.entity);
+      const told = job.input.brief ? `The team's brief (follow it exactly: if it asks for three examples, give three, each concrete): ${String(job.input.note || "").slice(0, 1000)}\n` : "";
       return { system: brief(kit, job.entity) + `\nWrite one post. Keep the hook under 12 words. A reel script is spoken: 30 to 45 seconds, no stage directions, ending on one clear next step.`,
         content: [{ type: "text", text: `Working title: ${p.title}\nKind: ${p.kind}\nChannels: ${channelsOf(kit, p).join(", ") || "not chosen yet"}\nPillar: ${p.pillar || "none"}\n` +
-          `${p.hook ? `Hook idea: ${p.hook}\n` : ""}${p.caption ? `Current caption (improve it): ${p.caption}\n` : ""}${p.notes ? `Notes from the team: ${String(p.notes).slice(0, 1500)}\n` : ""}${job.input.note ? `Asked for: ${String(job.input.note).slice(0, 1000)}\n` : ""}${performance(kit, job.entity)}` }],
-        schema: { type: "object", additionalProperties: false, required: [...Object.keys(draftProps), "slides"], properties: { ...draftProps, slides: SLIDES } } };
+          `${p.hook ? `Hook idea: ${p.hook}\n` : ""}${p.caption ? `Current caption (improve it): ${p.caption}\n` : ""}${p.notes ? `Notes from the team: ${String(p.notes).slice(0, 1500)}\n` : ""}${told || (job.input.note ? `Asked for: ${String(job.input.note).slice(0, 1000)}\n` : "")}${performance(kit, job.entity)}` }],
+        schema: { type: "object", additionalProperties: false, required: [...Object.keys(draftProps), "slides", "title"], properties: { ...draftProps, slides: SLIDES, title: str("A short working title for the team, at most 8 words") } } };
     },
     apply(kit, job, out) {
       const p = rawPost(kit, job.input.post_id, job.entity);
       if (!["idea", "draft"].includes(p.status)) return { skipped: "the post was already approved" };
       const rec = kit.update("posts", p.id, { hook: out.hook, caption: out.caption, hashtags: tags(out.hashtags), script: p.kind === "reel" ? out.script : "", status: "draft",
+        ...(job.input.brief && String(out.title || "").trim() ? { title: String(out.title).trim().slice(0, 200) } : {}), // Create (decision 169): the brief was only a stand-in title
         ...(p.kind === "carousel" ? { slides: parseSlides(out.slides || []) } : {}) });
       return { post_id: p.id, status: rec.status, flags: rec.flags || [] };
     },
@@ -403,7 +405,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
     /** The reels studio. GET: reels in progress and the latest topic ideas; GET /<id>: one reel's cards and storyboard.
      *  POST { card_id, action, args } presses a card's button; POST { action: "scout", entity, focus? } asks the bot for topics. */
     "marketing-studio": (kit, req) => {
-      if (req.m === "GET") return kit.ok(req.id ? oneReel(kit, req.id) : { ...listReels(kit), channels: kit.mine.map((e) => ({ entity: e, reel_channel: conf(kit, e).reel_channel })) });
+      if (req.m === "GET") return kit.ok(req.id ? oneReel(kit, req.id) : { ...listReels(kit), channels: kit.mine.map((e) => ({ entity: e, reel_channel: conf(kit, e).reel_channel })),
+        writing: kit.sql.all(`SELECT DISTINCT ref_id FROM ai_jobs WHERE ref_type = 'post' AND status IN ('queued', 'running') AND kind LIKE 'content.%' AND entity IN (${marks(kit.scope)})`, ...kit.scope).map((j) => j.ref_id) });
       if (req.m !== "POST") kit.fail(405, "Not supported"); kit.canWrite();
       const b = req.body || {};
       if (b.action === "scout") { const entity = kit.entityOf(b.entity), p = scoutPlan(reelChannel(kit, entity), b.focus);
@@ -411,6 +414,25 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
         return kit.ok(kit.can("owner", "manager") ? { done: run(kit) } : { proposal: kit.act({ entity, kind: "reel.step", title: `Reels bot: ${p.label}`, body: "Starts the reels bot's Scout. No credits.", payload: { scout: true, focus: b.focus || "" }, dedupe: `reel.scout:${entity}:${kit.today}` }), waiting: true }, 201); }
       if (kit.can("owner", "manager")) return kit.ok({ done: perform(kit, b.card_id, b.action, b.args) }, 201);
       return kit.ok({ proposal: kit.act(studioProposal(kit, b.card_id, b.action, b.args)), waiting: true }, 201);
+    },
+    /** Studio's Create (decision 169). POST { entity, kind, brief, channels?, pillar? }: a reel starts the reels bot's script run for exactly
+     *  this subject (no Scout; owners and managers at once, anyone else's waits in Approvals); a carousel, image or text post is made
+     *  as a post and the AI writes it from the brief. Every approval gate after this stays as it was. */
+    "marketing-create": (kit, req) => {
+      if (req.m !== "POST") kit.fail(405, "Not supported"); kit.canWrite();
+      const b = req.body || {}, entity = kit.entityOf(b.entity), kind = String(b.kind || ""), text = String(b.brief || "").replace(/\s+/g, " ").trim();
+      if (!KINDS.includes(kind)) kit.fail(400, `Choose the format: ${KINDS.join(", ")}`);
+      if (text.length < 3) kit.fail(400, "Write the subject, e.g. what are SPVs, with 3 examples of their uses");
+      if (text.length > 500) kit.fail(400, "Keep the subject under 500 characters");
+      if (kind === "reel") {
+        const p = createPlan(reelChannel(kit, entity), text), run = (k) => ({ outbox: k.outbox.add("github.dispatch", { entity, title: `Reels bot: ${p.label}`, area: "marketing", payload: { workflow: p.workflow, inputs: p.inputs } }), label: p.label });
+        return kit.ok(kit.can("owner", "manager") ? { kind, done: run(kit) } : { kind, proposal: kit.act({ entity, kind: "reel.step", title: `Reels bot: ${p.label}`,
+          body: "Starts the reels bot: it writes and fact-checks a script for this subject. No voice credits until the script is approved.", payload: { create: true, brief: text }, dedupe: `reel.create:${entity}:${text.slice(0, 120)}` }), waiting: true }, 201);
+      }
+      const want = list(b.channels).filter((c) => PLATFORMS.includes(c)), pillars = conf(kit, entity).pillars;
+      const channels = want.length ? want : [...new Set(kit.sql.all("SELECT platform FROM mkt_channels WHERE entity = ? AND status != 'paused'", entity).map((r) => r.platform))];
+      const post = kit.create("posts", { entity, kind, title: text.slice(0, 200), pillar: pillars.includes(b.pillar) ? b.pillar : null, channels, status: "idea", notes: `Brief: ${text}` });
+      return kit.ok({ kind, post_id: post.id, ...ask(kit, post, "content.draft", { note: text, brief: true }) }, 201);
     },
     /** GET ?post=<id>: the AI's work on one post (writing, reworking), newest first, so the screen can show it is busy. */
     "marketing-jobs": (kit, req) => {
@@ -438,6 +460,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
     "post.publish": { label: "Mark a post ready to put up by hand", auto: false, run: (kit, p, pr) => publishPost(kit, rawPost(kit, p.post_id, pr.entity)) },
     "reel.step": { label: "A reels studio button (script, voice, pictures, publish)", auto: false, outward: true,
       run: (kit, p, pr) => p.scout ? { outbox: kit.outbox.add("github.dispatch", { entity: pr.entity, title: "Reels bot: find new topics", area: "marketing", payload: scoutPlan(reelChannel(kit, pr.entity), p.focus) }) }
+        : p.create ? (({ label, ...payload }) => ({ outbox: kit.outbox.add("github.dispatch", { entity: pr.entity, title: `Reels bot: ${label}`, area: "marketing", payload }) }))(createPlan(reelChannel(kit, pr.entity), p.brief))
         : perform(kit, p.card_id, p.action, p.args) },
     "content.plan.queue": { label: "Ask the AI for next week's post ideas", auto: true, run: (kit, p, pr) => ({ job: kit.ai.enqueue("content.plan", { entity: pr.entity, input: { week_start: p.week_start, count: p.count } }), week_start: p.week_start }) },
   },
@@ -503,5 +526,5 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
   }, library: libraryHook, posts: (kit, body) => postsHook(kit, body, { entityOf: (ch) => adsEntity(kit, ch, conf), setPost, utm, textFor: (p) => postText(p) }) },
   exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts", "mkt_reels", "mkt_reel_cards", ...ADS_TABLES, ...ADPLANS_TABLES, ...LIBRARY_TABLES],
   backfill: seedCaps, // decision 146: the monthly ad caps, written once
-  columns: { ...LIBRARY_COLUMNS, ...POSTS_COLUMNS }, // 10 Dec: the tried cut-out and the person's call on it
+  columns: { ...LIBRARY_COLUMNS, ...POSTS_COLUMNS, ...STUDIO_COLUMNS }, // 10 Dec: the tried cut-out and the person's call on it
 };

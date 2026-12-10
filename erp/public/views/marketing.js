@@ -3,7 +3,7 @@
 // Nothing here posts by itself: "Ready to post" acts at once for an owner or manager, or waits in Approvals.
 import { $, api, state, scoped, head, tiles, table, list, row, board, cardBtn, bars, facts, section, split, tag, etag, btn, ask, dialog, closeDialog, act, writer, can, note, day, when,
   money, label, today, setParams, entityField, toast, ENTITY } from "/ui.js";
-import { studioTab, crumbs } from "/views/marketing-studio.js";
+import { studioReel, studioData, findTopics, press, stageTag, workingNow, clean, pillar, crumbs } from "/views/marketing-studio.js";
 import { adsTab } from "/views/marketing-ads.js";
 import { libraryTab } from "/views/marketing-library.js";
 
@@ -200,7 +200,7 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
     const [dash, r, c] = await Promise.all([api("GET", scoped("dashboard")).then((d) => d.sections.find((s) => s.id === "marketing") || { tiles: [] }), api("GET", scoped("marketing-report?days=30")), settings(true)]);
     const { posts } = await api("GET", scoped("posts")), soon = posts.filter((p) => p.planned_date && p.planned_date >= today() && p.planned_date <= addDays(today(), 7) && p.status !== "posted");
     const todo = posts.filter((p) => p.status === "draft" || (p.status === "scheduled" && (p.delivery || []).some((d) => d.via === "manual" && !d.done)) || (p.flags || []).length);
-    return [head("Marketing", writer() && btn("New post", () => editPost(), "gold"), writer() && btn("Plan next week with the AI", () => planWeek(), "ghost")),
+    return [head("Marketing", writer() && btn("Create", () => create(), "gold"), writer() && btn("Plan next week with the AI", () => planWeek(), "ghost")),
       tiles(dash.tiles),
       !c.ai && note("The AI is not connected yet: planning and drafting wait until the key is added. Everything else works."),
       split(section("Next seven days", table(postCols.slice(0, 2).concat(postCols.slice(4)), soon, { onRow: (p) => go(p.id), empty: "Nothing planned for the next week. Add a post, or ask the AI for a week of ideas." })),
@@ -211,8 +211,8 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
   },
   Studio: async ({ params }) => {
     if (params.post) return postPage(params.post);
-    const reels = await studioTab({ params });
-    return params.id ? reels : [...reels, await postsSection()];
+    if (params.id) return studioReel(params.id);
+    return studioHome();
   },
   Calendar: async ({ params }) => {
     const start = monday(params.week || today()), end = addDays(start, 6), { posts } = await api("GET", scoped("posts"));
@@ -293,15 +293,105 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
   },
 } };
 
-/** New post (decision 162): steer the AI with a comment and it suggests fresh ideas, like the reels bot's topics. Pick one with
- *  Write this one (the AI writes it), or Remove the ones you do not want. Writing a post by hand stays under Write one myself. */
-function newIdeas() {
-  ask("New post: fresh ideas", [...entityField(), { key: "focus", label: "Steer it (optional)", type: "textarea", rows: 2, placeholder: "e.g. golden visa for founders, or costs people forget when setting up" },
-    { key: "kind", label: "Kind", options: [{ value: "", label: "Any kind" }, { value: "carousel", label: "Carousel" }, { value: "image", label: "Image" }, { value: "text", label: "Text" }], value: "" },
-    { key: "count", label: "How many ideas", type: "number", value: "5" }],
-    async (v) => { const r = await api("POST", "marketing-plan", { entity: v.entity, focus: v.focus, kind: v.kind || undefined, count: +v.count || 5, ideas: true });
-      toast(r.ai === false ? "Queued. The AI is not connected yet, so it runs once the key is added." : "Asked. The AI is finding ideas; they appear under New ideas in a minute or two (Refresh)."); },
-    { save: "Find ideas" });
+/** Studio's Create (decision 169): choose the format, type the subject, and it is written straight away. A reel goes to the
+ *  reels bot (a fact-checked script card for exactly that subject, no Scout); a carousel, static image or text post is written
+ *  by the AI and opens on its post page. Every approval gate after this is unchanged. */
+const FORMATS = [["reel", "Reel"], ["carousel", "Carousel"], ["image", "Static image"], ["text", "Text post"]];
+const FORMAT = Object.fromEntries(FORMATS);
+async function create(preset = {}) {
+  const c = await settings(), ents = state.me.entities, first = preset.entity || state.entity || ents[0];
+  const reelOk = (e) => !!c.settings.find((x) => x.entity === e)?.reel_channel;
+  let kind = preset.kind || (reelOk(first) ? "reel" : "carousel");
+  const chips = $("div", { className: "mk-formats", role: "radiogroup", ariaLabel: "Format" }), say = $("p", { className: "note" });
+  const subject = $("textarea", { name: "brief", rows: 3, required: true, value: preset.brief || "", placeholder: "e.g. what are SPVs, with 3 examples of their uses" });
+  const ent = ents.length > 1 ? $("select", { name: "entity" }, ...ents.map((e) => $("option", { value: e, textContent: ENTITY[e], selected: e === first }))) : null;
+  const pil = $("select", { name: "pillar" }), boxes = $("fieldset", { className: "mk-chans" }, $("legend", { textContent: "Channels (empty: the company's own)" }),
+    ...c.platforms.map((pl) => $("label", { className: "check" }, $("input", { type: "checkbox", value: pl }), PLATFORM[pl] || pl)));
+  const postOnly = $("div", {}, $("label", {}, "Pillar (optional)", pil), boxes);
+  const entity = () => ent?.value || first;
+  const draw = () => {
+    for (const b of chips.children) { const on = b.dataset.k === kind; b.setAttribute("aria-checked", String(on)); b.classList.toggle("on", on); }
+    pil.replaceChildren($("option", { value: "", textContent: "Let the AI choose" }), ...pillarsOf(c, entity()).map((x) => $("option", { value: x, textContent: x })));
+    postOnly.hidden = kind === "reel";
+    say.textContent = kind === "reel" ? (reelOk(entity()) ? "The reels bot researches this subject and writes a fact-checked script (no topic search). It lands in Studio as the script card in a few minutes. No voice credits until you approve the script."
+      : `${ENTITY[entity()]} has no reels bot yet (Marketing, Settings). Choose another format.`)
+      : `The AI writes the ${FORMAT[kind].toLowerCase()} now${kind === "carousel" ? ", slides included" : ""}; it opens on its page to check, approve${kind === "carousel" ? ", Make the slides" : ""} and Ready to post.`;
+  };
+  chips.append(...FORMATS.map(([k, l]) => { const b = $("button", { type: "button", role: "radio", className: "mk-format", textContent: l, onclick: () => { kind = k; draw(); } }); b.dataset.k = k; return b; }));
+  if (ent) ent.onchange = draw;
+  draw();
+  dialog("Create", [$("label", {}, "Format"), chips, $("label", {}, "Subject or brief", subject), ent && $("label", {}, "Company", ent), postOnly, say], async () => {
+    const body = { entity: entity(), kind, brief: subject.value, pillar: pil.value || undefined, channels: [...boxes.querySelectorAll("input:checked")].map((i) => i.value) };
+    const r = await api("POST", "marketing-create", body);
+    if (kind === "reel") return toast(r.waiting ? "Waiting in Approvals for an owner or a manager." : "The reels bot is writing the script; it appears under Needs you when ready (3 to 15 minutes).");
+    toast(r.ai === false ? "Made. The AI is not connected yet, so it writes it once the key is added." : "The AI is writing it; the page updates by itself.");
+    setTimeout(() => go(r.post_id));
+  }, { save: "Write it" });
+  setTimeout(() => subject.focus());
+}
+/** Get ideas: the reels bot's topic search, or the AI's post ideas; both land under Ideas, and each one starts the same flow as Create. */
+function getIdeas() {
+  ask("Get ideas", [...entityField(), { key: "for", label: "Ideas for", options: [{ value: "reel", label: "Reels (the reels bot looks for topics)" }, { value: "", label: "Posts, any format" },
+    { value: "carousel", label: "Carousels" }, { value: "image", label: "Static images" }, { value: "text", label: "Text posts" }], value: "reel" },
+    { key: "focus", label: "Steer it (optional)", type: "textarea", rows: 2, placeholder: "e.g. golden visa for founders, or costs people forget when setting up" },
+    { key: "count", label: "How many post ideas", type: "number", value: "5", hint: "Posts only; the bot brings its usual number of reel topics" }],
+  async (v) => {
+    const entity = v.entity || state.entity || state.me.entities[0];
+    if (v.for === "reel") return findTopics(entity, v.focus);
+    const r = await api("POST", "marketing-plan", { entity, focus: v.focus, kind: v.for || undefined, count: +v.count || 5, ideas: true });
+    toast(r.ai === false ? "Queued. The AI is not connected yet, so it runs once the key is added." : "The AI is finding ideas; they appear under Ideas in a minute or two.");
+  }, { save: "Get ideas" });
+}
+/** Where each piece of work is, and who acts next: "need" (a person), "busy" (the bot or the AI), "done", or "idea". */
+const recent = (t) => t && Date.now() - new Date(t).getTime() < 30 * 864e5;
+function reelItem(r, busy) {
+  const go = `#/marketing/Studio?id=${r.id}`, base = { key: `r${r.id}`, title: clean(r.title) || clean(r.brief) || "Reel", kind: "reel", entity: r.entity, at: r.updated_at, go };
+  if (["published", "killed"].includes(r.status)) return recent(r.updated_at) && { ...base, group: "done", stage: stageTag(r) };
+  if (busy) return { ...base, group: "busy", stage: tag(busy, "gold") };
+  const next = r.status === "error" ? ["Failed: retry or stop", "late"] : { script: ["Script to approve", "gold"], voice: ["Voice to check", "gold"], storyboard: ["Pictures to check", "gold"], reel: ["Video ready: publish", "navy"] }[r.stage];
+  return { ...base, group: "need", stage: next ? tag(...next) : stageTag(r) };
+}
+function postItem(p, writing) {
+  const base = { key: `p${p.id}`, title: p.title, kind: p.kind, entity: p.entity, at: p.updated_at || p.created_at, go: `#/marketing/Studio?post=${p.id}`, post: p };
+  const making = ["queued", "making"].includes(p.slides_state), manual = (p.delivery || []).some((d) => d.via === "manual" && !d.done), noPics = p.kind === "carousel" && !pics(p).length;
+  if (writing) return { ...base, group: "busy", stage: tag(p.status === "idea" ? "The AI is writing it" : "The AI is reworking it", "gold") };
+  if (making) return { ...base, group: "busy", stage: tag("Making the slides", "gold") };
+  if (p.status === "idea") return { ...base, group: "idea", stage: tag(p.planned_date ? `Idea for ${day(p.planned_date)}` : "Idea") };
+  if (p.status === "posted") return recent(p.posted_at || p.updated_at) && { ...base, group: "done", stage: status("posted") };
+  if (p.status === "scheduled") return manual ? { ...base, group: "need", stage: tag("Post it by hand", "red") } : { ...base, group: "busy", stage: tag("Going out", "navy") };
+  if ((p.flags || []).length) return { ...base, group: "need", stage: tag("Wording to fix", "late") };
+  if (p.status === "failed") return { ...base, group: "need", stage: tag("Failed: try again", "late") };
+  if (p.status === "approved") return { ...base, group: "need", stage: noPics ? tag("Make the slides", "gold") : tag("Ready to post", "navy") };
+  return { ...base, group: "need", stage: tag(noPics && (p.slides || []).length >= 2 ? "Draft: make the slides" : "Draft to approve", "gold") };
+}
+const formatTag = (k) => tag(FORMAT[k] || label(k || ""), k === "reel" ? "navy" : "");
+const itemRow = (x) => row($("a", { href: x.go, className: "mk-go", textContent: x.title }), [formatTag(x.kind), " ", x.stage, " ", etag(x.entity), x.at ? $("small", { textContent: ` ${when(x.at)}` }) : null],
+  x.post && x.group === "idea" ? ideaActs(x.post) : null);
+async function studioHome() {
+  const [s, { posts }] = await Promise.all([studioData(), api("GET", scoped("posts"))]), t = s.topics[0], unset = s.channels.filter((c) => !c.reel_channel);
+  const busyReel = Object.fromEntries((s.working || []).filter((w) => w.reel_id && w.status !== "failed").map((w) => [w.reel_id, w.label]));
+  const items = [...s.reels.map((r) => reelItem(r, busyReel[r.id])), ...posts.filter((p) => p.kind !== "reel").map((p) => postItem(p, (s.writing || []).includes(p.id)))].filter(Boolean)
+    .sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+  const group = (g) => items.filter((x) => x.group === g);
+  const picked = (i) => (t?.acted || []).find((a) => a.what === `pick:${i}`), dropped = (i) => (t?.acted || []).some((a) => a.what === `drop:${i}`);
+  const topics = t ? (t.data.topics || []).map((x, i) => ({ ...x, i })).filter((x) => !dropped(x.i) && !picked(x.i)) : [];
+  const top = head("Studio", writer() && btn("Create", () => create(), "gold"), writer() && btn("Get ideas", getIdeas, "ghost"), btn("Calendar", () => { location.hash = "#/marketing/Calendar"; }, "ghost"), btn("Refresh", () => state.refresh(), "ghost"));
+  s.watch(top);
+  const need = group("need"), busy = group("busy"), ideas = group("idea"), done = group("done");
+  return [top,
+    note("Create a reel, carousel, static image or text post from your own subject, or get ideas. Everything in progress is below, by who acts next. Nothing is published without an owner's or manager's tap."),
+    workingNow(s.working || []),
+    unset.length > 0 && note(`No reels bot is linked to ${unset.map((c) => ENTITY[c.entity]).join(" and ")} yet (Marketing, Settings).`),
+    section(`Needs you (${need.length})`, list(need, itemRow, "Nothing waiting for you. Tap Create to make something.")),
+    busy.length > 0 && section(`Being made (${busy.length})`, list(busy, itemRow, ""), note("The bot or the AI is on these; each one moves to Needs you by itself.")),
+    section(`Ideas (${topics.length + ideas.length})`,
+      topics.length > 0 && list(topics, (x) => row(clean(x.title), [formatTag("reel"), " ", x.pillar && tag(pillar(x.pillar)), " ", [x.score != null && `Score ${x.score}`, x.hook && `Hook: ${clean(x.hook)}`, x.why_now && clean(x.why_now)].filter(Boolean).join(" · ")],
+        writer() && [btn("Make this one", () => press(t.id, "pick", { i: x.i }), "gold small"), btn("Remove", () => press(t.id, "drop", { i: x.i }), "no small")]), ""),
+      ideas.length > 0 && list(ideas, itemRow, ""),
+      !topics.length && !ideas.length && note("No ideas waiting. Get ideas asks the reels bot for topics or the AI for post ideas."),
+      (topics.length > 0 || ideas.length > 0) && note("Make this one writes a reel's fact-checked script (no voice credits yet); Write this one has the AI write the post. Remove drops an idea."),
+      writer() && $("div", { className: "a" }, btn("Write a post myself", () => editPost(), "ghost small"), btn("Plan a week with the AI", () => planWeek(), "ghost small"))),
+    done.length > 0 && section(`Done in the last 30 days (${done.length})`, list(done, itemRow, ""))];
 }
 /** An idea's own buttons in the list: the AI writes it, or it is removed. */
 const ideaActs = (p) => p.status === "idea" && $("span", { className: "a", onclick: (e) => e.stopPropagation() },
@@ -312,16 +402,4 @@ function planWeek(start) {
   const wk = start && start > today() ? start : addDays(monday(today()), 7);
   ask("Plan a week with the AI", [...entityField(), { key: "week_start", label: "Week starting", type: "date", value: wk }, { key: "count", label: "How many ideas", type: "number", value: "", hint: "Empty: the weekly target" }],
     async (v) => { const r = await api("POST", "marketing-plan", { ...v, count: +v.count || undefined }); aiNote(r); });
-}
-/** Studio's second half: text and picture posts (the old Posts tab, decision 148). */
-async function postsSection() {
-  const { posts } = await api("GET", scoped("posts")), mine = posts.filter((p) => p.kind !== "reel");
-  const fresh = mine.filter((p) => p.status === "idea" && !p.planned_date).sort((a, b) => b.id - a.id), rest = mine.filter((p) => !fresh.includes(p));
-  const cols = [...postCols, { label: "", copy: false, get: (p) => ideaActs(p) || "" }];
-  return section("Posts (text and pictures)", $("div", { className: "a" }, writer() && btn("New post", () => newIdeas(), "gold"), writer() && btn("Plan a week with the AI", () => planWeek(), "ghost"),
-      btn("Calendar", () => { location.hash = "#/marketing/Calendar"; }, "ghost"), writer() && btn("Write one myself", () => editPost(), "ghost"), btn("Refresh", () => state.refresh(), "ghost")),
-    note("New post: say what you want (or leave it empty) and the AI suggests fresh ideas. Write this one has the AI write it (a carousel gets its slides; Make the slides builds them from Library photos); Remove drops an idea. Then approve and Ready to post: Facebook and Instagram go out by themselves when connected, other channels by hand."),
-    fresh.length > 0 && [$("h3", { textContent: `New ideas (${fresh.length})` }), table(cols.filter((c) => c.label !== "Planned"), fresh, { onRow: (x) => go(x.id) })],
-    fresh.length > 0 && $("h3", { textContent: "Planned and in progress" }),
-    table(cols, rest, { onRow: (x) => go(x.id), empty: "No posts yet. Tap New post for ideas, or ask the AI to plan a week." }));
 }
