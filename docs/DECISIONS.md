@@ -649,4 +649,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     heading photos fade into white behind the words, captions under pictures. Guilloche only behind the type-only
     enquiry band (faded at its edges) and on the tab. Diagrams redrawn in the house chart colours. New favicon/app icons
     and a 1200x630 social preview `public/brand/og.png` (og:image + Twitter card). Pages, content, URLs, `_redirects`,
-    policy pages, forms and SEO unchanged. Rollback: an older deployment of `shortlistwebsite` in Cloudflare.
+    policy pages, forms and SEO unchanged. Rollback: an older deployment of `shortlistwebsite` in Cloudflare. Same evening the
+    owner asked for a lighter white wash on the home film: it now fades only in its bottom fifth (0 to 68%, 45% white
+    at 88%) and the headline overlaps it less.
