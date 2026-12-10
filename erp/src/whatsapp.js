@@ -43,7 +43,7 @@ export function readHook(body) {
       const media = m.image || m.document || m.audio || m.video || m.sticker || null;
       const reply = m.interactive?.button_reply || m.interactive?.list_reply || (m.button ? { id: m.button.payload, title: m.button.text } : null);
       const r = m.referral; // a click-to-WhatsApp ad
-      messages.push({ id: String(m.id || ""), from: String(m.from || "").replace(/\D/g, ""), name: String(names[m.from] || "").slice(0, 120), referral: r ? { source_type: r.source_type || null, source_id: r.source_id || null, source_url: r.source_url || null, headline: r.headline || null } : null, at: m.timestamp ? new Date(+m.timestamp * 1000).toISOString() : now(), type: m.type || "unknown",
+      messages.push({ id: String(m.id || ""), from: String(m.from || "").replace(/\D/g, ""), name: String(names[m.from] || "").slice(0, 120), referral: r ? { source_type: r.source_type || null, source_id: r.source_id || null, source_url: r.source_url || null, headline: r.headline || null, ctwa_clid: r.ctwa_clid ? String(r.ctwa_clid).slice(0, 500) : null } : null, at: m.timestamp ? new Date(+m.timestamp * 1000).toISOString() : now(), type: m.type || "unknown",
         text: m.text?.body || media?.caption || reply?.title || "", reply: reply && { id: String(reply.id || ""), title: String(reply.title || "") },
         media: media && { id: String(media.id || ""), mime: String(media.mime_type || "").split(";")[0].trim().toLowerCase(), name: media.filename || null, voice: !!m.audio } });
     }

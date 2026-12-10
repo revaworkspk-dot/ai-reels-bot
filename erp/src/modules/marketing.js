@@ -3,7 +3,8 @@
 // one place only, the Studio (marketing-studio.js, "reel.step"); a calendar post of the kind "reel" just links to a Studio reel
 // and is ticked off when the bot reports it published. Sending is the kernel outbox's job (src/connectors.js).
 import { STUDIO_SCHEMA, take, listReels, oneReel, perform, proposal as studioProposal, scoutPlan } from "./marketing-studio.js";
-import { ADS_SCHEMA, ADS_TABLES, adsConf, takeAds, linkCampaign, adsReport, adsGuard, adsTiles } from "./marketing-ads.js";
+import { ADS_SCHEMA, ADS_TABLES, adsConf, takeAds, adsEntity, linkCampaign, adsReport, adsGuard, adsTiles } from "./marketing-ads.js";
+import { ADPLANS_SCHEMA, ADPLANS_TABLES, plansRoute, adOps, afterSync, seedCaps } from "./marketing-adplans.js";
 import { LIBRARY_SCHEMA, LIBRARY_TABLES, LIBRARY_COLUMNS, libraryRoute, libraryHook } from "./marketing-library.js";
 const PLATFORMS = ["instagram", "facebook", "linkedin", "tiktok", "youtube", "whatsapp"];
 const KINDS = ["reel", "carousel", "image", "text"], POST_KINDS = KINDS.filter((k) => k !== "reel"); // reels come from the Studio
@@ -247,7 +248,7 @@ CREATE TABLE IF NOT EXISTS mkt_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, enti
 CREATE INDEX IF NOT EXISTS mkt_posts_plan ON mkt_posts (entity, planned_date);
 CREATE INDEX IF NOT EXISTS mkt_posts_status ON mkt_posts (status, planned_date);
 CREATE UNIQUE INDEX IF NOT EXISTS mkt_channels_one ON mkt_channels (entity, platform);
-CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, code);` + STUDIO_SCHEMA + ADS_SCHEMA + LIBRARY_SCHEMA,
+CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, code);` + STUDIO_SCHEMA + ADS_SCHEMA + ADPLANS_SCHEMA + LIBRARY_SCHEMA,
 
   resources: {
     channels: { table: "mkt_channels", fields: ["entity", "platform", "handle", "url", "status", "connector", "notes"], required: ["platform"], order: "entity, platform", write: ["owner", "manager"],
@@ -399,6 +400,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       if (req.m !== "POST") kit.fail(405, "Not supported"); kit.canWrite(["owner", "manager"]);
       return kit.ok(linkCampaign(kit, req.body.meta_id, req.body.campaign_id ?? null));
     },
+    /** Meta campaigns made from the Desk (phase C): GET plans and each company's room under its cap; POST a draft; PUT a draft;
+     *  POST /id/make (made in Meta, paused), /id/live (owners only, under the cap), /id/pause, /id/delete. */
+    "marketing-ad-plans": (kit, req) => plansRoute(kit, req),
   },
 
   executable: {
@@ -464,7 +468,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       hook: "Sample only: this draft is flagged on purpose.", caption: "Sample caption that wrongly mentions trade financing, so the wording check stops it from being approved.", hashtags: "#sample" });
     kit.createDeal({ pipeline: "shortlist-sales", title: "Sample lead from a reel", source: "instagram", reel_id: "sample-reel-001", campaign_id: c1.id, value: 8500 });
   },
-  hooks: { reels: (kit, body) => take(kit, body, conf), ads: (kit, body) => takeAds(kit, body, conf), library: libraryHook },
-  exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts", "mkt_reels", "mkt_reel_cards", ...ADS_TABLES, ...LIBRARY_TABLES],
+  hooks: { reels: (kit, body) => take(kit, body, conf), ads: (kit, body) => {
+    if (!body.op) { const out = takeAds(kit, body, conf); if (out.entity && (!body.parts || +body.part === +body.parts)) afterSync(kit, out.entity); return out; }
+    const entity = adsEntity(kit, body.channel, conf); return entity ? adOps(kit, entity, body) : { ignored: "No entity has this bot channel (Marketing > Settings, Reels bot channel)." };
+  }, library: libraryHook },
+  exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts", "mkt_reels", "mkt_reel_cards", ...ADS_TABLES, ...ADPLANS_TABLES, ...LIBRARY_TABLES],
+  backfill: seedCaps, // decision 146: the monthly ad caps, written once
   columns: LIBRARY_COLUMNS, // 10 Dec: the tried cut-out and the person's call on it
 };

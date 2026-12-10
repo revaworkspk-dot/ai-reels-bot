@@ -516,3 +516,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Go live (managers can draft paused campaigns, not start spending). Monthly caps the Desk enforces: **Shortlist
     AED 1,000, ATC AED 500** (total stays under Meta's AED 1,500 account limit). First campaign objective: **leads to
     WhatsApp** (chats go into the CRM, phase B). Starting audience: **all UAE, age 28-55**, broad interests.
+147. **Meta ads phases B and C built together** (owner, 2026-12-10, quiz answers): when a company's month spend reaches its cap, the
+    Desk **pauses every campaign it started** for that company and leaves the owners a task; **double lock**: Go live also sets the
+    Meta campaign's own spending limit to what is left of the month's cap; the **Conversions API is built now** (events wait until
+    `meta_ads.dataset` and, for WhatsApp, `meta_ads.waba` are set in the channel profile). Campaigns are made in Meta PAUSED; only an
+    owner's Go live starts spending (decision 146). Code: `erp/src/modules/marketing-adplans.js`, `pipeline/meta_ads.py` (mode act).

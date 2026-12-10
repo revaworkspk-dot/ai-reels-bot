@@ -1,14 +1,16 @@
 name: Meta ads sync
 
-# Read-only: copies each channel's Meta ad numbers (campaigns, ad sets, ads, daily spend and results) into the Desk,
-# Marketing > Ads (pipeline/meta_ads.py). The key (ERP_META_ADS_TOKEN) cannot start or change ads. Sent to the Desk with
-# GitHub's identity token. Logs show counts and HTTP codes only: never names, money or keys (this repository is public).
+# Copies each channel's Meta ad numbers into the Desk, Marketing > Ads (pipeline/meta_ads.py), then carries out the Desk's orders:
+# make a campaign PAUSED, Go live (only after an owner's tap in the Desk, under the month's cap; decisions 145-147), pause. Also
+# brings in Meta lead-form answers and sends the Conversions API events. The Desk starts it in mode "act" right after a tap.
+# Talks to the Desk with GitHub's identity token. Logs show counts and HTTP codes only: never names, money, people or keys (public repo).
 on:
   schedule:
     - cron: '41 */3 * * *'   # every 3 hours
   workflow_dispatch:
     inputs:
       channel: {description: 'Only this channel (empty: every channel with meta_ads in its profile)', required: false, default: ''}
+      mode: {description: 'sync = numbers + orders + form leads; act = only the Desk orders and events', required: false, default: 'sync'}
 
 permissions:
   contents: read
@@ -25,6 +27,7 @@ jobs:
     env:
       ERP_META_ADS_TOKEN: ${{ secrets.ERP_META_ADS_TOKEN }}
       CHANNEL: ${{ inputs.channel || '' }}
+      MODE: ${{ inputs.mode || 'sync' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

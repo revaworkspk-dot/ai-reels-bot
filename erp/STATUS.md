@@ -265,6 +265,15 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
    marketing-ads, agent "ads-guard", Home tile), view public/views/marketing-ads.js, settings "Monthly ad budget" + "Target cost
    per result" (Marketing > Settings). Meta campaign name containing a Desk campaign's tracking code links them (or link by hand);
    the Desk campaign's "spent" then comes from Meta. Next: phase B (Meta form leads + WhatsApp ad chats into the CRM, Conversions API).
+   Phases B + C BUILT 10 Dec (decisions 146-147; src/modules/marketing-adplans.js, view in marketing-ads.js, tests adplans.test.mjs):
+   Marketing > Ads > "Campaigns made from the Desk": owners/managers draft (goal WhatsApp chats or Meta lead form, UAE 28-55 by default,
+   daily budget, last day, picture URL, text) -> "Make in Meta (paused)" -> an order (mkt_ad_jobs) the workflow meta-ads-sync.yml collects
+   from /hooks/ads (op pull/results) and makes campaign, ad set, ad all PAUSED -> only an OWNER's Go live, refused beyond what is left of the
+   month's cap (Marketing > Settings "Monthly ad budget", seeded Shortlist 1,000 / ATC 500); Go live also sets the Meta campaign's spend_cap
+   to that amount. Cap reached -> the Desk orders its campaigns paused + task. The Desk starts the workflow (mode act) through the outbox
+   (github.dispatch); the 3-hourly sync also carries out any orders. Phase B: Meta lead-form answers -> deals (source "meta form", via
+   lead-intake, campaign linked); WhatsApp ad chats get their ad's campaign; Conversions API events (Lead, Purchase) queued in mkt_ad_events
+   and sent once channels/<id>/profile.json meta_ads.dataset (and waba for WhatsApp) are set. Not deployed until the owners say yes.
 
 ## Still to do
 All departments are done (sales, clients, marketing, accounts, client books, People/HR, vault). The Desk is secured (Cloudflare Access) and live.

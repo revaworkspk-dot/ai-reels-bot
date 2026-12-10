@@ -1,6 +1,6 @@
 // Marketing > Ads (decision 134, phase A: read-only). The bot workflow meta-ads-sync.yml (pipeline/meta_ads.py) reads each
 // channel's Meta ad account every 3 hours and sends the numbers to /hooks/ads, signed with GitHub's identity token.
-// Nothing here can start, change or pause an ad: the Desk's Meta key has no ads_management (decision 135). The Ads guard
+// This file only reads; campaigns made, started and paused from the Desk are in marketing-adplans.js (phases B and C). The Ads guard
 // leaves tasks for a person (spend near the monthly budget, ads spending with no results, tired ads, numbers not updating).
 // A Meta campaign is linked to a Desk campaign (by its tracking code in the Meta name, or by hand), so the Desk campaign's
 // "spent" comes from Meta and its cost per lead and per client is real.
@@ -57,9 +57,12 @@ function autoLink(kit, entity, accountId) {
   return touched;
 }
 
+/** The company whose Marketing settings name this bot channel. */
+export const adsEntity = (kit, channel, conf) => { const c = clip(channel, 40); return /^[a-z0-9_-]{1,40}$/.test(c || "") ? kit.mine.find((e) => conf(kit, e).reel_channel === c) || null : null; };
+
 /** POST /hooks/ads body (pipeline/meta_ads.py): { channel, part, parts, account: {...}, items?: [...], week?: [...], since?, until?, daily: [...] } */
 export function takeAds(kit, body, conf) {
-  const channel = clip(body.channel, 40), entity = /^[a-z0-9_-]{1,40}$/.test(channel || "") ? kit.mine.find((e) => conf(kit, e).reel_channel === channel) : null;
+  const entity = adsEntity(kit, body.channel, conf);
   if (!entity) return { ignored: "No entity has this bot channel (Marketing > Settings, Reels bot channel)." };
   const a = body.account || {}, acc = id(a.id);
   if (!acc) return { ignored: "No ad account id." };

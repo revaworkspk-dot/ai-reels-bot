@@ -67,3 +67,85 @@ def test_meta_error_is_short_and_has_no_key():
         raise AssertionError("should fail")
     except RuntimeError as e:
         assert "SECRET" not in str(e) and "Invalid OAuth" in str(e)
+
+
+class Graph:
+    """A stand-in Graph API for the Desk's orders: records every write, gives each new object an id, fails on request."""
+
+    def __init__(self, fail_on=None):
+        self.posts, self.fail_on, self.n = [], fail_on, 100
+
+    def post(self, url, data=None, timeout=None):
+        path = url.split("v23.0/")[-1]
+        self.posts.append((path, {k: v for k, v in (data or {}).items() if k != "access_token"}))
+        self.n += 1
+        out = {"error": {"message": "Sample refusal"}} if self.fail_on and path.endswith(self.fail_on) else \
+            {"images": {"bytes": {"hash": "h1"}}} if path.endswith("adimages") else {"id": str(self.n), "success": True}
+
+        class R:
+            content = b"x"
+
+            def json(self_inner):
+                return out
+        return R()
+
+    def get(self, url, params=None, timeout=None):
+        class R:
+            status_code, content = 200, b"\x89PNG sample"
+
+            def json(self_inner):
+                return {}
+        return R()
+
+
+def job(**k):
+    return {"id": 1, "action": "create", "name": "Sample [sample-ad]", "goal": "whatsapp", "countries": ["AE"], "age_min": 28, "age_max": 55,
+            "daily_budget": 50, "start": "2026-12-10", "end": "2026-12-31", "image_url": "https://example.com/a.png", "text": "Sample", "headline": "Sample",
+            "have": {}, **k}
+
+
+def test_make_creates_everything_paused_for_whatsapp():
+    g = Graph()
+    out = meta_ads.make(meta_ads.Meta(g, "t", "42"), job(), "777", "https://example.com", "2026-12-10")
+    assert out["ok"] and set(out["ids"]) == {"campaign", "adset", "ad"}
+    by = {p.split("/")[-1]: d for p, d in g.posts}
+    assert by["campaigns"]["status"] == "PAUSED" and by["campaigns"]["objective"] == "OUTCOME_ENGAGEMENT"
+    s = by["adsets"]
+    assert s["status"] == "PAUSED" and s["daily_budget"] == 5000 and s["destination_type"] == "WHATSAPP" and "start_time" not in s
+    assert '"countries": ["AE"]' in s["targeting"] and '"age_min": 28' in s["targeting"] and s["end_time"] == "2026-12-31T23:59:00+0400"
+    assert by["ads"]["status"] == "PAUSED" and "WHATSAPP_MESSAGE" in by["adcreatives"]["object_story_spec"]
+    assert not any(d.get("status") == "ACTIVE" for _, d in g.posts)
+
+
+def test_make_reports_what_it_made_before_a_refusal_and_a_retry_carries_on():
+    g = Graph(fail_on="adcreatives")
+    out = meta_ads.make(meta_ads.Meta(g, "t", "42"), job(), "777", "https://example.com", "2026-12-10")
+    assert not out["ok"] and out["error"] == "Sample refusal" and set(out["ids"]) == {"campaign", "adset"}
+    g2 = Graph()
+    meta_ads.make(meta_ads.Meta(g2, "t", "42"), job(have=out["ids"]), "777", "https://example.com", "2026-12-10")
+    assert [p.split("/")[-1] for p, _ in g2.posts] == ["adimages", "adcreatives", "ads"]
+
+
+def test_go_live_sets_the_spending_limit_first_and_refuses_without_one():
+    g = Graph()
+    assert meta_ads.go_live(meta_ads.Meta(g, "t", "42"), {"campaign": "1", "adset": "2", "ad": "3", "spend_cap": 950})["ok"]
+    assert g.posts[0] == ("1", {"spend_cap": 95000}) and [p for p, d in g.posts[1:]] == ["3", "2", "1"]
+    g = Graph()
+    assert not meta_ads.go_live(meta_ads.Meta(g, "t", "42"), {"campaign": "1", "adset": "2", "ad": "3", "spend_cap": 0})["ok"] and g.posts == []
+    g = Graph(fail_on="2")  # the ad set refused: the campaign is paused again
+    assert not meta_ads.go_live(meta_ads.Meta(g, "t", "42"), {"campaign": "1", "adset": "2", "ad": "3", "spend_cap": 10})["ok"]
+    assert g.posts[-1] == ("1", {"status": "PAUSED"})
+
+
+def test_conversions_api_events():
+    g = Graph()
+    ev = [{"id": 1, "event": "Lead", "source": "form", "payload": {"lead_id": "7001", "at": "2026-12-10T08:00:00Z"}},
+          {"id": 2, "event": "Purchase", "source": "whatsapp", "payload": {"ctwa_clid": "c1", "value": 9000, "currency": "AED"}}]
+    assert meta_ads.capi(meta_ads.Meta(g, "t", "42"), ev, "555", "", "Sample") == [{"id": 1, "ok": True}]  # WhatsApp waits for meta_ads.waba
+    done = meta_ads.capi(meta_ads.Meta(g, "t", "42"), ev, "555", "888", "Sample")
+    assert [d["ok"] for d in done] == [True, True]
+    import json
+    sent = [json.loads(d["data"])[0] for p, d in g.posts if p == "555/events"]
+    assert sent[0]["action_source"] == "system_generated" and sent[0]["user_data"] == {"lead_id": 7001}
+    w = sent[-1]
+    assert w["event_name"] == "Purchase" and w["action_source"] == "business_messaging" and w["user_data"]["ctwa_clid"] == "c1" and w["custom_data"]["value"] == 9000
