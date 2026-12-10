@@ -102,6 +102,9 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
           const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
           items.forEach((el, i) => { el.classList.add("rv"); el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el); });
         }
+        // home: the see-through header turns solid white once the film has scrolled away
+        const head = document.querySelector(".site-head"), frame = document.querySelector(".film-frame");
+        if (head && frame) { const set = () => head.classList.toggle("solid", frame.getBoundingClientRect().bottom < head.offsetHeight + 8); set(); addEventListener("scroll", set, { passive: true }); }
         // the footer shows the time in Dubai and when to expect a reply
         const clock = document.querySelector("[data-dubai]"), reply = document.querySelector("[data-reply]");
         if (clock) { const draw = () => { try {

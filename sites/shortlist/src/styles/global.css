@@ -327,6 +327,8 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 1px solid var(--
 /* home: the film runs full bleed behind a see-through top strip and header (owner, 10 Dec) */
 :root { --headh: 96px; }
 @media (max-width: 640px) { :root { --headh: 88px; } }
-body:has(.hero.film) .topbar { position: relative; z-index: 21; background: rgb(255 255 255 / .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom-color: rgb(255 255 255 / .35); }
-body:has(.hero.film) .site-head { background: rgb(255 255 255 / .62); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom-color: rgb(255 255 255 / .35); }
+body:has(.hero.film) .topbar { position: relative; z-index: 21; background: rgb(255 255 255 / .18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom-color: rgb(255 255 255 / .3); }
+body:has(.hero.film) .site-head { background: rgb(255 255 255 / .26); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom-color: rgb(255 255 255 / .3); }
 .hero.film .film-frame { margin-top: calc(-1 * var(--headh)); height: calc(clamp(300px, min(62vh, 44vw), 660px) + var(--headh)); }
+body:has(.hero.film) .site-head.solid { background: rgb(255 255 255 / .97); border-bottom-color: var(--line); }
+.site-head { transition: background .3s, border-color .3s; }
