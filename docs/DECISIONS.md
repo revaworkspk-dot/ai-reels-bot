@@ -635,4 +635,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     logo; an AI image model was ruled out: it cannot keep exact lettering and outputs pixels): `scripts/logo_svg.py`
     turns the PT Serif letters into outlines and writes SVG / PDF / PNG tab and icon files to `brand/shortlist/logo/`;
     icons at 16-48 px have no texture (it turns to noise). Red deepened the same day (owner: "deeper red", not darker):
-    #E3120B -> **#C8001E**, full strength with less orange.
+    #E3120B -> **#C8001E**, full strength with less orange. Headlines thinner and sharper (owner, quiz B of five): Source
+    Serif 4 **semibold**; slides saved as JPEG quality 95 with full colour detail (no chroma subsampling) so letter edges
+    stay crisp, also when re-saved for Instagram.

@@ -79,7 +79,7 @@ def instagram_jpeg(raw: bytes, out: Path) -> Path:
         im = ImageOps.fit(im, (int(h * 1.91), h), Image.LANCZOS)
     if im.width > 1440:
         im = im.resize((1440, round(im.height * 1440 / im.width)), Image.LANCZOS)
-    im.save(out, "JPEG", quality=90, optimize=True)
+    im.save(out, "JPEG", quality=95, subsampling=0, optimize=True)  # keep slide text crisp
     return out
 
 

@@ -31,7 +31,7 @@ PAD = 84
 
 
 def font(kind: str, size: int) -> ImageFont.FreeTypeFont:
-    name = {"head": "source-serif-4-latin-700-normal.woff2", "text": "source-sans-3-latin-400-normal.woff2",
+    name = {"head": "source-serif-4-latin-600-normal.woff2", "text": "source-sans-3-latin-400-normal.woff2",
             "kick": "source-sans-3-latin-700-normal.woff2", "tab": "pt-serif-latin-400-normal.woff2"}[kind]
     return ImageFont.truetype(str(FONTS / name), size)
 
@@ -381,7 +381,7 @@ def make(order: dict, out: Path, fetch=None, ai_maker=None, report: list | None 
             report.append(entries[i])
         photo, credit = pictures[i] or (None, "")
         f = out / f"slide-{i + 1}.jpg"
-        slide(i, len(slides), s, photo, credit).save(f, "JPEG", quality=90, optimize=True, progressive=True)
+        slide(i, len(slides), s, photo, credit).save(f, "JPEG", quality=95, subsampling=0, optimize=True, progressive=True)  # full colour detail: crisp letter edges (owner, 10 Dec)
         files.append(f)
     return files
 
