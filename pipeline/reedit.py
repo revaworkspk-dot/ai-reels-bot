@@ -549,6 +549,10 @@ def main() -> int:
         for k in ("icon", "wordmark", "action", "url", "contact"):
             if cfg.get(k):
                 out["outro"][k] = cfg[k]
+        if cfg.get("keep_colour"):  # logos in their own colours (decision 163)
+            out["outro"]["keepColour"] = True
+        else:
+            out["outro"].pop("keepColour", None)
     if out:  # the end slate's blurred background follows the (possibly replaced) last picture
         last = next((s for s in reversed(edl["shots"]) if s.get("src") and s["type"] not in ("outro", "takeaway")), None)
         if last:
