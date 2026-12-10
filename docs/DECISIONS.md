@@ -652,3 +652,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     policy pages, forms and SEO unchanged. Rollback: an older deployment of `shortlistwebsite` in Cloudflare. Same evening the
     owner asked for a lighter white wash on the home film: then ("still dense white") only a
     56 px soft edge at its foot, and the headline starts on the white below it with no overlap.
+    Then (owner: skyline base cut off, empty sky on top; "reduce the top bar opacity so the hero can full bleed") the film
+    is framed 65% down and a little taller on wide screens, and on the home page it runs full bleed behind a see-through,
+    blurred top strip and header (other pages keep the solid white bar).
