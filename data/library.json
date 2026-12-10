@@ -210,6 +210,71 @@
    "desk_id": 2,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "36a7a79a81a3",
+   "kind": "image",
+   "path": "library/shared/image/36a7a79a81a3.png",
+   "text": "A mother and her young daughter stroll hand in hand along a quiet waterfront promenade in a modern Gulf city just after sunset, warm lamplight on the paving, a jogger passing in the background, calm marina water and moored boats behind them, relaxed and unhurried, candid editorial photo. | Safety an",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48567145880",
+   "used_in": [
+    "48567145880"
+   ]
+  },
+  {
+   "id": "d0708a516a00",
+   "kind": "image",
+   "path": "library/shared/image/d0708a516a00.png",
+   "text": "A young founder and two teammates carry moving boxes and a potted plant up the steps of a modern low-rise apartment building on a quiet Gulf residential street in late-afternoon sun. One of them holds a set of new keys. Candid, natural light, true-to-life colour. | Residency for founders and teams -",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48567145880",
+   "used_in": [
+    "48567145880"
+   ]
+  },
+  {
+   "id": "12ca5453c3de",
+   "kind": "image",
+   "path": "library/shared/image/12ca5453c3de.png",
+   "text": "A founder's hands at a sunlit café table in a modern Gulf financial district, sorting three paper stacks - a company folder, a residency card wallet, and bank statements - beside a cooling coffee. Morning light, glass towers softly blurred behind, candid overhead angle, true-to-life colour, no reada",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48567145880",
+   "used_in": [
+    "48567145880"
+   ]
+  },
+  {
+   "id": "d467bbdfb765",
+   "kind": "image",
+   "path": "library/shared/image/d467bbdfb765.png",
+   "text": "Early morning in a quiet glass-walled lobby of a modern Gulf office tower: a founder in shirtsleeves, seen from behind, pauses on a wide stone staircase, one hand on the rail, looking up the steps toward bright daylight. Long, soft shadows; warm sand and steel tones; candid and true to life. | A cle",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48567145880",
+   "used_in": [
+    "48567145880"
+   ]
+  },
+  {
+   "id": "840fb01eef53",
+   "kind": "image",
+   "path": "library/shared/image/840fb01eef53.png",
+   "text": "Early morning in a quiet modern Gulf airport departure hall. A businesswoman in a linen blazer sits by floor-to-ceiling glass with a carry-on and a takeaway coffee, watching a wide-body jet taxi past in soft golden haze. Seen from behind at an angle, candid, natural light, true-to-life colour, no si",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48567145880",
+   "used_in": [
+    "48567145880"
+   ]
   }
  ]
 }
