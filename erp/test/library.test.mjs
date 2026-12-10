@@ -231,3 +231,17 @@ test("Library filters (owner, 11 Dec): photos or videos, vertical or landscape",
   assert.deepEqual(ids("shape=vertical"), [p.id]); assert.deepEqual(ids("shape=landscape"), [v.id]);
   assert.deepEqual(ids("kind=video&shape=vertical"), []);
 });
+
+test("Envato asks take photos/videos and a shape; a typed description stays when the bot tags (owner, 11 Dec)", () => {
+  const { owner, call, hook } = setup();
+  call(owner, "POST", "marketing-library", { op: "want", entity: "shortlist", subject: "Dubai Marina", kind: "video", shape: "vertical" });
+  call(owner, "POST", "marketing-library", { op: "want", entity: "shortlist", subject: "Dubai Marina", kind: "photo" }); // a different ask, not a double
+  const w = hook({ op: "pending" }).data.wants;
+  assert.deepEqual(w.map((x) => [x.kind, x.shape]), [["video", "vertical"], ["photo", ""]]);
+  hook({ op: "picks", id: w[0].id, picks: [{ id: "ABC123", page: "https://elements.envato.com/dubai-marina-ABC123", title: "Marina", kind: "video" }] });
+  assert.equal(call(owner, "GET", "marketing-library").wants.find((x) => x.id === w[0].id).picks[0].kind, "video");
+  const p = call(owner, "POST", "marketing-library", { entity: "shortlist", file_url: "https://upload.wikimedia.org/a/b/FTA.jpg", rights: "own" }).photo;
+  call(owner, "PATCH", `marketing-library/${p.id}`, { about: "The Federal Tax Authority's front desk in Dubai" });
+  hook({ op: "tagged", id: p.id, title: "Office", tags: ["office"], about: "An office lobby", people: 0, logo: false });
+  assert.equal(call(owner, "GET", `marketing-library/${p.id}`).photo.about, "The Federal Tax Authority's front desk in Dubai");
+});

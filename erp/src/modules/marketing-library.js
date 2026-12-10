@@ -56,7 +56,8 @@ CREATE INDEX IF NOT EXISTS mkt_photo_wants_status ON mkt_photo_wants (status, id
 CREATE TABLE IF NOT EXISTS mkt_video_in (key TEXT PRIMARY KEY, created_by INTEGER NOT NULL, mime TEXT, size INTEGER, name TEXT, photo_id INTEGER, created_at TEXT);`;
 export const LIBRARY_TABLES = ["mkt_photos", "mkt_photo_wants", "mkt_video_in"];
 /** 10 Dec: a cut-out the checks turned down is kept to look at (cut_try_url); a person may say "use it anyway" (cut_choice = 'anyway'). */
-export const LIBRARY_COLUMNS = { mkt_photos: { cut_try_url: "TEXT", cut_choice: "TEXT", kind: "TEXT", video_key: "TEXT", poster_url: "TEXT", duration: "REAL" } }; // kind: photo (empty) or video (decision 165)
+export const LIBRARY_COLUMNS = { mkt_photos: { cut_try_url: "TEXT", cut_choice: "TEXT", kind: "TEXT", video_key: "TEXT", poster_url: "TEXT", duration: "REAL" },
+  mkt_photo_wants: { kind: "TEXT", shape: "TEXT" } }; // an Envato ask: photo, video or both; vertical or landscape (owner, 11 Dec) // kind: photo (empty) or video (decision 165)
 
 const raw = (kit, id) => kit.sql.all(`SELECT * FROM mkt_photos WHERE id = ? AND entity IN (${marks(kit.mine)})`, +id, ...kit.mine)[0] || kit.fail(404, "That photo is not in the library");
 const isVideo = (p) => p.kind === "video";
@@ -93,6 +94,7 @@ function fields(kit, b, before) {
   if (b.title !== undefined) row.title = clip(b.title, 160);
   if (b.tags !== undefined) row.tags = JSON.stringify(tagList(b.tags));
   if (b.notes !== undefined) row.notes = clip(b.notes, 1000);
+  if (b.about !== undefined) row.about = clip(b.about, 400); // the description reels and ads search by (owner, 11 Dec: editable)
   if (b.rights !== undefined) row.rights = RIGHTS.includes(b.rights) ? b.rights : kit.fail(400, `Say whose photo it is: ${RIGHTS.join(", ")}`);
   if (b.licence !== undefined) row.licence = clip(b.licence, 200);
   if (b.credit !== undefined) row.credit = clip(b.credit, 200);
@@ -143,9 +145,10 @@ function want(kit, b) {
   const subject = clip(b.subject, 120) || kit.fail(400, "Say what the photo should show");
   if (subject.length < 3) kit.fail(400, "Say what the photo should show");
   const entity = kit.entityOf(b.entity), now = kit.now();
-  const same = kit.sql.all("SELECT id FROM mkt_photo_wants WHERE entity = ? AND lower(subject) = lower(?) AND status = 'searching'", entity, subject)[0];
+  const kind = ["photo", "video", "both"].includes(b.kind) ? b.kind : "photo", shape = ["vertical", "landscape"].includes(b.shape) ? b.shape : "";
+  const same = kit.sql.all("SELECT id FROM mkt_photo_wants WHERE entity = ? AND lower(subject) = lower(?) AND status = 'searching' AND COALESCE(kind, 'photo') = ? AND COALESCE(shape, '') = ?", entity, subject, kind, shape)[0];
   if (same) return same.id;
-  kit.sql.run("INSERT INTO mkt_photo_wants (entity, subject, purpose, asked_by, asked_via, created_at, updated_at) VALUES (?,?,?,?,?,?,?)", entity, subject, clip(b.purpose, 300), kit.user.id, clip(b.via, 40) || "desk", now, now);
+  kit.sql.run("INSERT INTO mkt_photo_wants (entity, subject, purpose, asked_by, asked_via, kind, shape, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)", entity, subject, clip(b.purpose, 300), kit.user.id, clip(b.via, 40) || "desk", kind, shape || null, now, now);
   const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
   kit.log("create", "photo_wants", id, entity, null, { subject }, "marketing");
   wake(kit, entity, id);
@@ -235,14 +238,14 @@ const forBot = (kit, p) => ({ id: p.id, rev: p.rev, entity: p.entity, title: p.t
 export function libraryHook(kit, body) {
   const op = body.op;
   if (op === "pending") return { photos: kit.sql.all("SELECT * FROM mkt_photos WHERE sync = 1 ORDER BY id LIMIT 25").map((x) => forBot(kit, x)),
-    wants: kit.sql.all("SELECT id, entity, subject, purpose FROM mkt_photo_wants WHERE status = 'searching' ORDER BY id LIMIT 10") };
+    wants: kit.sql.all("SELECT id, entity, subject, purpose, COALESCE(kind, 'photo') AS kind, COALESCE(shape, '') AS shape FROM mkt_photo_wants WHERE status = 'searching' ORDER BY id LIMIT 10") };
   if (op === "picks") { // the bot's Envato picks for one request: [{ id, page, title, thumb, why }]
     const w = kit.sql.all("SELECT * FROM mkt_photo_wants WHERE id = ?", +body.id)[0];
     if (!w) return { error: "unknown request" };
     const picks = (Array.isArray(body.picks) ? body.picks : []).slice(0, 8).flatMap((x) => {
       const page = clip(x.page, 300); if (!page || !/^https:\/\/elements\.envato\.com\//.test(page)) return [];
       const thumb = clip(x.thumb, 600);
-      return [{ id: clip(x.id, 20), page, title: clip(x.title, 160), thumb: thumb && /^https:\/\//.test(thumb) ? thumb : null, why: clip(x.why, 200) }];
+      return [{ id: clip(x.id, 20), page, title: clip(x.title, 160), thumb: thumb && /^https:\/\//.test(thumb) ? thumb : null, why: clip(x.why, 200), kind: x.kind === "video" ? "video" : "photo" }];
     });
     const error = picks.length ? null : clip(body.error, 300) || "No fitting Envato photo found. Try other words.";
     kit.sql.run("UPDATE mkt_photo_wants SET status = ?, picks = ?, error = ?, updated_at = ? WHERE id = ?", picks.length ? "ready" : "failed", JSON.stringify(picks), error, kit.now(), w.id);
@@ -254,8 +257,8 @@ export function libraryHook(kit, body) {
   if (op === "file") { if (!p.blob_id) return { error: "no file" }; const got = kit.blob.get(p.blob_id); return { binary: { bytes: got.bytes, mime: got.mime, name: got.name } }; }
   const now = kit.now();
   if (op === "tagged") { // Claude's look and the face count; answers whether the photo may go into the shared library
-    const set = { about: clip(body.about, 400), people: Math.max(0, Math.min(99, Math.round(+body.people) || 0)), logo: body.logo ? 1 : 0, width: Math.round(+body.width) || p.width, height: Math.round(+body.height) || p.height };
-    if (!p.title) set.title = clip(body.title, 160); // a title someone typed stays
+    const set = { ...(p.about ? {} : { about: clip(body.about, 400) }), people: Math.max(0, Math.min(99, Math.round(+body.people) || 0)), logo: body.logo ? 1 : 0, width: Math.round(+body.width) || p.width, height: Math.round(+body.height) || p.height };
+    if (!p.title) set.title = clip(body.title, 160); // a title or description someone typed stays
     const tags = tagList([...(kit.parse(p.tags, []) || []), ...tagList(body.tags)]); set.tags = JSON.stringify(tags);
     kit.sql.run(`UPDATE mkt_photos SET ${Object.keys(set).map((c) => `${c} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), now, p.id);
     const q = kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", p.id)[0];

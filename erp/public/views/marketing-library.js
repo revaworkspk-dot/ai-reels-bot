@@ -98,8 +98,10 @@ function cutCall(p) {
 async function openPhoto(id) {
   const { photo: p, events } = await api("GET", `marketing-library/${id}`);
   const change = () => { const r = rightsForm(p), title = $("input", { value: p.title || "" }), tags = $("input", { value: (p.tags || []).join(", ") }), notes = $("textarea", { rows: 3, value: p.notes || "" });
-    dialog(`Change: ${p.title || "photo"}`, [field("Title", title), field("Search words", tags, "Comma between words. Reels and ads find the photo by these"), field("Notes", notes), ...r.nodes],
-      async () => { await api("PATCH", `marketing-library/${p.id}`, { ...(await r.read()), title: title.value, tags: tags.value, notes: notes.value }); }, { wide: true }); };
+    const about = $("textarea", { rows: 3, value: p.about || "", maxLength: 400, placeholder: "e.g. The Federal Tax Authority's front desk in Dubai, daytime" });
+    dialog(`Change: ${p.title || (p.kind === "video" ? "video" : "photo")}`, [field("Title", title), field("Description", about, "What it shows. Reels and ads find it by these words too; the AI fills it in if you leave it empty"),
+      field("Search words", tags, "Comma between words. Reels and ads find it by these"), field("Notes", notes), ...r.nodes],
+      async () => { await api("PATCH", `marketing-library/${p.id}`, { ...(await r.read()), title: title.value, about: about.value, tags: tags.value, notes: notes.value }); }, { wide: true }); };
   const clear = () => { const ok = $("input", { type: "checkbox" });
     dialog("Confirm this photo may be used", [note(p.people > 0 ? `The AI sees ${p.people} identifiable ${p.people === 1 ? "person" : "people"}. In the UAE, publishing a recognisable person without consent can be a criminal privacy offence.` : ""),
       note(p.logo ? "A logo is the main subject. Reels and posts may already use it (editorial). In an ad or a boosted post it can read as an endorsement or partnership." : ""),
@@ -107,7 +109,7 @@ async function openPhoto(id) {
     async () => { if (!ok.checked) throw new Error("Tick the box to confirm"); await api("POST", `marketing-library/${p.id}/clear`, { confirm: true }); }, { save: "Confirm" }); };
   dialog(p.title || (p.kind === "video" ? "Video" : "Photo"), [$("div", { className: "lib-big" }, p.video ? $("video", { src: p.video, poster: p.view || "", controls: true, muted: true, playsInline: true, preload: "metadata", style: "max-width:100%;max-height:60vh" }) : img(p.view, p.title || "")),
     state_(p), cutCall(p), p.blockers.length ? $("ul", { className: "lib-why" }, ...p.blockers.map((b) => $("li", { textContent: b }))) : null, p.error && note(`The bot: ${p.error}`),
-    facts([["Whose", tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights])], ["Licence", p.licence], ["Credit", p.credit], ["Added for", ENTITY[p.entity]], ["What the AI sees", p.about],
+    facts([["Whose", tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights])], ["Licence", p.licence], ["Credit", p.credit], ["Added for", ENTITY[p.entity]], ["Description", p.about],
       ["Search words", (p.tags || []).join(", ")], ["Notes", p.notes], ["People", p.people == null ? "not checked yet" : String(p.people)], ["Logo as the subject", p.logo ? "yes" : null],
       ["Confirmed by", p.cleared ? "an owner or manager" : null], ["Kind", p.kind === "video" ? `Video${p.duration ? `, ${p.duration} seconds` : ""}: used in reels, not in ads` : null], ["Size", p.width ? `${p.width} × ${p.height}` : null], ["Found via", label(p.source || "")], ["Added", `${when(p.created_at)}${p.added_by_name ? ` by ${p.added_by_name}` : ""}`],
       ["Last bot check", p.synced_at ? when(p.synced_at) : "not yet"]]),
@@ -125,9 +127,11 @@ async function openPhoto(id) {
 /** Photos to download (decision 142): ask for a photo; the bot finds Envato Elements photos, Claude picks those that fit. */
 function askPhotos() {
   const subject = $("input", { placeholder: "e.g. DIFC Gate building in daylight" }), purpose = $("input", { placeholder: "Optional: e.g. the DIFC Foundations ad, room for a headline on top" }), ent = entityPick();
-  dialog("Ask for photos to download", [field("What should the photo show?", subject), field("What is it for?", purpose, "Helps the AI pick: the ad or reel, the mood, space for text"), ent && field("For", ent),
+  const kind = select("kind", { photo: "Photos", video: "Videos", both: "Photos and videos" }, "photo"), shape = select("shape", { "": "Any shape", vertical: "Vertical (for reels)", landscape: "Landscape" }, "");
+  dialog("Ask for photos or videos to download", [field("What should it show?", subject), field("Photos or videos", kind, "Videos are used in reels, never in ads"), field("Shape", shape),
+    field("What is it for?", purpose, "Helps the AI pick: the ad or reel, the mood, space for text"), ent && field("For", ent),
     note("The bot searches Envato Elements (your company plan) and the AI picks up to 5 that fit. It takes a few minutes. You open a pick, press Download on Envato, and the Desk Library extension sends it here.")],
-  async () => { await api("POST", "marketing-library", { op: "want", subject: subject.value, purpose: purpose.value || undefined, entity: ent?.value || state.entity || undefined }); toast("Asked. The picks appear here in a few minutes."); }, { save: "Ask" });
+  async () => { await api("POST", "marketing-library", { op: "want", subject: subject.value, kind: kind.value, shape: shape.value || undefined, purpose: purpose.value || undefined, entity: ent?.value || state.entity || undefined }); toast("Asked. The picks appear here in a few minutes."); }, { save: "Ask" });
 }
 function wantCard(w) {
   const done = act(async () => { await api("POST", "marketing-library", { op: "want-done", id: w.id }); location.reload(); });
@@ -136,10 +140,11 @@ function wantCard(w) {
   return $("section", { className: "lib-want" },
     $("div", { className: "lib-want-head" }, $("b", { textContent: w.subject }), " ",
       w.status === "searching" ? tag("Searching", "gold") : w.status === "failed" ? tag("Nothing found", "late") : tag(`${w.picks.length} pick${w.picks.length === 1 ? "" : "s"}${got ? `, ${got} in the library` : ""}`, "green"),
+      (w.kind && w.kind !== "photo") || w.shape ? $("small", { textContent: ` ${{ video: "Videos", both: "Photos and videos" }[w.kind] || "Photos"}${w.shape ? `, ${w.shape}` : ""}` }) : null,
       w.purpose ? $("small", { textContent: ` For: ${w.purpose}` }) : null),
     w.status === "failed" ? note(w.error || "No fitting Envato photo found.") : null,
     w.picks.length ? $("div", { className: "lib-grid" }, ...w.picks.map((x) => $("figure", { className: "mk-shot lib-card" }, img(x.thumb, x.title || ""),
-      $("figcaption", {}, $("b", { textContent: x.title || "Envato photo" }), x.why ? $("span", { textContent: x.why }) : null,
+      $("figcaption", {}, $("b", { textContent: `${x.kind === "video" ? "▶ Video: " : ""}${x.title || "Envato photo"}` }), x.why ? $("span", { textContent: x.why }) : null,
         $("div", { className: "a" }, x.have ? tag("In the library", "green") : $("a", { href: x.page, target: "_blank", rel: "noopener", textContent: "Open on Envato" })))))) : null,
     writer() ? $("div", { className: "a lib-acts" }, w.status !== "searching" && btn("Search again", again, "ghost small"), btn("Done with this", done, "ghost small")) : null);
 }
@@ -153,9 +158,9 @@ export async function libraryTab({ params }) {
   const show = select("show", { "": "Any state", ads: "Ready for ads", usable: "Ready for reels and posts", blocked: "Not usable yet" }, params.show || ""); show.ariaLabel = "Show"; show.onchange = () => setParams({ show: show.value });
   const rights = select("rights", { "": "Any rights", ...RIGHTS }, params.rights || ""); rights.ariaLabel = "Rights"; rights.onchange = () => setParams({ rights: rights.value });
   if (params.id) setTimeout(() => openPhoto(params.id).catch(fail));
-  return [head("Library", $("span", { className: "inline" }, search), kind, shape, show, rights, writer() && btn("Ask for photos", askPhotos, "ghost"), writer() && btn("Find photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Add photos or videos", addPhotos, "gold")),
+  return [head("Library", $("span", { className: "inline" }, search), kind, shape, show, rights, writer() && btn("Ask for photos or videos", askPhotos, "ghost"), writer() && btn("Find photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Add photos or videos", addPhotos, "gold")),
     note("One library for Shortlist and ATC. Usable photos go to the reels and the static ads by themselves, as often as they fit. Only \"Source unknown\" photos and photos with recognisable people (until someone confirms) stay out. A logo as the main subject is fine in reels and posts, and stays out of ads until someone confirms."),
-    r.wants?.length ? $("div", { className: "lib-wants" }, $("h3", { textContent: "Photos to download" }),
+    r.wants?.length ? $("div", { className: "lib-wants" }, $("h3", { textContent: "To download from Envato" }),
       note("Open a pick, press Download on Envato (register it to your project), and the Desk Library extension sends it to this library. No extension? Download it and use Add photos, rights Bought."),
       ...r.wants.map(wantCard)) : null,
     r.waiting ? note(`${r.waiting} photo(s) waiting for the bot (tagging, cut-outs, sharing). It takes a few minutes; open the page again to see them.`) : null,

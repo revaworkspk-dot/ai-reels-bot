@@ -388,9 +388,10 @@ def wants(items: list[dict]) -> None:
     from pipeline import envato_find
     for w in items:
         try:
-            picks = envato_find.pick(w["subject"], w.get("purpose") or "", WORK / "envato" / str(w["id"]))
+            picks = envato_find.pick(w["subject"], w.get("purpose") or "", WORK / "envato" / str(w["id"]),
+                                     kind=w.get("kind") or "photo", shape=w.get("shape") or "")  # owner, 11 Dec: videos, vertical or landscape
             print(f"  request {w['id']}: {len(picks)} Envato pick(s)")
-            desk("picks", id=w["id"], picks=[{k: x.get(k) for k in ("id", "page", "title", "thumb", "why")} for x in picks])
+            desk("picks", id=w["id"], picks=[{k: x.get(k) for k in ("id", "page", "title", "thumb", "why", "kind")} for x in picks])
         except Exception as e:  # noqa: BLE001
             print(f"  request {w['id']}: failed ({str(e)[:120]})")
             try:

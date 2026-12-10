@@ -190,20 +190,20 @@ def test_a_web_page_link_is_explained(monkeypatch):
 def test_photos_to_download_go_back_to_the_desk(monkeypatch, tmp_path):
     from pipeline import envato_find
     calls, _, _ = _fakes(monkeypatch, tmp_path)
-    monkeypatch.setattr(envato_find, "pick", lambda subject, purpose, work: [
+    monkeypatch.setattr(envato_find, "pick", lambda subject, purpose, work, **kw: [
         {"id": "ABC1234", "page": "https://elements.envato.com/difc-gate-ABC1234", "title": "The Gate", "thumb": "https://imgs.search.brave.com/a.jpg", "why": "Gate front", "via": "web"}]
         if "Gate" in subject else [])
     LS.wants([{"id": 1, "subject": "DIFC Gate", "purpose": "ad"}, {"id": 2, "subject": "Lagos port"}])
     sent = [b for op, b in calls if op == "picks"]
     assert sent[0] == {"id": 1, "picks": [{"id": "ABC1234", "page": "https://elements.envato.com/difc-gate-ABC1234", "title": "The Gate",
-                                          "thumb": "https://imgs.search.brave.com/a.jpg", "why": "Gate front"}]}
+                                          "thumb": "https://imgs.search.brave.com/a.jpg", "why": "Gate front", "kind": None}]}
     assert sent[1] == {"id": 2, "picks": []}
 
 
 def test_envato_pick_keeps_claudes_choice(monkeypatch, tmp_path):
     from pipeline import envato_find, claude_cli
     found = [{"id": f"ID{i}XXXX", "page": f"https://elements.envato.com/p-ID{i}XXXX", "title": f"t{i}", "thumb": f"https://imgs/{i}.jpg", "via": "web"} for i in range(1, 5)]
-    monkeypatch.setattr(envato_find, "find", lambda s, count=20: found)
+    monkeypatch.setattr(envato_find, "find", lambda s, count=20, **kw: found)
 
     class R:
         status_code = 200
@@ -237,3 +237,18 @@ def test_team_videos_come_first_long_enough_and_once_per_reel(monkeypatch, tmp_p
     assert got == {"src": "beat2.mp4", "landscape": True, "source": "", "library": "lib-7"}
     assert R.library_video("Dubai Marina boats", tmp_path / "beat5", used) is None  # once per reel; the 2 s clip is too short
     assert R.library_video("free zone licence", tmp_path / "beat6", set()) is None
+
+
+def test_envato_finds_videos_or_photos(monkeypatch):
+    """Owner, 11 Dec: Ask can want videos; video search keeps stock footage and drops templates and music."""
+    from pipeline import envato_find as E
+    res = {"web": [{"url": "https://elements.envato.com/dubai-marina-aerial-4k-ABC1234", "title": "Dubai Marina aerial 4K - Envato Elements"},
+                   {"url": "https://elements.envato.com/dubai-promo-template-DEF5678", "title": "Dubai Promo Template | Envato"},
+                   {"url": "https://elements.envato.com/dubai-marina-at-dusk-GHI9012", "title": "Dubai Marina at dusk"}], "images": []}
+    asked = []
+    monkeypatch.setattr(E, "_brave", lambda kind, q, count: (asked.append(q), res[kind])[1])
+    vids = E.find("Dubai Marina", kind="video", shape="vertical")
+    assert [v["id"] for v in vids] == ["ABC1234"] and vids[0]["kind"] == "video" and "stock video" in asked[0] and "vertical" in asked[0]
+    photos = E.find("Dubai Marina")
+    assert [p["id"] for p in photos] == ["GHI9012"] and photos[0]["kind"] == "photo"
+    assert {x["id"] for x in E.find("Dubai Marina", kind="both")} == {"ABC1234", "GHI9012"}

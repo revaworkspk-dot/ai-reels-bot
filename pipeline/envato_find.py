@@ -18,7 +18,10 @@ import requests
 API = "https://api.search.brave.com/res/v1"
 NOT_PHOTO = re.compile(r"stock footage|motion graphics?|footage|video|timelapse|time lapse|\b4k\b|illustrations?|illustrator|"
                        r"photoshop|template|vector|3d render|animated|after effects|premiere|mockup", re.I)  # Elements sells more than photos
-ITEM = re.compile(r"^/(?:[a-z]{2}(?:-[a-z]{2})?/)?(?:photos/)?[a-z0-9-]+-([A-Z0-9]{6,})/?$")  # item pages end in an ID
+NOT_CLIP = re.compile(r"template|after effects|premiere|motion graphics?|mockup|vector|illustrations?|photoshop|logo reveal|"
+                      r"slideshow|lower thirds?|titles? pack|transitions? pack|\bluts?\b|presets?|music|sound effects?|3d render", re.I)  # stock video only
+ITEM = re.compile(r"^/(?:[a-z]{2}(?:-[a-z]{2})?/)?(?:photos/|stock-video/)?[a-z0-9-]+-([A-Z0-9]{6,})/?$")  # item pages end in an ID
+SHAPE = {"vertical": "vertical (portrait, taller than wide, for 9:16 reels)", "landscape": "landscape (wider than tall)"}
 
 
 def item_id(url: str) -> str | None:
@@ -42,21 +45,30 @@ def _brave(kind: str, q: str, count: int) -> list[dict]:
     return (data.get("web") or {}).get("results", []) if kind == "web" else data.get("results", [])
 
 
-def find(subject: str, count: int = 20) -> list[dict]:
-    """Elements item pages for a subject, newest search first, one entry per item."""
-    q = f"{subject} photo site:elements.envato.com"
+def find(subject: str, count: int = 20, kind: str = "photo", shape: str = "") -> list[dict]:
+    """Elements item pages for a subject, one entry per item. kind: photo, video or both (owner, 11 Dec: Envato videos
+    too, vertical or landscape); each result says its kind."""
+    if kind == "both":
+        a, b = find(subject, count, "photo", shape), find(subject, count, "video", shape)
+        mixed = [x for pair in zip(a, b) for x in pair] + a[len(b):] + b[len(a):]
+        return list({x["id"]: x for x in mixed}.values())
+    words = {"vertical": " vertical", "landscape": ""}.get(shape, "")
+    q = f"{subject}{words} {'stock video' if kind == 'video' else 'photo'} site:elements.envato.com"
     seen: dict[str, dict] = {}
-    for kind in ("web", "images"):
-        for it in _brave(kind, q, count):
+    for via in ("web", "images"):
+        for it in _brave(via, q, count):
             page = it.get("url") or ""
             iid = item_id(page)
             if not iid or iid in seen:
                 continue
             thumb = (it.get("thumbnail") or {}).get("src") or (it.get("properties") or {}).get("url") or ""
             title = re.sub(r"\s*[-|]\s*Envato( Elements)?\s*$", "", it.get("title") or "").strip()
-            if NOT_PHOTO.search(title) or NOT_PHOTO.search(page):
+            if kind == "video":
+                if NOT_CLIP.search(title) or NOT_CLIP.search(page) or not re.search(r"video|footage|clip|4k|hd|timelapse|aerial|drone|/stock-video/", f"{title} {page}", re.I):
+                    continue
+            elif NOT_PHOTO.search(title) or NOT_PHOTO.search(page):
                 continue
-            seen[iid] = {"id": iid, "page": page.split("?")[0], "title": title, "thumb": thumb, "via": kind}
+            seen[iid] = {"id": iid, "page": page.split("?")[0], "title": title, "thumb": thumb, "via": via, "kind": kind}
     return list(seen.values())
 
 
@@ -70,11 +82,11 @@ PICK_SCHEMA = {
 }
 
 
-def pick(subject: str, purpose: str = "", work: Path | None = None, keep: int = 5) -> list[dict]:
+def pick(subject: str, purpose: str = "", work: Path | None = None, keep: int = 5, kind: str = "photo", shape: str = "") -> list[dict]:
     """Search, then Claude looks at the preview thumbnails and keeps the ones that really fit (best first).
     No Claude (or no thumbnails): the first `keep` results, without a reason."""
     from pipeline.real_assets import UA
-    found = find(subject)
+    found = find(subject, kind=kind if kind in ("photo", "video", "both") else "photo", shape=shape)
     if not found:
         return []
     work = Path(work or Path("work") / "envato")
@@ -94,11 +106,13 @@ def pick(subject: str, purpose: str = "", work: Path | None = None, keep: int = 
     try:
         from pipeline.claude_cli import run_agent
         from pipeline.vision import SYSTEM
-        listing = "\n".join(f"{i}. {p.resolve()}  - title: {found[i - 1]['title'][:100]}" for i, p in files)
-        task = (f"These are preview thumbnails of stock photos on Envato Elements, found by searching '{subject}'."
-                + (f" The photo is for: {purpose[:300]}." if purpose else "")
+        listing = "\n".join(f"{i}. {p.resolve()}  - {found[i - 1].get('kind', 'photo')}, title: {found[i - 1]['title'][:100]}" for i, p in files)
+        what = {"video": "stock video clips (each thumbnail is a still from the clip)", "both": "stock photos and video clips (a clip's thumbnail is a still from it)"}.get(kind, "stock photos")
+        task = (f"These are preview thumbnails of {what} on Envato Elements, found by searching '{subject}'."
+                + (f" It is for: {purpose[:300]}." if purpose else "")
+                + (f" It must be {SHAPE[shape]}: judge by the thumbnail's own shape and leave out every other shape." if shape in SHAPE else "")
                 + f"\n\nImage files:\n{listing}\n\nOpen each file with the Read tool. Pick at most {keep} that really show "
-                "what was asked, best first. Leave out: videos or illustrations, a different place, building or landmark than "
+                "what was asked, best first. Leave out: " + ("" if kind in ("video", "both") else "videos or ") + "illustrations, templates, a different place, building or landmark than "
                 "named (titles can be wrong - trust what you see), collages, heavy text, tiny or blurry subjects. A specific "
                 "building must be the clear main subject. Prefer photos with room for text when the purpose is an ad. "
                 "No pick is better than a wrong pick.")
