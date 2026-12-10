@@ -508,3 +508,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     licence, author and file page read from Commons' API (licences that do not allow ads and edits fall back to Source
     unknown); other sites start as Source unknown until the person says whose it is. Right-click any image > "Send this
     image to the Desk Library". GIF/SVG/other formats are converted to PNG before upload.
+145. **Meta ads_management: yes** (owner, 2026-12-10: "ads management is no problem"). The Desk's ads key may get
+    `ads_management` (and the missing `pages_manage_posts`, `read_insights`) so the Desk can create ads (phase C,
+    erp/STATUS.md). The plan stays: the Desk creates campaigns **paused**; nothing spends until a person taps Go live,
+    under a monthly cap per company. Who may tap Go live and the cap amounts: asked, not yet answered.
