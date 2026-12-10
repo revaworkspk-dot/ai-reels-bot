@@ -634,4 +634,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     posts only: reels, ads and the website are unchanged until the owner says so. Vector logo (owner asked for a sharper
     logo; an AI image model was ruled out: it cannot keep exact lettering and outputs pixels): `scripts/logo_svg.py`
     turns the PT Serif letters into outlines and writes SVG / PDF / PNG tab and icon files to `brand/shortlist/logo/`;
-    icons at 16-48 px have no texture (it turns to noise).
+    icons at 16-48 px have no texture (it turns to noise). Red deepened the same day (owner: "deeper red", not darker):
+    #E3120B -> **#C8001E**, full strength with less orange.

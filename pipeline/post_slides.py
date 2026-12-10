@@ -24,7 +24,7 @@ W, H = 1080, 1350
 # House look (decision 159): "the leader page" - a red Shortlist. tab (PT Serif, white hairline, banknote guilloche),
 # Source Serif headlines, Source Sans text, red kickers and numerals.
 INK, PAPER, CARD, MUTED, LINE = "#121212", "#FFFFFF", "#FFFFFF", "#5C6470", "#E3E3E3"
-RED, BLUE, PANEL = "#E3120B", "#2E6F8E", "#E3ECF0"
+RED, BLUE, PANEL = "#C8001E", "#2E6F8E", "#E3ECF0"
 GUILLOCHE = {"tab": 78, "page": 34}  # owner, 10 Dec: halfway between the first (40 / 22) and the loud (120 / 48) setting
 NAVY, GOLD = INK, RED  # older names: headline ink and the accent
 PAD = 84
@@ -182,7 +182,7 @@ def bookmark(d: ImageDraw.ImageDraw, x: int, y: int, w: int = 54, h: int = 76) -
 
 def checklist(head: str, steps: list[str]) -> Image.Image:
     im = Image.new("RGB", (W, H), PAPER)
-    g = soft_edges(guilloche((W, 520), (227, 18, 11), GUILLOCHE["page"], rings=30), 160)
+    g = soft_edges(guilloche((W, 520), (200, 0, 30), GUILLOCHE["page"], rings=30), 160)
     im.paste(g, (0, H - 520), g)
     d = ImageDraw.Draw(im)
     bookmark(d, PAD, 170)
@@ -210,7 +210,7 @@ def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") 
             im = fade_to_paper(cover_crop(photo, W, H), 760, start_gap=300, ramp=320, most=250)
         else:
             im = Image.new("RGB", (W, H), PAPER)
-            g = soft_edges(guilloche((W, 760), (227, 18, 11), GUILLOCHE["page"], rings=30), 200)
+            g = soft_edges(guilloche((W, 760), (200, 0, 30), GUILLOCHE["page"], rings=30), 200)
             im.paste(g, (0, 0), g)
         d = ImageDraw.Draw(im)
         f, lines = fit(head, "head", W - 2 * PAD, 104, 64, 4)
