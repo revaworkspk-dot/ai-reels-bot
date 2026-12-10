@@ -49,7 +49,7 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
             {outline('print', 10, 0.3).defs}
           </div>
         ) : null}
-        {series ? (
+        {series && !theme.tab ? (
           <div style={{position: 'absolute', top: 120, left: 70, fontFamily: BODY_FONT, fontWeight: 800, fontSize: 26, letterSpacing: 5,
             textTransform: 'uppercase', color: theme.emphasisText, background: theme.accent, padding: '12px 20px', opacity: tIn}}>{series}</div>
         ) : null}
@@ -60,6 +60,10 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
         <div style={{position: 'absolute', left: 70, right: 70, bottom: 230, background: paper(theme), padding: '54px 58px 50px',
           boxShadow: softShadow, transform: `translateY(${(1 - tIn) * 140}px)`, opacity: tIn, ...(theme.hotText ? {borderTop: `8px solid ${theme.accent}`} : {})}}>
           {logo ? <Img src={asset(logo)} style={{height: 90, maxWidth: 360, objectFit: 'contain', marginBottom: 26}} /> : null}
+          {series && theme.tab ? (
+            // house brand: the series is a red kicker inside the card, never a badge under the tab (decision 163)
+            <div style={{fontFamily: BODY_FONT, fontWeight: 700, fontSize: 34, letterSpacing: 1, color: theme.accent, marginBottom: 22}}>{series.charAt(0).toUpperCase() + series.slice(1).toLowerCase()}</div>
+          ) : null}
           <div style={{fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: (text.length > 22 ? 128 : 150) * (theme.coverScale ?? 1), lineHeight: 0.96, color: ink(theme), letterSpacing: theme.hotText ? '-0.01em' : undefined}}>
             {text.split(/\s+/).filter(Boolean).map((w, i) => {
               const hot = w.includes('*');
