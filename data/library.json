@@ -119,6 +119,24 @@
    "desk_id": 2,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "lib-4",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-4.jpg",
+   "text": "UBL glass office tower against blue sky | ubl bank headquarters skyscraper glass tower office building reflection blue sky daytime city street old stone building pakistan flag pakistan banking finance low angle | A tall mirrored-glass office tower with the UBL bank logo at its top and entrance, shot",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-10",
+   "run": "48516758915",
+   "used_in": [],
+   "source": "",
+   "rights": "own",
+   "licence": "",
+   "page": "",
+   "desk_id": 4,
+   "entity": "shortlist",
+   "ads_ok": true
   }
  ]
 }
