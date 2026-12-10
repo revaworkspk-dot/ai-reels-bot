@@ -159,20 +159,23 @@ def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") 
 
 # ---------- pictures from the Library ----------
 AI_CREDIT = "AI picture"  # said on the slide, like a photo credit: an AI picture is never passed off as a photo
-def library_photo(want: str) -> dict | None:
-    """A Library photo for a slide: an exact lib id (or `ai:<id>`, an AI picture made for a slide before), else the best
-    match for the words (Library photos only)."""
+def library_photos(want: str, limit: int = 3) -> list[dict]:
+    """Library photos for a slide, best first: an exact lib id (or `ai:<id>`, an AI picture made for a slide before), else
+    the best matches for the words (Library photos only)."""
     from pipeline import shared_library as SL
     want = str(want or "").strip()
     if not want:
-        return None
+        return []
     if want.lower().startswith("ai:"):
         aid = want[3:].strip()
-        return next((a for a in SL.load() if a.get("kind") == "image" and a.get("id") == aid), None)
-    items = [a for a in SL.load() if a.get("kind") == "photo" and str(a.get("id", "")).startswith("lib-")]
+        return [a for a in SL.load() if a.get("kind") == "image" and a.get("id") == aid][:1]
     if want.startswith("lib-"):
-        return next((a for a in items if a["id"] == want), None)
-    hits = [a for a in SL.find("photo", want, limit=8) if str(a.get("id", "")).startswith("lib-")]
+        return [a for a in SL.load() if a.get("kind") == "photo" and a.get("id") == want][:1]
+    return [a for a in SL.find("photo", want, limit=8) if str(a.get("id", "")).startswith("lib-")][:limit]
+
+
+def library_photo(want: str) -> dict | None:
+    hits = library_photos(want, 1)
     return hits[0] if hits else None
 
 
@@ -188,8 +191,9 @@ def _open(p: Path | None) -> Image.Image | None:
         return None
 
 
-def make(order: dict, out: Path, fetch=None, ai_maker=None, report: list | None = None) -> list[Path]:
+def make(order: dict, out: Path, fetch=None, ai_maker=None, report: list | None = None, fits=None) -> list[Path]:
     """All slides of one post as JPEGs in out/. fetch(asset, path) -> local file (defaults to the Library's R2 copy).
+    fits(path, slide) -> bool: does a photo found by words really fit the slide (Claude looks; free)? An exact id is trusted.
     order["ai"]: slide numbers (1-based) an owner approved AI pictures for; ai_maker(slide, path) -> (file, id) or None.
     report (filled when given): one {"n", "source": lib-id | "ai" | "text", "want", "id"?} per slide, for the Desk."""
     from pipeline import shared_library as SL
@@ -203,19 +207,28 @@ def make(order: dict, out: Path, fetch=None, ai_maker=None, report: list | None 
     files = []
     for i, s in enumerate(slides):
         n, want = i + 1, str(s.get("photo") or "")
-        asset = library_photo(want or (order.get("title") if i == 0 else ""))
-        photo, credit, entry = None, "", {"n": n, "source": "text", "want": want[:120]}
         exact = want.startswith("lib-") or want.lower().startswith("ai:")
-        if asset and (asset["id"] not in used or exact):
-            photo = _open(fetch(asset, out / f"photo-{n}"))
-            if photo is not None:
-                used.add(asset["id"])
-                if asset.get("kind") == "image":
-                    entry.update(source="ai", id=asset["id"])
-                    credit = AI_CREDIT
-                else:
-                    entry["source"] = asset["id"]
-                    credit = str(asset.get("credit") or "") if asset.get("rights") not in ("own", "owned", "bought") else ""
+        photo, credit, entry = None, "", {"n": n, "source": "text", "want": want[:120]}
+        for k, asset in enumerate(library_photos(want or (order.get("title") if i == 0 else ""))):
+            if asset["id"] in used and not exact:
+                continue
+            p = fetch(asset, out / f"photo-{n}-{k}")
+            if not p:
+                continue
+            if not exact and fits and not fits(p, s):
+                print(f"slide {n}: {asset['id']} does not fit")
+                continue
+            photo = _open(p)
+            if photo is None:
+                continue
+            used.add(asset["id"])
+            if asset.get("kind") == "image":
+                entry.update(source="ai", id=asset["id"])
+                credit = AI_CREDIT
+            else:
+                entry["source"] = asset["id"]
+                credit = str(asset.get("credit") or "") if asset.get("rights") not in ("own", "owned", "bought") else ""
+            break
         if photo is None and n in ai_ok and ai_maker:
             try:
                 got = ai_maker(s, out / f"ai-{n}")

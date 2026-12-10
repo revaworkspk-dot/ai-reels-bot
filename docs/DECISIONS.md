@@ -578,3 +578,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Commons/Openverse photos and designed no-photo slides. Code: `pipeline/post_slides.py`, `pipeline/social_post.py`,
     `social-post.yml` (now gets the ElevenLabs key, Claude, and commits `data/library.json`),
     `erp/src/modules/marketing-posts.js`, `marketing.js` (slides action), `erp/public/views/marketing.js`.
+    **Changed the same day** (owner, after post 1: "it should have fallen back to ElevenLabs"; the Citi bank and ADGM
+    photos were unrelated, "should not force pick from library"): a Library photo found by words is used only if Claude
+    looks at it and agrees it fits that slide's point (free; up to 3 candidates). **Make the slides** asks an owner or
+    manager once, ticked by default, "AI pictures where no Library photo fits" with the most it can cost: every slide
+    but the SAVE THIS card may then fall back to an AI picture. Claude writes each picture as one literal, realistic
+    Gulf scene (no text, logos, named landmarks or real people). Staff still make Library-only slides.

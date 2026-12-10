@@ -230,3 +230,20 @@ def test_slide_pictures_library_first_then_approved_ai_only(tmp_path, monkeypatc
 def test_workflow_has_the_keys_for_approved_ai_pictures():
     wf = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "social-post.yml").read_text()
     assert "ELEVENLABS_API_KEY" in wf and "add-mask" in wf and "CLAUDE_CODE_OAUTH_TOKEN" in wf and "shared_library.py merge" in wf
+
+
+def test_a_library_photo_that_does_not_fit_is_not_forced(tmp_path, monkeypatch):
+    lib = [{"id": "lib-7", "kind": "photo", "path": "a.jpg", "text": "citi bank tower london company formation"},
+           {"id": "lib-2", "kind": "photo", "path": "b.jpg", "text": "difc gate company formation dubai"}]
+    from pipeline import shared_library as SL
+    monkeypatch.setattr(SL, "load", lambda: lib)
+    pic = tmp_path / "pic.jpg"
+    Image.new("RGB", (1600, 1200), "#556677").save(pic)
+    order = {"post_id": 1, "title": "Sample", "ai": [1], "slides": [
+        {"headline": "A clear route to formation", "photo": "company formation"},
+        {"headline": "Save this", "photo": "lib-7"}]}
+    report, checked = [], []
+    post_slides.make(order, tmp_path / "out", fetch=lambda a, p: pic, report=report,
+                     fits=lambda p, s: (checked.append(s["headline"]), False)[1], ai_maker=lambda s, out: (pic, "aaaaaaaaaaaa"))
+    assert [r["source"] for r in report] == ["ai", "lib-7"]  # both word matches turned down -> AI; an exact id is trusted
+    assert checked == ["A clear route to formation", "A clear route to formation"]

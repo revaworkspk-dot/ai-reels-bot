@@ -167,6 +167,54 @@ def post_facebook(meta: Meta, page: str, token: str, text: str, images: list[str
     return {"id": pid, "url": url or f"https://www.facebook.com/{pid}"}
 
 
+SCENE_SCHEMA = {"type": "object", "properties": {"scene": {"type": "string", "description": "the picture to make, 25-60 words"}}, "required": ["scene"]}
+PHOTO_FIT = {"type": "object", "properties": {"ok": {"type": "boolean"}, "what": {"type": "string", "description": "what the photo shows, max 12 words"}},
+             "required": ["ok", "what"]}
+
+
+def _slide_words(s: dict) -> str:
+    return " - ".join(x for x in (str(s.get("headline") or "").strip(), str(s.get("body") or "").strip()) if x)[:400]
+
+
+def photo_fits(path: Path, s: dict) -> bool:
+    """Claude looks at a Library photo found by words: does it really fit this slide? (free; no Claude: it is used)."""
+    try:
+        from pipeline.claude_cli import run_agent
+        from pipeline.vision import SYSTEM
+        path = Path(path).resolve()
+        task = (f"Image file: {path}\n\nThis photo would fill a slide of an Instagram carousel by a Dubai business-setup "
+                f"consultancy. The slide says: \"{_slide_words(s)}\". ok=true only if a viewer would see the photo as a "
+                "fitting, literal picture for THIS slide's point (its place, thing or situation). A landmark or building "
+                "that has nothing to do with the point (a foreign bank tower on a slide about company formation steps, a "
+                "skyline on a slide about safety) is ok=false.")
+        out = run_agent("checker", task, PHOTO_FIT, tools="Read", timeout=240, system=SYSTEM, add_dirs=(str(path.parent),), max_turns=4)
+        return bool(out.get("ok"))
+    except Exception as e:  # noqa: BLE001
+        print(f"photo check unavailable ({type(e).__name__}): photo used")
+        return True
+
+
+def scene_for(s: dict) -> str:
+    """Claude turns a slide into one literal, realistic scene for an AI picture (free); words only without Claude."""
+    words = str(s.get("photo") or "").strip()
+    words = "" if words.lower().startswith(("lib-", "ai:")) else words
+    try:
+        from pipeline.claude_cli import run_agent
+        task = (f"Write the picture for one slide of an Instagram carousel by a Dubai business-setup consultancy (Shortlist). "
+                f"The slide says: \"{_slide_words(s)}\"." + (f" Picture idea from the writer: {words}." if words else "")
+                + "\nDescribe ONE realistic editorial photograph that shows the slide's point literally and makes people stop "
+                "scrolling: real people at work in a modern Gulf setting, hands and documents, a calm office, a family at "
+                "home, a meeting, a city street in daylight. No text, signs, screens with writing or logos; no famous "
+                "landmark, brand or real person by name (use a generic modern Dubai-style setting instead); no horror, no "
+                "clichés like glowing brains or handshakes over globes. 25-60 words, plain description only.")
+        scene = str(run_agent("writer", task, SCENE_SCHEMA, tools="Read", timeout=240, system="You write short, literal photo briefs.", max_turns=3).get("scene") or "")
+        if len(scene) > 20:
+            return scene[:500]
+    except Exception as e:  # noqa: BLE001
+        print(f"scene writer unavailable ({type(e).__name__})")
+    return (f"{words}. " if words else "") + f"A realistic editorial photograph that shows: {_slide_words(s)}. No text, no logos"
+
+
 def ai_maker():
     """Makes one approved AI slide picture: (file, shared-library id) or None. Reuses a picture the channel already paid for
     when Claude agrees it fits (free); otherwise one paid picture, checked by Claude, one paid retry if faulty (assets.ai_image)."""
@@ -179,11 +227,7 @@ def ai_maker():
         from pipeline.elevenlabs_client import ElevenLabs
         if "el" not in state:
             state["el"] = ElevenLabs()
-        words = str(s.get("photo") or "").strip()
-        line = str(s.get("headline") or s.get("body") or "").strip()
-        prompt = (f"{words}. " if words and not words.lower().startswith(("lib-", "ai:")) else "") + \
-            f"A realistic editorial photograph that shows the idea: {line}. No text, no logos, no recognisable real people"
-        got = ai_image(state["el"], prompt, out, line=line)
+        got = ai_image(state["el"], scene_for(s), out, line=_slide_words(s))
         f = out.parent / got["src"]
         aid = got.get("reused") or ""
         if not aid:
@@ -199,7 +243,8 @@ def make_slides(order: dict, channel: str, run: str, ask) -> None:
     pid = order["post_id"]
     try:
         report: list = []
-        files = post_slides.make(order, WORK / f"slides-{pid}", ai_maker=ai_maker() if order.get("ai") else None, report=report)
+        files = post_slides.make(order, WORK / f"slides-{pid}", ai_maker=ai_maker() if order.get("ai") else None, report=report,
+                                 fits=photo_fits if os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") else None)
         links = upload(f"posts/{channel}/{pid}/{run}", files)
         ask("slides", post_id=pid, assets=links, report=report)
         print(f"post {pid}: {len(links)} slides made ({sum(r['source'] != 'text' for r in report)} with a picture)")
