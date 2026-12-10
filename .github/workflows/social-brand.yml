@@ -14,10 +14,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: social-brand
-  cancel-in-progress: false
-
 jobs:
   run:
     runs-on: ubuntu-latest

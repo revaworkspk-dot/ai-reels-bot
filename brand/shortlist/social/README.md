@@ -21,7 +21,18 @@ which permissions each key has, what the profiles show now). Then each change se
 - `whatsapp_picture`: the Desk's WhatsApp Business number (`ERP_WHATSAPP_*`); Meta's Resumable Upload, then the
   business profile's `profile_picture_handle`.
 
+### Done (10 Dec 2026)
+- WhatsApp Business photo of the Desk's number (Shortlist Consultancy FZE): set through the API.
+- Facebook Page picture: **refused** by Meta, "(#283) Requires pages_manage_metadata permission". `META_PAGE_TOKEN_SHORTLIST`
+  can post but not change Page settings; the cover needs the same permission. Either set both by hand (below), or make
+  a new never-expiring Page token that includes `pages_manage_metadata` (Graph API Explorer,
+  https://developers.facebook.com/tools/explorer/), save it as the secret `META_PAGE_TOKEN_SHORTLIST`
+  (https://github.com/revaworkspk-dot/ai-reels-bot/settings/secrets/actions), then run `facebook_picture` and `facebook_cover`.
+
 ## By hand (no API, or no key)
+- **Facebook** (until the key has `pages_manage_metadata`): open https://www.facebook.com/ as the Shortlist Consultancy
+  Page, click the profile picture, **Update profile picture**, **Upload photo**: `profile-1080.png`; then on the cover,
+  **Edit cover photo**, **Upload photo**: `facebook-cover-1640x624.png`, **Save changes**.
 - **Instagram** (@shortlist.consultancy): the Instagram API can post but cannot change the profile picture.
   Open https://www.instagram.com/accounts/edit/ (signed in as @shortlist.consultancy), tap **Change photo** and choose
   `profile-1080.png`. In the app: Profile, **Edit profile**, **Edit picture or avatar**.
