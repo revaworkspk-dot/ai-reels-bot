@@ -115,8 +115,45 @@ def post() -> int:
     return 0
 
 
+JUDGE = {"type": "object", "properties": {
+    "scores": {"type": "array", "items": {"type": "object", "properties": {
+        "model": {"type": "string"}, "score": {"type": "integer", "description": "1-10"},
+        "notes": {"type": "string", "description": "max 30 words: realism, fit to the slide, AI look, faults"}},
+        "required": ["model", "score", "notes"]}},
+    "best": {"type": "string"}, "why": {"type": "string", "description": "max 40 words"}}, "required": ["scores", "best", "why"]}
+
+
+def judge(base: str) -> int:
+    """Claude looks at the finished slides of an earlier test (free) and says which model did best."""
+    import requests
+    from pipeline.claude_cli import run_agent
+    d = OUT / "judge"
+    d.mkdir(parents=True, exist_ok=True)
+    listing = []
+    for m in MODELS:
+        for r in range(len(SLIDES)):
+            name = f"slide_{r + 1}_{m}.jpg"
+            got = requests.get(f"{base}/{name}", timeout=60)
+            if got.status_code == 200:
+                (d / name).write_bytes(got.content)
+                listing.append(f"- {(d / name).resolve()}  (model: {m}, slide: {SLIDES[r]['headline']})")
+    task = ("These are Instagram carousel slides for Shortlist, a Dubai business-setup consultancy. The same scene was made by "
+            "three AI picture models; only the photo part differs. Open every file with the Read tool.\n" + "\n".join(listing)
+            + "\n\nJudge each model over its slides for: looks like a real editorial photograph (not glossy, not AI-looking), "
+            "fits the slide's point, would stop a scroller, no faults (garbled text, warped hands or faces). The owner dislikes "
+            "anything generic, stock-like or AI-looking. Score each model 1-10 and name the best.")
+    out = run_agent("checker", task, JUDGE, tools="Read", timeout=600, system="You are a strict art director. Judge only what you see.",
+                    add_dirs=(str(d.resolve()),), max_turns=20)
+    for x in out.get("scores", []):
+        print(f"JUDGE {x.get('model')}: {x.get('score')}/10 - {x.get('notes')}")
+    print(f"JUDGE best: {out.get('best')} - {out.get('why')}")
+    return 0
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--post"]:
         sys.exit(post())
+    if sys.argv[1:2] == ["--judge"]:
+        sys.exit(judge(sys.argv[2]))
     OUT.mkdir(parents=True, exist_ok=True)
     print(sheet(generate()))

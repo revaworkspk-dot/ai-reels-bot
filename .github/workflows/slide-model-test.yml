@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       channel: {description: 'Channel profile', required: false, default: 'shortlist'}
+      judge_run: {description: 'FREE: run id of an earlier test whose slides Claude should judge (no generation)', required: false, default: ''}
 
 concurrency:
   group: slide-model-test
@@ -43,9 +44,18 @@ jobs:
           node-version: 22
       - run: npm install -g @anthropic-ai/claude-code
       - run: pip install -q requests pillow
+      - name: Judge an earlier test (free)
+        if: inputs.judge_run != ''
+        env:
+          FROM: ${{ inputs.judge_run }}
+        run: |
+          [[ "$FROM" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
+          python pipeline/slide_model_test.py --judge "https://media.reva-works.com/$R2_REELS/slide-test/$FROM"
       - name: Generate + sheet (paid)
+        if: inputs.judge_run == ''
         run: python pipeline/slide_model_test.py
       - name: Upload + post to Discord
+        if: inputs.judge_run == ''
         run: |
           P="$R2_REELS/slide-test/${{ github.run_id }}"
           scripts/publish-to-r2.sh "$P" work/slide-test/*.jpg
