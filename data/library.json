@@ -169,7 +169,8 @@
    "added": "2026-12-10",
    "run": "48535709940",
    "used_in": [
-    "48608174760"
+    "48608174760",
+    "48630081759"
    ],
    "source": "",
    "rights": "bought",
@@ -536,6 +537,90 @@
    "desk_id": 10,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "f641429d0734",
+   "kind": "image",
+   "path": "library/shared/image/f641429d0734.png",
+   "text": "Bright daylight view of the Dubai skyline from Business Bay, glass towers and clear blue sky, realistic editorial photo, vertical frame, no readable text | for:  Dubai, Singapore, Hong Kong… where does tax start? | shows: Daytime Dubai Marina-style towers, canal walkway with people, blue sky",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48630081759",
+   "used_in": [
+    "48630081759"
+   ]
+  },
+  {
+   "id": "dbb773a4bf2f",
+   "kind": "photo",
+   "path": "library/shared/photo/dbb773a4bf2f.jpg",
+   "text": "Dubai skyline daytime Burj Khalifa",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48630081759",
+   "used_in": [
+    "48630081759"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/9/90/Burj_Khalifa_(worlds_tallest_building)_and_the_Dubai_skyline_(25781049892).jpg"
+  },
+  {
+   "id": "2afc03bcf00a",
+   "kind": "photo",
+   "path": "library/shared/photo/2afc03bcf00a.jpg",
+   "text": "Singapore Marina Bay skyline daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48630081759",
+   "used_in": [
+    "48630081759"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/9/97/Aerial_view_of_Marina_Bay_and_Central_Business_District,_Singapore,_at_night_-_20121010.jpg"
+  },
+  {
+   "id": "532ff53ef8dc",
+   "kind": "photo",
+   "path": "library/shared/photo/532ff53ef8dc.jpg",
+   "text": "Hong Kong Victoria Harbour skyline daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48630081759",
+   "used_in": [
+    "48630081759"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Overlook_Hong_Kong_Island_north_coast,_Victoria_Harbour_and_Kowloon_from_middle_section_of_Lugard_Road_at_daytime_(enlarged_version_and_better_contrast,_revised).jpg"
+  },
+  {
+   "id": "c6d1a6859839",
+   "kind": "image",
+   "path": "library/shared/image/c6d1a6859839.png",
+   "text": "cinematic visual metaphor for: But in a connected Hong Kong group, only one company gets it. | for: But in a connected Hong Kong group, only one company gets it. | shows: Asian business team meeting around a table in a bright office",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48630081759",
+   "used_in": [
+    "48630081759"
+   ]
+  },
+  {
+   "id": "49668f4c6ab5",
+   "kind": "image",
+   "path": "library/shared/image/49668f4c6ab5.png",
+   "text": "A bright modern Dubai office desk by a large window overlooking the Sheikh Zayed Road towers, three closed folders side by side and a pen on a white desk, no people, daylight, realistic editorial photo, no readable text | for:  From our desk: for groups, map where each company's tax starts before choosing a city. | shows: Dubai office desk, three folders, pen, Sheikh Zayed Road towers",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48630081759",
+   "used_in": [
+    "48630081759"
+   ]
   }
  ]
 }
