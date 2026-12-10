@@ -63,6 +63,12 @@ export function take(kit, body, conf) {
       title, show, ["published", "scheduled"].includes(stage) ? reel.run_id : run, stage === "reel" ? run : null, status, now, reel.id);
     else kit.sql.run("INSERT INTO mkt_reels (entity, channel, thread, title, stage, run_id, reel_run, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
       entity, channel, thread, title, show, run, stage === "reel" ? run : null, status, now, now);
+    if (stage === "published" && status === "published" && reel?.status !== "published") { // decision 150: WhatsApp Status has no API, so a person shares it from a phone
+      const r = kit.sql.all("SELECT id, title FROM mkt_reels WHERE channel = ? AND thread = ?", channel, thread)[0];
+      if (r) kit.act({ entity, kind: "task.create", title: `Put the reel "${r.title || "new reel"}" on WhatsApp Status`, dedupe: `wa-status:${r.id}`, quiet_days: 400,
+        payload: { title: `Put the reel "${String(r.title || "new reel").slice(0, 120)}" on WhatsApp Status`, due: kit.today,
+          notes: `On your phone: Marketing, Studio, open the reel (#/marketing/Studio?id=${r.id}), tap Share to WhatsApp Status, choose WhatsApp, then My status. The caption is copied for you. Then mark this task done.` } });
+    }
     if (stage === "published" && status === "published") { // a calendar post linked to this reel is now posted
       const reelRun = String(runOf(data.reel) || ""), links = (data.results || []).filter((r) => r && r.url).map((r) => ({ platform: r.platform, url: r.url, done: true }));
       for (const p of kit.sql.all("SELECT * FROM mkt_posts WHERE entity = ? AND kind = 'reel' AND reel_id = ? AND status != 'posted'", entity, reelRun)) {

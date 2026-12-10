@@ -542,3 +542,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     lib-id>`), **Make the slides** builds 1080x1350 JPEGs (`pipeline/post_slides.py`: Bodoni Moda + Hanken Grotesk, navy/gold,
     cover + SAVE THIS slide) from **Library photos only** (no stock, no AI); they become the post's pictures and need approval.
     Nothing is spent. Posting is always behind an owner's or manager's approval.
+150. **Reels on WhatsApp Status: a share button and a reminder** (owner, 2026-12-10, quiz). Meta offers no API to post a
+    WhatsApp Status (or Channel update); unofficial WhatsApp Web tools risk a ban of the business number, so none is used.
+    A published reel in Marketing > Studio has **Share to WhatsApp Status**: on a phone it fetches the video through the Desk
+    (`/api/reel-video`, reel MP4s on media.reva-works.com only) and opens the share sheet with the caption copied (WhatsApp ->
+    My status); on a computer it opens the video to download. Each reel's first "published" report leaves one task "Put the
+    reel on WhatsApp Status". The Status is that of the WhatsApp on the phone used; the Desk's Cloud API number has a Status
+    only if it is also in the WhatsApp Business app (coexistence).

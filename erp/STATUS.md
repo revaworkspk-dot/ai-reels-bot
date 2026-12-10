@@ -253,6 +253,8 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
    10 Dec (decision 149): BUILT real Facebook/Instagram posting (channel "By the Desk" -> social-post.yml with the channel's
    publishing keys, results back through /hooks/posts) and carousels (AI or typed slides -> Make the slides -> Library photos,
    pipeline/post_slides.py). Not yet tried with a real post: the first one needs the owner's go.
+   10 Dec (decision 150): published reels get "Share to WhatsApp Status" (phone share sheet, video via /api/reel-video) and a
+   reminder task; no WhatsApp Status API exists.
    Later: connect the ATC reels bot to the ATC side of the Desk.
    Meta ads setup (owner, 9 Dec): ad account "Shortlist – Ads", ID 1176799618229599, in business portfolio shortlist.consultancy
    (business_id 2542745792797567; NOT the empty "Shortlist Consultancy" portfolio). AED, Dubai time, billed to Shortlist Consultancy FZE

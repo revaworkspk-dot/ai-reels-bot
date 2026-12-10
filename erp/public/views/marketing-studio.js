@@ -88,6 +88,32 @@ function boardView(bd, reelOpen) {
           btn("Change", () => say(s.i, s.n, "comment"), "ghost small"), s.cover ? btn("No cut-out", () => press(cardId, "shot", { i: s.i, n: s.n, do: "nohero" }), "ghost small") : btn("Real photo", () => say(s.i, s.n, "photo"), "ghost small")))))),
     open && writer() && $("div", { className: "a" }, btn("Render the video", () => press(cardId, "render"), "gold")));
 }
+/** Share to WhatsApp Status (decision 150): WhatsApp has no Status API, so the phone's share sheet does it. The first tap
+ *  fetches the video through the Desk (same address, so the browser may hand the file on) and copies the caption; the share
+ *  opens straight away when the phone allows, else a second tap opens it. Computers get the video to download instead. */
+let shareFile = null;
+async function waShare(src, caption) {
+  try { await navigator.clipboard.writeText(caption || ""); } catch { /* the caption can be copied from the Caption card */ }
+  const open = () => { window.open(src, "_blank", "noopener"); toast("Caption copied. WhatsApp Status is posted from a phone: open this reel in the Desk on your phone, or send the video to it."); };
+  if (!navigator.canShare) return open();
+  try {
+    if (shareFile?.src !== src) {
+      toast("Getting the video ready...");
+      const r = await fetch(`/api/reel-video?u=${encodeURIComponent(src)}`);
+      if (!r.ok) throw new Error(`the video could not be fetched (${r.status})`);
+      shareFile = { src, file: new File([await r.blob()], "reel.mp4", { type: "video/mp4" }) };
+    }
+    if (!navigator.canShare({ files: [shareFile.file] })) return open();
+    await navigator.share({ files: [shareFile.file], text: caption || "" });
+    toast("Shared. In WhatsApp choose My status; paste the caption if you want it. Then tick the task off.");
+  } catch (e) {
+    if (e.name === "AbortError") return;
+    if (e.name === "NotAllowedError") return toast("The video is ready: tap Share to WhatsApp Status once more.");
+    toast(`Could not share: ${e.message}`, "bad");
+  }
+}
+const waBtn = (src, caption) => src && btn("Share to WhatsApp Status", () => waShare(src, caption), "ghost");
+
 function reelCard(c, reel) {
   const d = c.data, src = file(c.base, d.video), live = reel.status !== "killed";
   const toCalendar = async () => { try { const cap = (reel._caption || "");
@@ -99,7 +125,7 @@ function reelCard(c, reel) {
     (d.covers || []).length > 0 && $("div", { className: "mk-covers" }, ...d.covers.map((k) => $("figure", { className: "mk-shot" }, file(c.base, `cover-${k}.png`) && $("img", { src: file(c.base, `cover-${k}.png`), alt: `Cover ${k.toUpperCase()}`, loading: "lazy" }),
       $("figcaption", {}, $("b", { textContent: `Cover ${k.toUpperCase()}` }), live && b(`Use cover ${k.toUpperCase()}`, c, "cover", { c: k })))) ),
     live && $("div", { className: "a" }, b("Publish now", c, "publish", { when: "now" }, "gold"), ...Object.entries(d.slots || {}).map(([k, l]) => b(`Publish: ${clean(l)}`, c, "publish", { when: k })),
-      c.state === "open" && b("New pictures", c, "redo"), writer() && btn("Put on the calendar", toCalendar, "ghost small"), c.state === "open" && b("Stop this reel", c, "kill", {}, "no small")),
+      c.state === "open" && b("New pictures", c, "redo"), writer() && btn("Put on the calendar", toCalendar, "ghost small"), src && waBtn(src, reel._caption), c.state === "open" && b("Stop this reel", c, "kill", {}, "no small")),
     live && note("Publishing posts the reel to the accounts the bot is connected to (Instagram, Facebook, YouTube). New pictures keep the voice and music and use image credits.")];
 }
 function cardBody(c, reel) {
@@ -121,10 +147,12 @@ const TITLE = { script: "Script", voice: "Voice preview", storyboard: "Pictures"
 async function reelPage(id) {
   const r = await api("GET", `marketing-studio/${id}`), reel = r.reel;
   reel._caption = [...r.cards].reverse().find((c) => c.stage === "caption")?.data.text || "";
+  const vid = [...r.cards].reverse().find((c) => c.stage === "reel" && c.data?.video), video = vid ? file(vid.base, vid.data.video) : "";
   const cards = [...r.cards].reverse(); // newest first
   const trail = crumbs({ text: "Reels studio", go: "#/marketing/Studio" }, { text: clean(reel.title) || "Reel" });
   trail.dataset.sign = signReel(r); watchFor(`marketing-studio/${id}`, signReel, trail);
-  return [trail, head(clean(reel.title) || "Reel", btn("Back to all reels", () => setParams({ id: "" }), "ghost"), btn("Refresh", () => state.refresh(), "ghost")), workingNow(r.working || []),
+  return [trail, head(clean(reel.title) || "Reel", btn("Back to all reels", () => setParams({ id: "" }), "ghost"), btn("Refresh", () => state.refresh(), "ghost"),
+      reel.status === "published" && waBtn(video, reel._caption)), workingNow(r.working || []),
     facts([["Entity", ENTITY[reel.entity]], ["Where it is", stageTag(reel)], ["Updated", when(reel.updated_at)]]),
     r.board && boardView(r.board, reel.status !== "killed"),
     ...cards.map((c) => section(`${TITLE[c.stage] || label(c.stage)} · ${when(c.created_at)}${c.state === "done" && ["script", "voice"].includes(c.stage) ? " · earlier" : ""}`, ...cardBody(c, reel).flat().filter(Boolean), done(c)))];

@@ -271,6 +271,14 @@ export default {
       const who = agentToken ? { tokenHash: sha256(agentToken) } : tester ? { test: tester } : { email: local ? env.DEV_EMAIL : await accessEmail(request, env) };
       if (!who.tokenHash && !who.email && !who.test) return json({ error: access ? "Please sign in." : "Open the Desk with your private test link." }, 401);
       const owners = (env.OWNER_EMAILS || "").split(",").filter(Boolean);
+      if (path === "/api/reel-video" && request.method === "GET") { // a reel's video from our public R2, served from the Desk's own address so a
+        // phone can hand the file to WhatsApp (Share to WhatsApp Status, decision 150). Only reel videos; signed-in people only.
+        const src = String(query.u || "");
+        if (!/^https:\/\/media\.reva-works\.com\/reels\/[\w/-]+\.mp4$/.test(src)) return json({ error: "Not a reel video" }, 400);
+        const r = await fetch(src);
+        if (!r.ok) return json({ error: `The video could not be fetched (${r.status})` }, 502);
+        return new Response(r.body, { headers: { "content-type": "video/mp4", "cache-control": "private, max-age=3600", "content-disposition": 'attachment; filename="reel.mp4"' } });
+      }
 
       if (upload) return after(await store().call(who, { method: "POST", path, query, ...(await readBody(request)) }, owners));
       let body = {};

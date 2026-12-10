@@ -130,6 +130,12 @@ test("reels belong to the Studio: a reel post cannot be posted, drafted or made 
     events: [{ stage: "published", run_id: "20270199", base: "https://media.reva-works.com/reels/shortlist/20270199", reel: "20270110", results: [{ platform: "Instagram Reels", url: "https://instagram.com/p/x" }] }] }, w.opts);
   const now = call(owner, "GET", `posts/${p.id}`).record;
   assert.equal(now.status, "posted"); assert.equal(now.delivery[0].url, "https://instagram.com/p/x");
+  // decision 150: WhatsApp Status has no API, so the published reel leaves one task to share it from a phone
+  const wa = () => sql.all("SELECT title, notes FROM tasks WHERE title LIKE '%WhatsApp Status%'");
+  assert.equal(wa().length, 1); assert.match(wa()[0].notes, /Share to WhatsApp Status/);
+  handleHook(sql, "reels", { channel: "shortlist", run_id: "20270200", inputs: { run_id: "20270110", when: "now" },
+    events: [{ stage: "published", run_id: "20270200", base: "https://media.reva-works.com/reels/shortlist/20270200", reel: "20270110", results: [{ platform: "Facebook Reels", url: "https://facebook.com/r/x" }] }] }, w.opts);
+  assert.equal(wa().length, 1); // a later publishing run of the same reel does not ask again
 });
 
 test("an owner can empty Marketing to start afresh; settings, channels and campaigns with leads stay", () => {
