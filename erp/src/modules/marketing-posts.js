@@ -10,7 +10,7 @@ export const META = ["facebook", "instagram"]; // the platforms the Desk can pos
 export const META_CONNECTOR = "meta.post";
 export const POSTS_COLUMNS = { mkt_posts: { slides: "TEXT", slides_state: "TEXT", slides_error: "TEXT", slides_report: "TEXT", slides_ai: "TEXT" } };
 export const MAX_SLIDES = 10;
-export const AI_PICTURE_CREDITS = 206; // channels/shortlist/profile.json image_credits: what one AI picture costs (one paid retry if Claude finds it faulty)
+export const AI_PICTURE_CREDITS = 330; // channels/shortlist/profile.json image_credits: what one AI picture costs (one paid retry if Claude finds it faulty)
 const clip = (s, n) => String(s ?? "").trim().slice(0, n);
 const https = (u) => /^https:\/\/\S+$/.test(u);
 

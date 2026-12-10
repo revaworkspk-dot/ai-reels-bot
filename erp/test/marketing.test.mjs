@@ -374,7 +374,7 @@ test("slide pictures (decision 152): the workflow reports what each slide got; A
   refuses(400, () => call(owner, "POST", `posts/${p.id}/slides`, { ai: [7], credits_ok: true })); // no such slide
   refuses(403, () => call(person("Sam"), "POST", `posts/${p.id}/slides`, { ai: [2], credits_ok: true })); // owners and managers only
   const r = call(owner, "POST", `posts/${p.id}/slides`, { ai: [2, 2], credits_ok: true });
-  assert.equal(r.ai, 1); assert.equal(r.credits, 206);
+  assert.equal(r.ai, 1); assert.equal(r.credits, 330);
   refuses(409, () => call(owner, "POST", `posts/${p.id}/slides`)); // already being made
   assert.deepEqual(hook({ op: "orders" }).slides[0].ai, [2]);
   hook({ op: "slides", post_id: p.id, assets: urls, report: [{ n: 1, source: "lib-2" }, { n: 2, source: "ai", id: "0123456789ab" }, { n: 3, source: "text" }] });

@@ -594,3 +594,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     and managers). Still kept: real places, brands and people get real photos; Claude checks every AI picture; a failed
     paid call is not retried blindly; staff (not owners or managers) do not start spending; reels and tests keep the
     old rule (ask before spending on tests). Meta ad money is not covered by this.
+154. **Ideal models, not cheaper ones; Shortlist pictures on Gemini Flash** (owner, 2026-12-10: "Dont worry about using
+    cheaper models we need to use ideal models for each task for best roi on viewership"). A slide test (run
+    48563140919: 3 slides of post 1 on 3 models, 2,374 credits) was judged by Claude (run 48565941342): **Gemini Flash
+    6/10** (most like real photographs, natural light), Flash Lite 5 (uneven), GPT Image 2 4 (glossy, posed stock look).
+    Owner asked for Claude's pick: Shortlist's `image_model` is now `gemini-3.1-flash-image` (~330 credits a picture; slides,
+    ads and reels). Every model's weak spot was generic office scenes, so the slide scene brief now asks for one specific,
+    candid moment and bans meeting rooms, suits round a table, pointing at laptops and dress clichés. Video stays on
+    Veo 3.1 Fast (owner, quiz). Claude models were already Opus everywhere. Free judge mode: slide-model-test.yml
+    input judge_run.

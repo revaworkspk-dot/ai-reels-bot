@@ -27,7 +27,7 @@ async function settings(fresh) { if (!conf || fresh) conf = await api("GET", "ma
 const pillarsOf = (c, entity) => c.settings.find((s) => s.entity === entity)?.pillars || [];
 const aiNote = (r) => toast(r.ai === false ? "Queued. The AI is not connected yet, so it runs once the key is added." : "Asked. The AI is writing it; the post page shows its progress and updates by itself.");
 // Slide pictures (decision 152): what each slide got last time, Envato find for a slide without a photo, AI pictures (owners and managers; credits).
-const AI_CREDITS = 206; // one AI picture (channels/shortlist/profile.json image_credits); at most one paid retry if Claude finds it faulty
+const AI_CREDITS = 330; // one AI picture (channels/shortlist/profile.json image_credits); at most one paid retry if Claude finds it faulty
 const noPhoto = (p) => (p.slides_report || []).filter((r) => r.source === "text" && r.n <= (p.slides || []).length);
 function slideGot(p, n) {
   const r = (p.slides_report || []).find((x) => x.n === n); if (!r || !pics(p).length) return "";

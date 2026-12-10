@@ -45,9 +45,9 @@
   "voice_id": "7fG9SDkQA4X1OmQsITpL",
   "voice_name": "Owner's own cloned voice (ElevenLabs)",
   "tts_model": "eleven_v4",
-  "image_model": "gemini-3.1-flash-lite-image",
-  "image_credits": 206,
-  "image_model_note": "2026-12-05: Recraft is not offered by the ElevenLabs image API (app only) - every call 422'd. API models: gpt-image-*, gemini-*, bytedance-seedream-5-lite/pro. Shortlist uses gemini flash-lite (~206 credits/picture in the app vs ~330-406 on gemini-3.1-flash-image). Revert: delete image_model + image_credits.",
+  "image_model": "gemini-3.1-flash-image",
+  "image_credits": 330,
+  "image_model_note": "2026-12-10: switched to gemini-3.1-flash-image (owner: ideal models, not cheaper ones; slide test run 48563140919, Claude judge: Flash 6/10, Flash Lite 5, GPT Image 2 4 - most like real photographs; decision 154). 2026-12-05: Recraft is not offered by the ElevenLabs image API (app only) - every call 422'd. API models: gpt-image-*, gemini-*, bytedance-seedream-5-lite/pro. Shortlist uses gemini flash-lite (~206 credits/picture in the app vs ~330-406 on gemini-3.1-flash-image). Back to Flash Lite: image_model gemini-3.1-flash-lite-image + image_credits 206.",
   "narrator_name": "the narrator",
   "voice_test": {
     "notes": "Shortlist of premium narrators for the owner to pick from (Actions -> Voice test, channel=shortlist, mode=voices). About 330 credits per voice. Free previews: docs/channels/shortlist-voices.md.",

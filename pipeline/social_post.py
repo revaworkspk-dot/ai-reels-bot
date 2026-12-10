@@ -203,10 +203,13 @@ def scene_for(s: dict) -> str:
         task = (f"Write the picture for one slide of an Instagram carousel by a Dubai business-setup consultancy (Shortlist). "
                 f"The slide says: \"{_slide_words(s)}\"." + (f" Picture idea from the writer: {words}." if words else "")
                 + "\nDescribe ONE realistic editorial photograph that shows the slide's point literally and makes people stop "
-                "scrolling: real people at work in a modern Gulf setting, hands and documents, a calm office, a family at "
-                "home, a meeting, a city street in daylight. No text, signs, screens with writing or logos; no famous "
-                "landmark, brand or real person by name (use a generic modern Dubai-style setting instead); no horror, no "
-                "clichés like glowing brains or handshakes over globes. 25-60 words, plain description only.")
+                "scrolling. Pick a specific, concrete moment with a clear subject, as a magazine photographer would: a "
+                "container port at dawn for trade, a family walking a quiet residential street at dusk for safety, a "
+                "founder's hands signing a lease at a balcony table for a new base. Avoid generic office scenes: no meeting "
+                "rooms, no people in suits around a table, no pointing at laptops or charts, no posed smiles, no national-"
+                "dress-plus-suit clichés. No text, signs, screens with writing or logos; no famous landmark, brand or real "
+                "person by name (a generic modern Gulf setting instead); no horror, no glowing brains or handshakes over "
+                "globes. Natural light, candid, true-to-life colour. 25-60 words, plain description only.")
         scene = str(run_agent("writer", task, SCENE_SCHEMA, tools="Read", timeout=240, system="You write short, literal photo briefs.", max_turns=3).get("scene") or "")
         if len(scene) > 20:
             return scene[:500]
