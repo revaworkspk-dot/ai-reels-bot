@@ -611,3 +611,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 156. **A thin gold hairline on every carousel slide** (owner, 2026-12-10, quiz; Claude had suggested the cover only).
     A 3 px gold (#E8B04B) frame inset 28 px on every slide (`post_slides.FRAME`), like the print ads' hairline frame;
     the photo credit / "AI picture" label moved inside it. No navy border (it shrinks the picture).
+157. **The SAVE THIS slide is a numbered checklist** (owner, 2026-12-10, quiz: "why had this slide come out so bland";
+    picked option C of three mock-ups). The last carousel slide: gold bookmark mark + SAVE THIS, the takeaway in big navy
+    Bodoni, then 3 numbered steps (gold numerals, hairlines), "Send this to a founder who is choosing" and shortlist.ae.
+    Claude writes the 3 steps (3-7 words, verb first) from the slide when the slides are made (`social_post.save_steps`,
+    free); without Claude the slide's own sentences are used (`post_slides.steps_of`). Built for saves and sends.

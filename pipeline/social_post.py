@@ -241,10 +241,33 @@ def ai_maker():
     return make
 
 
+STEPS_SCHEMA = {"type": "object", "properties": {"steps": {"type": "array", "minItems": 3, "maxItems": 3, "items": {
+    "type": "string", "description": "one step, 3-7 words, starts with a verb"}}}, "required": ["steps"]}
+
+
+def save_steps(order: dict) -> None:
+    """The SAVE THIS card is a numbered checklist (decision 157): Claude turns its words into 3 short steps (free)."""
+    slides = [s for s in order.get("slides") or [] if (s.get("headline") or s.get("body"))]
+    if len(slides) < 2 or slides[-1].get("steps") or not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        return
+    last = slides[-1]
+    try:
+        from pipeline.claude_cli import run_agent
+        task = (f"The last slide of an Instagram carousel by a Dubai business-setup consultancy is a SAVE THIS checklist. "
+                f"Post: \"{order.get('title', '')}\". Slide: \"{_slide_words(last)}\". Write exactly 3 steps a reader can act "
+                "on, each 3-7 words, starting with a verb, in order, no promises, no hype, plain English.")
+        steps = run_agent("writer", task, STEPS_SCHEMA, tools="Read", timeout=240, system="You write short, plain checklists.", max_turns=3).get("steps") or []
+        if len(steps) >= 3:
+            last["steps"] = [str(x)[:60] for x in steps[:3]]
+    except Exception as e:  # noqa: BLE001 - the sentences of the slide are the fallback
+        print(f"steps writer unavailable ({type(e).__name__})")
+
+
 def make_slides(order: dict, channel: str, run: str, ask) -> None:
     from pipeline import post_slides
     pid = order["post_id"]
     try:
+        save_steps(order)
         report: list = []
         files = post_slides.make(order, WORK / f"slides-{pid}", ai_maker=ai_maker() if order.get("ai") else None, report=report,
                                  fits=photo_fits if os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") else None)

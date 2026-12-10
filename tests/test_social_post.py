@@ -247,3 +247,11 @@ def test_a_library_photo_that_does_not_fit_is_not_forced(tmp_path, monkeypatch):
                      fits=lambda p, s: (checked.append(s["headline"]), False)[1], ai_maker=lambda s, out: (pic, "aaaaaaaaaaaa"))
     assert [r["source"] for r in report] == ["ai", "lib-7"]  # both word matches turned down -> AI; an exact id is trusted
     assert checked == ["A clear route to formation", "A clear route to formation"]
+
+
+def test_save_this_card_is_a_numbered_checklist():
+    assert post_slides.steps_of({"steps": ["Start with your situation", "Compare options", "Get advice"]}) == ["Start with your situation", "Compare options", "Get advice"]
+    got = post_slides.steps_of({"body": "Start with your own situation. Compare the options, and get advice before you commit. shortlist.ae"})
+    assert got == ["Start with your own situation", "Compare the options", "Get advice before you commit"]
+    im = post_slides.slide(3, 4, {"headline": "Ask which setup fits", "steps": got}, None)
+    assert im.size == (1080, 1350)

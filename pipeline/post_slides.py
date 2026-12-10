@@ -11,6 +11,7 @@ The first slide is the cover, the last one carries SAVE THIS. Free: no credits a
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -109,6 +110,46 @@ def fade_to_paper(img: Image.Image, top: int, start_gap: int = 260, ramp: int = 
     return Image.composite(Image.new("RGB", (W, H), PAPER), img.convert("RGB"), mask)
 
 
+SHARE_LINE = "Send this to a founder who is choosing"
+
+
+def steps_of(s: dict) -> list[str]:
+    """The SAVE THIS steps: the slide's own `steps` (Claude writes them, pipeline/social_post.py), else its sentences."""
+    got = [str(x).strip() for x in s.get("steps") or [] if str(x).strip()]
+    if not got:
+        body = str(s.get("body") or "").replace("shortlist.ae", "").strip()
+        got = [x.strip(' .,"') for x in re.split(r'(?<=[.!?])["\u201d]?\s+|,\s+and\s+|;\s+', body)]
+        got = [x[0].upper() + x[1:] for x in got if len(x) > 3]
+    out = []
+    for x in got[:4]:
+        out.append(x if len(x) <= 60 else x[:60].rsplit(" ", 1)[0] + "...")
+    return out
+
+
+def bookmark(d: ImageDraw.ImageDraw, x: int, y: int, w: int = 54, h: int = 76) -> None:
+    d.polygon([(x, y), (x + w, y), (x + w, y + h), (x + w / 2, y + h - w * 0.45), (x, y + h)], fill=GOLD)
+
+
+def checklist(head: str, steps: list[str]) -> Image.Image:
+    im = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(im)
+    bookmark(d, PAD, PAD + 10)
+    spaced(d, (PAD + 84, PAD + 34), "SAVE THIS", font("kick", 30), GOLD, 6)
+    f, lines = fit(head, "head", W - 2 * PAD, 100, 64, 3)
+    y = block(d, PAD, 260, lines, f, NAVY, 1.1) + 50
+    fn, ft = font("head", 64), font("text", 40)
+    gap = 130 if len(steps) <= 3 else 112
+    for k, t in enumerate(steps):
+        tl = wrap(t, ft, W - 2 * PAD - 90)[:2]
+        d.text((PAD, y), str(k + 1), font=fn, fill=GOLD)
+        block(d, PAD + 90, y + 14, tl, ft, INK, 1.3)
+        y += gap + (len(tl) - 1) * 52
+        d.line((PAD, y - 28, W - PAD, y - 28), fill=LINE, width=2)
+    d.text((PAD, H - 150), SHARE_LINE, font=font("text", 32), fill=MUTED)
+    d.text((PAD, H - 96), "shortlist.ae", font=font("kick", 28), fill=NAVY)
+    return im
+
+
 def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") -> Image.Image:
     head, body = str(s.get("headline") or "").strip(), str(s.get("body") or "").strip()
     last = i == n - 1 and n > 1
@@ -136,6 +177,10 @@ def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") 
             fk = font("kick", 28)
             d.text((W - PAD - 52 - fk.getlength("Swipe"), H - PAD - 34), "Swipe", font=fk, fill=GOLD)
             arrow(d, W - PAD, H - PAD - 34 + 18, GOLD)
+    elif last:  # the SAVE THIS card: a numbered checklist people save (owner, 10 Dec, decision 157)
+        im = checklist(head, steps_of(s))
+        d = ImageDraw.Draw(im)
+        photo = None
     else:
         top = PAD
         if photo is not None:  # owner, 10 Dec: the photo fills the slide and melts into white behind the words (look "D")
