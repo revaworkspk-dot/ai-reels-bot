@@ -655,4 +655,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Then (owner: skyline base cut off, empty sky on top; "reduce the top bar opacity so the hero can full bleed") the film
     is framed 65% down and a little taller on wide screens, and on the home page it runs full bleed behind a see-through,
     blurred top strip and header (other pages keep the solid white bar); made clearer still on request (white 18% strip,
-    26% header) and turned solid white once the film has scrolled away, so the menu stays readable over text.
+    26% header) and turned solid white once the film has scrolled away, so the menu stays readable over text. The last white fade at
+    the film's foot was removed too (owner: "kill the white foreground at the bottom completely"): it ends on a clean edge.
