@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 import time
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -111,10 +112,14 @@ def run_id() -> str:
     return os.environ.get("GITHUB_RUN_ID", "local")
 
 
+_LOCK = threading.Lock()  # carousel slides make several pictures at once (pipeline/post_slides.py)
+
+
 def mark_used(asset: dict) -> None:
-    d = _pending()
-    d["used"].append({"id": asset["id"], "run": run_id()})
-    _save_pending(d)
+    with _LOCK:
+        d = _pending()
+        d["used"].append({"id": asset["id"], "run": run_id()})
+        _save_pending(d)
 
 
 def add(kind: str, src: Path, text: str, **meta) -> dict | None:
@@ -139,9 +144,10 @@ def add(kind: str, src: Path, text: str, **meta) -> dict | None:
             return None
         rec = {"id": aid, "kind": kind, "path": f"library/shared/{kind}/{f.name}", "text": text[:300], "channel": ch,
                "look": look, "added": time.strftime("%Y-%m-%d"), "run": run_id(), "used_in": [run_id()], **meta}
-        d = _pending()
-        d["add"].append(rec)
-        _save_pending(d)
+        with _LOCK:
+            d = _pending()
+            d["add"].append(rec)
+            _save_pending(d)
         print(f"library: added {kind} {aid} ({text[:60]})")
         return rec
     except Exception as e:  # noqa: BLE001

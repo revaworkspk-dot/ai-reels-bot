@@ -583,4 +583,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     looks at it and agrees it fits that slide's point (free; up to 3 candidates). **Make the slides** asks an owner or
     manager once, ticked by default, "AI pictures where no Library photo fits" with the most it can cost: every slide
     but the SAVE THIS card may then fall back to an AI picture. Claude writes each picture as one literal, realistic
-    Gulf scene (no text, logos, named landmarks or real people). Staff still make Library-only slides.
+    Gulf scene (no text, logos, named landmarks or real people). Staff still make Library-only slides. The photo checks
+    run for all slides at once and up to 4 AI pictures are made at once (owner asked for speed): about 2-3 minutes.

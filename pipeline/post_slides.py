@@ -196,6 +196,7 @@ def make(order: dict, out: Path, fetch=None, ai_maker=None, report: list | None 
     fits(path, slide) -> bool: does a photo found by words really fit the slide (Claude looks; free)? An exact id is trusted.
     order["ai"]: slide numbers (1-based) an owner approved AI pictures for; ai_maker(slide, path) -> (file, id) or None.
     report (filled when given): one {"n", "source": lib-id | "ai" | "text", "want", "id"?} per slide, for the Desk."""
+    from concurrent.futures import ThreadPoolExecutor
     from pipeline import shared_library as SL
     fetch = fetch or SL.fetch
     slides = [s for s in order.get("slides") or [] if (s.get("headline") or s.get("body"))][:10]
@@ -203,20 +204,36 @@ def make(order: dict, out: Path, fetch=None, ai_maker=None, report: list | None 
         raise ValueError("a carousel needs at least 2 slides")
     ai_ok = {int(n) for n in order.get("ai") or [] if str(n).isdigit()}
     out.mkdir(parents=True, exist_ok=True)
-    used: set[str] = set()
-    files = []
-    for i, s in enumerate(slides):
-        n, want = i + 1, str(s.get("photo") or "")
+
+    def look(i: int) -> list[tuple[dict, Path]]:
+        """The Library photos that fit slide i, best first (Claude's checks run for all slides at once)."""
+        s = slides[i]
+        want = str(s.get("photo") or "")
         exact = want.startswith("lib-") or want.lower().startswith("ai:")
-        photo, credit, entry = None, "", {"n": n, "source": "text", "want": want[:120]}
+        got = []
         for k, asset in enumerate(library_photos(want or (order.get("title") if i == 0 else ""))):
-            if asset["id"] in used and not exact:
-                continue
-            p = fetch(asset, out / f"photo-{n}-{k}")
+            p = fetch(asset, out / f"photo-{i + 1}-{k}")
             if not p:
                 continue
             if not exact and fits and not fits(p, s):
-                print(f"slide {n}: {asset['id']} does not fit")
+                print(f"slide {i + 1}: {asset['id']} does not fit")
+                continue
+            got.append((asset, p))
+            if exact or len(got) == 2:  # one spare in case an earlier slide takes the first
+                break
+        return got
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        found = list(pool.map(look, range(len(slides))))
+    used: set[str] = set()
+    pictures: list = [None] * len(slides)
+    entries = []
+    for i, s in enumerate(slides):  # in slide order, so the same photo is not used twice by word match
+        want = str(s.get("photo") or "")
+        exact = want.startswith("lib-") or want.lower().startswith("ai:")
+        entry = {"n": i + 1, "source": "text", "want": want[:120]}
+        for asset, p in found[i]:
+            if asset["id"] in used and not exact:
                 continue
             photo = _open(p)
             if photo is None:
@@ -224,26 +241,34 @@ def make(order: dict, out: Path, fetch=None, ai_maker=None, report: list | None 
             used.add(asset["id"])
             if asset.get("kind") == "image":
                 entry.update(source="ai", id=asset["id"])
-                credit = AI_CREDIT
+                pictures[i] = (photo, AI_CREDIT)
             else:
                 entry["source"] = asset["id"]
-                credit = str(asset.get("credit") or "") if asset.get("rights") not in ("own", "owned", "bought") else ""
+                pictures[i] = (photo, str(asset.get("credit") or "") if asset.get("rights") not in ("own", "owned", "bought") else "")
             break
-        if photo is None and n in ai_ok and ai_maker:
-            try:
-                got = ai_maker(s, out / f"ai-{n}")
-            except Exception as e:  # noqa: BLE001 - never retried here: a paid call is not repeated blindly
-                print(f"slide {n}: AI picture failed ({type(e).__name__})")
-                got = None
-            if got:
-                photo = _open(got[0])
-                if photo is not None:
-                    entry.update(source="ai", id=got[1] or "")
-                    credit = AI_CREDIT
-        print(f"slide {n}: {entry['source']}")
+        entries.append(entry)
+
+    def ai(i: int):
+        try:
+            return ai_maker(slides[i], out / f"ai-{i + 1}")
+        except Exception as e:  # noqa: BLE001 - never retried here: a paid call is not repeated blindly
+            print(f"slide {i + 1}: AI picture failed ({type(e).__name__})")
+            return None
+    todo = [i for i in range(len(slides)) if pictures[i] is None and i + 1 in ai_ok] if ai_maker else []
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for i, got in zip(todo, pool.map(ai, todo)):
+            photo = _open(got[0]) if got else None
+            if photo is not None:
+                entries[i].update(source="ai", id=got[1] or "")
+                pictures[i] = (photo, AI_CREDIT)
+
+    files = []
+    for i, s in enumerate(slides):
+        print(f"slide {i + 1}: {entries[i]['source']}")
         if report is not None:
-            report.append(entry)
-        f = out / f"slide-{n}.jpg"
+            report.append(entries[i])
+        photo, credit = pictures[i] or (None, "")
+        f = out / f"slide-{i + 1}.jpg"
         slide(i, len(slides), s, photo, credit).save(f, "JPEG", quality=90, optimize=True, progressive=True)
         files.append(f)
     return files
