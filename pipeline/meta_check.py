@@ -99,13 +99,28 @@ def check_ads(tok: str, account: str) -> list[str]:
     else:
         out.append(f"- ✅ ad account {account} = **{acc.get('name')}** · {acc.get('currency')} · {acc.get('timezone_name')} · "
                    f"status {acc.get('account_status')} · spent so far {acc.get('amount_spent')} (minor units)")
-    pages = get("me/accounts", tok, fields="name,instagram_business_account{username}")
+    pages = get("me/accounts", tok, fields="id,name,instagram_business_account{username}")
     if "error" in pages:
         out.append(f"- ❌ pages: {pages['error'].get('message', '')[:160]}")
     else:
         for pg in pages.get("data") or []:
             ig = (pg.get("instagram_business_account") or {}).get("username")
-            out.append(f"- page **{pg.get('name')}** · Instagram: {('@' + ig) if ig else 'none'}")
+            out.append(f"- page **{pg.get('name')}** (id {pg.get('id')}) · Instagram: {('@' + ig) if ig else 'none'}  → profile meta_ads.page")
+    # the IDs the Desk's Conversions API needs (decision 147): datasets (pixels) of the ad account, WhatsApp Business Accounts
+    sets = get(f"act_{account}/adspixels", tok, fields="id,name")
+    if "error" in sets:
+        out.append(f"- ❌ datasets: {sets['error'].get('message', '')[:160]}")
+    else:
+        out += [f"- dataset **{d.get('name')}** (id {d.get('id')})  → profile meta_ads.dataset" for d in sets.get("data") or []] or ["- ➖ no dataset on the ad account yet (Events Manager > Connect data)"]
+    biz = (get(f"act_{account}", tok, fields="business{id}").get("business") or {}).get("id")
+    if biz:
+        found = []
+        for edge in ("owned_whatsapp_business_accounts", "client_whatsapp_business_accounts"):
+            w = get(f"{biz}/{edge}", tok, fields="id,name")
+            if "error" in w:
+                out.append(f"- ❌ WhatsApp accounts ({edge.split('_')[0]}): {w['error'].get('message', '')[:160]}")
+            found += w.get("data") or []
+        out += [f"- WhatsApp Business Account **{w.get('name')}** (id {w.get('id')})  → profile meta_ads.waba" for w in found] or ["- ➖ no WhatsApp Business Account visible to the key"]
     return out
 
 
