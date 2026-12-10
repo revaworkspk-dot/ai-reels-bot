@@ -366,3 +366,12 @@ body:has(.hero.film) .site-head.solid { background: rgb(255 255 255 / .97); bord
 @media (max-height: 760px) and (min-width: 761px) { .hero.film .chapters small { display: none; } .hero.film .lede { margin-top: 14px; } .hero.film .actions { margin-top: 20px; } }
 @media (max-width: 760px) { .hero.film { min-height: 88svh; padding-top: calc(var(--headh) + 120px); } .hero.film .chapters { display: none; } .hero.film > .wrap { padding-bottom: 36px; } }
 .hero.film + .proof-band { padding-top: clamp(28px, 4vw, 48px); } .hero.film + .proof-band .proof { border-top: 0; }
+
+/* one red accent per screen (owner, 11 Dec: "too much red in one frame"): on the film the tab is the only red;
+   the menu's Enquire and the WhatsApp card go ink */
+.hero.film h1 em { display: inline; background: none; padding: 0; margin: 0; line-height: inherit; color: #fff; }
+.hero.film .eyebrow::before { display: none; }
+.hero.film .btn:not(.ghost) { background: #fff; border-color: #fff; color: var(--ink); } .hero.film .btn:not(.ghost):hover { background: rgb(255 255 255 / .86); color: var(--ink); }
+.hero.film .chapters a::after { background: #fff; }
+.nav .btn { background: var(--ink); border-color: var(--ink); } .nav .btn:hover { background: #333; border-color: #333; }
+.wa-card { border-top-color: var(--ink); } .wa-go { background: var(--ink); border-color: var(--ink); } .wa-go:hover { background: #333; border-color: #333; }
