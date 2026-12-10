@@ -521,3 +521,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Meta campaign's own spending limit to what is left of the month's cap; the **Conversions API is built now** (events wait until
     `meta_ads.dataset` and, for WhatsApp, `meta_ads.waba` are set in the channel profile). Campaigns are made in Meta PAUSED; only an
     owner's Go live starts spending (decision 146). Code: `erp/src/modules/marketing-adplans.js`, `pipeline/meta_ads.py` (mode act).
+148. **Posts folded into Studio** (owner, 2026-12-10, quiz: "Fold into Studio"; asked "is the Posts workflow broken and redundant
+    outside Studio?"). Review found: Post now handed posts to a "Social posting service" (`social.post`) that was never built (no
+    sender in `erp/src/connectors.js`, no `SOCIAL_POST_*` secret), so a "connected" channel would wait forever; "Carousel" posts could
+    not make or carry slides (only a box for links); no LinkedIn key. Now: Marketing > **Studio** is the one place to make and publish -
+    reels with the reels bot (top) and text/picture posts (below; post pages at `#/marketing/Studio?post=<id>`, old `Posts?id=` links
+    redirect). The Posts tab is gone; the Calendar, Campaigns, the AI's weekly ideas, Rework, Copy and Log results stay. `social.post`
+    removed; channels are "By hand" or "Paused"; **Ready to post** (was Post now) lists the channels to put it up on by hand and tick
+    off. Carousel can no longer be chosen (posts made before stay). Real Facebook/Instagram posting from Studio through a workflow
+    and the Meta key, and carousel slides from the Library, are possible next steps - each needs the owner's go.

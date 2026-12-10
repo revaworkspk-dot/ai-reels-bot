@@ -247,6 +247,9 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
    (clients) and higher limits (requests, CPU time, subrequests). Until then reminders go to verified addresses only.
 6. A parallel-run comparison for the first quarter (Desk books against the current books); the client above AED 50m (full IFRS) moves last.
 7. Marketing (decision 134): reels studio BUILT 9 Dec (below). Next: static / video ad creatives, then Meta ads and spend.
+   10 Dec (decision 148): the Posts tab is folded into Studio (one place to make and publish). Text and picture posts are written
+   with the AI, approved, then "Ready to post" and put up by hand, ticked off per channel; the never-built `social.post` connector
+   and Carousel (no slides) are removed. Possible next: real Facebook/Instagram posting through a workflow, carousels from the Library.
    Later: connect the ATC reels bot to the ATC side of the Desk.
    Meta ads setup (owner, 9 Dec): ad account "Shortlist – Ads", ID 1176799618229599, in business portfolio shortlist.consultancy
    (business_id 2542745792797567; NOT the empty "Shortlist Consultancy" portfolio). AED, Dubai time, billed to Shortlist Consultancy FZE

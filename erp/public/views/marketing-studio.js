@@ -92,7 +92,7 @@ function reelCard(c, reel) {
   const d = c.data, src = file(c.base, d.video), live = reel.status !== "killed";
   const toCalendar = async () => { try { const cap = (reel._caption || "");
     const { record } = await api("POST", "posts", { entity: reel.entity, title: reel.title || "Reel", kind: "reel", reel_id: c.run_id, caption: cap, channels: ["instagram", "facebook", "youtube"], status: "draft" });
-    toast("On the calendar as a draft, linked to this reel."); location.hash = `#/marketing/Posts?id=${record.id}`; } catch (e) { fail(e); } };
+    toast("On the calendar as a draft, linked to this reel."); location.hash = `#/marketing/Studio?post=${record.id}`; } catch (e) { fail(e); } };
   return [src ? $("video", { controls: true, preload: "metadata", src, className: "mk-video", playsInline: true }) : note("The video is not available."),
     facts([["Length", d.duration ? `${Math.round(d.duration)} seconds` : null], ["Credits", d.credits ? d.credits.toLocaleString("en-GB") : null], ["Location tag", d.location ? [d.location.city, d.location.region || d.location.country].filter(Boolean).join(", ") : null]]),
     (d.qa || []).length > 0 && section("Check before publishing", ...d.qa.map((q) => $("p", { textContent: clean(q) }))),
@@ -137,7 +137,7 @@ export async function studioTab({ params }) {
     async (v) => { const r = await api("POST", "marketing-studio", { action: "scout", entity: v.entity || s.channels.find((c) => c.reel_channel)?.entity, focus: v.focus });
       toast(r.waiting ? "Waiting in Approvals." : "The bot is looking for topics; they arrive here in a few minutes."); }, { save: "Find topics" });
   const picked = (i) => (t?.acted || []).find((a) => a.what === `pick:${i}`);
-  const top = head("Reels studio", writer() && btn("Find topics", scout, "gold"), btn("Refresh", () => state.refresh(), "ghost"));
+  const top = head("Studio", writer() && btn("Find topics", scout, "gold"), btn("Refresh", () => state.refresh(), "ghost"));
   top.dataset.sign = signList(s); watchFor(scoped("marketing-studio"), signList, top);
   return [top,
     note("The reels bot's cards, with the same buttons as in Discord: pick a topic, approve the script, listen to the voice, check the pictures, publish. Each button starts the bot; the next card appears here by itself when its run ends."),

@@ -61,42 +61,37 @@ test("ATC wording: banned words are flagged and block approval and posting; owne
   assert.deepEqual(call(owner, "POST", "marketing-check", { entity: "atc", text: "A lending desk" }).flags.length, 1);
 });
 
-test("post.publish: waits for approval by default; connected channels get an outbox item, manual ones wait to be posted by hand", () => {
-  const w = world(), { owner, call, person, refuses, sys, sql } = w;
-  refuses(400, () => call(owner, "POST", "channels", { entity: "shortlist", platform: "linkedin", status: "connected" })); // needs a connection
-  refuses(400, () => call(owner, "POST", "channels", { entity: "shortlist", platform: "linkedin", status: "connected", connector: "nope" }));
-  call(owner, "POST", "channels", { entity: "shortlist", platform: "linkedin", status: "connected", connector: "social.post", handle: "sample-page" });
+test("post.publish: waits for approval by default; every channel is put up by hand and ticked off (decision 148: no posting service)", () => {
+  const w = world(), { owner, call, person, refuses, sys } = w;
+  refuses(400, () => call(owner, "POST", "channels", { entity: "shortlist", platform: "linkedin", status: "connected" })); // no posting connection exists
+  refuses(400, () => call(owner, "POST", "channels", { entity: "shortlist", platform: "linkedin", status: "manual", connector: "social.post" }));
+  assert.equal(w.REGISTRY.CONNECTORS["social.post"], undefined);
+  call(owner, "POST", "channels", { entity: "shortlist", platform: "linkedin", status: "manual", handle: "sample-page" });
   call(owner, "POST", "channels", { entity: "shortlist", platform: "instagram", status: "manual", handle: "sample-page" });
   refuses(409, () => call(owner, "POST", "channels", { entity: "shortlist", platform: "instagram" }));
+  refuses(400, () => call(owner, "POST", "posts", { entity: "shortlist", ...draft, kind: "carousel" })); // nothing makes or carries the slides
   const camp = call(owner, "POST", "campaigns", { entity: "shortlist", name: "Sample Launch 2027" }).record;
   assert.equal(camp.code, "sample-launch-2027"); assert.match(camp.link, /^https:\/\/shortlist\.ae\/\?utm_source=social&utm_medium=social&utm_campaign=sample-launch-2027$/);
   const p = call(owner, "POST", "posts", { entity: "shortlist", ...draft, channels: ["linkedin", "instagram"], campaign_id: camp.id, planned_date: days(0), status: "approved" }).record;
   assert.equal(w.REGISTRY.EXEC["post.publish"].auto, false);
   const pr = sys().act({ entity: "shortlist", kind: "post.publish", title: `Post: ${p.title}`, payload: { post_id: p.id }, dedupe: `post.publish:${p.id}` });
-  assert.equal(pr.status, "pending"); assert.equal(pr.area, "marketing"); assert.equal(outboxOf(w).length, 0);
+  assert.equal(pr.status, "pending"); assert.equal(pr.area, "marketing");
   const done = call(owner, "POST", `proposals/${pr.id}/approve`).proposal;
-  assert.equal(done.status, "executed"); assert.deepEqual(done.result.manual, ["instagram"]); assert.equal(done.result.queued, 1);
-  const [o] = outboxOf(w);
-  assert.equal(o.kind, "social.post"); assert.equal(o.area, "marketing"); assert.equal(o.ref_id, p.id);
-  assert.equal(o.payload.platform, "linkedin"); assert.equal(o.payload.handle, "sample-page"); assert.equal(o.payload.text, "Sample hook\n\nSample caption\n\n#sample");
-  assert.match(o.payload.link, /utm_source=linkedin.*utm_campaign=sample-launch-2027/);
+  assert.equal(done.status, "executed"); assert.deepEqual(done.result.manual, ["linkedin", "instagram"]); assert.equal(done.result.queued, 0);
+  assert.equal(outboxOf(w).length, 0); // the Desk never posts by itself
   let now = call(owner, "GET", `posts/${p.id}`).record;
-  assert.equal(now.status, "scheduled"); assert.deepEqual(now.delivery.map((d) => [d.platform, d.via, d.done]), [["linkedin", "social.post", false], ["instagram", "manual", false]]);
+  assert.equal(now.status, "scheduled"); assert.deepEqual(now.delivery.map((d) => [d.platform, d.via, d.done]), [["linkedin", "manual", false], ["instagram", "manual", false]]);
   refuses(409, () => call(owner, "PATCH", `posts/${p.id}`, { caption: "Too late" }));
-  refuses(409, () => call(owner, "PATCH", `posts/${p.id}`, { status: "draft" })); // already handed to a connection
-  call(person("Sam"), "POST", `posts/${p.id}/posted`, { platform: "instagram" });
-  assert.equal(call(owner, "GET", `posts/${p.id}`).record.status, "scheduled"); // linkedin has not gone out yet
-  sql.run("UPDATE outbox SET status = 'sent' WHERE id = ?", o.id);
-  call(owner, "GET", "marketing-report");
+  const sam = person("Sam");
+  call(sam, "POST", `posts/${p.id}/posted`, { platform: "instagram" });
+  assert.equal(call(owner, "GET", `posts/${p.id}`).record.status, "scheduled"); // linkedin is not up yet
+  refuses(409, () => call(owner, "PATCH", `posts/${p.id}`, { status: "draft" })); // one channel already has it
+  call(sam, "POST", `posts/${p.id}/posted`, { platform: "linkedin" });
   now = call(owner, "GET", `posts/${p.id}`).record;
   assert.equal(now.status, "posted"); assert.ok(now.posted_at);
-  // a failed send fails the post, and it can be sent again
+  // an owner's click is the approval
   const q = call(owner, "POST", "posts", { entity: "shortlist", ...draft, channels: ["linkedin"], status: "approved" }).record;
-  assert.equal(call(owner, "POST", `posts/${q.id}/publish`).done.queued, 1); // an owner's click is the approval
-  sql.run("UPDATE outbox SET status = 'failed', error = 'The service answered 500' WHERE ref_id = ?", q.id);
-  call(owner, "GET", "marketing-report");
-  assert.equal(call(owner, "GET", `posts/${q.id}`).record.fail_reason, "The service answered 500");
-  assert.equal(call(owner, "POST", `posts/${q.id}/publish`).done.queued, 1);
+  assert.deepEqual(call(owner, "POST", `posts/${q.id}/publish`).done.manual, ["linkedin"]);
 });
 
 test("post.publish: staff ask, an owner may let it run by itself in Autonomy, and a hand-posted post can be pulled back", () => {
@@ -181,7 +176,7 @@ test("content.plan: a week of ideas arrives as idea posts in the entity's pillar
 
 test("content.draft and content.repurpose: the AI writes drafts; a person still approves", async () => {
   const { owner, call, ai, refuses } = world();
-  const p = call(owner, "POST", "posts", { entity: "shortlist", title: "Sample: three costs", kind: "carousel", channels: ["instagram"], pillar: "Setup nuances" }).record;
+  const p = call(owner, "POST", "posts", { entity: "shortlist", title: "Sample: three costs", kind: "image", channels: ["instagram"], pillar: "Setup nuances" }).record;
   refuses(400, () => call(owner, "POST", `posts/${p.id}/repurpose`, { channels: ["linkedin"] })); // nothing to rework yet
   call(owner, "POST", `posts/${p.id}/draft`, { note: "Keep it short" });
   await ai((req) => { assert.match(req.system, /Shortlist/); assert.match(req.content[0].text, /Sample: three costs/); assert.match(req.content[0].text, /Keep it short/);
@@ -291,7 +286,7 @@ test("seed, tiles, search and export", () => {
   assert.equal(tiles[1].value, 3);
   assert.equal(call(owner, "GET", "dashboard", null, { entity: "atc" }).sections.find((s) => s.id === "marketing").tiles[1].value, 2);
   const found = call(owner, "GET", "search", null, { q: "golden visa" }).results;
-  assert.ok(found.some((x) => x.type === "Post" && x.go.startsWith("#/marketing/Posts?id=")));
+  assert.ok(found.some((x) => x.type === "Post" && x.go.startsWith("#/marketing/Studio?post=")));
   assert.ok(call(owner, "GET", "search", null, { q: "sample-freezone" }).results.some((x) => x.type === "Campaign"));
   const ex = call(owner, "GET", "export");
   assert.ok(ex.mkt_posts.length && ex.mkt_campaigns.length && ex.mkt_channels.length);

@@ -1,6 +1,6 @@
-// Marketing: the content calendar, posts from idea to approved to posted, campaigns with tracking links, the reels bots,
-// reports (leads by campaign, source, reel and pillar) and the per-entity settings. Nothing here posts by itself:
-// "Post now" acts at once for an owner or manager, or waits in Approvals. Reels are made and published only in the Studio.
+// Marketing: Studio (the one place to make and publish: reels through the reels bot, text and picture posts from idea to
+// approved to put up by hand, decision 148), the content calendar, campaigns with tracking links, reports and settings.
+// Nothing here posts by itself: "Ready to post" acts at once for an owner or manager, or waits in Approvals.
 import { $, api, state, scoped, head, tiles, table, list, row, board, cardBtn, bars, facts, section, split, tag, etag, btn, ask, dialog, closeDialog, act, writer, can, note, day, when,
   money, label, today, setParams, entityField, toast, ENTITY } from "/ui.js";
 import { studioTab, crumbs } from "/views/marketing-studio.js";
@@ -9,7 +9,7 @@ import { libraryTab } from "/views/marketing-library.js";
 
 if (!document.querySelector('link[href="/views/marketing.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/marketing.css" }));
 
-const STATUS = { idea: ["Idea", ""], draft: ["Draft", "gold"], approved: ["Approved", "navy"], scheduled: ["On its way", "navy"], posted: ["Posted", "green"], failed: ["Failed", "late"] };
+const STATUS = { idea: ["Idea", ""], draft: ["Draft", "gold"], approved: ["Approved", "navy"], scheduled: ["To post by hand", "red"], posted: ["Posted", "green"], failed: ["Failed", "late"] };
 const status = (s) => tag(...(STATUS[s] || [label(s || ""), ""]));
 const PLATFORM = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube", whatsapp: "WhatsApp" };
 const CAMP = { planned: ["Planned", ""], live: ["Live", "green"], ended: ["Ended", "late"] };
@@ -48,7 +48,7 @@ async function aiStatus(p) {
   if (age(j.done_at || j.created_at) > 86400) return null;
   if (j.status === "failed") return $("p", { className: "mk-flag", textContent: `The AI could not finish ${KIND[j.kind] || "its work"} (${ago(j.done_at || j.created_at)} ago): ${j.error || "unknown error"}. Ask again, or write it with Change.` });
   if (j.result?.skipped || j.result?.error) return $("p", { className: "mk-flag", textContent: `The AI's wording was not used: ${j.result.skipped || j.result.error}.` });
-  if (age(j.done_at) < 600) return $("p", { className: "mk-done", textContent: j.kind === "content.repurpose" ? `The AI made ${(j.result?.post_ids || []).length} new draft(s) for other channels: see Posts.` : "The AI has written this post: check the wording below, change anything, then Approve." });
+  if (age(j.done_at) < 600) return $("p", { className: "mk-done", textContent: j.kind === "content.repurpose" ? `The AI made ${(j.result?.post_ids || []).length} new draft(s) for other channels: see Studio, Posts.` : "The AI has written this post: check the wording below, change anything, then Approve." });
   return null;
 }
 /** What a reel or post button did: done now (an owner or manager) or waiting in Approvals. */
@@ -61,12 +61,12 @@ async function editPost(p, preset = {}) {
   const pillarOpts = (e) => [{ value: "", label: "No pillar" }, ...pillarsOf(c, e).map((x) => ({ value: x, label: x }))];
   const boxes = c.platforms.map((pl) => $("label", { className: "check" }, $("input", { type: "checkbox", value: pl, checked: (v.channels || []).includes(pl) }), PLATFORM[pl] || pl));
   const fields = [...(p ? [] : entityField(v.entity)), { key: "title", label: "Working title", value: v.title, required: true, hint: "For the team; not posted" },
-    { key: "kind", label: "Kind", options: c.kinds.filter((k) => k !== "reel" || v.kind === "reel").map((k) => ({ value: k, label: label(k) })), value: v.kind, hint: v.kind === "reel" ? null : "Reels are made in Marketing, Studio" }, { key: "pillar", label: "Pillar", options: pillarOpts(v.entity), value: v.pillar || "" },
+    { key: "kind", label: "Kind", options: c.kinds.filter((k) => c.post_kinds.includes(k) || k === v.kind).map((k) => ({ value: k, label: label(k) })), value: v.kind, hint: v.kind === "reel" ? null : v.kind === "carousel" ? "Carousels cannot be made yet: add the slide links below, or change it to a picture post" : "Reels are made in Studio with the reels bot" }, { key: "pillar", label: "Pillar", options: pillarOpts(v.entity), value: v.pillar || "" },
     { key: "campaign_id", label: "Campaign", options: [{ value: "", label: "None" }, ...camps.map((x) => ({ value: String(x.id), label: `${x.name} (${ENTITY[x.entity] || x.entity})` }))], value: v.campaign_id ? String(v.campaign_id) : "" },
     { key: "planned_date", label: "Planned day", type: "date", value: v.planned_date }, { key: "planned_time", label: "Time", type: "time", value: v.planned_time, hint: "Empty: any time that day" },
     { key: "hook", label: "Hook", value: v.hook, hint: "The first line, or the first three seconds of a reel" }, { key: "caption", label: "Caption", type: "textarea", rows: 5, value: v.caption },
     { key: "hashtags", label: "Hashtags", value: v.hashtags }, { key: "script", label: "Reel script", type: "textarea", rows: 5, value: v.script, hint: "Reels only: the spoken words" },
-    { key: "assets", label: "Pictures or video links", type: "textarea", rows: 2, value: v.assets, hint: "One address per line" }, { key: "reel_id", label: "Reel run id", value: v.reel_id, hint: "From the reels bot, once the reel is made" },
+    { key: "assets", label: "Pictures or video links", type: "textarea", rows: 2, value: v.assets, hint: "One address per line, e.g. a photo from Marketing, Library" }, { key: "reel_id", label: "Reel run id", value: v.reel_id, hint: "From the reels bot, once the reel is made" },
     { key: "notes", label: "Notes for the team", type: "textarea", rows: 2, value: v.notes }];
   const shown = ["idea", "draft", "approved", "failed"].includes(v.status) || !p;
   if (!shown) return toast("This post is on its way out, so it can no longer change.", "bad");
@@ -80,7 +80,7 @@ async function editPost(p, preset = {}) {
   const ent = form.querySelector('[name="entity"]'), pil = form.querySelector('[name="pillar"]');
   if (ent && pil) ent.onchange = () => pil.replaceChildren(...pillarOpts(ent.value).map((o) => $("option", { value: o.value, textContent: o.label })));
 }
-const go = (id) => { location.hash = `#/marketing/Posts?id=${id}`; };
+const go = (id) => { location.hash = `#/marketing/Studio?post=${id}`; };
 
 function results(p) {
   const keys = ["views", "likes", "comments", "shares", "saves", "leads"];
@@ -89,28 +89,28 @@ function results(p) {
 }
 async function postPage(id) {
   const [{ record: p, events }, c] = await Promise.all([api("GET", `posts/${id}`), settings()]), w = writer(), open = ["idea", "draft"].includes(p.status);
-  const manual = (p.delivery || []).filter((d) => d.via === "manual" && !d.done), reel = p.kind === "reel";
+  const manual = (p.delivery || []).filter((d) => !d.done), reel = p.kind === "reel";
   const studio = reel && p.reel_id ? (await api("GET", scoped("marketing-studio")).catch(() => ({ reels: [] }))).reels.find((r) => r.reel_run === String(p.reel_id) || r.run_id === String(p.reel_id)) : null;
   const rework = () => { const boxes = c.platforms.filter((x) => !(p.channels || []).includes(x)).map((pl) => $("label", { className: "check" }, $("input", { type: "checkbox", value: pl }), PLATFORM[pl]));
     dialog("Rework for other channels", [note("The AI writes one draft per channel, each as a new post linked to this one."), ...boxes],
       async () => aiNote(await api("POST", `posts/${p.id}/repurpose`, { channels: boxes.map((b) => b.firstChild).filter((i) => i.checked).map((i) => i.value) })), { save: "Ask the AI" }); };
-  const actions = [btn("Back to all posts", () => setParams({ id: "" }), "ghost"),
+  const actions = [btn("Back to Studio", () => { location.hash = "#/marketing/Studio"; }, "ghost"),
     w && ["idea", "draft", "approved", "failed"].includes(p.status) && btn("Change", () => editPost(p)),
     w && open && !reel && btn("AI: write it", () => ask("Ask the AI to write this post", [{ key: "note", label: "Anything to add", type: "textarea", rows: 3, placeholder: "e.g. mention the new free zone fees" }],
       async (v) => aiNote(await api("POST", `posts/${p.id}/draft`, v)), { save: "Ask the AI" }), "ghost"),
     w && p.status === "idea" && btn("Move to draft", act(() => api("PATCH", `posts/${p.id}`, { status: "draft" })), "ghost"),
     boss() && open && !(p.flags || []).length && btn("Approve", act(() => api("PATCH", `posts/${p.id}`, { status: "approved" })), "gold"),
     w && p.status === "approved" && btn("Back to draft", act(() => api("PATCH", `posts/${p.id}`, { status: "draft" })), "ghost"),
-    w && !reel && ["approved", "failed"].includes(p.status) && btn(p.status === "failed" ? "Try again" : "Post now", () => api("POST", `posts/${p.id}/publish`, {})
-      .then((r) => { decided(r, r.done?.manual?.length ? `Ready. Post it by hand on ${r.done.manual.map((m) => PLATFORM[m]).join(", ")}, then mark it as posted.` : "Handed to the connections."); state.refresh(); }).catch(fail), "gold"),
+    w && !reel && ["approved", "failed"].includes(p.status) && btn("Ready to post", () => api("POST", `posts/${p.id}/publish`, {})
+      .then((r) => { decided(r, `Ready. Copy the text, put it up by hand on ${(r.done?.manual || []).map((m) => PLATFORM[m] || m).join(", ")}, then tick each channel off.`); state.refresh(); }).catch(fail), "gold"),
     w && manual.length && btn("Mark as posted", act(() => api("POST", `posts/${p.id}/posted`, {})), "gold"),
     btn("Copy the text", () => copy([p.hook, p.caption, p.hashtags].filter(Boolean).join("\n\n")), "ghost"),
     w && !reel && (p.caption || p.script) && btn("Rework for other channels", rework, "ghost"),
     reel && studio && btn("Open the reel in Studio", () => { location.hash = `#/marketing/Studio?id=${studio.id}`; }, "gold"),
     w && p.status === "posted" && btn("Log results", () => results(p), "gold"),
-    boss() && !["scheduled", "posted"].includes(p.status) && btn("Delete", act(async () => { if (confirm(`Delete "${p.title}"?`)) { await api("DELETE", `posts/${p.id}`); setParams({ id: "" }); } }), "no")];
+    boss() && !["scheduled", "posted"].includes(p.status) && btn("Delete", act(async () => { if (confirm(`Delete "${p.title}"?`)) { await api("DELETE", `posts/${p.id}`); setParams({ post: "" }); } }), "no")];
   const camp = p.campaign_id && (await api("GET", `campaigns/${p.campaign_id}`).then((r) => r.record).catch(() => null)), busy = await aiStatus(p);
-  return [crumbs({ text: "Posts", go: "#/marketing/Posts" }, { text: p.title }), head(p.title, ...actions.filter(Boolean)), busy,
+  return [crumbs({ text: "Studio", go: "#/marketing/Studio" }, { text: p.title }), head(p.title, ...actions.filter(Boolean)), busy,
     reel && note(studio ? "This reel is made and published in Marketing, Studio. It is ticked off here when the bot reports it published." : "Reels are made and published in Marketing, Studio. Use Put on the calendar on a finished reel there to link it to a calendar day."),
     (p.flags || []).length > 0 && $("p", { className: "mk-flag", textContent: p.flags.join(". ") + ". It cannot be approved or posted until the wording changes." }),
     p.status === "failed" && p.fail_reason && $("p", { className: "mk-flag", textContent: `It did not go out: ${p.fail_reason}` }),
@@ -120,9 +120,9 @@ async function postPage(id) {
         p.script && [$("h3", { textContent: "Reel script" }), $("pre", { textContent: p.script })],
         p.assets && [$("h3", { textContent: "Pictures and video" }), ...String(p.assets).split(/\n/).filter(Boolean).map((a) => $("p", {}, /^https:\/\//.test(a) ? $("a", { href: a, target: "_blank", rel: "noopener", textContent: a }) : a))],
         !p.hook && !p.caption && !p.script && note("No wording yet. Write it with Change, or let the AI write a first draft.")),
-      section("Going out", (p.delivery || []).length ? list(p.delivery, (d) => row(PLATFORM[d.platform] || d.platform, [d.via === "manual" ? "By hand" : d.via === "github.dispatch" ? "Reels bot" : "Posting service", d.done ? tag("Done", "green") : tag("Waiting", "gold")],
-          w && d.via === "manual" && !d.done && btn("Posted", act(() => api("POST", `posts/${p.id}/posted`, { platform: d.platform })), "ghost small")), "")
-        : note("Once approved, Post now sends it through each connected channel; channels without a connection are posted by hand and ticked off here."),
+      section("Going out", (p.delivery || []).length ? list(p.delivery, (d) => row(PLATFORM[d.platform] || d.platform, [d.via === "github.dispatch" ? "Reels bot" : "By hand", d.done ? tag("Done", "green") : tag("Waiting", "gold")],
+          w && !d.done && btn("Posted", act(() => api("POST", `posts/${p.id}/posted`, { platform: d.platform })), "ghost small")), "")
+        : note(reel ? "The reels bot publishes this reel from Studio and ticks it off here." : "The Desk does not post by itself. Once approved, Ready to post lists the channels; copy the text, put it up on each one by hand and tick it off here."),
         p.status === "posted" && facts([["Posted", when(p.posted_at)], ["Views", p.views], ["Likes", p.likes], ["Comments", p.comments], ["Shares", p.shares], ["Saves", p.saves], ["Leads", p.leads], ["Results logged", p.results_at && when(p.results_at)]]),
         $("h3", { textContent: "History" }), list(events.slice(0, 12), (e) => row(label(e.action), [when(e.at), e.actor].filter(Boolean).join(" · ")), "No changes yet.")))];
 }
@@ -133,6 +133,8 @@ const postCols = [{ label: "Planned", get: (p) => (p.planned_date ? day(p.planne
 
 export default { id: "marketing", label: "Marketing", group: "Departments", area: "marketing", tabs: {
   Overview: async () => {
+    const old = /^#\/marketing\/Posts(?:\?id=(\d+))?/.exec(location.hash); // the Posts tab moved into Studio (decision 148)
+    if (old) { location.replace(old[1] ? `#/marketing/Studio?post=${old[1]}` : "#/marketing/Studio"); return []; }
     const [dash, r, c] = await Promise.all([api("GET", scoped("dashboard")).then((d) => d.sections.find((s) => s.id === "marketing") || { tiles: [] }), api("GET", scoped("marketing-report?days=30")), settings(true)]);
     const { posts } = await api("GET", scoped("posts")), soon = posts.filter((p) => p.planned_date && p.planned_date >= today() && p.planned_date <= addDays(today(), 7) && p.status !== "posted");
     const todo = posts.filter((p) => p.status === "draft" || (p.status === "scheduled" && (p.delivery || []).some((d) => d.via === "manual" && !d.done)) || (p.flags || []).length);
@@ -145,7 +147,11 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
       section("Last 30 days", tiles([{ label: "Posted", value: r.totals.posted }, { label: "Leads", value: r.totals.leads, tone: "green" }, { label: "Won", value: r.totals.won, hint: money(r.totals.won_value) },
         { label: "Cost per lead", value: r.totals.cost_per_lead != null ? money(r.totals.cost_per_lead) : "n/a", hint: r.totals.spent ? `${money(r.totals.spent)} spent` : "no spend logged" }]))];
   },
-  Studio: studioTab,
+  Studio: async ({ params }) => {
+    if (params.post) return postPage(params.post);
+    const reels = await studioTab({ params });
+    return params.id ? reels : [...reels, await postsSection()];
+  },
   Calendar: async ({ params }) => {
     const start = monday(params.week || today()), end = addDays(start, 6), { posts } = await api("GET", scoped("posts"));
     const days = [...Array(7)].map((_, i) => addDays(start, i)), unplanned = posts.filter((p) => !p.planned_date && ["idea", "draft"].includes(p.status));
@@ -157,14 +163,6 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
       note(`${posts.filter((p) => p.planned_date >= start && p.planned_date <= end).length} post(s) this week. Open a post to write, approve or post it.`),
       board(cols, card),
       unplanned.length > 0 && section("Not on a day yet", list(unplanned, (p) => row(p.title, [etag(p.entity), status(p.status)], btn("Open", () => go(p.id), "ghost small"))))];
-  },
-  Posts: async ({ params }) => {
-    if (params.id) return postPage(params.id);
-    const c = await settings(), p = { status: params.status || "", kind: params.kind || "", q: params.q || "" };
-    const qs = new URLSearchParams(Object.entries(p).filter(([, v]) => v)).toString(), { posts } = await api("GET", scoped("posts" + (qs ? "?" + qs : "")));
-    return [head("Posts", $("span", { className: "inline" }, $("input", { type: "search", placeholder: "Title or wording", value: p.q, onchange: (e) => setParams({ q: e.target.value }) })),
-        pick("status", c.statuses.map((s) => [s, STATUS[s]?.[0] || label(s)]), p.status, "Every status"), pick("kind", c.kinds.map((k) => [k, label(k)]), p.kind, "Every kind"), writer() && btn("New post", () => editPost(), "gold")),
-      table(postCols, posts, { onRow: (x) => go(x.id), empty: Object.values(p).some(Boolean) ? "Nothing matches." : "No posts yet. Add one with New post, or ask the AI to plan a week on the Calendar." })];
   },
   Campaigns: async () => {
     const { campaigns } = await api("GET", scoped("campaigns")), r = await api("GET", scoped("marketing-report?days=365")), by = Object.fromEntries(r.by_campaign.map((x) => [x.id, x]));
@@ -215,17 +213,16 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
       (v) => api("POST", "marketing-settings", { ...v, entity: s.entity, posts_per_week: +v.posts_per_week || 0 }));
     const editCh = (x) => ask(x ? `Channel: ${PLATFORM[x.platform]}` : "New channel", [...(x ? [] : entityField()), ...(x ? [] : [{ key: "platform", label: "Platform", options: c.platforms.map((p) => ({ value: p, label: PLATFORM[p] || p })) }]),
       { key: "handle", label: "Account name", value: x?.handle, placeholder: "@account" }, { key: "url", label: "Page address", value: x?.url, placeholder: "https://" },
-      { key: "status", label: "How posts go out", options: [{ value: "manual", label: "By hand (copy and post)" }, { value: "connected", label: "Through a connection" }, { value: "paused", label: "Paused" }], value: x?.status || "manual" },
-      { key: "connector", label: "Connection", options: [{ value: "", label: "None" }, ...c.connectors.map((k) => ({ value: k.kind, label: k.label }))], value: x?.connector || "" }, { key: "notes", label: "Notes", type: "textarea", rows: 2, value: x?.notes }],
-      (v) => { const body = { ...v, connector: v.connector || null, url: v.url || null }; return x ? api("PATCH", `channels/${x.id}`, body) : api("POST", "channels", body); });
+      { key: "status", label: "Posting", options: [{ value: "manual", label: "By hand (copy and post)" }, { value: "paused", label: "Paused" }], value: x?.status === "paused" ? "paused" : "manual" }, { key: "notes", label: "Notes", type: "textarea", rows: 2, value: x?.notes }],
+      (v) => { const body = { ...v, url: v.url || null }; return x ? api("PATCH", `channels/${x.id}`, body) : api("POST", "channels", body); });
     return [head("Settings", b && btn("New channel", () => editCh(), "gold")),
       ...c.settings.filter((s) => !state.entity || s.entity === state.entity).map((s) => section(ENTITY[s.entity], facts([["Pillars", s.pillars.join(", ")], ["Brand voice", s.voice], ["Posts a week", String(s.posts_per_week)],
         ["Reels bot channel", s.reel_channel || "Not set"], ["Words never to use", [...s.fixed_rules, ...s.banned_words].join(", ") || null],
         ["Monthly ad budget", s.ads_monthly_budget != null ? money(s.ads_monthly_budget) : "Not set"], ["Target cost per result", s.ads_target_cpl != null ? money(s.ads_target_cpl) : "Not set"]]), b && $("div", { className: "a" }, btn("Change", () => edit(s), "ghost small")))),
       section("Channels", table([{ label: "Platform", get: (x) => PLATFORM[x.platform] || x.platform }, { label: "Entity", get: (x) => etag(x.entity) }, { label: "Account", get: (x) => x.handle || "" },
-        { label: "Posts go out", get: (x) => (x.status === "connected" ? tag(c.connectors.find((k) => k.kind === x.connector)?.label || "Connected", "green") : x.status === "paused" ? tag("Paused", "late") : tag("By hand")) }],
-        channels, { onRow: b ? editCh : null, empty: "No channels yet. List each account; without a connection its posts are copied and posted by hand." })),
-      note("Connections need their keys set by an owner (Admin, Connections). Until then every post is put up by hand and ticked off on the post."),
+        { label: "Posting", get: (x) => (x.status === "paused" ? tag("Paused", "late") : tag("By hand")) }],
+        channels, { onRow: b ? editCh : null, empty: "No channels yet. List each account; posts are copied and put up by hand." })),
+      note("Text and picture posts are put up by hand and ticked off on the post. Reels are published by the reels bot from Studio."),
       can("owner") && section("Start afresh", note("Empties Marketing for testing: every post and idea, campaigns that have no leads, and the Studio's reels and topics. Waiting approvals and queued bot runs are withdrawn. Settings and channels stay. Nothing already published is touched."),
         $("div", { className: "a" }, btn("Empty Marketing", () => ask("Empty Marketing", [...entityField(state.entity), { key: "confirm", label: "Type START AFRESH to confirm", required: true }],
           async (v) => { const r = await api("POST", "marketing-reset", v); conf = null;
@@ -239,4 +236,12 @@ function planWeek(start) {
   const wk = start && start > today() ? start : addDays(monday(today()), 7);
   ask("Plan a week with the AI", [...entityField(), { key: "week_start", label: "Week starting", type: "date", value: wk }, { key: "count", label: "How many ideas", type: "number", value: "", hint: "Empty: the weekly target" }],
     async (v) => { const r = await api("POST", "marketing-plan", { ...v, count: +v.count || undefined }); aiNote(r); });
+}
+/** Studio's second half: text and picture posts (the old Posts tab, decision 148). */
+async function postsSection() {
+  const { posts } = await api("GET", scoped("posts")), mine = posts.filter((p) => p.kind !== "reel");
+  return section("Posts (text and pictures)", $("div", { className: "a" }, writer() && btn("New post", () => editPost(), "gold"), writer() && btn("Plan a week with the AI", () => planWeek(), "ghost"),
+      btn("Calendar", () => { location.hash = "#/marketing/Calendar"; }, "ghost")),
+    note("Write with the AI, approve, then Ready to post: copy the text and put it up by hand on each channel. Reels are made above with the reels bot."),
+    table(postCols, mine, { onRow: (x) => go(x.id), empty: "No posts yet. Add one with New post, or ask the AI to plan a week." }));
 }
