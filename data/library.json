@@ -137,6 +137,24 @@
    "desk_id": 4,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "lib-5",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-5.jpg",
+   "text": "Abu dhabi da 2026 09 23 21 10 59 utc | abu dhabi skyline abu dhabi uae etihad towers skyline skyscrapers glass towers waterfront rock breakwater sea blue sky daytime city modern architecture gulf | Abu Dhabi's curved glass Etihad Towers stand with neighbouring high-rises behind a rock breakwater and",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-10",
+   "run": "48517235140",
+   "used_in": [],
+   "source": "Photo: Envato Elements",
+   "rights": "bought",
+   "licence": "Envato Elements subscription licence (code in Envato's download history)",
+   "page": "",
+   "desk_id": 5,
+   "entity": "shortlist",
+   "ads_ok": true
   }
  ]
 }
