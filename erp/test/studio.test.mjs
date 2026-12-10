@@ -160,3 +160,15 @@ test("working now: a button press shows until the bot's next card arrives", () =
   hook({ channel: "shortlist", run_id: "302", inputs: { script_url: B + "301/script.json" }, events: [ev("voice", 302, { audio: "voice_mix.mp3" })] });
   assert.equal(call(owner, "GET", `marketing-studio/${s.reels[0].id}`).working.length, 0);
 });
+
+test("Remove on a topic idea (decision 162) marks it on the card and starts no bot run", () => {
+  const { owner, call, hook, sql } = setup();
+  hook({ channel: "shortlist", run_id: "300", inputs: { mode: "scout", channel: "shortlist" }, events: [ev("topics", 300, { topics: [{ title: "Free zones" }, { title: "Golden visa" }] })] });
+  const t = call(owner, "GET", "marketing-studio").topics[0], runs = sql.all("SELECT COUNT(*) AS n FROM outbox")[0].n;
+  const r = call(owner, "POST", "marketing-studio", { card_id: t.id, action: "drop", args: { i: 0 } }).done;
+  assert.equal(r.outbox, null); assert.equal(r.label, "Removed: Free zones");
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM outbox")[0].n, runs);
+  const after = call(owner, "GET", "marketing-studio").topics[0];
+  assert.ok(after.acted.some((a) => a.what === "drop:0")); assert.equal(after.state, "open");
+  call(owner, "POST", "marketing-studio", { card_id: t.id, action: "pick", args: { i: 1 } }); // the others can still be picked
+});

@@ -43,7 +43,7 @@ function workingNow(items) {
 async function press(card_id, action, args = {}) {
   try {
     const r = await api("POST", "marketing-studio", { card_id, action, args });
-    toast(r.waiting ? "Waiting in Automation, Approvals for an owner or a manager." : `${r.done.label}. ${r.done.note ? r.done.note + " " : ""}The bot has been asked; the next card arrives when its run ends.`);
+    toast(r.waiting ? "Waiting in Automation, Approvals for an owner or a manager." : !r.done.outbox ? `${r.done.label}.` : `${r.done.label}. ${r.done.note ? r.done.note + " " : ""}The bot has been asked; the next card arrives when its run ends.`);
     await state.refresh();
   } catch (e) { fail(e); }
 }
@@ -164,16 +164,18 @@ export async function studioTab({ params }) {
   const scout = () => ask("Find new topics", [...entityField(s.channels.find((c) => c.reel_channel)?.entity), { key: "focus", label: "Steer it (optional)", placeholder: "e.g. golden visa changes" }],
     async (v) => { const r = await api("POST", "marketing-studio", { action: "scout", entity: v.entity || s.channels.find((c) => c.reel_channel)?.entity, focus: v.focus });
       toast(r.waiting ? "Waiting in Approvals." : "The bot is looking for topics; they arrive here in a few minutes."); }, { save: "Find topics" });
-  const picked = (i) => (t?.acted || []).find((a) => a.what === `pick:${i}`);
+  const picked = (i) => (t?.acted || []).find((a) => a.what === `pick:${i}`), dropped = (i) => (t?.acted || []).some((a) => a.what === `drop:${i}`);
+  const left = t ? (t.data.topics || []).map((x, i) => ({ ...x, i })).filter((x) => !dropped(x.i)) : [];
   const top = head("Studio", writer() && btn("Find topics", scout, "gold"), btn("Refresh", () => state.refresh(), "ghost"));
   top.dataset.sign = signList(s); watchFor(scoped("marketing-studio"), signList, top);
   return [top,
     note("The reels bot's cards, with the same buttons as in Discord: pick a topic, approve the script, listen to the voice, check the pictures, publish. Each button starts the bot; the next card appears here by itself when its run ends."),
     workingNow(s.working || []),
     unset.length > 0 && note(`No reels bot is linked to ${unset.map((c) => ENTITY[c.entity]).join(" and ")} yet (Marketing, Settings).`),
-    t && section(`Topic ideas · ${when(t.created_at)}`, list((t.data.topics || []).map((x, i) => ({ ...x, i })), (x) => row(clean(x.title), [x.pillar && tag(pillar(x.pillar)), " ", [x.score != null && `Score ${x.score}`, x.hook && `Hook: ${clean(x.hook)}`, x.why_now && clean(x.why_now)].filter(Boolean).join(" · ")],
-      picked(x.i) ? tag("Picked", "green") : writer() && btn("Make this one", () => press(t.id, "pick", { i: x.i }), "gold small")), "No topics in this batch."),
-      note("Picking writes and fact-checks the script (no voice credits yet).")),
+    t && section(`Topic ideas · ${when(t.created_at)}`, list(left, (x) => row(clean(x.title), [x.pillar && tag(pillar(x.pillar)), " ", [x.score != null && `Score ${x.score}`, x.hook && `Hook: ${clean(x.hook)}`, x.why_now && clean(x.why_now)].filter(Boolean).join(" · ")],
+      picked(x.i) ? tag("Picked", "green") : writer() && $("span", { className: "a" }, btn("Make this one", () => press(t.id, "pick", { i: x.i }), "gold small"),
+        btn("Remove", () => press(t.id, "drop", { i: x.i }), "no small"))), "No topics left in this batch. Find topics again, with a steer if you like."),
+      note("Picking writes and fact-checks the script (no voice credits yet). Remove takes an idea off this list; it starts nothing.")),
     !t && note("No topic ideas yet. The bot sends its daily topics here, or ask now with Find topics."),
     section("Reels", table([{ label: "Reel", get: (r) => clean(r.title) || "Untitled" }, { label: "Entity", get: (r) => etag(r.entity) }, { label: "Where it is", get: stageTag }, { label: "Updated", get: (r) => when(r.updated_at) }],
       s.reels, { onRow: (r) => setParams({ id: r.id }), empty: "No reels yet. Pick a topic above; each reel's script, voice, pictures and video appear here." }))];

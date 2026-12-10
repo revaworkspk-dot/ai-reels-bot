@@ -133,6 +133,8 @@ export function plan(kit, card, action, args, channel) {
   switch (action) {
     case "pick": { want(["topics"]); const i = Math.round(+args.i); if (!(i >= 0 && i < (d.topics || []).length)) kit.fail(400, "Pick one of the topics");
       return { ...mk({ mode: "script", scout_url: media("scout.json"), pick: String(i) }), label: `Picked: ${d.topics[i].title}`, mark: `pick:${i}` }; }
+    case "drop": { want(["topics"]); const i = Math.round(+args.i); if (!(i >= 0 && i < (d.topics || []).length)) kit.fail(400, "Choose one of the topics");
+      return { local: true, label: `Removed: ${d.topics[i].title}`, mark: `drop:${i}` }; } // decision 162: a topic idea the team does not want
     case "approve": want(["script"]); return { ...mk({ mode: "voice", script_url: media("script.json") }), label: "Script approved: voice preview", note: "Spends about 800 ElevenLabs voice credits.", close: true };
     case "revise": { want(["script", "voice"]); const why = ["hook", "long", "facts", "polish"].includes(args.why) ? args.why : kit.fail(400, "Choose what to change");
       return { ...mk({ mode: "script", revise_url: media("script.json"), feedback: why }), label: `Rewrite: ${{ hook: "weak hook", long: "too long", facts: "check facts", polish: "polish" }[why]}`, close: true }; }

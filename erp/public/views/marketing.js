@@ -291,6 +291,20 @@ export default { id: "marketing", label: "Marketing", group: "Departments", area
   },
 } };
 
+/** New post (decision 162): steer the AI with a comment and it suggests fresh ideas, like the reels bot's topics. Pick one with
+ *  Write this one (the AI writes it), or Remove the ones you do not want. Writing a post by hand stays under Write one myself. */
+function newIdeas() {
+  ask("New post: fresh ideas", [...entityField(), { key: "focus", label: "Steer it (optional)", type: "textarea", rows: 2, placeholder: "e.g. golden visa for founders, or costs people forget when setting up" },
+    { key: "kind", label: "Kind", options: [{ value: "", label: "Any kind" }, { value: "carousel", label: "Carousel" }, { value: "image", label: "Image" }, { value: "text", label: "Text" }], value: "" },
+    { key: "count", label: "How many ideas", type: "number", value: "5" }],
+    async (v) => { const r = await api("POST", "marketing-plan", { entity: v.entity, focus: v.focus, kind: v.kind || undefined, count: +v.count || 5, ideas: true });
+      toast(r.ai === false ? "Queued. The AI is not connected yet, so it runs once the key is added." : "Asked. The AI is finding ideas; they appear under New ideas in a minute or two (Refresh)."); },
+    { save: "Find ideas" });
+}
+/** An idea's own buttons in the list: the AI writes it, or it is removed. */
+const ideaActs = (p) => p.status === "idea" && $("span", { className: "a", onclick: (e) => e.stopPropagation() },
+  writer() && btn("Write this one", () => api("POST", `posts/${p.id}/draft`, {}).then(() => { toast("The AI is writing it; the post page updates by itself."); go(p.id); }).catch(fail), "gold small"),
+  boss() && btn("Remove", () => confirm(`Remove the idea "${p.title}"?`) && api("DELETE", `posts/${p.id}`).then(() => { toast("Removed. The AI will not suggest it again."); state.refresh(); }).catch(fail), "no small"));
 /** Ask the AI for a week of ideas; they land on the calendar as ideas. */
 function planWeek(start) {
   const wk = start && start > today() ? start : addDays(monday(today()), 7);
@@ -300,8 +314,12 @@ function planWeek(start) {
 /** Studio's second half: text and picture posts (the old Posts tab, decision 148). */
 async function postsSection() {
   const { posts } = await api("GET", scoped("posts")), mine = posts.filter((p) => p.kind !== "reel");
-  return section("Posts (text and pictures)", $("div", { className: "a" }, writer() && btn("New post", () => editPost(), "gold"), writer() && btn("Plan a week with the AI", () => planWeek(), "ghost"),
-      btn("Calendar", () => { location.hash = "#/marketing/Calendar"; }, "ghost")),
-    note("Write with the AI (a carousel gets its slides; Make the slides builds them from Library photos), approve, then Ready to post: Facebook and Instagram go out by themselves when connected, other channels by hand."),
-    table(postCols, mine, { onRow: (x) => go(x.id), empty: "No posts yet. Add one with New post, or ask the AI to plan a week." }));
+  const fresh = mine.filter((p) => p.status === "idea" && !p.planned_date).sort((a, b) => b.id - a.id), rest = mine.filter((p) => !fresh.includes(p));
+  const cols = [...postCols, { label: "", copy: false, get: (p) => ideaActs(p) || "" }];
+  return section("Posts (text and pictures)", $("div", { className: "a" }, writer() && btn("New post", () => newIdeas(), "gold"), writer() && btn("Plan a week with the AI", () => planWeek(), "ghost"),
+      btn("Calendar", () => { location.hash = "#/marketing/Calendar"; }, "ghost"), writer() && btn("Write one myself", () => editPost(), "ghost"), btn("Refresh", () => state.refresh(), "ghost")),
+    note("New post: say what you want (or leave it empty) and the AI suggests fresh ideas. Write this one has the AI write it (a carousel gets its slides; Make the slides builds them from Library photos); Remove drops an idea. Then approve and Ready to post: Facebook and Instagram go out by themselves when connected, other channels by hand."),
+    fresh.length > 0 && [$("h3", { textContent: `New ideas (${fresh.length})` }), table(cols.filter((c) => c.label !== "Planned"), fresh, { onRow: (x) => go(x.id) })],
+    fresh.length > 0 && $("h3", { textContent: "Planned and in progress" }),
+    table(cols, rest, { onRow: (x) => go(x.id), empty: "No posts yet. Tap New post for ideas, or ask the AI to plan a week." }));
 }

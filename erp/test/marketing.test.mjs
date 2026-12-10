@@ -401,3 +401,21 @@ test("a post already going out by hand can still be sent through the Desk once F
   assert.deepEqual(p.delivery.map((d) => [d.platform, d.via]), [["facebook", "meta"], ["linkedin", "manual"]]);
   assert.deepEqual(hook({ op: "orders" }).posts.map((x) => x.platform), ["facebook"]);
 });
+
+test("New post (decision 162): a steering comment gives fresh undated ideas; removed ideas are not suggested again", async () => {
+  const { owner, call, ai } = world();
+  call(owner, "PUT", "marketing-settings", { entity: "atc", pillars: "Corridors\nMarket notes" });
+  const gone = call(owner, "POST", "posts", { entity: "atc", title: "Sample: removed idea", status: "idea" }).record;
+  call(owner, "DELETE", `posts/${gone.id}`);
+  const out = call(owner, "POST", "marketing-plan", { entity: "atc", ideas: true, focus: "Sample steer: verification", kind: "carousel", count: 2 });
+  assert.equal(out.week_start, null);
+  await ai((req) => {
+    assert.match(req.content[0].text, /exactly 2 ideas/); assert.match(req.content[0].text, /The team's steer: Sample steer: verification/);
+    assert.match(req.content[0].text, /removed[\s\S]*Sample: removed idea/); assert.match(req.system, /fresh post ideas/);
+    assert.deepEqual(req.schema.properties.ideas.items.properties.kind.enum, ["carousel"]);
+    return { ideas: [{ title: "Sample: idea one", pillar: "Corridors", kind: "carousel", channels: ["linkedin"], hook: "Sample hook", day: 3, why: "Sample reason" }] };
+  });
+  const p = call(owner, "GET", "posts", null, { entity: "atc" }).posts.find((x) => x.title === "Sample: idea one");
+  assert.deepEqual([p.status, p.planned_date, p.kind], ["idea", null, "carousel"]); assert.match(p.notes, /Steer: Sample steer/);
+  assert.equal(call(owner, "POST", "marketing-plan", { entity: "atc", ideas: true, kind: "reel" }).week_start, null); // reels come from the Studio: kind ignored
+});

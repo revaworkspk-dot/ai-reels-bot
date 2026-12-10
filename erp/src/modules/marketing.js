@@ -108,21 +108,29 @@ const tags = (v) => list(v).map((t) => "#" + t.replace(/^#+/, "").replace(/\s+/g
 const AI = {
   "content.plan": {
     build(kit, job) {
-      const c = conf(kit, job.entity), week = job.input.week_start, n = Math.max(1, Math.min(14, +job.input.count || c.posts_per_week || 5));
-      const have = kit.sql.all("SELECT title, pillar, planned_date FROM mkt_posts WHERE entity = ? AND planned_date BETWEEN ? AND ?", job.entity, week, kit.addDays(week, 6));
+      // Two shapes: a week of dated ideas (Plan a week), or fresh ideas steered by a comment (New post: no dates; decision 162).
+      const c = conf(kit, job.entity), week = job.input.week_start || null, n = Math.max(1, Math.min(14, +job.input.count || c.posts_per_week || 5));
+      const focus = String(job.input.focus || "").trim().slice(0, 500), kind = POST_KINDS.includes(job.input.kind) ? job.input.kind : null;
+      const have = week ? kit.sql.all("SELECT title, pillar, planned_date FROM mkt_posts WHERE entity = ? AND planned_date BETWEEN ? AND ?", job.entity, week, kit.addDays(week, 6))
+        : kit.sql.all("SELECT title, pillar, planned_date FROM mkt_posts WHERE entity = ? AND kind != 'reel' AND (status IN ('idea', 'draft', 'approved', 'scheduled') OR created_at >= ?) ORDER BY id DESC LIMIT 60", job.entity, kit.addDays(kit.today, -60));
+      const removed = kit.sql.all("SELECT before FROM events WHERE resource = 'posts' AND action = 'delete' AND entity = ? AND at >= ? ORDER BY id DESC LIMIT 40", job.entity, kit.addDays(kit.today, -120))
+        .map((e) => (kit.parse(e.before, {}) || {}).title).filter(Boolean);
       const chans = kit.sql.all("SELECT platform FROM mkt_channels WHERE entity = ? AND status != 'paused'", job.entity).map((r) => r.platform);
-      return { system: brief(kit, job.entity) + `\nPlan a week of post ideas. Spread them over the pillars and the days, lean towards what has performed, and do not repeat an idea that is already planned.`,
-        content: [{ type: "text", text: `Week starting Monday ${week}. Give exactly ${n} ideas.\nChannels in use: ${(chans.length ? chans : PLATFORMS).join(", ")}.\n${performance(kit, job.entity)}\n` +
-          (have.length ? `Already planned that week:\n${have.map((p) => `- ${p.planned_date}: ${p.title} (${p.pillar || "no pillar"})`).join("\n")}` : "Nothing is planned for that week yet.") }],
+      const ask = week ? `Plan a week of post ideas. Spread them over the pillars and the days, lean towards what has performed, and do not repeat an idea that is already planned.`
+        : `Suggest fresh post ideas for the team to choose from. Each must be clearly different from the others and from every idea listed as already planned or removed.${focus ? " Follow the team's steer closely." : " Spread them over the pillars and lean towards what has performed."}`;
+      return { system: brief(kit, job.entity) + "\n" + ask,
+        content: [{ type: "text", text: `${week ? `Week starting Monday ${week}. ` : ""}Give exactly ${n} ideas.\n${focus ? `The team's steer: ${focus}\n` : ""}${kind ? `Every idea is a ${kind} post.\n` : ""}Channels in use: ${(chans.length ? chans : PLATFORMS).join(", ")}.\n${performance(kit, job.entity)}\n` +
+          (have.length ? `Already planned${week ? " that week" : " or recently made"}:\n${have.map((p) => `- ${p.planned_date ? p.planned_date + ": " : ""}${p.title} (${p.pillar || "no pillar"})`).join("\n")}` : `Nothing is planned${week ? " for that week" : ""} yet.`) +
+          (removed.length ? `\nIdeas the team removed (do not suggest them or close variants again):\n${removed.map((t) => `- ${t}`).join("\n")}` : "") }],
         schema: { type: "object", additionalProperties: false, required: ["ideas"], properties: { ideas: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "pillar", "kind", "channels", "hook", "day", "why"],
-          properties: { title: str("A short working title for the team"), pillar: { type: "string", enum: c.pillars.length ? c.pillars : ["General"] }, kind: { type: "string", enum: POST_KINDS },
-            channels: { type: "array", items: { type: "string", enum: PLATFORMS } }, hook: draftProps.hook, day: { type: "integer", description: "1 = Monday to 7 = Sunday" }, why: str("One sentence on why this idea, for the team") } } } } } };
+          properties: { title: str("A short working title for the team"), pillar: { type: "string", enum: c.pillars.length ? c.pillars : ["General"] }, kind: { type: "string", enum: kind ? [kind] : POST_KINDS },
+            channels: { type: "array", items: { type: "string", enum: PLATFORMS } }, hook: draftProps.hook, day: { type: "integer", description: week ? "1 = Monday to 7 = Sunday" : "Any number: these ideas are not dated" }, why: str("One sentence on why this idea, for the team") } } } } } };
     },
     apply(kit, job, out) {
-      const week = job.input.week_start, ids = [], flagged = [];
+      const week = job.input.week_start || null, ids = [], flagged = [], focus = String(job.input.focus || "").trim().slice(0, 200);
       for (const i of (out.ideas || []).slice(0, 14)) {
         const p = kit.create("posts", { entity: job.entity, title: String(i.title || i.hook || "Idea").slice(0, 200), pillar: i.pillar, kind: POST_KINDS.includes(i.kind) ? i.kind : "text", channels: (i.channels || []).filter((c) => PLATFORMS.includes(c)),
-          hook: i.hook, planned_date: kit.addDays(week, Math.max(1, Math.min(7, Math.round(+i.day) || 1)) - 1), status: "idea", notes: i.why });
+          hook: i.hook, planned_date: week ? kit.addDays(week, Math.max(1, Math.min(7, Math.round(+i.day) || 1)) - 1) : null, status: "idea", notes: [i.why, focus && `Steer: ${focus}`].filter(Boolean).join("\n") });
         ids.push(p.id); if (p.flags?.length) flagged.push(p.id);
       }
       return { created: ids.length, post_ids: ids, flagged, week_start: week };
@@ -355,11 +363,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
       }
       return kit.ok({ settings: kit.mine.map((e) => conf(kit, e)), platforms: PLATFORMS, kinds: KINDS, post_kinds: POST_KINDS, statuses: STATUSES, ai: kit.ai.on, meta_platforms: META, meta_connector: META_CONNECTOR });
     },
-    /** POST { entity, week_start?, count? }: ask the AI for a week of ideas. They arrive as posts with the status "idea". */
+    /** POST { entity, week_start?, count?, ideas?, focus?, kind? }: ask the AI for a week of ideas, or (ideas: true, from New post) fresh undated ideas
+     *  steered by a comment. They arrive as posts with the status "idea". */
     "marketing-plan": (kit, req) => {
       if (req.m !== "POST") kit.fail(405, "Not supported"); kit.canWrite(); noteAi(kit);
-      const entity = kit.entityOf(req.body.entity), week = weekStart(kit, kit.isDate(req.body.week_start) ? req.body.week_start : kit.addDays(kit.today, 7));
-      return kit.ok({ job: kit.ai.enqueue("content.plan", { entity, input: { week_start: week, count: Math.max(1, Math.min(14, +req.body.count || conf(kit, entity).posts_per_week || 5)) } }), week_start: week, ai: kit.ai.on }, 201);
+      const entity = kit.entityOf(req.body.entity), ideas = req.body.ideas === true || req.body.ideas === "true";
+      const week = ideas ? null : weekStart(kit, kit.isDate(req.body.week_start) ? req.body.week_start : kit.addDays(kit.today, 7));
+      const kind = POST_KINDS.includes(req.body.kind) && req.body.kind !== "reel" ? req.body.kind : null, focus = String(req.body.focus || "").trim().slice(0, 500);
+      const count = Math.max(1, Math.min(14, +req.body.count || (ideas ? 5 : conf(kit, entity).posts_per_week || 5)));
+      return kit.ok({ job: kit.ai.enqueue("content.plan", { entity, input: { week_start: week, count, ...(focus ? { focus } : {}), ...(kind ? { kind } : {}) } }), week_start: week, ai: kit.ai.on }, 201);
     },
     /** POST { entity, text }: the wording check on its own, for the editor. */
     "marketing-check": (kit, req) => kit.ok({ flags: wording(kit, kit.entityOf(req.body.entity), { caption: String(req.body.text || ""), hashtags: String(req.body.hashtags || "") }) }),

@@ -662,3 +662,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     7 seconds into a visit a small house-style card pops out once ("Questions about your company? Message an adviser. We
     reply the same working day." + Start a chat), closable, not shown again that visit (sessionStorage). The link opens
     WhatsApp to +971 50 566 3645 with a typed hello that names the page, so the adviser knows where the visitor came from.
+162. **Studio: New post starts from steered ideas; ideas can be removed** (owner, 2026-12-10: "posts should go through the
+    same process where we steer the topics with a comment and then it produces fresh topics, i should also have a way of
+    removing ideas for reels and posts"). New post opens a short dialog (entity, optional steer, kind, how many, default 5);
+    the AI (`content.plan` with `ideas: true`) suggests fresh **undated** ideas that avoid what is planned, made in the last
+    60 days, or removed in the last 120 days. They show first under "New ideas" with **Write this one** (the AI writes the
+    post, as "AI: write it") and **Remove** (owners and managers; deletes the idea). The full form stays as **Write one
+    myself**. Reel topic ideas in Studio get **Remove** (`drop`, a Desk-only mark on the topics card; nothing starts, no credits).
