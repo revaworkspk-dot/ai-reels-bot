@@ -55,6 +55,20 @@ function aiPictures(p) {
 }
 const KIND = { "content.draft": "writing this post", "content.repurpose": "reworking this post for other channels" };
 /** The AI's work on a post: a live "writing..." line that checks every few seconds and reloads the page when the AI is done. */
+/** While the slides are made: a live line that checks every few seconds and reloads the page when they are ready (or failed),
+ *  so the new pictures and the Make the slides again button show without a manual refresh. */
+function slidesBusy(p) {
+  const text = $("span"), box = $("p", { className: "mk-busy", role: "status" }, $("span", { className: "mk-spin", ariaHidden: "true" }), text), t0 = Date.now();
+  const say = () => { const s = Math.round((Date.now() - t0) / 1000);
+    text.textContent = `The slides are being made${s >= 5 ? `: ${s < 60 ? `${s} seconds` : `${Math.round(s / 60)} minute(s)`} so far` : ""}. This page updates by itself.` + (s > 600 ? " It is taking longer than usual; if nothing changes, tell Claude." : ""); };
+  say();
+  const tick = async () => { if (!box.isConnected) return;
+    const now = (await api("GET", `posts/${p.id}`).catch(() => null))?.record;
+    if (now && !["queued", "making"].includes(now.slides_state)) return state.refresh();
+    say(); setTimeout(tick, 5000); };
+  setTimeout(tick, 5000);
+  return box;
+}
 async function aiStatus(p) {
   const { jobs, ai } = await api("GET", `marketing-jobs?post=${p.id}`).catch(() => ({ jobs: [] })), j = jobs[0];
   if (!j) return null;
@@ -157,7 +171,7 @@ async function postPage(id) {
           x.photo ? $("small", { textContent: ` · Photo: ${/^ai:/i.test(x.photo) ? "the AI picture made for it" : x.photo}` }) : "", slideGot(p, i + 1),
           w && open && noPhoto(p).some((r) => r.n === i + 1) && btn("Envato find", () => envatoFind(p, i + 1), "ghost small"))))],
         carousel && w && open && noPhoto(p).length > 0 && !["queued", "making"].includes(p.slides_state) && note(`${noPhoto(p).length} slide(s) had no fitting Library photo and are text slides. Envato find looks for a real photo (a person downloads it into the Library, then Make the slides again)${boss() ? "; AI pictures makes one for an idea, for ElevenLabs credits" : ""}.`),
-        carousel && ["queued", "making"].includes(p.slides_state) && $("p", { className: "mk-busy", role: "status" }, $("span", { className: "mk-spin", ariaHidden: "true" }), $("span", { textContent: "The slides are being made. Refresh in a few minutes." })),
+        carousel && ["queued", "making"].includes(p.slides_state) && slidesBusy(p),
         carousel && p.slides_state === "failed" && $("p", { className: "mk-flag", textContent: `The slides could not be made: ${p.slides_error || "unknown error"}` }),
         p.assets && [$("h3", { textContent: "Pictures" }), $("div", { className: "mk-covers" }, ...pics(p).map((a) => isPic(a) ? $("a", { href: a, target: "_blank", rel: "noopener" }, $("img", { src: a, alt: "", loading: "lazy", style: "width:150px;height:auto;border-radius:6px;margin:0 8px 8px 0" }))
           : $("p", {}, /^https:\/\//.test(a) ? $("a", { href: a, target: "_blank", rel: "noopener", textContent: a }) : a)))],
