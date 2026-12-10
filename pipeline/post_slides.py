@@ -95,6 +95,7 @@ def shade(img: Image.Image, top: int, strength: int = 225) -> Image.Image:
     return Image.composite(dark, img, grad.resize(img.size))
 
 
+FRAME = 28  # the gold hairline's inset on every slide (owner, 10 Dec)
 FADE_TOP = 620  # where the words start on a picture slide; the white fade begins 260 px above it
 
 
@@ -165,8 +166,9 @@ def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") 
     if credit and photo is not None:
         fc = font("text", 20)
         txt = credit[:80]
-        y = H - 30 if i == 0 else 24
-        d.text((W - 24 - fc.getlength(txt), y), txt, font=fc, fill="#F4F5F7", stroke_width=2, stroke_fill="#3B424C")  # readable on any sky
+        y = H - 64 if i == 0 else 46  # inside the gold hairline
+        d.text((W - 48 - fc.getlength(txt), y), txt, font=fc, fill="#F4F5F7", stroke_width=2, stroke_fill="#3B424C")  # readable on any sky
+    ImageDraw.Draw(im).rectangle((FRAME, FRAME, W - 1 - FRAME, H - 1 - FRAME), outline=GOLD, width=3)  # brand hairline (decision 156)
     return im
 
 

@@ -608,3 +608,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     put the photo in a top band over solid white: the photo covers the whole 1080x1350 slide and melts into white from
     360 px above the words to ~92% white behind them (`post_slides.fade_to_paper`, FADE_TOP 620), so the words stay
     sharp. The credit / "AI picture" label sits top right with a thin outline. Cover, text slides and SAVE THIS unchanged.
+156. **A thin gold hairline on every carousel slide** (owner, 2026-12-10, quiz; Claude had suggested the cover only).
+    A 3 px gold (#E8B04B) frame inset 28 px on every slide (`post_slides.FRAME`), like the print ads' hairline frame;
+    the photo credit / "AI picture" label moved inside it. No navy border (it shrinks the picture).
