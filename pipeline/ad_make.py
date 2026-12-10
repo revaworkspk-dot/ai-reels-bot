@@ -2,7 +2,8 @@
 
   python pipeline/ad_make.py <ad id>          # real photos: licensed Wikimedia Commons files (free, no credits)
   PHOTO_URL=https://... python pipeline/ad_make.py <ad id>   # cut-out ads: the owner's own photo of the building first
-Photos in the Desk's Marketing > Library (decision 138) are tried before any search, their cut-outs too.
+Photos in the Desk's Marketing > Library (decision 138) are tried before any search; spec.photos.library = Library only.
+Whole photos are the rule (decision 144: cut-outs dropped); the cut-out layout stays only for specs that still ask for it.
   python pipeline/ad_make.py <ad id> --post   # post the sheet to the channel's Discord (ADS_BASE set by the workflow)
 
 Real photos: Commons search for each query in spec.photos.commons, only licences that allow commercial use with
@@ -124,13 +125,15 @@ def main() -> int:
     seen, made = set(), []
     if s["photos"].get("cutout"):
         made = cutouts(s, out)
-    for q in ([] if s["photos"].get("cutout") else s["photos"].get("commons", [])):
+    only_library = bool(s["photos"].get("library"))  # spec.photos.library: the Desk Library's own photos only (decision 144)
+    for q in ([] if s["photos"].get("cutout") else s["photos"].get("library") or s["photos"].get("commons", [])):
         found = library(q)
-        try:
-            found += commons(q)
-        except Exception as e:  # noqa: BLE001
-            print(f"[ad] commons '{q}' failed: {type(e).__name__}")
-        print(f"[ad] '{q}': {len(found)} usable photos (library first, then Commons)")
+        if not only_library:
+            try:
+                found += commons(q)
+            except Exception as e:  # noqa: BLE001
+                print(f"[ad] commons '{q}' failed: {type(e).__name__}")
+        print(f"[ad] '{q}': {len(found)} usable photos ({'Desk Library only' if only_library else 'library first, then Commons'})")
         for c in found:
             if c["title"] in seen or len(made) >= MAX_ADS:
                 continue

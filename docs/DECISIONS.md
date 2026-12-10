@@ -553,3 +553,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     device (`erp/public/ui.js` `when`/`day`/`today`), and the Desk's "today" (due dates, this month's ad spend and cap, agents,
     links' expiry) turns over at midnight Dubai, not UTC (`dubaiDate()` in `erp/src/core.js`). The daily agents stay at
     03:00 UTC = 07:00 Dubai. The reels bot's schedules were not part of this (still PKT-based).
+144. **Cut-outs dropped: whole photos** (owner, 2026-12-10). A test of Claude's subject box + SAM / BiRefNet against
+    today's rembg cut-out on four Library photos (DIFC Gate, First National NYC, Citi, UBL; sheets at R2
+    library/tests/cutout-48552635882/) failed Claude's check every time: free tools cannot cleanly cut a building out of
+    a city photo (glass reflections, palms and traffic over the base, towers seen through the Gate's arch). Owner: "drop
+    the push for cut-outs and use whole pictures as pictures and stickers where needed". Ads and reels use whole photos
+    (the print layout needs none); reel stickers (library/stickers, decision 43) stay as they are. The Library's cut-out
+    option and "Use it anyway" stay for the odd photo that cuts well; nothing asks for cut-outs by default. The guided
+    code (vision.subject_box, real_assets.guided_masks) is kept but not used. DIFC Foundations ad: print layout, the
+    bought Envato Gate photo from the Desk Library (spec.photos.library).

@@ -1,30 +1,15 @@
 {
-  "id": "difc-foundations",
-  "notes": "Owner, 9 Dec 2026: an ad for a free consultation on DIFC foundations. Wording follows the website (wills-succession/will-or-foundation): a foundation is a legal entity with no shareholders that owns assets for the people you choose, run by a council under rules you set, assets kept together without probate. Shortlist is a corporate service provider, not a law firm: no legal-advice or outcome promises. Owner, 9 Dec: real photo of the DIFC Gate building with the background removed (cut-out on the ivory page).",
-  "layout": "cutout",
-  "kicker": "DIFC · Foundations",
-  "headline": "Keep what your family built *together.*",
-  "body": "A DIFC Foundation holds family assets for the people you choose, under rules you set. Your first consultation with our desk is free.",
-  "cta": "Book your free consultation",
-  "photos": {
-    "cutout": {
-      "query": "DIFC Gate building (The Gate, Dubai International Financial Centre: the square arch-shaped granite headquarters building)",
-      "openverse": [
-        "DIFC Gate",
-        "The Gate DIFC Dubai",
-        "Dubai International Financial Centre gate",
-        "DIFC Dubai"
-      ],
-      "commons": [
-        "Dubai International Financial Centre",
-        "DIFC Dubai",
-        "DIFC gate"
-      ]
-    },
-    "commons": [
-      "Dubai International Financial Centre",
-      "DIFC Dubai"
-    ]
-  },
-  "backdrop": "DIFC"
+ "id": "difc-foundations",
+ "notes": "Owner, 9 Dec 2026: an ad for a free consultation on DIFC foundations. Wording follows the website (wills-succession/will-or-foundation): a foundation is a legal entity with no shareholders that owns assets for the people you choose, run by a council under rules you set, assets kept together without probate. Shortlist is a corporate service provider, not a law firm: no legal-advice or outcome promises. Owner, 9 Dec: real photo of the DIFC Gate building with the background removed (cut-out on the ivory page). Owner, 10 Dec: cut-outs dropped (free tools cannot cleanly cut a building out of a city photo); the whole bought Envato photo of the Gate (Desk Library) on the print page.",
+ "layout": "print",
+ "kicker": "DIFC · Foundations",
+ "headline": "Keep what your family built *together.*",
+ "body": "A DIFC Foundation holds family assets for the people you choose, under rules you set. Your first consultation with our desk is free.",
+ "cta": "Book your free consultation",
+ "photos": {
+  "library": [
+   "DIFC Gate building"
+  ]
+ },
+ "backdrop": "DIFC"
 }
