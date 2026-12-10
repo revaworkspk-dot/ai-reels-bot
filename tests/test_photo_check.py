@@ -132,3 +132,23 @@ def test_redo_changes_collages_graphics_and_ai_pictures(monkeypatch, tmp_path):
     script["beats"][2] = {"visual_prompt": "Dubai skyline from Business Bay"}
     reedit.apply_shot(edl, script, "shot:2:redo", "")
     assert prompts[0].startswith("Dubai skyline from Business Bay. A clearly different take") 
+
+
+def test_redo_on_a_flagged_shot_lets_claude_fix_the_checkers_issue(monkeypatch, tmp_path):
+    """Owner, 11 Dec: Redo addresses exactly what the checker found, free to recreate or redesign the shot."""
+    import json
+    from pipeline import claude_cli, reedit
+    monkeypatch.setattr(reedit, "PUB", tmp_path)
+    monkeypatch.setattr(reedit, "GEN", tmp_path / "gen")
+    monkeypatch.setattr(reedit, "WORK", tmp_path)
+    (tmp_path / "board_prev.json").write_text(json.dumps({"notes": {"0": "Dubai photo covers the Hong Kong label"}}))
+    tasks = []
+    monkeypatch.setattr(claude_cli, "run_agent", lambda role, task, schema, **k: (tasks.append(task), {"action": "photo", "text": "Hong Kong Central skyline", "note": "one clean photo"})[1])
+    monkeypatch.setattr(R, "real_photo", lambda q, d, out, **k: {"src": out.name + ".jpg", "cut": False, "source": "Commons", "q": q})
+    edl = {"words": [], "shots": [{"type": "collage", "start": 5.1, "end": 11.0, "elements": [{"src": "gen/beat3_0.png", "kind": "photo"}]}]}
+    out = reedit.apply_shot(edl, {"beats": []}, "shot:0:redo", "")
+    assert "Dubai photo covers the Hong Kong label" in tasks[0] and "redesign" in tasks[0]
+    assert out["0"].startswith("fixing the checker") and edl["shots"][0]["type"] == "photo"
+    (tmp_path / "board_prev.json").write_text(json.dumps({"notes": {}}))  # no issue: the plain redo, no Claude call
+    reedit.apply_shot(edl, {"beats": []}, "shot:0:redo", "")
+    assert len(tasks) == 1

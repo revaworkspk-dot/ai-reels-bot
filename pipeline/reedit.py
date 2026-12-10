@@ -255,6 +255,14 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
     return {str(i): plan.get("note") or "cover changed"}
 
 
+def checker_note(i: int) -> str:
+    """The frame checker's issue on shot i of this storyboard (saved with the board's state), or ''."""
+    try:
+        return str((json.loads((WORK / "board_prev.json").read_text()).get("notes") or {}).get(str(i), "")).strip()
+    except (OSError, ValueError):
+        return ""
+
+
 REDO_TAKES = ["a different camera angle", "seen from street level", "a wider establishing view", "a closer, tighter framing",
               "a different time of day", "seen from a higher vantage point", "a different moment with people going about their day"]
 
@@ -305,6 +313,11 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     words = edl.get("words") or []
     line = " ".join(w["text"] for w in words if sh["start"] <= w["start"] < sh["end"])
     dark = mr.sound.profile_for(script) in mr.sound.DARK
+    issue = (checker_note(i) or feedback.strip()) if kind == "redo" else ""  # the Desk sends the card's checker note too
+    if issue:  # owner, 11 Dec: Redo fixes exactly what the checker found, free to recreate or redesign the shot - Claude decides how
+        kind, feedback = "comment", (f"The frame checker found this problem: {issue}. Fix exactly that. You are free to recreate, "
+                                     "reimagine or redesign the shot completely - a new picture, a real photo, a logo, a page or a "
+                                     "designed graphic - whatever shows the line best without the problem.")
     if kind == "comment":
         from pipeline.claude_cli import run_agent
         task = (f"A short-form video shot needs changing. The owner's comment decides what changes.\n"
@@ -321,7 +334,7 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
         out = run_agent("checker", task, SHOT_SCHEMA, tools="Read", timeout=300,
                         system="You turn a video owner's comment into one precise visual instruction.", max_turns=4)
         kind, feedback = out.get("action", "image"), out.get("text", feedback)
-        note = f"from your comment: {out.get('note', '')}"
+        note = f"{'fixing the checker' if issue else 'from your comment'}: {out.get('note', '')}"
         if kind == "page":
             b = {**b, "url": feedback, "highlight_text": out.get("highlight", "")}
     else:

@@ -172,3 +172,14 @@ test("Remove on a topic idea (decision 162) marks it on the card and starts no b
   assert.ok(after.acted.some((a) => a.what === "drop:0")); assert.equal(after.state, "open");
   call(owner, "POST", "marketing-studio", { card_id: t.id, action: "pick", args: { i: 1 } }); // the others can still be picked
 });
+
+test("Redo on a flagged storyboard shot carries the checker's note to the bot (decision 167)", () => {
+  const { owner, call, hook, outbox } = setup();
+  hook({ channel: "shortlist", run_id: "400", inputs: { mode: "full", board: "make" }, events: [ev("storyboard", 400, { kind: "post", board: "400",
+    shots: [{ i: 2, n: 3, note: "Dubai photo covers the Hong Kong label" }, { i: 4, n: 5, note: "" }] })] });
+  const reel = call(owner, "GET", "marketing-studio").reels[0], board = call(owner, "GET", `marketing-studio/${reel.id}`).board;
+  call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 2, n: 3, do: "redo" } });
+  assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "400", board: "shot:2:redo", feedback: "Dubai photo covers the Hong Kong label", channel: "shortlist" });
+  call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 4, n: 5, do: "redo" } });
+  assert.equal(outbox().inputs.feedback, undefined);
+});

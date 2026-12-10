@@ -151,7 +151,10 @@ export function plan(kit, card, action, args, channel) {
       if (!(i >= 0) || !kind) kit.fail(400, "Choose a shot and a change"); const text = String(args.text || "").replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
       if (["comment", "photo"].includes(kind) && !text) kit.fail(400, kind === "photo" ? "Give the search words for the real photo" : "Say what should change");
       const board = String(d.board || rid);
-      return { ...mk({ mode: "full", resume_run_id: board, board: `shot:${i}:${kind}`, ...(text ? { feedback: text } : {}) }), label: `Shot ${args.n || i + 1}: ${{ redo: "new attempt", comment: "change", photo: "real photo", nohero: "no cut-out" }[kind]}${text ? ` (${text})` : ""}`,
+      let issue = ""; // Redo fixes what the checker found (decision 167): the shot's latest checker note goes with it
+      if (kind === "redo") for (const c of kit.sql.all("SELECT data FROM mkt_reel_cards WHERE channel = ? AND thread = ? AND stage = 'storyboard' ORDER BY id", card.channel, card.thread))
+        for (const s of (kit.parse(c.data, {}) || {}).shots || []) if (s.i === i) issue = String(s.note || "").slice(0, 400);
+      return { ...mk({ mode: "full", resume_run_id: board, board: `shot:${i}:${kind}`, ...(text ? { feedback: text } : issue ? { feedback: issue } : {}) }), label: `Shot ${args.n || i + 1}: ${{ redo: "new attempt", comment: "change", photo: "real photo", nohero: "no cut-out" }[kind]}${text ? ` (${text})` : ""}`,
         note: kind === "photo" || kind === "nohero" ? "" : "A new AI picture uses image credits.", mark: `shot:${i}` }; }
     case "keep": want(["storyboard"]); return { local: true, label: `Shot ${args.n || +args.i + 1}: kept`, mark: `keep:${Math.round(+args.i)}` };
     case "render": want(["storyboard"]); return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: "render" }), label: "Render the video", close: true };

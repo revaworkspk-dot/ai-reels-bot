@@ -703,3 +703,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     real photo of the line in its place (free; Change with a comment brings a graphic back); on an AI picture it adds a
     different take to the prompt (another angle, distance, time of day or moment), costing the usual image credits.
     Photos and web pages already came back different.
+    **Same day, the owner added:** "redo should address the exact issue the checker highlights, with liberty to completely
+    recreate or reimagine and redesign" and "there needs to be an AI layer". So when the frame checker flagged a shot, Redo
+    goes through Claude (the same layer as Change with my comment): it gets the checker's issue and may rebuild the shot as
+    any kind - a new AI picture, a real photo, a logo, a page or a designed graphic. The checker's notes are kept with the
+    storyboard's state (`notes` in `state/<ch>/boards/<board>.json`), and the Desk's Redo sends the shot's note too. A shot
+    the checker passed gets the plain Redo above.

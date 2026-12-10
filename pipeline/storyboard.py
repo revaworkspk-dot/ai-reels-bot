@@ -186,7 +186,8 @@ def post() -> int:
     idx = board_shots(edl)
     files = stills(edl, idx)
     notes = review(edl, script, files)
-    state = {"board": board, "latest": board, "title": script.get("title", ""), "cards": {}, "order": idx}
+    state = {"board": board, "latest": board, "title": script.get("title", ""), "cards": {}, "order": idx,
+             "notes": {str(i): t for i, t in notes.items() if t}}  # the checker's issues: Redo fixes exactly these (decision 167)
     desk.note("storyboard", board=board, title=state["title"], kind="post", shots=desk_shots(edl, script, idx, idx, files, notes))
     if not discord.enabled():
         print("[storyboard] Discord not configured")
@@ -229,6 +230,11 @@ def update() -> int:
         _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(i)]}", _msg(text, btns),
              [files[i]] if i in files else [])
     state["changes"] = state.get("changes", 0) + len(idx)
+    kept = state.setdefault("notes", {})
+    for i in idx:  # a changed shot's new check replaces its old one
+        kept.pop(str(i), None)
+        if notes.get(i):
+            kept[str(i)] = notes[i]
     desk.note("storyboard", board=board, title=state.get("title", ""), kind="update", shots=desk_shots(edl, script, idx, order, files, notes, changed),
               message="" if idx else (changed.get("_note") or "Nothing could be changed - try a comment or real-photo search words."))
     if not idx:  # nothing could be changed: say so on the card that was asked about
