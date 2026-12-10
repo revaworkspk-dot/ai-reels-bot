@@ -155,6 +155,24 @@
    "desk_id": 5,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "lib-6",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-6.jpg",
+   "text": "First National City Bank of New York 415-417 Broadway from north | new york city canal street broadway bank building historic building street corner traffic lights yellow taxi street signs pedestrians storefronts manhattan daytime urban street | A white stone former bank building carved \"The First N",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-10",
+   "run": "48522779237",
+   "used_in": [],
+   "source": "Photo: Beyond My Ken · CC BY-SA 4.0",
+   "rights": "free",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:First_National_City_Bank_of_New_York_415-417_Broadway_from_north.jpg",
+   "desk_id": 6,
+   "entity": "shortlist",
+   "ads_ok": true
   }
  ]
 }
