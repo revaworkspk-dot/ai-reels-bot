@@ -255,7 +255,9 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
    owner taps Go live, monthly cap per company, D guard rules + weekly AI suggestions. Nothing built yet.
    Desk key ready (9 Dec): GitHub secret ERP_META_ADS_TOKEN = system user "Desk" token for app "Shortlist Desk" (992776946905599),
    never expires, 28 scopes incl. ads_read, leads_retrieval, pages_manage_ads, Instagram + WhatsApp; NO ads_management /
-   ads_mcp_management (spending needs the owner's go, decision 135). Missing: pages_manage_posts, read_insights. Check any time with
+   ads_mcp_management (spending needs the owner's go, decision 135). 10 Dec: the owner approved spending rights (decision 145) and
+   regenerated the key: 34 scopes incl. ads_management, ads_mcp_management, pages_manage_posts, read_insights, instagram_content_publish,
+   leads_retrieval, catalog_management, threads_business_basic; never expires; ad account Shortlist – Ads (AED, Asia/Dubai) readable. Check any time with
    workflow meta-check.yml (read-only). The key stays in GitHub only: the Desk never holds it.
    Phase A BUILT 9 Dec: Marketing > Ads (read-only). Workflow meta-ads-sync.yml (every 3 h, pipeline/meta_ads.py) reads
    channels/<id>/profile.json "meta_ads.account" and posts to /hooks/ads (GitHub OIDC, like /hooks/reels; Access bypass made by
