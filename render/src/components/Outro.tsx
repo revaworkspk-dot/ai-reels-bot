@@ -35,9 +35,9 @@ export const OutroShot: React.FC<{shot: Shot; theme: Theme}> = ({shot, theme}) =
         <div style={{position: 'relative', width: 900, height: 330, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: -220}}>
           {/* the icon lands, then gives way to the full wordmark */}
           <Img src={asset(o.icon)} style={{position: 'absolute', height: 230 * (0.6 + 0.4 * icon), opacity: icon * (1 - open),
-            transform: `scale(${1 - 0.25 * open})`, filter: L ? 'brightness(0.15)' : undefined}} />
+            transform: `scale(${1 - 0.25 * open})`, filter: L && !o.keepColour ? 'brightness(0.15)' : undefined}} />
           <Img src={asset(o.wordmark)} style={{position: 'absolute', width: 640, opacity: open,
-            transform: `scale(${0.92 + 0.08 * open})`, filter: `blur(${(1 - open) * 8}px)${L ? ' brightness(0.15)' : ''}`}} />
+            transform: `scale(${0.92 + 0.08 * open})`, filter: `blur(${(1 - open) * 8}px)${L && !o.keepColour ? ' brightness(0.15)' : ''}`}} />
         </div>
         <div style={{width: line, height: 3, background: L ? theme.primary : theme.accent, marginTop: 10, borderRadius: 2}} />
         <div style={{marginTop: 54, opacity: cta, transform: `translateY(${(1 - cta) * 30}px)`, textAlign: 'center', padding: '0 70px',

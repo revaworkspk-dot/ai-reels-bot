@@ -669,3 +669,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     60 days, or removed in the last 120 days. They show first under "New ideas" with **Write this one** (the AI writes the
     post, as "AI: write it") and **Remove** (owners and managers; deletes the idea). The full form stays as **Write one
     myself**. Reel topic ideas in Studio get **Remove** (`drop`, a Desk-only mark on the topics card; nothing starts, no credits).
+163. **Shortlist reels move to the house brand "the leader page"** (owner, 2026-12-10: "we never really pushed the new
+    palette to the reels creation"; approved from stills, `docs/channels/shortlist-reel-house-brand-stills.png`).
+    `channels/shortlist/look.json` theme: white paper, ink #121212, red #C8001E for every accent, Source Serif 4 headlines,
+    Source Sans 3 text (both now loaded in `render/src/components/Fonts.ts`), `tab` (the red Shortlist. tab hangs from the
+    cover's top edge) and `hotText` (highlighted cover and hook words in red text, not a box; thin red rule on the cover
+    card). The end slate shows the red S. icon opening into the tab, in colour (`outro.keep_colour`). The old look is kept
+    as `previous_theme_swiss` (decision 104). New renderer options are off unless a theme sets them: the AI channel is unchanged.

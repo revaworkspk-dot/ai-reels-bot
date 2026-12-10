@@ -53,14 +53,18 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
           <div style={{position: 'absolute', top: 120, left: 70, fontFamily: BODY_FONT, fontWeight: 800, fontSize: 26, letterSpacing: 5,
             textTransform: 'uppercase', color: theme.emphasisText, background: theme.accent, padding: '12px 20px', opacity: tIn}}>{series}</div>
         ) : null}
+        {theme.tab ? (
+          // the brand tab hangs from the top edge, as on the website's header and the carousel covers
+          <Img src={asset(theme.tab)} style={{position: 'absolute', top: 0, left: 70, width: 400, transform: `translateY(${(1 - tIn) * -160}px)`}} />
+        ) : null}
         <div style={{position: 'absolute', left: 70, right: 70, bottom: 230, background: paper(theme), padding: '54px 58px 50px',
-          boxShadow: softShadow, transform: `translateY(${(1 - tIn) * 140}px)`, opacity: tIn}}>
+          boxShadow: softShadow, transform: `translateY(${(1 - tIn) * 140}px)`, opacity: tIn, ...(theme.hotText ? {borderTop: `8px solid ${theme.accent}`} : {})}}>
           {logo ? <Img src={asset(logo)} style={{height: 90, maxWidth: 360, objectFit: 'contain', marginBottom: 26}} /> : null}
-          <div style={{fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: text.length > 22 ? 128 : 150, lineHeight: 0.96, color: ink(theme)}}>
+          <div style={{fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: (text.length > 22 ? 128 : 150) * (theme.coverScale ?? 1), lineHeight: 0.96, color: ink(theme), letterSpacing: theme.hotText ? '-0.01em' : undefined}}>
             {text.split(/\s+/).filter(Boolean).map((w, i) => {
               const hot = w.includes('*');
               const clean = w.replace(/\*/g, '');
-              return <span key={i}>{i ? ' ' : ''}<span style={hot ? {background: theme.accent, color: theme.emphasisText, padding: '0 12px'} : {}}>{clean}</span></span>;
+              return <span key={i}>{i ? ' ' : ''}<span style={hot ? (theme.hotText ? {color: theme.accent} : {background: theme.accent, color: theme.emphasisText, padding: '0 12px'}) : {}}>{clean}</span></span>;
             })}
           </div>
         </div>

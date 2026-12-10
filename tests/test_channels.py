@@ -204,8 +204,8 @@ def test_shortlist_profile():
     assert ("shortlist", "south_asia_evening") in profile.due_slots("7 15 * * *") and ("ai", "pk_evening") in profile.due_slots("7 15 * * *")
     assert (profile.reels_prefix(p), profile.state_prefix(p), profile.secret_suffix(p)) == ("reels/shortlist", "state/shortlist", "_SHORTLIST")
     assert {k: v["percent"] for k, v in p["pillars"].items()} == {"gulf_magnet": 40, "setup_nuances": 30, "wealth_structuring": 20, "culture_facts": 10}
-    assert p["look"]["theme"]["mode"] == "light" and p["look"]["theme"]["accent"] == "#E8B04B"  # Swiss editorial (decision 104)
-    assert (p["look"]["theme"]["displayFont"], p["look"]["theme"]["bodyFont"]) == ("Cormorant Garamond", "Inter")
+    assert p["look"]["theme"]["mode"] == "light" and p["look"]["theme"]["accent"] == "#C8001E"  # house brand red (decision 163)
+    assert (p["look"]["theme"]["displayFont"], p["look"]["theme"]["bodyFont"]) == ("Source Serif 4", "Source Sans 3")
     for role in ("scout", "writer", "critic"):
         s = profile.system_prompt(role, p)
         assert "{{" not in s and "Shortlist Consultancy" in s and "UAE rulers" in s
@@ -226,12 +226,12 @@ def test_shortlist_pipeline_paths_caption_and_look():
     assert ours and all("/reels/shortlist/" in u or "/state/shortlist/" in u or "/library/" in u for u in ours), ours
     assert out["discord"] and all(d["url"].endswith("/channels/1576571926720159924/messages") for d in out["discord"])  # own channel only
     assert "shortlist.ae" in out["caption"] and "DM" not in out["caption"]
-    assert out["edl"]["theme"]["displayFont"] == "Cormorant Garamond" and out["edl"]["cutoutStyle"] == "neon"
+    assert out["edl"]["theme"]["displayFont"] == "Source Serif 4" and out["edl"]["cutoutStyle"] == "neon"
     assert all(s.get("transitionIn") != "glitch" for s in out["edl"]["shots"])
     types = [s["type"] for s in out["edl"]["shots"]]
     assert "takeaway" not in types and types[-1] == "outro"  # ends on the brand end slate, not SAVE THIS
     o = out["edl"]["shots"][-1]
-    assert o["outro"]["wordmark"] == "brand/shortlist/wordmark.png" and o["outro"]["action"] == "Talk to Shortlist"
+    assert o["outro"]["wordmark"] == "brand/shortlist/tab.png" and o["outro"]["keepColour"] is True and o["outro"]["action"] == "Talk to Shortlist"
     assert o["outro"]["bg"] == "gen/beat4.png"  # the reel's last real picture, blurred by the template
     assert o["outro"]["cta"] == "Setting up in the UAE?"  # fixture script has no cta_hook: channel default
     assert abs(o["end"] - o["start"] - 3.8) < 0.01 and out["edl"]["durationSec"] == o["end"] and o["sound"] == "gen/sting.mp3"

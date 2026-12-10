@@ -523,6 +523,7 @@ def add_outro(edl: dict, script: dict, cfg: dict, el) -> None:
         bg = {"bgVideo": last["src"]} if last["type"] == "video" else {"bg": last["src"]}
     outro = {"icon": cfg["icon"], "wordmark": cfg["wordmark"], "action": cfg["action"], "url": cfg.get("url", ""),
              **({"contact": cfg["contact"]} if cfg.get("contact") else {}),
+             **({"keepColour": True} if cfg.get("keep_colour") else {}),
              "cta": no_tags(script.get("cta_hook") or cfg.get("cta", "")), **bg}
     shot = {"type": "outro", "start": end, "end": round(end + dur, 3), "hideCaptions": True, "outro": outro}
     sting = brand_sting(el, cfg)

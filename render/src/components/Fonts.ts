@@ -25,3 +25,13 @@ loadFont({family: 'Anton', url: staticFile('fonts/anton-latin-400-normal.woff2')
 loadFont({family: 'Cormorant Garamond', url: staticFile('fonts/cormorant-garamond-latin-700-normal.woff2'), weight: '400'});
 loadFont({family: 'Cormorant Garamond', url: staticFile('fonts/cormorant-garamond-latin-600-normal.woff2'), weight: '600'});
 loadFont({family: 'Cormorant Garamond', url: staticFile('fonts/cormorant-garamond-latin-700-normal.woff2'), weight: '700'});
+// Shortlist house brand (decision 163, from decision 159): Source Serif 4 headlines, Source Sans 3 text, PT Serif for the tab.
+// Display text is set at the default weight, so the 600 cut is registered as 400 too; the sans has no 800/900, so its
+// 700 cut stands in for the heavy caption weights.
+loadFont({family: 'Source Serif 4', url: staticFile('fonts/source-serif-4-latin-600-normal.woff2'), weight: '400'});
+loadFont({family: 'Source Serif 4', url: staticFile('fonts/source-serif-4-latin-600-normal.woff2'), weight: '600'});
+loadFont({family: 'Source Serif 4', url: staticFile('fonts/source-serif-4-latin-700-normal.woff2'), weight: '700'});
+loadFont({family: 'Source Sans 3', url: staticFile('fonts/source-sans-3-latin-400-normal.woff2'), weight: '400'});
+loadFont({family: 'Source Sans 3', url: staticFile('fonts/source-sans-3-latin-600-normal.woff2'), weight: '500'});
+loadFont({family: 'Source Sans 3', url: staticFile('fonts/source-sans-3-latin-600-normal.woff2'), weight: '600'});
+for (const weight of ['700', '800', '900']) loadFont({family: 'Source Sans 3', url: staticFile('fonts/source-sans-3-latin-700-normal.woff2'), weight});

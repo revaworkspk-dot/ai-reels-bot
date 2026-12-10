@@ -63,7 +63,7 @@ export type Shot = {
   cover?: {text: string; layout?: 'left' | 'center'; person?: string; logo?: string; texture?: string; series?: string};
   // outro: brand end slate on the blurred last picture (look.json -> outro)
   sound?: string; // outro: the channel's sonic logo
-  outro?: {icon: string; wordmark: string; cta: string; action: string; url?: string; contact?: string; bg?: string; bgVideo?: string};
+  outro?: {icon: string; wordmark: string; cta: string; action: string; url?: string; contact?: string; bg?: string; bgVideo?: string; keepColour?: boolean}; // keepColour: logos shown in their own colours (no ink filter)
   // takeaway: closing SAVE THIS card (+ the channel's follow line under it)
   takeaways?: string[];
   follow?: string;
@@ -110,6 +110,8 @@ export type Theme = {
   coverScale?: number; // same for the cover's huge words (default: displayScale)
   coverBg?: string; // cover base colour (default near-black green)
   coverPhoto?: {brightness?: number; grayscale?: number; tint?: string; tintOpacity?: number; vignette?: number}; // cover backdrop (defaults = AI look)
+  tab?: string; // light mode: brand tab image hanging from the cover's top edge (Shortlist: the red Shortlist. tab)
+  hotText?: boolean; // light mode: highlighted cover words in the accent colour (no box) and a thin accent rule on the cover card
 };
 
 export type EDL = {

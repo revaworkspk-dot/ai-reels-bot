@@ -62,7 +62,7 @@ export const HookShot: React.FC<P> = ({shot, dur, theme}) => {
                 fontFamily: DISPLAY_FONT, fontSize: 150 * (theme.displayScale ?? 1), lineHeight: 1.02, textTransform: 'uppercase',
                 transform: `scale(${0.4 + s * 0.6}) rotate(${(1 - s) * -8}deg)`, opacity: s, display: 'inline-block',
                 ...(isLight(theme)
-                  ? {color: hot ? theme.emphasisText : ink(theme), background: hot ? theme.accent : paper(theme), padding: '0 20px', marginBottom: 12, boxShadow: softShadow}
+                  ? {color: hot ? (theme.hotText ? theme.accent : theme.emphasisText) : ink(theme), background: hot && !theme.hotText ? theme.accent : paper(theme), padding: '0 20px', marginBottom: 12, boxShadow: softShadow}
                   : {color: hot ? theme.accent : 'white', WebkitTextStroke: '6px #031005', paintOrder: 'stroke fill',
                      textShadow: `0 0 30px ${hot ? theme.accent : theme.primary}aa, 0 8px 0 #031005`}),
               }}>{clean}</span>
