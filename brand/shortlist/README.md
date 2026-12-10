@@ -40,5 +40,6 @@ English; one takeaway; no hype; UAE-safe (`channels/shortlist/bible.md`).
 
 ## Where it is used
 - Carousel slides: `pipeline/post_slides.py` (done).
+- Website `sites/shortlist/` (done, live on shortlist.ae, decision 160).
 - Still on the old navy/gold Bodoni look until moved: reels (`render/`, `channels/shortlist/look.json`), static ads,
-  the website `sites/shortlist/`, the Desk.
+  the Desk.
