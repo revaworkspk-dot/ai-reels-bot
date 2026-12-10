@@ -630,8 +630,8 @@ def cutout_guided(data: bytes, out: Path, box: dict, how: str = "sam+birefnet") 
     outside erased: sharp edges, may keep neighbours inside the box), "sam+birefnet" (SAM decides which pixels belong to the
     subject, BiRefNet draws the edge inside SAM's area). Returns (png or None, stats)."""
     import numpy as np
-    from PIL import Image, ImageFilter
-    from rembg import new_session, remove
+    from PIL import Image
+    from rembg import remove
     im = Image.open(io.BytesIO(data)).convert("RGB")
     W, H = im.size
     bx = [round(box["x0"] * W), round(box["y0"] * H), round(box["x1"] * W), round(box["y1"] * H)]
@@ -654,7 +654,8 @@ def cutout_guided(data: bytes, out: Path, box: dict, how: str = "sam+birefnet") 
         if alpha is None:
             alpha = bir * inside
         else:  # SAM's area, grown a little so BiRefNet's finer edge can sit just outside it
-            grown = np.asarray(Image.fromarray((alpha * 255).astype("uint8")).filter(ImageFilter.MaxFilter(15)), np.float32) / 255
+            import cv2  # PIL's MaxFilter on a full-size photo takes many minutes; OpenCV's dilate takes milliseconds
+            grown = cv2.dilate(alpha, np.ones((15, 15), np.uint8))
             alpha = np.where(alpha > 0.5, np.maximum(bir, alpha * 0.9), bir * grown)
     a = (np.clip(alpha, 0, 1) * 255).astype("uint8")
     rgba = im.copy()
