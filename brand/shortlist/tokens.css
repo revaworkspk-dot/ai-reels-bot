@@ -1,0 +1,18 @@
+/* Shortlist house brand tokens (brand/shortlist/brand.json, decision 159). Fonts: self-host brand/shortlist/fonts/
+   or use Google Fonts: PT Serif 400, Source Serif 4 600/700, Source Sans 3 400/600/700. */
+:root {
+  --sl-red: #C8001E;
+  --sl-ink: #121212;
+  --sl-paper: #FFFFFF;
+  --sl-muted: #5C6470;
+  --sl-line: #E3E3E3;
+  --sl-chart: #2E6F8E;
+  --sl-panel: #E3ECF0;
+  --sl-font-mark: "PT Serif", Georgia, serif;
+  --sl-font-head: "Source Serif 4", Georgia, serif;
+  --sl-font-text: "Source Sans 3", system-ui, sans-serif;
+  --sl-head-weight: 600;
+  --sl-head-tracking: -0.01em;
+  --sl-texture-on-white: url("texture/guilloche-red-on-white.svg");
+  --sl-texture-on-red: url("texture/guilloche-white-on-red.svg");
+}

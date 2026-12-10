@@ -1,0 +1,38 @@
+{
+  "about": "Shortlist house brand (decision 159, owner 10 Dec 2026): 'the leader page'. One source of truth for the website, the Desk, posts, ads and reels. Guide: brand/shortlist/README.md.",
+  "name": "Shortlist.",
+  "colours": {
+    "red":      {"hex": "#C8001E", "role": "the brand colour: the tab, kickers, numerals, rules, links, one accent per screen", "print": "close to Pantone 186 C"},
+    "ink":      {"hex": "#121212", "role": "headlines and body text"},
+    "paper":    {"hex": "#FFFFFF", "role": "the ground: pages are white"},
+    "muted":    {"hex": "#5C6470", "role": "body text under headlines, captions, small print"},
+    "line":     {"hex": "#E3E3E3", "role": "hairline rules and dividers"},
+    "chart":    {"hex": "#2E6F8E", "role": "the second data colour in charts (red leads)"},
+    "panel":    {"hex": "#E3ECF0", "role": "a pale panel behind a figure or a summary, sparingly"}
+  },
+  "type": {
+    "mark":     {"family": "PT Serif", "weight": 400, "use": "the Shortlist. tab and S. icon only", "files": "fonts/pt-serif-latin-400-normal.woff2"},
+    "headline": {"family": "Source Serif 4", "weight": 600, "use": "all headlines", "tracking": "-0.01em", "files": "fonts/source-serif-4-latin-600-normal.woff2"},
+    "text":     {"family": "Source Sans 3", "weight": 400, "use": "body text, captions", "files": "fonts/source-sans-3-latin-400-normal.woff2"},
+    "label":    {"family": "Source Sans 3", "weight": 700, "use": "kickers, labels, buttons, numerals in small sizes", "files": "fonts/source-sans-3-latin-700-normal.woff2"},
+    "licence": "All three are SIL Open Font License (free for commercial use); licence texts in fonts/. Also on Google Fonts and @fontsource."
+  },
+  "mark": {
+    "tab":  {"files": "logo/shortlist-tab.svg", "spec": "red #C8001E box; white PT Serif 'Shortlist.' sitting low (baseline at 78% of the height, size 62% of the height); white hairline inset 7% of the height; white banknote guilloche at 78/255 strength; side padding 30% of the height each side of the letters"},
+    "icon": {"files": "logo/shortlist-icon.svg", "small": "logo/shortlist-icon-small.svg (16-48 px: no texture)"},
+    "placement": "hangs from the top edge of a page or slide, left aligned to the text column; never floated in the middle, never rotated, never recoloured except the all-white-on-red rule",
+    "clear_space": "at least half the tab's height on the open sides",
+    "minimum": "tab 72 px wide on screen / 18 mm in print; below that use the S. icon",
+    "rebuild": "python scripts/logo_svg.py (pip install fonttools brotli uharfbuzz cairosvg)"
+  },
+  "texture": {
+    "name": "banknote guilloche",
+    "files": {"on_white": "texture/guilloche-red-on-white.svg", "on_red": "texture/guilloche-white-on-red.svg"},
+    "strength": {"on_red_tab": "78/255 white", "on_white_pages": "34/255 red"},
+    "use": "on the tab and icon always; on white only behind type-only areas (a cover without a photo, the SAVE THIS card, a hero band), faded out at its edges; never behind body text paragraphs or photos"
+  },
+  "frame": {"hairline": "2 px red #C8001E rule inset 28 px on social slides; the tab sits over it"},
+  "photography": "Real places and things first (Desk Library, licensed); AI pictures are realistic editorial scenes, labelled 'AI picture', never of real people, brands or landmarks by name. Photos fade into white behind words; no stock look.",
+  "voice": "Dry, precise, quietly confident. Short sentences, plain English, British spelling. One clear takeaway. No hype, no promises, no exclamation marks; UAE-safe (channels/shortlist/bible.md).",
+  "replaces": "Bodoni Moda + Hanken Grotesk, navy #1E3A8A + gold #E8B04B (still used where not yet moved: reels, static ads, the website until it is redone)"
+}

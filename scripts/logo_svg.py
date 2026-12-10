@@ -2,7 +2,7 @@
 
 Builds the red tab and the S. icon as true vectors: PT Serif letters turned into outlines (shaped with HarfBuzz, so
 kerning is right), the white hairline and the banknote guilloche as exact paths, clipped to the box. Same proportions
-as `pipeline/post_slides.tab()`. Writes SVG, PDF and PNGs to brand/shortlist/logo/.
+as `pipeline/post_slides.tab()`. Writes SVG, PDF and PNGs to brand/shortlist/logo/ and the texture SVGs to brand/shortlist/texture/.
   pip install fonttools brotli uharfbuzz cairosvg && python scripts/logo_svg.py
 """
 from __future__ import annotations
@@ -89,8 +89,18 @@ def svg(text: str, h: float = 300, texture: bool = True, hairline: bool = True) 
             + f'<path transform="translate({dx:.2f} {base:.2f})" d="{d}" fill="#fff"/></svg>')
 
 
+def texture(colour: str, alpha: float, w: int = 1200, h: int = 800) -> str:
+    """The banknote guilloche alone, on a transparent ground, for web and print backgrounds."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice">'
+            f'<path d="{guilloche_paths(w, h, rings=30, scale=1.0)}" fill="none" stroke="{colour}" stroke-opacity="{alpha:.3f}" stroke-width="1"/></svg>')
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
+    tex = OUT.parent / "texture"
+    tex.mkdir(exist_ok=True)
+    (tex / "guilloche-red-on-white.svg").write_text(texture(RED, GUILLOCHE["page"] / 255))
+    (tex / "guilloche-white-on-red.svg").write_text(texture("#FFFFFF", GUILLOCHE["tab"] / 255))
     files = {"shortlist-tab": svg("Shortlist."), "shortlist-icon": svg("S."),
              "shortlist-icon-small": svg("S.", texture=False)}  # 16-48 px: the texture turns to noise, so none
     for name, doc in files.items():
