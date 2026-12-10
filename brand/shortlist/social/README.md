@@ -6,6 +6,8 @@ Every platform crops profile pictures to a circle, so they use the round S. (`..
 | File | Size | Where it goes |
 |---|---|---|
 | `profile-1080.png` | 1080 x 1080 | profile picture: Facebook, Instagram, YouTube, LinkedIn (personal pages don't use it) |
+| `instagram-profile-1080.png` | 1080 x 1080 | Instagram (owner's pick, 11 Dec): flat red, big white S., no ring or texture, so it reads at Instagram's tiny sizes (`../logo/shortlist-icon-round-flat.svg`) |
+| `preview-instagram-options.png` | - | the options the owner chose from |
 | `whatsapp-640.png` | 640 x 640 | WhatsApp Business profile photo |
 | `facebook-cover-1640x624.png` | 1640 x 624 | Facebook Page cover; the words sit in the middle 1190 px that phones show |
 | `youtube-banner-2560x1440.png` | 2560 x 1440 | YouTube banner; everything readable sits in the middle 1546 x 423 that every device shows |
@@ -30,7 +32,7 @@ which permissions each key has, what the profiles show now). Then each change se
 ## By hand (no API, or no key)
 - **Instagram** (@shortlist.consultancy): the Instagram API can post but cannot change the profile picture.
   Open https://www.instagram.com/accounts/edit/ (signed in as @shortlist.consultancy), tap **Change photo** and choose
-  `profile-1080.png`. In the app: Profile, **Edit profile**, **Edit picture or avatar**.
+  `instagram-profile-1080.png`. In the app: Profile, **Edit profile**, **Edit picture or avatar**.
   If Accounts Centre offers to use the same picture on Facebook, either answer is fine (it's the same file).
 - **YouTube**: no YouTube keys are set (YT_* secrets), and the API cannot change a profile picture anyway. Open
   https://studio.youtube.com, **Customisation**, **Branding**: Picture **Change** with `profile-1080.png`,
