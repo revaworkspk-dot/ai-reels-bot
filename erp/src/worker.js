@@ -262,7 +262,8 @@ export default {
       }
 
       const upload = path === "/api/upload" && request.method === "POST";
-      if (request.method !== "GET" && !upload && !isJson) return json({ error: "Send JSON" }, 415);
+      const bare = request.method === "DELETE" && !+(request.headers.get("content-length") || 0) && !request.headers.get("transfer-encoding"); // a Delete button sends no body (10 Dec fix)
+      if (request.method !== "GET" && !upload && !isJson && !bare) return json({ error: "Send JSON" }, 415);
       if (upload && !request.headers.get("x-file-name")) return json({ error: "Send the file name" }, 400); // also stops other sites posting files with a signed-in browser
 
       const agentToken = request.headers.get("x-agent-token");
@@ -273,7 +274,7 @@ export default {
 
       if (upload) return after(await store().call(who, { method: "POST", path, query, ...(await readBody(request)) }, owners));
       let body = {};
-      if (request.method !== "GET") { try { body = await request.json(); } catch { return json({ error: "Send JSON" }, 400); } }
+      if (request.method !== "GET" && !bare) { try { body = await request.json(); } catch { return json({ error: "Send JSON" }, 400); } }
       if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Send a JSON object" }, 400);
       if (path === "/api/assistant" && request.method === "POST") { const out = await store().assistant(who, body, owners); ctx.waitUntil(store().work()); return respond(out); } // anything the chat queued (reading, reminders due now) runs straight after
       const bk = /^\/api\/backups(?:\/(now|drill|restore))?$/.exec(path);

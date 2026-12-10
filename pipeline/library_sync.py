@@ -202,7 +202,12 @@ def handle(p: dict, changes: dict) -> dict:
     need = not p.get("tagged") or (usable and (not p.get("media_url") or (p.get("cutout") and not p.get("cut_url"))))
     path = None
     if need:
-        jpg, w, h = to_jpeg(fetch(p))
+        try:
+            jpg, w, h = to_jpeg(fetch(p))
+        except OSError as e:  # PIL: not a picture it can open (a web page, a damaged or unusual file)
+            if "identify" in str(e) or "truncated" in str(e):
+                raise RuntimeError("The bot could not open this as a photo. Upload the photo file itself (JPG, PNG or WebP), or copy the address of the image, not of its page.") from None
+            raise
         WORK.mkdir(parents=True, exist_ok=True)
         path = WORK / f"{name}.jpg"
         path.write_bytes(jpg)

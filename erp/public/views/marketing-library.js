@@ -102,7 +102,8 @@ async function openPhoto(id) {
       p.media_url && $("a", { href: p.media_url, target: "_blank", rel: "noopener", textContent: "Full photo" }), p.cut_url && $("a", { href: p.cut_url, target: "_blank", rel: "noopener", textContent: "Cut-out" }),
       p.licence_file && $("a", { href: `/api/marketing-library/${p.id}/licence`, target: "_blank", rel: "noopener", textContent: "Licence file" })),
     $("div", { className: "a lib-acts" }, writer() && btn("Change", () => { closeDialog(); change(); }, "ghost small"),
-      boss() && (p.people > 0 || p.logo) && !p.cleared && btn("Confirm it may be used", () => { closeDialog(); clear(); }, "gold small"),
+      boss() && (p.people > 0 || !!p.logo) && !p.cleared && btn("Confirm it may be used", () => { closeDialog(); clear(); }, "gold small"),
+      writer() && !p.cutout && p.status !== "removed" && btn("Make a cut-out", act(async () => { await api("PATCH", `marketing-library/${p.id}`, { cutout: true }); closeDialog(); toast("The bot makes the cut-out in a few minutes."); }), "ghost small"),
       writer() && p.status === "failed" && btn("Try again", act(async () => { await api("POST", `marketing-library/${p.id}/retry`, {}); closeDialog(); }), "ghost small"),
       (boss() || p.added_by === state.me.user.id) && btn("Remove", act(async () => { if (confirm("Remove this photo? It leaves ads and reels on the next sync; reels already published keep it.")) { await api("DELETE", `marketing-library/${p.id}`); closeDialog(); } }), "no small")),
     events.length ? $("details", {}, $("summary", { textContent: "History" }), $("ul", {}, ...events.map((e) => $("li", { textContent: `${when(e.at)} · ${e.actor} · ${e.action}` })))) : null], null, { wide: true });
