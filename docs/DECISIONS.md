@@ -724,5 +724,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `social-brand.yml` (`pipeline/social_brand.py`): `check` is read-only; `facebook_picture`, `facebook_cover` and
     `whatsapp_picture` each run only after the owner's yes on that preview. Instagram (no API for the profile picture),
     YouTube (no keys; no API for the picture) and LinkedIn (no connection) are by hand: steps in the social README.
-    Same day: WhatsApp photo set through the API; Facebook refused (the Page key lacks pages_manage_metadata), so by hand
-    or with a new Page key; shortlist.ae icons live.
+    Same day: WhatsApp photo set through the API; Facebook first refused (the Page key lacked pages_manage_metadata);
+    the owner added the use case and a new never-expiring Page key, then the picture and cover were set through the API;
+    shortlist.ae icons live.
