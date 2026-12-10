@@ -491,3 +491,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     licence "Envato Elements subscription licence" - the **licence code is optional** (owner: Envato keeps it in the
     download history), plus the item page link. Published **unlisted** on the Chrome Web Store (owner's choice);
     hand install meanwhile. Listing: `docs/channels/desk-library-extension.md`.
+141. **A cut-out that is not clean: the owner may use it anyway** (owner, 2026-12-10). The library sync now keeps a
+    turned-down cut-out (rembg's pixel test or Claude's check) at R2 `lib-<id>-cut-try.png` (never in
+    data/library.json). The photo's window in the Desk shows it on a checkerboard with **Use this cut-out anyway** (the
+    next sync puts it in as `lib-<id>-cut.png` without the AI check; ads trust library cut-outs) or **Use the whole photo
+    instead** (no cut-out). Photos checked before this had no kept try: **Show me the cut-out** makes it again.

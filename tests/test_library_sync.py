@@ -129,12 +129,34 @@ def test_cutout_must_pass_the_ai_check(monkeypatch, tmp_path):
     p = {"id": 12, "rev": 1, "rights": "own", "has_file": True, "tagged": True, "usable": True, "ads_ok": True, "cutout": True, "title": "The Gate"}
     changes = {"put": [], "drop": []}
     rep = LS.handle(p, changes)
-    assert put == ["lib-12.jpg"] and rep["cut_url"] is None and "parked car" in rep["error"]
+    assert put == ["lib-12.jpg", "lib-12-cut-try.png"] and rep["cut_url"] is None and "parked car" in rep["error"]
+    assert rep["cut_try_url"].endswith("lib-12-cut-try.png")  # kept for a person to look at (decision 141)
     assert "cut" not in changes["put"][0] and changes["put"][0]["ads_ok"] is True
 
     monkeypatch.setattr(LS, "cut_ok", lambda cut, subject: (True, "the gate alone"))
     rep = LS.handle({**p, "id": 13}, {"put": [], "drop": []})
     assert rep["cut_url"].endswith("lib-13-cut.png") and "error" not in rep
+
+
+def test_cutout_used_anyway_when_a_person_says_so(monkeypatch, tmp_path):
+    from pipeline import real_assets
+    _, put, _ = _fakes(monkeypatch, tmp_path)
+
+    def not_clean(data, out):  # rembg's own test fails: only the tried cut-out is kept
+        Image.new("RGBA", (50, 80), (10, 10, 10, 255)).save(out.with_name(out.name + "_try.png"))
+        p = out.with_name(out.name + "_photo.jpg"); p.write_bytes(data)
+        return p, False
+
+    monkeypatch.setattr(real_assets, "cutout", not_clean)
+    monkeypatch.setattr(LS, "cut_ok", lambda cut, subject: (_ for _ in ()).throw(AssertionError("no AI check after a person chose")))
+    p = {"id": 14, "rev": 2, "rights": "own", "has_file": True, "tagged": True, "usable": True, "ads_ok": True, "cutout": True, "title": "The Gate"}
+    rep = LS.handle(p, {"put": [], "drop": []})
+    assert rep["cut_url"] is None and rep["cut_try_url"].endswith("lib-14-cut-try.png") and "Use it anyway" in rep["error"]
+    put.clear()
+    changes = {"put": [], "drop": []}
+    rep = LS.handle({**p, "media_url": "https://media.reva-works.com/library/shared/photo/lib-14.jpg", "cut_try_url": rep["cut_try_url"], "cut_anyway": True}, changes)
+    assert rep["cut_url"].endswith("lib-14-cut.png") and rep["cut_try_url"] is None and "error" not in rep
+    assert changes["put"][0]["cut"].endswith("lib-14-cut.png")
 
 
 def test_ads_skip_logo_photos_until_confirmed(monkeypatch, tmp_path):

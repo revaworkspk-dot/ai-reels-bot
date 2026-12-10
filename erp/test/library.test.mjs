@@ -146,3 +146,25 @@ test("one licence file covers a batch of photos from one purchase", () => {
   assert.throws(() => call(owner, "POST", "marketing-library", { file_url: "https://x.example/gate4.jpg", rights: "bought", licence: "x", licence_blob_id: photo.id }), /already filed/);
   assert.throws(() => call(owner, "POST", "marketing-library", { blob_id: licence.id, rights: "own" }), /Photos must be|already/);
 });
+
+test("a cut-out the checks turned down: use it anyway, or the whole photo", () => {
+  const { owner, call, hook, upload } = setup();
+  const p = call(owner, "POST", "marketing-library", { entity: "shortlist", blob_id: upload(owner).id, rights: "own", cutout: true }).photo;
+  let q = hook({ op: "pending" }).data.photos[0];
+  hook({ op: "tagged", id: p.id, title: "Gate", people: 0 });
+  assert.throws(() => call(owner, "POST", `marketing-library/${p.id}/cut`, { choice: "anyway" }), /no tried cut-out/);
+  hook({ op: "done", id: p.id, rev: q.rev, media_url: "https://m/lib-1.jpg", cut_try_url: "https://m/lib-1-cut-try.png", in_library: true, error: "The cut-out did not pass the AI check" });
+  let got = call(owner, "GET", `marketing-library/${p.id}`).photo;
+  assert.equal(got.cut_try_url, "https://m/lib-1-cut-try.png"); assert.equal(got.cut_url, null); assert.match(got.error, /AI check/);
+  got = call(owner, "POST", `marketing-library/${p.id}/cut`, { choice: "anyway" }).photo;
+  assert.equal(got.cut_choice, "anyway"); assert.equal(got.error, null);
+  q = hook({ op: "pending" }).data.photos[0];
+  assert.equal(q.cut_anyway, true); assert.equal(q.cut_try_url, "https://m/lib-1-cut-try.png");
+  hook({ op: "done", id: p.id, rev: q.rev, cut_url: "https://m/lib-1-cut.png", cut_try_url: null, in_library: true });
+  got = call(owner, "GET", `marketing-library/${p.id}`).photo;
+  assert.equal(got.cut_url, "https://m/lib-1-cut.png"); assert.equal(got.cut_try_url, null);
+  // the other way: no cut-out, the whole photo
+  got = call(owner, "POST", `marketing-library/${p.id}/cut`, { choice: "whole" }).photo;
+  assert.equal(got.cutout, 0); assert.equal(got.cut_choice, null);
+  assert.equal(hook({ op: "pending" }).data.photos[0].cutout, false);
+});

@@ -226,18 +226,33 @@ def handle(p: dict, changes: dict) -> dict:
         if not report["media_url"]:
             raise RuntimeError("upload to the media store failed")
     note = None
+    if not p.get("cutout") and p.get("cut_try_url"):  # "use the whole photo": the tried cut-out goes
+        r2_rm([f"{name}-cut-try.png"])
+        report["cut_try_url"] = None
     if p.get("cutout") and not p.get("cut_url") and path is not None:
         from pipeline.real_assets import cutout
         cut, clean = cutout(path.read_bytes(), WORK / f"{name}-cut")
-        if clean:  # Claude looks at the finished cut-out: the subject alone, whole, clean edges
+        tried = cut if clean else WORK / f"{name}-cut_try.png"
+        anyway = bool(p.get("cut_anyway")) and tried.exists()  # a person looked at the tried cut-out and chose it (decision 141)
+        if clean and not anyway:  # Claude looks at the finished cut-out: the subject alone, whole, clean edges
             clean, what = cut_ok(cut, p.get("title") or p.get("about") or "the main subject")
             print(f"  photo {pid}: cut-out {'passed' if clean else 'rejected'} by the AI check")
             if not clean:
-                note = f"The cut-out did not pass the AI check ({what}). Try a photo where the subject stands clear of its surroundings."
-        if clean:
+                note = f"The cut-out did not pass the AI check ({what}). Use it anyway, use the whole photo, or try a photo where the subject stands clear."
+        if anyway:
+            print(f"  photo {pid}: cut-out used as it is (a person chose it)")
+            report["cut_url"] = r2_put(tried.rename(WORK / f"{name}-cut.png"))
+            report["cut_try_url"] = None
+            r2_rm([f"{name}-cut-try.png"])
+        elif clean:
             report["cut_url"] = r2_put(cut.rename(WORK / f"{name}-cut.png"))
-        elif not note:
-            note = "The cut-out was not clean (the subject does not stand out from its background). Try a photo with a plainer background."
+            if p.get("cut_try_url"):
+                r2_rm([f"{name}-cut-try.png"])
+                report["cut_try_url"] = None
+        else:
+            note = note or "The cut-out was not clean (the subject does not stand out from its background). Use it anyway, use the whole photo, or try a photo with a plainer background."
+            if tried.exists():  # kept for a person to look at; never in data/library.json
+                report["cut_try_url"] = r2_put(tried.rename(WORK / f"{name}-cut-try.png"))
     changes["put"].append(entry(p, f"{PREFIX}/{name}-cut.png" if report["cut_url"] else None))
     return {**report, "in_library": True, **({"error": note} if note else {})}
 

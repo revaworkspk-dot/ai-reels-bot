@@ -4,7 +4,7 @@
 // and is ticked off when the bot reports it published. Sending is the kernel outbox's job (src/connectors.js).
 import { STUDIO_SCHEMA, take, listReels, oneReel, perform, proposal as studioProposal, scoutPlan } from "./marketing-studio.js";
 import { ADS_SCHEMA, ADS_TABLES, adsConf, takeAds, linkCampaign, adsReport, adsGuard, adsTiles } from "./marketing-ads.js";
-import { LIBRARY_SCHEMA, LIBRARY_TABLES, libraryRoute, libraryHook } from "./marketing-library.js";
+import { LIBRARY_SCHEMA, LIBRARY_TABLES, LIBRARY_COLUMNS, libraryRoute, libraryHook } from "./marketing-library.js";
 const PLATFORMS = ["instagram", "facebook", "linkedin", "tiktok", "youtube", "whatsapp"];
 const KINDS = ["reel", "carousel", "image", "text"], POST_KINDS = KINDS.filter((k) => k !== "reel"); // reels come from the Studio
 const STATUSES = ["idea", "draft", "approved", "scheduled", "posted", "failed"];
@@ -466,4 +466,5 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
   },
   hooks: { reels: (kit, body) => take(kit, body, conf), ads: (kit, body) => takeAds(kit, body, conf), library: libraryHook },
   exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts", "mkt_reels", "mkt_reel_cards", ...ADS_TABLES, ...LIBRARY_TABLES],
+  columns: LIBRARY_COLUMNS, // 10 Dec: the tried cut-out and the person's call on it
 };

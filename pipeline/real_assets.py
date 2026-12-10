@@ -593,7 +593,8 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
 
 # ---------------------------------------------------------------- real photos + cut-outs
 def cutout(data: bytes, out: Path, model: str = "isnet-general-use") -> tuple[Path, bool]:
-    """Remove the background. Returns (path, clean). Not clean -> caller shows it as a polaroid instead."""
+    """Remove the background. Returns (path, clean). Not clean -> caller shows it as a polaroid instead.
+    A cut-out that is not clean is still kept beside it as <out>_try.png, for a person who may want it anyway (decision 141)."""
     from PIL import Image
     from rembg import new_session, remove
     try:
@@ -605,13 +606,15 @@ def cutout(data: bytes, out: Path, model: str = "isnet-general-use") -> tuple[Pa
         solid = sum(hist[200:]) / total
         partial = sum(hist[30:200]) / total
         clean = 0.06 <= solid <= 0.85 and partial < 0.12  # enough subject, not mostly fringe
+        bbox = alpha.point(lambda v: 255 if v > 30 else 0).getbbox()
+        if bbox:
+            im = im.crop(bbox)
         if clean:
-            bbox = alpha.point(lambda v: 255 if v > 30 else 0).getbbox()
-            if bbox:
-                im = im.crop(bbox)
             p = out.with_suffix(".png")
             im.save(p)
             return p, True
+        if bbox:
+            im.save(out.with_name(out.name + "_try.png"))
     except Exception as e:  # noqa: BLE001
         print(f"cutout failed: {e}")
     p = save_image(data, out.with_name(out.name + "_photo"), 300)

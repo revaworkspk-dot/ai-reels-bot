@@ -70,6 +70,18 @@ function findPhotos(initial = "") {
   if (initial) go();
 }
 
+/** A cut-out the checks turned down: show it, and let a person use it anyway or use the whole photo (owner, 10 Dec). */
+function cutCall(p) {
+  if (!p.cutout || p.cut_url || !(p.error || p.cut_try_url)) return p.cut_url && p.cut_choice === "anyway" ? note("This cut-out is used because someone chose \"Use it anyway\".") : null;
+  const call = (choice) => act(async () => { await api("POST", `marketing-library/${p.id}/cut`, { choice }); closeDialog(); toast(choice === "anyway" ? "The bot uses this cut-out on its next run." : "The whole photo is used. No cut-out."); });
+  if (p.cut_choice === "anyway") return note("You chose to use the tried cut-out. The bot puts it in on its next run (a few minutes).");
+  return $("div", { className: "lib-try" }, $("b", { textContent: "The cut-out was not clean" }),
+    p.cut_try_url ? $("div", { className: "lib-try-img" }, img(p.cut_try_url, "Tried cut-out")) : note("The tried cut-out was not kept (photos checked before 10 Dec). Press \"Show me the cut-out\" and the bot makes it again for you to look at."),
+    writer() ? $("div", { className: "a lib-acts" }, p.cut_try_url ? btn("Use this cut-out anyway", call("anyway"), "gold small")
+      : btn("Show me the cut-out", act(async () => { await api("POST", `marketing-library/${p.id}/retry`, {}); closeDialog(); toast("The bot makes the cut-out again in a few minutes. Open the photo then."); }), "gold small"),
+      btn("Use the whole photo instead", call("whole"), "ghost small")) : null);
+}
+
 async function openPhoto(id) {
   const { photo: p, events } = await api("GET", `marketing-library/${id}`);
   const change = () => { const r = rightsForm(p), title = $("input", { value: p.title || "" }), tags = $("input", { value: (p.tags || []).join(", ") }), notes = $("textarea", { rows: 3, value: p.notes || "" });
@@ -81,7 +93,7 @@ async function openPhoto(id) {
       $("label", { className: "check" }, ok, p.people > 0 ? "I have their consent, or no one is recognisable at the size we use it" : "We may show this logo in ads: it is not an endorsement claim")],
     async () => { if (!ok.checked) throw new Error("Tick the box to confirm"); await api("POST", `marketing-library/${p.id}/clear`, { confirm: true }); }, { save: "Confirm" }); };
   dialog(p.title || "Photo", [$("div", { className: "lib-big" }, img(p.view, p.title || "")),
-    state_(p), p.blockers.length ? $("ul", { className: "lib-why" }, ...p.blockers.map((b) => $("li", { textContent: b }))) : null, p.error && note(`The bot: ${p.error}`),
+    state_(p), cutCall(p), p.blockers.length ? $("ul", { className: "lib-why" }, ...p.blockers.map((b) => $("li", { textContent: b }))) : null, p.error && note(`The bot: ${p.error}`),
     facts([["Whose", tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights])], ["Licence", p.licence], ["Credit", p.credit], ["Added for", ENTITY[p.entity]], ["What the AI sees", p.about],
       ["Search words", (p.tags || []).join(", ")], ["Notes", p.notes], ["People", p.people == null ? "not checked yet" : String(p.people)], ["Logo as the subject", p.logo ? "yes" : null],
       ["Confirmed by", p.cleared ? "an owner or manager" : null], ["Size", p.width ? `${p.width} × ${p.height}` : null], ["Found via", label(p.source || "")], ["Added", `${when(p.created_at)}${p.added_by_name ? ` by ${p.added_by_name}` : ""}`],
@@ -108,6 +120,6 @@ export async function libraryTab({ params }) {
     r.waiting ? note(`${r.waiting} photo(s) waiting for the bot (tagging, cut-outs, sharing). It takes a few minutes; open the page again to see them.`) : null,
     r.photos.length ? $("div", { className: "lib-grid" }, ...r.photos.map((p) => { const card = $("button", { type: "button", className: "mk-shot lib-card", onclick: () => openPhoto(p.id).catch(fail) },
       img(p.view, p.title || ""), $("span", { className: "lib-cap" }, $("b", { textContent: p.title || "Untitled" }), $("span", {}, tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights]), " ", state_(p), state.me.entities.length > 1 && !state.entity ? [" ", etag(p.entity)] : null),
-        p.cut_url ? $("small", { textContent: "Cut-out ready" }) : p.cutout && p.error && p.status === "ready" ? $("small", { className: "lib-bad", textContent: "Cut-out did not work: open for why" }) : p.cutout ? $("small", { textContent: "Cut-out asked for" }) : null)); return card; }))
+        p.cut_url ? $("small", { textContent: "Cut-out ready" }) : p.cutout && p.cut_choice === "anyway" ? $("small", { textContent: "Cut-out: used anyway, on the next run" }) : p.cutout && p.error && p.status === "ready" ? $("small", { className: "lib-bad", textContent: "Cut-out not clean: open to use it anyway" }) : p.cutout ? $("small", { textContent: "Cut-out asked for" }) : null)); return card; }))
       : note(qs ? "Nothing matches." : "No photos yet. Add your own photos, paste a link, or use Find photos to search free photos whose licence allows ads.")];
 }

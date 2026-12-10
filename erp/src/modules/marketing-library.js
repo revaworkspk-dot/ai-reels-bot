@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS mkt_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, ent
   sync INTEGER NOT NULL DEFAULT 1, rev INTEGER NOT NULL DEFAULT 1, error TEXT, added_by INTEGER, synced_at TEXT, created_at TEXT, updated_at TEXT);
 CREATE INDEX IF NOT EXISTS mkt_photos_sync ON mkt_photos (sync, id);`;
 export const LIBRARY_TABLES = ["mkt_photos"];
+/** 10 Dec: a cut-out the checks turned down is kept to look at (cut_try_url); a person may say "use it anyway" (cut_choice = 'anyway'). */
+export const LIBRARY_COLUMNS = { mkt_photos: { cut_try_url: "TEXT", cut_choice: "TEXT" } };
 
 const raw = (kit, id) => kit.sql.all(`SELECT * FROM mkt_photos WHERE id = ? AND entity IN (${marks(kit.mine)})`, +id, ...kit.mine)[0] || kit.fail(404, "That photo is not in the library");
 const shape = (kit, p) => ({ ...p, tags: kit.parse(p.tags, []) || [], has_file: !!p.blob_id, blob_id: undefined, licence_file: !!p.licence_blob_id, licence_blob_id: undefined,
@@ -140,6 +142,7 @@ export function libraryRoute(kit, req) {
   if (req.m === "PATCH" && req.id) {
     kit.canWrite(); const p = raw(kit, req.id); if (p.status === "removed") kit.fail(409, "That photo was removed");
     const row = fields(kit, b, p);
+    if (row.cutout === 0) Object.assign(row, { cut_choice: null });
     if (row.rights && row.rights !== p.rights && p.cleared) Object.assign(row, { cleared: 0, cleared_by: null }); // a new rights answer needs a fresh confirmation
     if (Object.keys(row).length) touch(kit, p, row, "update");
     return kit.ok({ photo: shape(kit, raw(kit, p.id)) });
@@ -149,6 +152,15 @@ export function libraryRoute(kit, req) {
     if (!(p.people > 0 || p.logo)) kit.fail(409, "Nothing to confirm on this photo");
     if (b.confirm !== true) kit.fail(400, "Tick the confirmation");
     touch(kit, p, { cleared: 1, cleared_by: kit.user.id }, "clear");
+    return kit.ok({ photo: shape(kit, raw(kit, p.id)) });
+  }
+  if (req.m === "POST" && req.id && req.sub === "cut") { // a cut-out the checks turned down: use it anyway, or use the whole photo (no cut-out)
+    kit.canWrite(); const p = raw(kit, req.id); if (p.status === "removed") kit.fail(409, "That photo was removed");
+    if (b.choice === "anyway") {
+      if (!p.cut_try_url) kit.fail(409, "There is no tried cut-out to use yet");
+      touch(kit, p, { cut_choice: "anyway", error: null }, "cut-anyway");
+    } else if (b.choice === "whole") touch(kit, p, { cutout: 0, cut_choice: null, error: null }, "cut-whole");
+    else kit.fail(400, "Choose: anyway or whole");
     return kit.ok({ photo: shape(kit, raw(kit, p.id)) });
   }
   if (req.m === "POST" && req.id && req.sub === "retry") { kit.canWrite(); const p = raw(kit, req.id); touch(kit, p, { status: p.status === "failed" ? "new" : p.status, error: null }, "retry"); return kit.ok({ photo: shape(kit, raw(kit, p.id)) }); }
@@ -163,7 +175,7 @@ export function libraryRoute(kit, req) {
 // ---------- the sync bot (POST /hooks/library, GitHub's signed identity) ----------
 const forBot = (kit, p) => ({ id: p.id, rev: p.rev, entity: p.entity, title: p.title, tags: kit.parse(p.tags, []) || [], about: p.about, notes: p.notes, rights: p.rights, licence: p.licence,
   credit: p.credit, page_url: p.page_url, file_url: p.file_url, has_file: !!p.blob_id, cutout: !!p.cutout, tagged: p.people != null, status: p.status, removed: p.status === "removed",
-  usable: usable(p), ads_ok: adsOk(p), media_url: p.media_url, cut_url: p.cut_url, in_library: !!p.in_library });
+  usable: usable(p), ads_ok: adsOk(p), media_url: p.media_url, cut_url: p.cut_url, cut_try_url: p.cut_try_url, cut_anyway: p.cut_choice === "anyway", in_library: !!p.in_library });
 
 export function libraryHook(kit, body) {
   const op = body.op, p = body.id != null ? kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", +body.id)[0] : null;
@@ -181,9 +193,10 @@ export function libraryHook(kit, body) {
   }
   if (op === "done") {
     const ok = body.ok !== false, current = +body.rev === p.rev;
-    kit.sql.run("UPDATE mkt_photos SET status = ?, error = ?, media_url = ?, cut_url = ?, in_library = ?, sync = ?, synced_at = ?, updated_at = ? WHERE id = ?",
+    kit.sql.run("UPDATE mkt_photos SET status = ?, error = ?, media_url = ?, cut_url = ?, cut_try_url = ?, in_library = ?, sync = ?, synced_at = ?, updated_at = ? WHERE id = ?",
       p.status === "removed" ? "removed" : ok ? "ready" : "failed", clip(body.error, 300) || (ok ? null : "The bot could not use this photo"),
-      body.media_url === undefined ? p.media_url : clip(body.media_url, 300), body.cut_url === undefined ? p.cut_url : clip(body.cut_url, 300), body.in_library ? 1 : 0,
+      body.media_url === undefined ? p.media_url : clip(body.media_url, 300), body.cut_url === undefined ? p.cut_url : clip(body.cut_url, 300),
+      body.cut_try_url === undefined ? p.cut_try_url : clip(body.cut_try_url, 300), body.in_library ? 1 : 0,
       current ? 0 : 1, now, now, p.id);
     if (!current) wake(kit, p.entity, p.id); // changed while the bot worked: once more
     return { ok: true, again: !current };
