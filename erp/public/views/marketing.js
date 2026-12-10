@@ -39,21 +39,18 @@ function envatoFind(p, n) {
     async (v) => { await api("POST", "marketing-library", { op: "want", subject: v.subject, purpose: `Carousel slide ${n} of "${p.title}": ${sl.headline || ""}`.slice(0, 300), via: "slides", entity: p.entity });
       toast("Asked. The bot's Envato picks show in Marketing, Library, Photos to download, in a few minutes."); }, { save: "Find" });
 }
-/** Make the slides: Library photos that Claude agrees fit; an owner or manager can let every other slide (not the SAVE THIS card) get an AI picture. */
+/** Make the slides: Library photos that Claude agrees fit; for an owner or manager every other slide (not the SAVE THIS card)
+ *  gets an AI picture, with no credit prompt (owner, 10 Dec: "lets not cap the spend here"). Staff: Library photos only. */
 function makeSlides(p) {
-  const go = (body) => api("POST", `posts/${p.id}/slides`, body).then(() => { toast(body.ai ? "The slides are being made: Library photos that fit, AI pictures for the rest. They show here in 3 to 10 minutes." : "The slides are being made from the Library photos that fit: they show here in 2 to 5 minutes."); state.refresh(); }).catch(fail);
-  const n = (p.slides || []).length - 1; if (!boss() || n < 1) return go({});
-  const box = $("input", { type: "checkbox", checked: true });
-  dialog("Make the slides", [note(`Each slide gets a Library photo only if Claude agrees it fits that slide. ${n} slide(s) can get an AI picture instead (realistic editorial style, checked by Claude, labelled "AI picture"). AI pictures already made for this channel are reused for free. The SAVE THIS card stays type only.`),
-    $("label", { className: "check" }, box, `AI pictures where no Library photo fits: at most about ${n * AI_CREDITS} ElevenLabs credits (${AI_CREDITS} each, twice that for a picture Claude sends back)`)],
-    async () => go(box.checked ? { ai: Array.from({ length: n }, (_, i) => i + 1), credits_ok: true } : {}), { save: "Make the slides" });
+  const n = (p.slides || []).length - 1, ai = boss() && n >= 1;
+  return api("POST", `posts/${p.id}/slides`, ai ? { ai: Array.from({ length: n }, (_, i) => i + 1), credits_ok: true } : {})
+    .then(() => { toast(ai ? "The slides are being made: Library photos that fit, AI pictures for the rest. They show here in 2 to 4 minutes." : "The slides are being made from the Library photos that fit: they show here in 2 to 4 minutes."); state.refresh(); }).catch(fail);
 }
 function aiPictures(p) {
   const boxes = noPhoto(p).map((r) => $("label", { className: "check" }, $("input", { type: "checkbox", value: String(r.n) }), `Slide ${r.n}: ${p.slides[r.n - 1]?.headline || ""}${r.want ? ` (${r.want})` : ""}`));
-  dialog("AI pictures for slides without a photo", [note(`For an idea only (a deadline, paperwork, growth): never for a real place, brand or person. Those get a real photo: use Envato find. Each picture costs about ${AI_CREDITS} ElevenLabs credits (twice that if Claude finds the first one faulty and it is made again). Claude checks each picture; the slide says "AI picture". A picture already made for this channel is reused for free when it fits.`), ...boxes],
+  dialog("AI pictures for slides without a photo", [note(`For an idea only (a deadline, paperwork, growth): never for a real place, brand or person. Those get a real photo: use Envato find. Each picture uses ElevenLabs credits (about ${AI_CREDITS}). Claude checks each picture; the slide says "AI picture". A picture already made for this channel is reused for free when it fits.`), ...boxes],
     async () => { const ai = boxes.map((b) => b.firstChild).filter((i) => i.checked).map((i) => +i.value);
       if (!ai.length) throw new Error("Tick at least one slide");
-      if (!confirm(`Spend about ${ai.length * AI_CREDITS} to ${ai.length * AI_CREDITS * 2} ElevenLabs credits on ${ai.length} AI picture(s)?`)) return;
       await api("POST", `posts/${p.id}/slides`, { ai, credits_ok: true }); toast("The slides are being made with the AI pictures: they show here in 3 to 8 minutes."); state.refresh(); }, { save: "Make them" });
 }
 const KIND = { "content.draft": "writing this post", "content.repurpose": "reworking this post for other channels" };

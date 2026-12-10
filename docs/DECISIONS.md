@@ -585,3 +585,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     but the SAVE THIS card may then fall back to an AI picture. Claude writes each picture as one literal, realistic
     Gulf scene (no text, logos, named landmarks or real people). Staff still make Library-only slides. The photo checks
     run for all slides at once and up to 4 AI pictures are made at once (owner asked for speed): about 2-3 minutes.
+    **No credit prompt** (owner, 10 Dec, "lets not cap the spend here"): an owner's or manager's Make the slides goes
+    straight to Library-photos-that-fit plus AI pictures for the rest; staff taps stay Library-only.
