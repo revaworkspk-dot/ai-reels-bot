@@ -481,3 +481,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     block it everywhere. (2) Claude now looks at every finished cut-out (`vision.check_cutout`: the subject alone,
     whole, clean edges) in the library sync and in ad_make. Optional paid "Polish with AI" for photos we have rights to
     was offered, not asked for yet.
+140. **Envato Elements photos: found by search, downloaded by a person, sent by the "Desk Library" extension** (owner,
+    2026-12-10). The company has an Envato Elements subscription (Core). The Envato API (build.envato.com) covers the
+    Market stores only, not Elements; Elements has no public download API and its terms do not allow bots, so the bot
+    never downloads from Envato. Agreed instead: (1) `pipeline/envato_find.py` asks Brave Search (not Envato) for Elements
+    item pages, photos only (test run 10 Dec: 79 items for 4 subjects, all with thumbnails; the DIFC Gate itself not
+    found); next step "Photos to download" cards with Claude's picks. (2) A Chrome extension (`extension/desk-library/`):
+    Envato downloads go to Downloads > Desk Library and a window sends them to the Desk Library as rights Bought,
+    licence "Envato Elements subscription licence" - the **licence code is optional** (owner: Envato keeps it in the
+    download history), plus the item page link. Published **unlisted** on the Chrome Web Store (owner's choice);
+    hand install meanwhile. Listing: `docs/channels/desk-library-extension.md`.

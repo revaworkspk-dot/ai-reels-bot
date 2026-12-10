@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Send to the Desk Library</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+  <h1>Send to the Desk Library <small>Envato</small></h1>
+  <p class="muted" id="file">Reading the download...</p>
+  <div class="preview" id="preview"></div>
+  <div id="manual" hidden>
+    <label>Choose the photo yourself<small>The download could not be read again. Pick it from Downloads › Desk Library.</small>
+      <input type="file" id="pick" accept="image/jpeg,image/png,image/webp,.zip" multiple></label>
+  </div>
+  <label>Title<input type="text" id="title" placeholder="The AI names it otherwise"></label>
+  <label>Search words<small>Comma between words. The AI adds more.</small><input type="text" id="tags" placeholder="e.g. difc, gate, skyline"></label>
+  <label>Licence code (optional)<small>Envato keeps it in your download history. Add it now or later in the Desk.</small><input type="text" id="code" placeholder="e.g. UF7BGERAVH"></label>
+  <label>Project name on Envato (optional)<input type="text" id="project" placeholder="e.g. Shortlist reels and ads"></label>
+  <label id="entWrap" hidden>Added for<select id="entity"></select></label>
+  <label class="check"><input type="checkbox" id="cutout"> Make a cut-out (the subject without its background)</label>
+  <button id="send" disabled>Send to the Desk</button>
+  <button class="ghost" id="skip">Not this one</button>
+  <div class="msg" id="msg" hidden></div>
+</main><script type="module" src="send.js"></script></body>
+</html>

@@ -15,6 +15,8 @@ from urllib.parse import urlparse
 import requests
 
 API = "https://api.search.brave.com/res/v1"
+NOT_PHOTO = re.compile(r"stock footage|motion graphics?|footage|video|timelapse|time lapse|\b4k\b|illustrations?|illustrator|"
+                       r"photoshop|template|vector|3d render|animated|after effects|premiere|mockup", re.I)  # Elements sells more than photos
 ITEM = re.compile(r"^/(?:[a-z]{2}(?:-[a-z]{2})?/)?(?:photos/)?[a-z0-9-]+-([A-Z0-9]{6,})/?$")  # item pages end in an ID
 
 
@@ -41,7 +43,7 @@ def _brave(kind: str, q: str, count: int) -> list[dict]:
 
 def find(subject: str, count: int = 20) -> list[dict]:
     """Elements item pages for a subject, newest search first, one entry per item."""
-    q = f"{subject} site:elements.envato.com"
+    q = f"{subject} photo site:elements.envato.com"
     seen: dict[str, dict] = {}
     for kind in ("web", "images"):
         for it in _brave(kind, q, count):
@@ -51,6 +53,8 @@ def find(subject: str, count: int = 20) -> list[dict]:
                 continue
             thumb = (it.get("thumbnail") or {}).get("src") or (it.get("properties") or {}).get("url") or ""
             title = re.sub(r"\s*[-|]\s*Envato( Elements)?\s*$", "", it.get("title") or "").strip()
+            if NOT_PHOTO.search(title) or NOT_PHOTO.search(page):
+                continue
             seen[iid] = {"id": iid, "page": page.split("?")[0], "title": title, "thumb": thumb, "via": kind}
     return list(seen.values())
 
