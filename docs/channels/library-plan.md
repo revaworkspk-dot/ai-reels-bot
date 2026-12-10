@@ -13,6 +13,7 @@ the light rights rule, library photos feed the reels too, AI tagging. Decision 1
 - **AI tagging**: Claude (Max subscription, no credits) gives every photo a title, search words and one line saying
   what is in it, counts identifiable people and notes when a logo is the main subject.
 - **Cut-outs on request**: tick "Make a cut-out" and the bot cuts the subject from its background (rembg, free).
+  Claude then looks at the finished cut-out and rejects it unless it is the subject alone, whole, with clean edges.
 - **Reuse**: usable photos go into the shared reel library (`data/library.json`, files in R2
   `library/shared/photo/lib-<id>.jpg`, cut-outs `lib-<id>-cut.png`). The reels find them by their words and use them
   as often as they fit (decision 137). Static ads (`pipeline/ad_make.py`) try library photos and cut-outs first.
@@ -30,8 +31,9 @@ One tap when a photo is added:
 - **People**: when the AI sees an identifiable person (UAE privacy law), the photo stays out of ads and reels until an
   owner or manager confirms "I have their consent / the person is not identifiable". Found photos of public scenes
   are treated the same way.
-- **Logos**: a photo whose main subject is an authority's logo (DIFC, ADGM, a ministry) is flagged; it can read as an
-  endorsement, so it stays out until someone confirms.
+- **Logos** (decision 139): a photo whose main subject is a logo is flagged. Reels and normal posts may use it at once
+  (editorial use); it stays out of ads and boosted posts until an owner or manager confirms (it can read as an
+  endorsement).
 - A "Source unknown" photo is never uploaded to the public media bucket.
 
 ## How it runs

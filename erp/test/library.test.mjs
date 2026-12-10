@@ -114,3 +114,22 @@ test("Find: Commons and Openverse, ad-safe licences only, one source failing doe
   const shown = call(owner, "POST", "marketing-library", { op: "found", ...r });
   assert.equal(shown.results[0].have, true);
 });
+
+test("a logo as the main subject: reels and posts at once, ads only once an owner or manager confirms (owner, 10 Dec)", () => {
+  const { owner, call, hook } = setup();
+  const p = call(owner, "POST", "marketing-library", { file_url: "https://x.example/difc-sign.jpg", rights: "own" }).photo;
+  const t = hook({ op: "tagged", id: p.id, title: "DIFC sign", tags: ["difc"], people: 0, logo: true }).data;
+  assert.equal(t.usable, true); assert.equal(t.ads_ok, false); assert.equal(t.photo.ads_ok, false);
+  assert.match(t.blockers.join(), /out of ads/);
+  let got = call(owner, "GET", `marketing-library/${p.id}`).photo;
+  assert.equal(got.usable, true); assert.equal(got.ads_ok, false);
+  assert.equal(call(owner, "GET", "marketing-library", undefined, { show: "ads" }).photos.length, 0);
+  assert.equal(call(owner, "GET", "marketing-library", undefined, { show: "usable" }).photos.length, 1);
+  call(owner, "POST", `marketing-library/${p.id}/clear`, { confirm: true });
+  got = call(owner, "GET", `marketing-library/${p.id}`).photo;
+  assert.equal(got.ads_ok, true); assert.equal(got.sync, 1, "the bot rewrites its entry for the ads");
+  // people stay blocked everywhere until confirmed
+  const q = call(owner, "POST", "marketing-library", { file_url: "https://x.example/crowd.jpg", rights: "own" }).photo;
+  const u = hook({ op: "tagged", id: q.id, title: "Crowd", tags: [], people: 4, logo: true }).data;
+  assert.equal(u.usable, false); assert.equal(u.ads_ok, false);
+});

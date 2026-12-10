@@ -105,6 +105,8 @@ def library(query: str) -> list[dict]:
     for a in SL.find("photo", query, limit=8):
         if not str(a.get("id", "")).startswith("lib-"):
             continue  # other shared photos were found for reels (official sites): not licensed for ads
+        if a.get("ads_ok") is False:
+            continue  # a logo as the main subject: reels and posts only until an owner or manager confirms
         out.append({"title": a["id"], "url": f"{SL.MEDIA}/{a['path']}", "page": a.get("page", ""), "licence": a.get("licence") or a.get("rights", ""),
                     "artist": "", "via": "library", "credit": a.get("source", ""), "cut": f"{SL.MEDIA}/{a['cut']}" if a.get("cut") else ""})
     return out
@@ -195,6 +197,13 @@ def cutouts(s: dict, out: Path) -> list[dict]:
                 p.write_bytes(ready.content)
             else:
                 p, clean = cutout(r.content, out / f"cut{k}")
+            if clean and not c.get("cut"):  # the library's cut-outs were checked when they were made
+                try:
+                    from pipeline import vision
+                    clean, what = vision.check_cutout(p, spec_c["query"])
+                    print(f"[ad] photo {k}: AI cut-out check {'OK' if clean else 'REJECTED'} - {what}")
+                except Exception as e:  # noqa: BLE001
+                    print(f"[ad] photo {k}: AI cut-out check unavailable ({type(e).__name__})")
             print(f"[ad] photo {k}: cut-out {'clean' if clean else 'NOT clean - skipped'}")
             if not clean:
                 continue

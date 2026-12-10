@@ -84,6 +84,41 @@ def check_photo(path: Path, query: str, line: str = "") -> tuple[bool, str]:
     return bool(out.get("ok")), str(out.get("what", ""))[:100]
 
 
+CUTOUT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "ok": {"type": "boolean", "description": "true only if the cut-out is the subject alone, whole, with clean edges"},
+        "what": {"type": "string", "description": "what is in the cut-out, and what is wrong with it if anything, max 14 words"},
+    },
+    "required": ["ok", "what"],
+}
+
+
+def check_cutout(path: Path, subject: str) -> tuple[bool, str]:
+    """(ok, what): is this cut-out (background removed) ONLY the subject, whole, with clean edges? The cut-out is put on a
+    flat grey so leftover background, people or cars stand out. Raises if the checker is unavailable."""
+    from PIL import Image
+    path = Path(path).resolve()
+    cut = Image.open(path).convert("RGBA")
+    board = Image.new("RGB", cut.size, (128, 128, 128))
+    board.paste(cut, mask=cut.getchannel("A"))
+    k = min(1.0, 1600 / max(board.size))
+    view = path.with_name(path.stem + "_check.jpg")
+    board.resize((max(1, round(board.width * k)), max(1, round(board.height * k)))).save(view, quality=90)
+    task = (f"Image file: {view}\n\nThis is a cut-out: the background of a photo was removed and the result was put on flat "
+            f"grey. It should show ONLY '{subject[:200]}' and will be placed on an ad or a video by itself.\n"
+            "Answer ok=false if ANY of these is true:\n"
+            "- other things are still attached: people, cars, trees, street furniture, other buildings, chunks of sky, "
+            "ground or the original background;\n"
+            "- the subject is cut off: part of it is missing, chopped by the photo's edge or eaten into by the removal;\n"
+            "- the edges are ragged, blotchy or have a visible halo or fringe;\n"
+            "- it is not clearly the subject named above.\n"
+            "Otherwise ok=true. A building's own base, steps or a small plinth belonging to it is fine.")
+    out = run_agent("checker", task, CUTOUT_SCHEMA, tools="Read", timeout=240, system=SYSTEM,
+                    add_dirs=(str(view.parent),), max_turns=4)
+    return bool(out.get("ok")), str(out.get("what", ""))[:120]
+
+
 def check_reuse(path: Path, line: str, made_for: str) -> tuple[bool, str]:
     """(ok, what): can this library picture (made for another reel) be the visual for this spoken line?"""
     path = Path(path).resolve()

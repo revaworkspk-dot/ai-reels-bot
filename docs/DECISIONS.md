@@ -470,3 +470,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     unknown" is blocked from ads and reels (kept in the Desk for mock-ups, never uploaded to the public bucket).
     Identifiable people (UAE privacy law) or an authority's logo as the main subject keep a photo out until an owner
     or manager confirms. Plan: `docs/channels/library-plan.md`.
+139. **Logos: editorial yes, ads only once confirmed; cut-outs checked by Claude** (owner, 2026-12-10). The owner asked
+    whether the AI could "slightly regenerate" sourced photos through ElevenLabs so copyright and logos stop mattering:
+    advised against and not built (a regenerated copy of someone's photo is still a derivative work, near-copies are
+    still matched by agency bots, the image services' terms need rights to the reference, and a logo is a trademark
+    whoever draws it). Agreed instead: (1) logos stay in normal posts and reels when the post is about that company or
+    authority (editorial; real current logo, unchanged; never implying partnership; no UAE state emblems; a post with an
+    authority's logo is not boosted - boosting makes it an ad). In the Library a logo as the main subject now keeps a
+    photo out of ads only (`ads_ok` in data/library.json) until an owner or manager confirms; recognisable people still
+    block it everywhere. (2) Claude now looks at every finished cut-out (`vision.check_cutout`: the subject alone,
+    whole, clean edges) in the library sync and in ad_make. Optional paid "Polish with AI" for photos we have rights to
+    was offered, not asked for yet.

@@ -104,7 +104,7 @@ def test_ads_use_only_desk_library_photos(monkeypatch, tmp_path):
     from pipeline import ad_make
     from pipeline import shared_library as SL
     idx = tmp_path / "library.json"
-    lib = LS.entry({"id": 4, "rights": "free", "licence": "CC BY 4.0", "credit": "Jane", "title": "DIFC Gate", "tags": ["difc", "gate"], "about": ""}, "library/shared/photo/lib-4-cut.png")
+    lib = LS.entry({"id": 4, "rights": "free", "licence": "CC BY 4.0", "credit": "Jane", "title": "DIFC Gate", "tags": ["difc", "gate"], "about": "", "ads_ok": True}, "library/shared/photo/lib-4-cut.png")
     reel = {"id": "f00", "kind": "photo", "path": "library/shared/photo/f00.jpg", "text": "DIFC gate building", "source": "difc.ae"}
     idx.write_text(json.dumps({"assets": [reel, lib]}))
     monkeypatch.setattr(SL, "INDEX", idx)
@@ -113,3 +113,39 @@ def test_ads_use_only_desk_library_photos(monkeypatch, tmp_path):
     got = ad_make.library("DIFC gate")
     assert [g["title"] for g in got] == ["lib-4"]
     assert got[0]["credit"] == "Photo: Jane · CC BY 4.0" and got[0]["cut"].endswith("/library/shared/photo/lib-4-cut.png")
+
+
+def test_cutout_must_pass_the_ai_check(monkeypatch, tmp_path):
+    from pipeline import real_assets
+    _, put, _ = _fakes(monkeypatch, tmp_path)
+
+    def fake_cut(data, out):
+        p = out.with_suffix(".png")
+        Image.new("RGBA", (50, 80), (10, 10, 10, 255)).save(p)
+        return p, True
+
+    monkeypatch.setattr(real_assets, "cutout", fake_cut)
+    monkeypatch.setattr(LS, "cut_ok", lambda cut, subject: (False, "a parked car is still attached"))
+    p = {"id": 12, "rev": 1, "rights": "own", "has_file": True, "tagged": True, "usable": True, "ads_ok": True, "cutout": True, "title": "The Gate"}
+    changes = {"put": [], "drop": []}
+    rep = LS.handle(p, changes)
+    assert put == ["lib-12.jpg"] and rep["cut_url"] is None and "parked car" in rep["error"]
+    assert "cut" not in changes["put"][0] and changes["put"][0]["ads_ok"] is True
+
+    monkeypatch.setattr(LS, "cut_ok", lambda cut, subject: (True, "the gate alone"))
+    rep = LS.handle({**p, "id": 13}, {"put": [], "drop": []})
+    assert rep["cut_url"].endswith("lib-13-cut.png") and "error" not in rep
+
+
+def test_ads_skip_logo_photos_until_confirmed(monkeypatch, tmp_path):
+    from pipeline import ad_make
+    from pipeline import shared_library as SL
+    idx = tmp_path / "library.json"
+    a = LS.entry({"id": 5, "rights": "own", "title": "DIFC sign", "tags": ["difc", "gate"], "about": "", "ads_ok": False}, None)
+    b = LS.entry({"id": 6, "rights": "own", "title": "DIFC gate", "tags": ["difc", "gate"], "about": "", "ads_ok": True}, None)
+    idx.write_text(json.dumps({"assets": [a, b]}))
+    monkeypatch.setattr(SL, "INDEX", idx)
+    monkeypatch.setattr(SL, "NEW", tmp_path / "none.json")
+    monkeypatch.setattr(SL, "channel_look", lambda: ("shortlist", "light"))
+    assert [g["title"] for g in ad_make.library("DIFC gate")] == ["lib-6"]
+    assert {x["id"] for x in SL.find("photo", "DIFC gate")} == {"lib-5", "lib-6"}  # reels may use both

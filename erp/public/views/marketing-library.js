@@ -10,7 +10,7 @@ const boss = () => can("owner", "manager");
 const img = (src, alt = "") => (src ? $("img", { src, alt, loading: "lazy", referrerPolicy: "no-referrer", decoding: "async" }) : $("div", { className: "mk-noimg", textContent: "No preview" }));
 const select = (name, opts, value) => $("select", { name }, ...Object.entries(opts).map(([v, t]) => $("option", { value: v, textContent: t, selected: v === (value ?? "") })));
 const field = (text, input, hint) => $("label", {}, text, input, hint && $("small", { textContent: hint }));
-const state_ = (p) => (p.status === "failed" ? tag("Bot could not use it", "late") : p.usable ? tag("Ready for ads and reels", "green") : p.status === "new" && p.people == null ? tag("Waiting for the bot", "gold") : tag("Not for ads yet", "gold"));
+const state_ = (p) => (p.status === "failed" ? tag("Bot could not use it", "late") : p.ads_ok ? tag("Ready for ads and reels", "green") : p.usable ? tag("Reels and posts only", "navy") : p.status === "new" && p.people == null ? tag("Waiting for the bot", "gold") : tag("Not for ads yet", "gold"));
 
 /** The rights questions, shared by Add and Change. Returns { nodes, read() }. */
 function rightsForm(p = {}) {
@@ -76,8 +76,8 @@ async function openPhoto(id) {
       async () => { await api("PATCH", `marketing-library/${p.id}`, { ...(await r.read()), title: title.value, tags: tags.value, notes: notes.value }); }, { wide: true }); };
   const clear = () => { const ok = $("input", { type: "checkbox" });
     dialog("Confirm this photo may be used", [note(p.people > 0 ? `The AI sees ${p.people} identifiable ${p.people === 1 ? "person" : "people"}. In the UAE, publishing a recognisable person without consent can be a criminal privacy offence.` : ""),
-      note(p.logo ? "An authority's or company's logo is the main subject. In an ad it can read as an endorsement or partnership." : ""),
-      $("label", { className: "check" }, ok, p.people > 0 ? "I have their consent, or no one is recognisable at the size we use it" : "We may show this logo: it is not an endorsement claim")],
+      note(p.logo ? "A logo is the main subject. Reels and posts may already use it (editorial). In an ad or a boosted post it can read as an endorsement or partnership." : ""),
+      $("label", { className: "check" }, ok, p.people > 0 ? "I have their consent, or no one is recognisable at the size we use it" : "We may show this logo in ads: it is not an endorsement claim")],
     async () => { if (!ok.checked) throw new Error("Tick the box to confirm"); await api("POST", `marketing-library/${p.id}/clear`, { confirm: true }); }, { save: "Confirm" }); };
   dialog(p.title || "Photo", [$("div", { className: "lib-big" }, img(p.view, p.title || "")),
     state_(p), p.blockers.length ? $("ul", { className: "lib-why" }, ...p.blockers.map((b) => $("li", { textContent: b }))) : null, p.error && note(`The bot: ${p.error}`),
@@ -99,11 +99,11 @@ export async function libraryTab({ params }) {
   const qs = new URLSearchParams(Object.entries({ q: params.q, show: params.show, rights: params.rights }).filter(([, v]) => v)).toString();
   const r = await api("GET", scoped("marketing-library" + (qs ? "?" + qs : "")));
   const search = $("input", { type: "search", placeholder: "Words, place, credit", value: params.q || "", onchange: (e) => setParams({ q: e.target.value }) });
-  const show = select("show", { "": "Every photo", usable: "Ready for ads and reels", blocked: "Not for ads yet" }, params.show || ""); show.ariaLabel = "Show"; show.onchange = () => setParams({ show: show.value });
+  const show = select("show", { "": "Every photo", ads: "Ready for ads", usable: "Ready for reels and posts", blocked: "Not usable yet" }, params.show || ""); show.ariaLabel = "Show"; show.onchange = () => setParams({ show: show.value });
   const rights = select("rights", { "": "Any rights", ...RIGHTS }, params.rights || ""); rights.ariaLabel = "Rights"; rights.onchange = () => setParams({ rights: rights.value });
   if (params.id) setTimeout(() => openPhoto(params.id).catch(fail));
   return [head("Library", $("span", { className: "inline" }, search), show, rights, writer() && btn("Find photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Add photos", addPhotos, "gold")),
-    note("One library for Shortlist and ATC. Usable photos go to the reels and the static ads by themselves, as often as they fit. Only \"Source unknown\" photos, and photos with recognisable people or a logo until someone confirms, stay out."),
+    note("One library for Shortlist and ATC. Usable photos go to the reels and the static ads by themselves, as often as they fit. Only \"Source unknown\" photos and photos with recognisable people (until someone confirms) stay out. A logo as the main subject is fine in reels and posts, and stays out of ads until someone confirms."),
     r.waiting ? note(`${r.waiting} photo(s) waiting for the bot (tagging, cut-outs, sharing). It takes a few minutes; open the page again to see them.`) : null,
     r.photos.length ? $("div", { className: "lib-grid" }, ...r.photos.map((p) => { const card = $("button", { type: "button", className: "mk-shot lib-card", onclick: () => openPhoto(p.id).catch(fail) },
       img(p.view, p.title || ""), $("span", { className: "lib-cap" }, $("b", { textContent: p.title || "Untitled" }), $("span", {}, tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights]), " ", state_(p), state.me.entities.length > 1 && !state.entity ? [" ", etag(p.entity)] : null),

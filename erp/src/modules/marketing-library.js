@@ -19,7 +19,8 @@ export function licenceOk(text) {
   return !/\b(nc|nd)\b/.test(s) && /^(public domain( mark)?( [0-9.]+)?|pd\b.*|pdm( [0-9.]+)?|cc0( [0-9.]+)?|cc by(-sa)?( [0-9.]+)?( [a-z]{2,3})?)$/.test(s);
 }
 
-/** Why a photo may not be used in ads and reels yet ([] = it may). The one place the rights rule is written. */
+/** Why a photo may not be used in reels and posts yet ([] = it may). The one place the rights rule is written.
+ *  A logo as the main subject is editorial use in reels and posts (owner, 10 Dec): it only keeps the photo out of ads (adBlockers). */
 export function blockers(p) {
   const out = [];
   if (p.status === "removed") return ["removed"];
@@ -29,10 +30,16 @@ export function blockers(p) {
   if (p.rights === "free" && !p.credit && !/^(public domain|pd|cc0)/i.test(p.licence || "")) out.push("Free licence: the credit (photographer) is needed");
   if (p.people == null && p.status !== "ready") out.push("Waiting for the AI check");
   if (p.people > 0 && !p.cleared) out.push(`${p.people} identifiable ${p.people === 1 ? "person" : "people"}: an owner or manager confirms consent first`);
-  if (p.logo && !p.cleared) out.push("An authority's logo is the main subject: an owner or manager confirms first");
   return out;
 }
 export const usable = (p) => !blockers(p).length;
+/** What keeps a photo out of ads (paid, boosted): everything above, plus a logo as the main subject until someone confirms. */
+export function adBlockers(p) {
+  const out = blockers(p);
+  if (p.status !== "removed" && p.logo && !p.cleared) out.push("A logo is the main subject: fine in reels and posts; out of ads (and boosted posts) until an owner or manager confirms");
+  return out;
+}
+export const adsOk = (p) => !adBlockers(p).length;
 
 export const LIBRARY_SCHEMA = `
 CREATE TABLE IF NOT EXISTS mkt_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, title TEXT, tags TEXT, about TEXT, notes TEXT, rights TEXT NOT NULL DEFAULT 'unknown',
@@ -44,7 +51,7 @@ export const LIBRARY_TABLES = ["mkt_photos"];
 
 const raw = (kit, id) => kit.sql.all(`SELECT * FROM mkt_photos WHERE id = ? AND entity IN (${marks(kit.mine)})`, +id, ...kit.mine)[0] || kit.fail(404, "That photo is not in the library");
 const shape = (kit, p) => ({ ...p, tags: kit.parse(p.tags, []) || [], has_file: !!p.blob_id, blob_id: undefined, licence_file: !!p.licence_blob_id, licence_blob_id: undefined,
-  blockers: blockers(p), usable: usable(p), view: p.media_url || (p.blob_id ? `/api/marketing-library/${p.id}/file` : p.file_url), added_by_name: kit.userName(p.added_by) });
+  blockers: adBlockers(p), usable: usable(p), ads_ok: adsOk(p), view: p.media_url || (p.blob_id ? `/api/marketing-library/${p.id}/file` : p.file_url), added_by_name: kit.userName(p.added_by) });
 
 /** Start the sync run, unless one is already waiting to be sent. */
 function wake(kit, entity, id) {
@@ -119,7 +126,7 @@ export function libraryRoute(kit, req) {
     if (req.q.q) { where.push("(title LIKE ? OR tags LIKE ? OR about LIKE ? OR notes LIKE ? OR credit LIKE ? OR file_url LIKE ?)"); const like = `%${String(req.q.q).slice(0, 60)}%`; args.push(like, like, like, like, like, like); }
     if (req.q.rights && RIGHTS.includes(req.q.rights)) { where.push("rights = ?"); args.push(req.q.rights); }
     let photos = kit.sql.all(`SELECT * FROM mkt_photos WHERE ${where.join(" AND ")} ORDER BY id DESC LIMIT 300`, ...args).map((p) => shape(kit, p));
-    if (req.q.show === "usable") photos = photos.filter((p) => p.usable); else if (req.q.show === "blocked") photos = photos.filter((p) => !p.usable);
+    if (req.q.show === "usable") photos = photos.filter((p) => p.usable); else if (req.q.show === "ads") photos = photos.filter((p) => p.ads_ok); else if (req.q.show === "blocked") photos = photos.filter((p) => !p.usable);
     return kit.ok({ photos, rights: RIGHTS_LABEL, waiting: kit.sql.all(`SELECT COUNT(*) AS n FROM mkt_photos WHERE sync = 1 AND entity IN (${marks(kit.mine)})`, ...kit.mine)[0].n });
   }
   if (req.m === "POST" && !req.id && b.op === "found") { // the Worker's search results (src/photofind.js), marked when already in the library
@@ -153,7 +160,7 @@ export function libraryRoute(kit, req) {
 // ---------- the sync bot (POST /hooks/library, GitHub's signed identity) ----------
 const forBot = (kit, p) => ({ id: p.id, rev: p.rev, entity: p.entity, title: p.title, tags: kit.parse(p.tags, []) || [], about: p.about, notes: p.notes, rights: p.rights, licence: p.licence,
   credit: p.credit, page_url: p.page_url, file_url: p.file_url, has_file: !!p.blob_id, cutout: !!p.cutout, tagged: p.people != null, status: p.status, removed: p.status === "removed",
-  usable: usable(p), media_url: p.media_url, cut_url: p.cut_url, in_library: !!p.in_library });
+  usable: usable(p), ads_ok: adsOk(p), media_url: p.media_url, cut_url: p.cut_url, in_library: !!p.in_library });
 
 export function libraryHook(kit, body) {
   const op = body.op, p = body.id != null ? kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", +body.id)[0] : null;
@@ -167,7 +174,7 @@ export function libraryHook(kit, body) {
     const tags = tagList([...(kit.parse(p.tags, []) || []), ...tagList(body.tags)]); set.tags = JSON.stringify(tags);
     kit.sql.run(`UPDATE mkt_photos SET ${Object.keys(set).map((c) => `${c} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), now, p.id);
     const q = kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", p.id)[0];
-    return { usable: usable(q), blockers: blockers(q), photo: forBot(kit, q) };
+    return { usable: usable(q), ads_ok: adsOk(q), blockers: adBlockers(q), photo: forBot(kit, q) };
   }
   if (op === "done") {
     const ok = body.ok !== false, current = +body.rev === p.rev;

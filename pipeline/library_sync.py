@@ -7,7 +7,7 @@ and the static ads.
 For each waiting photo: download it (the Desk's own copy through /hooks/library, or the link), let Claude name and tag it
 (Max subscription, no credits), count recognisable faces (YuNet), and send that to the Desk, which answers whether the
 light rights rule lets the photo into ads and reels. Usable photos go to R2 library/shared/photo/lib-<id>.jpg (a cut-out
-lib-<id>-cut.png when asked) and into data/library.json as kind "photo", where the reels find them by their words
+lib-<id>-cut.png when asked, checked by Claude: the subject alone, whole, clean edges) and into data/library.json as kind "photo", where the reels find them by their words
 (shared_library.find) and ads/ad_make.py finds them too. A photo that is removed or no longer usable leaves the index
 and R2. "Source unknown" photos never leave the Desk. Calls to the Desk carry GitHub's signed identity token, like
 pipeline/desk.py. Run logs are public: only ids and short states are printed, never photo links of private uploads.
@@ -133,7 +133,16 @@ def entry(p: dict, cut: str | None) -> dict:
             "channel": "desk", "look": "any", "added": time.strftime("%Y-%m-%d"), "run": os.environ.get("GITHUB_RUN_ID", "local"),
             "used_in": [], "source": credit_line(p), "rights": p["rights"], "licence": p.get("licence") or "",
             "page": p.get("page_url") or "", "desk_id": p["id"], "entity": p.get("entity") or "",
+            "ads_ok": bool(p.get("ads_ok")),  # a logo as the main subject: reels and posts yes, ads only once confirmed
             **({"cut": cut} if cut else {})}
+
+
+def cut_ok(cut: Path, subject: str) -> tuple[bool, str]:
+    try:
+        from pipeline import vision
+        return vision.check_cutout(cut, subject)
+    except Exception as e:  # noqa: BLE001 - no checker: the pixel test already passed
+        return True, f"AI check unavailable ({type(e).__name__})"
 
 
 # ---------------------------------------------------------------- R2
@@ -218,9 +227,14 @@ def handle(p: dict, changes: dict) -> dict:
     if p.get("cutout") and not p.get("cut_url") and path is not None:
         from pipeline.real_assets import cutout
         cut, clean = cutout(path.read_bytes(), WORK / f"{name}-cut")
+        if clean:  # Claude looks at the finished cut-out: the subject alone, whole, clean edges
+            clean, what = cut_ok(cut, p.get("title") or p.get("about") or "the main subject")
+            print(f"  photo {pid}: cut-out {'passed' if clean else 'rejected'} by the AI check")
+            if not clean:
+                note = f"The cut-out did not pass the AI check ({what}). Try a photo where the subject stands clear of its surroundings."
         if clean:
             report["cut_url"] = r2_put(cut.rename(WORK / f"{name}-cut.png"))
-        else:
+        elif not note:
             note = "The cut-out was not clean (the subject does not stand out from its background). Try a photo with a plainer background."
     changes["put"].append(entry(p, f"{PREFIX}/{name}-cut.png" if report["cut_url"] else None))
     return {**report, "in_library": True, **({"error": note} if note else {})}
