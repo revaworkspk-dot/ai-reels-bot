@@ -88,6 +88,7 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
 - Parked: multilingual channels (Hindi/Urdu + Spanish first), public "engine" repo, analytics loop, TikTok.
 
 ## Conventions
+- Questions for the owner: always ask them as a quiz (the multiple-choice question tool), never as plain text (owner, 10 Dec).
 - Owner guidance: when telling the owner to open a page on any website (Meta, Cloudflare, GitHub, the Desk), always give the direct link (owner, 8 Dec).
 - **Photo library (Desk, Marketing > Library, decision 138)**: owners add photos (upload, link, Find on Commons/Openverse) with one rights tap; `library-sync.yml` (`pipeline/library_sync.py`) tags them, cuts out on request and puts usable ones in `data/library.json` as `lib-<id>` - reels and `ad_make.py` use them first. Plan: `docs/channels/library-plan.md`.
 - **Envato Elements (decision 140)**: the bot never downloads from Envato. `pipeline/envato_find.py` (workflow `envato-find.yml`) finds Elements photo pages through Brave; a person downloads; the Chrome extension `extension/desk-library/` (zip: `scripts/build-extension.sh`, commit the zip) sends the file to the Desk Library as Bought, licence code optional.
