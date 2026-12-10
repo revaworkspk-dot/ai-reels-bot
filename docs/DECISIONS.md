@@ -629,5 +629,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     custom and licensed only to them, so free OFL fonts are used: PT Serif (tab), Source Serif 4 (headlines), Source Sans 3
     (text) in `render/public/fonts/`. Carousel slides (`post_slides.py`): the tab hangs from the top edge (full tab on the
     cover, S. inside), red kickers and numerals, ink headlines, the photo fade (155) and checklist (157) kept, the hairline
-    frame (156) now thin red, guilloche behind the SAVE THIS card and text-only covers. Replaces Bodoni/Hanken navy-gold on
+    frame (156) now thin red, guilloche behind the SAVE THIS card and text-only covers. Texture made louder the same day
+    (owner: "slightly more pronounced", quiz pick B on pages, C on the tab: `GUILLOCHE` 48 / 120, soft top and bottom edges). Replaces Bodoni/Hanken navy-gold on
     posts only: reels, ads and the website are unchanged until the owner says so.
