@@ -631,4 +631,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     cover, S. inside), red kickers and numerals, ink headlines, the photo fade (155) and checklist (157) kept, the hairline
     frame (156) now thin red, guilloche behind the SAVE THIS card and text-only covers. Texture made louder the same day
     (owner: "slightly more pronounced", then "too loud": settled halfway, `GUILLOCHE` page 34 / tab 78 out of 255, soft edges). Replaces Bodoni/Hanken navy-gold on
-    posts only: reels, ads and the website are unchanged until the owner says so.
+    posts only: reels, ads and the website are unchanged until the owner says so. Vector logo (owner asked for a sharper
+    logo; an AI image model was ruled out: it cannot keep exact lettering and outputs pixels): `scripts/logo_svg.py`
+    turns the PT Serif letters into outlines and writes SVG / PDF / PNG tab and icon files to `brand/shortlist/logo/`;
+    icons at 16-48 px have no texture (it turns to noise).
