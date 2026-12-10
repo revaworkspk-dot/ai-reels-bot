@@ -168,3 +168,30 @@ test("a cut-out the checks turned down: use it anyway, or the whole photo", () =
   assert.equal(got.cutout, 0); assert.equal(got.cut_choice, null);
   assert.equal(hook({ op: "pending" }).data.photos[0].cutout, false);
 });
+
+test("photos to download: asked in the Desk, picked by the bot, marked when the photo arrives", () => {
+  const { owner, call, hook, upload, runs } = setup();
+  assert.throws(() => call(owner, "POST", "marketing-library", { op: "want", subject: "" }), /what the photo should show/);
+  let r = call(owner, "POST", "marketing-library", { op: "want", entity: "shortlist", subject: "DIFC Gate building", purpose: "DIFC Foundations ad" });
+  assert.equal(r.wants[0].status, "searching"); assert.equal(runs().length, 1);
+  assert.equal(call(owner, "POST", "marketing-library", { op: "want", entity: "shortlist", subject: "difc gate building" }).id, r.id, "the same open request once");
+  const pend = hook({ op: "pending" }).data;
+  assert.deepEqual(pend.wants.map((w) => w.subject), ["DIFC Gate building"]);
+  hook({ op: "picks", id: r.id, picks: [{ id: "ABC1234", page: "https://elements.envato.com/difc-gate-ABC1234", title: "The Gate", thumb: "https://imgs.search.brave.com/x.jpg", why: "Gate front, sky on top" },
+    { page: "https://evil.example/x", title: "not Envato" }] });
+  let w = call(owner, "GET", "marketing-library").wants[0];
+  assert.equal(w.status, "ready"); assert.equal(w.picks.length, 1); assert.equal(w.picks[0].have, false);
+  assert.equal(hook({ op: "pending" }).data.wants.length, 0);
+  // the extension sends the downloaded photo with its Envato page: the pick shows as in the library
+  call(owner, "POST", "marketing-library", { entity: "shortlist", blob_id: upload(owner).id, rights: "bought", licence: "Envato Elements subscription licence", page_url: "https://elements.envato.com/difc-gate-ABC1234" });
+  assert.equal(call(owner, "GET", "marketing-library").wants[0].picks[0].have, true);
+  // nothing found, search again, done
+  const r2 = call(owner, "POST", "marketing-library", { op: "want", entity: "shortlist", subject: "Lagos port cranes" });
+  hook({ op: "picks", id: r2.id, picks: [] });
+  w = call(owner, "GET", "marketing-library").wants.find((x) => x.id === r2.id);
+  assert.equal(w.status, "failed"); assert.match(w.error, /No fitting/);
+  call(owner, "POST", "marketing-library", { op: "want-again", id: r2.id });
+  assert.equal(hook({ op: "pending" }).data.wants.length, 1);
+  call(owner, "POST", "marketing-library", { op: "want-done", id: r.id });
+  assert.ok(!call(owner, "GET", "marketing-library").wants.some((x) => x.id === r.id));
+});

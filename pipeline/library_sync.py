@@ -257,8 +257,27 @@ def handle(p: dict, changes: dict) -> dict:
     return {**report, "in_library": True, **({"error": note} if note else {})}
 
 
+def wants(items: list[dict]) -> None:
+    """Photos to download (decision 142): Envato Elements photos for each request, picked by Claude, back to the Desk."""
+    from pipeline import envato_find
+    for w in items:
+        try:
+            picks = envato_find.pick(w["subject"], w.get("purpose") or "", WORK / "envato" / str(w["id"]))
+            print(f"  request {w['id']}: {len(picks)} Envato pick(s)")
+            desk("picks", id=w["id"], picks=[{k: x.get(k) for k in ("id", "page", "title", "thumb", "why")} for x in picks])
+        except Exception as e:  # noqa: BLE001
+            print(f"  request {w['id']}: failed ({str(e)[:120]})")
+            try:
+                desk("picks", id=w["id"], picks=[], error="The search did not work this time. Press Search again.")
+            except Exception:  # noqa: BLE001
+                pass
+
+
 def main() -> int:
-    pending = desk("pending").get("photos", [])
+    got = desk("pending")
+    if got.get("wants"):
+        wants(got["wants"])
+    pending = got.get("photos", [])
     print(f"library: {len(pending)} photo(s) waiting")
     changes = {"put": [], "drop": []}
     failed = 0

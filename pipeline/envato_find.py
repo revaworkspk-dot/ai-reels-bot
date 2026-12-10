@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+from pathlib import Path
 from urllib.parse import urlparse
 
 import requests
@@ -59,7 +60,68 @@ def find(subject: str, count: int = 20) -> list[dict]:
     return list(seen.values())
 
 
+PICK_SCHEMA = {
+    "type": "object",
+    "properties": {"picks": {"type": "array", "maxItems": 5, "items": {"type": "object", "properties": {
+        "n": {"type": "integer", "description": "the number of the image file"},
+        "why": {"type": "string", "description": "why it fits, max 14 words, plain (e.g. 'Gate front in daylight, clear sky on top for a headline')"}},
+        "required": ["n", "why"]}}},
+    "required": ["picks"],
+}
+
+
+def pick(subject: str, purpose: str = "", work: Path | None = None, keep: int = 5) -> list[dict]:
+    """Search, then Claude looks at the preview thumbnails and keeps the ones that really fit (best first).
+    No Claude (or no thumbnails): the first `keep` results, without a reason."""
+    from pipeline.real_assets import UA
+    found = find(subject)
+    if not found:
+        return []
+    work = Path(work or Path("work") / "envato")
+    work.mkdir(parents=True, exist_ok=True)
+    files = []
+    for i, f in enumerate(found[:14], 1):
+        try:
+            r = requests.get(f["thumb"], headers=UA, timeout=20) if f["thumb"] else None
+        except requests.RequestException:
+            r = None
+        if r is not None and r.status_code == 200 and (r.headers.get("content-type") or "").startswith("image/"):
+            path = work / f"{i}.jpg"
+            path.write_bytes(r.content)
+            files.append((i, path))
+    if not files:
+        return found[:keep]
+    try:
+        from pipeline.claude_cli import run_agent
+        from pipeline.vision import SYSTEM
+        listing = "\n".join(f"{i}. {p.resolve()}  - title: {found[i - 1]['title'][:100]}" for i, p in files)
+        task = (f"These are preview thumbnails of stock photos on Envato Elements, found by searching '{subject}'."
+                + (f" The photo is for: {purpose[:300]}." if purpose else "")
+                + f"\n\nImage files:\n{listing}\n\nOpen each file with the Read tool. Pick at most {keep} that really show "
+                "what was asked, best first. Leave out: videos or illustrations, a different place, building or landmark than "
+                "named (titles can be wrong - trust what you see), collages, heavy text, tiny or blurry subjects. A specific "
+                "building must be the clear main subject. Prefer photos with room for text when the purpose is an ad. "
+                "No pick is better than a wrong pick.")
+        out = run_agent("checker", task, PICK_SCHEMA, tools="Read", timeout=420, system=SYSTEM, add_dirs=(str(work.resolve()),), max_turns=24)
+        got = []
+        for x in out.get("picks", []):
+            n = int(x.get("n") or 0)
+            if 1 <= n <= len(found) and all(g["id"] != found[n - 1]["id"] for g in got):
+                got.append({**found[n - 1], "why": str(x.get("why", ""))[:200]})
+        return got[:keep]
+    except Exception as e:  # noqa: BLE001 - no Claude: show the search results unranked
+        print(f"  envato pick: AI unavailable ({type(e).__name__}), showing the first results")
+        return found[:keep]
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--pick"]:  # what the Desk would show: Claude's picks with reasons
+        for s in sys.argv[2:]:
+            got = pick(s, "a Shortlist static ad, room for a headline", Path("work/envato") / re.sub(r"\W+", "-", s))
+            print(f"\n=== {s}: {len(got)} pick(s)")
+            for g in got:
+                print(f"- {g['title'][:80]}\n  {g['page']}\n  why: {g.get('why', '')}")
+        sys.exit(0)
     subjects = sys.argv[1:] or ["DIFC Gate building Dubai", "Dubai skyline", "business meeting office", "Gulf office interior"]
     total = 0
     for s in subjects:

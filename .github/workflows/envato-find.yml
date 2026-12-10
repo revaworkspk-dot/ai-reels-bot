@@ -6,6 +6,10 @@ on:
       subjects:
         description: 'Subjects, separated by ;'
         default: 'DIFC Gate building Dubai; Dubai skyline; business meeting office; Gulf office interior'
+      pick:
+        description: 'Let Claude look at the thumbnails and pick (as the Desk does)'
+        type: boolean
+        default: false
 
 jobs:
   find:
@@ -14,14 +18,23 @@ jobs:
     env:
       BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
       SUBJECTS: ${{ inputs.subjects }}
+      PICK: ${{ inputs.pick }}
+      CHANNEL: shortlist
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install requests
+      - uses: actions/setup-node@v4
+        if: inputs.pick
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code
+        if: inputs.pick
+      - run: pip install -q -r pipeline/requirements.txt
       - name: Search
         run: |
           IFS=';' read -ra S <<< "$SUBJECTS"
           args=(); for s in "${S[@]}"; do s="$(echo "$s" | xargs)"; [ -n "$s" ] && args+=("$s"); done
-          python pipeline/envato_find.py "${args[@]}"
+          if [ "$PICK" = "true" ]; then python pipeline/envato_find.py --pick "${args[@]}"; else python pipeline/envato_find.py "${args[@]}"; fi

@@ -496,3 +496,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     data/library.json). The photo's window in the Desk shows it on a checkerboard with **Use this cut-out anyway** (the
     next sync puts it in as `lib-<id>-cut.png` without the AI check; ads trust library cut-outs) or **Use the whole photo
     instead** (no cut-out). Photos checked before this had no kept try: **Show me the cut-out** makes it again.
+142. **Photos to download** (owner, 2026-12-10). Desk > Marketing > Library > **Ask for photos**: say what the photo
+    should show and what it is for. The library sync (`library-sync.yml`, now with BRAVE_API_KEY) finds Envato Elements
+    photo pages through Brave (`pipeline/envato_find.py`), Claude opens the preview thumbnails and keeps up to 5 that
+    really fit with a one-line reason (no pick beats a wrong pick), and the Library shows them under "Photos to
+    download" with **Open on Envato**. A pick shows "In the library" once a photo with that Envato page arrives (the
+    Desk Library extension saves the page). Bots asking by themselves (ads, storyboards) and Discord cards: not yet.

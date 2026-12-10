@@ -185,3 +185,31 @@ def test_a_web_page_link_is_explained(monkeypatch):
         raise AssertionError("should refuse")
     except RuntimeError as e:
         assert "web page, not a photo" in str(e)
+
+
+def test_photos_to_download_go_back_to_the_desk(monkeypatch, tmp_path):
+    from pipeline import envato_find
+    calls, _, _ = _fakes(monkeypatch, tmp_path)
+    monkeypatch.setattr(envato_find, "pick", lambda subject, purpose, work: [
+        {"id": "ABC1234", "page": "https://elements.envato.com/difc-gate-ABC1234", "title": "The Gate", "thumb": "https://imgs.search.brave.com/a.jpg", "why": "Gate front", "via": "web"}]
+        if "Gate" in subject else [])
+    LS.wants([{"id": 1, "subject": "DIFC Gate", "purpose": "ad"}, {"id": 2, "subject": "Lagos port"}])
+    sent = [b for op, b in calls if op == "picks"]
+    assert sent[0] == {"id": 1, "picks": [{"id": "ABC1234", "page": "https://elements.envato.com/difc-gate-ABC1234", "title": "The Gate",
+                                          "thumb": "https://imgs.search.brave.com/a.jpg", "why": "Gate front"}]}
+    assert sent[1] == {"id": 2, "picks": []}
+
+
+def test_envato_pick_keeps_claudes_choice(monkeypatch, tmp_path):
+    from pipeline import envato_find, claude_cli
+    found = [{"id": f"ID{i}XXXX", "page": f"https://elements.envato.com/p-ID{i}XXXX", "title": f"t{i}", "thumb": f"https://imgs/{i}.jpg", "via": "web"} for i in range(1, 5)]
+    monkeypatch.setattr(envato_find, "find", lambda s, count=20: found)
+
+    class R:
+        status_code = 200
+        headers = {"content-type": "image/jpeg"}
+        content = b"\xff\xd8x"
+    monkeypatch.setattr(envato_find.requests, "get", lambda *a, **k: R())
+    monkeypatch.setattr(claude_cli, "run_agent", lambda *a, **k: {"picks": [{"n": 3, "why": "best"}, {"n": 3, "why": "again"}, {"n": 9, "why": "no such"}, {"n": 1, "why": "ok"}]})
+    got = envato_find.pick("DIFC Gate", "ad", tmp_path)
+    assert [g["id"] for g in got] == ["ID3XXXX", "ID1XXXX"] and got[0]["why"] == "best"

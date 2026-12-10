@@ -46,8 +46,11 @@ CREATE TABLE IF NOT EXISTS mkt_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, ent
   licence TEXT, credit TEXT, page_url TEXT, file_url TEXT, blob_id INTEGER, licence_blob_id INTEGER, source TEXT, cutout INTEGER NOT NULL DEFAULT 0, people INTEGER, logo INTEGER NOT NULL DEFAULT 0,
   cleared INTEGER NOT NULL DEFAULT 0, cleared_by INTEGER, width INTEGER, height INTEGER, media_url TEXT, cut_url TEXT, in_library INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'new',
   sync INTEGER NOT NULL DEFAULT 1, rev INTEGER NOT NULL DEFAULT 1, error TEXT, added_by INTEGER, synced_at TEXT, created_at TEXT, updated_at TEXT);
-CREATE INDEX IF NOT EXISTS mkt_photos_sync ON mkt_photos (sync, id);`;
-export const LIBRARY_TABLES = ["mkt_photos"];
+CREATE INDEX IF NOT EXISTS mkt_photos_sync ON mkt_photos (sync, id);
+CREATE TABLE IF NOT EXISTS mkt_photo_wants (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, subject TEXT NOT NULL, purpose TEXT, status TEXT NOT NULL DEFAULT 'searching',
+  picks TEXT, error TEXT, asked_by INTEGER, asked_via TEXT, created_at TEXT, updated_at TEXT);
+CREATE INDEX IF NOT EXISTS mkt_photo_wants_status ON mkt_photo_wants (status, id);`;
+export const LIBRARY_TABLES = ["mkt_photos", "mkt_photo_wants"];
 /** 10 Dec: a cut-out the checks turned down is kept to look at (cut_try_url); a person may say "use it anyway" (cut_choice = 'anyway'). */
 export const LIBRARY_COLUMNS = { mkt_photos: { cut_try_url: "TEXT", cut_choice: "TEXT" } };
 
@@ -115,8 +118,39 @@ function add(kit, b) {
   return shape(kit, kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", id)[0]);
 }
 
+// ---------- Photos to download (decision 142): a person (or a bot) says what photo is needed; the sync bot finds Envato Elements
+// pages through Brave Search, Claude picks the ones that fit, and a person downloads them (the Desk Library extension sends them here).
+const WANT_OPEN = ["searching", "ready", "failed"];
+const shapeWant = (kit, w, have) => ({ ...w, picks: (kit.parse(w.picks, []) || []).map((x) => ({ ...x, have: have.has(x.page) })), asked_by_name: kit.userName(w.asked_by) });
+function wants(kit) {
+  const have = new Set(kit.sql.all("SELECT page_url FROM mkt_photos WHERE page_url IS NOT NULL AND status != 'removed'").map((r) => r.page_url));
+  return kit.sql.all(`SELECT * FROM mkt_photo_wants WHERE entity IN (${marks(kit.mine)}) AND status IN (${marks(WANT_OPEN)}) ORDER BY id DESC LIMIT 30`, ...kit.mine, ...WANT_OPEN).map((w) => shapeWant(kit, w, have));
+}
+function want(kit, b) {
+  kit.canWrite();
+  const subject = clip(b.subject, 120) || kit.fail(400, "Say what the photo should show");
+  if (subject.length < 3) kit.fail(400, "Say what the photo should show");
+  const entity = kit.entityOf(b.entity), now = kit.now();
+  const same = kit.sql.all("SELECT id FROM mkt_photo_wants WHERE entity = ? AND lower(subject) = lower(?) AND status = 'searching'", entity, subject)[0];
+  if (same) return same.id;
+  kit.sql.run("INSERT INTO mkt_photo_wants (entity, subject, purpose, asked_by, asked_via, created_at, updated_at) VALUES (?,?,?,?,?,?,?)", entity, subject, clip(b.purpose, 300), kit.user.id, clip(b.via, 40) || "desk", now, now);
+  const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
+  kit.log("create", "photo_wants", id, entity, null, { subject }, "marketing");
+  wake(kit, entity, id);
+  return id;
+}
+
 export function libraryRoute(kit, req) {
   const b = req.body || {};
+  if (req.m === "POST" && !req.id && b.op === "want") { const id = want(kit, b); return kit.ok({ wants: wants(kit), id }, 201); }
+  if (req.m === "POST" && !req.id && (b.op === "want-done" || b.op === "want-again")) {
+    kit.canWrite();
+    const w = kit.sql.all(`SELECT * FROM mkt_photo_wants WHERE id = ? AND entity IN (${marks(kit.mine)})`, +b.id, ...kit.mine)[0] || kit.fail(404, "That request is not here");
+    if (b.op === "want-done") kit.sql.run("UPDATE mkt_photo_wants SET status = 'done', updated_at = ? WHERE id = ?", kit.now(), w.id);
+    else { kit.sql.run("UPDATE mkt_photo_wants SET status = 'searching', error = NULL, updated_at = ? WHERE id = ?", kit.now(), w.id); wake(kit, w.entity, w.id); }
+    kit.log(b.op, "photo_wants", w.id, w.entity, { status: w.status }, null, "marketing");
+    return kit.ok({ wants: wants(kit) });
+  }
   if (req.m === "GET" && req.id && req.sub === "file") { // the photo itself, for the screen
     const p = raw(kit, req.id); if (!p.blob_id) kit.fail(404, "This photo is a link: open the link");
     const got = kit.blob.get(p.blob_id); return { status: 200, data: null, binary: { bytes: got.bytes, mime: got.mime, name: got.name } };
@@ -132,7 +166,7 @@ export function libraryRoute(kit, req) {
     if (req.q.rights && RIGHTS.includes(req.q.rights)) { where.push("rights = ?"); args.push(req.q.rights); }
     let photos = kit.sql.all(`SELECT * FROM mkt_photos WHERE ${where.join(" AND ")} ORDER BY id DESC LIMIT 300`, ...args).map((p) => shape(kit, p));
     if (req.q.show === "usable") photos = photos.filter((p) => p.usable); else if (req.q.show === "ads") photos = photos.filter((p) => p.ads_ok); else if (req.q.show === "blocked") photos = photos.filter((p) => !p.usable);
-    return kit.ok({ photos, rights: RIGHTS_LABEL, waiting: kit.sql.all(`SELECT COUNT(*) AS n FROM mkt_photos WHERE sync = 1 AND entity IN (${marks(kit.mine)})`, ...kit.mine)[0].n });
+    return kit.ok({ photos, rights: RIGHTS_LABEL, wants: wants(kit), waiting: kit.sql.all(`SELECT COUNT(*) AS n FROM mkt_photos WHERE sync = 1 AND entity IN (${marks(kit.mine)})`, ...kit.mine)[0].n });
   }
   if (req.m === "POST" && !req.id && b.op === "found") { // the Worker's search results (src/photofind.js), marked when already in the library
     const have = new Set(kit.sql.all("SELECT file_url FROM mkt_photos WHERE file_url IS NOT NULL AND status != 'removed'").map((r) => r.file_url));
@@ -178,8 +212,22 @@ const forBot = (kit, p) => ({ id: p.id, rev: p.rev, entity: p.entity, title: p.t
   usable: usable(p), ads_ok: adsOk(p), media_url: p.media_url, cut_url: p.cut_url, cut_try_url: p.cut_try_url, cut_anyway: p.cut_choice === "anyway", in_library: !!p.in_library });
 
 export function libraryHook(kit, body) {
-  const op = body.op, p = body.id != null ? kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", +body.id)[0] : null;
-  if (op === "pending") return { photos: kit.sql.all("SELECT * FROM mkt_photos WHERE sync = 1 ORDER BY id LIMIT 25").map((x) => forBot(kit, x)) };
+  const op = body.op;
+  if (op === "pending") return { photos: kit.sql.all("SELECT * FROM mkt_photos WHERE sync = 1 ORDER BY id LIMIT 25").map((x) => forBot(kit, x)),
+    wants: kit.sql.all("SELECT id, entity, subject, purpose FROM mkt_photo_wants WHERE status = 'searching' ORDER BY id LIMIT 10") };
+  if (op === "picks") { // the bot's Envato picks for one request: [{ id, page, title, thumb, why }]
+    const w = kit.sql.all("SELECT * FROM mkt_photo_wants WHERE id = ?", +body.id)[0];
+    if (!w) return { error: "unknown request" };
+    const picks = (Array.isArray(body.picks) ? body.picks : []).slice(0, 8).flatMap((x) => {
+      const page = clip(x.page, 300); if (!page || !/^https:\/\/elements\.envato\.com\//.test(page)) return [];
+      const thumb = clip(x.thumb, 600);
+      return [{ id: clip(x.id, 20), page, title: clip(x.title, 160), thumb: thumb && /^https:\/\//.test(thumb) ? thumb : null, why: clip(x.why, 200) }];
+    });
+    const error = picks.length ? null : clip(body.error, 300) || "No fitting Envato photo found. Try other words.";
+    kit.sql.run("UPDATE mkt_photo_wants SET status = ?, picks = ?, error = ?, updated_at = ? WHERE id = ?", picks.length ? "ready" : "failed", JSON.stringify(picks), error, kit.now(), w.id);
+    return { ok: true, picks: picks.length };
+  }
+  const p = body.id != null ? kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", +body.id)[0] : null;
   if (!p) return { error: "unknown photo" };
   if (op === "file") { if (!p.blob_id) return { error: "no file" }; const got = kit.blob.get(p.blob_id); return { binary: { bytes: got.bytes, mime: got.mime, name: got.name } }; }
   const now = kit.now();
