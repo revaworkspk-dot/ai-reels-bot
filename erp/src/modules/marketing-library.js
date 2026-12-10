@@ -183,6 +183,8 @@ export function libraryRoute(kit, req) {
     const sc = req.q.entity ? [kit.entityOf(req.q.entity)] : kit.mine, where = [`entity IN (${marks(sc)})`, "status != 'removed'"], args = [...sc];
     if (req.q.q) { where.push("(title LIKE ? OR tags LIKE ? OR about LIKE ? OR notes LIKE ? OR credit LIKE ? OR file_url LIKE ?)"); const like = `%${String(req.q.q).slice(0, 60)}%`; args.push(like, like, like, like, like, like); }
     if (req.q.rights && RIGHTS.includes(req.q.rights)) { where.push("rights = ?"); args.push(req.q.rights); }
+    if (req.q.kind === "video") where.push("kind = 'video'"); else if (req.q.kind === "photo") where.push("(kind IS NULL OR kind != 'video')"); // owner, 11 Dec
+    if (req.q.shape === "vertical") where.push("height > width"); else if (req.q.shape === "landscape") where.push("width > height");
     let photos = kit.sql.all(`SELECT * FROM mkt_photos WHERE ${where.join(" AND ")} ORDER BY id DESC LIMIT 300`, ...args).map((p) => shape(kit, p));
     if (req.q.show === "usable") photos = photos.filter((p) => p.usable); else if (req.q.show === "ads") photos = photos.filter((p) => p.ads_ok); else if (req.q.show === "blocked") photos = photos.filter((p) => !p.usable);
     return kit.ok({ photos, rights: RIGHTS_LABEL, wants: wants(kit), waiting: kit.sql.all(`SELECT COUNT(*) AS n FROM mkt_photos WHERE sync = 1 AND entity IN (${marks(kit.mine)})`, ...kit.mine)[0].n });

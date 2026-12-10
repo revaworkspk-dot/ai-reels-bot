@@ -217,3 +217,17 @@ test("videos (decision 165): the Worker files the upload for its person; the bot
   assert.equal(got.video, "https://media.reva-works.com/library/shared/video/lib-1.mp4"); assert.equal(got.view, "https://media.reva-works.com/library/shared/video/lib-1.jpg");
   assert.equal(sql.all("SELECT photo_id FROM mkt_video_in WHERE key = ?", key)[0].photo_id, v.id);
 });
+
+test("Library filters (owner, 11 Dec): photos or videos, vertical or landscape", () => {
+  const { owner, call, hook, sql } = setup();
+  const key = "library-video/1f8fad5b-d9cb-469f-a165-70867728950e.mp4";
+  call(owner, "POST", "marketing-library", { op: "video-in", key, mime: "video/mp4", size: 10 });
+  const v = call(owner, "POST", "marketing-library", { entity: "shortlist", video_key: key, rights: "own" }).photo;
+  const p = call(owner, "POST", "marketing-library", { entity: "shortlist", file_url: "https://upload.wikimedia.org/a/b/Tall.jpg", rights: "own" }).photo;
+  hook({ op: "tagged", id: v.id, title: "Marina", tags: [], about: "", people: 0, logo: false, width: 1920, height: 1080 });
+  hook({ op: "tagged", id: p.id, title: "Tower", tags: [], about: "", people: 0, logo: false, width: 1080, height: 1920 });
+  const ids = (q) => call(owner, "GET", "marketing-library", undefined, Object.fromEntries(new URLSearchParams(q))).photos.map((x) => x.id);
+  assert.deepEqual(ids("kind=video"), [v.id]); assert.deepEqual(ids("kind=photo"), [p.id]);
+  assert.deepEqual(ids("shape=vertical"), [p.id]); assert.deepEqual(ids("shape=landscape"), [v.id]);
+  assert.deepEqual(ids("kind=video&shape=vertical"), []);
+});

@@ -145,13 +145,15 @@ function wantCard(w) {
 }
 
 export async function libraryTab({ params }) {
-  const qs = new URLSearchParams(Object.entries({ q: params.q, show: params.show, rights: params.rights }).filter(([, v]) => v)).toString();
+  const qs = new URLSearchParams(Object.entries({ q: params.q, show: params.show, rights: params.rights, kind: params.kind, shape: params.shape }).filter(([, v]) => v)).toString();
   const r = await api("GET", scoped("marketing-library" + (qs ? "?" + qs : "")));
   const search = $("input", { type: "search", placeholder: "Words, place, credit", value: params.q || "", onchange: (e) => setParams({ q: e.target.value }) });
-  const show = select("show", { "": "Every photo", ads: "Ready for ads", usable: "Ready for reels and posts", blocked: "Not usable yet" }, params.show || ""); show.ariaLabel = "Show"; show.onchange = () => setParams({ show: show.value });
+  const kind = select("kind", { "": "Photos and videos", photo: "Photos", video: "Videos" }, params.kind || ""); kind.ariaLabel = "Photos or videos"; kind.onchange = () => setParams({ kind: kind.value });
+  const shape = select("shape", { "": "Any shape", vertical: "Vertical", landscape: "Landscape" }, params.shape || ""); shape.ariaLabel = "Shape"; shape.onchange = () => setParams({ shape: shape.value });
+  const show = select("show", { "": "Any state", ads: "Ready for ads", usable: "Ready for reels and posts", blocked: "Not usable yet" }, params.show || ""); show.ariaLabel = "Show"; show.onchange = () => setParams({ show: show.value });
   const rights = select("rights", { "": "Any rights", ...RIGHTS }, params.rights || ""); rights.ariaLabel = "Rights"; rights.onchange = () => setParams({ rights: rights.value });
   if (params.id) setTimeout(() => openPhoto(params.id).catch(fail));
-  return [head("Library", $("span", { className: "inline" }, search), show, rights, writer() && btn("Ask for photos", askPhotos, "ghost"), writer() && btn("Find photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Add photos or videos", addPhotos, "gold")),
+  return [head("Library", $("span", { className: "inline" }, search), kind, shape, show, rights, writer() && btn("Ask for photos", askPhotos, "ghost"), writer() && btn("Find photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Add photos or videos", addPhotos, "gold")),
     note("One library for Shortlist and ATC. Usable photos go to the reels and the static ads by themselves, as often as they fit. Only \"Source unknown\" photos and photos with recognisable people (until someone confirms) stay out. A logo as the main subject is fine in reels and posts, and stays out of ads until someone confirms."),
     r.wants?.length ? $("div", { className: "lib-wants" }, $("h3", { textContent: "Photos to download" }),
       note("Open a pick, press Download on Envato (register it to your project), and the Desk Library extension sends it to this library. No extension? Download it and use Add photos, rights Bought."),
