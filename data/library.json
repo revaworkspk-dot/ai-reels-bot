@@ -173,6 +173,24 @@
    "desk_id": 6,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "lib-7",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-7.jpg",
+   "text": "Citi bank building | citi citigroup centre canary wharf london uk skyscraper office tower bank building aerial view river thames o2 arena skyline cranes financial district daytime | Aerial daytime view of a glass skyscraper with a readable \"citi\" sign in Canary Wharf, London, with the River Thames, ",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-10",
+   "run": "48523821822",
+   "used_in": [],
+   "source": "Photo: Danesman1 · CC BY-SA 3.0",
+   "rights": "free",
+   "licence": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Citi_bank_building.jpg",
+   "desk_id": 7,
+   "entity": "shortlist",
+   "ads_ok": true
   }
  ]
 }
