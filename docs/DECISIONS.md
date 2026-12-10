@@ -697,3 +697,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     the script's own sources states in its title (e.g. "0% up to 375,000" lets "three hundred seventy-five thousand"
     through): a legal threshold or a tax rate is the point and must not be rounded. Other precise numbers still get a
     warning, now on its own line instead of inside "announces its structure".
+167. **Redo always gives a visibly different shot** (owner, 2026-12-11: "the redo never really does anything, almost always
+    the slide comes back the same"). In the storyboard (Discord and the Desk), Redo on a collage finds new photos for its
+    photo slots (people and logos stay); on a number card, checklist, steps, comparison or document graphic it puts a
+    real photo of the line in its place (free; Change with a comment brings a graphic back); on an AI picture it adds a
+    different take to the prompt (another angle, distance, time of day or moment), costing the usual image credits.
+    Photos and web pages already came back different.

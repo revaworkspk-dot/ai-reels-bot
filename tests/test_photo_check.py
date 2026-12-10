@@ -104,3 +104,31 @@ def test_sticker_tries_free_search_before_paid_ai(monkeypatch, tmp_path):
     monkeypatch.setattr(R, "_cache_sticker", lambda p, slug: cached.append(slug))
     r = R.sticker("piggy bank", tmp_path / "s0", el=EL())
     assert r["credits"] == 0 and r["source"] == "Openverse" and cached == ["piggy_bank"]
+
+
+def test_redo_changes_collages_graphics_and_ai_pictures(monkeypatch, tmp_path):
+    """Owner, 11 Dec: "the redo never really does anything". Collages get new photos (people and logos stay), a drawn
+    graphic becomes a real photo of the line, and an AI picture is asked for a different take."""
+    from pipeline import assets as A, reedit
+    monkeypatch.setattr(reedit, "PUB", tmp_path)
+    monkeypatch.setattr(reedit, "GEN", tmp_path / "gen")
+    asked = []
+    monkeypatch.setattr(R, "real_photo", lambda q, d, out, **k: (asked.append(q), {"src": out.name + ".jpg", "cut": False, "source": "Commons"})[1])
+    words = [{"text": "Headline", "start": 5.2, "end": 5.6}, {"text": "rates", "start": 5.6, "end": 6.0}]
+    edl = {"words": words, "shots": [
+        {"type": "collage", "start": 5.1, "end": 11.0, "elements": [{"src": "gen/beat3_0.png", "kind": "photo", "label": "DUBAI 9%"},
+                                                                     {"src": "gen/beat3_1.png", "kind": "logo", "label": ""}]},
+        {"type": "stat", "start": 11.0, "end": 16.0, "value": 9, "suffix": "%", "label": "UAE above 375,000 dirhams"}]}
+    script = {"beats": [{}, {}, {}, {"elements": [{"kind": "photo", "query": "Dubai skyline dusk"}, {"kind": "logo", "name": "MoF"}]}]}
+    out = reedit.apply_shot(edl, script, "shot:0:redo", "")
+    assert "1 new photo" in out["0"] and edl["shots"][0]["elements"][0]["src"] == "gen/beat0_redo_0.jpg"
+    assert edl["shots"][0]["elements"][1]["src"] == "gen/beat3_1.png" and asked == ["Dubai skyline dusk"]
+    out = reedit.apply_shot(edl, script, "shot:1:redo", "")
+    assert "real photo" in out["1"] and edl["shots"][1]["type"] == "photo" and "value" not in edl["shots"][1]
+    prompts = []
+    monkeypatch.setattr(A, "ai_image", lambda el, prompt, out, **k: (prompts.append(prompt), {"src": out.name + ".png"})[1])
+    monkeypatch.setattr(reedit.mr, "ElevenLabs", lambda: None)
+    edl["shots"].append({"type": "image", "start": 16.0, "end": 18.0, "src": "gen/beat2.png"})
+    script["beats"][2] = {"visual_prompt": "Dubai skyline from Business Bay"}
+    reedit.apply_shot(edl, script, "shot:2:redo", "")
+    assert prompts[0].startswith("Dubai skyline from Business Bay. A clearly different take") 

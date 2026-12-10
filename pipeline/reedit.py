@@ -255,6 +255,39 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
     return {str(i): plan.get("note") or "cover changed"}
 
 
+REDO_TAKES = ["a different camera angle", "seen from street level", "a wider establishing view", "a closer, tighter framing",
+              "a different time of day", "seen from a higher vantage point", "a different moment with people going about their day"]
+
+
+def redo_collage(edl: dict, script: dict, i: int, spoken: str) -> dict:
+    """Redo on a collage (owner, 11 Dec): each photo slot gets a different real photo from its search; people and logos stay."""
+    sh = edl["shots"][i]
+    m = re.match(r"(?:gen/)?beat(\d+)_", str(sh["elements"][0].get("src", "")).split("/")[-1])
+    beats = script.get("beats") or []
+    specs = (beats[int(m.group(1))].get("elements") or []) if m and int(m.group(1)) < len(beats) else []
+    used = used_photos(edl, but=i)
+    for el in sh["elements"]:
+        if el.get("src") and (PUB / el["src"]).exists():
+            used.add(R.dhash((PUB / el["src"]).read_bytes()))
+    new, changed = [], 0
+    for j, el in enumerate(sh["elements"]):
+        spec = specs[j] if j < len(specs) else {}
+        if el.get("kind") in ("person", "logo"):
+            new.append(el)
+            continue
+        q = spec.get("query") or spec.get("name") or el.get("label") or spoken
+        r = R.real_photo(q, spec.get("domain", ""), GEN / f"beat{i}_redo_{j}", used=used, line=spoken)
+        if r and r.get("src"):
+            new.append({**el, "src": f"gen/{r['src']}", "cut": r.get("cut", False)})
+            changed += 1
+        else:
+            new.append(el)
+    if not changed:
+        return {"_note": "no other photos fit this collage - use ✏️ Change with a comment or 📷 Real photo with search words."}
+    sh["elements"] = new
+    return {str(i): f"{changed} new photo(s) in the collage (free)"}
+
+
 def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     """Storyboard change for ONE shot (by index): redo / comment / photo. Returns {shot index: what changed}."""
     from pipeline import assets as A
@@ -320,6 +353,9 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     if kind == "redo":
         if sh.get("type") in ("image", "hook"):
             prompt = b.get("visual_prompt") or f"realistic editorial photo of: {mr.se.TAG.sub('', line)}"
+            # the same prompt gives nearly the same picture (owner, 11 Dec: "redo never really does anything"): ask for a new take
+            import random
+            prompt = f"{prompt}. A clearly different take from the earlier picture: {random.choice(REDO_TAKES)}"
             r = A.ai_image(mr.ElevenLabs(), prompt, GEN / f"beat{i}_redo", dark=dark, line=mr.se.TAG.sub("", line), reuse=False)
             _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": sh.get("motion") or "kenBurns"})
             return {str(i): f"new attempt of the same picture (~{mr.IMAGE_CREDITS} credits)"}
@@ -353,8 +389,18 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
                 _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": r.get("cut", False), "source": r.get("source")})
                 return {str(i): "a different real photo from the same search (free)"}
             return {"_note": "no other usable photo for this search - try 📷 with new search words or ✏️ with a comment."}
+        elif sh.get("type") == "collage" and sh.get("elements"):  # new photos for the collage's photo slots (people and logos stay)
+            return redo_collage(edl, script, i, mr.se.TAG.sub("", line))
+        elif sh.get("type") in ("stat", "checklist", "steps", "compare", "document"):  # a drawn graphic redrawn looks the same:
+            spoken = mr.se.TAG.sub("", line)                                           # a real photo of the line instead (free)
+            q = " ".join(x for x in [sh.get("label") or sh.get("headline") or "", spoken] if x)[:120]
+            r = R.real_photo(q, "", GEN / f"beat{i}_redo", used=used_photos(edl, but=i), line=spoken)
+            if r and r.get("src"):
+                _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": r.get("cut", False), "source": r.get("source")})
+                return {str(i): "the graphic became a real photo of this line (free) - ✏️ Change with a comment brings a graphic back"}
+            return {"_note": "no real photo fits this line - use ✏️ Change with a comment for a different graphic."}
         else:
-            return {"_note": "🔁 redoes AI pictures, web pages and real photos - for this shot use ✏️ with a comment or 📷 with search words."}
+            return {"_note": "🔁 this shot cannot be redone as it is - use ✏️ Change with a comment or 📷 Real photo with search words."}
     if kind == "image":
         r = A.ai_image(mr.ElevenLabs(), feedback, GEN / f"beat{i}_fix", dark=dark)
         _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": "kenBurns"})
