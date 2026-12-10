@@ -1070,9 +1070,11 @@ export function handle(sql, user, req, opts = {}) {
     }
 
     if (name === "ai-spend" && m === "GET") { // what the AI cost (list prices, US$): today, this month, by where it was used
+      // "today" is the Dubai date but costs are stored in UTC: a Dubai day starts at 20:00 UTC the day before (11 Dec fix)
+      const start = (d) => `${addDays(d, -1)}T20:00:00.000Z`, monthStart = start(kit.today.slice(0, 8) + "01");
       const since = (d) => sql.all("SELECT COALESCE(SUM(cost), 0) AS c, COUNT(*) AS n FROM ai_usage WHERE at >= ?", d)[0];
-      return ok({ today: since(kit.today), month: since(kit.today.slice(0, 8) + "01"), model: kit.setting("*", "ai.model", null), effort: kit.setting("*", "ai.effort", "low"),
-        by: sql.all("SELECT via, model, COUNT(*) AS n, ROUND(SUM(cost), 4) AS cost FROM ai_usage WHERE at >= ? GROUP BY via, model ORDER BY cost DESC", kit.today.slice(0, 8) + "01") });
+      return ok({ today: since(start(kit.today)), month: since(monthStart), model: kit.setting("*", "ai.model", null), effort: kit.setting("*", "ai.effort", "low"),
+        by: sql.all("SELECT via, model, COUNT(*) AS n, ROUND(SUM(cost), 4) AS cost FROM ai_usage WHERE at >= ? GROUP BY via, model ORDER BY cost DESC", monthStart) });
     }
 
     if (name === "jobs" && m === "GET") {
