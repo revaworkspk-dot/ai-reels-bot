@@ -603,3 +603,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     candid moment and bans meeting rooms, suits round a table, pointing at laptops and dress clichés. Video stays on
     Veo 3.1 Fast (owner, quiz). Claude models were already Opus everywhere. Free judge mode: slide-model-test.yml
     input judge_run.
+155. **Carousel picture slides: the photo fills the slide and fades into white** (owner, 2026-12-10, quiz: look "D" of
+    four mock-ups; "the opacity of the white below the text needs to be lower"). Inner slides with a picture no longer
+    put the photo in a top band over solid white: the photo covers the whole 1080x1350 slide and melts into white from
+    360 px above the words to ~92% white behind them (`post_slides.fade_to_paper`, FADE_TOP 620), so the words stay
+    sharp. The credit / "AI picture" label sits top right with a thin outline. Cover, text slides and SAVE THIS unchanged.

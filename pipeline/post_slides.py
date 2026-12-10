@@ -95,6 +95,19 @@ def shade(img: Image.Image, top: int, strength: int = 225) -> Image.Image:
     return Image.composite(dark, img, grad.resize(img.size))
 
 
+FADE_TOP = 620  # where the words start on a picture slide; the white fade begins 260 px above it
+
+
+def fade_to_paper(img: Image.Image, top: int, start_gap: int = 260, ramp: int = 300, most: int = 235) -> Image.Image:
+    """The photo fades into white from (top - start_gap) over `ramp` px, then stays at `most`/255 white to the bottom."""
+    start = max(0, top - start_gap)
+    col = [0] * start + [int(min(1.0, (y - start) / ramp) * most) for y in range(start, H)]
+    mask = Image.new("L", (1, H))
+    mask.putdata(col)
+    mask = mask.resize((W, H))
+    return Image.composite(Image.new("RGB", (W, H), PAPER), img.convert("RGB"), mask)
+
+
 def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") -> Image.Image:
     head, body = str(s.get("headline") or "").strip(), str(s.get("body") or "").strip()
     last = i == n - 1 and n > 1
@@ -123,13 +136,13 @@ def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") 
             d.text((W - PAD - 52 - fk.getlength("Swipe"), H - PAD - 34), "Swipe", font=fk, fill=GOLD)
             arrow(d, W - PAD, H - PAD - 34 + 18, GOLD)
     else:
-        im = Image.new("RGB", (W, H), PAPER if photo is not None else CARD)
-        d = ImageDraw.Draw(im)
         top = PAD
-        if photo is not None:
-            ph = 620
-            im.paste(cover_crop(photo, W, ph), (0, 0))
-            top = ph + 64
+        if photo is not None:  # owner, 10 Dec: the photo fills the slide and melts into white behind the words (look "D")
+            im = fade_to_paper(cover_crop(photo, W, H), FADE_TOP)
+            top = FADE_TOP + 64
+        else:
+            im = Image.new("RGB", (W, H), CARD)
+        d = ImageDraw.Draw(im)
         kick = "SAVE THIS" if last else f"{i + 1:02d} / {n:02d}"
         spaced(d, (PAD, top), kick, font("kick", 26), GOLD if last else MUTED, 5)
         d.rectangle((PAD, top + 52, PAD + 72, top + 56), fill=GOLD)
@@ -152,8 +165,8 @@ def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") 
     if credit and photo is not None:
         fc = font("text", 20)
         txt = credit[:80]
-        y = H - 30 if i == 0 else 590
-        d.text((W - 24 - fc.getlength(txt), y), txt, font=fc, fill="#E6E9EE")
+        y = H - 30 if i == 0 else 24
+        d.text((W - 24 - fc.getlength(txt), y), txt, font=fc, fill="#F4F5F7", stroke_width=2, stroke_fill="#3B424C")  # readable on any sky
     return im
 
 
