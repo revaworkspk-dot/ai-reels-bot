@@ -1,0 +1,27 @@
+name: Envato photo search (test)
+
+on:
+  workflow_dispatch:
+    inputs:
+      subjects:
+        description: 'Subjects, separated by ;'
+        default: 'DIFC Gate building Dubai; Dubai skyline; business meeting office; Gulf office interior'
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+      SUBJECTS: ${{ inputs.subjects }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Search
+        run: |
+          IFS=';' read -ra S <<< "$SUBJECTS"
+          args=(); for s in "${S[@]}"; do s="$(echo "$s" | xargs)"; [ -n "$s" ] && args+=("$s"); done
+          python pipeline/envato_find.py "${args[@]}"
