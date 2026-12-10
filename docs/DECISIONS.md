@@ -547,5 +547,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     A published reel in Marketing > Studio has **Share to WhatsApp Status**: on a phone it fetches the video through the Desk
     (`/api/reel-video`, reel MP4s on media.reva-works.com only) and opens the share sheet with the caption copied (WhatsApp ->
     My status); on a computer it opens the video to download. Each reel's first "published" report leaves one task "Put the
-    reel on WhatsApp Status". The Status is that of the WhatsApp on the phone used; the Desk's Cloud API number has a Status
-    only if it is also in the WhatsApp Business app (coexistence).
+    reel on WhatsApp Status". The Status is that of the WhatsApp on the phone used. The Desk's number is **Cloud API only** (owner,
+    10 Dec), so it has no Status of its own: reels go on the Status of the WhatsApp on the phone that shares them.
