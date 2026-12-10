@@ -185,6 +185,8 @@ def fetch(p: dict) -> bytes:
         raise RuntimeError(f"the link answered {r.status_code}")
     if len(r.content) > 30_000_000:
         raise RuntimeError("the photo is larger than 30 MB")
+    if not (r.headers.get("content-type") or "").lower().startswith("image/"):
+        raise RuntimeError("That link opens a web page, not a photo. Download the photo and upload it, or copy the address of the image itself.")
     return r.content
 
 

@@ -149,3 +149,17 @@ def test_ads_skip_logo_photos_until_confirmed(monkeypatch, tmp_path):
     monkeypatch.setattr(SL, "channel_look", lambda: ("shortlist", "light"))
     assert [g["title"] for g in ad_make.library("DIFC gate")] == ["lib-6"]
     assert {x["id"] for x in SL.find("photo", "DIFC gate")} == {"lib-5", "lib-6"}  # reels may use both
+
+
+def test_a_web_page_link_is_explained(monkeypatch):
+    import requests
+
+    class R:
+        status_code, content, headers = 200, b"<html></html>", {"content-type": "text/html; charset=utf-8"}
+
+    monkeypatch.setattr(requests, "get", lambda *a, **k: R())
+    try:
+        LS.fetch({"id": 3, "file_url": "https://app.envato.com/search/photos/x"})
+        raise AssertionError("should refuse")
+    except RuntimeError as e:
+        assert "web page, not a photo" in str(e)

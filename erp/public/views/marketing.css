@@ -45,3 +45,4 @@ button.lib-card:hover, button.lib-card:focus-visible { border-color: var(--gold)
 @media (max-width: 600px) { .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
 .lib-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
 .lib-find { display: flex; gap: 8px; align-items: center; } .lib-find input { flex: 1; }
+.lib-cap small.lib-bad { color: var(--red); }

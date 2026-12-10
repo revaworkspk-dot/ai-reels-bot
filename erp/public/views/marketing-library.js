@@ -108,6 +108,6 @@ export async function libraryTab({ params }) {
     r.waiting ? note(`${r.waiting} photo(s) waiting for the bot (tagging, cut-outs, sharing). It takes a few minutes; open the page again to see them.`) : null,
     r.photos.length ? $("div", { className: "lib-grid" }, ...r.photos.map((p) => { const card = $("button", { type: "button", className: "mk-shot lib-card", onclick: () => openPhoto(p.id).catch(fail) },
       img(p.view, p.title || ""), $("span", { className: "lib-cap" }, $("b", { textContent: p.title || "Untitled" }), $("span", {}, tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights]), " ", state_(p), state.me.entities.length > 1 && !state.entity ? [" ", etag(p.entity)] : null),
-        p.cut_url ? $("small", { textContent: "Cut-out ready" }) : p.cutout ? $("small", { textContent: "Cut-out asked for" }) : null)); return card; }))
+        p.cut_url ? $("small", { textContent: "Cut-out ready" }) : p.cutout && p.error && p.status === "ready" ? $("small", { className: "lib-bad", textContent: "Cut-out did not work: open for why" }) : p.cutout ? $("small", { textContent: "Cut-out asked for" }) : null)); return card; }))
       : note(qs ? "Nothing matches." : "No photos yet. Add your own photos, paste a link, or use Find photos to search free photos whose licence allows ads.")];
 }
