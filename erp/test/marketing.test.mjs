@@ -336,11 +336,11 @@ test("carousel slides (decision 149): typed or written by the AI, made by the wo
   call(owner, "POST", "channels", { entity: "shortlist", platform: "instagram", status: "connected", connector: "meta.post" });
   let p = call(owner, "POST", "posts", { entity: "shortlist", ...draft, kind: "carousel", slides: "Three costs nobody mentions\n\nThe licence\nRenewed every year.\nPhoto: Dubai free zone office\n\nThe visa\nPer person." }).record;
   assert.deepEqual(p.slides.map((x) => [x.headline, x.body, x.photo]), [["Three costs nobody mentions", "", ""], ["The licence", "Renewed every year.", "Dubai free zone office"], ["The visa", "Per person.", ""]]);
-  call(owner, "PATCH", `posts/${p.id}`, { status: "approved" });
+  refuses(400, () => call(owner, "PATCH", `posts/${p.id}`, { status: "approved" })); // decision 164: no approval before the slides are made
+  w.sql.run("UPDATE mkt_posts SET status = 'approved' WHERE id = ?", p.id); // one approved that way before the rule
   refuses(400, () => call(owner, "POST", `posts/${p.id}/publish`)); // no slides made yet
-  refuses(409, () => call(owner, "POST", `posts/${p.id}/slides`)); // approved: back to draft first
-  call(owner, "PATCH", `posts/${p.id}`, { status: "draft" });
-  assert.equal(call(owner, "POST", `posts/${p.id}/slides`).queued, 3);
+  assert.equal(call(owner, "POST", `posts/${p.id}/slides`).queued, 3); // Make the slides works on it again...
+  assert.equal(call(owner, "GET", `posts/${p.id}`).record.status, "draft"); // ...and it needs approving again once they are made
   const { slides } = hook({ op: "orders" });
   assert.equal(slides.length, 1); assert.equal(slides[0].slides[1].photo, "Dubai free zone office");
   assert.equal(hook({ op: "orders" }).slides.length, 0);

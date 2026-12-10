@@ -136,6 +136,7 @@ function results(p) {
 async function postPage(id) {
   const [{ record: p, events }, c] = await Promise.all([api("GET", `posts/${id}`), settings()]), w = writer(), open = ["idea", "draft"].includes(p.status);
   const manual = (p.delivery || []).filter((d) => d.via === "manual" && !d.done), reel = p.kind === "reel", carousel = p.kind === "carousel";
+  const unmade = carousel && p.status === "approved" && !pics(p).length; // approved before its slides were made (decision 164)
   const studio = reel && p.reel_id ? (await api("GET", scoped("marketing-studio")).catch(() => ({ reels: [] }))).reels.find((r) => r.reel_run === String(p.reel_id) || r.run_id === String(p.reel_id)) : null;
   const rework = () => { const boxes = c.platforms.filter((x) => !(p.channels || []).includes(x)).map((pl) => $("label", { className: "check" }, $("input", { type: "checkbox", value: pl }), PLATFORM[pl]));
     dialog("Rework for other channels", [note("The AI writes one draft per channel, each as a new post linked to this one."), ...boxes],
@@ -147,10 +148,10 @@ async function postPage(id) {
     w && p.status === "idea" && btn("Move to draft", act(() => api("PATCH", `posts/${p.id}`, { status: "draft" })), "ghost"),
     boss() && open && !(p.flags || []).length && btn("Approve", act(() => api("PATCH", `posts/${p.id}`, { status: "approved" })), "gold"),
     w && p.status === "approved" && btn("Back to draft", act(() => api("PATCH", `posts/${p.id}`, { status: "draft" })), "ghost"),
-    w && !reel && ["approved", "failed"].includes(p.status) && btn(p.status === "failed" ? "Try again" : "Ready to post", () => api("POST", `posts/${p.id}/publish`, {})
+    w && !reel && !unmade && ["approved", "failed"].includes(p.status) && btn(p.status === "failed" ? "Try again" : "Ready to post", () => api("POST", `posts/${p.id}/publish`, {})
       .then((r) => { const bot = r.done?.bot || [], hand = r.done?.manual || [], names = (l) => l.map((m) => PLATFORM[m] || m).join(", ");
         decided(r, [bot.length && `Posting to ${names(bot)} now: it shows here in a few minutes.`, hand.length && `Copy the text, put it up by hand on ${names(hand)}, then tick it off.`].filter(Boolean).join(" ")); state.refresh(); }).catch(fail), "gold"),
-    w && carousel && open && (p.slides || []).length >= 2 && !["queued", "making"].includes(p.slides_state) && btn(pics(p).length ? "Make the slides again" : "Make the slides",
+    w && carousel && (open || unmade) && (p.slides || []).length >= 2 && !["queued", "making"].includes(p.slides_state) && btn(pics(p).length ? "Make the slides again" : "Make the slides",
       () => makeSlides(p), pics(p).length ? "ghost" : "gold"),
     boss() && carousel && open && noPhoto(p).length > 0 && !["queued", "making"].includes(p.slides_state) && btn("AI pictures", () => aiPictures(p), "ghost"),
     boss() && p.status === "scheduled" && manual.some((d) => ["facebook", "instagram"].includes(d.platform)) && btn("Post via the Desk", () => api("POST", `posts/${p.id}/reroute`, {})
@@ -166,6 +167,7 @@ async function postPage(id) {
     reel && note(studio ? "This reel is made and published in Marketing, Studio. It is ticked off here when the bot reports it published." : "Reels are made and published in Marketing, Studio. Use Put on the calendar on a finished reel there to link it to a calendar day."),
     (p.flags || []).length > 0 && $("p", { className: "mk-flag", textContent: p.flags.join(". ") + ". It cannot be approved or posted until the wording changes." }),
     p.status === "failed" && p.fail_reason && $("p", { className: "mk-flag", textContent: `It did not go out: ${p.fail_reason}` }),
+    unmade && $("p", { className: "mk-flag", textContent: "This carousel was approved before its slides were made, so it has no pictures yet. Make the slides: it goes back to draft, and you approve it again once you have seen the slides." }),
     split(section("The post", facts([["Entity", ENTITY[p.entity]], ["Status", status(p.status)], ["Kind", label(p.kind)], ["Channels", chans(p) || "None chosen yet"], ["Pillar", p.pillar],
         ["Planned", p.planned_date && `${day(p.planned_date)}${p.planned_time ? " at " + p.planned_time : ""}`], ["Campaign", camp?.name], ["Reel", p.reel_id], ["Made by", p.origin === "ai" ? "The AI, for a person to check" : null], ["Notes", p.notes]]),
         p.hook && $("p", { className: "mk-hook", textContent: p.hook }), p.caption && $("pre", { textContent: p.caption }), p.hashtags && $("p", { className: "mk-tags", textContent: p.hashtags }),

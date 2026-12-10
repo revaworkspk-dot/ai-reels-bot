@@ -6,7 +6,7 @@ import { STUDIO_SCHEMA, take, listReels, oneReel, perform, proposal as studioPro
 import { ADS_SCHEMA, ADS_TABLES, adsConf, takeAds, adsEntity, linkCampaign, adsReport, adsGuard, adsTiles } from "./marketing-ads.js";
 import { ADPLANS_SCHEMA, ADPLANS_TABLES, plansRoute, adOps, afterSync, seedCaps } from "./marketing-adplans.js";
 import { LIBRARY_SCHEMA, LIBRARY_TABLES, LIBRARY_COLUMNS, libraryRoute, libraryHook } from "./marketing-library.js";
-import { META, META_CONNECTOR, POSTS_COLUMNS, AI_PICTURE_CREDITS, parseSlides, metaChannels, metaProblems, dispatch, postsHook } from "./marketing-posts.js";
+import { META, META_CONNECTOR, POSTS_COLUMNS, AI_PICTURE_CREDITS, parseSlides, assetsOf, metaChannels, metaProblems, dispatch, postsHook } from "./marketing-posts.js";
 const PLATFORMS = ["instagram", "facebook", "linkedin", "tiktok", "youtube", "whatsapp"];
 const KINDS = ["reel", "carousel", "image", "text"], POST_KINDS = KINDS.filter((k) => k !== "reel"); // reels come from the Studio (decision 148); carousels: Make the slides (decision 149)
 const STATUSES = ["idea", "draft", "approved", "scheduled", "posted", "failed"];
@@ -301,6 +301,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
           if (!String(m.caption || m.script || "").trim()) kit.fail(400, "Write the caption or the script before approving");
           if (!channelsOf(kit, m).length) kit.fail(400, "Choose at least one channel before approving");
           if (flags.length) kit.fail(400, `${flags.join("; ")}. Change the wording, then approve.`);
+          if (m.kind === "carousel" && !assetsOf(m).length) kit.fail(400, "Make the slides first (Make the slides), look at them, then approve"); // decision 164
           row.approved_by = kit.user.id;
         }
         if (RESULTS.some((f) => row[f] != null)) row.results_at = kit.now();
@@ -318,7 +319,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
         draft: (kit, post, body) => post.kind === "reel" ? kit.fail(409, "Reel scripts are written by the reels bot in Marketing, Studio") : ["idea", "draft"].includes(post.status) ? ask(kit, post, "content.draft", { note: body.note }) : kit.fail(409, "Move the post back to draft before asking for new wording"),
         slides(kit, post, body) { // decision 149: the workflow makes the carousel's slides from the slide texts and Library photos
           const p = rawPost(kit, post.id); if (p.kind !== "carousel") kit.fail(400, "Only a carousel has slides");
-          if (!["idea", "draft"].includes(p.status)) kit.fail(409, "Move the post back to draft before making new slides (they need a fresh approval)");
+          const unmade = p.status === "approved" && !assetsOf(p).length; // approved before its slides existed (decision 164): make them, approve again
+          if (!["idea", "draft"].includes(p.status) && !unmade) kit.fail(409, "Move the post back to draft before making new slides (they need a fresh approval)");
           const n = parseSlides(p.slides).length; if (n < 2) kit.fail(400, "Write at least 2 slides first (Change, Slides), or let the AI write the post");
           const channel = conf(kit, p.entity).reel_channel; if (!/^[a-z0-9_-]{1,40}$/.test(channel)) kit.fail(400, "Making slides needs the reels bot channel (Marketing, Settings)");
           if (["queued", "making"].includes(p.slides_state)) kit.fail(409, "The slides are already being made");
@@ -326,7 +328,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
           const ai = [...new Set((Array.isArray(body?.ai) ? body.ai : []).map((x) => Math.round(+x)))].filter((x) => x >= 1 && x <= n).sort((a, b) => a - b);
           if (Array.isArray(body?.ai) && body.ai.length && !ai.length) kit.fail(400, "Choose the slides that should get an AI picture");
           if (ai.length) { kit.canWrite(["owner", "manager"]); if (body.credits_ok !== true) kit.fail(400, "Confirm the ElevenLabs credits first"); }
-          setPost(kit, p, { slides_state: "queued", slides_error: null, slides_ai: ai.length ? JSON.stringify(ai) : null }, ai.length ? "slides_ai" : "slides_ask");
+          setPost(kit, p, { slides_state: "queued", slides_error: null, slides_ai: ai.length ? JSON.stringify(ai) : null, ...(unmade ? { status: "draft", approved_by: null } : {}) }, ai.length ? "slides_ai" : "slides_ask");
           return { queued: n, ai: ai.length, credits: ai.length * AI_PICTURE_CREDITS, outbox: dispatch(kit, p.entity, channel, `make the slides of "${p.title}"`) }; },
         reroute(kit, post) { // a post already going out by hand on Facebook/Instagram: send those through the Desk after all
           kit.canWrite(["owner", "manager"]); const p = rawPost(kit, post.id);

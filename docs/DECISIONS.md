@@ -676,3 +676,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     cover's top edge) and `hotText` (highlighted cover and hook words in red text, not a box; thin red rule on the cover
     card). The end slate shows the red S. icon opening into the tab, in colour (`outro.keep_colour`). The old look is kept
     as `previous_theme_swiss` (decision 104). New renderer options are off unless a theme sets them: the AI channel is unchanged.
+164. **A carousel is approved only after its slides are made** (owner, 2026-12-10: "where did image generation go", on an
+    approved carousel with no slides). Approving a carousel with no pictures is refused ("Make the slides first"). A
+    carousel already approved without pictures shows a note and Make the slides again; making them sends it back to
+    draft, so the owner approves the finished slides (an approval always covers what goes out).
