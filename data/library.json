@@ -203,7 +203,9 @@
    "look": "any",
    "added": "2026-12-10",
    "run": "48535709940",
-   "used_in": [],
+   "used_in": [
+    "48608174760"
+   ],
    "source": "",
    "rights": "bought",
    "licence": "UF7BGERAVH",
@@ -354,6 +356,60 @@
    "used_in": [
     "48572573267"
    ]
+  },
+  {
+   "id": "009fa063ea33",
+   "kind": "image",
+   "path": "library/shared/image/009fa063ea33.png",
+   "text": "Bright daylight interior of an empty Dubai free-zone flexi-desk office, a single unused desk and chair, glass partitions, Dubai towers visible through the window, realistic editorial photo, slow wide frame, no readable text | for:  Most founders think the substance rules were scrapped. | shows: Empty bright office desk, glass partition, Dubai skyline with Burj Khalifa",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48608174760",
+   "used_in": [
+    "48608174760"
+   ]
+  },
+  {
+   "id": "d119a8b7a563",
+   "kind": "image",
+   "path": "library/shared/image/d119a8b7a563.png",
+   "text": "cinematic visual metaphor for:  Free-zone companies need adequate substance to keep the zero percent rate. | for:  Free-zone companies need adequate substance to keep the zero percent rate. | shows: Gulf office team around glass-cased miniature office on concrete base",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48608174760",
+   "used_in": [
+    "48608174760"
+   ]
+  },
+  {
+   "id": "8cbd8ba688ed",
+   "kind": "image",
+   "path": "library/shared/image/8cbd8ba688ed.png",
+   "text": "Bright daylight Dubai free-zone office, an Emirati operations manager at a desk carefully reviewing a printed monthly report from an outsourced service team, pen in hand, Dubai towers through tall windows, realistic editorial photo, no logos, no readable text | for: Outsourcing that work is allowed, but only under real supervision. | shows: Emirati woman reviewing printed report, pen in hand, Dubai towers outside",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48608174760",
+   "used_in": [
+    "48608174760"
+   ]
+  },
+  {
+   "id": "4c16a2968901",
+   "kind": "photo",
+   "path": "library/shared/photo/4c16a2968901.jpg",
+   "text": "Jumeirah Lakes Towers Dubai daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-10",
+   "run": "48608174760",
+   "used_in": [
+    "48608174760"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Jumeirah_Lake_Towers_on_13_June_2007.jpg"
   }
  ]
 }
