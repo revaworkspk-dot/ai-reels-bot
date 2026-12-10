@@ -122,24 +122,6 @@
    "ads_ok": true
   },
   {
-   "id": "lib-6",
-   "kind": "photo",
-   "path": "library/shared/photo/lib-6.jpg",
-   "text": "First National City Bank of New York 415-417 Broadway from north | new york city canal street broadway bank building historic building street corner traffic lights yellow taxi street signs pedestrians storefronts manhattan daytime urban street | A white stone former bank building carved \"The First N",
-   "channel": "desk",
-   "look": "any",
-   "added": "2026-12-10",
-   "run": "48522779237",
-   "used_in": [],
-   "source": "Photo: Beyond My Ken · CC BY-SA 4.0",
-   "rights": "free",
-   "licence": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:First_National_City_Bank_of_New_York_415-417_Broadway_from_north.jpg",
-   "desk_id": 6,
-   "entity": "shortlist",
-   "ads_ok": true
-  },
-  {
    "id": "lib-7",
    "kind": "photo",
    "path": "library/shared/photo/lib-7.jpg",
@@ -175,24 +157,6 @@
    "entity": "shortlist",
    "ads_ok": false,
    "cut": "library/shared/photo/lib-8-cut.png"
-  },
-  {
-   "id": "lib-10",
-   "kind": "photo",
-   "path": "library/shared/photo/lib-10.jpg",
-   "text": "Federal Reserve Bank of St. Louis building | building government building neoclassical stone facade night american flag flagpole seal street lamp sidewalk entrance architecture city illuminated usa | A tall, floodlit neoclassical stone building at night, with a round seal on the facade, US flags on ",
-   "channel": "desk",
-   "look": "any",
-   "added": "2026-12-10",
-   "run": "48534210754",
-   "used_in": [],
-   "source": "Photo: Federal Reserve Bank of St. Louis · Public domain",
-   "rights": "free",
-   "licence": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Federal_Reserve_Bank_of_St._Louis_building.jpg",
-   "desk_id": 10,
-   "entity": "shortlist",
-   "ads_ok": true
   },
   {
    "id": "lib-2",
@@ -553,6 +517,24 @@
    "used_in": [
     "48621675658"
    ]
+  },
+  {
+   "id": "lib-10",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-10.jpg",
+   "text": "Federal Reserve Bank of St. Louis building | building government building neoclassical stone facade night american flag flagpole seal street lamp sidewalk entrance architecture city illuminated usa | A tall, floodlit neoclassical stone building at night, with a round seal on the facade, US flags on ",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-10",
+   "run": "48628875374",
+   "used_in": [],
+   "source": "Photo: Federal Reserve Bank of St. Louis · Public domain",
+   "rights": "free",
+   "licence": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Federal_Reserve_Bank_of_St._Louis_building.jpg",
+   "desk_id": 10,
+   "entity": "shortlist",
+   "ads_ok": true
   }
  ]
 }
