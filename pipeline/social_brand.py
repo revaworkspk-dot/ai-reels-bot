@@ -64,7 +64,7 @@ def fb_check() -> list[str]:
     out.append(f"- permissions on the key: {', '.join(sc) or '(none listed)'}")
     for need in ("pages_manage_posts", "pages_manage_metadata", "pages_read_engagement"):
         out.append(f"  - {need}: {'✅' if need in sc else '❌ missing'}")
-    pg = call("GET", page, tok, params={"fields": "name,picture.type(large){url},cover{source},tasks"})
+    pg = call("GET", page, tok, params={"fields": "name,picture.type(large){url},cover{source}"})
     if "error" in pg:
         return out + [f"- ❌ page: {err(pg)}"]
     out.append(f"- page: **{pg.get('name')}** · cover set: {'yes' if pg.get('cover') else 'no'}")
