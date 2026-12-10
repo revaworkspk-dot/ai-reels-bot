@@ -22,6 +22,13 @@ const round = icon
   .replace(frame, '<circle cx="150" cy="150" r="118" fill="none" stroke="#fff" stroke-width="3.33"/>')
   .replace(glyph, '<g transform="translate(150 152) scale(0.78) translate(-150 -152)">$1</g>');
 fs.writeFileSync(path.join(B, "logo/shortlist-icon-round.svg"), round);
+// Flat round S. for profile pictures (owner's pick, 11 Dec: the ring and texture turn to noise at Instagram's 110 px):
+// plain red, no frame, no texture, the S. 12% larger than on the square icon.
+const smallSvg = fs.readFileSync(path.join(B, "logo/shortlist-icon-small.svg"), "utf8");
+const g = smallSvg.match(glyph)[1];
+const flat = smallSvg.replace(frame, "").replace(g, `<g transform="translate(150 150) scale(1.12) translate(-150 -158)">${g}</g>`);
+fs.writeFileSync(path.join(B, "logo/shortlist-icon-round-flat.svg"), flat);
+const img = (svg, n) => `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" width="${n}" height="${n}">`;
 
 // Everything is inlined as data: URLs (a page made with setContent cannot open file:// URLs).
 const data = (file, type) => `data:${type};base64,${fs.readFileSync(path.join(B, file)).toString("base64")}`;
@@ -54,8 +61,9 @@ function banner(W, H, safe, s) {
 
 const jobs = [
   // square profile pictures (all platforms crop them to a circle)
-  { name: "profile-1080.png", W: 1080, H: 1080, html: `<img src="data:image/svg+xml;base64,${Buffer.from(round).toString("base64")}" width="1080" height="1080">` },
-  { name: "whatsapp-640.png", W: 640, H: 640, html: `<img src="data:image/svg+xml;base64,${Buffer.from(round).toString("base64")}" width="640" height="640">` },
+  { name: "profile-1080.png", W: 1080, H: 1080, html: img(flat, 1080) },
+  { name: "instagram-profile-1080.png", W: 1080, H: 1080, html: img(flat, 1080) },
+  { name: "whatsapp-640.png", W: 640, H: 640, html: img(flat, 640) },
   { name: "linkedin-logo-400.png", W: 400, H: 400, html: `<img src="data:image/svg+xml;base64,${Buffer.from(icon).toString("base64")}" width="400" height="400">` },
   // Facebook Page cover 1640x624: desktop shows it all; phones crop to the middle ~1190 px wide, and the round profile
   // picture covers the bottom-left on desktop - so the words sit in the middle 1100 px, clear of the bottom-left.

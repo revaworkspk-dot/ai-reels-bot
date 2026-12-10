@@ -5,7 +5,7 @@ Every platform crops profile pictures to a circle, so they use the round S. (`..
 
 | File | Size | Where it goes |
 |---|---|---|
-| `profile-1080.png` | 1080 x 1080 | profile picture: Facebook, Instagram, YouTube, LinkedIn (personal pages don't use it) |
+| `profile-1080.png` | 1080 x 1080 | profile picture (flat red S., same as Instagram since 11 Dec): Facebook, Instagram, YouTube, LinkedIn (personal pages don't use it) |
 | `instagram-profile-1080.png` | 1080 x 1080 | Instagram (owner's pick, 11 Dec): flat red, big white S., no ring or texture, so it reads at Instagram's tiny sizes (`../logo/shortlist-icon-round-flat.svg`) |
 | `preview-instagram-options.png` | - | the options the owner chose from |
 | `whatsapp-640.png` | 640 x 640 | WhatsApp Business profile photo |
