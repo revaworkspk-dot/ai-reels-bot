@@ -320,6 +320,8 @@ def make(order: dict, out: Path, fetch=None, ai_maker=None, report: list | None 
     def look(i: int) -> list[tuple[dict, Path]]:
         """The Library photos that fit slide i, best first (Claude's checks run for all slides at once)."""
         s = slides[i]
+        if i == len(slides) - 1:  # the SAVE THIS card is type only (decision 157): no photo search, no checks
+            return []
         want = str(s.get("photo") or "")
         exact = want.startswith("lib-") or want.lower().startswith("ai:")
         got = []

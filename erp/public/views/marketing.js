@@ -28,9 +28,10 @@ const pillarsOf = (c, entity) => c.settings.find((s) => s.entity === entity)?.pi
 const aiNote = (r) => toast(r.ai === false ? "Queued. The AI is not connected yet, so it runs once the key is added." : "Asked. The AI is writing it; the post page shows its progress and updates by itself.");
 // Slide pictures (decision 152): what each slide got last time, Envato find for a slide without a photo, AI pictures (owners and managers; credits).
 const AI_CREDITS = 330; // one AI picture (channels/shortlist/profile.json image_credits); at most one paid retry if Claude finds it faulty
-const noPhoto = (p) => (p.slides_report || []).filter((r) => r.source === "text" && r.n <= (p.slides || []).length);
+const noPhoto = (p) => (p.slides_report || []).filter((r) => r.source === "text" && r.n < (p.slides || []).length); // the last slide is the SAVE THIS card: type only by design
 function slideGot(p, n) {
   const r = (p.slides_report || []).find((x) => x.n === n); if (!r || !pics(p).length) return "";
+  if (n === (p.slides || []).length) return $("small", { textContent: " · SAVE THIS card (type only)" });
   return $("small", { textContent: r.source === "text" ? " · Made as a text slide (no fitting photo)" : r.source === "ai" ? " · AI picture" : ` · Library photo ${r.source}` });
 }
 function envatoFind(p, n) {
