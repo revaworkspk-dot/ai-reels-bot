@@ -93,6 +93,18 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
         </div>
       </div>
     </footer>
+    <div class="wa" data-wa>
+      <div class="wa-card" id="wa-card" role="dialog" aria-label="Chat on WhatsApp" hidden>
+        <button class="wa-x" type="button" aria-label="Close" data-wa-close>×</button>
+        <p class="wa-k">Shortlist. on WhatsApp</p>
+        <p class="wa-h">Questions about your company?</p>
+        <p class="wa-t">Message an adviser. We reply the same working day.</p>
+        <a class="btn wa-go" href={SITE.whatsapp} data-wa-link>Start a chat</a>
+      </div>
+      <a class="wa-btn" href={SITE.whatsapp} data-wa-link aria-label={`WhatsApp ${SITE.phone}`}>
+        <picture><source srcset="/brand/whatsapp.webp" type="image/webp" /><img src="/brand/whatsapp.png" alt="" width="60" height="60" /></picture>
+      </a>
+    </div>
     <script is:inline>
       (() => {
         const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -105,6 +117,16 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
         // home: the see-through header turns solid white once the film has scrolled away
         const head = document.querySelector(".site-head"), frame = document.querySelector(".film-frame");
         if (head && frame) { const set = () => head.classList.toggle("solid", frame.getBoundingClientRect().bottom < head.offsetHeight + 8); set(); addEventListener("scroll", set, { passive: true }); }
+        // WhatsApp: the link carries a hello that names the page; a small card pops out once per visit
+        const waText = encodeURIComponent(`Hello Shortlist, I am on your website (${location.pathname}) and would like to ask about `);
+        document.querySelectorAll("[data-wa-link]").forEach((a) => a.href = a.href.split("?")[0] + "?text=" + waText);
+        const card = document.getElementById("wa-card");
+        const seen = () => { try { return sessionStorage.getItem("wa-seen"); } catch { return 1; } };
+        const mark = () => { try { sessionStorage.setItem("wa-seen", "1"); } catch {} };
+        if (card) {
+          document.querySelector("[data-wa-close]").addEventListener("click", () => { card.hidden = true; mark(); });
+          if (!seen()) setTimeout(() => { card.hidden = false; mark(); }, 7000);
+        }
         // the footer shows the time in Dubai and when to expect a reply
         const clock = document.querySelector("[data-dubai]"), reply = document.querySelector("[data-reply]");
         if (clock) { const draw = () => { try {

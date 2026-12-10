@@ -657,3 +657,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     blurred top strip and header (other pages keep the solid white bar); made clearer still on request (white 18% strip,
     26% header) and turned solid white once the film has scrolled away, so the menu stays readable over text. The last white fade at
     the film's foot was removed too (owner: "kill the white foreground at the bottom completely"): it ends on a clean edge.
+161. **WhatsApp button and pop-up on shortlist.ae** (owner, 2026-12-10: "a whats app pop up with what app icon i supply").
+    A round WhatsApp button (the owner's own icon, `public/brand/whatsapp.webp`/`.png`) sits bottom right on every page;
+    7 seconds into a visit a small house-style card pops out once ("Questions about your company? Message an adviser. We
+    reply the same working day." + Start a chat), closable, not shown again that visit (sessionStorage). The link opens
+    WhatsApp to +971 50 566 3645 with a typed hello that names the page, so the adviser knows where the visitor came from.
