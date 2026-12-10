@@ -191,3 +191,50 @@ def zones(path: Path) -> list[dict]:
         if w > 0.01 and h > 0.01:
             res.append({"kind": z.get("kind", "subject"), "label": str(z.get("label", ""))[:40], "x": x, "y": y, "w": w, "h": h})
     return res
+
+
+BOX_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "found": {"type": "boolean", "description": "true if the named subject is clearly in the photo"},
+        "x0": {"type": "number", "description": "left edge of the subject, 0-1 of the image width"},
+        "y0": {"type": "number", "description": "top edge, 0-1 of the image height"},
+        "x1": {"type": "number", "description": "right edge, 0-1 of the image width"},
+        "y1": {"type": "number", "description": "bottom edge, 0-1 of the image height"},
+        "what": {"type": "string", "description": "what is inside the box, and what touches or overlaps it, max 14 words"},
+    },
+    "required": ["found", "x0", "y0", "x1", "y1", "what"],
+}
+
+
+def subject_box(path: Path, subject: str) -> dict | None:
+    """Where the named subject is (decision 144): a box in 0-1 fractions, so a cut-out model cuts THAT building and not its
+    neighbours. The photo is shown with a 10% grid so the edges can be read off. None if the subject is not there.
+    Raises if the checker is unavailable."""
+    from PIL import Image, ImageDraw
+    path = Path(path).resolve()
+    im = Image.open(path).convert("RGB")
+    k = min(1.0, 1600 / max(im.size))
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))))
+    d = ImageDraw.Draw(im)
+    for i in range(1, 10):  # a light grid with labels every 10%
+        x, y = im.width * i / 10, im.height * i / 10
+        d.line([(x, 0), (x, im.height)], fill=(255, 0, 255), width=1)
+        d.line([(0, y), (im.width, y)], fill=(255, 0, 255), width=1)
+        d.text((x + 3, 3), f"{i / 10:.1f}", fill=(255, 0, 255))
+        d.text((3, y + 3), f"{i / 10:.1f}", fill=(255, 0, 255))
+    view = path.with_name(path.stem + "_grid.jpg")
+    im.save(view, quality=90)
+    task = (f"Image file: {view}\n\nThe magenta grid lines are at every 10% of the width and height (labelled 0.1 ... 0.9). "
+            f"Find '{subject[:200]}' in this photo: the ONE building, landmark or object that the name means, not its "
+            "neighbours. Give the tightest box around ALL of it - from the very top (spire, roof, sign) to where it meets "
+            "the ground or the photo's edge, and both sides - as fractions 0-1 of the width and height. If it is cut off by "
+            "the photo's edge, the box goes to that edge. found=false if it is not clearly in the photo.")
+    out = run_agent("checker", task, BOX_SCHEMA, tools="Read", timeout=240, system=SYSTEM, add_dirs=(str(view.parent),), max_turns=4)
+    if not out.get("found"):
+        return None
+    c = lambda v: max(0.0, min(1.0, float(v or 0)))  # noqa: E731
+    x0, y0, x1, y1 = c(out["x0"]), c(out["y0"]), c(out["x1"]), c(out["y1"])
+    if x1 - x0 < 0.03 or y1 - y0 < 0.03:
+        return None
+    return {"x0": min(x0, x1), "y0": min(y0, y1), "x1": max(x0, x1), "y1": max(y0, y1), "what": str(out.get("what", ""))[:120]}
