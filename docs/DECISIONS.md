@@ -621,3 +621,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     AI picture made through `assets.ai_image` (reels, slides, mock-ups) is kept in `data/library.json` with its full scene
     brief, what it was for, and Claude's own words on what it shows (`... | for: <line> | shows: <what>`, up to 900
     characters, was 300), so word search and Claude's reuse check find it later. Mock-up pictures: `mockup-assets.yml`.
+159. **House look for posts: "the leader page"** (owner, 2026-12-10, after ten editorial directions on a mock-up page,
+    https://claude.ai/artifact/FnHuURdaoHbhb3SBuFP9LX; owner: "we like 1", then refined by quiz). The mark is a red
+    **Shortlist.** tab: PT Serif regular, white lettering sitting low, a full stop, a white hairline inside the box and a
+    faint banknote-guilloche texture (owner's pick of five textures; black-on-red, light navy and white were tried and
+    dropped). The icon is the same tab with **S.**; files in `brand/shortlist/logo/`. The Economist's own lettering is
+    custom and licensed only to them, so free OFL fonts are used: PT Serif (tab), Source Serif 4 (headlines), Source Sans 3
+    (text) in `render/public/fonts/`. Carousel slides (`post_slides.py`): the tab hangs from the top edge (full tab on the
+    cover, S. inside), red kickers and numerals, ink headlines, the photo fade (155) and checklist (157) kept, the hairline
+    frame (156) now thin red, guilloche behind the SAVE THIS card and text-only covers. Replaces Bodoni/Hanken navy-gold on
+    posts only: reels, ads and the website are unchanged until the owner says so.

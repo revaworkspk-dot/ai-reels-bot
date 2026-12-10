@@ -21,15 +21,52 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 FONTS = ROOT / "render" / "public" / "fonts"
 W, H = 1080, 1350
-INK, PAPER, CARD, MUTED, LINE = "#111418", "#FFFFFF", "#F4F5F7", "#5C6470", "#E3E6EA"
-NAVY, GOLD = "#1E3A8A", "#E8B04B"
+# House look (decision 159): "the leader page" - a red Shortlist. tab (PT Serif, white hairline, banknote guilloche),
+# Source Serif headlines, Source Sans text, red kickers and numerals.
+INK, PAPER, CARD, MUTED, LINE = "#121212", "#FFFFFF", "#FFFFFF", "#5C6470", "#E3E3E3"
+RED, BLUE, PANEL = "#E3120B", "#2E6F8E", "#E3ECF0"
+NAVY, GOLD = INK, RED  # older names: headline ink and the accent
 PAD = 84
 
 
 def font(kind: str, size: int) -> ImageFont.FreeTypeFont:
-    name = {"head": "bodoni-moda-latin-700-normal.woff2", "text": "hanken-grotesk-latin-500-normal.woff2",
-            "kick": "hanken-grotesk-latin-700-normal.woff2"}[kind]
+    name = {"head": "source-serif-4-latin-700-normal.woff2", "text": "source-sans-3-latin-400-normal.woff2",
+            "kick": "source-sans-3-latin-700-normal.woff2", "tab": "pt-serif-latin-400-normal.woff2"}[kind]
     return ImageFont.truetype(str(FONTS / name), size)
+
+
+def guilloche(size: tuple[int, int], colour: tuple[int, int, int], alpha: int, rings: int = 26, scale: float = 1.0) -> Image.Image:
+    """Banknote guilloche lines (owner's pick, 10 Dec) as an RGBA layer: wavy rings around the centre."""
+    import math
+    w, h = size
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    cx, cy, base = w / 2, h / 2, min(w, h) * 0.12 * scale
+    step = max(w, h) * 0.022 * scale
+    for k in range(rings):
+        pts = []
+        for i in range(0, 361, 2):
+            t = math.radians(i)
+            r = base + k * step + step * 1.35 * math.sin(12 * t + k * .35) + step * .6 * math.sin(5 * t)
+            pts.append((cx + r * math.cos(t) * 1.6, cy + r * math.sin(t)))
+        d.line(pts + [pts[0]], fill=(*colour, alpha), width=max(1, round(min(w, h) / 400)))
+    return layer
+
+
+def tab(height: int, text: str = "Shortlist.") -> Image.Image:
+    """The Shortlist. tab: red box, white PT Serif name sitting low, white hairline inside, faint guilloche."""
+    f = font("tab", round(height * 0.62))
+    tw = f.getlength(text)
+    w = round(tw + height * 0.6) if len(text) > 2 else height
+    im = Image.new("RGB", (w, height), RED)
+    g = guilloche((w, height), (255, 255, 255), 40, rings=24, scale=0.9)
+    im.paste(g, (0, 0), g)
+    d = ImageDraw.Draw(im)
+    inset = max(3, round(height * 0.07))
+    d.rectangle((inset, inset, w - 1 - inset, height - 1 - inset), outline="#FFFFFF", width=max(1, round(height / 90)))
+    bbox = d.textbbox((0, 0), text, font=f)
+    d.text(((w - (bbox[2] - bbox[0])) / 2 - bbox[0], height * 0.78 - bbox[3]), text, font=f, fill="#FFFFFF")
+    return im
 
 
 def wrap(text: str, f: ImageFont.FreeTypeFont, width: int) -> list[str]:
@@ -96,7 +133,7 @@ def shade(img: Image.Image, top: int, strength: int = 225) -> Image.Image:
     return Image.composite(dark, img, grad.resize(img.size))
 
 
-FRAME = 28  # the gold hairline's inset on every slide (owner, 10 Dec)
+FRAME = 28  # the hairline's inset on every slide (owner, 10 Dec; red since decision 159)
 FADE_TOP = 620  # where the words start on a picture slide; the white fade begins 260 px above it
 
 
@@ -127,93 +164,95 @@ def steps_of(s: dict) -> list[str]:
 
 
 def bookmark(d: ImageDraw.ImageDraw, x: int, y: int, w: int = 54, h: int = 76) -> None:
-    d.polygon([(x, y), (x + w, y), (x + w, y + h), (x + w / 2, y + h - w * 0.45), (x, y + h)], fill=GOLD)
+    d.polygon([(x, y), (x + w, y), (x + w, y + h), (x + w / 2, y + h - w * 0.45), (x, y + h)], fill=RED)
 
 
 def checklist(head: str, steps: list[str]) -> Image.Image:
     im = Image.new("RGB", (W, H), PAPER)
+    g = guilloche((W, 520), (227, 18, 11), 22, rings=30)
+    im.paste(g, (0, H - 520), g)
     d = ImageDraw.Draw(im)
-    bookmark(d, PAD, PAD + 10)
-    spaced(d, (PAD + 84, PAD + 34), "SAVE THIS", font("kick", 30), GOLD, 6)
-    f, lines = fit(head, "head", W - 2 * PAD, 100, 64, 3)
-    y = block(d, PAD, 260, lines, f, NAVY, 1.1) + 50
-    fn, ft = font("head", 64), font("text", 40)
+    bookmark(d, PAD, 170)
+    spaced(d, (PAD + 84, 194), "SAVE THIS", font("kick", 30), RED, 5)
+    f, lines = fit(head, "head", W - 2 * PAD, 96, 62, 3)
+    y = block(d, PAD, 320, lines, f, INK, 1.1) + 50
+    fn, ft = font("head", 64), font("text", 42)
     gap = 130 if len(steps) <= 3 else 112
     for k, t in enumerate(steps):
         tl = wrap(t, ft, W - 2 * PAD - 90)[:2]
-        d.text((PAD, y), str(k + 1), font=fn, fill=GOLD)
+        d.text((PAD, y), str(k + 1), font=fn, fill=RED)
         block(d, PAD + 90, y + 14, tl, ft, INK, 1.3)
         y += gap + (len(tl) - 1) * 52
         d.line((PAD, y - 28, W - PAD, y - 28), fill=LINE, width=2)
-    d.text((PAD, H - 150), SHARE_LINE, font=font("text", 32), fill=MUTED)
-    d.text((PAD, H - 96), "shortlist.ae", font=font("kick", 28), fill=NAVY)
+    d.text((PAD, H - 150), SHARE_LINE, font=font("text", 34), fill=MUTED)
+    d.text((PAD, H - 96), "shortlist.ae", font=font("kick", 28), fill=INK)
     return im
 
 
 def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") -> Image.Image:
     head, body = str(s.get("headline") or "").strip(), str(s.get("body") or "").strip()
     last = i == n - 1 and n > 1
-    if i == 0:  # the cover
+    if i == 0:  # the cover: the full tab hangs from the top edge
         if photo is not None:
-            im = shade(cover_crop(photo, W, H), int(H * 0.38))
-            d = ImageDraw.Draw(im)
-            f, lines = fit(head, "head", W - 2 * PAD, 104, 64, 5)
-            y = H - PAD - 90 - int(f.size * 1.12) * len(lines)
-            spaced(d, (PAD, y - 64), "SHORTLIST", font("kick", 26), GOLD, 6)
-            block(d, PAD, y, lines, f, PAPER, 1.12)
-            if body:
-                d.text((PAD, H - PAD - 40), wrap(body, font("text", 30), W - 2 * PAD - 220)[0], font=font("text", 30), fill="#D9DDE3")
+            im = fade_to_paper(cover_crop(photo, W, H), 760, start_gap=300, ramp=320, most=250)
         else:
-            im = Image.new("RGB", (W, H), NAVY)
-            d = ImageDraw.Draw(im)
-            spaced(d, (PAD, PAD), "SHORTLIST", font("kick", 26), GOLD, 6)
-            f, lines = fit(head, "head", W - 2 * PAD, 120, 72, 6)
-            y = (H - int(f.size * 1.1) * len(lines)) // 2 - 40
-            d.rectangle((PAD, y - 56, PAD + 96, y - 50), fill=GOLD)
-            y = block(d, PAD, y, lines, f, PAPER, 1.1)
-            if body:
-                block(d, PAD, y + 30, wrap(body, font("text", 36), W - 2 * PAD)[:3], font("text", 36), "#C9D2E8", 1.4)
+            im = Image.new("RGB", (W, H), PAPER)
+            g = guilloche((W, 760), (227, 18, 11), 20, rings=30)
+            im.paste(g, (0, 0), g)
+        d = ImageDraw.Draw(im)
+        f, lines = fit(head, "head", W - 2 * PAD, 104, 64, 4)
+        y = H - 170 - int(f.size * 1.08) * len(lines) - (60 if body else 0)
+        d.text((PAD, y - 58), str(s.get("kicker") or "Shortlist briefing"), font=font("kick", 32), fill=RED)
+        y = block(d, PAD, y, lines, f, INK, 1.08)
+        if body:
+            d.text((PAD, y + 14), wrap(body, font("text", 34), W - 2 * PAD)[0], font=font("text", 34), fill=MUTED)
         if n > 1:
             fk = font("kick", 28)
-            d.text((W - PAD - 52 - fk.getlength("Swipe"), H - PAD - 34), "Swipe", font=fk, fill=GOLD)
-            arrow(d, W - PAD, H - PAD - 34 + 18, GOLD)
-    elif last:  # the SAVE THIS card: a numbered checklist people save (owner, 10 Dec, decision 157)
+            d.text((W - PAD - 52 - fk.getlength("Swipe"), H - 96), "Swipe", font=fk, fill=RED)
+            arrow(d, W - PAD, H - 96 + 18, RED)
+        t = tab(118)
+        im.paste(t, (PAD, 0))
+    elif last:  # the SAVE THIS card: a numbered checklist people save (decision 157)
         im = checklist(head, steps_of(s))
-        d = ImageDraw.Draw(im)
         photo = None
     else:
-        top = PAD
-        if photo is not None:  # owner, 10 Dec: the photo fills the slide and melts into white behind the words (look "D")
+        top = PAD + 120
+        if photo is not None:  # the photo fills the slide and melts into white behind the words (decision 155)
             im = fade_to_paper(cover_crop(photo, W, H), FADE_TOP)
             top = FADE_TOP + 64
         else:
             im = Image.new("RGB", (W, H), CARD)
         d = ImageDraw.Draw(im)
-        kick = "SAVE THIS" if last else f"{i + 1:02d} / {n:02d}"
-        spaced(d, (PAD, top), kick, font("kick", 26), GOLD if last else MUTED, 5)
-        d.rectangle((PAD, top + 52, PAD + 72, top + 56), fill=GOLD)
-        f, lines = fit(head, "head", W - 2 * PAD, 72 if photo is not None else 96, 52, 3 if photo is not None else 5)
-        fb = font("text", 36 if photo is not None else 44)
-        start, bottom = top + 96, H - 150
+        kick = f"{i + 1:02d} / {n:02d}"
+        d.text((PAD, top), kick, font=font("kick", 30), fill=RED)
+        f, lines = fit(head, "head", W - 2 * PAD, 76 if photo is not None else 92, 52, 3 if photo is not None else 5)
+        fb = font("text", 38 if photo is not None else 44)
+        start, bottom = top + 70, H - 150
         blines = wrap(body, fb, W - 2 * PAD) if body else []
         hh = int(f.size * 1.12) * len(lines)
         blines = blines[:max(0, (bottom - start - hh - 36) // int(fb.size * 1.4))]
         total = hh + (36 + int(fb.size * 1.4) * len(blines) if blines else 0)
-        if photo is None:  # a text slide: the words sit in the middle of the page, not at the top
+        if photo is None:  # a text slide: the words sit in the middle of the page
             start = max(start, start + (bottom - start - total) // 2 - 40)
-        y = block(d, PAD, start, lines, f, NAVY if last else INK, 1.12)
+        y = block(d, PAD, start, lines, f, INK, 1.12)
         if blines:
             block(d, PAD, y + 36, blines, fb, MUTED, 1.4)
         d.line((PAD, H - 110, W - PAD, H - 110), fill=LINE, width=2)
-        d.text((PAD, H - 88), "shortlist.ae", font=font("kick", 26), fill=NAVY)
-        if n > 1 and not last:
-            arrow(d, W - PAD, H - 88 + 16, GOLD)
+        d.text((PAD, H - 88), "shortlist.ae", font=font("kick", 28), fill=INK)
+        if n > 1:
+            arrow(d, W - PAD, H - 88 + 16, RED)
+        im.paste(tab(96, "S."), (PAD, 0))
+    d = ImageDraw.Draw(im)
     if credit and photo is not None:
-        fc = font("text", 20)
+        fc = font("text", 22)
         txt = credit[:80]
-        y = H - 64 if i == 0 else 46  # inside the gold hairline
+        y = 46
         d.text((W - 48 - fc.getlength(txt), y), txt, font=fc, fill="#F4F5F7", stroke_width=2, stroke_fill="#3B424C")  # readable on any sky
-    ImageDraw.Draw(im).rectangle((FRAME, FRAME, W - 1 - FRAME, H - 1 - FRAME), outline=GOLD, width=3)  # brand hairline (decision 156)
+    d.rectangle((FRAME, FRAME, W - 1 - FRAME, H - 1 - FRAME), outline=RED, width=2)  # brand hairline (decisions 156, 159)
+    if i == 0:
+        im.paste(tab(118), (PAD, 0))  # the tab sits over the hairline
+    elif not last:
+        im.paste(tab(96, "S."), (PAD, 0))
     return im
 
 
