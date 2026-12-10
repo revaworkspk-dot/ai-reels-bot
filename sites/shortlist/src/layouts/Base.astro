@@ -127,11 +127,6 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
           document.querySelector("[data-wa-close]").addEventListener("click", () => { card.hidden = true; mark(); });
           if (!seen()) setTimeout(() => { card.hidden = false; mark(); }, 7000);
         }
-        // home film: each scene has its own framing (the closing boat shot sits low in the frame)
-        const fv = document.querySelector(".film-bg");
-        if (fv) { const FRAMES = [[37.1, "50% 92%"], [0, ""]];
-          const frame = () => { const t = fv.currentTime, f = FRAMES.find(([s]) => t >= s); if (fv.style.objectPosition !== f[1]) fv.style.objectPosition = f[1]; requestAnimationFrame(frame); };
-          requestAnimationFrame(frame); }
         // the footer shows the time in Dubai and when to expect a reply
         const clock = document.querySelector("[data-dubai]"), reply = document.querySelector("[data-reply]");
         if (clock) { const draw = () => { try {
