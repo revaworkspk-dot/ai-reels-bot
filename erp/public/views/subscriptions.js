@@ -1,6 +1,6 @@
 // Client subscriptions: what we buy or manage for each client, the login, who pays with which card, renewals, and what clients owe Shortlist.
 // Used by the Clients screens: the Subscriptions tab and a section on each client's page.
-import { $, api, state, scoped, head, list, row, section, tag, btn, ask, act, writer, note, day, money, today, table, tiles, toast, setParams, entityField } from "/ui.js";
+import { $, dubaiDay, api, state, scoped, head, list, row, section, tag, btn, ask, act, writer, note, day, money, today, table, tiles, toast, setParams, entityField } from "/ui.js";
 
 const PAYERS = { "shortlist-card": "Shortlist's card", "shortlist-bank": "Shortlist's bank", "client-card": "Client's card", "client-bank": "Client's bank", other: "Other" };
 const CYCLES = { monthly: "monthly", quarterly: "quarterly", yearly: "yearly", "one-off": "one-off" };
@@ -52,7 +52,7 @@ export function clientSubscriptions(c) {
 /** Clients > Subscriptions: all of them, what renews soon, and what each client owes Shortlist. */
 export async function subscriptionsTab() {
   const [{ subscriptions }, { clients: owed }] = await Promise.all([api("GET", scoped("subscriptions")), api("GET", "owed-to-us")]);
-  const active = subscriptions.filter((s) => s.status !== "cancelled"), soon = active.filter((s) => s.renews_on && s.renews_on <= new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10));
+  const active = subscriptions.filter((s) => s.status !== "cancelled"), soon = active.filter((s) => s.renews_on && s.renews_on <= dubaiDay(30));
   const total = owed.reduce((n, r) => n + r.total, 0);
   return [head("Subscriptions", writer() && btn("New subscription", () => edit())),
     note("Everything we buy or manage for clients, with the login and who pays. When Shortlist pays, record the charge: the client then owes it back (it goes on their next invoice and into their books under 2175 Due to Shortlist). Ask the Desk can do all of this too."),

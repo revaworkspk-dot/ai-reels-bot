@@ -204,7 +204,7 @@ test("recurring and month-close agents", () => {
   const after = call(owner, "GET", `recurring-invoices/${r.id}`).record;
   assert.equal(after.last_invoice_id, made.id); assert.ok(after.next_date > days(80));
   // month close: only in the first days of the month, and only if there was something
-  const today = new Date().toISOString().slice(0, 10), early = +today.slice(8) <= 5;
+  const today = days(0), early = +today.slice(8) <= 5;
   sent(w, { issue_date: days(-35), due_date: days(-30) });
   agents("month-close");
   const closes = sql.all("SELECT * FROM proposals WHERE kind = 'month.close'");

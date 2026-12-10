@@ -35,9 +35,16 @@ const TAG = { green: ["Positive"], atc: ["Set2", "8"], gold: ["Critical"], short
 /** A status tag: cls "green" | "gold" | "red" | "late" | "navy" | "atc" | "shortlist" or "" (neutral). */
 export const tag = (text, cls = "") => { const [design, scheme] = TAG[cls.split(" ")[0]] || ["Neutral"]; const t = $("ui5-tag", { className: "tag " + cls, textContent: text }); t.setAttribute("design", design); if (scheme) t.setAttribute("color-scheme", scheme); t.setAttribute("hide-state-icon", ""); return t; };
 export const etag = (e) => tag(e === "atc" ? "ATC" : "Shortlist", e);
-export const day = (iso) => iso ? new Date(iso.length > 10 ? iso : iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
-export const when = (iso) => iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
-export const today = () => new Date().toISOString().slice(0, 10);
+// The Desk shows Dubai time on every device (owner, 10 Dec): a moment in Asia/Dubai, a plain date as it is written.
+export const TZ = "Asia/Dubai";
+export const day = (iso) => iso ? (iso.length > 10 ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TZ })
+  : new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })) : "";
+export const when = (iso) => iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: TZ }) : "";
+/** Dubai's date n days from now (YYYY-MM-DD). */
+export const dubaiDay = (n = 0) => new Date(Date.now() + 4 * 36e5 + n * 864e5).toISOString().slice(0, 10);
+/** The hour in Dubai now (0-23). */
+export const dubaiHour = () => new Date(Date.now() + 4 * 36e5).getUTCHours();
+export const today = () => dubaiDay();
 export const money = (n, cur = "AED") => n == null || n === "" ? "" : `${cur} ${Number(n).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const DESIGN = { ghost: "Default", no: "Negative", gold: "Emphasized" };
 /** A button: cls "" (main action) | "ghost" (other actions) | "no" (removes or refuses) | "gold", plus "small". */

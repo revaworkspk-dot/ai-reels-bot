@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { migrate, handle, userForEmail, userForTokenHash, testUser, hashToken, HttpError } from "../src/core.js";
+const days = (n) => new Date(Date.now() + 4 * 36e5 + n * 864e5).toISOString().slice(0, 10); // Dubai dates, like the Desk
 
 function world() {
   const db = new DatabaseSync(":memory:");
@@ -93,7 +94,7 @@ test("agents can only propose; a person approves; the approver cannot be the pro
 
 test("due list and owner-only export", () => {
   const { owner, call } = world();
-  const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), far = new Date(Date.now() + 300 * 864e5).toISOString().slice(0, 10);
+  const soon = days(30), far = days(300);
   call(owner, "POST", "dated-items", { kind: "licence", title: "Soon", expires: soon });
   call(owner, "POST", "dated-items", { kind: "visa", title: "Far", expires: far });
   call(owner, "POST", "tasks", { title: "Overdue", due: "2020-01-01" });

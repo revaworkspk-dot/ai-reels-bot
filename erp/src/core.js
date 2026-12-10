@@ -18,6 +18,8 @@ export class HttpError extends Error { constructor(status, message) { super(mess
 const fail = (status, message) => { throw new HttpError(status, message); };
 const ok = (data, status = 200) => ({ status, data });
 const nowIso = () => new Date().toISOString();
+/** The Desk runs on Dubai time (UTC+4, no daylight saving; owner, 10 Dec): "today" turns over at midnight in Dubai. */
+export const dubaiDate = (ms = Date.now()) => new Date(ms + 4 * 36e5).toISOString().slice(0, 10);
 export const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 export const addDays = (date, n) => new Date(Date.parse(date + "T00:00:00Z") + n * DAY).toISOString().slice(0, 10);
 export const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
@@ -252,7 +254,7 @@ export function makeKit(sql, user, opts = {}) {
   const system = !!opts.system; // house agents and the AI reader file things directly, under the autonomy rules
   const kit = {
     sql, user, mine, marks: mine.map(() => "?").join(","), areas, scope: mine, test: !!opts.test, env: opts.env || {}, envNames: opts.envNames || [], system, chat: !!opts.chat, via: opts.via || null, // chat: a person asked for it in Ask the Desk (via "email" when it came by email)
-    today: nowIso().slice(0, 10), now: nowIso, fail, ok, isDate, addDays, round2, parse, ENTITIES, AREAS, PIPELINES, REGISTRY,
+    today: dubaiDate(), now: nowIso, fail, ok, isDate, addDays, round2, parse, ENTITIES, AREAS, PIPELINES, REGISTRY,
     has: (area) => areas.includes(area),
     need: (area) => areas.includes(area) || fail(403, "You do not work in that area"),
     can: (...roles) => roles.includes(user.role),
@@ -594,7 +596,7 @@ export function runAgents(sql, { only, env, test } = {}) {
       for (const p of a.run(kit) || []) {
         if (proposed + done >= set.cap) { skipped++; continue; }
         if (p.kind === "question") { // an agent asks the team instead of acting: not again while open, answered recently, or put off
-          const last = sql.all("SELECT * FROM questions WHERE dedupe = ? ORDER BY id DESC LIMIT 1", p.dedupe)[0], today = nowIso().slice(0, 10);
+          const last = sql.all("SELECT * FROM questions WHERE dedupe = ? ORDER BY id DESC LIMIT 1", p.dedupe)[0], today = dubaiDate();
           if (last && (last.status === "open" || (last.ask_again ? last.ask_again > today : Date.parse(last.created_at) > Date.now() - (p.quiet_days ?? 14) * DAY))) { skipped++; continue; }
           askQuestion(kit, { entity: kit.entityOf(p.entity), area: a.area, kind: "agent", title: p.title, body: p.body, dedupe: p.dedupe,
             options: (p.options || []).map((o) => ({ label: o.label, hint: { do: o.do, task: o.task, later: o.later, close_dated: o.close_dated } })) });
@@ -680,7 +682,7 @@ const ANSWER = {
     }
     if (hint?.task) { const task = createRecord(kit, "tasks", { ...hint.task, entity: q.entity }); out.push(`Task added: ${task.title}.`); }
     if (hint?.close_dated) kit.sql.run("UPDATE dated_items SET status = 'closed', updated_at = ? WHERE id = ? AND entity = ?", nowIso(), +hint.close_dated, q.entity);
-    if (hint?.later) { const when = addDays(nowIso().slice(0, 10), +hint.later || 7); kit.sql.run("UPDATE questions SET ask_again = ? WHERE id = ?", when, q.id); out.push(`The Desk asks again on ${when}.`); }
+    if (hint?.later) { const when = addDays(dubaiDate(), +hint.later || 7); kit.sql.run("UPDATE questions SET ask_again = ? WHERE id = ?", when, q.id); out.push(`The Desk asks again on ${when}.`); }
     return { summary: out.join(" ") || "Noted." };
   },
   intake(kit, q, hint) { // re-run the document's filing with the chosen person, client or invoice
@@ -1233,7 +1235,7 @@ export function handleHook(sql, name, body, opts = {}) {
 /** A request from outside through a private link (/u/<token>): no sign-in, only what that link's kind allows. */
 export function handlePublic(sql, token, req, opts = {}) {
   const link = sql.all("SELECT * FROM links WHERE token_hash = ?", sha256(String(token || "")))[0];
-  if (!link || !link.active || link.expires < nowIso().slice(0, 10) || link.uses >= link.max_uses) fail(404, "This link is not valid any more. Please ask for a new one.");
+  if (!link || !link.active || link.expires < dubaiDate() || link.uses >= link.max_uses) fail(404, "This link is not valid any more. Please ask for a new one.");
   const pub = PUBLIC[link.kind] || fail(404, "This link is not valid any more.");
   const kit = makeKit(sql, houseUser(sql, "public", "Outside link"), { ...opts, system: true });
   const out = pub.fn(kit, link, { m: req.method, body: req.body || {}, q: req.query || {}, bytes: req.bytes, mime: req.mime, filename: req.filename });

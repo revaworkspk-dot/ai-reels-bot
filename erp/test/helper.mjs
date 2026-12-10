@@ -23,4 +23,4 @@ export function world(opts = {}) {
   const sys = () => makeKit(sql, houseUser(sql, "ai", "Desk AI"), { ...o, system: true });
   return { sql, owner, call, raw, refuses, person, ai, agents, pub, sys, REGISTRY, opts: o };
 }
-export const days = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+export const days = (n) => new Date(Date.now() + 4 * 36e5 + n * 864e5).toISOString().slice(0, 10); // Dubai dates, like the Desk

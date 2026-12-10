@@ -1,13 +1,13 @@
 // Reminders: emails the Desk sends at a set time, once or repeating. Set here or by asking the Desk ("remind Sara and me on the
 // 25th every month to file VAT"). Desk people receive them at once; an outside address needs an owner or manager.
-import { $, api, state, scoped, head, list, row, tag, btn, ask, act, can, note, when, section, toast, tiles, entityField } from "/ui.js";
+import { $, dubaiDay, api, state, scoped, head, list, row, tag, btn, ask, act, can, note, when, section, toast, tiles, entityField } from "/ui.js";
 
 const ZONES = [{ value: "Asia/Dubai", label: "Dubai time" }, { value: "Asia/Karachi", label: "Pakistan time" }, { value: "UTC", label: "UTC" }];
 const REPEAT = { none: "once", daily: "every day", weekdays: "every weekday (Mon-Fri)", weekly: "every week", monthly: "every month", yearly: "every year" };
 const CHANNEL = { email: "Email", whatsapp: "WhatsApp", both: "Email and WhatsApp" };
 const ZONE = Object.fromEntries(ZONES.map((z) => [z.value, z.label]));
 const local = (r) => { const [d, t] = String(r.at || "").split("T"); return `${new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })} ${t || ""}`; };
-const soon = () => { const d = new Date(Date.now() + 864e5); return `${d.toISOString().slice(0, 10)}T09:00`; };
+const soon = () => { return `${dubaiDay(1)}T09:00`; };
 
 function edit(r) {
   const people = state.people.filter((p) => p.email && p.active && !p.house).map((p) => `${p.name} <${p.email}>`).join("\n");

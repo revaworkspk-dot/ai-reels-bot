@@ -41,7 +41,7 @@ button.send:disabled { opacity: .6; }
 <script type="module">
 const main = document.getElementById("main"), token = location.pathname.split("/").pop();
 const $ = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat().filter((k) => k != null && k !== false)); return e; };
-const day = (iso) => iso ? new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+const day = (iso) => iso ? new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
 const status = $("p", { role: "status" });
 
 async function call(method, opts = {}) {

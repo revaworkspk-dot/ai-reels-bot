@@ -9,7 +9,7 @@ import { makeKit, houseUser } from "./core.js";
 
 const parse = (v, d) => { try { return v == null ? d : JSON.parse(v); } catch { return d; } };
 const cut = (s, n) => { s = String(s ?? "").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10); // Dubai date
 export const LEVELS = ["off", "documents", "status", "full"];
 const rolesOf = (p) => { const r = parse(p.roles, null); return Array.isArray(r) && r.length ? r : p.role ? [p.role] : []; };
 

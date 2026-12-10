@@ -549,3 +549,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     My status); on a computer it opens the video to download. Each reel's first "published" report leaves one task "Put the
     reel on WhatsApp Status". The Status is that of the WhatsApp on the phone used. The Desk's number is **Cloud API only** (owner,
     10 Dec), so it has no Status of its own: reels go on the Status of the WhatsApp on the phone that shares them.
+148. **The Desk runs on Dubai time** (owner, 2026-12-10, quiz: "Everything"). Every time on screen shows Asia/Dubai on any
+    device (`erp/public/ui.js` `when`/`day`/`today`), and the Desk's "today" (due dates, this month's ad spend and cap, agents,
+    links' expiry) turns over at midnight Dubai, not UTC (`dubaiDate()` in `erp/src/core.js`). The daily agents stay at
+    03:00 UTC = 07:00 Dubai. The reels bot's schedules were not part of this (still PKT-based).

@@ -20,12 +20,12 @@ function setClientAccess(kit, id, body) {
   if (access !== "off" && body.client_id) {
     const c = kit.sql.all("SELECT id, name, entity FROM clients WHERE id = ?", +body.client_id)[0];
     if (!c || !kit.mine.includes(c.entity)) kit.fail(404, "No such client");
-    const on = kit.sql.all("SELECT id FROM client_people WHERE client_id = ? AND individual_id = ? AND (end_date IS NULL OR end_date >= ?)", c.id, ind.id, kit.now().slice(0, 10))[0];
+    const on = kit.sql.all("SELECT id FROM client_people WHERE client_id = ? AND individual_id = ? AND (end_date IS NULL OR end_date >= ?)", c.id, ind.id, kit.today)[0];
     if (!on) { const roles = (Array.isArray(body.roles) ? body.roles : body.role ? [body.role] : []).filter(Boolean);
       kit.create("client-people", { client_id: c.id, individual_id: ind.id, name: ind.name, ...(roles.length ? { roles } : {}) }); }
     linked = c.name;
   }
-  const companies = kit.sql.all("SELECT COUNT(*) AS n FROM client_people WHERE individual_id = ? AND (end_date IS NULL OR end_date >= ?)", ind.id, kit.now().slice(0, 10))[0].n;
+  const companies = kit.sql.all("SELECT COUNT(*) AS n FROM client_people WHERE individual_id = ? AND (end_date IS NULL OR end_date >= ?)", ind.id, kit.today)[0].n;
   if (access !== "off" && !companies) kit.fail(400, `${ind.name} is not on any company yet, so WhatsApp access would show nothing: give client_id (and their role) to put them on the company`);
   const t = kit.now();
   kit.sql.run("UPDATE individuals SET wa_phone = ?, wa_access = ?, wa_consent_at = COALESCE(wa_consent_at, ?), wa_approved_by = ?, wa_approved_at = ?, updated_at = ? WHERE id = ?", phone, access, access !== "off" && body.consent ? t : null, kit.user.id, t, t, ind.id);

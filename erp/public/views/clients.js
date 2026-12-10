@@ -1,7 +1,7 @@
 // Clients: the register of companies and people the firms look after, each client's sheet (people and shares, KYC,
 // documents and what is still missing, dates that run out, delivery work), renewals, KYC reviews, delivery, partners.
 // Photos of licences, passports, visas, Emirates IDs, tenancies and company papers are read by the AI and filed here.
-import { $, api, state, scoped, head, tiles, table, list, row, section, split, tag, etag, btn, ask, dialog, act, writer, can, has, note, day, when, copyButton,
+import { $, dubaiDay, api, state, scoped, head, tiles, table, list, row, section, split, tag, etag, btn, ask, dialog, act, writer, can, has, note, day, when, copyButton,
   label, today, setParams, entityField, peopleOptions, person, dropzone, upload, shrink, fileLink, toast, facts, ENTITY } from "/ui.js";
 import { pipelineView } from "/views/sales.js";
 import { vaultTree } from "/views/vault.js";
@@ -241,7 +241,7 @@ async function renewalsTab({ params }) {
 }
 
 async function kycTab({ params }) {
-  const { clients } = await api("GET", scoped("clients")), soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const { clients } = await api("GET", scoped("clients")), soon = dubaiDay(30);
   const live = clients.filter((c) => ["onboarding", "active"].includes(c.status));
   const due = live.filter((c) => (c.kyc_status !== "approved" && c.kyc_status !== "declined") || (c.kyc_next && c.kyc_next <= soon));
   const rows = params.all ? live : due;
