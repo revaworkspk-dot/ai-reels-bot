@@ -191,6 +191,24 @@
    "desk_id": 7,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "lib-8",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-8.jpg",
+   "text": "CIA OIG | cia central intelligence agency inspector general oig seal emblem eagle shield compass star government united states intelligence oversight black and white | Black-and-white circular seal reading \"Office of Inspector General – Central Intelligence Agency\", with an eagle head, shield, compa",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-10",
+   "run": "48524911412",
+   "used_in": [],
+   "source": "Photo: Public domain Public domain false false This image is a work of a Central Intelligence Agency employee, taken or made as part of that person's official duties. As a Work of the United States Governmen · Public domain",
+   "rights": "free",
+   "licence": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:CIA_OIG.jpg",
+   "desk_id": 8,
+   "entity": "shortlist",
+   "ads_ok": false
   }
  ]
 }
