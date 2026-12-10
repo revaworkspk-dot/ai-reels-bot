@@ -638,3 +638,15 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     #E3120B -> **#C8001E**, full strength with less orange. Headlines thinner and sharper (owner, quiz B of five): Source
     Serif 4 **semibold**; slides saved as JPEG quality 95 with full colour detail (no chroma subsampling) so letter edges
     stay crisp, also when re-saved for Instagram.
+160. **The Shortlist website moves to the house brand "the leader page"** (owner, 2026-12-10, quiz; live on shortlist.ae
+    the same day after the preview). `sites/shortlist/` drops Bodoni Moda + Hanken Grotesk navy/gold for decision 159:
+    white paper, the red **Shortlist.** tab (`public/brand/shortlist-tab.svg`, from `brand/shortlist/logo/`) hanging
+    from the top edge of the sticky header, Source Serif 4 600 headlines, Source Sans 3 text, red sentence-case kickers,
+    muted standfirsts, ink/hairline rules, self-hosted fonts in `public/fonts/` (OFL licences beside them). Owner's quiz
+    picks (all Claude's recommendation): the home film stays, in natural colour, fading into white with the headline
+    on the paper below; a thin white top strip of small links (ATC, WhatsApp, Team sign-in); the footer is ink #121212
+    with the tab, every other dark navy section becomes white or the pale panel #E3ECF0; photos in natural colour, page
+    heading photos fade into white behind the words, captions under pictures. Guilloche only behind the type-only
+    enquiry band (faded at its edges) and on the tab. Diagrams redrawn in the house chart colours. New favicon/app icons
+    and a 1200x630 social preview `public/brand/og.png` (og:image + Twitter card). Pages, content, URLs, `_redirects`,
+    policy pages, forms and SEO unchanged. Rollback: an older deployment of `shortlistwebsite` in Cloudflare.
