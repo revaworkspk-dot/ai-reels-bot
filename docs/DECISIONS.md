@@ -946,3 +946,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     800 / 900 cut, so every "extra-bold" request fell back to the same bold and nothing was lighter than anything else.
     Also: looser headline line spacing, no halo round step circles, the person-versus shot has the small "vs" ring
     instead of the red VS block, carousel chart values semibold. Covers are not part of this (other chat).
+194. **Shortlist text blocks stay solid; the caption strip is flat** (owner, 2026-12-11, asked for a view on the
+    opacity of the white blocks; quiz). The headline card and the caption strip stay 100% white - no see-through or
+    frosted blocks (they read as app design, let the picture run through the letters and flicker under video
+    compression). The caption strip loses its drop shadow: solid white with a hairline border only, so it looks
+    printed rather than like a floating button. Light looks only.

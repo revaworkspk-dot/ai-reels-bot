@@ -65,7 +65,7 @@ export const Captions: React.FC<{words: Word[]; theme: Theme; hidden: (t: number
     return (
       <div style={{position: 'absolute', left: 50, right: 50, top: LOWER_BAND_Y, display: 'flex', justifyContent: 'center'}}>
         <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 18px', background: paper(theme), padding: '12px 34px 18px',
-          borderRadius: 4, border: `2px solid ${line(theme)}`, boxShadow: softShadow}}>
+          borderRadius: 2, border: `2px solid ${line(theme)}`}}>
           {c.words.map((w, i) => {
             const active = t >= w.start && t < w.end + 0.05;
             const shown = t >= w.start - 0.03;
