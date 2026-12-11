@@ -213,7 +213,7 @@ def test_shortlist_profile():
             assert leak not in s, f"AI-channel wording '{leak}' leaked into the Shortlist {role} prompt"
     assert "From our desk" in profile.system_prompt("writer", p) and "official portal" in profile.system_prompt("critic", p)
     series = set(p["formats"]["series"])
-    assert series == {"SETUP IN 60 SECONDS", "DUBAI vs THE WORLD", "MEGA PROJECT WATCH", "TAX TRUTH", "GULF BREAKING", "FOUNDER MISTAKES"}
+    assert series == {"SETUP IN 60 SECONDS", "DUBAI vs THE WORLD", "MEGA PROJECT WATCH", "TAX TRUTH", "GULF BREAKING", "FOUNDER MISTAKES", "FAMILY & ASSETS"}
     for f in p["formats"]["formats"].values():
         assert set(f["pillars"]) <= set(p["pillars"])
     assert 5 <= len(p["voice_test"]["candidates"]) <= 9 and p["voice_id"] == "7fG9SDkQA4X1OmQsITpL"  # owner's own voice
@@ -593,6 +593,7 @@ def test_shortlist_has_a_personal_and_family_pillar():
     assert prof["pillars"]["personal_family"]["percent"] == 15 and sum(v["percent"] for v in prof["pillars"].values()) == 100
     assert any("personal_family" in v["pillars"] for v in fmts["formats"].values())
     assert "personal_family" not in fmts["series"]["FOUNDER MISTAKES"]["pillars"]
+    assert fmts["series"]["FAMILY & ASSETS"]["pillars"] == ["personal_family"]  # decision 187: its own badge
     assert "personal_family" in prof["caption"]["pillar_notes"] and "`personal_family`" in (ch / "bible.md").read_text()
     look = json.loads((ch / "look.json").read_text())
     for k in ("image_style", "image_style_dark"):

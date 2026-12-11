@@ -84,6 +84,12 @@
         "setup_nuances"
       ],
       "when": "the reel is about setting up or running a company AND is built around a mistake to avoid - never for topics about individuals or families (wills, visas, property)"
+    },
+    "FAMILY & ASSETS": {
+      "pillars": [
+        "personal_family"
+      ],
+      "when": "the reel is about an individual's or family's own affairs in the UAE: wills, guardianship, inheritance, family or golden visas, owning a home"
     }
   }
 }

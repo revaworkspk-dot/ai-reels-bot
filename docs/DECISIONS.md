@@ -896,3 +896,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     pictures: the default "Dubai's mixed international business community" became "mixed international residents",
     dressed for the scene; the bible tells the writer to name who the people are (a family, a couple, a homeowner)
     and keeps office scenes for business lines.
+187. **Series badge "Family & assets"** (owner, 2026-12-11) for the `personal_family` pillar: used when the reel is
+    about an individual's or family's own affairs (wills, guardianship, inheritance, family or golden visas, owning
+    a home). On the cover it shows as the red kicker "Family & assets" inside the title card (decision 163).
