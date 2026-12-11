@@ -28,6 +28,24 @@ def domain(url: str) -> str:
 _REUSED_THIS_REEL: set[str] = set()
 
 
+def upright(path: Path) -> bool:
+    """A reel picture is never landscape (owner, 11 Dec). The model is asked for 9:16, but a reference picture can pull
+    it to the reference's shape: a wide result is cut to an upright 9:16 from its middle. True if it was cut."""
+    from PIL import Image
+    try:
+        im = Image.open(path)
+        w, h = im.size
+        if w <= h:
+            return False
+        nw = int(h * 9 / 16)
+        im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h)).save(path)
+        print(f"AI picture came back landscape ({w}x{h}) - cut to an upright {nw}x{h}")
+        return True
+    except Exception as e:  # noqa: BLE001 - leave the picture as it is
+        print(f"upright check failed: {str(e)[:100]}")
+        return False
+
+
 def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: str = "", reuse: bool = True,
              refs: list | None = None) -> dict:
     """AI picture. With `line` (a reel shot): first reuse a picture this channel already paid for, if Claude agrees it
@@ -58,6 +76,7 @@ def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: s
         cost += IMAGE_CREDITS
         out = base.with_suffix(".png" if "png" in mime else ".jpg")
         out.write_bytes(data)
+        upright(out)
         if not line or attempt == 2 or os.environ.get("IMAGE_CHECK", "1") == "0":
             break
         try:

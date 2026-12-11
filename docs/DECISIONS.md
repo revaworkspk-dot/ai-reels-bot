@@ -1012,3 +1012,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     frame, `gemini-3-pro-image` (609) no better for three times the price, `gemini-nano-banana-3` (102) the most
     natural and the cheapest. The reel model stays `gemini-3.1-flash-image` until Nano Banana 3 is tried through the
     reel API at 9:16 (it has never been called from the pipeline). The AI channel is unchanged.
+200. **No landscape pictures in a vertical reel** (owner, 2026-12-11: "don't end up creating landscape images, we need
+    to check why the fall back is to landscape at some point"). Checked on the last two reels' saved pictures: every AI
+    picture was upright (768 x 1376); the landscape ones were the real photos used as a fallback (a 3000 x 2000 and a
+    5198 x 2803 panorama), which arrive in whatever shape the source has. Now: a single real photo on a light look
+    is searched upright first (`real_photo(tall=True)`: anything wider than 5:4 is kept aside and used only when no
+    upright or near-square photo is found), and an AI picture that comes back landscape (a reference picture can pull
+    the model to the reference's shape) is cut to an upright 9:16 from its middle (`assets.upright`). Web-page captures
+    stay 4:3 on purpose (they sit in the page frame); logos keep their shape.

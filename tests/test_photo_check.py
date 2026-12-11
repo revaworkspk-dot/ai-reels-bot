@@ -175,3 +175,16 @@ def test_website_capture_never_slices_a_line_at_the_top():
     assert R.clean_top(5, [-20, 30], 900, box, 1500, 60) == 38        # cannot go above the page: start just below it
     low = {"y": 1150, "height": 40}
     assert R.clean_top(300, [280, 330], 900, low, 1500, 60) == 338    # going up would push the phrase out: go below
+
+
+def test_wide_photos_wait_for_an_upright_one_and_ai_pictures_are_never_landscape(tmp_path):
+    from PIL import Image
+    from pipeline import assets
+    assert R.too_wide(3000, 2000) and R.too_wide(5198, 2803)        # 3:2 and a panorama: kept aside
+    assert not R.too_wide(720, 960) and not R.too_wide(1200, 1000)  # upright and near-square: taken first
+    p = tmp_path / "wide.png"
+    Image.new("RGB", (1376, 768), "white").save(p)
+    assert assets.upright(p) and Image.open(p).size == (432, 768)   # a landscape AI picture is cut to 9:16
+    q = tmp_path / "tall.png"
+    Image.new("RGB", (768, 1376), "white").save(q)
+    assert not assets.upright(q) and Image.open(q).size == (768, 1376)

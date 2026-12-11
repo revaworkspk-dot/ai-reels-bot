@@ -315,7 +315,7 @@ def page_shot(b: dict, i: int, out: Path, browser, script: dict, used_photos: se
         print(f"beat {i}: {b['_fallback']}")
         return {"statement": str(b["highlight_text"]).strip()[:220]}
     if info.get("photo_query"):
-        r = R.real_photo(info["photo_query"], "", out, used=used_photos, line=line, cut=not LIGHT)
+        r = R.real_photo(info["photo_query"], "", out, used=used_photos, line=line, cut=not LIGHT, tall=LIGHT)
         if r and r.get("src"):
             b["shot"], b["query"] = "photo", info["photo_query"]
             b["_fallback"] = f"{was}: no page fit to show - a real photo of '{info['photo_query']}' instead"
@@ -344,7 +344,7 @@ def second_picture(b: dict, i: int, res: dict, el, used_photos, reel_refs, dark:
     for an AI shot. None = nothing better found (the cut then shows the first picture with another camera move)."""
     out, line = GEN / f"beat{i}_alt", se.TAG.sub("", b.get("text", ""))
     if b["shot"] == "photo" and not res.get("cut"):
-        r = R.real_photo(b.get("query") or line, b.get("domain", ""), out, cut=False, used=used_photos, line=line)
+        r = R.real_photo(b.get("query") or line, b.get("domain", ""), out, cut=False, used=used_photos, line=line, tall=LIGHT)
         return ({"src": f"gen/{r['src']}", "source": r.get("source")}, 0) if r and r.get("src") else (None, 0)
     if b["shot"] == "image" and str(res.get("src", "")).endswith((".png", ".jpg", ".jpeg", ".webp")):
         prompt = (b.get("visual_prompt") or f"cinematic visual metaphor for: {line}") + ALT_VIEW
@@ -411,7 +411,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     res, b["shot"] = vid, "broll"  # the team's own clip first (decision 165)
                 elif kind == "photo" and (b.get("query") or b.get("text")):
                     res = R.real_photo(b.get("query") or se.TAG.sub("", b["text"]), b.get("domain", ""), out, used=used_photos,
-                                       line=se.TAG.sub("", b.get("text", "")), cut=not LIGHT)
+                                       line=se.TAG.sub("", b.get("text", "")), cut=not LIGHT, tall=LIGHT)
                 elif kind == "broll" and b.get("query"):
                     res = R.broll(b["query"], out)  # NASA footage for space stories; no stock (decision 178) - usually falls back below
                 elif kind == "collage" and b.get("elements"):

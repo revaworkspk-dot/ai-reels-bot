@@ -818,15 +818,22 @@ def full_size(img: str) -> str:
     return f"{m.group(1)}/{m.group(2)}"  # the original file (a bigger-than-original thumb returns 400)
 
 
+def too_wide(w: int, h: int) -> bool:
+    """Wider than 5:4: in a vertical frame such a photo loses over a third of its width or sits small on the page."""
+    return h <= 0 or w / h > 1.25
+
+
 def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set | None = None, line: str = "",
-               check: bool = True) -> dict | None:
+               check: bool = True, tall: bool = False) -> dict | None:
     """Shared library first (photos any channel already found and Claude checked - decision 119), then the official
     site (Brave site: search), Wikimedia, Openverse. Never stock sites or unfiltered web photos.
     check=True: Claude looks at each candidate (up to PHOTO_CHECKS) and skips photos of another place/thing."""
     from pipeline import shared_library as SL
     query = expand_aliases(query)
     used = used if used is not None else set()
-    state = {"checks": 0}
+    # tall=True (a single photo shown in a vertical frame; owner, 11 Dec: "why is the fall back landscape"): upright and
+    # near-square photos are taken first; a wide one is kept aside and used only when no upright photo was found
+    state = {"checks": 0, "wide": [], "second": False}
 
     def take(img: str, credit: str, rec: dict | None):
         """None = try the next one; "stop" = out of checks; dict = the photo."""
@@ -845,6 +852,15 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
         if not _valid_image(r.content, 500)[0]:
             print(f"  too small/invalid: {img[:100]}")
             return None
+        if tall and not state["second"]:
+            try:
+                size = Image.open(io.BytesIO(r.content)).size
+            except Exception:  # noqa: BLE001 - unreadable here: let the usual checks decide
+                size = (1, 1)
+            if too_wide(*size):
+                print(f"  landscape {size[0]}x{size[1]} - kept aside, looking for an upright photo first: {img[:80]}")
+                state["wide"].append((img, credit, rec))
+                return None
         h = dhash(r.content)
         if same_photo(h, {u for u in used if isinstance(u, int)}):
             print(f"  already used in this reel: {img[:100]}")
@@ -894,6 +910,14 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
         if res == "stop":
             return None
         if res:
+            return res
+    state["second"] = True  # no upright photo: the wide ones after all (the frame crops them)
+    for img, credit, rec in state["wide"]:
+        res = take(img, credit, rec)
+        if res == "stop":
+            return None
+        if res:
+            print(f"  photo '{query}': only landscape photos found - using one")
             return res
     return None
 
