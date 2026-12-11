@@ -28,7 +28,7 @@ def test_new_search_skips_the_shots_own_picture_and_the_cover(tmp_path, monkeypa
         im.save(tmp_path / name)
     edl = {"shots": [{"type": "cover", "src": "cover.png"}, {"src": "far.png"}, {"src": "a.png"}, {"src": "b.png"}, {"src": "c.png"}]}
     used = reedit.used_photos(edl, but=3)
-    want = {reedit.R.dhash((tmp_path / n).read_bytes()) for n in ("cover.png", "a.png", "b.png", "c.png")}
+    want = {reedit.R.dhash((tmp_path / n).read_bytes()) for n in ("cover.png", "far.png", "a.png", "b.png", "c.png")}  # the whole reel (decision 183)
     assert want <= used
 
 

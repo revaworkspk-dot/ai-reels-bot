@@ -159,14 +159,12 @@ from pipeline.pages import other_page  # noqa: E402,F401  (moved to pipeline/pag
 
 def used_photos(edl: dict, but: int | None = None) -> set:
     """Fingerprints of the pictures a new search for shot `but` must not bring back: the shot's OWN current picture (a
-    Redo that returns the same photo changed nothing - owner, 11 Dec: "redo brings the same back"), its neighbours (never
-    the same picture on two cards in a row) and the cover. All shots when but is None. Reuse elsewhere is fine (9 Dec)."""
+    Redo that returns the same photo changed nothing - owner, 11 Dec: "redo brings the same back") and every other
+    picture of this reel, the cover included (never the same picture twice in one reel - decision 183)."""
     out = set()
-    n = len(edl["shots"])
-    covers = [j for j, s in enumerate(edl["shots"]) if s.get("type") == "cover"] or [0]
-    near = range(n) if but is None else sorted({j for j in (but - 1, but, but + 1, *covers) if 0 <= j < n})
-    for sh in [edl["shots"][j] for j in near]:
-        for el in [sh] + list(sh.get("elements") or []):
+    for sh in edl["shots"]:
+        c = sh.get("cover") or {}
+        for el in [sh] + list(sh.get("elements") or []) + [{"src": c.get(k)} for k in ("texture", "person")]:
             src = el.get("src")
             if src and (PUB / src).exists():
                 out.add(R.dhash((PUB / src).read_bytes()))

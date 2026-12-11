@@ -25,6 +25,9 @@ def domain(url: str) -> str:
 
 
 # ---------- AI generations ----------
+_REUSED_THIS_REEL: set[str] = set()
+
+
 def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: str = "", reuse: bool = True,
              refs: list | None = None) -> dict:
     """AI picture. With `line` (a reel shot): first reuse a picture this channel already paid for, if Claude agrees it
@@ -32,6 +35,8 @@ def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: s
     from pipeline import shared_library as SL
     if line and reuse and not refs:  # a 🔁 Redo wants a NEW picture: no reuse, but it is still added; a reference asks for a new one
         for rec in SL.find("image", f"{prompt} {line}"):
+            if rec["id"] in _REUSED_THIS_REEL:  # one process = one reel: never the same picture twice in it (decision 183)
+                continue
             p = SL.fetch(rec, out)
             if not p:
                 continue
@@ -43,6 +48,7 @@ def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: s
                 ok, what = False, ""
             print(f"library image {rec['id']} for '{line[:50]}': {'REUSED' if ok else 'no'} - {what}")
             if ok:
+                _REUSED_THIS_REEL.add(rec["id"])
                 SL.mark_used(rec)
                 return {"src": p.name, "credits": 0, "reused": rec["id"]}
             p.unlink(missing_ok=True)

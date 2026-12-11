@@ -708,9 +708,9 @@ def dhash(data: bytes) -> int | None:
 
 class ReelPhotos(set):
     """Photos already placed in one reel (urls + fingerprints) plus candidates Claude rejected for it.
-    Owner, 9 Dec: suitable photos may be used as often as needed - a photo may come back later in the same reel, just
-    not on two shots in a row. Call start_shot(i) before each shot: photos placed before the previous shot are
-    forgotten; rejected candidates (added one by one with .add) stay out for the whole reel."""
+    Owner, 11 Dec (decision 183): a picture is never shown twice in one reel - the same reel repeating itself is the
+    problem; across reels a suitable photo may be used as often as needed (9 Dec, e.g. the DIFC Gate building).
+    start_shot(i) only records which shot is being filled; nothing is forgotten until the reel is done."""
 
     def __init__(self, *a):
         super().__init__(*a)
@@ -724,8 +724,6 @@ class ReelPhotos(set):
 
     def start_shot(self, i: int) -> None:
         self.shot = i
-        for s in [s for s in self.placed if s < i - 1]:
-            self.difference_update(self.placed.pop(s))
 
 
 def same_photo(h: int | None, used: set) -> bool:

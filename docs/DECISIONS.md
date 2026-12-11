@@ -867,3 +867,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     ElevenLabs credits on tests" (decision 12) and "reels and tests keep the old rule" (decision 153) are withdrawn:
     credits may be spent wherever the result is better. A failing paid call is still fixed before it is run again.
     Unchanged on purpose: real photos and Claude-checked AI pictures may still come from the library (decisions 119, 137).
+183. **Never the same picture twice in one reel; reuse across reels stays** (owner, 2026-12-11: "within same reel
+    repetition is a problem, not in multiple reels ... DIFC building will always be the same anyway"). Changes the
+    in-reel half of decision 137 (a photo could return two shots later). Now a real photo, a Library clip or a
+    library AI picture is used once per reel: `ReelPhotos` no longer forgets, the cover's background photo is not one
+    the reel also shows, and a Redo / fix search excludes every picture of the reel, not only the neighbours.
+    Across reels nothing changes: proven photos are still preferred.

@@ -1,5 +1,5 @@
 """Owner, 9 Dec 2026: suitable photos can and should be used as often as needed.
-Across reels the library prefers proven (most-used) photos; inside a reel a photo may come back, not on consecutive shots."""
+Across reels the library prefers proven (most-used) photos; inside one reel a picture is never shown twice (owner, 11 Dec, decision 183)."""
 from __future__ import annotations
 
 import json
@@ -22,13 +22,14 @@ def test_library_prefers_the_most_used_match(monkeypatch, tmp_path):
     assert [a["id"] for a in SL.find("photo", "DIFC Gate building")] == ["proven", "new"]
 
 
-def test_a_photo_returns_later_in_a_reel_but_never_on_the_next_shot():
+def test_a_photo_is_never_used_twice_in_one_reel():
     used = R.ReelPhotos()
     used.start_shot(0)
     used.update({"https://x/gate.jpg", 12345})  # placed on shot 0
     used.add("https://x/wrong-place.jpg")       # rejected by the photo check
     used.start_shot(1)
     assert "https://x/gate.jpg" in used and R.same_photo(12345, {u for u in used if isinstance(u, int)})
-    used.start_shot(2)
-    assert "https://x/gate.jpg" not in used and 12345 not in used  # free again two shots later
+    for i in range(2, 9):
+        used.start_shot(i)
+    assert "https://x/gate.jpg" in used and 12345 in used           # owner, 11 Dec: no repeats inside a reel (decision 183)
     assert "https://x/wrong-place.jpg" in used                      # a rejected photo stays out of the whole reel

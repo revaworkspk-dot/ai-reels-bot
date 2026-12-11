@@ -361,7 +361,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
         spent += len(text)
 
     assets: dict[int, dict] = {}
-    used_photos = R.ReelPhotos()  # photos in this reel: a photo may return later, never on two shots in a row
+    used_photos = R.ReelPhotos()  # photos in this reel: never the same one twice (decision 183)
     long = long_beats(script, words)
     from pipeline import refs as RF
     reel_refs = RF.Reel()  # decision 172: one person all reel, real places from the Library, documents as photos
@@ -461,7 +461,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                 assets[i] = res
         browser.close()
 
-    cover = cover_assets(script)
+    cover = cover_assets(script, used_photos)
     if cover:
         spent += cover.pop("_credits", 0)
     if not (GEN / "music.mp3").exists():
@@ -654,7 +654,7 @@ def logo_fallback(b: dict, i: int, out: Path) -> dict | None:
     return None
 
 
-def cover_assets(script: dict) -> dict | None:
+def cover_assets(script: dict, used: set | None = None) -> dict | None:
     c = script.get("cover") or {}
     if not c.get("text"):
         return None
@@ -681,7 +681,7 @@ def cover_assets(script: dict) -> dict | None:
         if PROFILE["look"].get("cover_style") == "photo":  # bright real photo of the story's place behind the words
             loc = script.get("location") or {}
             q = c.get("place") or (f"{loc.get('city')} skyline daytime" if loc.get("city") else "Dubai skyline daytime")
-            r = R.real_photo(q, "", GEN / "cover_photo", cut=False)
+            r = R.real_photo(q, "", GEN / "cover_photo", cut=False, used=used)  # not a photo this reel also shows (decision 183)
             r = r if r and r.get("src") else None
         r = r or R.texture(c.get("texture", PROFILE["look"].get("default_texture", "servers")), GEN / "cover_texture", el=ElevenLabs())
         if r:
