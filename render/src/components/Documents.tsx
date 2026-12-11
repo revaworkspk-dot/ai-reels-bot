@@ -446,7 +446,7 @@ export const Paper: React.FC<DP & {kind: DocKind; name: string; body: string; fi
 export const LAYOUT: Record<DocKind, {w: number; h: number; stamp: [number, number]}> = {
   title_deed: {w: 900, h: 1180, stamp: [420, 640]}, noc: {w: 860, h: 1160, stamp: [300, 760]}, trade_licence: {w: 880, h: 1180, stamp: [380, 700]},
   moa: {w: 880, h: 1180, stamp: [260, 820]}, share_register: {w: 880, h: 880, stamp: [600, 650]}, emirates_id: {w: 940, h: 594, stamp: [420, 330]}, visa: {w: 880, h: 1160, stamp: [360, 760]},
-  ejari: {w: 880, h: 1180, stamp: [330, 880]}, certificate: {w: 860, h: 1100, stamp: [200, 470]},
+  ejari: {w: 880, h: 1180, stamp: [330, 880]}, certificate: {w: 860, h: 1100, stamp: [300, 770]},  // below the field table, clear of the labels and the signature
 };
 
 /** One paper on its own, stamp landed, at full size: the reference picture for "document as a photo" (decision 172). */

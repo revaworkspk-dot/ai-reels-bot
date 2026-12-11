@@ -507,6 +507,43 @@ def _phrase_box(page, phrase: str) -> dict | None:
         return None
 
 
+_CUT_JS = """(y) => {
+  // lines of text that the horizontal line y (viewport px) runs through: [top of the highest, bottom of the lowest]
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n, up = null, down = null;
+  while ((n = walker.nextNode())) {
+    if (!n.textContent.trim() || !n.parentElement || !n.parentElement.offsetParent) continue;
+    const r = document.createRange(); r.selectNodeContents(n);
+    for (const b of r.getClientRects()) {
+      if (b.width < 4 || b.height < 6 || b.height > 220) continue;
+      if (b.top < y && b.bottom > y) { up = up === null ? b.top : Math.min(up, b.top); down = down === null ? b.bottom : Math.max(down, b.bottom); }
+    }
+  }
+  return up === null ? null : [up, down];
+}"""
+
+
+def clean_top(top: float, cut: list | None, clip_h: float, box: dict, vh: float, pad: float) -> float:
+    """The capture's top edge must not slice a line of text (frame review, 11 Dec: "the page heading is cut off at
+    the top, so only a stray letter fragment shows"). cut = [top, bottom] of the text the edge runs through. The edge
+    moves just above that text, else just below it, as long as the highlighted phrase stays inside the capture."""
+    if not cut:
+        return top
+    ok = lambda t: 0 <= t <= max(0, vh - clip_h) and box["y"] - t >= pad / 2 and box["y"] + box["height"] - t <= clip_h - pad / 2  # noqa: E731
+    for t in (cut[0] - 14, cut[1] + 8):
+        if ok(t):
+            return t
+    return top
+
+
+def _clean_top(page, top: float, clip_h: float, box: dict, vh: float, pad: float) -> float:
+    try:
+        return clean_top(top, page.evaluate(_CUT_JS, top), clip_h, box, vh, pad)
+    except Exception as e:  # noqa: BLE001 - the capture is still usable with a cut line
+        print(f"clean top failed: {str(e)[:100]}")
+        return top
+
+
 def website(url: str, phrase: str, out: Path, browser) -> dict | None:
     """Capture the real page; if blocked (captcha/error/empty) fall back to the Internet Archive copy."""
     captured = datetime.now(timezone.utc).strftime("%b %d, %Y")
@@ -548,6 +585,8 @@ def website(url: str, phrase: str, out: Path, browser) -> dict | None:
             top = max(0, box["y"] + box["height"] / 2 - clip_h / 2) if box else 0
             vh = (page.viewport_size or {}).get("height") or 1500
             top = min(top, max(0, vh - clip_h))  # the clip must stay inside the viewport (else Playwright fails)
+            if box:
+                top = _clean_top(page, top, clip_h, box, vh, pad)
             if not box:
                 page.evaluate("window.scrollTo(0,0)")
             clear_overlays(page)

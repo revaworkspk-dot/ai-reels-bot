@@ -165,3 +165,13 @@ def test_reels_never_search_stock_sites():
     reel = (root / ".github/workflows/make-reel.yml").read_text()
     assert "PEXELS_API_KEY" not in reel and "PIXABAY_API_KEY" not in reel
     assert not hasattr(R, "pexels_photos")
+
+
+def test_website_capture_never_slices_a_line_at_the_top():
+    from pipeline import real_assets as R
+    box = {"y": 700, "height": 40}
+    assert R.clean_top(300, None, 900, box, 1500, 60) == 300          # no text on the edge: unchanged
+    assert R.clean_top(300, [280, 330], 900, box, 1500, 60) == 266    # a heading on the edge: start just above it
+    assert R.clean_top(5, [-20, 30], 900, box, 1500, 60) == 38        # cannot go above the page: start just below it
+    low = {"y": 1150, "height": 40}
+    assert R.clean_top(300, [280, 330], 900, low, 1500, 60) == 338    # going up would push the phrase out: go below

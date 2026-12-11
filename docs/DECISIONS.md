@@ -951,3 +951,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     frosted blocks (they read as app design, let the picture run through the letters and flicker under video
     compression). The caption strip loses its drop shadow: solid white with a hairline border only, so it looks
     printed rather than like a floating button. Light looks only.
+195. **Test reel in the new look, and two fixes from its frame review** (owner, 2026-12-11: "make a test reel with the
+    new look" - the DIFC wills reel re-rendered free from its saved voice, music and pictures, run 48773722649; owner:
+    "good, keep the look"; quiz picked two of the checker's three notes). (a) Document on a desk: the paper is a little
+    smaller and higher so it ends above the caption band (the caption strip no longer hides the signature line), and
+    the stamp on a plain certificate lands below the field table instead of on its labels. (b) Website capture: the
+    top edge of the capture never slices a line of text - it moves just above the heading it would cut (or just below
+    it), keeping the highlighted phrase inside (`real_assets.clean_top`). Left as is, on purpose: the checker's note
+    that a drawn court certificate "looks like a fake official document" (owner did not pick it; decisions 170-171).
