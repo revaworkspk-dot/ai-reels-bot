@@ -183,7 +183,8 @@
     "48778211082",
     "48786063290",
     "48798208166",
-    "48810262452"
+    "48810262452",
+    "48820315556"
    ],
    "source": "",
    "rights": "bought",
@@ -880,7 +881,8 @@
     "48778211082",
     "48786063290",
     "48798208166",
-    "48810262452"
+    "48810262452",
+    "48820315556"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/0/04/The_Galleria_Al_Maryah_Island,.jpg"
@@ -1212,6 +1214,105 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 41.5
+  },
+  {
+   "id": "922fc1da0a07",
+   "kind": "photo",
+   "path": "library/shared/photo/922fc1da0a07.jpg",
+   "text": "Santorini island caldera view",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48820315556",
+   "used_in": [
+    "48820315556"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/8/81/Caldera_of_Santorini_-_Nea_Kameni_-_seen_from_Fira_Thira.jpg"
+  },
+  {
+   "id": "f6a5a3b17284",
+   "kind": "photo",
+   "path": "library/shared/photo/f6a5a3b17284.jpg",
+   "text": "Museo Lapidario Maffeiano Verona Greek inscriptions",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48820315556",
+   "used_in": [
+    "48820315556"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Museo_Lapidario_Maffeiano,_Verona_(23926261448).jpg"
+  },
+  {
+   "id": "49a8dbe01002",
+   "kind": "photo",
+   "path": "library/shared/photo/49a8dbe01002.jpg",
+   "text": "Santorini vineyards countryside",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48820315556",
+   "used_in": [
+    "48820315556"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/1/10/Santorini_vineyard.jpg"
+  },
+  {
+   "id": "39a13e9d03f4",
+   "kind": "image",
+   "path": "library/shared/image/39a13e9d03f4.png",
+   "text": "Medium shot of an Indian expat brother and sister in their forties standing side by side in the shaded courtyard of a Dubai villa, the sister handing her brother a closed cream folder. Whitewashed walls and a young palm behind them. Vertical frame, the pair in the upper middle, pale paving in the lower third. Soft late-morning daylight, 35mm lens, true-to-life restrained colour. | for: A council of at least two members runs it. | shows: Indian man and woman sharing a cream folder in a white courtyard",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48820315556",
+   "used_in": [
+    "48820315556"
+   ]
+  },
+  {
+   "id": "0f224a0ebf08",
+   "kind": "image",
+   "path": "library/shared/image/0f224a0ebf08.png",
+   "text": "Close shot of an older Indian expat woman's hand placing a set of house keys onto a closed cream folder on a pale stone kitchen counter in a Dubai apartment. Soft afternoon daylight from a window on the right, a balcony and palm fronds blurred behind. Vertical frame, the hand and keys in the upper middle, empty counter in the lower third. 85mm lens, shallow focus, true-to-life restrained colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: families name who inherits, rarely who runs things after them. Epikteta did both. | shows: Woman's hand placing keys on cream folder, stone counter, balcony",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48820315556",
+   "used_in": [
+    "48820315556"
+   ]
+  },
+  {
+   "id": "f7667ca5e6c0",
+   "kind": "image",
+   "path": "library/shared/image/f7667ca5e6c0.png",
+   "text": "Close shot of an older Indian expat woman's hand placing a set of house keys onto a closed cream folder on a pale stone kitchen counter in a Dubai apartment. Soft afternoon daylight from a window on the right, a balcony and palm fronds blurred behind. Vertical frame, the hand and keys in the upper middle, empty counter in the lower third. 85mm lens, shallow focus, true-to-life restrained colour. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: families name who inherits, rarely who runs things after them. Epikteta did both. | shows: Woman's hand placing keys on cream folder, stone kitchen counter",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48820315556",
+   "used_in": [
+    "48820315556"
+   ]
+  },
+  {
+   "id": "146bad58a8f7",
+   "kind": "photo",
+   "path": "library/shared/photo/146bad58a8f7.png",
+   "text": "Ancient Thera ruins Santorini",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48820315556",
+   "used_in": [
+    "48820315556"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Basilike_Stoa_(Alt-Thera)_07.jpg"
   }
  ]
 }
