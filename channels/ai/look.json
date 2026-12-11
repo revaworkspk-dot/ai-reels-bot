@@ -37,5 +37,6 @@
     "newspaper": "newspaper headlines"
   },
   "default_texture": "servers",
+  "hook_seconds": 2.4,
   "follow_line": "FOLLOW FOR DAILY AI YOU CAN'T MISS"
 }

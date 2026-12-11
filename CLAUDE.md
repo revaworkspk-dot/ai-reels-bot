@@ -57,7 +57,7 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
 - One first-person **"my take"** line per reel (persona in `channels/ai/persona.md`).
 - **Every reel teaches**: one concrete `lesson`, closing **SAVE THIS** takeaway card, share line + comment prompt in
   the caption — designed for saves, sends, comments, rewatches and follows.
-- Rotate formats / hook styles / caption styles / series (`channels/ai/formats.json`) to avoid "repetitive content".
+- Rotate formats / caption styles / series (`channels/<id>/formats.json`) to avoid "repetitive content". **No hook styles** (decision 181): the first beat says plainly what the reel is about in at most 6 spoken words, no teasing; cover words name the same topic; the opening card cuts after `hook_seconds` (AI 2.4 s, Shortlist 2.6 s).
 - ≥50% **real-world shots**; real brands/people/products always get real visuals; AI images only for abstract
   ideas, **literal and realistic** (editorial photo style, no horror clichés); metaphors → **stickers** (verified cut-outs from `library/stickers`, one per listed item, smart placement - decision #43) with
   matching sounds (mickey-mousing). Critic checks visual matching per beat.

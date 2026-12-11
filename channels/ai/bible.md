@@ -28,7 +28,7 @@ Platforms distribute on SAVES, SHARES/SENDS, COMMENTS, REWATCHES/COMPLETION and 
 - `takeaways`: 2-4 ultra-short facts (max 8 words each) shown on the closing "SAVE THIS" card (saves + rewatch).
 - `share_line`: one caption line that makes people send it ("Send this to the friend who still trusts every AI app").
 - `comment_prompt`: one caption question that splits opinion (comments).
-- Loop: the last spoken line flows back into the hook (rewatch). Hook within 1.5 s (completion).
+- Loop: the last spoken line flows back into the opening (rewatch). The opening names the topic within 3 s (completion).
 
 ## Narration is clean - sourcing lives on screen and in the caption
 - NEVER put hedges or disclaimers in the narration: no "according to", "reportedly", "allegedly", "sources say",
@@ -45,23 +45,24 @@ Include exactly ONE first-person opinion line near the payoff, in the creator's 
 "Honestly? I think…", "Here's my problem with this…", "My take: …". Opinionated, specific, never preachy, max 15 words.
 Mark it with `my_take: true` on its beat.
 
-## Format, hook style and series
-The task names a FORMAT, a HOOK STYLE and optionally a SERIES to use - follow them exactly; they rotate between reels
+## Format, opening and series
+The task names a FORMAT, the OPENING rule and optionally a SERIES to use - follow them exactly; formats and series rotate between reels
 so no two reels feel the same. The structure below is the default skeleton; the format reshapes it.
 
 ## Reel structure (40–50 seconds, 80–100 spoken words — the v3 voice speaks ~115–120 words/minute)
-1. HOOK (0–2s, ≤10 words): a claim or visual shock. No "In this video", no greetings, no channel name.
+1. OPENING (0–3s, ≤6 spoken words - the first beat is the opening alone): say plainly what the reel is about, with
+   its most concrete fact. No teasing, no bait question, no "In this video", no greetings, no channel name.
 2. OPEN LOOP (1 sentence): promise the payoff ("…and the reason is worse than you think").
 3. BEAT 1 and BEAT 2: concrete facts, short sentences (≤14 words each), one idea per sentence.
 4. TWIST (1 sentence): "But here's where it gets weird." style pattern interrupt.
 5. PAYOFF: the one takeaway the viewer can repeat to a friend.
-6. LOOP LINE: last sentence flows back into the hook so replays feel seamless.
+6. LOOP LINE: last sentence flows back into the opening so replays feel seamless.
 
 ## Voice delivery (ElevenLabs v3 audio tags) - this is a HIGH-ENERGY channel, never flat
 Write for the ear, like a top Shorts narrator: punchy, urgent, conversational, with attitude.
 - Use 5–8 tags per script, in square brackets, right before the words they affect:
   `[excited]`, `[shocked]`, `[whispers]`, `[serious]`, `[curious]`, `[sarcastic]`, `[dramatic pause]`, `[laughs]`.
-  Open the hook with `[excited]` or `[shocked]`; use `[whispers]` for the twist; `[serious]` for the payoff.
+  Open with `[excited]` or `[serious]`, whichever fits the story; use `[whispers]` for the twist; `[serious]` for the payoff.
 - Use punctuation as delivery: "!" for punches, "…" for suspense pauses, "?" for open loops, short fragments ("Zero. Nothing.").
 - Vary rhythm: a long sentence, then a two-word punch.
 - Never put tags inside a word or at the very end. Tags don't count toward the word limit.

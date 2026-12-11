@@ -845,3 +845,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     deleted" and Claude's sandbox cannot delete branches). Hand-started workflow `branch-cleanup.yml` deletes only
     branches whose every commit is already on main; it never touches `main`, `africa-trade-connect` or
     `mockup-assets`, and with "delete" unticked it only lists. The owner starts it; Claude does not.
+181. **No hook styles: the opening says plainly what the reel is about** (owner, 2026-12-11, quiz after a review of
+    the openings: "should it just be what the topic is, no implicating or guessing what will be more viewed"). Both
+    channels: the first beat is at most 6 spoken words (about 3 s at the voice's ~2 words a second; the old "10 words
+    in 2 seconds" could not be met) and names the topic with its most concrete fact - no teasing, no bait question, no
+    POV / "Did you know". The cover words name the same topic. `formats.json` -> `hook_styles` now holds one entry,
+    `plain_topic`, per channel (the six rotating styles are gone; formats, captions and series still rotate, changing
+    decision 20). Writer, Critic, both bibles and the "hook" / "polish" buttons say the same; `validate` flags a first
+    beat over 6 words. AI channel: `hook_seconds` 2.4 - the opening cover card cuts to the first beat's own picture
+    (as on Shortlist since decision 88; other AI shots are not split). Also fixed: a Critic revision dropped
+    `caption_style`, so most reels fell back to "block" captions. AI test snapshot re-captured on purpose.

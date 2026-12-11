@@ -14,7 +14,7 @@ Create a new channel profile for this reels engine. Arguments: `$ARGUMENTS` (fir
      the spec names others.
    - `bible.md`: same sections as the AI bible, rewritten: goal, pillars + mix, hard rules (use the spec's legal /
      cultural limits), teaching rule, narration rules, my-take style, structure, voice delivery.
-   - `persona.md`, `formats.json` (formats per pillar, hook styles, series).
+   - `persona.md`, `formats.json` (formats per pillar, one `plain_topic` opening rule under `hook_styles` (decision 181), series).
    - `scout.json`: pick sources (`rss` feeds for niche outlets; keep `hn`/`github` only if relevant),
      `keywords_regex`, thresholds, breaking watcher (off unless the niche has real breaking news), `search_hints`,
      `trend_hint`.

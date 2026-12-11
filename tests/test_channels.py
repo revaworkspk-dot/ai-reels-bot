@@ -477,3 +477,44 @@ def test_a_figure_the_sources_state_is_exact_on_purpose():
     assert len(probs) == 1 and "241,000" in probs[0] and "three hundred" not in probs[0]
     assert not any("announces its structure" in p for p in se.validate(script))
     assert not [p for p in se.validate({**script, "narration": text.replace(", and 241,000 founders came", ""), "beats": [{"text": text.replace(", and 241,000 founders came", ""), "shot": "photo"}]}) if "precise" in p]
+
+
+def test_opening_is_the_plain_topic_on_every_channel():
+    """Owner, 11 Dec (decision 181): no hook styles - the first line says plainly what the reel is about."""
+    for ch in ("ai", "shortlist"):
+        f = json.loads((ROOT / "channels" / ch / "formats.json").read_text())
+        assert list(f["hook_styles"]) == ["plain_topic"] and "6 spoken words" in f["hook_styles"]["plain_topic"]
+        assert "≤6 spoken words" in (ROOT / "channels" / ch / "bible.md").read_text()
+    critic = (ROOT / "pipeline" / "prompts" / "critic.md").read_text()
+    assert "at most 6 spoken words" in critic and "hook ≤10 words" not in critic
+
+
+def test_first_beat_over_six_words_is_flagged():
+    from pipeline import script_engine as se
+    rest = [{"text": " ".join(["word"] * 12), "shot": "photo"} for _ in range(7)]
+
+    def problems(first):
+        beats = [{"text": first, "shot": "hook"}, *rest]
+        return se.validate({"beats": beats, "narration": " ".join(b["text"] for b in beats)})
+    assert not any("first beat" in p for p in problems("[serious] New York banned AI chatbot toys."))  # tags don't count
+    assert any("first beat has 9 spoken words" in p for p in problems("What if your child's toy could talk back tonight?"))
+
+
+def test_critic_revision_keeps_the_engine_styles(monkeypatch):
+    """The Critic's schema has no caption_style: a revised script used to lose it, so every reel fell back to 'block'."""
+    from pipeline import script_engine as se
+    monkeypatch.setattr(se, "run_agent", lambda *a, **k: {"verdict": "revised", "script": {"title": "t", "hook_style": "other"}})
+    final, _ = se.critique({"title": "t", "hook_style": "plain_topic", "caption_style": "pop"})
+    assert final["caption_style"] == "pop" and final["hook_style"] == "plain_topic"
+
+
+def test_ai_opening_card_is_cut_at_2_4_seconds():
+    from pipeline import build_edl
+    look = json.loads((ROOT / "channels" / "ai" / "look.json").read_text())
+    assert look["hook_seconds"] == 2.4 and "max_shot_seconds" not in look  # only the opening changes on the AI channel
+    shots = [{"type": "cover", "start": 0.0, "end": 5.0, "cover": {"text": "AI TOYS *BANNED*", "person": "gen/cover_object.png"},
+              "beatShot": {"type": "hook", "src": "gen/beat0.jpg", "text": "AI TOYS BANNED", "hideCaptions": True}},
+             {"type": "image", "src": "gen/beat1.jpg", "start": 5.0, "end": 12.0}]
+    assert build_edl.split_long_shots(shots, [i * 0.5 for i in range(24)], look) == 1
+    assert shots[0]["end"] == 2.45 and shots[1]["type"] == "image" and shots[1]["src"] == "gen/beat0.jpg" and "text" not in shots[1]
+    assert shots[2]["end"] == 12.0 and len(shots) == 3  # later pictures are not split on this channel

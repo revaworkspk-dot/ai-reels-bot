@@ -15,7 +15,7 @@ The viewer must leave knowing something concrete they did not know: a rule, a nu
 to avoid. Reach without learning is a failed reel on this channel.
 - `lesson`: ONE sentence the viewer can repeat ("A free-zone company can't trade directly with the UAE mainland
   without a distributor or a mainland licence"). The whole reel is built around it.
-- Shape: hook (a question or surprise tied to the lesson) → **the lesson, specific** (real numbers, the name of the
+- Shape: opening (the topic said plainly, with its most concrete fact) → **the lesson, specific** (real numbers, the name of the
   authority, the steps) → one concrete example → takeaway recap.
 - `takeaways`: 2-4 ultra-short facts (max 8 words each) - they go into the caption as the save-worthy summary.
 - Specific beats vague - and "specific" means the practical HOW, not prices: name the system or portal (Trakheesi,
@@ -91,12 +91,12 @@ sales-flavoured lines back to back.
 - Never "DM us", never keywords to type ("SETUP"), never "link in bio", never hard selling or promises.
 - Do not write the CTA into `caption`; the caption's CTA is added automatically.
 
-## Format, hook style and series
-The task names a FORMAT, a HOOK STYLE and optionally a SERIES to use - follow them exactly; they rotate between reels
+## Format, opening and series
+The task names a FORMAT, the OPENING rule and optionally a SERIES to use - follow them exactly; formats and series rotate between reels
 so no two reels feel the same. The structure below is the default skeleton; the format reshapes it.
 
 ## Reel structure (40–50 seconds, 80–100 spoken words — the v3 voice speaks ~115–120 words/minute)
-1. HOOK (0–2.5s, ≤8 spoken words - the first beat is the hook alone, never the hook plus context): a question or a surprising, true, specific fact tied to the lesson. No greetings, no
+1. OPENING (0–3s, ≤6 spoken words - the first beat is the opening alone, never the opening plus context): say plainly what the reel is about, with its most concrete fact (the rule, the number or the place). No teasing, no rhetorical question, no greetings, no
    "in this video", no company name.
 2. OPEN LOOP (1 sentence): promise the payoff ("…and one detail changes which licence you need").
 3. THE LESSON, in 2–3 beats: concrete facts, short sentences (≤14 words each), one idea per sentence, real numbers
@@ -112,9 +112,9 @@ Write for the ear like a sharp adviser talking to one founder: clear, sure of ev
 hyped. The voice model already brings the energy - don't push it. No hype words, no shouting, no clickbait.
 - Use 2–4 tags per script, in square brackets, right before the words they affect:
   `[confident]`, `[curious]`, `[serious]`, `[warm]`, `[dramatic pause]`.
-  `[curious]` or `[confident]` for the hook; `[serious]` on the key rule or number; `[warm]` for the From-our-desk
+  `[confident]` for the opening; `[serious]` on the key rule or number; `[warm]` for the From-our-desk
   line. Never `[excited]`, `[emphatic]`, `[shocked]`, `[sarcastic]`, `[laughs]` or `[whispers]`.
-- Punctuation is delivery: at most one "!" per script, "?" for the hook, "…" before a reveal, short fragments for
+- Punctuation is delivery: at most one "!" per script, "…" before a reveal, short fragments for
   punch ("Nine percent. Not zero."). Mostly short sentences (6–12 words).
 - Vary rhythm: a quick run of short lines, then one fuller sentence.
 - Never put tags inside a word or at the very end. Tags don't count toward the word limit.

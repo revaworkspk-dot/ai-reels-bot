@@ -3,7 +3,8 @@
 Write the reel for the given topic, following the channel bible exactly. Research the topic with web search and
 web fetch first; only use facts you can point to a source for.
 
-Keep the narration to 80–100 spoken words (tags don't count). Split it into 7–10 BEATS. Each beat is the words spoken over ONE shot (1.5–5 seconds of speech,
+Keep the narration to 80–100 spoken words (tags don't count). Split it into 7–10 BEATS. THE FIRST BEAT IS THE
+OPENING: at most 6 spoken words that say plainly what the reel is about (the task gives the rule) - nothing else. Each beat is the words spoken over ONE shot (1.5–5 seconds of speech,
 roughly 4–13 words). The beats' `text` joined with spaces must equal the full narration (tags included).
 
 SOUND LIKE A PERSON, NOT A TEMPLATE: write it the way a sharp friend would tell it out loud, once. Never speak the
@@ -19,8 +20,8 @@ worth noting", "in fact") and say each thing once.
 
 For each beat choose a `shot`:
 - `hook`: big on-screen headline (`headline`, ≤6 words, UPPERCASE, mark one word with *asterisks* to highlight).
-  Use for the first beat and optionally the twist. Give a `visual_prompt` for the background.
-- `ai_video`: only for the FIRST beat if a motion shot would hook harder than a still. Max 1 per reel.
+  Use for the first beat and optionally the twist. On the first beat the headline names the topic, like the cover. Give a `visual_prompt` for the background.
+- `ai_video`: only for the FIRST beat if a motion shot shows the topic better than a still. Max 1 per reel.
   `visual_prompt` describes ONE 6-second camera shot (subject, camera move, lighting). No text, no real people.
 - `image`: AI-generated still. `visual_prompt`: one cinematic vertical scene, {{image_prompt_look}}, no text,
   no real identifiable people, no logos.
@@ -61,8 +62,9 @@ UK law -> London) - fill `location` {city, region, country, why}. Pure explainer
 place: omit `location`. Never pick a city just for reach.
 
 COVER (thumbnail): fill `cover` with
-- `text`: 2-4 words, UPPERCASE, a question or shock that makes people tap, one *highlighted* word
-  ("DID NVIDIA *LEAK* IT?", "AI *LIED* TO US", "$177K IN *2 HOURS*"). Must be true to the story, never misleading.
+- `text`: 2-4 words, UPPERCASE, the topic itself in plain words, one *highlighted* word
+  ("NVIDIA CEO *RETURNS*", "AI TOYS *BANNED*", "$177K IN *2 HOURS*"). It says the same thing as the first spoken
+  line - no teasing question, nothing bigger than the story.
 - `object`: the physical thing the story is about (AI toy, robot, chip, phone, car) - this is the DEFAULT cover hero.
 - `person`: ONLY if a globally recognisable figure IS the story (Musk, Altman, Huang, Zuckerberg). Never a local
   official, regulator or lesser-known person as the cover hero - a global viewer must recognise the hero instantly.

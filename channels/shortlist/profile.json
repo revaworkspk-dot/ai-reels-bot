@@ -258,8 +258,8 @@
     "critic_prompt_cleanup": "remove clichés (gold coins raining, sheikh stereotypes, supercars, cash stacks) and any colour-tint or neon wording from prompts. Replace generic stock-style AI images (hands flipping pages, café laptops, handshakes), Western-looking settings and symbolic objects (law books, gavels, scales) with a real shot (official page, logo, real photo) or a literal UAE scene of the line. Image prompts must not show a passport, ID or flag of a country that is not in the story (a 'British passport' in a story about Chinese firms) - name the story's own country instead ('a closed red Chinese passport')."
   },
   "feedback": {
-    "hook": "The hook is weak. Write a stronger first line: the exact question a founder would ask, or one precise official number, under 10 words. No hype.",
-    "polish": "Polish it: sharper hook, clearer lesson, tighter, more natural sentences, a more useful From-our-desk line. Keep the premium, assured tone (no hype, no alarm) and remove ANY hedges or disclaimers from the narration. Keep every fact and its date, but NEVER add numbers, prices, spoken labels (Myth/Reality/First/Second) or acronyms - follow 'Writing for the ear'.",
+    "hook": "The opening is weak. Rewrite the first line so it says plainly what the reel is about, with its most concrete fact (the rule, the number or the place), in at most 6 spoken words. No teasing, no hype.",
+    "polish": "Polish it: plainer, shorter opening, clearer lesson, tighter, more natural sentences, a more useful From-our-desk line. Keep the premium, assured tone (no hype, no alarm) and remove ANY hedges or disclaimers from the narration. Keep every fact and its date, but NEVER add numbers, prices, spoken labels (Myth/Reality/First/Second) or acronyms - follow 'Writing for the ear'.",
     "facts": "Re-verify every fee, timeline, threshold and rule against the official portal or regulator page; delete anything not confirmed there; make sure numbers are dated."
   },
   "pronunciation": {

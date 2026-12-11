@@ -40,12 +40,7 @@
     }
   },
   "hook_styles": {
-    "question": "Open with the exact question a founder would type into Google.",
-    "specific_number": "Open with one precise, official number that surprises.",
-    "common_mistake": "Open with the mistake most people make ('Most founders choose the zone first.').",
-    "contrarian": "Open by calmly contradicting a common belief, then prove it.",
-    "comparison": "Open with a sharp side-by-side ('Dubai: about 3 weeks. London: …').",
-    "did_you_know": "Open with a short, true, surprising fact about the UAE."
+    "plain_topic": "Open by saying plainly what this reel is about: the topic and its most concrete fact (the rule, the number or the place), in at most 6 spoken words. No teasing, no rhetorical question, no 'Did you know', no 'Most people think'."
   },
   "series": {
     "SETUP IN 60 SECONDS": {

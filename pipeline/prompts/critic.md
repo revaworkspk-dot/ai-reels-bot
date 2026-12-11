@@ -7,8 +7,9 @@ Check:
 2. Screenshot beats: the `highlight_text` must appear verbatim on that `url`. If not, pick a phrase that does,
    or change the shot to `image`.
 3. Rules: {{critic_rules}}
-4. Retention: hook ≤10 words and lands in 2 seconds; no sentence over 14 words; 80–100 spoken words (hard max 105)
-   (excluding tags); a twist exists; last line loops to the hook. Tighten anything that drags.
+4. Retention: the first beat is at most 6 spoken words and says plainly what the reel is about (no teasing, no
+   question bait, nothing bigger than the story) and the cover `text` names the same topic; no sentence over 14 words; 80–100 spoken words (hard max 105)
+   (excluding tags); a twist exists; last line loops to the opening. Tighten anything that drags.
 5. Energy: {{critic_energy}}
 6. Real world: at least half the beats are real shots (`real: true`); every named company/product/person/place
    uses a real shot type; no AI prompt mentions a real brand or person. Fix shot choices that break this.
@@ -28,7 +29,7 @@ Check:
    garbled.
 7. Location: `location` must be the genuine place at the centre of the story (or omitted). Remove it if the city is
    only mentioned in passing or chosen for reach.
-8. Distinctiveness: exactly one `my_take` line in the creator's voice; the HOOK STYLE is followed; the `format`
+8. Distinctiveness: exactly one `my_take` line in the creator's voice; the OPENING rule is followed; the `format`
    fits the story's real shape (a single chain of events forced into a list or a contrast is wrong - retell it as a
    story and set `format` to "story").
 9. Visual punchlines: 2-4 `stickers` across the reel; every strong metaphor/vivid image is visualised literally;

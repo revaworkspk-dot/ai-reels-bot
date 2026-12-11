@@ -74,7 +74,7 @@ def write(topic: dict | str) -> dict:
             f"FORMAT - research the story first, then choose the ONE format below that matches its real shape. "
             f"A single chain of events is a story: never invent a numbered list or a before/after that the facts "
             f"don't have. Set `format` to the name you chose.\n{fmt_txt}\n"
-            f"HOOK STYLE: {st['hook_style']} - {FORMATS['hook_styles'][st['hook_style']]}\n"
+            f"OPENING ({st['hook_style']}): {FORMATS['hook_styles'][st['hook_style']]}\n"
             f"SERIES (set `series` to one of these only if it genuinely fits, else leave empty):\n{series_txt}\n"
             f"Set `hook_style` to the value above.")
     out = run_agent("writer", task, schemas.SCRIPT)
@@ -85,11 +85,12 @@ def write(topic: dict | str) -> dict:
 
 
 FEEDBACK = {
-    "hook": "The hook is weak. Write a much stronger first line: a shocking, specific claim under 10 words.",
+    "hook": "The opening is weak. Rewrite the first line so it says plainly what the reel is about, with its most "
+            "concrete fact, in at most 6 spoken words. No teasing.",
     "long": "It's too long / drags. Cut to 80-90 spoken words, remove the weakest beat, tighten every sentence.",
     "facts": "Re-verify every claim against the sources; remove anything not explicitly supported.",
     "visuals": "Choose stronger, more varied shots: more real screenshots/people, more striking image prompts.",
-    "polish": "Polish it: punchier hook and twist, more energy, remove ANY hedges or disclaimers from the narration "
+    "polish": "Polish it: plainer, shorter opening, punchier twist, more energy, remove ANY hedges or disclaimers from the narration "
               "('according to', 'reportedly', 'not peer reviewed', 'the report doesn't say'...). Keep every fact.",
 }
 
@@ -100,7 +101,7 @@ FEEDBACK.update(PROFILE.get("feedback") or {})  # a channel can reword the revis
 def revise(script: dict, feedback: str) -> dict:
     note = FEEDBACK.get(feedback, feedback)
     out = run_agent("writer", f"Revise this reel script. Creator feedback: {note}\nKeep its FORMAT ({script.get('format')}) "
-                    f"and HOOK STYLE ({script.get('hook_style')}).\n\nCurrent script:\n" + json.dumps(script, indent=2), schemas.SCRIPT)
+                    f"and OPENING rule ({script.get('hook_style')}: {(FORMATS['hook_styles'].get(script.get('hook_style')) or next(iter(FORMATS['hook_styles'].values())))}).\n\nCurrent script:\n" + json.dumps(script, indent=2), schemas.SCRIPT)
     for k in ("format", "hook_style", "caption_style"):
         out[k] = script.get(k) or out.get(k)
     return out
@@ -109,6 +110,9 @@ def revise(script: dict, feedback: str) -> dict:
 def critique(script: dict) -> tuple[dict, dict]:
     out = run_agent("critic", "Check and fix this draft reel script:\n" + json.dumps(script, indent=2), schemas.CRITIC)
     final = out.get("script") if out["verdict"] == "revised" and out.get("script") else script
+    for k in ("hook_style", "caption_style"):  # set by the engine, not in the Critic's schema: a revision must not drop them
+        if script.get(k) and final.get(k) != script[k]:
+            final = {**final, k: script[k]}
     return final, out
 
 
@@ -190,6 +194,9 @@ def signposts(narration: str, numbers: bool = True) -> list[str]:
     return hits
 
 
+OPENING_WORDS = 6  # the first beat: ~3 s at the voice's ~2 words a second (owner, 11 Dec: plain topic, no hook styles)
+
+
 def validate(script: dict) -> list[str]:
     """Cheap structural checks done in code (free) after the Critic."""
     problems = []
@@ -203,6 +210,9 @@ def validate(script: dict) -> list[str]:
     real = sum(b["shot"] in REAL for b in script["beats"])
     if real * 2 < len(script["beats"]):
         problems.append(f"only {real}/{len(script['beats'])} real-world shots (need at least half)")
+    if (k := len(spoken_words(script["beats"][0]["text"]))) > OPENING_WORDS:
+        problems.append(f"the first beat has {k} spoken words (max {OPENING_WORDS}) - the opening only says plainly what "
+                        "the reel is about; move the rest into the next beat")
     if sum(b["shot"] == "stat" for b in script["beats"]) > 1:
         problems.append("more than one stat beat")
     if sum(b["shot"] == "ai_video" for b in script["beats"]) > 1:

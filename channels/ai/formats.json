@@ -6,12 +6,7 @@
     "investigation":{"pillars": ["conspiracy", "dark_side", "explainer"], "brief": "Open on a mystery the viewer wants solved, follow 2-3 pieces of evidence, end on the open question."}
   },
   "hook_styles": {
-    "shock_stat": "Open with a shocking specific number.",
-    "question": "Open with a question the viewer can't ignore.",
-    "bold_claim": "Open with a bold, slightly provocative claim.",
-    "pov": "Open with 'POV:' or 'Imagine…' putting the viewer in the story.",
-    "contrarian": "Open by contradicting what everyone believes.",
-    "cold_open": "Open mid-scene, like a movie, no setup."
+    "plain_topic": "Open by saying plainly what this reel is about: the story's most concrete fact (who did what, or what happened), in at most 6 spoken words. No teasing, no question, no 'POV' or 'Imagine', no claim bigger than the story."
   },
   "series": {
     "AI FAIL OF THE WEEK": {"pillars": ["dark_side"], "when": "the story is an AI system failing, glitching or backfiring"},
