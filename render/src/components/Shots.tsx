@@ -5,6 +5,7 @@ import {Shot, Theme} from '../types';
 import {asset, highlightZoom, entrySpring, entryStyle, spotlightStyle} from '../util';
 import {CameraMotion} from './Motion';
 import {PaperGrid} from './Background';
+import {LightPage} from './PageShot';
 import {CollageShot, LogoShot, LogoVsShot, PhotoShot, WebsiteShot} from './RealShots';
 import {CoverArt} from './CoverArt';
 import {TakeawayShot} from './Takeaway';
@@ -93,7 +94,8 @@ export const HookShot: React.FC<P> = ({shot, dur, theme}) => {
 };
 
 /** Angled article / wiki screenshot with push-in and animated highlighter. */
-export const ScreenshotShot: React.FC<P> = ({shot, dur, theme}) => {
+export const ScreenshotShot: React.FC<P> = (p) => (isLight(p.theme) ? <LightPage shot={p.shot} dur={p.dur} theme={p.theme} bar={false} /> : <DarkScreenshot {...p} />);
+const DarkScreenshot: React.FC<P> = ({shot, dur, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const enter = spring({frame: f, fps, config: {damping: 15, stiffness: 120}});

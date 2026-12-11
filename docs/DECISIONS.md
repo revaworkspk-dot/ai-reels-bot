@@ -976,3 +976,16 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     "Residence", no chip on the card front. Source honesty: only the tenancy contract was matched against an image of
     the real form; the licence, visa and Emirates ID follow Claude's knowledge of the papers (the ICP site was down)
     and the title deed a written guide - colours and exact arrangement are a best match, not a traced copy.
+197. **Gaps found in the frames of "Trusts vs foundations", and their fixes** (owner, 2026-12-11: "look at the frames
+    of the latest reel, tell me the gaps"; quiz: all four; then "one is the DIFC building and the other is a logo -
+    when comparing, the elements need to be the same or it looks stupid"). Light looks only; the AI channel is
+    unchanged. (a) Page shots (`website`, `screenshot`; new `PageShot.tsx`): the page is bright and straight - no grey
+    wash, no tilt, a light browser bar - enlarged to its text column and showing the band around the highlighted line,
+    and that line (`highlight_text`, sent as `quote`) is set large in a quote card under it with the site's name.
+    (b) Sparse graphics: a `steps` with two steps or a `compare` with one or two rows a side gets larger type and no
+    stretched empty columns; steps and compare are centred in the space above the captions. (c) One paper: the squared
+    paper (decision 192) is behind every shot, not only the four graphics. (d) A collage shows one kind of thing: with
+    three or more pieces of mixed kinds, the kind with the most pieces stays (`build_edl.same_kind`); logos in a grid
+    are drawn at one size. (e) Channel rule "Picture rhythm" in the Shortlist bible: never more than two white-page
+    shots in a row, each graphic type once per reel, at most two page shots with a short quotable `highlight_text`,
+    graphics carry enough to fill the screen, a collage compares like with like.

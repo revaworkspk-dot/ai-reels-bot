@@ -37,6 +37,7 @@ export type Shot = {
   text?: string;
   // image / screenshot / cutout / hook background
   src?: string;
+  quote?: string; // screenshot / website, light looks: the highlighted line, shown large under the page
   // screenshot: highlight box in % of the screenshot (0-100)
   // mode 'outline': light text on a photo/dark page - a colour wash would hide it, so only a frame is drawn
   highlight?: {x: number; y: number; w: number; h: number; delay?: number; mode?: 'marker' | 'outline'};

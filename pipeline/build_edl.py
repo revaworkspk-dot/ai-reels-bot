@@ -208,6 +208,27 @@ def hook_text(text: str) -> str:
     return re.sub(r"[a-z]", lambda m: m.group(0).upper(), out, count=1) if out and not words[0].isupper() else out
 
 
+def same_kind(elements: list[dict]) -> list[dict]:
+    """Light looks: the pieces of a collage are all the same kind of thing (owner, 11 Dec: a logo next to a building
+    photo when comparing two places "looks stupid"). The kind with the most pieces stays - logos, photos or people -
+    when it has at least two; a tie keeps the kind of the first piece. Dark looks (the AI channel) are unchanged."""
+    if (_LOOK.get("theme") or {}).get("mode") != "light" or len(elements) < 3:
+        return elements
+    kind = lambda e: e.get("kind") or "photo"  # noqa: E731
+    counts: dict[str, int] = {}
+    for e in elements:
+        counts[kind(e)] = counts.get(kind(e), 0) + 1
+    best = max(counts, key=lambda k: (counts[k], k == kind(elements[0])))
+    return [e for e in elements if kind(e) == best] if counts[best] >= 2 and len(counts) > 1 else elements
+
+
+def page_quote(b: dict) -> dict:
+    """Light looks: the line a page is shown for (`highlight_text`) goes to the renderer, which sets it large under the
+    page (decision 197). Dark looks (the AI channel) are unchanged: they zoom into the page instead."""
+    q = str(b.get("highlight_text") or "").strip()
+    return {"quote": q[:220]} if q and (_LOOK.get("theme") or {}).get("mode") == "light" else {}
+
+
 def graphic_ok(b: dict) -> bool:
     k = b["shot"]
     return bool((k == "checklist" and b.get("items")) or (k == "steps" and b.get("steps"))
@@ -286,7 +307,7 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
         elif kind == "ai_video" and a.get("src", "").endswith(".mp4"):
             shot.update(type="video", src=a["src"])
         elif kind == "screenshot" and a.get("src"):
-            shot.update(type="screenshot", src=a["src"], source=a.get("source"), tilt="right" if i % 2 else "left",
+            shot.update(type="screenshot", src=a["src"], source=a.get("source"), tilt="right" if i % 2 else "left", **page_quote(b),
                         **({"highlight": a["highlight"]} if a.get("highlight") else {}))
         elif kind == "person" and a.get("src"):
             shot.update(type="cutout", src=a["src"], name=b.get("person_name", ""), role=b.get("role", ""), source=a.get("source"))
@@ -313,14 +334,14 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
             shot.update(type="logovs", src=a["src"], srcB=a["srcB"], name=b.get("brand", ""), nameB=b.get("brand_b", ""))
             sfx.append({"at": round(start + 0.3, 3), "type": "hit", "volume": 0.9})
         elif kind == "website" and a.get("src"):
-            shot.update(type="website", src=a["src"], url=a.get("url"), captured=a.get("captured"), via=a.get("via"),
+            shot.update(type="website", src=a["src"], url=a.get("url"), captured=a.get("captured"), via=a.get("via"), **page_quote(b),
                         source=a.get("source"), **({"highlight": a["highlight"]} if a.get("highlight") else {}))
         elif kind == "photo" and a.get("src"):
             shot.update(type="photo", src=a["src"], cut=a.get("cut", False), source=a.get("source"), alt=a.get("alt"))
         elif kind == "broll" and a.get("src"):
             shot.update(type="video", src=a["src"], landscape=a.get("landscape", False), source=a.get("source"))
         elif kind == "collage" and a.get("elements"):
-            shot.update(type="collage", elements=a["elements"])
+            shot.update(type="collage", elements=same_kind(a["elements"]))
             sfx.append({"at": round(start + 0.15, 3), "type": "whoosh", "volume": 0.5})
         elif a.get("src"):
             shot.update(type="image", src=a["src"], motion=MOTIONS[mi % 3], alt=a.get("alt")); mi += 1

@@ -4,6 +4,7 @@ import {CollageElement, Shot, Theme} from '../types';
 import {asset, Entry, entrySpring, entryStyle, GRAPHIC_BOTTOM, highlightZoom, spotlightStyle} from '../util';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 import {outline} from './Outline';
+import {LightPage} from './PageShot';
 import {card, ink, isLight, line, paper, softShadow, textOn} from '../light';
 
 type Style = 'paper' | 'neon';
@@ -106,7 +107,8 @@ export const LogoVsShot: React.FC<P> = ({shot, theme}) => {
 };
 
 /** Real website inside a browser window with the real address bar. */
-export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
+export const WebsiteShot: React.FC<P> = (p) => (isLight(p.theme) ? <LightPage shot={p.shot} dur={p.dur} theme={p.theme} bar /> : <DarkWebsite {...p} />);
+const DarkWebsite: React.FC<P> = ({shot, dur, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const enter = spring({frame: f, fps, config: {damping: 15, stiffness: 120}});
@@ -236,7 +238,7 @@ const GridCell: React.FC<{el: CollageElement; box: number[]; delay: number; them
       <div style={{width: w, height: h, boxSizing: 'border-box', background: photo ? '#FFFFFF' : card(theme), border: `2px solid ${line(theme)}`,
         padding: photo ? 14 : 0, boxShadow: photo ? softShadow : 'none', display: 'flex', alignItems: el.cut ? 'flex-end' : 'center', justifyContent: 'center', overflow: 'hidden'}}>
         <Img src={asset(el.src)} style={photo ? {width: '100%', height: '100%', objectFit: 'cover', display: 'block'}
-          : {maxWidth: el.cut ? '92%' : '62%', maxHeight: el.cut ? '94%' : '56%', objectFit: 'contain', display: 'block'}} />
+          : el.cut ? {maxWidth: '92%', maxHeight: '94%', objectFit: 'contain', display: 'block'} : {width: '70%', height: '62%', objectFit: 'contain', display: 'block'}} />
       </div>
       {el.label ? <div style={{font: `600 ${w > 500 ? 44 : 38}px ${BODY_FONT}`, color: ink(theme), marginTop: 16, paddingLeft: 16, borderLeft: `6px solid ${theme.primary}`, lineHeight: 1.15}}>{el.label}</div> : null}
     </div>

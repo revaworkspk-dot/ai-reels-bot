@@ -181,5 +181,20 @@ daylight scenes.
 - **No empty recaps** ("Licence, exam, card, permit.") - the takeaway card and the caption recap.
 - The critic reads the script as a listener hearing it ONCE and rewrites any line that would not make sense.
 
+## Picture rhythm (owner, 11 Dec 2026)
+A reel is led by pictures, not by white pages. White-page shots are `checklist`, `steps`, `compare`, `stat`, `document`,
+`screenshot` and `website`; picture shots are `photo`, `broll`, `ai_image`, `ai_video`, `collage` and `person`.
+- Never more than two white-page shots in a row: put a picture shot between them.
+- Each graphic type (`checklist`, `steps`, `compare`, `stat`, `document`) at most once per reel. A second comparison is
+  said over a picture, not drawn again.
+- At most two page shots (`screenshot` / `website`) per reel, and their `highlight_text` is one short sentence (under
+  about 20 words) that reads well on its own: it is shown large on screen as a quote.
+- A graphic carries enough to fill the screen: `steps` has 3 steps, `compare` has 3 rows a side. With less to show, use
+  a picture and let the caption carry the words.
+- A `collage` shows the same kind of thing in every slot: all logos, or all photos of places, or all people. When it
+  compares two or three places or bodies (DIFC and ADGM), each side gets the same kind of picture - never a logo for
+  one and a building for the other.
+The critic checks this and re-plans the shots when the rhythm is broken.
+
 ## No stickers on this channel (owner, 11 Dec 2026)
 Leave `stickers` empty on every beat. This overrides the Writer's VISUAL PUNCHLINES and LISTS rules and the Critic's check 9: no pop-in cut-outs, no sticker sounds. Metaphors are simply said; a spoken list is shown as a `checklist`, `steps` or `compare` graphic.

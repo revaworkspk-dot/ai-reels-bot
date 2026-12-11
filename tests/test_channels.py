@@ -606,3 +606,13 @@ def test_prompts_ask_for_complete_sentences():
     """Owner, 11 Dec (decision 188): 'You must be at least twenty-one and non-Muslim.' - for what? It sounded broken."""
     for name in ("writer.md", "critic.md"):
         assert "complete on its own" in (ROOT / "pipeline" / "prompts" / name).read_text().lower()
+
+
+def test_collage_pieces_are_one_kind_on_light_looks(monkeypatch):
+    from pipeline import build_edl as B
+    mixed = [{"src": "a", "kind": "logo"}, {"src": "b", "kind": "photo"}, {"src": "c", "kind": "logo"}]
+    monkeypatch.setattr(B, "_LOOK", {"theme": {"mode": "light"}})
+    assert [e["src"] for e in B.same_kind(mixed)] == ["a", "c"]          # two logos and a photo: the logos stay
+    assert B.same_kind(mixed[:2]) == mixed[:2]                            # two pieces are left alone
+    monkeypatch.setattr(B, "_LOOK", {})
+    assert B.same_kind(mixed) == mixed                                    # dark looks unchanged

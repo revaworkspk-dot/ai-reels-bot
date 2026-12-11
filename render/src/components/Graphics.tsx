@@ -105,9 +105,10 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
   const {fps} = useVideoConfig();
   const steps = shot.steps ?? [];
   const lit = steps.filter((_, k) => f >= (shot.reveal?.[k] ?? 0.5 + k * 0.8) * fps).length;
-  const B = BIG(theme), row = B ? 290 : 212, dot = B ? 150 : 122;
+  // few steps: taller rows and larger type, so two steps fill the space three would (decision 197)
+  const B = BIG(theme), few = B && steps.length <= 2, row = B ? (few ? 370 : 290) : 212, dot = B ? (few ? 170 : 150) : 122;
   return (
-    <AbsoluteFill style={{padding: B ? '170px 64px 0' : '230px 90px 0'}}>
+    <AbsoluteFill style={B ? {padding: `150px 64px ${BELOW}px`, justifyContent: 'center'} : {padding: '230px 90px 0'}}>
       <PaperGrid theme={theme} />
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       <div style={{position: 'relative'}}>
@@ -125,8 +126,8 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
                 border: `5px solid ${on ? theme.primary : theme.primary + '88'}`, transform: `scale(${on ? 0.9 + 0.1 * p : 0.9})`,
                 boxShadow: on && !B ? `0 0 0 10px ${theme.primary}33` : 'none'}}>{k + 1}</div>
               <div style={{opacity: on ? 0.4 + 0.6 * p : 0.4, paddingTop: 8}}>
-                <div style={{font: theme.headFont === 'body' ? `800 ${B ? 70 : 56}px ${BODY_FONT}` : `${B ? 600 : 700} ${B ? 80 : 62}px ${DISPLAY_FONT}`, color: textOn(theme), lineHeight: B ? 1.1 : 1.05}}>{s.title}</div>
-                {s.sub ? <div style={{font: `${B ? 400 : 500} ${B ? 50 : 38}px ${BODY_FONT}`, color: isLight(theme) ? muted(theme) : `${theme.primary}cc`, marginTop: 10}}>{s.sub}</div> : null}
+                <div style={{font: theme.headFont === 'body' ? `800 ${B ? 70 : 56}px ${BODY_FONT}` : `${B ? 600 : 700} ${B ? (few ? 96 : 80) : 62}px ${DISPLAY_FONT}`, color: textOn(theme), lineHeight: B ? 1.1 : 1.05}}>{s.title}</div>
+                {s.sub ? <div style={{font: `${B ? 400 : 500} ${B ? (few ? 58 : 50) : 38}px ${BODY_FONT}`, color: isLight(theme) ? muted(theme) : `${theme.primary}cc`, marginTop: 10}}>{s.sub}</div> : null}
               </div>
             </div>
           );
@@ -141,12 +142,12 @@ export const CompareShot: React.FC<P> = ({shot, theme}) => {
   const f = useF(shot);
   const {fps} = useVideoConfig();
   const cols = [shot.left, shot.right];
-  const B = BIG(theme);
+  const B = BIG(theme), most = Math.max(shot.left?.rows?.length ?? 0, shot.right?.rows?.length ?? 0), few = B && most <= 2; // few rows: larger type, no stretched empty columns
   return (
-    <AbsoluteFill style={{padding: B ? '170px 50px 0' : '230px 70px 0'}}>
+    <AbsoluteFill style={B ? {padding: `150px 50px ${BELOW}px`, justifyContent: 'center'} : {padding: '230px 70px 0'}}>
       <PaperGrid theme={theme} />
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
-      <div style={{display: 'flex', gap: B ? 24 : 30, position: 'relative', minHeight: B ? 700 : undefined}}>
+      <div style={{display: 'flex', gap: B ? 24 : 30, position: 'relative', minHeight: B && !few ? 700 : undefined}}>
         {cols.map((c, k) => {
           const p = spring({frame: f - 6 - k * 8, fps, config: {damping: 14}});
           const win = (shot.pick === 'left' && k === 0) || (shot.pick === 'right' && k === 1);
@@ -155,10 +156,10 @@ export const CompareShot: React.FC<P> = ({shot, theme}) => {
               background: win ? theme.primary : isLight(theme) ? card(theme) : '#ffffff12',
               color: win ? (isLight(theme) ? paper(theme) : theme.bgBottom ?? '#22345E') : isLight(theme) ? ink(theme) : theme.secondary,
               border: isLight(theme) ? 'none' : `2px solid ${theme.primary}${win ? '' : '55'}`}}>
-              <div style={{font: theme.headFont === 'body' ? `800 ${B ? 68 : 58}px ${BODY_FONT}` : `${B ? 600 : 700} ${B ? 78 : 66}px ${DISPLAY_FONT}`, lineHeight: 1.08, marginBottom: B ? 40 : 26}}>{c?.title}</div>
+              <div style={{font: theme.headFont === 'body' ? `800 ${B ? 68 : 58}px ${BODY_FONT}` : `${B ? 600 : 700} ${B ? (few ? 92 : 78) : 66}px ${DISPLAY_FONT}`, lineHeight: 1.08, marginBottom: B ? 40 : 26}}>{c?.title}</div>
               {(c?.rows ?? []).slice(0, 4).map((r, j) => {
                 const q = interpolate(f, [16 + j * 6 + k * 3, 26 + j * 6 + k * 3], [0, 1], clamp);
-                return <div key={j} style={{font: `${B && !win ? 400 : 600} ${B ? 50 : 36}px ${BODY_FONT}`, lineHeight: 1.15, padding: B ? '34px 0' : '20px 0', borderTop: `2px solid ${win ? (isLight(theme) ? '#ffffff44' : '#22345E33') : isLight(theme) ? line(theme) : theme.primary + '44'}`, opacity: q}}>{r}</div>;
+                return <div key={j} style={{font: `${B && !win ? 400 : 600} ${B ? (few ? 64 : 50) : 36}px ${BODY_FONT}`, lineHeight: 1.15, padding: B ? (few ? '44px 0' : '34px 0') : '20px 0', borderTop: `2px solid ${win ? (isLight(theme) ? '#ffffff44' : '#22345E33') : isLight(theme) ? line(theme) : theme.primary + '44'}`, opacity: q}}>{r}</div>;
               })}
             </div>
           );
