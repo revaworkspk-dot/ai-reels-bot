@@ -563,3 +563,23 @@ def test_shortlist_reel_look_is_calm_and_sticker_free():
     src = (ROOT / "pipeline" / "make_reel.py").read_text()
     assert 'PROFILE["look"].get("stickers", True)' in src  # the media stage makes none even if a script still lists some
     assert "stickers" not in json.loads((ROOT / "channels" / "ai" / "look.json").read_text())  # AI channel keeps its stickers
+
+
+def test_shortlist_audience_follows_the_topic_not_founders(monkeypatch):
+    """Owner, 11 Dec (decision 185): a reel about wills came out with a founder angle - 'founder' was the only
+    audience the channel files ever named."""
+    ch = ROOT / "channels" / "shortlist"
+    bible, persona = (ch / "bible.md").read_text(), (ch / "persona.md").read_text()
+    assert "Who the reel is for" in bible and "Not every viewer is a founder" in bible
+    assert "founder's side" not in persona and "talking to one founder" not in bible
+    prof = json.loads((ch / "profile.json").read_text())
+    assert "audience" in prof["script_fields"]
+    assert not any("your business" in c or "zone, licence" in c for c in prof["caption"]["cta_rotation"])  # added to EVERY caption
+    from pipeline import script_engine as se
+    monkeypatch.setattr(se, "PROFILE", {**se.PROFILE, "audience_check": prof["audience_check"]})
+    beats = [{"text": "DIFC wills cover Dubai property.", "shot": "hook"}] + [{"text": " ".join(["word"] * 11), "shot": "photo"} for _ in range(7)]
+    base = {"beats": beats, "narration": " ".join(b["text"] for b in beats), "audience": "expat families and property owners"}
+    assert not any("the reel is for" in p for p in se.validate(base))
+    assert any("says 'founders'" in p for p in se.validate({**base, "cta_hook": "What most founders miss about wills"}))
+    ok = {**base, "audience": "founders setting up a company", "cta_hook": "What most founders miss"}
+    assert not any("the reel is for" in p for p in se.validate(ok))

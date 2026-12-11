@@ -878,3 +878,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     none; bible and critic rules say lists are a checklist graphic - changes decision 43 for this channel only),
     transitions are hard cuts and slow pushes only (new edit style `editorial`; `story` keeps `documentary`; no whip,
     no flash, twist = zoom), captions always `lower`. The AI channel is unchanged.
+185. **Shortlist: the audience follows the topic, not "founders"** (owner, 2026-12-11: a reel about wills had a founder
+    angle - "where are we getting this logic from"). Cause: the channel files named founders as the only audience
+    (bible "talking to one founder", persona "on the founder's side", every example line, the "first-time founder"
+    format brief, the FOUNDER MISTAKES series offered on wealth topics, the scout hint) and code added "Planning
+    this for your business?" / "the right zone, licence and visas" to every caption. Now: the bible opens with "Who
+    the reel is for" (decided by the topic; founders only on company-setup topics), the script has an `audience`
+    field, examples cover non-founder topics, FOUNDER MISTAKES is for company-setup reels only, caption CTAs are
+    neutral, and `validate` flags founder words in a reel whose audience is not founders (`audience_check`). Also
+    corrected: the bible still described the retired navy/gold look and "business-setup advisory".

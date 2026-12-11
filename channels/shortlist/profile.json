@@ -104,9 +104,9 @@
   "caption": {
     "notes": "Added to every caption by code: one rotating CTA (unless /dial cta is set), the footer, and a note for the pillars listed.",
     "cta_rotation": [
-      "📞 Planning this for your business? Talk to Shortlist: shortlist.ae",
+      "📞 Questions about this? Talk to Shortlist: shortlist.ae",
       "📘 Free first consultation at shortlist.ae",
-      "🏢 Shortlist Consultancy maps the right zone, licence and visas for you: shortlist.ae"
+      "🏢 Shortlist Consultancy, Dubai: shortlist.ae"
     ],
     "footer": "📱 WhatsApp / call: +971 50 566 3645",
     "enquiry": {
@@ -325,10 +325,11 @@
     ]
   },
   "frame_review": true,
-  "script_fields": {
+  "audience_check": {"notes": "Code check after the Critic (script_engine.validate, decision 185): when the reel's `audience` names none of these words, the narration, end-slate line and caption must not use them either.", "words": ["founder", "founders", "entrepreneur", "entrepreneurs", "startup", "startups", "your company", "your business"]},
+  "script_fields": {"audience": {"type": "string", "description": "Who THIS reel is for, 2-6 words, decided by the topic (bible: Who the reel is for) - e.g. 'expat families and property owners', 'people setting up a company', 'investors seeking a golden visa', 'UAE residents'. Founders only when the topic is company setup."}, 
     "cta_hook": {
       "type": "string",
-      "description": "End-slate line under the Shortlist logo, 4-9 words: the viewer's next question about THIS story, which Shortlist answers (e.g. 'Moving your DIFC firm onto the mainland?', 'Opening a restaurant in Dubai?'). No 'DM', no hashtags, no emoji."
+      "description": "End-slate line under the Shortlist logo, 4-9 words: the viewer's next question about THIS story, in the words of this reel's audience (e.g. 'Moving your DIFC firm onto the mainland?', 'Registering a will in Dubai?'). No 'DM', no hashtags, no emoji."
     }
   },
   "voice_settings": {

@@ -21,7 +21,7 @@
         "wealth_structuring",
         "culture_facts"
       ],
-      "brief": "'Things nobody tells you about X' - 3 specific, verifiable details a first-time founder misses, each with its number or rule."
+      "brief": "'Things nobody tells you about X' - 3 specific, verifiable details that people new to this topic miss, each with its number or rule."
     },
     "comparison": {
       "pillars": [
@@ -77,10 +77,9 @@
     },
     "FOUNDER MISTAKES": {
       "pillars": [
-        "setup_nuances",
-        "wealth_structuring"
+        "setup_nuances"
       ],
-      "when": "the reel is built around a mistake to avoid"
+      "when": "the reel is about setting up or running a company AND is built around a mistake to avoid - never for topics about individuals or families (wills, visas, property)"
     }
   }
 }

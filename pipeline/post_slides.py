@@ -160,7 +160,7 @@ def fade_to_paper(img: Image.Image, top: int, start_gap: int = 260, ramp: int = 
     return Image.composite(Image.new("RGB", (W, H), PAPER), img.convert("RGB"), mask)
 
 
-SHARE_LINE = "Send this to a founder who is choosing"
+SHARE_LINE = "Send this to someone who is choosing"
 
 
 def steps_of(s: dict) -> list[str]:

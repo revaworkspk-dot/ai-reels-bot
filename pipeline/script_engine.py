@@ -213,6 +213,13 @@ def validate(script: dict) -> list[str]:
     if (k := len(spoken_words(script["beats"][0]["text"]))) > OPENING_WORDS:
         problems.append(f"the first beat has {k} spoken words (max {OPENING_WORDS}) - the opening only says plainly what "
                         "the reel is about; move the rest into the next beat")
+    ac = PROFILE.get("audience_check") or {}
+    if ac.get("words") and (aud := (script.get("audience") or "").lower()):
+        said = " ".join(str(script.get(k) or "") for k in ("narration", "cta_hook", "caption", "share_line", "comment_prompt")).lower()
+        wrong = [w for w in ac["words"] if not re.search(rf"\b{re.escape(w)}\b", aud) and re.search(rf"\b{re.escape(w)}\b", said)]
+        if wrong and not any(re.search(rf"\b{re.escape(w)}\b", aud) for w in ac["words"]):
+            problems.append(f"the reel is for '{script['audience']}' but says {', '.join(repr(w) for w in wrong)} - "
+                            "rewrite those lines for this reel's audience; no company-setup angle the topic does not have")
     if sum(b["shot"] == "stat" for b in script["beats"]) > 1:
         problems.append("more than one stat beat")
     if sum(b["shot"] == "ai_video" for b in script["beats"]) > 1:
