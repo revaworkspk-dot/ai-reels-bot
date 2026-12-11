@@ -47,6 +47,23 @@ export const HookShot: React.FC<P> = ({shot, dur, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const words = (shot.text ?? '').split(' ');
+  if (isLight(theme)) {
+    // Editorial headline (owner, 11 Dec): one sentence-case serif headline on a solid white panel with a red rule on top,
+    // in the lower third over the picture (centred when there is none). The pipeline keeps the writer's capitals.
+    const p = spring({frame: f, fps, config: {damping: 16}});
+    const long = (shot.text ?? '').replace(/\*/g, '').length > 30;
+    return (
+      <AbsoluteFill>
+        {shot.src ? <ImageShot shot={{...shot, motion: shot.motion ?? 'punchIn'}} dur={dur} theme={theme} /> : null}
+        <div style={{position: 'absolute', left: 60, right: 60, ...(shot.src ? {bottom: 430} : {top: 620}), background: paper(theme), borderTop: `10px solid ${theme.accent}`,
+          padding: '46px 54px 56px', boxShadow: shot.src ? softShadow : 'none', opacity: p, transform: `translateY(${(1 - p) * 40}px)`}}>
+          <div style={{font: `700 ${long ? 92 : 112}px ${DISPLAY_FONT}`, lineHeight: 1.06, color: ink(theme), textWrap: 'balance'} as React.CSSProperties}>
+            {words.map((w, i) => <span key={i} style={{color: /\*/.test(w) ? theme.accent : undefined}}>{w.replace(/\*/g, '')}{' '}</span>)}
+          </div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill>
       {shot.src ? <ImageShot shot={{...shot, motion: shot.motion ?? 'punchIn'}} dur={dur} theme={theme} /> : null}
@@ -209,10 +226,11 @@ export const StatShot: React.FC<P> = ({shot, theme}) => {
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
       {[0, 1, 2].map((i) => {
         const r = ((f * 6 + i * 160) % 480) + 100;
+        if (isLight(theme)) return null; // no pulsing rings on the editorial look
         return <div key={i} style={{position: 'absolute', top: 700 - r, left: 540 - r, width: r * 2, height: r * 2, borderRadius: '50%', border: `3px solid ${theme.primary}`, opacity: (1 - (r - 100) / 480) * (isLight(theme) ? 0.25 : 1)}} />;
       })}
-      <div style={{position: 'absolute', top: 430, left: 0, right: 0, textAlign: 'center'}}>
-        <div style={{fontFamily: BODY_FONT, fontWeight: 900, fontSize: (shot.label?.length ?? 0) > 22 ? 36 : 48, color: theme.primary,
+      <div style={{position: 'absolute', top: isLight(theme) ? 520 : 430, left: 0, right: 0, textAlign: 'center'}}>
+        <div style={{fontFamily: BODY_FONT, fontWeight: 900, fontSize: ((shot.label?.length ?? 0) > 22 ? 36 : 48) * (isLight(theme) ? 1.25 : 1), color: theme.primary,
           letterSpacing: (shot.label?.length ?? 0) > 22 ? 3 : 6, textTransform: 'uppercase', opacity: lab, transform: `translateY(${(1 - lab) * 30}px)`,
           maxWidth: 900, margin: '0 auto', padding: '0 20px', textAlign: 'center', lineHeight: 1.2, textWrap: 'balance'} as React.CSSProperties}>{shot.label}</div>
         <div style={{fontFamily: theme.numberFont === 'body' ? BODY_FONT : DISPLAY_FONT, fontWeight: theme.numberFont === 'body' ? 900 : undefined,
@@ -220,6 +238,7 @@ export const StatShot: React.FC<P> = ({shot, theme}) => {
           fontSize: Math.min(theme.numberFont === 'body' ? 260 : 300, Math.floor(960 / Math.max(1, txt.length * (theme.numberFont === 'body' ? 0.62 : 0.5)))),
           color: textOn(theme), lineHeight: 1.05, letterSpacing: isLight(theme) ? -6 : undefined, whiteSpace: 'nowrap', transform: `scale(${1 + land * 0.06 - (land > 0.99 ? 0 : 0)})`,
           ...(isLight(theme) ? {} : {WebkitTextStroke: '6px #031005', paintOrder: 'stroke fill', textShadow: `0 0 40px ${theme.primary}, 0 0 90px ${theme.secondary}aa`})}}>{txt}</div>
+        {isLight(theme) ? <div style={{width: 220 * p, height: 6, background: theme.primary, margin: '46px auto 0'}} /> : null}
       </div>
     </AbsoluteFill>
   );

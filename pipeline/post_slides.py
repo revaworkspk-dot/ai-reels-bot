@@ -170,10 +170,7 @@ def steps_of(s: dict) -> list[str]:
         body = str(s.get("body") or "").replace("shortlist.ae", "").strip()
         got = [x.strip(' .,"') for x in re.split(r'(?<=[.!?])["\u201d]?\s+|,\s+and\s+|;\s+', body)]
         got = [x[0].upper() + x[1:] for x in got if len(x) > 3]
-    out = []
-    for x in got[:4]:
-        out.append(x if len(x) <= 60 else x[:60].rsplit(" ", 1)[0] + "...")
-    return out
+    return got[:4]  # whole lines: the card wraps and sizes them, never cuts one (owner, 11 Dec)
 
 
 def bookmark(d: ImageDraw.ImageDraw, x: int, y: int, w: int = 54, h: int = 76) -> None:
@@ -189,16 +186,128 @@ def checklist(head: str, steps: list[str]) -> Image.Image:
     spaced(d, (PAD + 84, 194), "SAVE THIS", font("kick", 30), RED, 5)
     f, lines = fit(head, "head", W - 2 * PAD, 96, 62, 3)
     y = block(d, PAD, 320, lines, f, INK, 1.1) + 50
-    fn, ft = font("head", 64), font("text", 42)
-    gap = 130 if len(steps) <= 3 else 112
-    for k, t in enumerate(steps):
-        tl = wrap(t, ft, W - 2 * PAD - 90)[:2]
-        d.text((PAD, y), str(k + 1), font=fn, fill=RED)
-        block(d, PAD + 90, y + 14, tl, ft, INK, 1.3)
-        y += gap + (len(tl) - 1) * 52
-        d.line((PAD, y - 28, W - PAD, y - 28), fill=LINE, width=2)
+    # the steps fill the page down to the share line: the biggest type at which every step fits whole (owner, 11 Dec)
+    room, n = H - 190 - y, max(1, len(steps))
+    for size in range(56, 31, -2):
+        ft, fn = font("text", size), font("head", int(size * 1.7))
+        wrapped = [wrap(t, ft, W - 2 * PAD - 110) for t in steps]
+        need = sum(max(len(tl) * int(size * 1.3), int(size * 1.7)) for tl in wrapped)
+        if need + n * 56 <= room:
+            break
+    gap = (room - need) // n
+    for k, tl in enumerate(wrapped):
+        h = max(len(tl) * int(ft.size * 1.3), int(ft.size * 1.7))
+        if k:
+            d.line((PAD, y, W - PAD, y), fill=LINE, width=2)
+        top = y + gap // 2
+        d.text((PAD, top - int(fn.size * 0.12)), str(k + 1), font=fn, fill=RED)
+        block(d, PAD + 110, top + (h - len(tl) * int(ft.size * 1.3)) // 2, tl, ft, INK, 1.3)
+        y += h + gap
     d.text((PAD, H - 150), SHARE_LINE, font=font("text", 34), fill=MUTED)
     d.text((PAD, H - 96), "shortlist.ae", font=font("kick", 28), fill=INK)
+    return im
+
+
+# ---------- inside slides: one big thing per slide (owner, 11 Dec: the Economist's posts carry a figure, a chart or a
+# full photo on every slide; ours were a headline and two grey lines on a half-empty page) ----------
+FIGURE = re.compile(
+    r"(?:AED|USD|US\$|\$|£|€)\s?\d[\d,.]*\d?\s?(?:million|billion|bn|m|k)?\b|\d[\d,.]*\s?%"
+    r"|\b\d[\d,.]*\s(?:million|billion)\b"
+    r"|\b\d[\d,.]*\s(?:years?|months?|weeks?|days?|hours?|steps?|documents?|visas?|shareholders?|partners?|homes?|zones?)\b", re.I)
+BAR_GREY = "#B9BEC5"
+
+
+def big_of(i: int, s: dict) -> dict:
+    """The slide's big thing: `big` written for it ({"bars": [{"label", "value", "text"}]} or {"figure", "label"};
+    pipeline/social_post.py asks Claude and checks every number against the post), else a figure its own words state,
+    else the point's number (slide 2 of the post is point 1)."""
+    b = s.get("big") if isinstance(s.get("big"), dict) else {}
+    bars = [x for x in b.get("bars") or [] if isinstance(x, dict) and str(x.get("label") or "").strip()
+            and isinstance(x.get("value"), (int, float)) and x["value"] > 0][:4]
+    if len(bars) >= 2:
+        return {"bars": bars}
+    if str(b.get("figure") or "").strip():
+        return {"figure": str(b["figure"]).strip()[:14], "label": str(b.get("label") or "").strip()[:60]}
+    m = FIGURE.search(f"{s.get('headline') or ''}. {s.get('body') or ''}")
+    return {"figure": m.group(0).strip()} if m else {"numeral": str(i)}
+
+
+def bar_chart(d: ImageDraw.ImageDraw, y: int, bars: list[dict], room: int) -> int:
+    """Horizontal bars, the largest in red, each with its label above and its value at the end. Returns the y below it."""
+    most = max(x["value"] for x in bars)
+    row = min(250, room // len(bars))
+    fl, fv = font("text", 38), font("kick", 40)
+    width = W - 2 * PAD - 190
+    for x in bars:
+        txt = str(x.get("text") or f"{x['value']:,g}")[:12]
+        d.text((PAD, y), str(x["label"])[:40], font=fl, fill=INK)
+        w = max(10, int(width * x["value"] / most))
+        d.rectangle((PAD, y + 56, PAD + w, y + 56 + row - 110), fill=RED if x["value"] == most else BAR_GREY)
+        d.text((PAD + w + 18, y + 56 + (row - 110 - 40) // 2 - 6), txt, font=fv, fill=INK)
+        y += row
+    return y
+
+
+def inside(i: int, n: int, s: dict, photo: Image.Image | None) -> Image.Image:
+    head, body = str(s.get("headline") or "").strip(), str(s.get("body") or "").strip()
+    kick = f"{i + 1:02d} / {n:02d}"
+    bottom = H - 150
+    if photo is not None:
+        # the photo is the big thing: it fills the slide and melts into white behind the words (decision 155); the words
+        # sit at the bottom, so the picture takes all the room they leave
+        f, lines = fit(head, "head", W - 2 * PAD, 88, 56, 3)
+        fb = font("text", 44)
+        blines = wrap(body, fb, W - 2 * PAD)[:4] if body else []
+        total = 64 + int(f.size * 1.1) * len(lines) + (30 + int(fb.size * 1.36) * len(blines) if blines else 0)
+        top = max(FADE_TOP - 120, bottom - total)
+        im = fade_to_paper(cover_crop(photo, W, H), top - 30, start_gap=230, ramp=250, most=245)
+        d = ImageDraw.Draw(im)
+        d.text((PAD, top), kick, font=font("kick", 32), fill=RED)
+        y = block(d, PAD, top + 64, lines, f, INK, 1.1)
+        if blines:
+            block(d, PAD, y + 30, blines, fb, "#3B424C", 1.36)
+    else:
+        im = Image.new("RGB", (W, H), CARD)
+        d = ImageDraw.Draw(im)
+        big = big_of(i, s)
+        top = PAD + 110
+        d.text((PAD, top), kick, font=font("kick", 32), fill=RED)
+        start = top + 80
+        fb = font("text", 46)
+        if big.get("bars"):  # headline, then the chart, then the words
+            f, lines = fit(head, "head", W - 2 * PAD, 84, 56, 3)
+            blines = wrap(body, fb, W - 2 * PAD)[:3] if body else []
+            words = int(fb.size * 1.36) * len(blines) + (40 if blines else 0)
+            y = block(d, PAD, start, lines, f, INK, 1.1) + 28
+            d.rectangle((PAD, y, PAD + 200, y + 5), fill=RED)
+            y = bar_chart(d, y + 50, big["bars"], bottom - words - y - 50)
+            if blines:
+                block(d, PAD, bottom - words + 40, blines, fb, "#3B424C", 1.36)
+        else:  # the figure (or the point's number) large in red, then the headline and the words; centred as one block
+            text = big.get("figure") or big["numeral"]
+            size = 400 if "numeral" in big else next((z for z in range(300, 119, -10) if font("head", z).getlength(text) <= W - 2 * PAD), 120)
+            fg = font("head", size)
+            label = big.get("label") or ""
+            f, lines = fit(head, "head", W - 2 * PAD, 92, 56, 4)
+            blines = wrap(body, fb, W - 2 * PAD) if body else []
+            fig_h = int(size * 1.02)
+            fixed = fig_h + (56 if label else 0) + 50 + int(f.size * 1.1) * len(lines)
+            blines = blines[:max(0, (bottom - start - fixed - 36) // int(fb.size * 1.36))]
+            total = fixed + (36 + int(fb.size * 1.36) * len(blines) if blines else 0)
+            y = start + max(0, (bottom - start - total) // 2)
+            d.text((PAD - int(size * 0.04), y - int(size * 0.22)), text, font=fg, fill=RED)
+            y += fig_h
+            if label:
+                spaced(d, (PAD, y), label.upper(), font("kick", 30), MUTED, 4)
+                y += 56
+            d.rectangle((PAD, y + 8, PAD + 200, y + 13), fill=RED)
+            y = block(d, PAD, y + 50, lines, f, INK, 1.1)
+            if blines:
+                block(d, PAD, y + 36, blines, fb, "#3B424C", 1.36)
+    d.line((PAD, H - 110, W - PAD, H - 110), fill=LINE, width=2)
+    d.text((PAD, H - 88), "shortlist.ae", font=font("kick", 28), fill=INK)
+    if n > 1:
+        arrow(d, W - PAD, H - 88 + 16, RED)
     return im
 
 
@@ -229,32 +338,7 @@ def slide(i: int, n: int, s: dict, photo: Image.Image | None, credit: str = "") 
         im = checklist(head, steps_of(s))
         photo = None
     else:
-        top = PAD + 120
-        if photo is not None:  # the photo fills the slide and melts into white behind the words (decision 155)
-            im = fade_to_paper(cover_crop(photo, W, H), FADE_TOP)
-            top = FADE_TOP + 64
-        else:
-            im = Image.new("RGB", (W, H), CARD)
-        d = ImageDraw.Draw(im)
-        kick = f"{i + 1:02d} / {n:02d}"
-        d.text((PAD, top), kick, font=font("kick", 30), fill=RED)
-        f, lines = fit(head, "head", W - 2 * PAD, 76 if photo is not None else 92, 52, 3 if photo is not None else 5)
-        fb = font("text", 38 if photo is not None else 44)
-        start, bottom = top + 70, H - 150
-        blines = wrap(body, fb, W - 2 * PAD) if body else []
-        hh = int(f.size * 1.12) * len(lines)
-        blines = blines[:max(0, (bottom - start - hh - 36) // int(fb.size * 1.4))]
-        total = hh + (36 + int(fb.size * 1.4) * len(blines) if blines else 0)
-        if photo is None:  # a text slide: the words sit in the middle of the page
-            start = max(start, start + (bottom - start - total) // 2 - 40)
-        y = block(d, PAD, start, lines, f, INK, 1.12)
-        if blines:
-            block(d, PAD, y + 36, blines, fb, MUTED, 1.4)
-        d.line((PAD, H - 110, W - PAD, H - 110), fill=LINE, width=2)
-        d.text((PAD, H - 88), "shortlist.ae", font=font("kick", 28), fill=INK)
-        if n > 1:
-            arrow(d, W - PAD, H - 88 + 16, RED)
-        im.paste(tab(96, "S."), (PAD, 0))
+        im = inside(i, n, s, photo)
     d = ImageDraw.Draw(im)
     if credit and photo is not None:
         fc = font("text", 22)
@@ -395,7 +479,10 @@ def demo(out: Path) -> list[Path]:
     order = {"title": "Sample", "slides": [
         {"headline": "Three costs nobody mentions when you set up in Dubai", "body": "From our desk", "photo": "x"},
         {"headline": "The licence renewal", "body": "It comes back every year, and the fee is rarely the same as the first one.", "photo": "x"},
+        {"headline": "Corporate tax starts above the threshold", "body": "Profit under AED 375,000 is taxed at zero. Above it, the rate is 9%."},
         {"headline": "Visas are per person", "body": "Each partner and each employee needs one. Budget for the medical and the Emirates ID too."},
+        {"headline": "What a will costs to register", "body": "DIFC registration fees for the two common wills.",
+         "big": {"bars": [{"label": "Full will", "value": 10000, "text": "AED 10,000"}, {"label": "Property will", "value": 7500, "text": "AED 7,500"}]}},
         {"headline": "Choose the bank first", "body": "Then the zone. A bank that will not open the account decides more than the licence does."}]}
     return _demo(order, pic, out)
 

@@ -1,9 +1,9 @@
 import React, {useMemo} from 'react';
 import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Theme, Word} from '../types';
-import {CAPTION_Y} from '../util';
+import {CAPTION_Y, LOWER_BAND_Y} from '../util';
 import {BODY_FONT} from './Fonts';
-import {ink, isLight, paper, softShadow, textOn} from '../light';
+import {ink, isLight, line, paper, softShadow, textOn} from '../light';
 
 type Chunk = {words: Word[]; start: number; end: number};
 
@@ -55,6 +55,24 @@ export const Captions: React.FC<{words: Word[]; theme: Theme; hidden: (t: number
             : {color: 'white', WebkitTextStroke: '14px #031005', paintOrder: 'stroke fill', textShadow: `0 8px 0 #031005, 0 0 36px ${theme.primary}`})}}>
           {cur.text.replace(/[,.;:!?]$/, '')}
         </span>
+      </div>
+    );
+  }
+
+  if (variant === 'lower' && isLight(theme)) {
+    // Editorial strip (owner, 11 Dec): the phrase on one white strip, the spoken word in the accent colour, words still to
+    // come in grey. It sits in a fixed band under the pictures and graphics (LOWER_BAND_Y), never floating in empty paper.
+    return (
+      <div style={{position: 'absolute', left: 50, right: 50, top: LOWER_BAND_Y, display: 'flex', justifyContent: 'center'}}>
+        <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 18px', background: paper(theme), padding: '12px 34px 18px',
+          borderRadius: 4, border: `2px solid ${line(theme)}`, boxShadow: softShadow}}>
+          {c.words.map((w, i) => {
+            const active = t >= w.start && t < w.end + 0.05;
+            const shown = t >= w.start - 0.03;
+            return <span key={i} style={{fontFamily: BODY_FONT, fontWeight: 700, fontSize: 74, lineHeight: 1.15,
+              color: active ? theme.accent : shown ? ink(theme) : '#A7ADB5'}}>{w.text}</span>;
+          })}
+        </div>
       </div>
     );
   }

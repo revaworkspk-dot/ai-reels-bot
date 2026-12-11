@@ -284,3 +284,30 @@ def test_document_beat_becomes_renderer_props():
     from pipeline import refs
     shot = refs.shot_from_beat({"doc_title": "Title deed", "stamp": "Registered", "doc_kind": "title_deed", "headline": "x"})
     assert shot["docKind"] == "title_deed" and shot["stamp"] == "Registered" and shot["title"] == "x" and shot["docSeed"]
+
+
+def test_inside_slides_carry_one_big_thing():
+    # written for the slide, else a figure in its own words, else the point's number (owner, 11 Dec)
+    assert post_slides.big_of(2, {"headline": "Tax", "body": "Profit under AED 375,000 is taxed at zero."}) == {"figure": "AED 375,000"}
+    assert post_slides.big_of(2, {"headline": "Visas are per person", "body": "Each partner needs one."}) == {"numeral": "2"}
+    bars = [{"label": "Full will", "value": 10000, "text": "AED 10,000"}, {"label": "Property will", "value": 7500, "text": "AED 7,500"}]
+    assert post_slides.big_of(1, {"headline": "x", "big": {"bars": bars}}) == {"bars": bars}
+    for s in ({"headline": "Fees", "body": "Two wills.", "big": {"bars": bars}}, {"headline": "Visas are per person", "body": "Each partner needs one."}):
+        assert post_slides.slide(1, 4, s, None).size == (1080, 1350)
+
+
+def test_save_this_never_cuts_a_line():
+    long = "A bank that will not open the account decides more than the licence does in the end"
+    assert post_slides.steps_of({"steps": [long, "Then the zone", "Ask us"]})[0] == long
+
+
+def test_figures_not_in_the_post_are_dropped(monkeypatch):
+    from pipeline import claude_cli
+    order = {"slides": [{"headline": "Cover"}, {"headline": "Tax", "body": "Profit under AED 375,000 is taxed at zero."},
+                        {"headline": "Visas", "body": "Each partner needs one."}, {"headline": "Save", "body": "Do it."}]}
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "x")
+    monkeypatch.setattr(claude_cli, "run_agent", lambda *a, **k: {"slides": [
+        {"n": 2, "figure": "AED 375,000", "label": "tax threshold"}, {"n": 3, "figure": "AED 4,000", "label": "invented"}]})
+    social_post.save_big(order)
+    assert order["slides"][1]["big"] == {"figure": "AED 375,000", "label": "tax threshold"}
+    assert "big" not in order["slides"][2]

@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {CollageElement, Shot, Theme} from '../types';
-import {asset, Entry, entrySpring, entryStyle, highlightZoom, spotlightStyle} from '../util';
+import {asset, Entry, entrySpring, entryStyle, GRAPHIC_BOTTOM, highlightZoom, spotlightStyle} from '../util';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 import {outline} from './Outline';
 import {ink, isLight, line, paper, softShadow, textOn} from '../light';
@@ -170,7 +170,27 @@ const Element: React.FC<{el: CollageElement; theme: Theme; style: Style; delay: 
   };
 
 /** Single real photo (product, building, place). */
-export const PhotoShot: React.FC<P> = ({shot, theme, style}) => (
+export const PhotoShot: React.FC<P> = (p) => (isLight(p.theme) && !p.shot.cut ? <FramedPhoto {...p} /> : <LoosePhoto {...p} />);
+
+/** Light looks (owner, 11 Dec): the photo large and straight in a thin white frame, a slow push inside it - no tilt, no tape. */
+const FramedPhoto: React.FC<P> = ({shot, theme, dur}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const p = spring({frame: f, fps, config: {damping: 18}});
+  const push = interpolate(f, [0, Math.max(1, dur)], [1.0, 1.05], clamp);
+  return (
+    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingTop: 150, paddingBottom: 1920 - GRAPHIC_BOTTOM}}>
+      <div style={{background: '#FFFFFF', padding: 18, border: `2px solid ${line(theme)}`, boxShadow: softShadow, opacity: p, transform: `translateY(${(1 - p) * 40}px)`}}>
+        <div style={{width: 924, height: shot.name ? 980 : 1060, overflow: 'hidden'}}>
+          <Img src={asset(shot.src!)} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block', transform: `scale(${push})`}} />
+        </div>
+        {shot.name ? <div style={{font: `600 40px ${BODY_FONT}`, color: ink(theme), padding: '20px 6px 6px', borderTop: `4px solid ${theme.primary}`, marginTop: 18}}>{shot.name}</div> : null}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const LoosePhoto: React.FC<P> = ({shot, theme, style}) => (
   <AbsoluteFill>
     <PaperBg theme={theme} style={style} />
     <AbsoluteFill style={{alignItems: 'center', justifyContent: 'flex-start', paddingTop: 260}}>

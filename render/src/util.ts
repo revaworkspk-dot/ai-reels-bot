@@ -10,6 +10,9 @@ export const H = 1920;
 
 /** Vertical position (px from top) of the caption block. Kept above platform UI at the bottom. */
 export const CAPTION_Y = 1290;
+// Light looks, caption style 'lower': the caption strip's fixed band; graphics use the space above it (GRAPHIC_BOTTOM).
+export const LOWER_BAND_Y = 1420;
+export const GRAPHIC_BOTTOM = 1390;
 
 /**
  * Zoom into a highlighted phrase so it is readable on a phone: after the highlighter starts, the page content scales

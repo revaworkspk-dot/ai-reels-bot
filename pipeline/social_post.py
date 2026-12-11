@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -263,11 +264,59 @@ def save_steps(order: dict) -> None:
         print(f"steps writer unavailable ({type(e).__name__})")
 
 
+BIG_SCHEMA = {"type": "object", "properties": {"slides": {"type": "array", "items": {"type": "object", "properties": {
+    "n": {"type": "integer", "description": "the slide's number as given"},
+    "figure": {"type": "string", "description": "the one figure the slide is about, exactly as the post states it, max 12 characters (AED 375,000 / 9% / 3 years); empty if none"},
+    "label": {"type": "string", "description": "what the figure is, max 6 words"},
+    "bars": {"type": "array", "maxItems": 4, "items": {"type": "object", "properties": {
+        "label": {"type": "string"}, "value": {"type": "number"}, "text": {"type": "string", "description": "the value as printed, e.g. AED 10,000"}},
+        "required": ["label", "value", "text"]}, "description": "only when the slide compares 2-4 amounts of the same kind stated in the post"}},
+    "required": ["n"]}}}, "required": ["slides"]}
+
+
+def _digits(text: str) -> set[str]:
+    return {re.sub(r"[,.]", "", m) for m in re.findall(r"\d[\d,.]*\d|\d", str(text))}
+
+
+def save_big(order: dict) -> None:
+    """Every inside slide carries one big thing (owner, 11 Dec): Claude picks the slide's figure, or a small bar chart
+    when it compares amounts (free). Nothing is invented: a figure or bar whose number the post does not state is
+    dropped here, and the slide falls back to a figure in its own words or its point number (post_slides.big_of)."""
+    slides = [s for s in order.get("slides") or [] if (s.get("headline") or s.get("body"))]
+    inner = [(k + 1, s) for k, s in enumerate(slides) if 0 < k < len(slides) - 1 and not s.get("big")]
+    if not inner or not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        return
+    stated = _digits(" ".join(_slide_words(s) for s in slides))
+    try:
+        from pipeline.claude_cli import run_agent
+        task = ("Slides of an Instagram carousel by a Dubai consultancy. For each slide below give the ONE figure it is about "
+                "(with its unit, exactly as written) and a short label, or - only when the slide compares 2 to 4 amounts of the "
+                "same kind - the bars of a small chart. Use only numbers written in these slides. A slide with no number: "
+                "leave figure empty.\n" + "\n".join(f"Slide {n}: {_slide_words(s)}" for n, s in inner))
+        got = run_agent("writer", task, BIG_SCHEMA, tools="Read", timeout=240, system="You pick figures for editorial charts. You never invent a number.", max_turns=3).get("slides") or []
+    except Exception as e:  # noqa: BLE001 - the slide's own words are the fallback
+        print(f"figure picker unavailable ({type(e).__name__})")
+        return
+    by_n = dict(inner)
+    for g in got:
+        s = by_n.get(g.get("n"))
+        if s is None:
+            continue
+        bars = [b for b in g.get("bars") or [] if _digits(b.get("text", "")) and _digits(b.get("text", "")) <= stated
+                and isinstance(b.get("value"), (int, float)) and b["value"] > 0]
+        fig = str(g.get("figure") or "").strip()
+        if len(bars) >= 2 and len(bars) == len(g.get("bars") or []):
+            s["big"] = {"bars": [{"label": str(b["label"])[:40], "value": b["value"], "text": str(b["text"])[:12]} for b in bars]}
+        elif fig and _digits(fig) and _digits(fig) <= stated:
+            s["big"] = {"figure": fig[:14], "label": str(g.get("label") or "")[:60]}
+
+
 def make_slides(order: dict, channel: str, run: str, ask) -> None:
     from pipeline import post_slides
     pid = order["post_id"]
     try:
         save_steps(order)
+        save_big(order)
         report: list = []
         files = post_slides.make(order, WORK / f"slides-{pid}", ai_maker=ai_maker() if order.get("ai") else None, report=report,
                                  fits=photo_fits if os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") else None)

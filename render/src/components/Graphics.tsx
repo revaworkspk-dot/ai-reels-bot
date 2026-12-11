@@ -6,6 +6,12 @@ import type {Shot, Theme} from '../types';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 import {docKind, makeData, Paper, LAYOUT} from './Documents';
 import {card, ink, isLight, line, muted, paper, softShadow, textOn} from '../light';
+import {GRAPHIC_BOTTOM} from '../util';
+
+// Light looks (owner, 11 Dec: "bigger, fill the screen"): type and rows are larger and the graphic uses the full height
+// above the caption band. Dark looks (the AI channel) keep their sizes.
+const BIG = (theme: Theme) => isLight(theme);
+const BELOW = 1920 - GRAPHIC_BOTTOM;
 
 type P = {shot: Shot; theme: Theme; dur: number};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -23,10 +29,10 @@ const Head: React.FC<{kicker?: string; title?: string; theme: Theme; shot?: Shot
   const p = spring({frame: f, fps, config: {damping: 16}});
   return (
     <div style={{opacity: p, transform: `translateY(${(1 - p) * 30}px)`}}>
-      {kicker ? <div style={{font: `700 30px ${BODY_FONT}`, letterSpacing: 8, color: L ? theme.primary : theme.accent, textTransform: 'uppercase'}}>{kicker}</div> : null}
-      {title ? <div style={{font: theme.headFont === 'body' ? `800 84px ${BODY_FONT}` : `700 92px ${DISPLAY_FONT}`, letterSpacing: theme.headFont === 'body' ? -2 : undefined,
+      {kicker ? <div style={{font: `700 ${L ? 38 : 30}px ${BODY_FONT}`, letterSpacing: 8, color: L ? theme.primary : theme.accent, textTransform: 'uppercase'}}>{kicker}</div> : null}
+      {title ? <div style={{font: theme.headFont === 'body' ? `800 ${L ? 104 : 84}px ${BODY_FONT}` : `700 ${L ? 116 : 92}px ${DISPLAY_FONT}`, letterSpacing: theme.headFont === 'body' ? -2 : undefined,
         lineHeight: 1.02, color: L ? ink(theme) : theme.secondary, margin: '22px 0 40px', textWrap: 'balance'} as React.CSSProperties}>{title}</div> : null}
-      <div style={{width: 140 * p, height: 4, background: L ? theme.primary : theme.accent, marginBottom: 60}} />
+      <div style={{width: (L ? 200 : 140) * p, height: L ? 6 : 4, background: L ? theme.primary : theme.accent, marginBottom: 60}} />
     </div>
   );
 };
@@ -66,24 +72,24 @@ export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
   const items = shot.items ?? [];
   return (
     // centred in the frame above the captions (owner, 11 Dec: the checker saw the bottom 40% blank)
-    <AbsoluteFill style={{padding: '160px 90px 420px', justifyContent: 'center'}}>
+    <AbsoluteFill style={{padding: BIG(theme) ? `150px 64px ${BELOW}px` : '160px 90px 420px', justifyContent: 'center'}}>
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       {items.map((it, k) => {
         const at = (shot.reveal?.[k] ?? 0.5 + k * 0.6) * fps;
         const p = spring({frame: f - at, fps, config: {damping: 14, stiffness: 160}});
         const on = f >= at;
         return (
-          <div key={k} style={{display: 'flex', alignItems: 'center', gap: 34, padding: '28px 34px', marginBottom: 24, borderRadius: isLight(theme) ? 6 : 22,
-            font: `600 ${items.length > 4 ? 44 : 50}px ${BODY_FONT}`,
+          <div key={k} style={{display: 'flex', alignItems: 'center', gap: 34, padding: BIG(theme) ? (items.length > 3 ? '32px 36px' : '46px 40px') : '28px 34px', marginBottom: BIG(theme) ? 28 : 24, borderRadius: isLight(theme) ? 6 : 22,
+            font: `600 ${BIG(theme) ? (items.length > 3 ? 58 : 68) : items.length > 4 ? 44 : 50}px ${BODY_FONT}`,
             ...(isLight(theme)
               ? {background: card(theme), color: on ? ink(theme) : muted(theme), opacity: on ? 1 : 0.45,
-                 border: 'none', borderLeft: `8px solid ${on ? theme.primary : line(theme)}`, boxShadow: 'none'}
+                 border: 'none', borderLeft: `12px solid ${on ? theme.primary : line(theme)}`, boxShadow: 'none'}
               : {background: on ? theme.primary : '#ffffff10', color: on ? theme.bgBottom ?? '#22345E' : `${theme.secondary}66`,
                  border: `2px solid ${on ? theme.primary : theme.primary + '44'}`, boxShadow: on ? '0 20px 50px #0006' : 'none'}),
             transform: `scale(${on ? 0.96 + 0.04 * p : 0.97})`}}>
             {iconFor(it) !== ICONS.check ? <Icon d={iconFor(it)} /> : null /* the tick at the end is enough: never two ticks */}
             <span style={{flex: 1}}>{it}</span>
-            <span style={{opacity: p, transform: `scale(${p})`, display: 'flex'}}><Icon d={ICONS.check} size={60} /></span>
+            <span style={{opacity: p, transform: `scale(${p})`, display: 'flex'}}><Icon d={ICONS.check} size={BIG(theme) ? 80 : 60} /></span>
           </div>
         );
       })}
@@ -97,26 +103,27 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
   const {fps} = useVideoConfig();
   const steps = shot.steps ?? [];
   const lit = steps.filter((_, k) => f >= (shot.reveal?.[k] ?? 0.5 + k * 0.8) * fps).length;
+  const B = BIG(theme), row = B ? 290 : 212, dot = B ? 150 : 122;
   return (
-    <AbsoluteFill style={{padding: '230px 90px 0'}}>
+    <AbsoluteFill style={{padding: B ? '170px 64px 0' : '230px 90px 0'}}>
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       <div style={{position: 'relative'}}>
-        <div style={{position: 'absolute', left: 58, top: 60, width: 6, height: Math.max(0, steps.length - 1) * 212, background: `${theme.primary}30`}} />
-        <div style={{position: 'absolute', left: 58, top: 60, width: 6, height: Math.max(0, lit - 1) * 212, background: theme.primary}} />
+        <div style={{position: 'absolute', left: dot / 2 - 3, top: dot / 2, width: 6, height: Math.max(0, steps.length - 1) * row, background: `${theme.primary}30`}} />
+        <div style={{position: 'absolute', left: dot / 2 - 3, top: dot / 2, width: 6, height: Math.max(0, lit - 1) * row, background: theme.primary}} />
         {steps.map((s, k) => {
           const at = (shot.reveal?.[k] ?? 0.5 + k * 0.8) * fps;
           const p = spring({frame: f - at, fps, config: {damping: 13}});
           const on = f >= at;
           return (
-            <div key={k} style={{position: 'relative', display: 'flex', gap: 44, alignItems: 'flex-start', height: 212}}>
-              <div style={{width: 122, height: 122, borderRadius: 61, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                font: `900 56px ${BODY_FONT}`, background: on ? theme.primary : isLight(theme) ? paper(theme) : theme.bgBottom ?? '#22345E',
+            <div key={k} style={{position: 'relative', display: 'flex', gap: 44, alignItems: 'flex-start', height: row}}>
+              <div style={{width: dot, height: dot, borderRadius: dot / 2, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                font: `900 ${B ? 70 : 56}px ${BODY_FONT}`, background: on ? theme.primary : isLight(theme) ? paper(theme) : theme.bgBottom ?? '#22345E',
                 color: on ? (isLight(theme) ? paper(theme) : theme.bgBottom ?? '#22345E') : theme.primary,
                 border: `5px solid ${on ? theme.primary : theme.primary + '88'}`, transform: `scale(${on ? 0.9 + 0.1 * p : 0.9})`,
                 boxShadow: on ? `0 0 0 10px ${theme.primary}33` : 'none'}}>{k + 1}</div>
               <div style={{opacity: on ? 0.4 + 0.6 * p : 0.4, paddingTop: 8}}>
-                <div style={{font: theme.headFont === 'body' ? `800 56px ${BODY_FONT}` : `700 62px ${DISPLAY_FONT}`, color: textOn(theme), lineHeight: 1.05}}>{s.title}</div>
-                {s.sub ? <div style={{font: `500 38px ${BODY_FONT}`, color: isLight(theme) ? muted(theme) : `${theme.primary}cc`, marginTop: 10}}>{s.sub}</div> : null}
+                <div style={{font: theme.headFont === 'body' ? `800 ${B ? 70 : 56}px ${BODY_FONT}` : `700 ${B ? 80 : 62}px ${DISPLAY_FONT}`, color: textOn(theme), lineHeight: 1.05}}>{s.title}</div>
+                {s.sub ? <div style={{font: `500 ${B ? 50 : 38}px ${BODY_FONT}`, color: isLight(theme) ? muted(theme) : `${theme.primary}cc`, marginTop: 10}}>{s.sub}</div> : null}
               </div>
             </div>
           );
@@ -131,22 +138,23 @@ export const CompareShot: React.FC<P> = ({shot, theme}) => {
   const f = useF(shot);
   const {fps} = useVideoConfig();
   const cols = [shot.left, shot.right];
+  const B = BIG(theme);
   return (
-    <AbsoluteFill style={{padding: '230px 70px 0'}}>
+    <AbsoluteFill style={{padding: B ? '170px 50px 0' : '230px 70px 0'}}>
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
-      <div style={{display: 'flex', gap: 30, position: 'relative'}}>
+      <div style={{display: 'flex', gap: B ? 24 : 30, position: 'relative', minHeight: B ? 700 : undefined}}>
         {cols.map((c, k) => {
           const p = spring({frame: f - 6 - k * 8, fps, config: {damping: 14}});
           const win = (shot.pick === 'left' && k === 0) || (shot.pick === 'right' && k === 1);
           return (
-            <div key={k} style={{flex: 1, borderRadius: isLight(theme) ? 6 : 28, padding: '40px 34px', opacity: p, transform: `translateX(${(1 - p) * (k ? 80 : -80)}px)`,
+            <div key={k} style={{flex: 1, borderRadius: isLight(theme) ? 6 : 28, padding: B ? '56px 36px' : '40px 34px', opacity: p, transform: `translateX(${(1 - p) * (k ? 80 : -80)}px)`,
               background: win ? theme.primary : isLight(theme) ? card(theme) : '#ffffff12',
               color: win ? (isLight(theme) ? paper(theme) : theme.bgBottom ?? '#22345E') : isLight(theme) ? ink(theme) : theme.secondary,
               border: isLight(theme) ? 'none' : `2px solid ${theme.primary}${win ? '' : '55'}`}}>
-              <div style={{font: theme.headFont === 'body' ? `800 58px ${BODY_FONT}` : `700 66px ${DISPLAY_FONT}`, marginBottom: 26}}>{c?.title}</div>
+              <div style={{font: theme.headFont === 'body' ? `800 ${B ? 68 : 58}px ${BODY_FONT}` : `700 ${B ? 78 : 66}px ${DISPLAY_FONT}`, lineHeight: 1.08, marginBottom: B ? 40 : 26}}>{c?.title}</div>
               {(c?.rows ?? []).slice(0, 4).map((r, j) => {
                 const q = interpolate(f, [16 + j * 6 + k * 3, 26 + j * 6 + k * 3], [0, 1], clamp);
-                return <div key={j} style={{font: `600 36px ${BODY_FONT}`, padding: '20px 0', borderTop: `2px solid ${win ? (isLight(theme) ? '#ffffff44' : '#22345E33') : isLight(theme) ? line(theme) : theme.primary + '44'}`, opacity: q}}>{r}</div>;
+                return <div key={j} style={{font: `600 ${B ? 50 : 36}px ${BODY_FONT}`, lineHeight: 1.15, padding: B ? '34px 0' : '20px 0', borderTop: `2px solid ${win ? (isLight(theme) ? '#ffffff44' : '#22345E33') : isLight(theme) ? line(theme) : theme.primary + '44'}`, opacity: q}}>{r}</div>;
               })}
             </div>
           );

@@ -906,3 +906,18 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 189. **Shortlist: a legal eligibility rule that names a faith may be said** (owner, 2026-12-11, wills script: "keep
     non-Muslim, it is the legal rule"). The no-religion rule stays; the one exception is an eligibility condition in
     the law's own words, stated once and neutrally, with no comment. Bible hard rule 2 and the critic rules say so.
+190. **Shortlist visuals: the editorial pass on reels and carousel slides** (owner, 2026-12-11, quiz after seeing today's
+    frames beside the benchmark "Economist level quality"; approved from before / after stills). Reels (every light look,
+    i.e. Shortlist; the AI channel is unchanged): (a) a real photo sits large and straight in a thin white frame with a
+    slow push - no tilted polaroid, no tape (owner picked the frame over full screen); a wide photo is cropped to the
+    tall frame; (b) checklist, steps, compare and number graphics are about 1.4x larger and use the full height above
+    the captions; (c) captions (`lower`) are one white strip in a fixed band (y 1420), the spoken word in red, words
+    still to come in grey; a text card is one sentence-case serif headline on a solid white panel with a red rule
+    (`build_edl.hook_text` keeps the writer's capitals on light looks; an ALL CAPS line becomes sentence case, known
+    acronyms stay up); the series badge is straight. Carousels (`post_slides.py`, inside slides and SAVE THIS only - the
+    cover belongs to the cover work): every inside slide carries one big thing - the photo (it now takes all the room
+    the words leave), else a small bar chart or a large red figure, else the point's number; larger text; SAVE THIS
+    fills the page and never cuts a line. The figure or chart is picked by Claude when the slides are made
+    (`social_post.save_big`, free) and a number the post does not state is dropped in code. Not done, on purpose: a
+    squared "math pad" texture on white areas (owner asked, Claude advised against, owner dropped it - flat white stays,
+    the banknote guilloche is the only texture).

@@ -188,6 +188,26 @@ if DESK and not (Path(__file__).resolve().parent.parent / "render" / "public" / 
     DESK = ""
 
 
+# Words that stay in capitals when a headline written in ALL CAPS is set in sentence case (light looks).
+ACRONYMS = {"UAE", "DIFC", "ADGM", "AED", "USD", "VAT", "KYC", "AML", "UBO", "NOC", "GCC", "DMCC", "IFZA", "RAK", "RAKEZ", "JAFZA",
+            "DED", "DET", "FTA", "ESR", "SPV", "LLC", "FZE", "FZCO", "FZ", "ID", "CEO", "CFO", "DLD", "RERA", "GDRFA", "ICP",
+            "MOHRE", "UK", "EU", "KSA", "IPO", "AI", "HR", "MOA", "POA", "TRN", "IBAN"}
+
+
+def hook_text(text: str) -> str:
+    """The words of a text card. Dark looks (the AI channel): ALL CAPS, as always. Light looks (theme.mode 'light'): the
+    renderer sets one sentence-case headline (owner, 11 Dec), so the writer's capitals are kept; a headline written in
+    ALL CAPS becomes sentence case, known acronyms staying up."""
+    t = no_tags(text)
+    if (_LOOK.get("theme") or {}).get("mode") != "light":
+        return t.upper()
+    if t.upper() != t:
+        return t
+    words = [w if re.sub(r"[^A-Z]", "", w) in ACRONYMS or any(c.isdigit() for c in w) else w.lower() for w in t.split()]
+    out = " ".join(words)
+    return re.sub(r"[a-z]", lambda m: m.group(0).upper(), out, count=1) if out and not words[0].isupper() else out
+
+
 def graphic_ok(b: dict) -> bool:
     k = b["shot"]
     return bool((k == "checklist" and b.get("items")) or (k == "steps" and b.get("steps"))
@@ -261,7 +281,7 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
         kind = b["shot"]
         shot: dict = {"start": start, "end": end}
         if kind in ("hook",):
-            shot.update(type="hook", text=no_tags(b.get("headline") or b["text"]).upper(), hideCaptions=True,
+            shot.update(type="hook", text=hook_text(b.get("headline") or b["text"]), hideCaptions=True,
                         motion="punchIn", **({"src": a["src"]} if a.get("src") else {}))
         elif kind == "ai_video" and a.get("src", "").endswith(".mp4"):
             shot.update(type="video", src=a["src"])
@@ -305,7 +325,7 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
         elif a.get("src"):
             shot.update(type="image", src=a["src"], motion=MOTIONS[mi % 3], alt=a.get("alt")); mi += 1
         else:  # last-resort: stat-less text hook so the reel never breaks
-            shot.update(type="hook", text=no_tags(b["text"]).upper()[:40], hideCaptions=True)
+            shot.update(type="hook", text=hook_text(b["text"])[:40], hideCaptions=True)
         if i > 0:
             twist = bool(TWIST.search(b["text"]))
             shot["transitionIn"] = TWIST_TRANSITION if twist else TRANSITIONS[ti % len(TRANSITIONS)]
