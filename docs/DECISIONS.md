@@ -1020,3 +1020,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     upright or near-square photo is found), and an AI picture that comes back landscape (a reference picture can pull
     the model to the reference's shape) is cut to an upright 9:16 from its middle (`assets.upright`). Web-page captures
     stay 4:3 on purpose (they sit in the page frame); logos keep their shape.
+201. **Nano Banana 3 is the owner's pick for pictures; the reel API does not offer it yet** (owner, 2026-12-11, on the
+    model test: "Nano Banana 3 outcome is perfect, having a hard time seeing value in other models"). One test picture
+    through the reel's own API path (generate-clip run 48793146587) was refused: 422 `union_tag_invalid`, not charged -
+    the API takes gpt-image-*, gemini-2.5-flash-image, gemini-3-pro-image, gemini-3.1-flash-image,
+    gemini-3.1-flash-lite-image and bytedance-seedream-5-lite / pro; `gemini-nano-banana-3` exists only in the
+    ElevenLabs app. Shortlist profile `image_model_first: gemini-nano-banana-3`: every run asks for it once and, on
+    "no such model", uses `image_model` (gemini-3.1-flash-image) for the rest of the run - so reels move to Nano
+    Banana 3 by themselves the day the API offers it. Only that one refusal falls back; a blocked or failed picture is
+    never retried on another model.

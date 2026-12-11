@@ -19,6 +19,8 @@ _MODEL = ""  # channel TTS model (profile.json -> tts_model); empty = eleven_v3
 _TAGMAP: dict = {}  # channel voice-tag swaps (profile.json -> voice_tag_map), e.g. older scripts' [excited] -> [confident]
 _PRON: dict = {}  # channel pronunciation rules (profile.json -> pronunciation), applied to every TTS call
 IMAGE_MODEL = "gemini-3.1-flash-image"  # channel image model (profile.json -> image_model)
+IMAGE_MODEL_FIRST = ""  # a model the owner prefers but the API may not offer yet (profile.json -> image_model_first): tried
+# once per run; a refusal (422, not charged) switches the run to IMAGE_MODEL
 IMAGE_CREDITS = 330  # what one picture costs on that model (profile.json -> image_credits), for the credit summary
 try:
     from pipeline import profile as _profile
@@ -26,6 +28,7 @@ try:
     _PRON = _c.get("pronunciation") or {}
     _TAGMAP = {k.lower(): v for k, v in (_c.get("voice_tag_map") or {}).items()}
     IMAGE_MODEL = _c.get("image_model") or IMAGE_MODEL
+    IMAGE_MODEL_FIRST = str(_c.get("image_model_first") or "")
     IMAGE_CREDITS = int(_c.get("image_credits") or IMAGE_CREDITS)
     if _c.get("voice_id"):
         os.environ["ELEVENLABS_VOICE_ID"] = _c["voice_id"]
@@ -170,9 +173,18 @@ class ElevenLabs:
               **extra) -> tuple[bytes, str]:
         """refs: reference pictures (paths) the model edits or draws from - a real place, the reel's person, our drawn paper
         (decision 172). Sent inline (type inline_base64); gemini-3.1-flash-image takes up to 14."""
+        global IMAGE_MODEL_FIRST
         body = {"model_id": model_id or IMAGE_MODEL, "prompt": prompt, "aspect_ratio": aspect_ratio, **extra}
         if refs:
             body["images"] = [ref_image(p) for p in refs[:5]]
+        if not model_id and IMAGE_MODEL_FIRST:  # the preferred model, as soon as the API offers it (decision 201)
+            try:
+                return self._generate_media("image", {**body, "model_id": IMAGE_MODEL_FIRST}, poll_every=3, max_wait=300)
+            except ElevenLabsError as e:
+                if "union_tag_invalid" not in str(e):  # only "no such model"; a blocked or failed picture is not retried
+                    raise
+                print(f"image model {IMAGE_MODEL_FIRST} is not offered by the API yet - using {IMAGE_MODEL} for this run")
+                IMAGE_MODEL_FIRST = ""
         return self._generate_media("image", body, poll_every=3, max_wait=300)
 
     def video(

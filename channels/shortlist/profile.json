@@ -46,6 +46,8 @@
   "voice_name": "Owner's own cloned voice (ElevenLabs)",
   "tts_model": "eleven_v4",
   "image_model": "gemini-3.1-flash-image",
+  "image_model_first": "gemini-nano-banana-3",
+  "image_model_first_note": "decision 201: the owner's pick (Nano Banana 3). The reel API refused it on 11 Dec 2026 (422, app only). It is tried once per run; a refusal costs nothing and the run uses image_model.",
   "image_credits": 330,
   "image_refs": true,
   "document_photo": false,
