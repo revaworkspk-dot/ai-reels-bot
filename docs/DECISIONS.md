@@ -1053,3 +1053,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `shot:<i>:set` (not a button): FEEDBACK is JSON naming library ids only - {"type": "collage", "elements": [{"lib":
     "lib-2", "label": "DIFC"}, {"lib": "lib-21", "label": "ADGM"}]} or {"type": "photo", "lib": "lib-21"} - so Claude can
     put the exact Library pictures the owner chose into a shot. Addresses are refused; banned pictures are refused.
+    Also (owner: "we should have used an imagined image of her"): shot 10 of the Epikteta board is an imagined,
+    realistic portrait of Epikteta, and a storyboard comment can now ask for "the same person as shot N" - the checker
+    returns `same_person_as`, and that shot's AI picture is sent as the face reference (decision 172's SAME_PERSON).

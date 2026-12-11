@@ -150,6 +150,8 @@ SHOT_SCHEMA = {"type": "object", "properties": {
                 "required": ["kind"]},
     "text": {"type": "string", "description": "image: full literal prompt; photo: search words; logo: organisation name; page: url"},
     "highlight": {"type": "string", "description": "page only: exact sentence on the page to highlight"},
+    "same_person_as": {"type": "integer", "description": "image only, and only when the comment asks for the same person "
+                       "as another shot: that shot's number; its AI picture is used as the face reference"},
     "note": {"type": "string", "description": "one short line for the owner: what will be shown now"}},
     "required": ["action", "text", "note"]}
 
@@ -643,7 +645,15 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str, failed: str =
     if kind == "image":  # one picture; a Redo's is checked by Claude with ONE paid retry only if it is faulty (no reference
         #                   picture and no library reuse on a Redo: both bring back what was there - decision 176)
         out_f = GEN / (f"beat{i}_redo{len(_tried(i))}" if redo else f"beat{i}_fix")
-        r = A.ai_image(mr.ElevenLabs(), feedback, out_f, dark=dark, **({"line": mr.se.TAG.sub("", line), "reuse": False} if redo else {}))
+        refs, more = [], ""  # owner, 11 Dec: "the same woman as shot 10" - that shot's picture is the face reference
+        j = out.get("same_person_as")
+        if isinstance(j, int) and 0 <= j < len(edl["shots"]) and j != i and edl["shots"][j].get("type") == "image" \
+                and (PUB / str(edl["shots"][j].get("src", ""))).is_file():
+            from pipeline.refs import SAME_PERSON
+            refs, more = [PUB / edl["shots"][j]["src"]], SAME_PERSON
+            print(f"shot {i}: the person of shot {j} is the reference")
+        r = A.ai_image(mr.ElevenLabs(), feedback + more, out_f, dark=dark, **({"refs": refs} if refs else {}),
+                       **({"line": mr.se.TAG.sub("", line), "reuse": False} if redo else {}))
         _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": sh.get("motion") or "kenBurns"})
         return {str(i): f"{note} (~{r.get('credits', mr.IMAGE_CREDITS)} credits)" if note else f"new AI picture from your words (~{mr.IMAGE_CREDITS} credits)"}
     if kind == "page" and feedback:
