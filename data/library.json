@@ -1182,24 +1182,6 @@
    "img": "https://upload.wikimedia.org/wikipedia/commons/7/78/Roman_Forum_HDR_Panorama.jpg"
   },
   {
-   "id": "lib-20",
-   "kind": "photo",
-   "path": "library/shared/photo/lib-20.jpg",
-   "text": "Adgm building abu dhabi | adgm abu dhabi al maryah island uae skyscrapers glass towers financial district office buildings waterfront canopy business daytime blue sky cityscape | Four glass office towers of ADGM Square on Al Maryah Island, Abu Dhabi, linked by a large glass canopy over the entrance,",
-   "channel": "desk",
-   "look": "any",
-   "added": "2026-12-11",
-   "run": "48816182168",
-   "used_in": [],
-   "source": "",
-   "rights": "own",
-   "licence": "",
-   "page": "",
-   "desk_id": 20,
-   "entity": "shortlist",
-   "ads_ok": true
-  },
-  {
    "id": "b861836ad0e0",
    "kind": "music",
    "path": "library/shared/music/b861836ad0e0.mp3",
@@ -1313,6 +1295,24 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Basilike_Stoa_(Alt-Thera)_07.jpg"
+  },
+  {
+   "id": "lib-21",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-21.jpg",
+   "text": "Adgm building | adgm abu dhabi global market al maryah island abu dhabi uae glass skyscrapers office towers financial district business district plaza landscaped garden man in kandura adx daytime blue sky | Glass office towers of ADGM Square on Al Maryah Island, Abu Dhabi, with a lattice canopy, lan",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-11",
+   "run": "48827119237",
+   "used_in": [],
+   "source": "",
+   "rights": "own",
+   "licence": "",
+   "page": "",
+   "desk_id": 21,
+   "entity": "shortlist",
+   "ads_ok": true
   }
  ],
  "banned": [
