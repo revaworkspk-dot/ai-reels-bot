@@ -1,0 +1,58 @@
+name: ElevenLabs API docs (read-only)
+
+# Prints the public ElevenLabs API description for the image flow and assets (reference images, decision 172), because
+# Claude's sandbox cannot reach elevenlabs.io. No key, no credits.
+on:
+  workflow_dispatch:
+    inputs:
+      match:
+        description: 'Path words to print (regex on the API path)'
+        required: false
+        default: 'flows/image|assets'
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Paths and schemas
+        env:
+          MATCH: ${{ inputs.match }}
+        run: |
+          curl -sfL https://api.elevenlabs.io/openapi.json -o api.json
+          python3 - <<'EOF'
+          import json, os, re
+          api = json.load(open("api.json"))
+          comps = api.get("components", {}).get("schemas", {})
+          def resolve(node, depth=0, seen=()):
+              if depth > 6:
+                  return node
+              if isinstance(node, dict):
+                  ref = node.get("$ref")
+                  if ref:
+                      name = ref.split("/")[-1]
+                      if name in seen:
+                          return {"$ref": name}
+                      return {"_schema": name, **resolve(comps.get(name, {}), depth + 1, seen + (name,))}
+                  return {k: resolve(v, depth + 1, seen) for k, v in node.items() if k not in ("examples",)}
+              if isinstance(node, list):
+                  return [resolve(v, depth + 1, seen) for v in node]
+              return node
+          for path, ops in api.get("paths", {}).items():
+              if not re.search(os.environ["MATCH"], path):
+                  continue
+              for method, op in ops.items():
+                  if not isinstance(op, dict):
+                      continue
+                  print(f"\n===== {method.upper()} {path} : {op.get('summary', '')}")
+                  print(json.dumps(resolve({"params": op.get("parameters"), "body": op.get("requestBody"),
+                                            "200": (op.get("responses") or {}).get("200")}), indent=1)[:9000])
+          EOF
+      - name: Guide pages
+        run: |
+          for u in https://elevenlabs.io/docs/eleven-api/guides/how-to/image-and-video/references.md https://elevenlabs.io/docs/api-reference/flows/image/create.md; do
+            echo "===== $u"; curl -sfL "$u" | head -c 12000 || echo "(not reachable)"; echo
+          done
