@@ -774,3 +774,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Test result (run 48728753196, 4 pictures made, ~1,320 credits): real places (DIFC Gate, FTA centre) and the same person
     across two scenes worked and passed Claude's check; both document photos were BLOCKED by ElevenLabs moderation
     (official-looking government papers; not charged). `document_photo` stays off; never try to get around the filter.
+173. **Document shots: our drawn paper lying on a real desk photo** (owner, 2026-12-11, quiz, after ElevenLabs blocked the
+    document photos of decision 172). One AI picture of an EMPTY desk (`desk-photo.yml`, `pipeline/desk_photo.py`, ~330
+    credits once; no paper in it, so nothing for the filter to refuse) is committed at `render/public/desk/desk-1.jpg`. The
+    renderer lays the UAE paper onto it with perspective, a soft shadow and a light sheen; the stamp still lands on its word,
+    the signature still writes itself, and the kicker and headline sit on a white panel. Channel profile `document_desk`
+    (Shortlist: on; the AI channel: none, unchanged). Free per reel.

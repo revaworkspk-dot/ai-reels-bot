@@ -1,7 +1,7 @@
 // Designed graphics drawn in code (no image credits): checklist, steps, comparison, document.
 // Colours and fonts come from the channel theme, so they match the reel's look.
 import React from 'react';
-import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Shot, Theme} from '../types';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 import {docKind, makeData, Paper, LAYOUT} from './Documents';
@@ -213,6 +213,39 @@ export const DocumentShot: React.FC<P> = ({shot, theme}) => {
   const stampInk = '#2E8B57';
   const kind = docKind(shot), lay = LAYOUT[kind], data = React.useMemo(() => makeData(shot), [shot]);
   const t = docText(shot), scale = Math.min(920 / lay.w, 1150 / lay.h, 1);
+  const stampEl = (k: number) => shot.stamp ? (
+    <div style={{position: 'absolute', left: lay.stamp[0] * k, top: lay.stamp[1] * k, font: `900 ${64 * k}px ${BODY_FONT}`, color: stampInk,
+      border: `${8 * k}px solid ${stampInk}`, padding: `${4 * k}px ${24 * k}px`, borderRadius: 14 * k, zIndex: 6,
+      transform: `translate(-50%,-50%) rotate(-14deg) scale(${f < at ? 0 : 2.2 - 1.2 * stamp})`, opacity: f < at ? 0 : Math.min(1, stamp * 1.5) * 0.85,
+      textTransform: 'uppercase', mixBlendMode: 'multiply', whiteSpace: 'nowrap'}}>{shot.stamp}</div>
+  ) : null;
+  if (shot.deskSrc) { // decision 173: the paper lies on a real desk photo, seen from above at a slight angle, with its shadow
+    const card = kind === 'emirates_id', k = card ? 0.98 : 0.86, drift = interpolate(f, [0, 6 * fps], [1.06, 1.0], clamp);
+    return (
+      <AbsoluteFill>
+        <Img src={staticFile(shot.deskSrc)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${drift})`}} />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, #0000 55%, #0003 100%)'}} />
+        <div style={{position: 'absolute', left: '50%', top: card ? 900 : 1010, width: lay.w * k, height: lay.h * k, perspective: 2200,
+          transform: `translate(-50%,-50%) translateY(${(1 - enter) * 900}px)`}}>
+          <div style={{width: lay.w * k, height: lay.h * k, position: 'relative', transformStyle: 'preserve-3d',
+            transform: `rotateX(${card ? 14 : 18}deg) rotateZ(${-4 + (1 - enter) * 10}deg)`,
+            filter: 'drop-shadow(0 40px 38px #0008) drop-shadow(0 6px 8px #0006)'}}>
+            <div style={{width: lay.w, height: lay.h, transform: `scale(${k})`, transformOrigin: 'top left', borderRadius: card ? 34 : 3, overflow: 'hidden'}}>
+              <Paper kind={kind} shot={shot} d={data} sign={sign} name={docName(shot, t)} body={t.body} fields={t.fields} />
+            </div>
+            {stampEl(k)}
+            <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(115deg, #fff3 0%, #fff0 40%, #0000 70%, #0002 100%)', borderRadius: card ? 30 : 3}} />
+          </div>
+        </div>
+        {shot.kicker || shot.title ? (
+          <div style={{position: 'absolute', left: 60, right: 60, top: 150, background: isLight(theme) ? '#FFFFFFEE' : '#000000B0', padding: '34px 44px 10px',
+            borderRadius: 6, boxShadow: '0 20px 60px #0004', opacity: enter}}>
+            <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
+          </div>
+        ) : null}
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill style={{padding: '210px 80px 0'}}>
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
@@ -223,12 +256,7 @@ export const DocumentShot: React.FC<P> = ({shot, theme}) => {
           borderRadius: kind === 'emirates_id' ? 34 : 4}}>
           <Paper kind={kind} shot={shot} d={data} sign={sign} name={docName(shot, t)} body={t.body} fields={t.fields} />
         </div>
-        {shot.stamp ? (
-          <div style={{position: 'absolute', left: lay.stamp[0] * scale, top: lay.stamp[1] * scale, font: `900 ${64 * scale}px ${BODY_FONT}`, color: stampInk,
-            border: `${8 * scale}px solid ${stampInk}`, padding: `${4 * scale}px ${24 * scale}px`, borderRadius: 14 * scale, zIndex: 6,
-            transform: `translate(-50%,-50%) rotate(-14deg) scale(${f < at ? 0 : 2.2 - 1.2 * stamp})`, opacity: f < at ? 0 : Math.min(1, stamp * 1.5) * 0.85,
-            textTransform: 'uppercase', mixBlendMode: 'multiply', whiteSpace: 'nowrap', background: '#ffffff10'}}>{shot.stamp}</div>
-        ) : null}
+        {stampEl(scale)}
       </div>
     </AbsoluteFill>
   );
