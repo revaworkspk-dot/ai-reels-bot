@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PERSON = re.compile(r"\b(man|woman|men|women|person|people|businessman|businesswoman|entrepreneur|founder|owner|investor|client|"
                     r"partner|expat|buyer|tenant|he|she|his|her|family|couple|manager|employee|worker|professional)\b", re.I)
-NOT_SAME = re.compile(r"\b(crowd|officials?|staff|team|employees|different (man|woman|person))\b", re.I)
+NOT_SAME = re.compile(r"\b(crowd|officials?|staff|team|employees|different (man|woman|person|people|couple|family|men|women))\b", re.I)
 
 SAME_PERSON = (" Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change"
                " to suit the scene). Do not copy the reference's background.")

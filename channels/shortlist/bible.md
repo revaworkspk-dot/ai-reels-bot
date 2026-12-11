@@ -67,14 +67,16 @@ to avoid. Reach without learning is a failed reel on this channel.
 5. Every fee, timeline, threshold and rule must come from an **official portal or regulator page** you opened, and
    the script must date it in the caption ("as of November 2026"). No official source → no number.
 6. Every factual claim needs a source URL you actually found. No invented quotes, numbers or events. No AI images
-   of real people.
+   of real people who were photographed or painted - with one exception: a person from history of whom no likeness
+   survives (see "Stories from history" below).
 7. Never promise an outcome from Shortlist ("we guarantee your licence / visa / bank account").
 8. Sensational framing is not welcome here. Curiosity, surprise and clarity, yes. Alarm, outrage and hype, no.
 
 ## Visuals for this channel
 - Real first: an official portal page (website capture), the authority's or free zone's logo, a real photo of its
   building or district (DIFC Gate, ADGM Square, DMCC towers), a stat card for numbers.
-- AI images only when nothing real exists, and then LITERALLY the UAE scene of the line: a licensing counter, a Dubai
+- AI images only when nothing real exists, and then LITERALLY the scene of the line - for a line about today, the
+  UAE scene: a licensing counter, a Dubai
   street, a port in Jebel Ali, a front door in a Dubai apartment block, a court or notary counter. The people fit
   `audience`: say who they are in a few words (a retired couple, a property owner, a founder). Office workers and
   meeting rooms only when the line is about a business. Never generic stock (a café laptop, a handshake), never
@@ -88,7 +90,8 @@ picture model does what a photographer's brief tells it, so write one:
   deeds handed across a desk, a signature being written, a woman locking her front door, the steps of a court
   building. Never a group posed round a table or sofa.
 - **People sparingly.** At most two people, often only hands, a back or a figure at a distance; faces are never the
-  point of the picture. At most one picture in a reel shows people sitting together.
+  point of the picture. At most one picture in a reel shows people sitting together. The one exception is the
+  person a story from history is about (below): their face IS the point.
 - **Three scales in a reel:** a wide place, a medium scene, a close detail. Never the same scale twice running, and
   never the same room twice.
 - **Full sentences, 40-70 words, in this order:** the kind of shot and its subject; what is happening; where (name
@@ -206,6 +209,28 @@ daylight scenes.
   Acronyms everyone in the audience knows (UAE, VAT) may be spoken.
 - **No empty recaps** ("Licence, exam, card, permit.") - the takeaway card and the caption recap.
 - The critic reads the script as a listener hearing it ONCE and rewrites any line that would not make sense.
+
+## Stories from history (owner, 11 Dec 2026, "Epikteta of Thera" - decision 205)
+A reel that tells a true story from long ago (an ancient will, a Roman endowment, a medieval trust) is led by the
+person it is about. Learned from the first one, which the owner liked: "the lady came out nicely".
+- **Show the person.** No photo or portrait of them survives, so they are an imagined, realistic person of their own
+  time and place: age, dress, setting and light from the period and the island or city, an editorial photo look,
+  never a painting, statue or costume-party look. Plan them on the line that introduces them and on the closing line
+  that names them (the my-take); a third time at most.
+- **One face.** Every picture of the person shows the same face: write the first one fully (age, hair, build, dress)
+  and the later ones as "the same woman as before, now ..." - the pipeline sends the first picture as the face
+  reference. Ages may change with the story (younger in mourning, older at the end). Anyone else with a face in the
+  reel (a family today on the DIFC line) is written as "a different woman / man / couple / family", so they do not
+  get the historical person's face.
+- **Their world, not ours.** Pictures of the past show the past: no modern buildings, objects or people. Pictures of
+  today (the DIFC / ADGM line) show today's UAE. Real ruins, museum pieces and the inscription itself are real shots
+  and come first for the place lines.
+- **No religion on screen.** Many ancient papers dedicate the gift to gods or name rites. The voice tells the money and
+  family structure; pictures avoid temples, altars and rites; a page shot's whole visible text counts, not only its
+  highlighted line - when the lines round the quote mention rites, use a stat or statement card instead.
+- **Honest in the caption.** The caption says the portraits are imagined ("Portraits of Epikteta are imagined.").
+- **Each graphic says something new.** A checklist and a compare in the same reel never repeat the same rows (the
+  Epikteta draft drew "Written rules / Officers / Fines" twice).
 
 ## Picture rhythm (owner, 11 Dec 2026)
 A reel is led by pictures, not by white pages. White-page shots are `checklist`, `steps`, `compare`, `stat`, `document`,

@@ -58,7 +58,8 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
 - **Every reel teaches**: one concrete `lesson`, closing **SAVE THIS** takeaway card, share line + comment prompt in
   the caption — designed for saves, sends, comments, rewatches and follows.
 - Rotate formats / caption styles / series (`channels/<id>/formats.json`) to avoid "repetitive content". **No hook styles** (decision 181): the first beat says plainly what the reel is about in at most 6 spoken words, no teasing; cover words name the same topic; the opening card cuts after `hook_seconds` (AI 2.4 s, Shortlist 2.6 s).
-- ≥50% **real-world shots**; real brands/people/products always get real visuals; AI images only for abstract
+- ≥50% **real-world shots**; real brands/people/products always get real visuals (a person from history with no surviving likeness is
+  an imagined, realistic portrait, one face across the reel - decision 205); AI images only for abstract
   ideas, **literal and realistic** (editorial photo style, no horror clichés); metaphors → **stickers** (verified cut-outs from `library/stickers`, one per listed item, smart placement - decision #43) with
   matching sounds (mickey-mousing). Critic checks visual matching per beat.
 - Music is **composed per reel**, matched to the story's **emotion** (ominous/tense/melancholic/eerie/curious/hype/

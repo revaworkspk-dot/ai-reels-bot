@@ -52,7 +52,10 @@ REAL-WORLD SHOTS (connect the story to the physical world):
 Set `real: true` on every beat whose visual is a real thing (screenshot, website, logo, logo_vs, person, versus, photo,
 collage, stat). Do NOT use `broll` (generic stock footage breaks the channel's feel). AT LEAST HALF of the beats must be real. If the script names a real company, product, person or
 place, its beat MUST use a real shot - never `image`/`ai_video` for real brands, products or people.
-`image` / `ai_video` prompts must never contain real brand names, logos or real people.
+`image` / `ai_video` prompts must never contain real brand names, logos or real people. One exception (decision 205):
+a person from long ago of whom no photo or portrait survives (an ancient widow, a Roman senator) is shown as an
+imagined, realistic person of their own time and place - never named in the prompt, never a known face - and every
+picture of them in the reel shows the same person.
 
 Rules: at least 1 `screenshot` or `website` (credibility), no shot type more than 3 times in a row overall variety,
 at most ONE `stat` beat. Mark 3–6 key words for on-screen emphasis in `emphasis_words` (exact words from the

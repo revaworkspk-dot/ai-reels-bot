@@ -1063,3 +1063,21 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     the backdrop photo only. Two exceptions: a story about a famous person keeps that person's photo cut-out
     (`cover.person`), and the owner can still ask for a cut-out on the cover card (🔁 New cut-out / ✏️ Change with my
     comment - `reedit.apply_cover`, unchanged). The AI channel is unchanged (its covers keep the hero cut-out).
+205. **Stories from history: show the person, one face, their own world** (owner, 2026-12-11, after the Epikteta of Thera
+    board: "love the changes we made with real looking people, the lady came out nicely - log lessons for future reels
+    and kill old conflicting rules"). The reel's imagined portraits of Epikteta (shot 1 in mourning, shot 10 older,
+    shot 1 made with shot 10 as the face reference) were the owner's favourite shots. Rules now (Shortlist bible,
+    "Stories from history"): a person from long ago of whom no likeness survives is shown as an imagined, realistic
+    person of their own time and place, on the line that introduces them and the closing line that names them (a
+    third time at most); every picture of them has the same face (the first is the reference); others in the reel are
+    written as "a different woman / man / couple / family" (`refs.NOT_SAME` now also takes couple / family / people) so
+    they do not get that face; pictures of the past show no modern things, pictures of today show today's UAE; no
+    temples, altars or rites on screen, and a page shot's whole visible text counts (Epikteta's AGRW page mentions the
+    sanctuary of the Muses round the quoted line); the caption says the portraits are imagined; a checklist and a
+    compare never repeat the same rows. Old rules changed to match: engine writer prompt ("never real people" in
+    `image` prompts - exception for a historical person with no likeness; AI test snapshot re-captured on purpose),
+    Shortlist bible hard rule 6 ("no AI images of real people" - same exception), "AI images ... LITERALLY the UAE
+    scene" (the UAE only for lines about today), "faces are never the point" (except that person), CLAUDE.md.
+    The other five ancient stories found today (Epicurus's will, Lentulus and Augustus, Pliny's Comum endowment,
+    Djefai-Hapi's ten contracts) follow these rules; Djefai-Hapi's is temple rites throughout, so only its contract side
+    can be told.
