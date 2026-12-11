@@ -1089,3 +1089,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `document` graphic is refused and asked again (`period_clash`). The bible's "Stories from history" says the same for
     the writer and critic. Shot 5 became an AI picture of the period (a carved marble slab read out in a Thera courtyard).
 
+206. **No single nationality stands in for "residents"** (owner, 2026-12-11, Epikteta storyboard: "why did two members
+    fall back to two Indians"). Cause: the engine Critic rule said every prompt with people must name a nationality,
+    so for lines about families or residents in general the Critic picked one (both AI families of the reel were
+    "Indian expat"). Now a nationality is named only when the beat is about one country's people; a line about
+    residents, families or investors in general names none, and the picture style's "Dubai's mixed international
+    residents" decides. Same in the storyboard Redo / Change instructions (`reedit.ACTIONS`). Both channels; AI test
+    snapshot re-captured on purpose (critic prompt text).

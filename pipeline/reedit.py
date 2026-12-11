@@ -384,7 +384,7 @@ def _record(i: int, action: str, text: str, before: str) -> None:
 
 
 ACTIONS = ("Choose ONE action: 'image' (write a full literal AI picture prompt: realistic editorial photo, subject, setting, "
-           "people's nationality as the story says, no readable text, no passports unless asked), 'photo' (search words for a "
+           "people's nationality only when the line is about one country's people - never one nationality as a stand-in for residents or expats, no readable text, no passports unless asked), 'photo' (search words for a "
            "real photo of the exact place/thing - the channel's Library and shared photos are searched first), 'logo' "
            "(organisation name), 'page' (a url whose page states the line, plus the exact sentence to highlight) or 'graphic' "
            "(a designed graphic: document = a MODERN UAE official paper drawn on a Dubai desk, with doc_title 1-2 words, stamp = the word said when it lands, seal "

@@ -20,9 +20,12 @@ Check:
    `website` shot of its own page.
    Documents in AI pictures (passports, IDs, flags) must belong to the story's own country - a red Chinese passport
    in a China story, never a British one; name the country in the prompt, and keep the document closed.
-   People in AI pictures: every prompt that shows people names their nationality - the one of who that beat is
-   about (Chinese founders for a China beat, Emirati officials for a Dubai Chamber beat, Americans in a US office).
-   Never carry one beat's nationality over to another beat.
+   People in AI pictures: when a beat is about the people of one country, the prompt names that nationality (Chinese
+   founders for a China beat, Emirati officials for a Dubai Chamber beat, Americans in a US office). When the line
+   is about residents, families or investors in general, the prompt names NO nationality - the picture style then
+   shows the city's mixed international residents. Never pick one nationality as the stand-in for "expats" or
+   "residents" (owner, 11 Dec: every family in a Dubai reel came out Indian). Never carry one beat's nationality
+   over to another beat.
    Real events stay real: a named signing, launch, meeting or announcement is never shown with invented AI people
    (viewers read them as the real participants). Use the event's own photo, page (`website`) or the organisations'
    logos; if only AI is possible, show a detail without faces (hands, documents, the building).
