@@ -162,7 +162,8 @@ const CompareTable: React.FC<P> = ({shot, theme}) => {
     const t = table.current;
     if (!t || !fonts) return; // layout px (offsets ignore any preview scaling); measured after the web fonts load
     const bottom = t.offsetTop + t.offsetHeight;
-    if (bottom > GRAPHIC_BOTTOM - 30 && k > 0.45) { setK((x) => Math.round(x * 0.94 * 1000) / 1000); return; }
+    const wide = Array.from(t.children).some((c) => (c as HTMLElement).scrollWidth > (c as HTMLElement).clientWidth + 1); // a long word ("Incorporation") runs past its cell
+    if ((bottom > GRAPHIC_BOTTOM - 30 || wide) && k > 0.45) { setK((x) => Math.round(x * 0.94 * 1000) / 1000); return; }
     if (!done.current) { done.current = true; continueRender(hold); }
   });
   const few = n <= 2, ts = Math.round((few ? 76 : 66) * k), rs = Math.round((few ? 70 : 58) * k), pad = Math.round((few ? 44 : 34) * Math.max(k, 0.7));
