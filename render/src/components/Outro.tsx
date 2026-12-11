@@ -41,12 +41,12 @@ export const OutroShot: React.FC<{shot: Shot; theme: Theme}> = ({shot, theme}) =
         </div>
         <div style={{width: line, height: 3, background: L ? theme.primary : theme.accent, marginTop: 10, borderRadius: 2}} />
         <div style={{marginTop: 54, opacity: cta, transform: `translateY(${(1 - cta) * 30}px)`, textAlign: 'center', padding: '0 70px',
-          fontFamily: L ? BODY_FONT : DISPLAY_FONT, fontWeight: L ? 800 : undefined, fontSize: L ? 66 : 74, letterSpacing: L ? -1 : undefined, lineHeight: 1.08, color: L ? ink(theme) : 'white'}}>{o.cta}</div>
+          fontFamily: DISPLAY_FONT, fontWeight: L ? 600 : undefined, fontSize: L ? 72 : 74, lineHeight: 1.08, color: L ? ink(theme) : 'white'}}>{o.cta}</div>
         <div style={{marginTop: 40, opacity: contact, transform: `translateY(${(1 - contact) * 24}px)`, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14}}>
-          <div style={{fontFamily: BODY_FONT, fontWeight: 800, fontSize: 40, letterSpacing: 2, color: L ? paper(theme) : theme.emphasisText,
+          <div style={{fontFamily: BODY_FONT, fontWeight: L ? 600 : 800, fontSize: 40, letterSpacing: 2, color: L ? paper(theme) : theme.emphasisText,
             background: L ? theme.primary : theme.accent, padding: L ? '20px 44px' : '12px 34px', borderRadius: L ? 6 : 999}}>{o.action}</div>
-          {o.url ? <div style={{fontFamily: BODY_FONT, fontWeight: 700, fontSize: 34, letterSpacing: 4, color: L ? muted(theme) : theme.secondary}}>{o.url}</div> : null}
-          {o.contact ? <div style={{fontFamily: BODY_FONT, fontWeight: 700, fontSize: 32, letterSpacing: 2, color: L ? muted(theme) : theme.secondary}}>{o.contact}</div> : null}
+          {o.url ? <div style={{fontFamily: BODY_FONT, fontWeight: L ? 600 : 700, fontSize: 34, letterSpacing: 4, color: L ? muted(theme) : theme.secondary}}>{o.url}</div> : null}
+          {o.contact ? <div style={{fontFamily: BODY_FONT, fontWeight: L ? 600 : 700, fontSize: 32, letterSpacing: 2, color: L ? muted(theme) : theme.secondary}}>{o.contact}</div> : null}
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

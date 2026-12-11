@@ -46,7 +46,7 @@ const Label: React.FC<{text?: string; color: string; delay: number; style: Style
   if (!text) return null;
   return (
     <div style={{display: 'inline-block', transform: `translateY(${(1 - s) * 30}px) rotate(${style === 'paper' ? -2 : 0}deg)`, opacity: s,
-      fontFamily: light ? BODY_FONT : DISPLAY_FONT, fontWeight: light ? 800 : undefined,
+      fontFamily: light ? BODY_FONT : DISPLAY_FONT, fontWeight: light ? 600 : undefined,
       fontSize: (maxWidth && (text?.length ?? 0) * 26 > maxWidth * 1.6 ? 40 : 52) * (light ? 0.85 : 1), textTransform: 'uppercase', padding: '4px 22px',
       maxWidth, boxSizing: 'border-box', textAlign: 'center', lineHeight: 1.1,
       background: light ? paper(theme!) : style === 'paper' ? '#f4f1ea' : '#031005cc', color: light ? ink(theme!) : style === 'paper' ? '#111' : 'white',
@@ -69,7 +69,7 @@ export const LogoShot: React.FC<P> = ({shot, dur, theme}) => {
         <Img src={asset(shot.src!)} style={{width: 720, height: 420, objectFit: 'contain', filter: neonLogo(theme.primary, theme)}} />
       </div>
       {shot.name ? (
-        <div style={{position: 'absolute', top: 1080, fontFamily: BODY_FONT, fontWeight: 900, fontSize: 40, letterSpacing: 8,
+        <div style={{position: 'absolute', top: 1080, fontFamily: BODY_FONT, fontWeight: L ? 600 : 900, fontSize: 40, letterSpacing: L ? 5 : 8,
           color: theme.primary, textTransform: 'uppercase', opacity: interpolate(f, [8, 16], [0, 1], clamp)}}>{shot.name}</div>
       ) : null}
     </AbsoluteFill>
@@ -88,7 +88,7 @@ export const LogoVsShot: React.FC<P> = ({shot, theme}) => {
     <div style={{position: 'absolute', left: x, top: 380, width: 440, height: 560, display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center', gap: 40, opacity: L ? p : 1, transform: `translateX(${(1 - p) * (x < 300 ? -1 : 1) * (L ? 60 : 600)}px)`}}>
       <Img src={asset(src)} style={{width: 380, height: 300, objectFit: 'contain', filter: neonLogo(color, theme)}} />
-      <div style={{fontFamily: isLight(theme) ? BODY_FONT : DISPLAY_FONT, fontWeight: isLight(theme) ? 800 : undefined, fontSize: 52, color: textOn(theme), textTransform: 'uppercase'}}>{name}</div>
+      <div style={{fontFamily: isLight(theme) ? BODY_FONT : DISPLAY_FONT, fontWeight: isLight(theme) ? 600 : undefined, fontSize: 52, color: textOn(theme), textTransform: isLight(theme) ? 'none' : 'uppercase'}}>{name}</div>
     </div>
   );
   return (
@@ -98,7 +98,7 @@ export const LogoVsShot: React.FC<P> = ({shot, theme}) => {
       {logo(shot.src!, 40, a, theme.primary, shot.name)}
       {logo(shot.srcB ?? shot.src!, 600, b, theme.secondary, shot.nameB)}
       <div style={{position: 'absolute', left: 0, right: 0, top: 560, textAlign: 'center', transform: `scale(${0.2 + v * 0.8})`, opacity: Math.min(1, v * 1.5)}}>
-        <span style={isLight(theme) ? {display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 130, height: 130, borderRadius: 65, fontFamily: BODY_FONT, fontWeight: 900, fontSize: 52, color: theme.primary, background: paper(theme), border: `5px solid ${theme.primary}`, textTransform: 'lowercase'}
+        <span style={isLight(theme) ? {display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 130, height: 130, borderRadius: 65, fontFamily: BODY_FONT, fontWeight: 600, fontSize: 52, color: theme.primary, background: paper(theme), border: `5px solid ${theme.primary}`, textTransform: 'lowercase'}
           : {fontFamily: DISPLAY_FONT, fontSize: 200, color: theme.accent, WebkitTextStroke: '8px #031005', paintOrder: 'stroke fill', textShadow: `0 0 50px ${theme.accent}`}}>VS</span>
       </div>
     </AbsoluteFill>

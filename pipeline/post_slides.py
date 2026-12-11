@@ -32,7 +32,7 @@ PAD = 84
 
 def font(kind: str, size: int) -> ImageFont.FreeTypeFont:
     name = {"head": "source-serif-4-latin-600-normal.woff2", "text": "source-sans-3-latin-400-normal.woff2",
-            "kick": "source-sans-3-latin-700-normal.woff2", "tab": "pt-serif-latin-400-normal.woff2"}[kind]
+            "kick": "source-sans-3-latin-700-normal.woff2", "semi": "source-sans-3-latin-600-normal.woff2", "tab": "pt-serif-latin-400-normal.woff2"}[kind]
     return ImageFont.truetype(str(FONTS / name), size)
 
 
@@ -249,7 +249,7 @@ def bar_chart(d: ImageDraw.ImageDraw, y: int, bars: list[dict], room: int) -> in
     """Horizontal bars, the largest in red, each with its label above and its value at the end. Returns the y below it."""
     most = max(x["value"] for x in bars)
     row = min(250, room // len(bars))
-    fl, fv = font("text", 38), font("kick", 40)
+    fl, fv = font("text", 38), font("semi", 40)
     width = W - 2 * PAD - 190
     for x in bars:
         txt = str(x.get("text") or f"{x['value']:,g}")[:12]

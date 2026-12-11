@@ -936,3 +936,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     looks only): behind the checklist, steps, compare and number graphics; still and 2 px wide so video compression
     does not make it shimmer. Not on photo slides, photo frames, collages or covers. To check on the first real reel:
     that the lines stay clean after Instagram's compression.
+193. **Shortlist type weights: one step lighter** (owner, 2026-12-11, on the look page: "the text is too bold at some
+    places killing the Economist editorial style"; audit, then approved from pairs). Type rules for light looks (the AI
+    channel is unchanged): serif headlines, step and column titles and the headline card are **semibold (600), never
+    bold** - the weight the owner chose for carousels in decision 159, which reels had not followed; reading text
+    (checklist rows, compare rows, step sub-lines) is **regular**; captions, labels, step numbers, the "vs" ring, the
+    number-card label and the end-slate button and contact lines are **semibold**; **bold only for small capitals**
+    (kickers, the series badge). The end-slate question is set in the serif. Cause found in the audit: the sans has no
+    800 / 900 cut, so every "extra-bold" request fell back to the same bold and nothing was lighter than anything else.
+    Also: looser headline line spacing, no halo round step circles, the person-versus shot has the small "vs" ring
+    instead of the red VS block, carousel chart values semibold. Covers are not part of this (other chat).

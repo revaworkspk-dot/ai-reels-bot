@@ -69,7 +69,7 @@ export const Captions: React.FC<{words: Word[]; theme: Theme; hidden: (t: number
           {c.words.map((w, i) => {
             const active = t >= w.start && t < w.end + 0.05;
             const shown = t >= w.start - 0.03;
-            return <span key={i} style={{fontFamily: BODY_FONT, fontWeight: 700, fontSize: 74, lineHeight: 1.15,
+            return <span key={i} style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 74, lineHeight: 1.15,
               color: active ? theme.accent : shown ? ink(theme) : '#A7ADB5'}}>{w.text}</span>;
           })}
         </div>

@@ -58,7 +58,7 @@ export const HookShot: React.FC<P> = ({shot, dur, theme}) => {
         {shot.src ? <ImageShot shot={{...shot, motion: shot.motion ?? 'punchIn'}} dur={dur} theme={theme} /> : null}
         <div style={{position: 'absolute', left: 60, right: 60, ...(shot.src ? {bottom: 430} : {top: 620}), background: paper(theme), borderTop: `10px solid ${theme.accent}`,
           padding: '46px 54px 56px', boxShadow: shot.src ? softShadow : 'none', opacity: p, transform: `translateY(${(1 - p) * 40}px)`}}>
-          <div style={{font: `700 ${long ? 92 : 112}px ${DISPLAY_FONT}`, lineHeight: 1.06, color: ink(theme), textWrap: 'balance'} as React.CSSProperties}>
+          <div style={{font: `600 ${long ? 92 : 112}px ${DISPLAY_FONT}`, lineHeight: 1.08, color: ink(theme), textWrap: 'balance'} as React.CSSProperties}>
             {words.map((w, i) => <span key={i} style={{color: /\*/.test(w) ? theme.accent : undefined}}>{w.replace(/\*/g, '')}{' '}</span>)}
           </div>
         </div>
@@ -145,7 +145,7 @@ const NameTag: React.FC<{name?: string; role?: string; color: string; delay?: nu
   return (
     <div style={{textAlign: 'center', transform: `translateY(${(1 - s) * 40}px)`, opacity: s}}>
       <div style={{
-        display: 'inline-block', fontFamily: theme && isLight(theme) ? BODY_FONT : DISPLAY_FONT, fontWeight: theme && isLight(theme) ? 800 : undefined,
+        display: 'inline-block', fontFamily: theme && isLight(theme) ? BODY_FONT : DISPLAY_FONT, fontWeight: theme && isLight(theme) ? 600 : undefined,
         fontSize: theme && isLight(theme) ? 54 : 64, color: theme && isLight(theme) ? ink(theme) : 'white', textTransform: 'uppercase',
         padding: '6px 28px', background: theme && isLight(theme) ? paper(theme) : '#031005cc', borderLeft: `8px solid ${color}`,
         boxShadow: theme && isLight(theme) ? softShadow : `0 0 30px ${color}66`,
@@ -202,12 +202,12 @@ export const VsShot: React.FC<P> = ({shot, theme}) => {
   );
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
-      <AbsoluteFill style={{background: `linear-gradient(100deg, ${theme.primary}22 0%, transparent 48%, transparent 52%, ${theme.secondary}22 100%)`}} />
-      <div style={{position: 'absolute', left: 535, top: 150, width: 10, height: 1050, background: isLight(theme) ? ink(theme) : 'white', transform: 'skewX(-12deg)', boxShadow: isLight(theme) ? 'none' : `0 0 30px white, 0 0 60px ${theme.accent}`}} />
+      {isLight(theme) ? null : <AbsoluteFill style={{background: `linear-gradient(100deg, ${theme.primary}22 0%, transparent 48%, transparent 52%, ${theme.secondary}22 100%)`}} />}
+      <div style={{position: 'absolute', left: 535, top: 150, width: isLight(theme) ? 4 : 10, height: 1050, background: isLight(theme) ? line(theme) : 'white', transform: isLight(theme) ? 'none' : 'skewX(-12deg)', boxShadow: isLight(theme) ? 'none' : `0 0 30px white, 0 0 60px ${theme.accent}`}} />
       {side(shot.src!, -10, theme.primary, a, shot.name)}
       {side(shot.srcB ?? shot.src!, 530, theme.secondary, b, shot.nameB)}
-      <div style={{position: 'absolute', left: 0, right: 0, top: 520, textAlign: 'center', transform: `scale(${(0.2 + v * 0.8) * pulse})`, opacity: Math.min(1, v * 1.5)}}>
-        <span style={isLight(theme) ? {fontFamily: BODY_FONT, fontWeight: 900, fontSize: 200, color: theme.emphasisText, background: theme.accent, padding: '0 30px'}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 520, textAlign: 'center', transform: isLight(theme) ? 'none' : `scale(${(0.2 + v * 0.8) * pulse})`, opacity: Math.min(1, v * 1.5)}}>
+        <span style={isLight(theme) ? {display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 130, height: 130, borderRadius: 65, fontFamily: BODY_FONT, fontWeight: 600, fontSize: 52, color: theme.primary, background: paper(theme), border: `5px solid ${theme.primary}`, textTransform: 'lowercase'}
           : {fontFamily: DISPLAY_FONT, fontSize: 230, color: theme.accent, WebkitTextStroke: '8px #031005', paintOrder: 'stroke fill', textShadow: `0 0 50px ${theme.accent}, 0 0 100px ${theme.secondary}`}}>VS</span>
       </div>
     </AbsoluteFill>
@@ -232,7 +232,7 @@ export const StatShot: React.FC<P> = ({shot, theme}) => {
         return <div key={i} style={{position: 'absolute', top: 700 - r, left: 540 - r, width: r * 2, height: r * 2, borderRadius: '50%', border: `3px solid ${theme.primary}`, opacity: (1 - (r - 100) / 480) * (isLight(theme) ? 0.25 : 1)}} />;
       })}
       <div style={{position: 'absolute', top: isLight(theme) ? 520 : 430, left: 0, right: 0, textAlign: 'center'}}>
-        <div style={{fontFamily: BODY_FONT, fontWeight: 900, fontSize: ((shot.label?.length ?? 0) > 22 ? 36 : 48) * (isLight(theme) ? 1.25 : 1), color: theme.primary,
+        <div style={{fontFamily: BODY_FONT, fontWeight: isLight(theme) ? 600 : 900, fontSize: ((shot.label?.length ?? 0) > 22 ? 36 : 48) * (isLight(theme) ? 1.15 : 1), color: theme.primary,
           letterSpacing: (shot.label?.length ?? 0) > 22 ? 3 : 6, textTransform: 'uppercase', opacity: lab, transform: `translateY(${(1 - lab) * 30}px)`,
           maxWidth: 900, margin: '0 auto', padding: '0 20px', textAlign: 'center', lineHeight: 1.2, textWrap: 'balance'} as React.CSSProperties}>{shot.label}</div>
         <div style={{fontFamily: theme.numberFont === 'body' ? BODY_FONT : DISPLAY_FONT, fontWeight: theme.numberFont === 'body' ? 900 : undefined,
