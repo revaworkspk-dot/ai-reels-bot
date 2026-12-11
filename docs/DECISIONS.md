@@ -921,3 +921,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     (`social_post.save_big`, free) and a number the post does not state is dropped in code. Not done, on purpose: a
     squared "math pad" texture on white areas (owner asked, Claude advised against, owner dropped it - flat white stays,
     the banknote guilloche is the only texture).
+191. **Shortlist collages and motion: the calm pass** (owner, 2026-12-11: "where they are used they need to be fixed";
+    approved from stills on https://claude.ai/artifact/AYskCwWqAzBd5WTo4aiAMy). Light looks only (the AI channel is
+    unchanged): a collage is a tidy grid of straight white-framed pictures with a caption under each (1-4 pieces, fixed
+    boxes above the caption band; a logo or cut-out sits on a pale card) - no tilted polaroids, tape, overlap or
+    red-string scatter; every piece rises in with a soft fade and then stays still (no stop-motion wobble, no roll /
+    drop / swing / slam); logo shots fade in without the flicker, logo-versus has a small "vs" ring instead of the red
+    VS block, website windows sit straight. Completes decision 190.

@@ -4,7 +4,7 @@ import {CollageElement, Shot, Theme} from '../types';
 import {asset, Entry, entrySpring, entryStyle, GRAPHIC_BOTTOM, highlightZoom, spotlightStyle} from '../util';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 import {outline} from './Outline';
-import {ink, isLight, line, paper, softShadow, textOn} from '../light';
+import {card, ink, isLight, line, paper, softShadow, textOn} from '../light';
 
 type Style = 'paper' | 'neon';
 type P = {shot: Shot; dur: number; theme: Theme; style: Style};
@@ -58,13 +58,14 @@ const Label: React.FC<{text?: string; color: string; delay: number; style: Style
 export const LogoShot: React.FC<P> = ({shot, dur, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const s = spring({frame: f, fps, config: {damping: 9, stiffness: 240}});
-  const flicker = f < 8 && random(`lf${f}`) > 0.55 ? 0.35 : 1;
-  const drift = interpolate(f, [0, dur], [1, 1.08]);
+  const L = isLight(theme); // light looks: a soft fade and a slow push, no bounce or flicker (decision 191)
+  const s = spring({frame: f, fps, config: L ? {damping: 20} : {damping: 9, stiffness: 240}});
+  const flicker = !L && f < 8 && random(`lf${f}`) > 0.55 ? 0.35 : 1;
+  const drift = interpolate(f, [0, dur], [1, L ? 1.04 : 1.08]);
   return (
     <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
       <AbsoluteFill style={{background: isLight(theme) ? 'transparent' : `radial-gradient(circle at 50% 42%, ${theme.primary}44, transparent 55%)`}} />
-      <div style={{marginTop: -260, transform: `scale(${(0.3 + 0.7 * s) * drift})`, opacity: Math.min(1, s * 1.4) * flicker, textAlign: 'center'}}>
+      <div style={{marginTop: -260, transform: `scale(${((L ? 0.94 : 0.3) + (L ? 0.06 : 0.7) * s) * drift})`, opacity: Math.min(1, s * 1.4) * flicker, textAlign: 'center'}}>
         <Img src={asset(shot.src!)} style={{width: 720, height: 420, objectFit: 'contain', filter: neonLogo(theme.primary, theme)}} />
       </div>
       {shot.name ? (
@@ -79,24 +80,25 @@ export const LogoShot: React.FC<P> = ({shot, dur, theme}) => {
 export const LogoVsShot: React.FC<P> = ({shot, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const a = spring({frame: f, fps, config: {damping: 11, stiffness: 200}});
-  const b = spring({frame: f - 4, fps, config: {damping: 11, stiffness: 200}});
-  const v = spring({frame: f - 9, fps, config: {damping: 8, stiffness: 260}});
+  const L = isLight(theme);
+  const a = spring({frame: f, fps, config: L ? {damping: 20} : {damping: 11, stiffness: 200}});
+  const b = spring({frame: f - 4, fps, config: L ? {damping: 20} : {damping: 11, stiffness: 200}});
+  const v = spring({frame: f - 9, fps, config: L ? {damping: 20} : {damping: 8, stiffness: 260}});
   const logo = (src: string, x: number, p: number, color: string, name?: string) => (
     <div style={{position: 'absolute', left: x, top: 380, width: 440, height: 560, display: 'flex', flexDirection: 'column',
-      alignItems: 'center', justifyContent: 'center', gap: 40, transform: `translateX(${(1 - p) * (x < 300 ? -600 : 600)}px)`}}>
+      alignItems: 'center', justifyContent: 'center', gap: 40, opacity: L ? p : 1, transform: `translateX(${(1 - p) * (x < 300 ? -1 : 1) * (L ? 60 : 600)}px)`}}>
       <Img src={asset(src)} style={{width: 380, height: 300, objectFit: 'contain', filter: neonLogo(color, theme)}} />
       <div style={{fontFamily: isLight(theme) ? BODY_FONT : DISPLAY_FONT, fontWeight: isLight(theme) ? 800 : undefined, fontSize: 52, color: textOn(theme), textTransform: 'uppercase'}}>{name}</div>
     </div>
   );
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{background: `linear-gradient(100deg, ${theme.primary}26 0%, transparent 48%, transparent 52%, ${theme.secondary}26 100%)`}} />
-      <div style={{position: 'absolute', left: 535, top: 220, width: 10, height: 920, background: isLight(theme) ? ink(theme) : 'white', transform: 'skewX(-12deg)', boxShadow: isLight(theme) ? 'none' : `0 0 30px white, 0 0 60px ${theme.accent}`}} />
+      {L ? null : <AbsoluteFill style={{background: `linear-gradient(100deg, ${theme.primary}26 0%, transparent 48%, transparent 52%, ${theme.secondary}26 100%)`}} />}
+      <div style={{position: 'absolute', left: 535, top: 220, width: 10, height: 920, background: isLight(theme) ? line(theme) : 'white', transform: L ? 'none' : 'skewX(-12deg)', boxShadow: isLight(theme) ? 'none' : `0 0 30px white, 0 0 60px ${theme.accent}`}} />
       {logo(shot.src!, 40, a, theme.primary, shot.name)}
       {logo(shot.srcB ?? shot.src!, 600, b, theme.secondary, shot.nameB)}
       <div style={{position: 'absolute', left: 0, right: 0, top: 560, textAlign: 'center', transform: `scale(${0.2 + v * 0.8})`, opacity: Math.min(1, v * 1.5)}}>
-        <span style={isLight(theme) ? {fontFamily: BODY_FONT, fontWeight: 900, fontSize: 180, color: theme.emphasisText, background: theme.accent, padding: '0 26px'}
+        <span style={isLight(theme) ? {display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 130, height: 130, borderRadius: 65, fontFamily: BODY_FONT, fontWeight: 900, fontSize: 52, color: theme.primary, background: paper(theme), border: `5px solid ${theme.primary}`, textTransform: 'lowercase'}
           : {fontFamily: DISPLAY_FONT, fontSize: 200, color: theme.accent, WebkitTextStroke: '8px #031005', paintOrder: 'stroke fill', textShadow: `0 0 50px ${theme.accent}`}}>VS</span>
       </div>
     </AbsoluteFill>
@@ -118,7 +120,7 @@ export const WebsiteShot: React.FC<P> = ({shot, dur, theme}) => {
     <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', perspective: 1800}}>
       <AbsoluteFill style={{background: isLight(theme) ? 'transparent' : `radial-gradient(ellipse at 50% 35%, ${theme.primary}2a, transparent 60%)`}} />
       <div style={{width: 980, marginTop: -280, borderRadius: 20, overflow: 'hidden', background: '#1e1f22',
-        transform: `translateY(${(1 - enter) * 900 + drift}px) rotateX(${6 * (1 - zoom.p)}deg) rotateY(${-8 * (1 - zoom.p)}deg) scale(${push})`,
+        transform: `translateY(${(1 - enter) * 900 + drift}px) rotateX(${isLight(theme) ? 0 : 6 * (1 - zoom.p)}deg) rotateY(${isLight(theme) ? 0 : -8 * (1 - zoom.p)}deg) scale(${push})`,
         boxShadow: isLight(theme) ? `0 0 0 2px ${line(theme)}, ${softShadow}` : `0 0 0 3px ${theme.primary}99, 0 0 60px ${theme.primary}55, 0 60px 120px rgba(0,0,0,.8)`}}>
         <div style={{height: 70, display: 'flex', alignItems: 'center', gap: 14, padding: '0 22px', background: '#2b2d31'}}>
           {['#ff5f57', '#febc2e', '#28c840'].map((c) => <div key={c} style={{width: 18, height: 18, borderRadius: 9, background: c}} />)}
@@ -147,9 +149,11 @@ const Element: React.FC<{el: CollageElement; theme: Theme; style: Style; delay: 
     const f = useCurrentFrame();
     const {fps} = useVideoConfig();
     const kind = el.entry ?? entry;
-    const pop = spring({frame: f - delay, fps, config: entrySpring(kind)});
-    const w = useWobble(seed, style === 'paper' ? 3.5 : 2);
-    const e = entryStyle(kind, pop, side);
+    const L = isLight(theme); // light looks: every piece rises in with a fade and then stays still (decision 191)
+    const pop = spring({frame: f - delay, fps, config: L ? {damping: 20} : entrySpring(kind)});
+    const wob = useWobble(seed, style === 'paper' ? 3.5 : 2);
+    const w = L ? {x: 0, y: 0, rot: 0} : wob;
+    const e = L ? {transform: `translateY(${(1 - pop) * 40}px)`, opacity: pop} as React.CSSProperties : entryStyle(kind, pop, side);
     // the wobble (paper life) wraps the entrance, so every entrance keeps the stop-motion feel once it has landed
     const t = `translate(${w.x}px, ${w.y}px) rotate(${w.rot}deg) ${e.transform ?? ''}`;
     const origin = e.transformOrigin;
@@ -213,7 +217,39 @@ const SLOTS = [
 ];
 
 /** Paper cut-out collage of up to 4 real elements with staggered pops and (paper style) red string. */
-export const CollageShot: React.FC<P> = ({shot, theme, style}) => {
+// Light looks (decision 191): a tidy grid of straight white-framed pictures with a caption under each - no tilt, tape,
+// wobble or overlap. [x, y, w, h] of each picture; the grid fills the space above the caption band.
+const GRID: number[][][] = [
+  [[78, 190, 924, 1040]],
+  [[78, 170, 924, 520], [78, 790, 924, 520]],
+  [[78, 170, 924, 560], [78, 830, 450, 480], [552, 830, 450, 480]],
+  [[78, 170, 450, 520], [552, 170, 450, 520], [78, 790, 450, 520], [552, 790, 450, 520]],
+];
+const GridCell: React.FC<{el: CollageElement; box: number[]; delay: number; theme: Theme}> = ({el, box, delay, theme}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const p = spring({frame: f - delay, fps, config: {damping: 20}});
+  const [x, y, w, h] = box;
+  const photo = el.kind !== 'logo' && !el.cut;
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: w, opacity: p, transform: `translateY(${(1 - p) * 40}px)`}}>
+      <div style={{width: w, height: h, boxSizing: 'border-box', background: photo ? '#FFFFFF' : card(theme), border: `2px solid ${line(theme)}`,
+        padding: photo ? 14 : 0, boxShadow: photo ? softShadow : 'none', display: 'flex', alignItems: el.cut ? 'flex-end' : 'center', justifyContent: 'center', overflow: 'hidden'}}>
+        <Img src={asset(el.src)} style={photo ? {width: '100%', height: '100%', objectFit: 'cover', display: 'block'}
+          : {maxWidth: el.cut ? '92%' : '62%', maxHeight: el.cut ? '94%' : '56%', objectFit: 'contain', display: 'block'}} />
+      </div>
+      {el.label ? <div style={{font: `600 ${w > 500 ? 44 : 38}px ${BODY_FONT}`, color: ink(theme), marginTop: 16, paddingLeft: 16, borderLeft: `6px solid ${theme.primary}`, lineHeight: 1.15}}>{el.label}</div> : null}
+    </div>
+  );
+};
+
+export const CollageShot: React.FC<P> = (p) => {
+  const els = (p.shot.elements || []).slice(0, 4);
+  if (!isLight(p.theme) || !els.length) return <LooseCollage {...p} />;
+  return <AbsoluteFill>{els.map((el, i) => <GridCell key={i} el={el} box={GRID[els.length - 1][i]} delay={i * 5} theme={p.theme} />)}</AbsoluteFill>;
+};
+
+const LooseCollage: React.FC<P> = ({shot, theme, style}) => {
   const f = useCurrentFrame();
   const els = (shot.elements || []).slice(0, 4);
   const slots = SLOTS[Math.max(0, els.length - 1)];
