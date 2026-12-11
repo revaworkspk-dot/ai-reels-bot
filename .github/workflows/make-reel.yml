@@ -83,7 +83,7 @@ on:
         type: boolean
         default: false
       board:
-        description: 'Internal (Discord storyboard): make | shot:<index>:<redo|comment|photo|ban> | render (resume_run_id = the board)'
+        description: 'Internal (Discord storyboard): make | shot:<index>:<redo|comment|photo|ban|set> | render (resume_run_id = the board)'
         required: false
         default: ''
       recapture:

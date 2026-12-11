@@ -204,6 +204,8 @@ def _set_picture(edl: dict, i: int, new: dict) -> None:
               "hideCaptions", "cover", "value", "prefix", "suffix", "label"):
         sh.pop(k, None)
     sh.update(new)
+    for k in [k for k, v in new.items() if v is None]:  # {"src": None}: a collage has no picture of its own
+        sh.pop(k, None)
     twin_cuts(edl, i, old_src)
 
 
@@ -442,6 +444,48 @@ def redo_plan(edl: dict, script: dict, i: int, line: str, issue: str = "", faile
     return out
 
 
+def set_shot(edl: dict, i: int, spec: str) -> dict:
+    """`shot:<i>:set` with FEEDBACK = JSON naming the exact pictures, all from the shared library (owner, 11 Dec: "bring
+    DIFC back" - a collage of two named Library photos). {"type": "photo", "lib": "lib-21"} or
+    {"type": "collage", "elements": [{"lib": "lib-2", "label": "DIFC"}, {"lib": "lib-21", "label": "ADGM"}]}.
+    Only library ids are taken (never an address), and a banned picture is refused."""
+    from pipeline import shared_library as SL
+    try:
+        want = json.loads(spec)
+    except json.JSONDecodeError:
+        return {"_note": "set: the description is not valid JSON"}
+    lib = {a["id"]: a for a in SL.load()}
+
+    def get(lib_id: str, k: int) -> str | None:
+        a = lib.get(str(lib_id))
+        if not a or a.get("kind") != "photo":
+            return None
+        f = SL.fetch(a, GEN / f"beat{i}_set{k}")
+        if f:
+            SL.mark_used(a)
+        return f"gen/{f.name}" if f else None
+
+    if want.get("type") == "collage":
+        els = []
+        for k, e in enumerate(want.get("elements") or []):
+            src = get(e.get("lib", ""), k)
+            if not src:
+                return {"_note": f"set: library photo {e.get('lib')} not found or banned - nothing changed"}
+            els.append({"src": src, "cut": False, "kind": "photo", "label": str(e.get("label", ""))[:40]})
+        if not 1 <= len(els) <= 4:
+            return {"_note": "set: a collage takes 1 to 4 pictures"}
+        _set_picture(edl, i, {"type": "collage", "elements": els, "entry": "swingIn", "src": None})
+        msg = "collage: " + " + ".join(f"{e['label']} ({w.get('lib')})" for e, w in zip(els, want["elements"]))
+    else:
+        src = get(want.get("lib", ""), 0)
+        if not src:
+            return {"_note": f"set: library photo {want.get('lib')} not found or banned - nothing changed"}
+        _set_picture(edl, i, {"type": "photo", "src": src, "cut": False, "source": lib[want['lib']].get("source", "")})
+        msg = f"photo {want.get('lib')}"
+    _record(i, "photo", "set: " + msg, "")
+    return {str(i): msg}
+
+
 def _pieces(sh: dict) -> list[tuple[int | None, dict]]:
     """The pictures a shot shows: (element index or None for the shot's own picture, element)."""
     if sh.get("type") == "collage":
@@ -524,6 +568,8 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str, failed: str =
     if not 0 <= i < len(edl["shots"]):
         return {"_note": "that shot no longer exists"}
     sh = edl["shots"][i]
+    if kind == "set":  # Claude or the owner names the exact pictures (internal, not a button)
+        return set_shot(edl, i, feedback)
     if sh.get("type") == "cover":
         return apply_cover(edl, script, i, kind, feedback)
     if kind == "ban":  # decision 203: never use this picture again, then replace it

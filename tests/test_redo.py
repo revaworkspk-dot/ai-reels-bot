@@ -258,3 +258,29 @@ def test_a_storyboard_change_never_adds_a_shot(monkeypatch):
     monkeypatch.delenv("SHOT")
     edl = reel()
     assert reedit.split_now(edl, look) == 1 and len(edl["shots"]) == 3  # the render run makes the cut
+
+
+def test_set_shot_builds_a_collage_from_named_library_photos_only(tmp_path, monkeypatch):
+    """Owner, 11 Dec: "bring DIFC back" - shot:<i>:set takes library ids only; a missing or banned id changes nothing."""
+    import json
+    from pipeline import shared_library as SL
+    lib = [{"id": "lib-2", "kind": "photo", "path": "library/shared/photo/lib-2.jpg"},
+           {"id": "lib-21", "kind": "photo", "path": "library/shared/photo/lib-21.jpg"}]
+    monkeypatch.setattr(SL, "load", lambda: lib)
+    monkeypatch.setattr(SL, "mark_used", lambda a: None)
+
+    def fetch(a, out):
+        p = out.with_suffix(".jpg")
+        p.write_bytes(b"x")
+        return p
+    monkeypatch.setattr(SL, "fetch", fetch)
+    monkeypatch.setattr(reedit, "GEN", tmp_path)
+    monkeypatch.setattr(reedit, "_record", lambda *a: None)
+    edl = {"shots": [{"start": 0, "end": 3, "type": "photo", "src": "gen/old.jpg"}]}
+    spec = {"type": "collage", "elements": [{"lib": "lib-2", "label": "DIFC"}, {"lib": "lib-21", "label": "ADGM"}]}
+    out = reedit.set_shot(edl, 0, json.dumps(spec))
+    sh = edl["shots"][0]
+    assert sh["type"] == "collage" and [e["label"] for e in sh["elements"]] == ["DIFC", "ADGM"]
+    assert sh["elements"][1]["src"] == "gen/beat0_set1.jpg" and "src" not in sh and "0" in out
+    bad = reedit.set_shot(edl, 0, json.dumps({"type": "photo", "lib": "https://example.org/x.jpg"}))
+    assert "_note" in bad and edl["shots"][0]["type"] == "collage"

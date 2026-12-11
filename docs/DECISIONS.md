@@ -1049,3 +1049,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     else is found; any other shot is redone. By hand: `python pipeline/shared_library.py ban <id> <why>`. The
     Galleria photo is banned. Not done (owner did not pick it): letting a small Library photo (the owner's new ADGM
     photo is 516 x 387; reels need 500 px on the short side) into a collage piece.
+    Same day, owner: "bring DIFC back" (a Redo had made shot 6 one ADGM photo). New internal storyboard change
+    `shot:<i>:set` (not a button): FEEDBACK is JSON naming library ids only - {"type": "collage", "elements": [{"lib":
+    "lib-2", "label": "DIFC"}, {"lib": "lib-21", "label": "ADGM"}]} or {"type": "photo", "lib": "lib-21"} - so Claude can
+    put the exact Library pictures the owner chose into a shot. Addresses are refused; banned pictures are refused.
