@@ -284,3 +284,14 @@ def test_set_shot_builds_a_collage_from_named_library_photos_only(tmp_path, monk
     assert sh["elements"][1]["src"] == "gen/beat0_set1.jpg" and "src" not in sh and "0" in out
     bad = reedit.set_shot(edl, 0, json.dumps({"type": "photo", "lib": "https://example.org/x.jpg"}))
     assert "_note" in bad and edl["shots"][0]["type"] == "collage"
+
+
+def test_story_from_history_never_gets_the_modern_document_graphic():
+    """Owner, 11 Dec: a Redo drew a 2026 Dubai certificate for a widow of 200 BC (decision 205)."""
+    old = {"title": "A family foundation, 2,200 years old: Epikteta of Thera", "narration": "Around 200 BC on Thera..."}
+    now = {"title": "Golden visa for parents", "narration": "Dubai now lets residents sponsor parents."}
+    doc = {"action": "graphic", "graphic": {"kind": "document", "doc_title": "Rulebook"}}
+    assert reedit.past_story(old) and not reedit.past_story(now)
+    assert reedit.period_clash(old, doc) and not reedit.period_clash(now, doc)
+    assert not reedit.period_clash(old, {"action": "image", "text": "a marble slab on ancient Thera"})
+    assert "SET IN THE PAST" in reedit.period_rules(old) and reedit.period_rules(now) == ""

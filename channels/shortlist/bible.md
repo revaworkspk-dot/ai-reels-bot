@@ -225,6 +225,11 @@ person it is about. Learned from the first one, which the owner liked: "the lady
 - **Their world, not ours.** Pictures of the past show the past: no modern buildings, objects or people. Pictures of
   today (the DIFC / ADGM line) show today's UAE. Real ruins, museum pieces and the inscription itself are real shots
   and come first for the place lines.
+- **No modern papers or desks for the past.** The `document` graphic draws a modern UAE government paper on a Dubai
+  desk (Arabic heading, placeholder company, today's date): never use it for anything before today. The ancient
+  "paper" is a real photo of the inscription or a museum piece, or an AI picture of the period (a carved marble slab,
+  people of the time). Owner, 11 Dec: a Redo drew "Epikteta's Foundation - Certificate - Al Fulan Holding Ltd -
+  06/09/2026 - FINED" with a coffee cup for 200 BC.
 - **No religion on screen.** Many ancient papers dedicate the gift to gods or name rites. The voice tells the money and
   family structure; pictures avoid temples, altars and rites; a page shot's whole visible text counts, not only its
   highlighted line - when the lines round the quote mention rites, use a stat or statement card instead.

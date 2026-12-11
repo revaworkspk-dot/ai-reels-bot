@@ -387,9 +387,43 @@ ACTIONS = ("Choose ONE action: 'image' (write a full literal AI picture prompt: 
            "people's nationality as the story says, no readable text, no passports unless asked), 'photo' (search words for a "
            "real photo of the exact place/thing - the channel's Library and shared photos are searched first), 'logo' "
            "(organisation name), 'page' (a url whose page states the line, plus the exact sentence to highlight) or 'graphic' "
-           "(a designed graphic: document = a named paper with doc_title 1-2 words, stamp = the word said when it lands, seal "
+           "(a designed graphic: document = a MODERN UAE official paper drawn on a Dubai desk, with doc_title 1-2 words, stamp = the word said when it lands, seal "
            "= issuer; checklist = items 1-3 words each in the order said; steps = 2-3 steps; compare = left/right columns; "
            "always a short headline and kicker; use only facts said in the line).")
+
+
+PAST = re.compile(r"\b(\d{1,4}\s?(BC|BCE)|\d{1,2},\d{3} years|\d{3,4} years (old|ago)|AD\s?\d{1,4}|ancient|antiquity|medieval|centuries (old|ago)|"
+                  r"(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|"
+                  r"sixteen|seventeen|eighteen|nineteen|twenty|twenty-\w+|thirty|forty)\s+centuries)\b", re.I)
+
+
+def past_story(script: dict) -> str:
+    """The period words when the story is set long ago ("c. 200 BC", "twenty-two centuries"), else "". Owner, 11 Dec:
+    a Redo drew a modern Dubai certificate ("Al Fulan Holding Ltd", 2026, a coffee cup) for a widow of 200 BC."""
+    text = " ".join(str(script.get(k, "")) for k in ("title", "narration", "lesson"))
+    m = PAST.search(text)
+    return m.group(0) if m else ""
+
+
+def period_rules(script: dict) -> str:
+    """Told to the planner on every Redo / Change of a story from history (decision 205)."""
+    era = past_story(script)
+    if not era:
+        return ""
+    return (f"\nTHIS STORY IS SET IN THE PAST ({era}). A line about that time shows THAT time and place: a real photo of "
+            "the ruins, the inscription or a museum piece, or an AI picture of the period (its people are imagined, "
+            "realistic people of their time, in their dress and setting). Never a modern desk, office, paper, document, "
+            "phone or city, and never the 'document' graphic (it draws a modern UAE government paper on a Dubai desk). "
+            "Only a line about today (DIFC, ADGM, families now) shows today's UAE.\n")
+
+
+def period_clash(script: dict, out: dict) -> str:
+    """Why a planned change cannot be used in a story from history, else ""."""
+    if not past_story(script):
+        return ""
+    if out.get("action") == "graphic" and (out.get("graphic") or {}).get("kind") == "document":
+        return "the 'document' graphic draws a modern UAE paper on a Dubai desk - wrong for a story set in the past"
+    return ""
 
 
 def redo_plan(edl: dict, script: dict, i: int, line: str, issue: str = "", failed: str = "") -> dict:
@@ -427,13 +461,18 @@ def redo_plan(edl: dict, script: dict, i: int, line: str, issue: str = "", faile
               "page, a logo, or a designed graphic that fills the frame. Choose an AI picture only when it is clearly the best "
               "visual, and then write a completely new prompt: a different subject, setting, moment and framing tied to the "
               "line's own words (no people at a desk again if a neighbour or an earlier attempt had that).\n\n" + ACTIONS
-            + " In 'note' say in one short line what is new.")
+            + " In 'note' say in one short line what is new." + period_rules(script))
     others = [t for t in earlier if t] + [a["text"] for _, _, a in near if a["text"]]
     kw = {"add_dirs": tuple(sorted({str(p.parent.resolve()) for _, p in seen}))} if seen else {}
     for attempt in (1, 2):
         out = run_agent("checker", task, SHOT_SCHEMA, tools="Read", timeout=300, max_turns=8,
                         system="You are a video editor who rethinks one weak shot of a storyboard and writes one precise new visual instruction.", **kw)
         act, text = out.get("action", "image"), str(out.get("text", ""))
+        clash = period_clash(script, out)
+        if clash:
+            print(f"redo shot {i}: {clash} - asking again")
+            task += f"\n\nYOUR ANSWER WAS REJECTED: {clash}. Choose a real photo or an AI picture of the period."
+            continue
         same = too_similar(text, others) if act in ("image", "photo") else (
             text if text and text.strip().lower() in {o.strip().lower() for o in others} else "")
         if not same:
@@ -605,10 +644,18 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str, failed: str =
                 + (f"Earlier attempts at this shot (do NOT repeat an approach that the checker flagged; pick a clearly different one):\n{history}\n" if history else "")
                 + (f"The neighbouring shots show this - the new visual must be a clearly different scene, setting or kind of visual from both:\n" + "\n".join(near) + "\n" if near else "")
                 + "A real photo or a clean single picture usually beats a text-heavy graphic; a graphic must fill the frame.\n"
-                f"Owner's comment: \"{feedback}\"\n\n" + ACTIONS + " Follow the comment literally.")
-        out = run_agent("checker", task, SHOT_SCHEMA, tools="Read", timeout=300,
-                        system="You turn a video owner's comment into one precise visual instruction.", max_turns=6,
-                        **({"add_dirs": (str(still.parent.resolve()),)} if still.exists() else {}))
+                f"Owner's comment: \"{feedback}\"\n\n" + ACTIONS + " Follow the comment literally." + period_rules(script))
+        for _ in (1, 2):
+            out = run_agent("checker", task, SHOT_SCHEMA, tools="Read", timeout=300,
+                            system="You turn a video owner's comment into one precise visual instruction.", max_turns=6,
+                            **({"add_dirs": (str(still.parent.resolve()),)} if still.exists() else {}))
+            clash = period_clash(script, out)
+            if not clash:
+                break
+            print(f"change shot {i}: {clash} - asking again")
+            task += f"\n\nYOUR ANSWER WAS REJECTED: {clash}. Choose a real photo or an AI picture of the period."
+        else:
+            return {"_note": "the change kept asking for a modern paper in a story set in the past - nothing was changed"}
         kind, feedback = out.get("action", "image"), out.get("text", feedback)
         note = f"from your comment: {out.get('note', '')}"
         if kind == "page":

@@ -1081,3 +1081,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     The other five ancient stories found today (Epicurus's will, Lentulus and Augustus, Pliny's Comum endowment,
     Djefai-Hapi's ten contracts) follow these rules; Djefai-Hapi's is temple rites throughout, so only its contract side
     can be told.
+    Same evening (owner, on the render: "this agreement when speaking about Epikteta? again weak prompts"): a Redo of
+    shot 5 had chosen the `document` graphic, which draws a modern UAE paper on a Dubai desk - "Epikteta's Foundation,
+    Certificate, Al Fulan Holding Ltd, 06/09/2026, FINED", Arabic heading and a coffee cup, for 200 BC. Now every Redo
+    and Change of a story set in the past (`reedit.past_story`: BC / AD dates, "ancient", "twenty-two centuries",
+    "2,200 years old" ...) tells the planner the period and that only lines about today show today's UAE, and a
+    `document` graphic is refused and asked again (`period_clash`). The bible's "Stories from history" says the same for
+    the writer and critic. Shot 5 became an AI picture of the period (a carved marble slab read out in a Thera courtyard).
+
