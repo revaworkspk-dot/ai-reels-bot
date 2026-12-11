@@ -90,6 +90,13 @@
         "personal_family"
       ],
       "when": "the reel is about an individual's or family's own affairs in the UAE: wills, guardianship, inheritance, family or golden visas, owning a home"
+    },
+    "MONEY, A HISTORY": {
+      "pillars": [
+        "culture_facts",
+        "personal_family"
+      ],
+      "when": "a true story from the history of money (a ruler, bank, banknote, loan or kind of money from long ago: Croesus's coins, Kublai Khan's paper money, Stockholms Banco) told for one lesson for families today - education only, never investment advice"
     }
   }
 }

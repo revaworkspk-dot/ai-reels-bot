@@ -13,8 +13,10 @@ character) and stretch the edit's timing (cuts, stickers, SFX, captions) to the 
 FIX (env, ';'-separated, times as seen in the video player):
   "35=image:<prompt>"   new AI picture for the shot on screen at 35 s, from exactly this prompt (~330 credits)
   "39=photo:<search>"   real photo instead (official site / Wikimedia / Openverse search, free)
+  "36=person:<name>"    that person's own portrait (Wikipedia / Commons), cut out (free)
   "cover=person:<name>" the A/B covers get a cut-out of that person's real portrait (Wikipedia / Commons, free)
   "cover=place:<search>" the A/B covers get a real photo behind the words (free)
+  "series=name:<SERIES>" the reel joins one of the channel's series: badge on the video and the covers (free)
 """
 from __future__ import annotations
 
@@ -300,6 +302,26 @@ def fix_cover_part(edl: dict, kind: str, text: str) -> str:
         _cover_files({"texture": f"gen/{r['src']}"})
         return f"cover: backdrop is a real photo of '{text}'"
     return f"cover: '{kind}' is not a cover fix (use person or place)"
+
+
+def set_series(edl: dict, script: dict, name: str) -> str:
+    """A finished reel joins a series after the fact (Kublai Khan, 11 Dec: "Money, a history" was chosen after the
+    render): the badge on the video, on the first-frame cover and on the A/B covers. Must be one of the channel's
+    series (formats.json); "none" takes the badge off. Free."""
+    known = {k.upper(): k for k in (mr.PROFILE.get("formats") or {}).get("series", {})}
+    key = known.get(name.upper())
+    if name.lower() != "none" and not key:
+        return f"series: '{name}' is not one of this channel's series ({', '.join(known.values())})"
+    targets = [edl, script] + [sh["cover"] for sh in edl["shots"] if sh.get("cover")]
+    covers = [GEN / f"cover-{lay}.json" for lay in ("a", "b") if (GEN / f"cover-{lay}.json").exists()]
+    for t in targets:
+        t.pop("series", None) if not key else t.update(series=key)
+    for f in covers:
+        c = json.loads(f.read_text())
+        c.pop("series", None) if not key else c.update(series=key)
+        f.write_text(json.dumps(c))
+    (WORK / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False))
+    return f"series badge: {key}" if key else "series badge removed"
 
 
 def _board() -> dict:
@@ -806,6 +828,14 @@ def main() -> int:
             c = fix_cover(json.loads(f.read_text()))
             c["theme"] = look["theme"]
             f.write_text(json.dumps(c))
+    from pipeline import build_edl as B
+    names = B.proper_names(script)
+    for s in edl["shots"]:  # text cards are re-set with the current case rules (Kublai, 11 Dec: "Kublai khan's")
+        if s["type"] == "hook" and s.get("text"):
+            b = _beat_of(s, script)
+            src = b.get("headline") or b.get("text") if b else None
+            if src and B.hook_text(src) == s["text"]:
+                s["text"] = B.hook_text(src, names)
     kept = []  # stickers that would show as blank glowing boxes are dropped
     for st in edl.get("stickers") or []:
         if str(st.get("src", "")).startswith("gen/") and (PUB / st["src"]).exists() and R.blank_box(PUB / st["src"]):
@@ -854,6 +884,9 @@ def main() -> int:
     for item in [x for x in os.environ.get("FIX", "").split(";") if "=" in x and ":" in x]:
         when, rest = item.split("=", 1)
         kind, text = rest.split(":", 1)
+        if when.strip().lower() == "series":  # "series=name:<SERIES>" - the series badge on the video and both covers
+            notes.append(set_series(edl, script, text.strip()))
+            continue
         if when.strip().lower() == "cover":  # "cover=person:<name>" / "cover=place:<search>" - the A/B covers only
             notes.append(fix_cover_part(edl, kind.strip().lower(), text.strip()))
             continue
@@ -877,8 +910,21 @@ def main() -> int:
             sh.update(type="image", src=f"gen/{p.name}", motion=sh.get("motion") or "kenBurns")
             notes.append(f"{t:.0f}s: new picture from your prompt (~{mr.IMAGE_CREDITS} credits)")
             twin_cuts(edl, i, old_src)
+        elif kind == "person":  # "36=person:Kublai Khan" - that person's own portrait (Wikipedia / Commons), cut out
+            from pipeline import assets as A
+            r = A.person_photo(text, GEN / f"beat{i}_fixperson")
+            if not r or not R.single_subject(GEN / r["src"], max_ratio=1.8):
+                notes.append(f"{t:.0f}s: no usable portrait of '{text}' - kept the old shot")
+                continue
+            for k in ("elements", "url", "highlight", "captured", "via", "motion", "srcB", "cut", "alt", "entry"):
+                sh.pop(k, None)
+            b = _beat_of(sh, script)
+            sh.update(type="cutout", src=f"gen/{r['src']}", name=b.get("person_name") or text, role=b.get("role", ""),
+                      source=r.get("source"))
+            notes.append(f"{t:.0f}s: real portrait of '{text}'")
         elif kind == "photo":
-            r = R.real_photo(text, "", GEN / f"beat{i}_fix", used=used_photos(edl, but=i))
+            said = " ".join(w["text"] for w in edl.get("words") or [] if sh["start"] <= w["start"] < sh["end"])
+            r = R.real_photo(text, "", GEN / f"beat{i}_fix", used=used_photos(edl, but=i), line=said)  # checked against the voice
             r = r if r and r.get("src") else None
             lg = None if r else R.logo(text, GEN / f"beat{i}_fixlogo")
             if lg:  # no usable photo: the organisation's logo beats keeping a wrong picture

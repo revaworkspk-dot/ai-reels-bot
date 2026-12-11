@@ -363,6 +363,7 @@
     "JAFZA": "Jebel Ali Free Zone",
     "DED": "Dubai Department of Economy and Tourism"
   },
+  "photo_check_rules": ["its main subject is a temple, church, mosque, shrine, altar, religious statue or idol, or a religious rite, procession or ceremony, or a ruin known mainly as one (the Temple of Artemis, a sanctuary) - this channel never shows religion on screen, whatever the search says (bible hard rule 2; Croesus reel, 11 Dec)"],
   "storyboard": true,
   "graphics": true
 }

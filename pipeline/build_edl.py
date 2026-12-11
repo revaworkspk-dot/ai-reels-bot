@@ -194,18 +194,39 @@ ACRONYMS = {"UAE", "DIFC", "ADGM", "AED", "USD", "VAT", "KYC", "AML", "UBO", "NO
             "MOHRE", "UK", "EU", "KSA", "IPO", "AI", "HR", "MOA", "POA", "TRN", "IBAN"}
 
 
-def hook_text(text: str) -> str:
+def proper_names(script: dict) -> set[str]:
+    """Words the script writes with a capital in the middle of a sentence (Kublai, Khan, Stockholm): names that must keep
+    their capital when an ALL CAPS headline becomes sentence case (Kublai Khan reel, 11 Dec: "Kublai khan's")."""
+    names: set[str] = set()
+    for t in [b.get("text") or "" for b in script.get("beats", [])] + [script.get("title") or "", script.get("topic") or ""]:
+        toks = (no_tags(t) if isinstance(t, str) else "").split()
+        for prev, w in zip(toks, toks[1:]):
+            m = re.match(r"^\W*([A-Z][a-z][\w'’-]*)", w)
+            if m and not re.search(r"[.!?:]\W*$", prev):
+                names.add(re.sub(r"['’]s$", "", m.group(1).rstrip("'’-")).lower())
+    return names
+
+
+def hook_text(text: str, names: set[str] | None = None) -> str:
     """The words of a text card. Dark looks (the AI channel): ALL CAPS, as always. Light looks (theme.mode 'light'): the
     renderer sets one sentence-case headline (owner, 11 Dec), so the writer's capitals are kept; a headline written in
-    ALL CAPS becomes sentence case, known acronyms staying up."""
+    ALL CAPS becomes sentence case, known acronyms and the script's proper names (`proper_names`) staying up."""
     t = no_tags(text)
     if (_LOOK.get("theme") or {}).get("mode") != "light":
         return t.upper()
     if t.upper() != t:
         return t
-    words = [w if re.sub(r"[^A-Z]", "", w) in ACRONYMS or any(c.isdigit() for c in w) else w.lower() for w in t.split()]
+    names = names or set()
+
+    def low(w: str) -> str:
+        if re.sub(r"[^A-Z]", "", w) in ACRONYMS or any(c.isdigit() for c in w):
+            return w
+        lw = w.lower()
+        core = re.sub(r"['’]s$", "", re.sub(r"^\W+|\W+$", "", lw))
+        return re.sub(r"[a-z]", lambda m: m.group(0).upper(), lw, count=1) if core in names else lw
+    words = [low(w) for w in t.split()]
     out = " ".join(words)
-    return re.sub(r"[a-z]", lambda m: m.group(0).upper(), out, count=1) if out and not words[0].isupper() else out
+    return re.sub(r"^([^A-Za-z]*)([a-z])", lambda m: m.group(1) + m.group(2).upper(), out) if out and not words[0].isupper() else out
 
 
 def same_kind(elements: list[dict]) -> list[dict]:
@@ -281,6 +302,7 @@ def graphic(b: dict, kind: str, beat_words: list, start: float) -> dict:
 def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_src: str, music_src: str) -> dict:
     words = strip_tags(words)
     emph = {norm(e) for e in script.get("emphasis_words", [])}
+    names = proper_names(script)
     edl_words = [{"text": w.text, "start": round(w.start, 3), "end": round(w.end, 3),
                   **({"emphasis": True} if norm(w.text) in emph else {})} for w in words]
     duration = round(words[-1].end + 0.6, 2)
@@ -302,7 +324,7 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
         kind = b["shot"]
         shot: dict = {"start": start, "end": end}
         if kind in ("hook",):
-            shot.update(type="hook", text=hook_text(b.get("headline") or b["text"]), hideCaptions=True,
+            shot.update(type="hook", text=hook_text(b.get("headline") or b["text"], names), hideCaptions=True,
                         motion="punchIn", **({"src": a["src"]} if a.get("src") else {}))
         elif kind == "ai_video" and a.get("src", "").endswith(".mp4"):
             shot.update(type="video", src=a["src"])
@@ -348,7 +370,7 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
         elif a.get("src"):
             shot.update(type="image", src=a["src"], motion=MOTIONS[mi % 3], alt=a.get("alt")); mi += 1
         else:  # last-resort: stat-less text hook so the reel never breaks
-            shot.update(type="hook", text=hook_text(b["text"])[:40], hideCaptions=True)
+            shot.update(type="hook", text=hook_text(b["text"], names)[:40], hideCaptions=True)
         if i > 0:
             twist = bool(TWIST.search(b["text"]))
             shot["transitionIn"] = TWIST_TRANSITION if twist else TRANSITIONS[ti % len(TRANSITIONS)]

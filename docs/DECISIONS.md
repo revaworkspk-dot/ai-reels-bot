@@ -1121,3 +1121,20 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     portrait now passes up to 1.8 x as wide as tall; the backdrop that run chose (a museum banknote under yellow light)
     was not bright, so the next try uses the site of Xanadu, Kublai's summer capital. The mistaken "new visuals" tap on the same reel (run
     48870787116) was cancelled during setup, before any picture was made.
+209. **No temples or rites in a Shortlist photo; names keep their capitals; reel 3 is Stockholms Banco** (owner,
+    2026-12-11, quiz after the Croesus reel was posted and the Kublai frame review). The Croesus reel went out with a
+    Temple of Artemis photo that the library had saved as "Sardis Lydian city walls" (ab44ba205106): the photo check
+    had no rule about religion. Now a channel can add refusals to the photo check (`profile.json` →
+    `photo_check_rules`); Shortlist refuses a photo whose main subject is a temple, church, mosque, shrine, altar,
+    religious statue, rite or ceremony (bible hard rule 2), library photos included; ab44ba205106 is banned. The
+    Kublai first frame read "Kublai khan's": an ALL CAPS headline became sentence case word by word. Now the words the
+    script writes with a capital mid-sentence (`build_edl.proper_names`) keep it, and a re-edit re-sets the title card.
+    `/fix` photo swaps now give the photo check the words spoken on that shot. Kublai's two portrait shots (3 s, 34 s)
+    had become AI pictures because the portrait's cut-out failed the group-shot test; a person shot now gets the same
+    1.8 x allowance as the cover, and the re-edit FIX takes `<s>=person:<name>` (the real portrait, free). A finished
+    reel can join a series with FIX `series=name:<SERIES>` (badge on the video and covers, free). Kublai (run 48873145076) is re-edited
+    with fixes at 3 / 10 / 25 / 34 s and keeps the UAE evening slot of Sat 12 Dec only once the owner approves the new
+    video. If it isn't approved in time, it moves to the next slot. The old run was taken off the queue. The "Money, a history" series badge is built for the
+    series' reels from Kublai on (Croesus was already posted). Reel 3: Stockholms Banco 1661 (Palmstruch, Europe's
+    first banknotes, collapse, the Riksbank), lesson "a note is a promise: ask who stands behind it"; the script is
+    written only after checking whether a likeness of Palmstruch survives.

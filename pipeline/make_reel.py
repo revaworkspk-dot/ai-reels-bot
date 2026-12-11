@@ -391,7 +391,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     res = page_shot(b, i, out, browser, script, used_photos)
                 elif kind == "person" and b.get("person_name"):
                     res = A.person_photo(b["person_name"], out)
-                    if res and not R.single_subject(GEN / res["src"]):
+                    if res and not R.single_subject(GEN / res["src"], max_ratio=1.8):  # their own portrait (decision 209)
                         res = None
                 elif kind == "versus" and b.get("person_name") and b.get("person_name_b"):
                     ra = A.person_photo(b["person_name"], GEN / f"beat{i}a")

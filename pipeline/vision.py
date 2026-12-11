@@ -58,6 +58,16 @@ PHOTO_SCHEMA = {
 }
 
 
+def _channel_photo_rules() -> list[str]:
+    """Extra refusals a channel adds to the photo check (profile.json -> photo_check_rules), e.g. Shortlist: no temples
+    or rites on screen (Croesus reel, 11 Dec: a Temple of Artemis photo passed as "Sardis city walls")."""
+    try:
+        from pipeline import profile
+        return [str(r) for r in profile.load().get("photo_check_rules") or []]
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def check_photo(path: Path, query: str, line: str = "") -> tuple[bool, str]:
     """(ok, what): is this real photo of `query`, or of somewhere/something else (Festival City or a Gulfood stand
     for 'Jafza')? Raises if the checker is unavailable - the caller decides."""
@@ -77,6 +87,7 @@ def check_photo(path: Path, query: str, line: str = "") -> tuple[bool, str]:
             "district, a construction site, a different tower, or an indoor scene does not count;\n"
             "- it shows an event (ribbon-cutting, groundbreaking, signing, handshake, panel, award) and the spoken line "
             "is not about that event.\n"
+            + "".join(f"- {r}\n" for r in _channel_photo_rules()) +
             "Otherwise ok=true: for a general place or thing ('Dubai skyline', 'a free zone office', 'a port'), a plausible "
             "photo passes. In 'what', say what is visible and any readable name.")
     out = run_agent("checker", task, PHOTO_SCHEMA, tools="Read", timeout=240, system=SYSTEM,
