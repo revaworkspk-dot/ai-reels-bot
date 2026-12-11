@@ -772,6 +772,19 @@
    "desk_id": 15,
    "entity": "shortlist",
    "ads_ok": false
+  },
+  {
+   "id": "e20600bbc726",
+   "kind": "image",
+   "path": "library/shared/image/e20600bbc726.png",
+   "text": "Bright Dubai advisory office in daylight, two Emirati and expatriate professionals at a desk reviewing a printed ownership diagram of boxes and lines, Dubai Marina towers visible through floor-to-ceiling window, realistic editorial photo, no text, no logos. A clearly different take from the earlier picture: a different moment with people going about their day | for: If another company owns yours, approval is the Land | shows: Emirati and expat reviewing ownership diagram, Dubai Marina window",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48735553476",
+   "used_in": [
+    "48735553476"
+   ]
   }
  ]
 }
