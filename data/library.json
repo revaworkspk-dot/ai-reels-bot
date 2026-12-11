@@ -62,7 +62,8 @@
     "48722008404",
     "48730150450",
     "48730191067",
-    "48730299882"
+    "48730299882",
+    "48856491999"
    ],
    "source": "dubailand.gov.ae",
    "img": "https://dubailand.gov.ae/media/e22hfs34/dld-picture.jpg"
@@ -1332,6 +1333,120 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 38.4
+  },
+  {
+   "id": "aa9249b51807",
+   "kind": "photo",
+   "path": "library/shared/photo/aa9249b51807.jpg",
+   "text": "Croeseid gold stater lion and bull coin museum",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48856491999",
+   "used_in": [
+    "48856491999"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Lydia_-_king_Kroisos_-_561-546_BC_-_gold_stater_-_foreparts_of_lion_and_bull_-_two_quadrata_incusa_-_M%C3%BCnchen_SMS.jpg"
+  },
+  {
+   "id": "6dc3d8e3aaf7",
+   "kind": "image",
+   "path": "library/shared/image/6dc3d8e3aaf7.png",
+   "text": "Medium-close editorial portrait of a Lydian king of the sixth century BC: a man of about forty with olive skin, dark wavy shoulder-length hair bound by a thin gold band, a short curled dark beard and calm dark eyes, wearing a long saffron wool robe with a woven purple border. He stands on a stone palace terrace above a green river plain. Vertical frame, his face in the upper third, robe filling the lower third. Soft daylight, 85mm lens, shallow focus, true-to-life colour. | for: He ruled Lydia, in today's western Turkey. | shows: Bearded man, gold headband, saffron robe, stone terrace above river plain",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48856491999",
+   "used_in": [
+    "48856491999"
+   ]
+  },
+  {
+   "id": "bc7d253bc13a",
+   "kind": "photo",
+   "path": "library/shared/photo/bc7d253bc13a.jpg",
+   "text": "Lydian electrum coin lion head British Museum",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48856491999",
+   "used_in": [
+    "48856491999"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/1/10/Lydia_-_650-560_BC_-_elektron_trite_-_head_of_lion_-_two_quadrata_incusa_-_M%C3%BCnchen_SMS.jpg"
+  },
+  {
+   "id": "5acf22ea8858",
+   "kind": "photo",
+   "path": "library/shared/photo/5acf22ea8858.jpg",
+   "text": "Croeseid silver siglos lion and bull Croesus coin",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48856491999",
+   "used_in": [
+    "48856491999"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Silver_croeseid_protomes_CdM.jpg?_=20080404175006"
+  },
+  {
+   "id": "a77fccfd81b7",
+   "kind": "image",
+   "path": "library/shared/image/a77fccfd81b7.png",
+   "text": "Medium scene in an ancient Lydian market street of the sixth century BC: a different man, a traveller in a dusty wool cloak, drops one small gold coin into the open palm of a different man, a seated cloth seller, bolts of dyed wool stacked behind them. Mud-brick walls and a stone-paved lane. Vertical frame, the two hands in the upper middle, paving in the lower third. Bright afternoon light, 35mm lens, true-to-life colour. | for:  That stamp let strangers accept coins without weighing the metal. | shows: Cloaked traveller hands gold coin to seated cloth seller, ancient market",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48856491999",
+   "used_in": [
+    "48856491999"
+   ]
+  },
+  {
+   "id": "fc0b75e4c199",
+   "kind": "image",
+   "path": "library/shared/image/fc0b75e4c199.png",
+   "text": "Wide shot of the same Lydian king as before, now older with grey in his beard and his gold band gone, standing alone at the edge of a high stone citadel wall, looking down over a broad green river plain and distant hills at dusk. Vertical frame, his small figure in the upper third, the rocky slope and plain filling the lower third. Low golden evening light, 35mm lens, deep focus, calm true-to-life colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Cyrus of Persia conquered Lydia, yet kept minting the same coins. | shows: King stands on a stone wall floating unsupported above the fields",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48856491999",
+   "used_in": [
+    "48856491999"
+   ]
+  },
+  {
+   "id": "4882f81cd2e4",
+   "kind": "photo",
+   "path": "library/shared/photo/4882f81cd2e4.jpg",
+   "text": "Sardis ancient Lydian city ruins walls acropolis Turkey",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48856491999",
+   "used_in": [
+    "48856491999"
+   ],
+   "source": "sardisexpedition.org",
+   "img": "https://collections.visualresources.princeton.edu/admin/media/collectiveaccess/images/2/2/7/50654_ca_object_representations_media_22773_large.jpg?width=400"
+  },
+  {
+   "id": "8d5b434c193c",
+   "kind": "photo",
+   "path": "library/shared/photo/8d5b434c193c.jpg",
+   "text": "Sardis ancient ruins, Turkey",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48856491999",
+   "used_in": [
+    "48856491999"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/3/34/Temple_of_Artemis_Sardis_Turkey4.jpg"
   }
  ],
  "banned": [
