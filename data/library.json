@@ -1178,6 +1178,24 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/7/78/Roman_Forum_HDR_Panorama.jpg"
+  },
+  {
+   "id": "lib-20",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-20.jpg",
+   "text": "Adgm building abu dhabi | adgm abu dhabi al maryah island uae skyscrapers glass towers financial district office buildings waterfront canopy business daytime blue sky cityscape | Four glass office towers of ADGM Square on Al Maryah Island, Abu Dhabi, linked by a large glass canopy over the entrance,",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-11",
+   "run": "48816182168",
+   "used_in": [],
+   "source": "",
+   "rights": "own",
+   "licence": "",
+   "page": "",
+   "desk_id": 20,
+   "entity": "shortlist",
+   "ads_ok": true
   }
  ]
 }
