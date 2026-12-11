@@ -841,3 +841,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     hanging from the top edge of every layout (it counts as text for the face check), the red hairline frame on the
     classical layouts, and the S. icon in the sign-off. All seven layouts keep their structure and the face rules.
     Ads already made are not changed. The old navy/gold logo files in `brand/shortlist/ads/` are no longer read.
+180. **Branch clean-up button** (owner, 2026-12-11, quiz: GitHub's delete button answered "Branch could not be
+    deleted" and Claude's sandbox cannot delete branches). Hand-started workflow `branch-cleanup.yml` deletes only
+    branches whose every commit is already on main; it never touches `main`, `africa-trade-connect` or
+    `mockup-assets`, and with "delete" unticked it only lists. The owner starts it; Claude does not.

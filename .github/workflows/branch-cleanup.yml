@@ -1,0 +1,38 @@
+name: Branch clean-up (merged leftovers)
+# Hand-started. Deletes only branches whose every commit is already on main (old Claude session branches).
+# Never touches main, africa-trade-connect or mockup-assets. With "delete" unticked it only lists.
+on:
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: 'Delete the fully merged branches (untick to only list them)'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Delete branches that are fully inside main
+        env:
+          DELETE: ${{ inputs.delete }}
+        run: |
+          git fetch --quiet origin '+refs/heads/*:refs/remotes/origin/*'
+          for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin); do
+            b="${ref#origin/}"
+            case "$b" in HEAD|main|africa-trade-connect|mockup-assets) continue ;; esac
+            if git merge-base --is-ancestor "$ref" origin/main; then
+              if [ "$DELETE" = "true" ]; then
+                git push origin --delete "$b" && echo "deleted: $b" >> "$GITHUB_STEP_SUMMARY" || echo "could NOT delete: $b" >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "would delete (fully in main): $b" >> "$GITHUB_STEP_SUMMARY"
+              fi
+            else
+              echo "kept (has commits not on main): $b" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
