@@ -718,6 +718,21 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Beach_@_Jumeirah_Beach_Residence_@_Dubai_Marina_(15664871700).jpg"
+  },
+  {
+   "id": "ac4446370e5b",
+   "kind": "photo",
+   "path": "library/shared/photo/ac4446370e5b.jpg",
+   "text": "Dubai Marina residential towers skyline",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48724420000",
+   "used_in": [
+    "48724420000"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
   }
  ]
 }
