@@ -109,8 +109,8 @@ SPLITTABLE = ("hook", "image", "photo")
 def split_long_shots(shots: list[dict], word_starts: list[float], look: dict | None = None) -> int:
     """Retention: no picture sits on screen too long. A channel sets look.json -> hook_seconds (the opening text card)
     and max_shot_seconds (any other picture). A longer shot is cut at the next word after the limit into a second
-    shot of the same picture with a different camera move (the hook's second half drops the text card and shows
-    captions). Unset = off (AI channel unchanged). Returns the number of cuts added."""
+    shot: its second picture when the media stage made one (`alt`, decision 182), else the same picture with a
+    different camera move (the hook's second half drops the text card and shows captions). Unset = off (AI channel unchanged). Returns the number of cuts added."""
     look = _LOOK if look is None else look
     hook_s, max_s = look.get("hook_seconds"), look.get("max_shot_seconds")
     if not hook_s and not max_s:
@@ -142,10 +142,15 @@ def split_long_shots(shots: list[dict], word_starts: list[float], look: dict | N
                 and sh["end"] - sh["start"] > limit + 1.2:
             cut = next((round(t - 0.05, 3) for t in word_starts if t - 0.05 >= sh["start"] + limit), None)
             if cut and sh["end"] - cut >= 1.2:
-                nxt = {k: v for k, v in sh.items() if k not in ("text", "hideCaptions", "entry", "transitionIn")}
+                nxt = {k: v for k, v in sh.items() if k not in ("text", "hideCaptions", "entry", "transitionIn", "alt")}
                 motion = sh.get("motion", "punchIn")
                 nxt.update(start=cut, transitionIn="zoom",
                            motion=[m for m in MOTIONS if m != motion][mi % 2])
+                if (alt := sh.get("alt")) and alt.get("src"):  # a second, different picture (decision 182), not a re-animation
+                    nxt["src"] = alt["src"]
+                    nxt.pop("source", None)
+                    if alt.get("source"):
+                        nxt["source"] = alt["source"]
                 if sh["type"] == "hook":
                     nxt["type"] = "image"
                 mi += 1
@@ -289,14 +294,14 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
             shot.update(type="website", src=a["src"], url=a.get("url"), captured=a.get("captured"), via=a.get("via"),
                         source=a.get("source"), **({"highlight": a["highlight"]} if a.get("highlight") else {}))
         elif kind == "photo" and a.get("src"):
-            shot.update(type="photo", src=a["src"], cut=a.get("cut", False), source=a.get("source"))
+            shot.update(type="photo", src=a["src"], cut=a.get("cut", False), source=a.get("source"), alt=a.get("alt"))
         elif kind == "broll" and a.get("src"):
             shot.update(type="video", src=a["src"], landscape=a.get("landscape", False), source=a.get("source"))
         elif kind == "collage" and a.get("elements"):
             shot.update(type="collage", elements=a["elements"])
             sfx.append({"at": round(start + 0.15, 3), "type": "whoosh", "volume": 0.5})
         elif a.get("src"):
-            shot.update(type="image", src=a["src"], motion=MOTIONS[mi % 3]); mi += 1
+            shot.update(type="image", src=a["src"], motion=MOTIONS[mi % 3], alt=a.get("alt")); mi += 1
         else:  # last-resort: stat-less text hook so the reel never breaks
             shot.update(type="hook", text=no_tags(b["text"]).upper()[:40], hideCaptions=True)
         if i > 0:
@@ -308,6 +313,8 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
         shots.append({k: v for k, v in shot.items() if v not in (None, "")})
 
     split_long_shots(shots, [w["start"] for w in edl_words], {**_LOOK, **st} if st else None)
+    for sh in shots:
+        sh.pop("alt", None)  # only the split reads it
     assign_entries(shots, script)
     return {
         "title": script["title"],

@@ -68,7 +68,7 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
   frame with bot-wall detection → Internet Archive → skip, license-checked Wikimedia/Openverse photos.
 - Covers A/B: real B&W cut-out + AI texture library + 2–4 huge words; first beat matches the cover.
 - Location tag only for a genuine place in the story. Posting slots: US prime / UK evening / PK evening.
-- Ask before spending ElevenLabs credits on tests; never retry a paid generation blindly.
+- **Quality before credits** (owner, 11 Dec, decision 182: "Economist-level quality matters"): no rule saves ElevenLabs credits at the cost of the reel. Every reel gets its own composed music (the library is only a fallback), a long shot gets a second picture instead of the same one re-animated, and Claude may spend on tests that improve quality without asking first. A paid call that fails is fixed before it is run again (a bug guard, not thrift).
 - Keys only in GitHub Secrets (never in chat). This session cannot read/write Secrets or Variables;
   non-secret settings live in `channels/<id>/profile.json` so Claude can change them.
 

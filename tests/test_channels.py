@@ -518,3 +518,34 @@ def test_ai_opening_card_is_cut_at_2_4_seconds():
     assert build_edl.split_long_shots(shots, [i * 0.5 for i in range(24)], look) == 1
     assert shots[0]["end"] == 2.45 and shots[1]["type"] == "image" and shots[1]["src"] == "gen/beat0.jpg" and "text" not in shots[1]
     assert shots[2]["end"] == 12.0 and len(shots) == 3  # later pictures are not split on this channel
+
+
+def test_long_shot_gets_a_second_picture_not_a_reanimation():
+    """Owner, 11 Dec (decision 182): 'slides that don't change just get a re-animation entry'."""
+    from pipeline import build_edl
+    look = {"hook_seconds": 2.6, "max_shot_seconds": 4.0}
+    starts = [i * 0.5 for i in range(40)]
+    shots = [{"type": "photo", "src": "gen/beat1.jpg", "cut": False, "source": "A", "start": 0.0, "end": 7.0,
+              "alt": {"src": "gen/beat1_alt.jpg", "source": "B"}},
+             {"type": "image", "src": "gen/beat2.png", "motion": "pan", "start": 7.0, "end": 14.0, "alt": {"src": "gen/beat2_alt.png"}},
+             {"type": "image", "src": "gen/beat3.png", "motion": "pan", "start": 14.0, "end": 20.0}]
+    assert build_edl.split_long_shots(shots, starts, look) == 3
+    assert [s["src"] for s in shots] == ["gen/beat1.jpg", "gen/beat1_alt.jpg", "gen/beat2.png", "gen/beat2_alt.png",
+                                          "gen/beat3.png", "gen/beat3.png"]  # no second picture: the old camera-move cut
+    assert shots[1]["source"] == "B" and "source" not in shots[3] and "alt" not in shots[1]
+
+
+def test_every_reel_composes_its_own_music(monkeypatch, tmp_path):
+    """Owner, 11 Dec: 'we are repeating music' - a library track is only the fallback when composing fails."""
+    from pipeline import make_reel as mr
+    src = (ROOT / "pipeline" / "make_reel.py").read_text()
+    body = src[src.index("def voice_stage"):src.index("def load_voice")]
+    assert body.index("sound.make_music(") < body.index("shared_music(script")
+    claude = (ROOT / "CLAUDE.md").read_text()
+    assert "Quality before credits" in claude and "Ask before spending ElevenLabs credits" not in claude
+    monkeypatch.setattr(mr, "PROFILE", {**mr.PROFILE, "look": {"max_shot_seconds": 4.0}})
+    from pipeline.elevenlabs_client import TimedWord
+    script = {"beats": [{"text": "one two", "shot": "hook"}, {"text": "three four five six", "shot": "image"}, {"text": "seven", "shot": "image"}]}
+    t = [0.0, 0.5, 1.0, 3.0, 5.0, 6.5, 7.0]
+    words = [TimedWord(text=w, start=s, end=s + 0.3) for w, s in zip("one two three four five six seven".split(), t)]
+    assert mr.long_beats(script, words) == {1}  # 1.0 -> 7.0 s is over 4.0 + 1.2; the first beat is the cover's job

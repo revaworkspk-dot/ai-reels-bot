@@ -855,3 +855,15 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     beat over 6 words. AI channel: `hook_seconds` 2.4 - the opening cover card cuts to the first beat's own picture
     (as on Shortlist since decision 88; other AI shots are not split). Also fixed: a Critic revision dropped
     `caption_style`, so most reels fell back to "block" captions. AI test snapshot re-captured on purpose.
+182. **Quality before credits; no repeated music; no re-animated slides** (owner, 2026-12-11: "we are repeating music
+    and there are slides that don't change, just get a re-animation entry ... remove any rules on being conservative
+    on credit spends, the Economist level quality matters"). (a) Every reel composes its own music, matched to its
+    emotion and timed to its twist; the shared music library is only the fallback when composing fails (it used to be
+    taken first to save credits - three Shortlist reels in a row opened on the same track). Redo voice still keeps
+    the same reel's music. (b) A shot that is cut in two because it runs long (decision 88) now shows a second,
+    different picture in its second half: another real photo for a photo shot, a new AI picture (another angle or a
+    closer detail, ~330 credits) for an AI shot; only if neither is found does the old camera-move cut remain.
+    Channels with `max_shot_seconds` (Shortlist); the AI channel is unchanged. (c) The rules "ask before spending
+    ElevenLabs credits on tests" (decision 12) and "reels and tests keep the old rule" (decision 153) are withdrawn:
+    credits may be spent wherever the result is better. A failing paid call is still fixed before it is run again.
+    Unchanged on purpose: real photos and Claude-checked AI pictures may still come from the library (decisions 119, 137).

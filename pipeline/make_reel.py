@@ -211,7 +211,7 @@ def reuse_music(music_run: str, new_len: float) -> tuple[bool, str]:
 
 def shared_music(script: dict, need: float) -> tuple[Path | None, str]:
     """A track any channel already composed for the same emotion + genre and about this length (owner: share composed
-    music between channels). Saves the composition credits; the drop won't be timed to this reel's twist."""
+    music between channels). Fallback only, when composing fails (decision 182); its drop isn't timed to this reel's twist."""
     energy, genre = sound.profile_for(script), (script.get("audio") or {}).get("genre", "")
     for rec in SL.find("music", f"{energy} {genre}", limit=5, energy=energy):
         if not need or not (need * 0.9 <= float(rec.get("secs") or 0) <= need * 1.6):
@@ -221,7 +221,7 @@ def shared_music(script: dict, need: float) -> tuple[Path | None, str]:
             p.replace(GEN / "music.mp3")
             sound.even_out(GEN / "music.mp3")
             SL.mark_used(rec)
-            return GEN / "music.mp3", f"reused a {energy} {genre} track from the shared library (free; first made for a {rec['channel']} reel)"
+            return GEN / "music.mp3", f"composing failed - used a {energy} {genre} track from the shared library (first made for a {rec['channel']} reel)"
     return None, ""
 
 
@@ -244,14 +244,17 @@ def voice_stage(script: dict, style: str = "default", music_run: str = "", prev_
     if kept:
         music = GEN / "music.mp3"
     else:
-        music, note2 = shared_music(script, words[-1].end if words else 0)
-        if music is None:
-            music, mcost = sound.make_music(el, script, words, GEN / "music.mp3")
-            spent += mcost
-            if music:
-                energy, genre = sound.profile_for(script), (script.get("audio") or {}).get("genre", "")
-                SL.add("music", music, f"{energy} {genre} | {script.get('title', '')}", energy=energy, genre=genre,
-                       secs=round(mcost / sound.COST["music_per_s"], 1))
+        # every reel gets its own music, composed to its emotion and timed to its twist (decisions 29, 182: reels
+        # sounded alike when a library track was taken first). The library is only the fallback if composing fails.
+        music, mcost = sound.make_music(el, script, words, GEN / "music.mp3")
+        spent += mcost
+        note2 = ""
+        if music:
+            energy, genre = sound.profile_for(script), (script.get("audio") or {}).get("genre", "")
+            SL.add("music", music, f"{energy} {genre} | {script.get('title', '')}", energy=energy, genre=genre,
+                   secs=round(mcost / sound.COST["music_per_s"], 1))
+        else:
+            music, note2 = shared_music(script, words[-1].end if words else 0)
         note = note or note2
     if note:
         print(f"music: {note}")
@@ -312,6 +315,38 @@ def page_shot(b: dict, i: int, out: Path, browser, script: dict, used_photos: se
     return None
 
 
+def long_beats(script: dict, words: list) -> set[int]:
+    """Beats (after the first) whose picture will be cut in two by build_edl.split_long_shots: they get a second,
+    different picture instead of the same one with a new camera move (owner, 11 Dec, decision 182)."""
+    from pipeline import build_edl
+    max_s = {**PROFILE["look"], **build_edl.edit_style(script)}.get("max_shot_seconds")
+    if not max_s or not words:
+        return set()
+    starts = sound._beat_starts(script, sound.strip_tags(words))
+    ends = starts[1:] + [words[-1].end]
+    return {i for i, (s, e) in enumerate(zip(starts, ends)) if i > 0 and e - s > max_s + 1.2}
+
+
+ALT_VIEW = (" A clearly different picture of the same story moment than a wide establishing view: a closer detail or "
+            "another angle, same place and the same people.")
+
+
+def second_picture(b: dict, i: int, res: dict, el, used_photos, reel_refs, dark: bool) -> tuple[dict | None, int]:
+    """(picture, credits) for the second half of a long shot: another real photo for a photo shot, a new AI picture
+    for an AI shot. None = nothing better found (the cut then shows the first picture with another camera move)."""
+    out, line = GEN / f"beat{i}_alt", se.TAG.sub("", b.get("text", ""))
+    if b["shot"] == "photo" and not res.get("cut"):
+        r = R.real_photo(b.get("query") or line, b.get("domain", ""), out, cut=False, used=used_photos, line=line)
+        return ({"src": f"gen/{r['src']}", "source": r.get("source")}, 0) if r and r.get("src") else (None, 0)
+    if b["shot"] == "image" and str(res.get("src", "")).endswith((".png", ".jpg", ".jpeg", ".webp")):
+        prompt = (b.get("visual_prompt") or f"cinematic visual metaphor for: {line}") + ALT_VIEW
+        rf, more = reel_refs.for_shot(prompt, line, GEN) if PROFILE.get("image_refs") else ([], "")
+        r = A.ai_image(el, prompt + more, out, dark=dark, line=line, reuse=False, refs=rf)
+        cost = r.pop("credits", COST["image"])
+        return ({"src": f"gen/{r['src']}"}, cost) if r.get("src") else (None, cost)
+    return None, 0
+
+
 def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     el = ElevenLabs()
     GEN.mkdir(parents=True, exist_ok=True)
@@ -327,6 +362,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
 
     assets: dict[int, dict] = {}
     used_photos = R.ReelPhotos()  # photos in this reel: a photo may return later, never on two shots in a row
+    long = long_beats(script, words)
     from pipeline import refs as RF
     reel_refs = RF.Reel()  # decision 172: one person all reel, real places from the Library, documents as photos
     from playwright.sync_api import sync_playwright
@@ -409,6 +445,15 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
             except Exception as e:  # noqa: BLE001 - never let one asset kill the reel
                 print(f"beat {i} asset failed: {e}")
                 res = None
+            if res and i in long:
+                try:
+                    alt, cost = second_picture(b, i, res, el, used_photos, reel_refs, sound.profile_for(script) in sound.DARK)
+                    spent += cost
+                    if alt:
+                        res["alt"] = alt
+                        print(f"beat {i}: long shot - a second picture for its second half ({alt['src']})")
+                except Exception as e:  # noqa: BLE001 - the reel still works with one picture
+                    print(f"beat {i} second picture failed: {e}")
             if res:
                 for k in ("src", "srcB"):
                     if res.get(k):
