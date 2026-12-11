@@ -1447,6 +1447,21 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/3/34/Temple_of_Artemis_Sardis_Turkey4.jpg"
+  },
+  {
+   "id": "ab44ba205106",
+   "kind": "photo",
+   "path": "library/shared/photo/ab44ba205106.jpg",
+   "text": "Sardis Lydian city walls fortification ruins",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48862208750",
+   "used_in": [
+    "48862208750"
+   ],
+   "source": "sardisexpedition.org",
+   "img": "https://collections.visualresources.princeton.edu/admin/media/collectiveaccess/images/2/3/0/56050_ca_object_representations_media_23077_large.jpg?height=2000&width=2000"
   }
  ],
  "banned": [
