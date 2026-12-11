@@ -1313,6 +1313,24 @@
    "desk_id": 21,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "lib-22",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-22.jpg",
+   "text": "Abudhabi global markets | abu dhabi adgm abu dhabi global market al maryah island uae skyscrapers glass towers office buildings financial district waterfront reflection water modern architecture daytime skyline | Four glass office towers joined by a central podium building, reflected in still water.",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-11",
+   "run": "48827720193",
+   "used_in": [],
+   "source": "",
+   "rights": "own",
+   "licence": "",
+   "page": "",
+   "desk_id": 22,
+   "entity": "shortlist",
+   "ads_ok": true
   }
  ],
  "banned": [
