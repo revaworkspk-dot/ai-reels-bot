@@ -746,10 +746,20 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Remove) / Done in the last 30 days, each row with format, stage and company. **Get ideas** asks the reels bot for topics
     or the AI for post ideas (the old Find topics and New post). Write a post myself and Plan a week stay under Ideas; the
     Calendar, reel pages and post pages are unchanged.
-151. **Document graphics look like the real paper, with placeholders** (owner, 2026-12-11: "why is the NOC and the set-up
+170. **Document graphics look like the real paper, with placeholders** (owner, 2026-12-11: "why is the NOC and the set-up
     image such a basic looking contract, why can't it look more like an actual one with placeholder information"). Supersedes
     the "no fake text" part of decision 97 for drawn documents only (AI pictures still never draw documents, decision 83):
     code-drawn text is sharp, so the page now shows a letterhead (issuer from `seal`, a generic emblem - no real government
     logo), Ref and Date, the paper's name, its wording, 2-4 fields, a signature and the seal. Every name, number and date is a
     highlighted [placeholder] and a faint SPECIMEN mark sits under the text, so it reads as an example, never a real person's
     paper. The writer may give `doc_body` and `doc_fields`; otherwise a template by kind fills them.
+171. **Each UAE paper drawn with its own look** (owner, 2026-12-11: "reference actual documents online and create similar
+    mock-ups ... how will anyone learn which document is which"; asked for near-identical copies, quiz option C). Claude
+    declined exact copies (a replica with real emblems is a forgery template) and the owner chose to go ahead with the closest
+    safe version for every paper: title deed, NOC, trade licence, MOA, Emirates ID, residence visa, Ejari tenancy contract,
+    plus a generic certificate (`render/src/components/Documents.tsx`). Each has the real paper's shape, colours, layout and
+    Arabic + English side by side (Noto Naskh / Noto Sans Arabic, SIL OFL), photo box, chip, QR and barcode as the real one has.
+    Owner's data rule: no 00000 and no "[Name]" - every person is the Arabic John Doe **Fulan Al Fulani / فلان الفلاني**,
+    companies are "Al Fulan ...", and numbers are in the real format (784-YYYY-NNNNNNN-N, 201/YYYY/N/NNNNNN, plot NNN-NNNN, ...)
+    but drawn at random for every reel (seed: reel run + shot). Kept: no real emblem or logo (a plain rosette instead) and a
+    SPECIMEN mark on every paper. The writer may set `doc_kind`; otherwise it is read from `doc_title`.

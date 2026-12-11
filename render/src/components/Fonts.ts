@@ -35,3 +35,10 @@ loadFont({family: 'Source Sans 3', url: staticFile('fonts/source-sans-3-latin-40
 loadFont({family: 'Source Sans 3', url: staticFile('fonts/source-sans-3-latin-600-normal.woff2'), weight: '500'});
 loadFont({family: 'Source Sans 3', url: staticFile('fonts/source-sans-3-latin-600-normal.woff2'), weight: '600'});
 for (const weight of ['700', '800', '900']) loadFont({family: 'Source Sans 3', url: staticFile('fonts/source-sans-3-latin-700-normal.woff2'), weight});
+// Arabic for the document graphics (UAE papers are printed in Arabic and English side by side). Noto, SIL OFL.
+for (const weight of ['400', '700'] as const) {
+  loadFont({family: 'Noto Naskh Arabic', url: staticFile(`fonts/noto-naskh-arabic-arabic-${weight}-normal.woff2`), weight});
+  loadFont({family: 'Noto Sans Arabic', url: staticFile(`fonts/noto-sans-arabic-arabic-${weight}-normal.woff2`), weight});
+}
+export const ARABIC_FONT = "'Noto Naskh Arabic', serif";
+export const ARABIC_SANS = "'Noto Sans Arabic', sans-serif";

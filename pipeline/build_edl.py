@@ -1,6 +1,7 @@
 """Deterministic 'Editor': script beats + real word timings + assets -> Edit Decision List for Remotion."""
 from __future__ import annotations
 
+import os
 import re
 
 from pipeline import profile
@@ -198,7 +199,9 @@ def graphic(b: dict, kind: str, beat_words: list, start: float) -> dict:
         g.update(docTitle=b.get("doc_title") or "Approval", **({"stamp": b["stamp"]} if b.get("stamp") else {}),
                  **({"seal": b["seal"]} if b.get("seal") else {}),
                  **({"docBody": str(b["doc_body"])[:260]} if b.get("doc_body") else {}),
-                 **({"docFields": [str(x)[:60] for x in b["doc_fields"][:4]]} if b.get("doc_fields") else {}))
+                 **({"docFields": [str(x)[:60] for x in b["doc_fields"][:4]]} if b.get("doc_fields") else {}),
+                 **({"docKind": b["doc_kind"]} if b.get("doc_kind") else {}),
+                 docSeed=os.environ.get("GITHUB_RUN_ID", "local"))  # new placeholder numbers in every reel (decision 171)
         g["reveal"] = reveal_times([b.get("stamp") or g["docTitle"]], beat_words, start)
     return g
 
