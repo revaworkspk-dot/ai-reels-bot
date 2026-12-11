@@ -233,12 +233,12 @@ export const DocumentShot: React.FC<P> = ({shot, theme}) => {
   ) : null;
   if (shot.deskSrc) { // decision 173: the paper lies on a real desk photo, seen from above at a slight angle, with its shadow
     // the paper ends above the caption band, so the caption strip never hides its signature line (frame review, 11 Dec)
-    const card = kind === 'emirates_id', headed = !!(shot.kicker || shot.title), k = card ? 0.98 : headed ? 0.8 : 0.86, drift = interpolate(f, [0, 6 * fps], [1.06, 1.0], clamp);
+    const card = kind === 'emirates_id', headed = !!(shot.kicker || shot.title), k = card ? 0.98 : headed ? 0.76 : 0.86, drift = interpolate(f, [0, 6 * fps], [1.06, 1.0], clamp);
     return (
       <AbsoluteFill>
         <Img src={staticFile(shot.deskSrc)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${drift})`}} />
         <AbsoluteFill style={{background: 'linear-gradient(180deg, #0000 55%, #0003 100%)'}} />
-        <div style={{position: 'absolute', left: '50%', top: card ? 900 : headed ? 960 : 900, width: lay.w * k, height: lay.h * k, perspective: 2200,
+        <div style={{position: 'absolute', left: '50%', top: card ? 900 : headed ? 1000 : 900, width: lay.w * k, height: lay.h * k, perspective: 2200,
           transform: `translate(-50%,-50%) translateY(${(1 - enter) * 900}px)`}}>
           <div style={{width: lay.w * k, height: lay.h * k, position: 'relative', transformStyle: 'preserve-3d',
             transform: `rotateX(${card ? 14 : 18}deg) rotateZ(${-4 + (1 - enter) * 10}deg)`,
@@ -250,10 +250,11 @@ export const DocumentShot: React.FC<P> = ({shot, theme}) => {
             <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(115deg, #fff3 0%, #fff0 40%, #0000 70%, #0002 100%)', borderRadius: card ? 30 : 3}} />
           </div>
         </div>
-        {shot.kicker || shot.title ? (
-          <div style={{position: 'absolute', left: 60, right: 60, top: 150, background: isLight(theme) ? '#FFFFFFEE' : '#000000B0', padding: '34px 44px 10px',
-            borderRadius: 6, boxShadow: '0 20px 60px #0004', opacity: enter}}>
-            <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
+        {headed ? ( // a compact heading panel that ends above the paper's letterhead (frame review, 11 Dec)
+          <div style={{position: 'absolute', left: 60, right: 60, top: 140, background: isLight(theme) ? '#FFFFFF' : '#000000B0', padding: '30px 40px 34px',
+            borderTop: isLight(theme) ? `8px solid ${theme.primary}` : 'none', opacity: enter}}>
+            {shot.kicker ? <div style={{font: `700 30px ${BODY_FONT}`, letterSpacing: 5, color: isLight(theme) ? theme.primary : theme.accent, textTransform: 'uppercase', marginBottom: 12}}>{shot.kicker}</div> : null}
+            {shot.title ? <div style={{font: `${isLight(theme) ? 600 : 700} 70px ${DISPLAY_FONT}`, lineHeight: 1.1, color: isLight(theme) ? ink(theme) : theme.secondary, textWrap: 'balance'} as React.CSSProperties}>{shot.title}</div> : null}
           </div>
         ) : null}
       </AbsoluteFill>

@@ -959,3 +959,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     top edge of the capture never slices a line of text - it moves just above the heading it would cut (or just below
     it), keeping the highlighted phrase inside (`real_assets.clean_top`). Left as is, on purpose: the checker's note
     that a drawn court certificate "looks like a fake official document" (owner did not pick it; decisions 170-171).
+196. **Government documents: as real as is safe, so people learn the actual paper** (owner, 2026-12-11: "only for
+    government documents make them look ultra real so people can learn what actual documents [are needed] for the
+    processes"; quiz: redraw from real samples, SPECIMEN small and faint in a corner). Done now: the SPECIMEN mark is a
+    small faint word in the bottom-left corner of every drawn paper (was a large diagonal across the page; changes
+    that part of decisions 170-171); a second person on a paper (guardian, witness, spouse, landlord ...) is "Fulana Al
+    Fulani", not the first person again; on a desk shot with a heading, the heading panel is compact and ends above
+    the paper's letterhead. Unchanged limits: no real state emblem or authority logo (a neutral crest in its place),
+    placeholder people and random real-format numbers, and no AI-generated document pictures (ElevenLabs moderation
+    blocked them, decision 172; the filter is not worked around). STILL TO DO: the redraw of each government paper
+    against real samples - this session could not open the official sample pages (network), waiting for the owner.

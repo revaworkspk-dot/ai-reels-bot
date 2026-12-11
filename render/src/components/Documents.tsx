@@ -50,8 +50,12 @@ export const makeData = (shot: Shot) => {
 
 /** Fills [placeholders] the writer or a template left: people -> Fulan Al Fulani, companies -> Al Fulan Holding Ltd,
  *  dates -> a date, anything with digits -> a random number of the same length, other words stay as words. */
-export const fill = (text: string, d: DocData): string => String(text || '').replace(/\[([^\]]*)\]/g, (_, inner: string) => {
+export const fill = (text: string, d: DocData): string => String(text || '').replace(/\[([^\]]*)\]/g, (_, inner: string, at: number, all: string) => {
   const t = inner.trim(), low = t.toLowerCase();
+  // a second person on the same paper (guardian, witness, spouse ...) is not the first one again (frame review, 11 Dec:
+  // "the same name as both Testator and Guardian")
+  const second = /(guardian|witness|beneficiar|executor|spouse|heir|second party|lessor|landlord|seller)[^,;\[]*$/i.test(all.slice(0, at)) || /guardian|witness|spouse|second/.test(low);
+  if (second && /name|person|guardian|witness|spouse|party/.test(low)) return d.name2;
   if (/dd\/mm|date/.test(low)) return d.issued;
   if (/^(company|company name|trade name|developer|sponsor)$/.test(low)) return d.company;
   if (/^(name|full name|owner|owner name|party a|applicant|person|tenant|manager|partner)$/.test(low)) return d.name;
@@ -93,9 +97,11 @@ const Photo: React.FC<{w: number; h: number; tint?: string}> = ({w, h, tint = '#
     <circle cx={30} cy={28} r={12} fill="#8C949F" /><path d="M6 75c2-17 12-24 24-24s22 7 24 24z" fill="#8C949F" />
   </svg>
 );
-const Specimen: React.FC<{size?: number; color?: string; angle?: number}> = ({size = 120, color = '#C8001E1C', angle = -28}) => (
-  <div style={{position: 'absolute', left: '50%', top: '50%', transform: `translate(-50%,-50%) rotate(${angle}deg)`, font: `800 ${size}px 'Source Sans 3', sans-serif`,
-    letterSpacing: size / 7, color, whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 5}}>SPECIMEN</div>
+// Small and faint in the bottom-left corner (owner, 11 Dec, decision 196): the paper can still never pass as a real one,
+// but the mark no longer dominates the page. The old props are accepted and ignored.
+const Specimen: React.FC<{size?: number; color?: string; angle?: number}> = () => (
+  <div style={{position: 'absolute', left: 20, bottom: 8, font: "700 17px 'Source Sans 3', sans-serif", letterSpacing: 4, color: '#C8001E70',
+    whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 5}}>SPECIMEN</div>
 );
 /** English label left, Arabic label right, the value between: how UAE forms print a field. */
 const Bi: React.FC<{en: string; ar: string; v: React.ReactNode; size?: number; line?: string; vAr?: string}> = ({en, ar, v, vAr, size = 21, line = '#00000022'}) => (
@@ -422,7 +428,7 @@ const Certificate: React.FC<DP & {name: string; body: string; fields: string[]}>
     <p style={{margin: '0 0 18px'}}>{fill(body, d)}</p>
     <div style={{border: '1px solid #C9B98F'}}>{fields.map((f, k) => { const [l, ...v] = f.split(':');
       return <div key={k} style={{display: 'flex', padding: '9px 16px', borderTop: k ? '1px solid #C9B98F88' : 'none'}}><div style={{width: 260, color: '#55606F'}}>{l}</div>
-        <b>{fill((v.join(':') || '').trim(), d)}</b></div>; })}</div>
+        <b>{fill(`${l}: ${(v.join(':') || '').trim()}`, d).slice(`${l}: `.length)}</b></div>; })}</div>
     <div style={{position: 'absolute', left: 54, bottom: 60}}><Sig p={sign} /><div style={{fontSize: 17, borderTop: '1px solid #1B2433'}}>Authorised signatory · المفوض بالتوقيع</div></div>
     <Seal text={shot.seal || 'Issuing Authority'} color="#B8913F" style={{right: 60, bottom: 50}} size={160} />
     <Specimen />
