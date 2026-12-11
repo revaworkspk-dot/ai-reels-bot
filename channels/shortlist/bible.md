@@ -133,7 +133,8 @@ never two in a row. They don't count as real-world shots, so the at-least-half-r
   rows, ≤5 words each)}; `pick` = the side the line recommends, else "none". Only facts that are in the sources.
 - `document`: a named paper that matters (an approval, a licence, a contract). `doc_title` (1-2 words), `stamp` (the
   word said when it lands, e.g. "Approved"), `seal` (the issuer, e.g. "FSRA ADGM"), `headline`, `kicker`. The page
-  shows no fake text.
+  looks like the real paper (letterhead, reference, wording, fields, signature, seal) with every name and number as a
+  [placeholder]; optional `doc_body` (one sentence in the paper's own wording) and `doc_fields` (2-4 "Label: [placeholder]").
 A single striking number stays a `stat`.
 
 ## Look: Swiss editorial (light)

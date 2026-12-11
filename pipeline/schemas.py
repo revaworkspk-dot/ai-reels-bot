@@ -89,6 +89,8 @@ if _P.get("graphics"):  # designed graphics drawn in code (free) - channels opt 
         "doc_title": {"type": "string", "description": "document: the paper's name, 1-2 words, e.g. 'Approval', 'Trade licence'"},
         "stamp": {"type": "string", "description": "document: stamp word that lands when it is said, e.g. 'Approved'"},
         "seal": {"type": "string", "description": "document: issuer on the round seal, e.g. 'FSRA ADGM'"},
+        "doc_body": {"type": "string", "description": "document: optional, the paper's one-sentence wording as a real one reads, every name or number as a [placeholder], e.g. 'This is to certify that [Company Name] Ltd ...'"},
+        "doc_fields": {"type": "array", "maxItems": 4, "items": {"type": "string"}, "description": "document: optional, 2-4 'Label: [placeholder]' lines the real paper shows, e.g. 'Licence No.: [000000]'"},
     })
 
 SCRIPT = {

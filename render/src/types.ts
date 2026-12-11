@@ -18,7 +18,7 @@ export type Shot = {
   // designed graphics (components/Graphics.tsx): heading, items/steps/columns/document, reveal = seconds from shot start
   kicker?: string; title?: string; items?: string[]; steps?: {title: string; sub?: string}[];
   left?: {title: string; rows: string[]}; right?: {title: string; rows: string[]}; pick?: 'left' | 'right' | 'none';
-  docTitle?: string; stamp?: string; seal?: string; reveal?: number[];
+  docTitle?: string; stamp?: string; seal?: string; docBody?: string; docFields?: string[]; reveal?: number[];
   offset?: number; // graphics: seconds already played (the 2nd half of a split shot continues the animation)
   start: number;
   end: number;

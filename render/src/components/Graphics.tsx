@@ -159,33 +159,121 @@ export const CompareShot: React.FC<P> = ({shot, theme}) => {
   );
 };
 
-/** A clean paper document (no fake text - grey lines) with an optional stamp that lands on its word. */
+/** A realistic paper document (owner, 11 Dec: "look like an actual one, with placeholder information"): letterhead with
+ *  the issuer, reference and date, a title, a short body and fields in the paper's own wording, a signature and a seal.
+ *  Every personal or company detail is a placeholder in [brackets] and the page carries a faint SPECIMEN mark, so it reads
+ *  as an example, never as a real person's paper. The stamp lands on its spoken word. Text: shot.docBody / docFields
+ *  from the writer, else a template picked from the title (NOC, company set-up, licence, contract, title deed, visa). */
+type DocText = {name: string; body: string; fields: string[]; ref: string; to?: string};
+const DOC_TEMPLATES: Array<[RegExp, DocText]> = [
+  [/objection|\bnoc\b/i, {name: 'No Objection Certificate', ref: 'NOC', to: 'To: [Authority name]',
+    body: 'This is to certify that we have no objection to [Company Name] registering the property described below in its own name, subject to the laws in force.',
+    fields: ['Company: [Company Name] Ltd', 'Registration No.: [000000]', 'Property: [Unit 0000, Building name]', 'Valid until: [DD/MM/YYYY]']}],
+  [/title deed|deed|ownership|freehold/i, {name: 'Title Deed', ref: 'TD',
+    body: 'This certifies that the property described below is registered in the name of the owner shown, with all rights attached to it.',
+    fields: ['Owner: [Owner Name]', 'Property type: [Apartment]', 'Plot / Unit: [0000 / 000]', 'Area: [000.00] sq m']}],
+  [/contract|agreement|lease|tenancy|spa\b|sale/i, {name: 'Agreement', ref: 'AGR',
+    body: 'This Agreement is made on [DD/MM/YYYY] between [Party A], the first party, and [Party B], the second party, on the terms set out below.',
+    fields: ['First party: [Party A]', 'Second party: [Party B]', 'Value: AED [000,000]', 'Term: [00] months']}],
+  [/visa|residen|emirates id|permit/i, {name: 'Residence Permit', ref: 'RES',
+    body: 'This is to confirm that the person named below holds a valid residence permit, sponsored by the entity shown.',
+    fields: ['Name: [Full Name]', 'Sponsor: [Company Name] Ltd', 'File No.: [000/0000/0/000000]', 'Expiry: [DD/MM/YYYY]']}],
+  [/licen[cs]e|trade/i, {name: 'Trade Licence', ref: 'TL',
+    body: 'The company named below is licensed to carry out the activities listed, at the registered address, until the expiry date.',
+    fields: ['Company: [Company Name] FZ-LLC', 'Licence No.: [000000]', 'Activity: [Activity]', 'Expiry: [DD/MM/YYYY]']}],
+  [/set ?up|holding|incorporat|company|registration|certificate/i, {name: 'Certificate of Incorporation', ref: 'INC',
+    body: 'This is to certify that [Company Name] Ltd is incorporated and registered as a company under the regulations of this authority.',
+    fields: ['Company No.: [000000]', 'Type: [Holding company]', 'Registered office: [Address]', 'Date of incorporation: [DD/MM/YYYY]']}],
+];
+const docText = (shot: Shot): DocText => {
+  const t = DOC_TEMPLATES.find(([re]) => re.test(`${shot.docTitle ?? ''} ${shot.title ?? ''} ${shot.kicker ?? ''}`))?.[1]
+    ?? {name: 'Certificate', ref: 'REF', body: 'This is to certify that the details below have been checked and recorded by this office on the date shown.',
+      fields: ['Name: [Company Name] Ltd', 'Reference: [000000]', 'Issued to: [Applicant]', 'Date: [DD/MM/YYYY]']};
+  return {...t, body: shot.docBody || t.body, fields: shot.docFields?.length ? shot.docFields.slice(0, 4) : t.fields};
+};
+/** The heading on the paper: the writer's doc_title when it names a paper ("Trade licence"), else the template's own name
+ *  ("Holding company" -> Certificate of Incorporation), so the page always looks like a real document. */
+const PAPER = /certificate|letter|licen[cs]e|deed|agreement|contract|permit|visa|\bnoc\b|objection|approval|registration|statement|invoice|memorandum|articles|power of attorney|card|form/i;
+const docName = (shot: Shot, d: DocText) => (shot.docTitle && PAPER.test(shot.docTitle) ? shot.docTitle : d.name);
+/** Text with [placeholders] shown as pale highlighted blanks, the way a sample form looks. */
+const Filled: React.FC<{text: string; mark: string}> = ({text, mark}) => (
+  <>{text.split(/(\[[^\]]*\])/).map((part, k) => /^\[.*\]$/.test(part)
+    ? <span key={k} style={{background: mark, borderRadius: 4, padding: '0 6px', fontWeight: 600}}>{part.slice(1, -1)}</span>
+    : <React.Fragment key={k}>{part}</React.Fragment>)}</>
+);
+
 export const DocumentShot: React.FC<P> = ({shot, theme}) => {
   const f = useF(shot);
   const {fps} = useVideoConfig();
   const enter = spring({frame: f, fps, config: {damping: 15}});
   const at = (shot.reveal?.[0] ?? 1.0) * fps;
   const stamp = spring({frame: f - at, fps, config: {damping: 9, stiffness: 260}});
-  const stampInk = '#2E8B57';
-  const lines = [60, 100, 88, 94, 70, 0, 90, 80, 55];
+  const sign = interpolate(f, [at - 0.6 * fps, at + 0.2 * fps], [0, 1], clamp);
+  const stampInk = '#2E8B57', inkC = '#1B2433', soft = '#55606F', rule = '#C9B98F', mark = '#F3E3A8';
+  const d = docText(shot), issuer = shot.seal || 'Issuing Authority';
+  const year = new Date().getFullYear();
   return (
-    <AbsoluteFill style={{padding: '230px 90px 0'}}>
+    <AbsoluteFill style={{padding: '210px 80px 0'}}>
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
-      <div style={{margin: '0 auto', width: 640, height: 760, background: '#FFF9EC', borderRadius: 10, padding: '64px 64px', position: 'relative',
-        color: isLight(theme) ? ink(theme) : theme.bgBottom ?? '#22345E',
+      <div style={{margin: '0 auto', width: 760, height: 920, background: '#FFFDF7', borderRadius: 6, padding: '46px 54px', position: 'relative', overflow: 'hidden',
+        color: inkC, font: `400 22px ${BODY_FONT}`, lineHeight: 1.45,
+        backgroundImage: 'repeating-linear-gradient(0deg, #0000 0 3px, #00000005 3px 4px)',
         boxShadow: isLight(theme) ? `0 0 0 2px ${line(theme)}, ${softShadow}` : `0 50px 120px #000a, 0 0 0 14px ${theme.primary}33`,
-        transform: `translateY(${(1 - enter) * 500}px) rotate(${-3 + (1 - enter) * 8}deg)`}}>
-        <div style={{font: `700 56px ${DISPLAY_FONT}`, textAlign: 'center', letterSpacing: 4, textTransform: 'uppercase'}}>{shot.docTitle ?? 'Document'}</div>
-        {lines.map((w, k) => <div key={k} style={{height: w ? 16 : 30, width: `${w || 0}%`, margin: k === 0 ? '30px auto 44px' : '24px 0', background: w ? '#22345E40' : 'transparent', borderRadius: 8}} />)}
+        transform: `translateY(${(1 - enter) * 500}px) rotate(${-2.5 + (1 - enter) * 8}deg)`}}>
+        {/* a guilloche-like border, as on printed certificates */}
+        <div style={{position: 'absolute', inset: 16, border: `2px solid ${rule}`, borderRadius: 4, pointerEvents: 'none'}} />
+        <div style={{position: 'absolute', inset: 22, border: `1px solid ${rule}99`, borderRadius: 3, pointerEvents: 'none'}} />
+        {/* faint SPECIMEN mark: an example, not a real paper */}
+        <div style={{position: 'absolute', left: '50%', top: '52%', transform: 'translate(-50%,-50%) rotate(-28deg)', font: `800 120px ${BODY_FONT}`,
+          letterSpacing: 18, color: '#1B243308', whiteSpace: 'nowrap', pointerEvents: 'none'}}>SPECIMEN</div>
+        {/* letterhead */}
+        <div style={{display: 'flex', alignItems: 'center', gap: 20, paddingBottom: 16, borderBottom: `3px double ${rule}`}}>
+          <svg width={74} height={74} viewBox="0 0 74 74" style={{flex: 'none'}}>
+            <circle cx={37} cy={37} r={34} fill="none" stroke="#B8913F" strokeWidth={3} />
+            <circle cx={37} cy={37} r={26} fill="none" stroke="#B8913F" strokeWidth={1.5} strokeDasharray="3 3" />
+            <path d="M37 18l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#B8913F" />
+          </svg>
+          <div style={{flex: 1, minWidth: 0}}>
+            <div style={{font: `700 26px ${DISPLAY_FONT}`, textTransform: 'uppercase', letterSpacing: 2, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{issuer}</div>
+            <div style={{font: `500 17px ${BODY_FONT}`, color: soft, letterSpacing: 1}}>Government of [Emirate] · [Department]</div>
+          </div>
+          <div style={{textAlign: 'right', font: `500 17px ${BODY_FONT}`, color: soft, lineHeight: 1.5, flex: 'none'}}>
+            <div>Ref: {d.ref}/{year}/<Filled text="[00000]" mark={mark} /></div>
+            <div>Date: <Filled text="[DD/MM/YYYY]" mark={mark} /></div>
+          </div>
+        </div>
+        <div style={{font: `700 44px ${DISPLAY_FONT}`, textAlign: 'center', textTransform: 'uppercase', letterSpacing: 3, margin: '34px 0 6px', lineHeight: 1.1}}>{docName(shot, d)}</div>
+        <div style={{width: 120, height: 2, background: rule, margin: '0 auto 26px'}} />
+        {d.to ? <div style={{marginBottom: 12, fontWeight: 600}}><Filled text={d.to} mark={mark} /></div> : null}
+        <div style={{marginBottom: 22}}><Filled text={d.body} mark={mark} /></div>
+        <div style={{border: `1px solid ${rule}`, borderRadius: 4}}>
+          {d.fields.map((fl, k) => {
+            const [lab, ...rest] = fl.split(':');
+            return (
+              <div key={k} style={{display: 'flex', padding: '10px 16px', borderTop: k ? `1px solid ${rule}88` : 'none', gap: 12}}>
+                <div style={{width: 250, flex: 'none', color: soft, fontWeight: 500}}>{rest.length ? lab : 'Detail'}</div>
+                <div style={{flex: 1, minWidth: 0}}><Filled text={(rest.length ? rest.join(':') : fl).trim()} mark={mark} /></div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{marginTop: 22, font: `400 18px ${BODY_FONT}`, color: soft}}>This certificate is issued at the request of the applicant and is valid only with the official seal.</div>
+        {/* signature, written on as the stamp comes */}
+        <div style={{position: 'absolute', left: 54, bottom: 70, width: 300}}>
+          <svg width={260} height={70} viewBox="0 0 260 70">
+            <path d="M8 48c18-30 30-34 30-16 0 14-10 22-4 10 8-18 22-28 26-12 3 12 6 14 14-2 6-12 12-14 14 0 2 12 10 10 18-6 8-14 16-16 20 2 3 14 12 8 22-8 8-12 18-10 30-4 14 8 28 4 40 0"
+              fill="none" stroke="#1F3A93" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - sign} />
+          </svg>
+          <div style={{borderTop: `1px solid ${inkC}`, paddingTop: 6, font: `500 17px ${BODY_FONT}`, color: soft}}>Authorised signatory · <Filled text="[Name]" mark={mark} /></div>
+        </div>
+        {/* round seal of the issuer */}
+        <div style={{position: 'absolute', right: 60, bottom: 54, width: 170, height: 170, borderRadius: 85, border: '6px double #B8913F', color: '#B8913F',
+          font: `700 24px ${DISPLAY_FONT}`, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', lineHeight: 1.1,
+          transform: 'rotate(-12deg)', padding: 20, opacity: 0.9, textTransform: 'uppercase'}}>{issuer}</div>
         {shot.stamp ? (
-          <div style={{position: 'absolute', left: 50, top: 330, font: `900 68px ${BODY_FONT}`, color: stampInk, border: `8px solid ${stampInk}`, padding: '6px 24px',
-            borderRadius: 14, transform: `rotate(-14deg) scale(${f < at ? 0 : 2.2 - 1.2 * stamp})`, opacity: f < at ? 0 : Math.min(1, stamp * 1.5) * 0.92,
-            textTransform: 'uppercase'}}>{shot.stamp}</div>
-        ) : null}
-        {shot.seal ? (
-          <div style={{position: 'absolute', right: 50, bottom: 50, width: 160, height: 160, borderRadius: 80, border: '8px double #B8913F', color: '#B8913F',
-            font: `700 32px ${DISPLAY_FONT}`, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', lineHeight: 1.05,
-            transform: 'rotate(-12deg)', padding: 14}}>{shot.seal}</div>
+          <div style={{position: 'absolute', left: 190, top: 470, font: `900 64px ${BODY_FONT}`, color: stampInk, border: `8px solid ${stampInk}`, padding: '4px 24px',
+            borderRadius: 14, transform: `rotate(-14deg) scale(${f < at ? 0 : 2.2 - 1.2 * stamp})`, opacity: f < at ? 0 : Math.min(1, stamp * 1.5) * 0.85,
+            textTransform: 'uppercase', mixBlendMode: 'multiply', whiteSpace: 'nowrap'}}>{shot.stamp}</div>
         ) : null}
       </div>
     </AbsoluteFill>

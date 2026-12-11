@@ -746,3 +746,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Remove) / Done in the last 30 days, each row with format, stage and company. **Get ideas** asks the reels bot for topics
     or the AI for post ideas (the old Find topics and New post). Write a post myself and Plan a week stay under Ideas; the
     Calendar, reel pages and post pages are unchanged.
+151. **Document graphics look like the real paper, with placeholders** (owner, 2026-12-11: "why is the NOC and the set-up
+    image such a basic looking contract, why can't it look more like an actual one with placeholder information"). Supersedes
+    the "no fake text" part of decision 97 for drawn documents only (AI pictures still never draw documents, decision 83):
+    code-drawn text is sharp, so the page now shows a letterhead (issuer from `seal`, a generic emblem - no real government
+    logo), Ref and Date, the paper's name, its wording, 2-4 fields, a signature and the seal. Every name, number and date is a
+    highlighted [placeholder] and a faint SPECIMEN mark sits under the text, so it reads as an example, never a real person's
+    paper. The writer may give `doc_body` and `doc_fields`; otherwise a template by kind fills them.
