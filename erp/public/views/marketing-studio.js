@@ -76,7 +76,7 @@ function voiceCard(c) {
 }
 function boardView(bd, reelOpen) {
   const open = bd.state === "open" && reelOpen, cardId = bd.card_id;
-  const say = (i, n, kind) => ask(kind === "photo" ? `Shot ${n}: real photo of...` : `Shot ${n}: what should change?`, [{ key: "text", label: kind === "photo" ? "Search words, e.g. Al Maryah Island Abu Dhabi" : "e.g. make it a document graphic: Financial Services Permission, stamp Granted", type: kind === "photo" ? "text" : "textarea", rows: 3, required: true }],
+  const say = (i, n, kind) => ask({ photo: `Shot ${n}: real photo of...`, ban: `Shot ${n}: ban this picture for good` }[kind] || `Shot ${n}: what should change?`, [{ key: "text", label: { photo: "Search words, e.g. Al Maryah Island Abu Dhabi", ban: "Which picture, and why? e.g. ADGM - it shows the Galleria mall, not ADGM" }[kind] || "e.g. make it a document graphic: Financial Services Permission, stamp Granted", type: kind === "photo" ? "text" : "textarea", rows: 3, required: true }],
     async (v) => press(cardId, "shot", { i, n, do: kind, text: v.text }), { save: "Send to the bot" });
   return section(`Pictures (${bd.shots.length} shots)`, note(open ? "Keep, redo or describe the change for each picture, then render the video. Each change takes a few minutes and comes back here." : "The video was made from these pictures."),
     ...bd.messages.map((m) => $("p", { className: "mk-flag", textContent: clean(m) })),
@@ -85,7 +85,8 @@ function boardView(bd, reelOpen) {
       $("figcaption", {}, $("b", { textContent: `Shot ${s.n} · ${s.start ?? 0}s` }), $("span", { textContent: clean(s.source) }), s.line && $("q", { textContent: s.line }),
         s.note ? $("span", { className: "mk-bad", textContent: `Checker: ${clean(s.note)}` }) : $("span", { className: "mk-ok", textContent: "Checker: looks fine" }), s.changed && $("span", { textContent: `Changed: ${clean(s.changed)}` }),
         open && writer() && $("div", { className: "a" }, btn("Keep", () => press(cardId, "keep", { i: s.i, n: s.n }), "ghost small"), btn(s.cover ? "New cut-out" : "Redo", () => press(cardId, "shot", { i: s.i, n: s.n, do: "redo" }), "ghost small"),
-          btn("Change", () => say(s.i, s.n, "comment"), "ghost small"), s.cover ? btn("No cut-out", () => press(cardId, "shot", { i: s.i, n: s.n, do: "nohero" }), "ghost small") : btn("Real photo", () => say(s.i, s.n, "photo"), "ghost small")))))),
+          btn("Change", () => say(s.i, s.n, "comment"), "ghost small"), s.cover ? btn("No cut-out", () => press(cardId, "shot", { i: s.i, n: s.n, do: "nohero" }), "ghost small") : btn("Real photo", () => say(s.i, s.n, "photo"), "ghost small"),
+          !s.cover && btn("Ban picture", () => say(s.i, s.n, "ban"), "ghost small")))))),
     open && writer() && $("div", { className: "a" }, btn("Render the video", () => press(cardId, "render"), "gold")));
 }
 /** Share to WhatsApp Status (decision 150): WhatsApp has no Status API, so the phone's share sheet does it. The first tap

@@ -1314,5 +1314,17 @@
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Basilike_Stoa_(Alt-Thera)_07.jpg"
   }
+ ],
+ "banned": [
+  {
+   "id": "e84d859e53b4",
+   "dhash": 3592364583077809164,
+   "img": "https://upload.wikimedia.org/wikipedia/commons/0/04/The_Galleria_Al_Maryah_Island,.jpg",
+   "path": "library/shared/photo/e84d859e53b4.jpg",
+   "what": "Abu Dhabi Global Market Square Al Maryah Island",
+   "why": "Owner, 11 Dec: shows The Galleria mall, not ADGM - labelled Abu Dhabi Global Market Square by mistake",
+   "added": "2026-12-11",
+   "run": "by hand"
+  }
  ]
 }

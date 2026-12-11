@@ -10,6 +10,11 @@ Every reuse of a photo or AI picture is checked by Claude against the line first
 
   python pipeline/shared_library.py find photo almas tower      # what would be reused
   python pipeline/shared_library.py merge                      # fold this run's new items into data/library.json
+  python pipeline/shared_library.py ban <id> <why>             # never use this library picture again
+
+Banned pictures (owner, 11 Dec, decision 203): data/library.json "banned" - each entry has the picture's id (sha1 of its
+bytes, the same as a library id) and its perceptual fingerprint (dhash), so the picture is never used again, whichever
+site, Library upload or resized copy it comes back from. A storyboard "Ban picture" adds one (pipeline/reedit.py).
 """
 from __future__ import annotations
 
@@ -41,6 +46,7 @@ def words(text: str) -> set[str]:
 
 
 def load() -> list[dict]:
+    """Every asset that may be used: banned pictures are left out (decision 203)."""
     try:
         items = json.loads(INDEX.read_text()).get("assets", [])
     except (FileNotFoundError, json.JSONDecodeError):
@@ -49,7 +55,57 @@ def load() -> list[dict]:
         items += json.loads(NEW.read_text()).get("add", [])
     except (FileNotFoundError, json.JSONDecodeError):
         pass
-    return items
+    bad = banned()
+    ids = {b.get("id") for b in bad}
+    return [a for a in items if a.get("id") not in ids and not (a.get("img") and is_banned(img=a["img"], bans=bad))]
+
+
+def banned() -> list[dict]:
+    """The banned pictures: the index's list plus bans made earlier in this run."""
+    out = []
+    for f, key in ((INDEX, "banned"), (NEW, "ban")):
+        try:
+            out += json.loads(f.read_text()).get(key, [])
+        except (FileNotFoundError, json.JSONDecodeError):
+            pass
+    return out
+
+
+def _dhash(data: bytes) -> int | None:
+    from pipeline.real_assets import dhash
+    return dhash(data)
+
+
+def is_banned(data: bytes | None = None, img: str = "", bans: list[dict] | None = None) -> dict | None:
+    """The ban entry that matches a picture (its bytes, its fingerprint or its source address), else None."""
+    bans = banned() if bans is None else bans
+    if not bans:
+        return None
+    aid = hashlib.sha1(data).hexdigest()[:12] if data else ""
+    h = _dhash(data) if data else None
+    for b in bans:
+        if aid and b.get("id") == aid:
+            return b
+        if img and img in (b.get("img"), b.get("path")) and img:
+            return b
+        if h is not None and b.get("dhash") is not None and bin(h ^ int(b["dhash"])).count("1") <= 6:
+            return b
+    return None
+
+
+def ban(data: bytes, what: str = "", why: str = "", img: str = "") -> dict:
+    """Ban one picture from every future reel, carousel and ad (decision 203). Kept in this run's pending file; the
+    workflow's merge step writes it into data/library.json."""
+    aid = hashlib.sha1(data).hexdigest()[:12]
+    rec = {"id": aid, "dhash": _dhash(data), "img": img, "what": what[:120], "why": why[:300],
+           "added": time.strftime("%Y-%m-%d"), "run": run_id()}
+    with _LOCK:
+        d = _pending()
+        if not any(b.get("id") == aid for b in d.setdefault("ban", [])):
+            d["ban"].append(rec)
+            _save_pending(d)
+    print(f"library: banned picture {aid} ({what[:60]})")
+    return rec
 
 
 def channel_look() -> tuple[str, str]:
@@ -100,7 +156,7 @@ def _pending() -> dict:
     try:
         return json.loads(NEW.read_text())
     except (FileNotFoundError, json.JSONDecodeError):
-        return {"add": [], "used": []}
+        return {"add": [], "used": [], "ban": []}
 
 
 def _save_pending(d: dict) -> None:
@@ -129,7 +185,7 @@ def add(kind: str, src: Path, text: str, **meta) -> dict | None:
     try:
         data = Path(src).read_bytes()
         aid = hashlib.sha1(data).hexdigest()[:12]
-        if any(a.get("id") == aid for a in load()):
+        if any(a.get("id") == aid for a in load()) or is_banned(data, meta.get("img", "")):
             return None
         ch, look = channel_look()
         folder = ROOT / "work" / "library_upload" / kind
@@ -158,7 +214,8 @@ def add(kind: str, src: Path, text: str, **meta) -> dict | None:
 def merge() -> int:
     """Fold work/library_new.json into data/library.json (run by the workflow before it commits)."""
     d = _pending()
-    if not d["add"] and not d["used"]:
+    d.setdefault("ban", [])
+    if not d["add"] and not d["used"] and not d["ban"]:
         return 0
     try:
         idx = json.loads(INDEX.read_text())
@@ -166,6 +223,8 @@ def merge() -> int:
         idx = {"about": "Shared reel assets - see pipeline/shared_library.py", "assets": []}
     have = {a["id"] for a in idx["assets"]}
     idx["assets"] += [a for a in d["add"] if a["id"] not in have]
+    gone = {b["id"] for b in idx.setdefault("banned", [])}
+    idx["banned"] += [b for b in d["ban"] if b["id"] not in gone]
     by_id = {a["id"]: a for a in idx["assets"]}
     for u in d["used"]:
         a = by_id.get(u["id"])
@@ -173,12 +232,24 @@ def merge() -> int:
             a["used_in"].append(u["run"])
     INDEX.parent.mkdir(parents=True, exist_ok=True)
     INDEX.write_text(json.dumps(idx, indent=1, ensure_ascii=False) + "\n")
-    return len(d["add"]) + len(d["used"])
+    return len(d["add"]) + len(d["used"]) + len(d["ban"])
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["merge"]:
         print(f"library: {merge()} change(s)")
+    elif sys.argv[1:2] == ["ban"]:  # ban <library id> <why>: a picture already in the index
+        a = next((x for x in json.loads(INDEX.read_text())["assets"] if x["id"] == sys.argv[2]), None)
+        if not a:
+            sys.exit(f"no library asset {sys.argv[2]}")
+        import requests
+        data = requests.get(f"{MEDIA}/{a['path']}", timeout=60).content
+        rec = {"id": a["id"], "dhash": _dhash(data), "img": a.get("img", ""), "path": a["path"], "what": a.get("text", "")[:120],
+               "why": " ".join(sys.argv[3:])[:300], "added": time.strftime("%Y-%m-%d"), "run": "by hand"}
+        idx = json.loads(INDEX.read_text())
+        idx.setdefault("banned", []).append(rec)
+        INDEX.write_text(json.dumps(idx, indent=1, ensure_ascii=False) + "\n")
+        print(f"banned {a['id']}")
     elif sys.argv[1:2] == ["find"]:
         for a in find(sys.argv[2], " ".join(sys.argv[3:]), limit=10):
             print(a["id"], a["kind"], a["channel"], a["path"], "-", a["text"][:80])

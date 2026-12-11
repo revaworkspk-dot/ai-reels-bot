@@ -223,12 +223,14 @@ async function onButton(i, env, ctx) {
       return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who}: cover without the cut-out - queued; this card updates in ~3 min.`.slice(0, 2000) } });
     case "sbc":
     case "sbp":
-      return json({ type: MODAL, data: { custom_id: `${action}m|${rid}|${arg}`, title: action === "sbc" ? "What should change in this shot?" : "Real photo of…",
-        components: [{ type: 1, components: [{ type: 4, custom_id: "text", style: action === "sbc" ? 2 : 1, required: true, max_length: 400,
+    case "sbb":  // ban: the picture is never used again, by any reel (decision 203)
+      return json({ type: MODAL, data: { custom_id: `${action}m|${rid}|${arg}`,
+        title: { sbc: "What should change in this shot?", sbp: "Real photo of…", sbb: "Ban this picture for good" }[action],
+        components: [{ type: 1, components: [{ type: 4, custom_id: "text", style: action === "sbp" ? 1 : 2, required: true, max_length: 400,
           // Discord limits: label <= 45 chars, placeholder <= 100 (a longer label makes the box fail to open)
-          label: action === "sbc" ? "What should change?" : "Search words",
-          placeholder: action === "sbc" ? "e.g. make it a document graphic: Financial Services Permission, stamp Granted"
-            : "e.g. Al Maryah Island Abu Dhabi" }] }] } });
+          label: { sbc: "What should change?", sbp: "Search words", sbb: "Which picture, and why?" }[action],
+          placeholder: { sbc: "e.g. make it a document graphic: Financial Services Permission, stamp Granted",
+            sbp: "e.g. Al Maryah Island Abu Dhabi", sbb: "e.g. ADGM - it shows the Galleria mall, not ADGM" }[action] }] }] } });
     case "sbgo":
       ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: "render" }));
       return stamp(`🎬 **${who}** is rendering the video from the storyboard (~10 min). It lands in the channel as usual.`);
@@ -258,8 +260,8 @@ async function onModal(i, env, ctx) {
     return reply(`✍️ **${who}** edited the script. A new card with exactly these words lands here in ~3 min - nothing else is rewritten.`, false);
   }
   const text = raw.replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
-  if (!text || !["sbcm", "sbpm"].includes(action)) return reply("Nothing to do.");
-  const kind = action === "sbcm" ? "comment" : "photo";
+  if (!text || !["sbcm", "sbpm", "sbbm"].includes(action)) return reply("Nothing to do.");
+  const kind = { sbcm: "comment", sbpm: "photo", sbbm: "ban" }[action];
   ctx.waitUntil(dispatch(env, "make-reel.yml", { mode: "full", resume_run_id: rid, board: `shot:${arg}:${kind}`, feedback: text, channel: ch.id }));
   return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who}: “${text}” - queued; this card updates in ~3 min (changes run one after another, none is dropped).`.slice(0, 2000) } });
 }

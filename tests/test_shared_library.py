@@ -51,3 +51,37 @@ def test_add_needs_r2(lib, monkeypatch, tmp_path):
     f = tmp_path / "a.jpg"
     f.write_bytes(b"x")
     assert SL.add("photo", f, "x") is None and not (lib / "new.json").exists()
+
+
+def _jpeg(seed: int, size=(64, 48)) -> bytes:
+    import io
+    from PIL import Image
+    im = Image.new("RGB", size)
+    im.putdata([((x * seed) % 256, (y * 7 + seed) % 256, (x * y) % 256) for y in range(size[1]) for x in range(size[0])])
+    b = io.BytesIO()
+    im.save(b, "JPEG", quality=95)
+    return b.getvalue()
+
+
+def test_banned_picture_is_never_used_again(lib, monkeypatch):
+    """Decision 203: a ban matches the picture's bytes, a resized copy and its address, and leaves the index search."""
+    import hashlib
+    import io
+    from PIL import Image
+    monkeypatch.setenv("GITHUB_RUN_ID", "888")
+    bad, good = _jpeg(3), _jpeg(11)
+    idx = json.loads((lib / "library.json").read_text())
+    idx["assets"].append({"id": hashlib.sha1(bad).hexdigest()[:12], "kind": "photo", "text": "ADGM Square Al Maryah",
+                          "path": "y", "img": "https://example.org/galleria.jpg"})
+    (lib / "library.json").write_text(json.dumps(idx))
+    assert SL.find("photo", "ADGM Square Al Maryah")
+    SL.ban(bad, "ADGM", "shows a mall", "https://example.org/galleria.jpg")
+    assert SL.find("photo", "ADGM Square Al Maryah") == []                     # out of the library search
+    assert SL.is_banned(bad)                                                    # same bytes
+    big = io.BytesIO()
+    Image.open(io.BytesIO(bad)).resize((128, 96)).save(big, "JPEG", quality=80)
+    assert SL.is_banned(big.getvalue())                                         # a resized copy from another site
+    assert SL.is_banned(img="https://example.org/galleria.jpg")                 # its address
+    assert not SL.is_banned(good)
+    assert SL.merge() == 1
+    assert json.loads((lib / "library.json").read_text())["banned"][0]["why"] == "shows a mall"

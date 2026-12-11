@@ -442,6 +442,61 @@ def redo_plan(edl: dict, script: dict, i: int, line: str, issue: str = "", faile
     return out
 
 
+def _pieces(sh: dict) -> list[tuple[int | None, dict]]:
+    """The pictures a shot shows: (element index or None for the shot's own picture, element)."""
+    if sh.get("type") == "collage":
+        return [(k, el) for k, el in enumerate(sh.get("elements") or []) if el.get("kind") == "photo" and el.get("src")]
+    return [(None, sh)] if sh.get("src") and sh.get("type") in ("photo", "image", "clip") else []
+
+
+def ban_shot(edl: dict, script: dict, i: int, why: str) -> dict:
+    """Ban (owner, 11 Dec: "remove the current adgm picture and ban it"; decision 203). The picture is added to the
+    banned list (by its bytes and its fingerprint, so no site, Library upload or resized copy brings it back) and is
+    replaced. In a collage only the named piece goes: its own search runs again; if nothing else is found the piece
+    is left out. Returns {"_redo": issue} when the whole shot should be redone, else the usual change result."""
+    from pipeline import shared_library as SL
+    sh = edl["shots"][i]
+    pieces = _pieces(sh)
+    if not pieces:
+        return {"_note": "this shot shows no photo or picture to ban - use ✏️ Change instead"}
+    if len(pieces) > 1:  # which one: the comment names it by its label ("the ADGM one")
+        said = set(re.findall(r"[a-z0-9]+", why.lower()))
+        hit = [(k, el) for k, el in pieces if set(re.findall(r"[a-z0-9]+", str(el.get("label", "")).lower())) & said]
+        if not hit:
+            return {"_note": "say which picture to ban: " + ", ".join(str(el.get("label") or f"piece {k + 1}") for k, el in pieces)}
+        pieces = hit
+    done = []
+    for k, el in pieces:
+        f = PUB / el["src"]
+        if not f.exists():
+            continue
+        SL.ban(f.read_bytes(), what=str(el.get("label") or sh.get("source") or el["src"]), why=why, img=str(el.get("img") or ""))
+        done.append((k, el))
+    if not done:
+        return {"_note": "the picture's file was not found - nothing banned"}
+    if sh.get("type") != "collage":
+        return {"_redo": f"BANNED: the owner banned this picture ({why}). Show the line with a clearly different picture."}
+    b = _beat_of(sh, script)
+    asks = {str(e.get("label", "")).lower(): e for e in b.get("elements") or []}
+    gone, swapped = [], []
+    for k, el in done:
+        ask = asks.get(str(el.get("label", "")).lower()) or {}
+        query = ask.get("query") or str(el.get("label", ""))
+        r = R.real_photo(query, "", GEN / f"beat{i}_ban{k}", cut=False, used=used_photos(edl), line=query)
+        if r:
+            sh["elements"][k] = {**el, "src": f"gen/{r['src']}", "cut": False, "source": r.get("source"), "img": r.get("img", "")}
+            swapped.append(str(el.get("label") or k + 1))
+        else:
+            gone.append(k)
+    sh["elements"] = [el for k, el in enumerate(sh["elements"]) if k not in gone]
+    left = [str(done_el.get("label") or k + 1) for k, done_el in done if k in gone]
+    msg = "banned " + ", ".join(str(el.get("label") or k + 1) for k, el in done) + (
+        f"; new photo for {', '.join(swapped)}" if swapped else "") + (
+        f"; no other photo found for {', '.join(left)} - left out of the collage" if left else "")
+    _record(i, "photo", "ban: " + why, current_ask(edl, script, i)["text"])
+    return {str(i): msg}
+
+
 def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     """Storyboard change for ONE shot. A Redo whose free choice (photo, page, logo, graphic) finds nothing asks Claude
     once more, told what failed (owner, 11 Dec: "redo never really worked")."""
@@ -471,11 +526,16 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str, failed: str =
     sh = edl["shots"][i]
     if sh.get("type") == "cover":
         return apply_cover(edl, script, i, kind, feedback)
+    if kind == "ban":  # decision 203: never use this picture again, then replace it
+        out = ban_shot(edl, script, i, feedback)
+        if out.get("_redo") is None:
+            return out
+        kind, feedback, failed = "redo", out["_redo"], failed
     b = _beat_of(sh, script)
     words = edl.get("words") or []
     line = " ".join(w["text"] for w in words if sh["start"] <= w["start"] < sh["end"])
     dark = mr.sound.profile_for(script) in mr.sound.DARK
-    issue = (checker_note(i) or feedback.strip()) if kind == "redo" else ""  # the Desk sends the card's checker note too
+    issue = (feedback.strip() if feedback.startswith("BANNED:") else checker_note(i) or feedback.strip()) if kind == "redo" else ""  # the Desk sends the card's checker note too
     redo = kind == "redo"
     if redo:  # decision 176: EVERY Redo re-engages Claude - it looks at this frame and its neighbours, reads the line and
         #       every earlier attempt, and writes a NEW instruction (never the same prompt or scene again)

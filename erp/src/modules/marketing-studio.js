@@ -155,15 +155,16 @@ export function plan(kit, card, action, args, channel) {
     case "retake": { want(["voice"]); const style = ["energy", "calm", "same"].includes(args.style) ? args.style : "same", keep = args.music !== "new";
       return { ...mk({ mode: "voice", script_url: media("script.json"), voice_style: style, ...(keep ? { music_run: rid } : {}), prev_voice_run: rid }),
         label: `New take: ${{ energy: "more energy", calm: "calmer", same: "fresh take" }[style]}${keep ? "" : " and new music"}`, note: keep ? "About 600 voice credits." : "About 1,100 voice credits (voice and music).", close: true }; }
-    case "shot": { want(["storyboard"]); const i = Math.round(+args.i), kind = { redo: "redo", comment: "comment", photo: "photo", nohero: "nohero" }[args.do];
+    case "shot": { want(["storyboard"]); const i = Math.round(+args.i), kind = { redo: "redo", comment: "comment", photo: "photo", nohero: "nohero", ban: "ban" }[args.do];
       if (!(i >= 0) || !kind) kit.fail(400, "Choose a shot and a change"); const text = String(args.text || "").replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
-      if (["comment", "photo"].includes(kind) && !text) kit.fail(400, kind === "photo" ? "Give the search words for the real photo" : "Say what should change");
+      if (["comment", "photo", "ban"].includes(kind) && !text) kit.fail(400, { photo: "Give the search words for the real photo", ban: "Say which picture and why" }[kind] || "Say what should change");
       const board = String(d.board || rid);
       let issue = ""; // Redo fixes what the checker found (decision 167): the shot's latest checker note goes with it
       if (kind === "redo") for (const c of kit.sql.all("SELECT data FROM mkt_reel_cards WHERE channel = ? AND thread = ? AND stage = 'storyboard' ORDER BY id", card.channel, card.thread))
         for (const s of (kit.parse(c.data, {}) || {}).shots || []) if (s.i === i) issue = String(s.note || "").slice(0, 400);
-      return { ...mk({ mode: "full", resume_run_id: board, board: `shot:${i}:${kind}`, ...(text ? { feedback: text } : issue ? { feedback: issue } : {}) }), label: `Shot ${args.n || i + 1}: ${{ redo: "new attempt", comment: "change", photo: "real photo", nohero: "no cut-out" }[kind]}${text ? ` (${text})` : ""}`,
-        note: kind === "photo" || kind === "nohero" ? "" : "A new AI picture uses image credits.", mark: `shot:${i}` }; }
+      return { ...mk({ mode: "full", resume_run_id: board, board: `shot:${i}:${kind}`, ...(text ? { feedback: text } : issue ? { feedback: issue } : {}) }), label: `Shot ${args.n || i + 1}: ${{ redo: "new attempt", comment: "change", photo: "real photo", nohero: "no cut-out", ban: "picture banned" }[kind]}${text ? ` (${text})` : ""}`,
+        note: kind === "ban" ? "The picture is never used again; a new one replaces it (an AI picture uses image credits)."
+          : kind === "photo" || kind === "nohero" ? "" : "A new AI picture uses image credits.", mark: `shot:${i}` }; }
     case "keep": want(["storyboard"]); return { local: true, label: `Shot ${args.n || +args.i + 1}: kept`, mark: `keep:${Math.round(+args.i)}` };
     case "render": want(["storyboard"]); return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: "render" }), label: "Render the video", close: true };
     case "cover": { want(["reel"]); const c = String(args.c || ""); if (!(d.covers || []).includes(c)) kit.fail(400, "Choose one of the covers");

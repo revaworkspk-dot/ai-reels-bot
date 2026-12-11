@@ -1038,3 +1038,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     need a full model name). Both channels. Each "[claude]" log line now shows what every model read and wrote.
     Test: check-keys run 48806830734 (`claude_web_test`, free) fetched a page and logged Opus only. To confirm on the
     next script run: the writer's line shows no Haiku. Costs more of the Max subscription's usage, not credits.
+203. **Ban a picture for good** (owner, 2026-12-11, Epikteta board 48820315556, shot 6: "remove the current adgm picture
+    and ban it"; quiz: ban the Galleria photo, add a ban button). The library's "Abu Dhabi Global Market Square" photo
+    (`e84d859e53b4`, from Commons) is really The Galleria mall; it was in five reels. Now: a **🚫 Ban picture** button on
+    every storyboard card (Discord) and a **Ban picture** button on the Desk's storyboard (Marketing > Studio) asks
+    "which picture, and why?" and runs `shot:<i>:ban`. The picture goes into `data/library.json` → `banned` with the
+    sha1 of its bytes (= a library id) and its perceptual fingerprint, so no site, Library upload or resized copy
+    brings it back: the library search leaves it out, `real_photo` skips it, the library never re-adds it. Then it is
+    replaced: in a collage only the named piece (matched by its label) gets a new search, and is left out if nothing
+    else is found; any other shot is redone. By hand: `python pipeline/shared_library.py ban <id> <why>`. The
+    Galleria photo is banned. Not done (owner did not pick it): letting a small Library photo (the owner's new ADGM
+    photo is 516 x 387; reels need 500 px on the short side) into a collage piece.

@@ -861,6 +861,9 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
                 print(f"  landscape {size[0]}x{size[1]} - kept aside, looking for an upright photo first: {img[:80]}")
                 state["wide"].append((img, credit, rec))
                 return None
+        if SL.is_banned(r.content, img):  # the owner banned this picture (decision 203)
+            print(f"  banned picture: {img[:100]}")
+            return None
         h = dhash(r.content)
         if same_photo(h, {u for u in used if isinstance(u, int)}):
             print(f"  already used in this reel: {img[:100]}")
