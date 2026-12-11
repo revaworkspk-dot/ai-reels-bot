@@ -1587,6 +1587,21 @@
    "used_in": [
     "48868249092"
    ]
+  },
+  {
+   "id": "0267df9c99a0",
+   "kind": "photo",
+   "path": "library/shared/photo/0267df9c99a0.jpg",
+   "text": "Yuan dynasty banknote",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48872004837",
+   "used_in": [
+    "48872004837"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Yuan_dynasty_banknote.jpg"
   }
  ],
  "banned": [
