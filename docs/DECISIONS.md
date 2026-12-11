@@ -771,3 +771,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     line is about, checked by Claude, is the reference so the scene is set at the real place. `document_photo` (off until
     the owner approves the test): a document shot becomes a photo of our drawn paper (Remotion `Paper` still) on a desk,
     text kept exact. Test: `ref-image-test.yml` (`pipeline/ref_image_test.py`), each picture once, no retries.
+    Test result (run 48728753196, 4 pictures made, ~1,320 credits): real places (DIFC Gate, FTA centre) and the same person
+    across two scenes worked and passed Claude's check; both document photos were BLOCKED by ElevenLabs moderation
+    (official-looking government papers; not charged). `document_photo` stays off; never try to get around the filter.
