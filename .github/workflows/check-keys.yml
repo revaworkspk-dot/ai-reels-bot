@@ -8,6 +8,10 @@ on:
         description: 'Optional: instead of checking keys, create this Discord text channel (e.g. shortlist) and show its ID'
         required: false
         default: ''
+      claude_web_test:
+        description: 'Also make one small Claude call that opens a web page and show which models answered (free)'
+        type: boolean
+        default: false
 
 jobs:
   check:
@@ -50,3 +54,6 @@ jobs:
       - name: Check
         if: inputs.create_discord_channel == ''
         run: bash scripts/check-keys.sh
+      - name: Which Claude models answer a web call
+        if: inputs.create_discord_channel == '' && inputs.claude_web_test
+        run: python3 pipeline/claude_model_test.py

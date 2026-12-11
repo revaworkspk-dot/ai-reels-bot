@@ -12,6 +12,9 @@ class ClaudeError(RuntimeError):
     pass
 
 
+HELPER = "claude-opus-5-5"  # the model for Claude Code's helper calls (web-page reading, background work); see _run
+
+
 def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFetch", timeout: int = 900,
               system: str | None = None, add_dirs: tuple[str, ...] = (), max_turns: int = 40) -> dict:
     """system=None -> channel bible + engine role prompt (+ persona, + owner dials) of the active channel.
@@ -39,7 +42,13 @@ def _run(role: str, task: str, schema: dict, tools: str, timeout: int, system: s
         cmd += ["--model", model]
     if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") and not os.environ.get("ANTHROPIC_API_KEY"):
         raise ClaudeError("CLAUDE_CODE_OAUTH_TOKEN secret is missing or empty in GitHub (Settings > Secrets > Actions)")
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    # Everything on the same Opus model (owner, 11 Dec, decision 202): Claude Code hands fetched web pages and other
+    # background work to its small "Haiku" model, so the sources a script is checked against were read by Haiku. These
+    # settings point that helper, and any sub-agent, at HELPER (a full model name is required for them).
+    helper = os.environ.get("CLAUDE_HELPER_MODEL") or (profile.load().get("claude_models") or {}).get("helper") or HELPER
+    env = {**os.environ, "ANTHROPIC_DEFAULT_HAIKU_MODEL": helper, "CLAUDE_CODE_SUBAGENT_MODEL": helper,
+           "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"}
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
     try:
         early = json.loads(p.stdout)
         if early.get("is_error"):
