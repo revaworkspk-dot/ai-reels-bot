@@ -1617,6 +1617,36 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Xanadu_(54565367991).jpg"
+  },
+  {
+   "id": "a9dcbf9983ae",
+   "kind": "photo",
+   "path": "library/shared/photo/a9dcbf9983ae.jpg",
+   "text": "Yuan dynasty Zhiyuan Tongxing Baochao paper banknote with red seals",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48877012126",
+   "used_in": [
+    "48877012126"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/e/ec/20251026_Bronze_Plate_for_Printing_%22Zhiyuan_Tongxing_Baochao%22.jpg"
+  },
+  {
+   "id": "5435a1bb91b3",
+   "kind": "photo",
+   "path": "library/shared/photo/5435a1bb91b3.jpg",
+   "text": "Kublai Khan Hunting painting by Liu Guandao Yuan dynasty",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48877012126",
+   "used_in": [
+    "48877012126"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/c/cc/KhubilaiOnTheHunt.jpg"
   }
  ],
  "banned": [
