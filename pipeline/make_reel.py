@@ -678,6 +678,9 @@ def cover_assets(script: dict, used: set | None = None) -> dict | None:
         if c.get("object") and re.search(r"\b(paper|sheet|document|letter|deed|certificate|contract|form)s?\b", c["object"], re.I):
             print(f"cover hero '{c['object']}' skipped: a sheet of paper looks empty on a cover - words on the backdrop")
             c = {**c, "object": ""}
+        if c.get("object") and PROFILE["look"].get("cover_cutout") is False:  # Shortlist: words on the backdrop (decision 204)
+            print(f"cover hero '{c['object']}' not made: this channel's covers carry no cut-out unless the owner asks on the cover card")
+            c = {**c, "object": ""}
         if not out.get("person") and c.get("object"):  # default hero: the thing the story is about
             r = R.sticker(c["object"], GEN / "cover_object", el=ElevenLabs())
             if r:

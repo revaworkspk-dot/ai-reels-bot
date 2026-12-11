@@ -94,5 +94,6 @@
   "currency_words": {
     "AED": "dirhams"
   },
-  "cover_style": "photo"
+  "cover_style": "photo",
+  "cover_cutout": false
 }

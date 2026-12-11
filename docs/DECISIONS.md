@@ -1056,3 +1056,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Also (owner: "we should have used an imagined image of her"): shot 10 of the Epikteta board is an imagined,
     realistic portrait of Epikteta, and a storyboard comment can now ask for "the same person as shot N" - the checker
     returns `same_person_as`, and that shot's AI picture is sent as the face reference (decision 172's SAME_PERSON).
+204. **Shortlist covers carry no cut-out by default** (owner, 2026-12-11: "why is there almost always a cutout on the
+    first frame"; quiz in the reels chat: no cut-out by default). Cause: the writer fills `cover.object` on nearly every
+    script and `cover_assets` always turned it into a pasted cut-out (the "office desk over construction cranes" cover).
+    Now `channels/shortlist/look.json` has `"cover_cutout": false`: the cover and the video's first beat are the words on
+    the backdrop photo only. Two exceptions: a story about a famous person keeps that person's photo cut-out
+    (`cover.person`), and the owner can still ask for a cut-out on the cover card (🔁 New cut-out / ✏️ Change with my
+    comment - `reedit.apply_cover`, unchanged). The AI channel is unchanged (its covers keep the hero cut-out).
