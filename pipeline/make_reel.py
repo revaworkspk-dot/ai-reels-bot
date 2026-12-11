@@ -303,6 +303,8 @@ def page_shot(b: dict, i: int, out: Path, browser, script: dict, used_photos: se
     near = [beats[j].get("shot") for j in (i - 1, i + 1) if 0 <= j < len(beats)]
     if i > 0 and not any(n in GRAPHICS or n == "stat" for n in near):  # never two graphics in a row, never the hook
         g = pages.graphic_for(line)
+        if g and any(x.get("shot") == g.get("shot") for x in beats if x is not b):
+            g = None  # each graphic type once per reel (decision 197): no second compare card through the back door
         if g:
             b.update(g)
             b["_fallback"] = f"{was}: no page fit to show - a {g['shot']} graphic instead"
