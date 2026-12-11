@@ -177,7 +177,8 @@
    "run": "48535709940",
    "used_in": [
     "48608174760",
-    "48630081759"
+    "48630081759",
+    "48749624598"
    ],
    "source": "",
    "rights": "bought",
@@ -785,6 +786,19 @@
    "run": "48735553476",
    "used_in": [
     "48735553476"
+   ]
+  },
+  {
+   "id": "e2febf0c0e14",
+   "kind": "image",
+   "path": "library/shared/image/e2febf0c0e14.png",
+   "text": "Bright daylight modern office in Dubai, an Emirati business adviser in a white kandura beside a young Indian tech founder at a wooden desk, the founder writing a short handwritten list on a notepad with a pen, writing not legible, Dubai towers softly visible through a large window, realistic editorial photo, natural light | for:  From our desk: list your activities first, then choose the licence. | shows: Emirati adviser watches founder write list, Dubai skyline window",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48749624598",
+   "used_in": [
+    "48749624598"
    ]
   }
  ]
