@@ -888,6 +888,22 @@
    "used_in": [
     "48778211082"
    ]
+  },
+  {
+   "id": "0c22db0ed795",
+   "kind": "music",
+   "path": "library/shared/music/0c22db0ed795.mp3",
+   "text": "curious lo-fi electronic | Trusts vs foundations: how UAE families hold wealth",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48785034360",
+   "used_in": [
+    "48785034360"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 41.5
   }
  ]
 }
