@@ -377,38 +377,75 @@ const Band: React.FC<{en: string; ar: string}> = ({en, ar}) => (
   <div style={{display: 'flex', justifyContent: 'space-between', background: '#5B6770', color: '#fff', padding: '5px 12px', fontWeight: 700, fontSize: 18, marginTop: 12}}>
     <span>{en}</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>{ar}</span></div>
 );
-const Ejari: React.FC<DP> = ({shot, d, sign}) => (
-  <div style={{...BASE, width: 880, height: 1180, background: '#FFFFFF', padding: '28px 38px'}}>
-    <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-      <div style={{font: `600 19px 'Source Sans 3'`, lineHeight: 1.3}}>Government of Dubai<br />{shot.seal || 'Land Department'}</div>
-      <div style={{textAlign: 'center'}}><div style={{font: `700 34px 'Source Serif 4'`}}>Tenancy Contract</div><div dir="rtl" style={{font: `700 30px ${ARABIC_FONT}`}}>عقد إيجار</div></div>
-      <div dir="rtl" style={{font: `700 20px ${ARABIC_SANS}`, textAlign: 'right', lineHeight: 1.4}}>حكومة دبي<br />دائرة الأراضي والأملاك</div>
-    </div>
-    <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 10, fontSize: 18}}><span>Date: <b>{d.issued}</b></span><span>Contract No. <b>{d.ejari}</b></span></div>
-    <Band en="Owner / Lessor Information" ar="معلومات المالك / المؤجر" />
-    <div style={{display: 'flex', flexWrap: 'wrap'}}><Box en="Owner's Name" ar="اسم المالك" v={d.name} /><Box en="Lessor's Name" ar="اسم المؤجر" v={d.name} />
-      <Box en="Emirates ID" ar="الهوية" v={d.eid} /><Box en="Licence No." ar="رقم الرخصة" v="—" /></div>
-    <Band en="Tenant Information" ar="معلومات المستأجر" />
-    <div style={{display: 'flex', flexWrap: 'wrap'}}><Box en="Tenant's Name" ar="اسم المستأجر" v={d.company} /><Box en="Emirates ID / Licence" ar="الهوية / الرخصة" v={d.licence} />
-      <Box en="Email" ar="البريد" v="tenant@example.ae" /><Box en="Mobile" ar="الهاتف" v="+971 50 000 0000" /></div>
-    <Band en="Property Information" ar="معلومات العقار" />
-    <div style={{display: 'flex', flexWrap: 'wrap'}}><Box en="Property Usage" ar="استخدام العقار" v="Residential" w="33.4%" /><Box en="Plot No." ar="رقم الأرض" v={d.plot} w="33.3%" />
-      <Box en="Makani No." ar="رقم مكاني" v={`${d.licence.slice(0, 5)} ${d.deed.slice(0, 5)}`} w="33.3%" /><Box en="Building" ar="المبنى" v={`Building ${d.building}`} w="33.4%" />
-      <Box en="Property No." ar="رقم العقار" v={d.unit} w="33.3%" /><Box en="Location" ar="الموقع" v={d.community[0]} w="33.3%" /></div>
-    <Band en="Contract Information" ar="معلومات العقد" />
-    <div style={{display: 'flex', flexWrap: 'wrap'}}><Box en="Contract Period From" ar="فترة العقد من" v={d.issued} /><Box en="To" ar="إلى" v={d.expires} />
-      <Box en="Annual Rent (AED)" ar="الإيجار السنوي" v={d.rent} /><Box en="Security Deposit (AED)" ar="مبلغ التأمين" v={(+d.rent.replace(/,/g, '') * 0.05).toLocaleString('en-US')} />
-      <Box en="Mode of Payment" ar="طريقة الدفع" v="4 cheques" w="100%" /></div>
-    <div style={{display: 'flex', gap: 20, marginTop: 18}}>
-      {[['Tenant\'s Signature', 'توقيع المستأجر'], ['Lessor\'s Signature', 'توقيع المؤجر']].map(([en, ar], k) => (
-        <div key={k} style={{flex: 1, border: '1px solid #9AA3AD', height: 120, padding: '6px 10px', position: 'relative'}}>
-          <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 14, color: '#5A6270'}}><span>{en}</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>{ar}</span></div>
-          <div style={{position: 'absolute', left: 20, bottom: 6}}><Sig p={k ? sign : Math.min(1, sign * 1.3)} w={180} /></div></div>))}
-    </div>
-    <div style={{position: 'absolute', right: 38, bottom: 26}}><Qr size={110} seed={d.seed} /></div>
-    <Specimen />
+// Dubai unified tenancy contract, redrawn from the Land Department's own blank form (dubailand.gov.ae, "Ejari unified
+// tenancy contract"; decision 196): the same sections, field names and order, navy section bars, dotted fill-in lines
+// with the English label on the left and the Arabic on the right, the usage tick boxes and the two signature boxes.
+const NAVY = '#232B56';
+const Dot: React.FC<{en: string; ar: string; v?: React.ReactNode; w?: string; note?: boolean}> = ({en, ar, v, w = '100%', note}) => (
+  <div style={{width: w, boxSizing: 'border-box', padding: '0 10px', height: 34, display: 'flex', alignItems: 'flex-end', gap: 8, position: 'relative'}}>
+    <span style={{fontSize: 15, color: '#2A2F45', whiteSpace: 'nowrap'}}>{en}</span>
+    <span style={{flex: 1, borderBottom: '2px dotted #9AA0B4', font: `600 17px 'Source Sans 3', sans-serif`, color: '#10152E', paddingLeft: 8, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden'}}>{v}</span>
+    <span dir="rtl" style={{font: `400 15px ${ARABIC_SANS}`, color: '#2A2F45', whiteSpace: 'nowrap', lineHeight: 1.1}}>{ar}</span>
+    {note ? <span style={{position: 'absolute', left: 92, bottom: -11, fontSize: 9.5, color: '#4A5068'}}>Incase of a Company</span> : null}
   </div>
 );
+const Bar: React.FC<{en: string; ar: string}> = ({en, ar}) => (
+  <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: NAVY, color: '#fff', padding: '0 12px', height: 34, font: `600 18px 'Source Sans 3', sans-serif`}}>
+    <span>{en}</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>{ar}</span></div>
+);
+const Sect: React.FC<{en: string; ar: string; children: React.ReactNode}> = ({en, ar, children}) => (
+  <div style={{marginTop: 9}}><Bar en={en} ar={ar} /><div style={{border: '1px solid #D5D8E2', borderTop: 'none', padding: '0 0 10px', display: 'flex', flexWrap: 'wrap', position: 'relative'}}>{children}</div></div>
+);
+const Ejari: React.FC<DP> = ({shot, d, sign}) => {
+  const rent = +d.rent.replace(/,/g, ''), tick = (on: boolean) => <span style={{display: 'inline-block', width: 15, height: 15, borderRadius: 8, border: `2px solid ${NAVY}`, background: on ? NAVY : 'transparent', verticalAlign: -2, marginRight: 6}} />;
+  return (
+    <div style={{...BASE, width: 880, height: 1240, background: '#FFFFFF', padding: '26px 40px'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 430, textAlign: 'center', font: `700 150px ${ARABIC_SANS}`, color: '#232B5609', pointerEvents: 'none'}} dir="rtl">إيجاري</div>
+      <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 78}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 10}}><div style={{lineHeight: 1.15}}><div dir="rtl" style={{font: `700 21px ${ARABIC_SANS}`, letterSpacing: 2}}>حكومة دبي</div><div style={{font: `700 11px 'Source Sans 3'`, letterSpacing: 1}}>GOVERNMENT OF DUBAI</div></div><Rosette size={62} color="#8A2A2A" /></div>
+        <div style={{display: 'flex', alignItems: 'center', gap: 10}}><div style={{lineHeight: 1.15, textAlign: 'right'}}><div dir="rtl" style={{font: `700 21px ${ARABIC_SANS}`}}>دائرة الأراضي والأملاك</div><div style={{font: `600 17px 'Source Sans 3'`, letterSpacing: 2}}>{shot.seal || 'Land Department'}</div></div><Rosette size={62} color="#2E6B4F" /></div>
+      </div>
+      <div style={{margin: '8px -40px 0', background: '#F3F3F5', height: 66, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative'}}>
+        <div style={{position: 'absolute', left: 30, bottom: 14, width: 250}}><Dot en="Date" ar="التاريخ" v={d.issued} /></div>
+        <div style={{textAlign: 'center', color: NAVY, lineHeight: 1.05}}><div dir="rtl" style={{font: `700 24px ${ARABIC_SANS}`, letterSpacing: 6}}>عقد إيجار</div><div style={{font: `600 22px 'Source Sans 3'`, letterSpacing: 2}}>TENANCY CONTRACT</div></div>
+      </div>
+      <Sect en="Owner / Lessor Information" ar="معلومات المالك/ المؤجر">
+        <Dot en="Owner's Name" ar="اسم المالك" v={d.name} /><Dot en="Lessor's Name" ar="اسم المؤجر" v={d.name} />
+        <Dot en="Lessor's Emirates ID" ar="الهوية الإماراتية للمؤجر" v={d.eid} />
+        <Dot w="50%" en="License No." ar="رقم الرخصة" note /><Dot w="50%" en="Licensing Authority" ar="سلطة الترخيص" />
+        <Dot en="Lessor's Email" ar="البريد الإلكتروني للمؤجر" v="lessor@example.ae" /><Dot en="Lessor's Phone" ar="رقم هاتف المؤجر" v="+971 50 000 0000" />
+      </Sect>
+      <Sect en="Tenant Information" ar="معلومات المستأجر">
+        <Dot en="Tenant's Name" ar="اسم المستأجر" v={d.name2} /><Dot en="Tenant's Emirates ID" ar="الهوية الإماراتية للمستأجر" v={d.eid.replace(/-(\d{7})-/, (_, x) => `-${String(+x + 4137).padStart(7, '0').slice(-7)}-`)} />
+        <Dot w="50%" en="License No." ar="رقم الرخصة" note /><Dot w="50%" en="Licensing Authority" ar="سلطة الترخيص" />
+        <Dot en="Tenant's Email" ar="البريد الإلكتروني للمستأجر" v="tenant@example.ae" /><Dot en="Tenant's Phone" ar="رقم هاتف المستأجر" v="+971 50 000 0001" />
+      </Sect>
+      <Sect en="Property Information" ar="معلومات العقار">
+        <div style={{width: '100%', height: 34, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', padding: '0 10px', fontSize: 15, color: '#2A2F45'}}>
+          <span>Property Usage</span><span>{tick(false)}Industrial <span dir="rtl" style={{fontFamily: ARABIC_SANS}}>صناعي</span></span><span>{tick(false)}Commercial <span dir="rtl" style={{fontFamily: ARABIC_SANS}}>تجاري</span></span>
+          <span>{tick(true)}Residential <span dir="rtl" style={{fontFamily: ARABIC_SANS}}>سكني</span></span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>استخدام العقار</span></div>
+        <Dot w="50%" en="Plot No." ar="رقم الأرض" v={d.plot} /><Dot w="50%" en="Makani No." ar="رقم مكاني" v={`${d.licence.slice(0, 5)} ${d.deed.slice(0, 5)}`} />
+        <Dot w="50%" en="Building Name" ar="اسم المبنى" v={`Al Fulan Tower ${d.building}`} /><Dot w="50%" en="Property No." ar="رقم العقار" v={d.unit} />
+        <Dot w="50%" en="Property Type" ar="نوع الوحدة" v="Apartment" /><Dot w="50%" en="Property Area (s.m)" ar="مساحة العقار (متر مربع)" v={d.area} />
+        <Dot w="50%" en="Location" ar="الموقع" v={d.community[0]} /><Dot w="50%" en="Premises No. (DEWA)" ar="رقم المبنى (ديوا)" v={d.uid} />
+      </Sect>
+      <Sect en="Contract Information" ar="معلومات العقد">
+        <Dot w="50%" en="Contract Period" ar="فترة العقد" v={`${d.issued}  -  ${d.expires}`} /><Dot w="50%" en="Contract Value" ar="قيمة العقد" v={`AED ${d.rent}`} />
+        <Dot w="50%" en="Annual Rent" ar="الايجار السنوي" v={`AED ${d.rent}`} /><Dot w="50%" en="Security Deposit Amount" ar="مبلغ التأمين" v={`AED ${(rent * 0.05).toLocaleString('en-US')}`} />
+        <Dot en="Mode of Payment" ar="طريقة الدفع" v="4 cheques" />
+      </Sect>
+      <div style={{marginTop: 9}}><Bar en="Signatures" ar="التوقيعات" /></div>
+      <div style={{display: 'flex', gap: 10, marginTop: 6}}>
+        {[['Tenant Signature', 'توقيع المستأجر'], ["Lessor's Signature", 'توقيع المؤجر']].map(([en, ar], k) => (
+          <div key={k} style={{flex: 1, border: '1px solid #D5D8E2', height: 88, position: 'relative'}}>
+            <div style={{position: 'absolute', left: 60, top: 4}}><Sig p={k ? sign : Math.min(1, sign * 1.3)} w={190} /></div>
+            <div style={{position: 'absolute', left: 8, right: 8, bottom: 6, display: 'flex', justifyContent: 'space-between', fontSize: 14, color: '#2A2F45'}}>
+              <span>{en} <span dir="rtl" style={{fontFamily: ARABIC_SANS}}>{ar}</span></span><span>Date <b>{d.issued}</b> <span dir="rtl" style={{fontFamily: ARABIC_SANS}}>التاريخ</span></span></div></div>))}
+      </div>
+      <Specimen />
+    </div>
+  );
+};
 
 /** Register of members: the people who own the company's shares (individuals by default - "Fulan" and "Fulana"). */
 const ShareRegister: React.FC<DP> = ({shot, d, sign}) => {
@@ -481,7 +518,7 @@ export const Paper: React.FC<DP & {kind: DocKind; name: string; body: string; fi
 export const LAYOUT: Record<DocKind, {w: number; h: number; stamp: [number, number]}> = {
   title_deed: {w: 900, h: 1180, stamp: [690, 1015]}, noc: {w: 860, h: 1160, stamp: [300, 760]}, trade_licence: {w: 880, h: 1180, stamp: [380, 700]},
   moa: {w: 880, h: 1180, stamp: [260, 820]}, share_register: {w: 880, h: 880, stamp: [600, 650]}, emirates_id: {w: 940, h: 594, stamp: [420, 330]}, visa: {w: 880, h: 1160, stamp: [360, 760]},
-  ejari: {w: 880, h: 1180, stamp: [330, 880]}, certificate: {w: 860, h: 1100, stamp: [300, 770]},  // below the field table, clear of the labels and the signature
+  ejari: {w: 880, h: 1240, stamp: [660, 1170]}, certificate: {w: 860, h: 1100, stamp: [300, 770]},  // below the field table, clear of the labels and the signature
 };
 
 /** One paper on its own, stamp landed, at full size: the reference picture for "document as a photo" (decision 172). */
