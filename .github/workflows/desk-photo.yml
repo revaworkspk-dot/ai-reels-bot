@@ -1,0 +1,55 @@
+name: Desk photo for document shots
+
+# PAID: ONE AI picture (~330 credits; owner chose it on 11 Dec, decision 173): the empty desk that document shots lie on,
+# committed to render/public/desk/ and reused in every reel (pipeline/desk_photo.py). Made once, never retried.
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel profile', required: false, default: 'shortlist'}
+      name: {description: 'File name under render/public/desk/', required: false, default: 'desk-1'}
+
+concurrency:
+  group: desk-photo
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CHANNEL: ${{ inputs.channel || 'shortlist' }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      EL_KEY_SHARED: ${{ secrets.ELEVENLABS_API_KEY }}
+      EL_KEY_CHANNEL: ${{ (inputs.channel || 'shortlist') == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST || '' }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_NO_STAMP: '1'
+      DESK_NAME: ${{ inputs.name || 'desk-1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick ElevenLabs key (channel's own if it is a real sk_ key, else the shared one)
+        run: |
+          if [[ "$EL_KEY_CHANNEL" == sk_* ]]; then K="$EL_KEY_CHANNEL"; else K="$EL_KEY_SHARED"; fi
+          echo "::add-mask::$K"; echo "ELEVENLABS_API_KEY=$K" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: pip install -q requests pillow
+      - name: Make the desk photo (paid, once)
+        run: python pipeline/desk_photo.py
+      - name: Commit it
+        run: |
+          [[ "$DESK_NAME" =~ ^[a-z0-9-]{1,30}$ ]] || { echo "bad name"; exit 1; }
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          git add render/public/desk && git commit -m "Desk photo for document shots ($DESK_NAME, run ${{ github.run_id }})"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
