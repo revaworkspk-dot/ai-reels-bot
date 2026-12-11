@@ -63,7 +63,14 @@ def _run(role: str, task: str, schema: dict, tools: str, timeout: int, system: s
         raise ClaudeError(f"{role}: non-JSON output: {p.stdout[-800:]}") from e
     if out.get("is_error"):
         raise ClaudeError(f"{role}: {out.get('result', '')[:800]}")
-    models = ", ".join((out.get("modelUsage") or {}).keys()) or "?"
+    # each model with what it read / wrote (owner, 11 Dec: "see what Haiku is doing"): Claude Code's web tools hand the
+    # pages they fetch to its small model, so a second name here shows how much of the reading that model did
+    def _use(u: dict) -> str:
+        if not isinstance(u, dict):
+            return ""
+        read = sum(int(u.get(k) or 0) for k in ("inputTokens", "cacheReadInputTokens", "cacheCreationInputTokens"))
+        return f" ({read // 1000}k in / {int(u.get('outputTokens') or 0) // 1000}k out" + (f", {u['webSearchRequests']} searches" if u.get("webSearchRequests") else "") + ")"
+    models = ", ".join(f"{m}{_use(u)}" for m, u in (out.get("modelUsage") or {}).items()) or "?"
     print(f"[claude] {role}: model {models} · {out.get('num_turns', '?')} turns · {out.get('duration_ms', 0) // 1000}s")
     data = out.get("structured_output")
     if data is None:
