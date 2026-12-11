@@ -96,6 +96,8 @@ picture model does what a photographer's brief tells it, so write one:
   for the captions); the light; the lens feel (85mm with shallow focus for a detail, 35mm for a scene); colour and
   finish (true-to-life, restrained). Describe what is in the picture; do not list what is not.
 - Papers, screens and signs are blank, closed or turned away - the model cannot write.
+- The two examples below show the FORM only. Never reuse their scenes (hands over a desk, the DIFC Gate plaza): find
+  the subject and action of your own line.
 - Example, for "In a trust, a trustee holds the assets for your beneficiaries": "Close shot of two hands over a walnut
   desk: an older man's hand passes a closed leather folder to a younger man in a navy suit sleeve. A quiet office high
   in a Dubai tower, soft morning daylight from a window on the left, the city only a pale blur behind. Vertical frame,
@@ -207,7 +209,8 @@ daylight scenes.
 
 ## Picture rhythm (owner, 11 Dec 2026)
 A reel is led by pictures, not by white pages. White-page shots are `checklist`, `steps`, `compare`, `stat`, `document`,
-`screenshot` and `website`; picture shots are `photo`, `broll`, `ai_image`, `ai_video`, `collage` and `person`.
+`screenshot`, `website` and `collage` (framed pieces on the page); picture shots fill the screen: `photo`, `broll`,
+`ai_image`, `ai_video` and `person`.
 - Never more than two white-page shots in a row: put a picture shot between them.
 - Each graphic type (`checklist`, `steps`, `compare`, `stat`, `document`) at most once per reel. A second comparison is
   said over a picture, not drawn again.
