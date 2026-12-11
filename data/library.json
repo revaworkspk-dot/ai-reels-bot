@@ -1196,6 +1196,22 @@
    "desk_id": 20,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "b861836ad0e0",
+   "kind": "music",
+   "path": "library/shared/music/b861836ad0e0.mp3",
+   "text": "curious lo-fi electronic | A family foundation, 2,200 years old: Epikteta of Thera",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48819495717",
+   "used_in": [
+    "48819495717"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 41.5
   }
  ]
 }
