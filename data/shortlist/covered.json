@@ -43,5 +43,14 @@
     "hook_style": "did_you_know",
     "caption_style": null,
     "series": ""
+  },
+  {
+    "title": "Registering a will with the DIFC Courts Wills Service",
+    "pillar": "personal_family",
+    "date": "2026-12-11",
+    "format": "story",
+    "hook_style": "plain_topic",
+    "caption_style": "lower",
+    "series": ""
   }
 ]
