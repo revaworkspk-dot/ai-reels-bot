@@ -255,7 +255,7 @@
     }
   },
   "prompt_vars": {
-    "image_prompt_look": "warm natural light, premium editorial feel",
+    "image_prompt_look": "written as a photographer's brief in full sentences (see the bible, 'How to write an AI picture'): one subject and one action, the shot scale, the real UAE place, the framing, the light and the lens feel",
     "audio_genre_palette": "lo-fi electronic (warm, elegant, understated) for setup explainers, wealth structuring and culture;\n  deep house (polished, optimistic) for megaprojects, launches and city comparisons; cinematic tension (restrained)\n  for big policy, tax or regulatory changes. Always refined and modern - never phonk, trap, dark synth, industrial\n  or eerie glitch. On this channel `energy` is almost always curious, triumphant or (for a serious rule change) tense.",
     "prompt_grade_note": "The template applies the navy-and-gold channel grade - don't ask for colour tints, neon or glow.",
     "critic_rules": "NO STICKERS on this channel - `stickers` stays empty on every beat (this replaces check 9: remove any sticker; a spoken list is a `checklist` graphic); no invented quotes; no religion (a legal eligibility rule that names a faith may be stated once, neutrally - bible rule 2); no criticism of UAE rulers, government or institutions; no opinions on regional or international politics; no rumours or conspiracy framing; no financial, legal or tax advice and no promised outcomes (education only); regulator names correct (VARA / SCA / DFSA / FSRA / FTA). Every fee, timeline and threshold must be on an official portal or regulator page among the sources and dated - delete any number that is not.",

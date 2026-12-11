@@ -999,3 +999,16 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     cut-out on an empty page; people keep their cut-outs. (d) Bible, "Picture rhythm": every AI picture in a reel shows
     a different kind of scene, at most one of people gathered round a table, and no logos, letterheads or readable
     papers in a `visual_prompt`.
+199. **Shortlist AI pictures: a photographer's brief, not a keyword list** (owner, 2026-12-11: "where are we being
+    stupid, I think our prompts for images are shitty, what model are we using"). Finding: the model was not the
+    problem. The writer had one line of guidance ("one cinematic vertical scene, warm natural light, premium editorial
+    feel") and the bible said "LITERALLY the scene", so every picture of a reel was a family round a table with a
+    closed folder and the skyline; the appended style was a comma list with a dozen "no ..." items, which the model's
+    own guide says to avoid. Now: the bible has "How to write an AI picture" (one subject and one action, at most two
+    people and faces never the point, three scales in a reel, full sentences in a fixed order - shot, action, place,
+    framing, light, lens, finish - with two worked examples); `image_prompt_look` points the writer to it; the
+    appended `image_style` is two plain sentences saying what is in the picture. Model test (ElevenLabs app, one
+    picture each, same new brief, ~915 credits): the current `gemini-3.1-flash-image` (203) gave a strong editorial
+    frame, `gemini-3-pro-image` (609) no better for three times the price, `gemini-nano-banana-3` (102) the most
+    natural and the cheapest. The reel model stays `gemini-3.1-flash-image` until Nano Banana 3 is tried through the
+    reel API at 9:16 (it has never been called from the pipeline). The AI channel is unchanged.

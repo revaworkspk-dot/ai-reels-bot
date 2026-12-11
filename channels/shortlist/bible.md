@@ -74,13 +74,37 @@ to avoid. Reach without learning is a failed reel on this channel.
 ## Visuals for this channel
 - Real first: an official portal page (website capture), the authority's or free zone's logo, a real photo of its
   building or district (DIFC Gate, ADGM Square, DMCC towers), a stat card for numbers.
-- AI images only when nothing real exists, and then LITERALLY the UAE scene of the line: an Emirati / Dubai office,
-  a licensing counter, a Dubai street, a port in Jebel Ali - or, on personal topics, a family at home in a Dubai
-  apartment, a couple at a notary's or court counter, a parent with children. The people fit `audience`: write who
-  they are into every prompt (a family, a retired couple, a property owner, a founder). Office workers and meeting
-  rooms only when the line is about a business. Never generic stock (hands flipping pages, a café laptop,
-  a handshake), never Western-looking settings (old libraries, European streets), never symbolic objects (law books,
-  gavels, scales) for a UAE law - show the official announcement page instead.
+- AI images only when nothing real exists, and then LITERALLY the UAE scene of the line: a licensing counter, a Dubai
+  street, a port in Jebel Ali, a front door in a Dubai apartment block, a court or notary counter. The people fit
+  `audience`: say who they are in a few words (a retired couple, a property owner, a founder). Office workers and
+  meeting rooms only when the line is about a business. Never generic stock (a café laptop, a handshake), never
+  Western-looking settings (old libraries, European streets), never symbolic objects (law books, gavels, scales) for
+  a UAE law - show the official announcement page instead.
+
+### How to write an AI picture (`visual_prompt`) - owner, 11 Dec 2026
+Every picture in one reel had become "a family round a table, a closed folder, the skyline through the window". The
+picture model does what a photographer's brief tells it, so write one:
+- **One subject, one action.** Decide the single thing that shows the line and make it the picture: a folder of title
+  deeds handed across a desk, a signature being written, a woman locking her front door, the steps of a court
+  building. Never a group posed round a table or sofa.
+- **People sparingly.** At most two people, often only hands, a back or a figure at a distance; faces are never the
+  point of the picture. At most one picture in a reel shows people sitting together.
+- **Three scales in a reel:** a wide place, a medium scene, a close detail. Never the same scale twice running, and
+  never the same room twice.
+- **Full sentences, 40-70 words, in this order:** the kind of shot and its subject; what is happening; where (name
+  the real UAE place when there is one); the framing (vertical, where the subject sits, calm space in the lower third
+  for the captions); the light; the lens feel (85mm with shallow focus for a detail, 35mm for a scene); colour and
+  finish (true-to-life, restrained). Describe what is in the picture; do not list what is not.
+- Papers, screens and signs are blank, closed or turned away - the model cannot write.
+- Example, for "In a trust, a trustee holds the assets for your beneficiaries": "Close shot of two hands over a walnut
+  desk: an older man's hand passes a closed leather folder to a younger man in a navy suit sleeve. A quiet office high
+  in a Dubai tower, soft morning daylight from a window on the left, the city only a pale blur behind. Vertical frame,
+  the hands in the upper middle, empty desk in the lower third. 85mm lens, shallow depth of field, true-to-life
+  colour, fine skin and wood texture."
+- Example, for "Families can register foundations in Dubai's DIFC": "Wide shot of the DIFC Gate building seen from
+  the plaza on a clear morning, one small figure in a light suit walking towards the arch. Vertical frame, the arch
+  centred in the upper two thirds, pale paving in the lower third. 35mm lens, deep focus, soft early sunlight, calm
+  true-to-life colour."
 
 ## Narration is clean - sourcing lives on screen and in the caption
 - No hedges or disclaimers in the voiceover: no "according to", "reportedly", "allegedly", "sources say",
