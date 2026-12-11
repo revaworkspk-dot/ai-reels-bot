@@ -1,7 +1,7 @@
 // Designed graphics drawn in code (no image credits): checklist, steps, comparison, document.
 // Colours and fonts come from the channel theme, so they match the reel's look.
 import React from 'react';
-import {AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, continueRender, delayRender, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Shot, Theme} from '../types';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 import {docKind, makeData, Paper, LAYOUT} from './Documents';
@@ -138,7 +138,60 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
 };
 
 /** Two columns side by side; the recommended side (shot.pick) is filled. */
-export const CompareShot: React.FC<P> = ({shot, theme}) => {
+/** Light looks (owner, 11 Dec: "this frame is always ill aligned - reconcept it completely"): a ruled table, the way a
+ *  newspaper sets a comparison. One header row with both column titles, then one band per row holding the left and the
+ *  right cell, so the two sides always line up whatever wraps; hairline rules, a thin vertical rule between the sides,
+ *  no cards and no "vs" ring. Type is sized so the whole table fits above the caption band (no row is ever cut off).
+ *  A picked side gets a red title and a red rule. Dark looks (the AI channel) keep the two cards (CompareCards). */
+export const CompareShot: React.FC<P> = (props) => (BIG(props.theme) ? <CompareTable {...props} /> : <CompareCards {...props} />);
+
+const CompareTable: React.FC<P> = ({shot, theme}) => {
+  const f = useF(shot);
+  const {fps} = useVideoConfig();
+  const L = shot.left ?? {title: '', rows: []}, R = shot.right ?? {title: '', rows: []};
+  const n = Math.min(4, Math.max(L.rows?.length ?? 0, R.rows?.length ?? 0));
+  const rows = Array.from({length: n}, (_, j) => [L.rows?.[j] ?? '', R.rows?.[j] ?? '']);
+  // start large and shrink until the table really ends above the caption band (measured, never estimated)
+  const [k, setK] = React.useState(1);
+  const [fonts, setFonts] = React.useState(false);
+  const [hold] = React.useState(() => delayRender('fit the comparison table'));
+  const done = React.useRef(false);
+  const table = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => { document.fonts.ready.then(() => setFonts(true)); }, []);
+  React.useLayoutEffect(() => {
+    const t = table.current;
+    if (!t || !fonts) return; // layout px (offsets ignore any preview scaling); measured after the web fonts load
+    const bottom = t.offsetTop + t.offsetHeight;
+    if (bottom > GRAPHIC_BOTTOM - 30 && k > 0.45) { setK((x) => Math.round(x * 0.94 * 1000) / 1000); return; }
+    if (!done.current) { done.current = true; continueRender(hold); }
+  });
+  const few = n <= 2, ts = Math.round((few ? 76 : 66) * k), rs = Math.round((few ? 70 : 58) * k), pad = Math.round((few ? 44 : 34) * Math.max(k, 0.7));
+  const rule = line(theme), red = theme.primary;
+  const won = (c: number) => (shot.pick === 'left' && c === 0) || (shot.pick === 'right' && c === 1);
+  const cellStyle = (c: number): React.CSSProperties => ({padding: `${pad}px 30px`, borderLeft: c ? `2px solid ${rule}` : undefined, minWidth: 0});
+  const head = spring({frame: f - 6, fps, config: {damping: 16}});
+  return (
+    <AbsoluteFill style={{padding: '150px 60px 0'}}>
+      <PaperGrid theme={theme} />
+      <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
+      <div ref={table} style={{position: 'relative', display: 'grid', gridTemplateColumns: '1fr 1fr', background: paper(theme), boxShadow: `0 0 0 1px ${rule}`}}>
+        {[L.title, R.title].map((t, c) => (
+          <div key={`h${c}`} style={{...cellStyle(c), opacity: head, borderBottom: `4px solid ${won(c) ? red : ink(theme)}`,
+            font: `600 ${ts}px ${DISPLAY_FONT}`, lineHeight: 1.12, color: won(c) ? red : ink(theme), textWrap: 'balance'} as React.CSSProperties}>{t}</div>
+        ))}
+        {rows.map(([a, b], j) => {
+          const q = interpolate(f, [14 + j * 7, 24 + j * 7], [0, 1], clamp);
+          return [a, b].map((t, c) => (
+            <div key={`${j}-${c}`} style={{...cellStyle(c), opacity: q, transform: `translateY(${(1 - q) * 14}px)`,
+              borderTop: j ? `2px solid ${rule}` : undefined, font: `400 ${rs}px ${BODY_FONT}`, lineHeight: 1.22, color: ink(theme)}}>{t}</div>
+          ));
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const CompareCards: React.FC<P> = ({shot, theme}) => {
   const f = useF(shot);
   const {fps} = useVideoConfig();
   const cols = [shot.left, shot.right];

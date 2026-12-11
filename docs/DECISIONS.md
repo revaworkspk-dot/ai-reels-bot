@@ -1096,3 +1096,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     residents, families or investors in general names none, and the picture style's "Dubai's mixed international
     residents" decides. Same in the storyboard Redo / Change instructions (`reedit.ACTIONS`). Both channels; AI test
     snapshot re-captured on purpose (critic prompt text).
+207. **The comparison card is a ruled table** (owner, 2026-12-11, on the Epikteta render: "this frame needs to be
+    reworked, it's always ill aligned - reconcept it completely"). The old card was two separate boxes: when one
+    column's title wrapped to three lines and the other's to two, no row lined up with its partner; the "vs" ring sat
+    on the titles; the last row ran under the caption. Light looks (Shortlist) now set it the way a newspaper sets a
+    comparison: one header row with both titles (serif 600, a heavy rule under each - red under a picked side, whose
+    title is red too), then one band per row holding the left and right cell, so partners always share a line; hairline
+    rules, a thin vertical rule between the sides, white table on the squared paper, no cards and no "vs" ring. The type
+    starts large and is measured in the browser after the fonts load, shrinking until the table ends above the caption
+    band (`CompareTable` in Graphics.tsx; `delayRender` holds the frame until it fits). Dark looks (AI channel) keep the
+    two cards. The Look chat owns Graphics.tsx and was told first.
