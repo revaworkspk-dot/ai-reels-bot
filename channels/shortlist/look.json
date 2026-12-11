@@ -34,9 +34,9 @@
     "default": "neon"
   },
   "caption_styles": [
-    "lower",
-    "block"
+    "lower"
   ],
+  "stickers": false,
   "image_style": ", realistic editorial photograph, bright natural daylight, premium and clean, sharp detail, vertical 9:16 composition, no text, no signs, no labels, no screens or maps with writing, no logos, no watermark, natural skin and true-to-life colours, not glossy or over-processed, no passports, IDs or flags unless asked for in this prompt, people match the nationality of who the story is about (as named in the prompt); if the prompt names no nationality, show Dubai's mixed international business community",
   "image_style_dark": ", realistic editorial photograph, bright natural daylight, premium and calm, sharp detail, vertical 9:16 composition, no text, no signs, no labels, no screens or maps with writing, no logos, no watermark, natural skin and true-to-life colours, not glossy or over-processed, no passports, IDs or flags unless asked for in this prompt, people match the nationality of who the story is about (as named in the prompt); if the prompt names no nationality, show Dubai's mixed international business community",
   "cover_textures": {
@@ -56,13 +56,12 @@
   },
   "default_texture": "skyline",
   "transitions": [
+    "none",
+    "none",
     "zoom",
-    "whip",
-    "flash",
-    "zoom",
-    "whip"
+    "none"
   ],
-  "twist_transition": "flash",
+  "twist_transition": "zoom",
   "takeaway_card": false,
   "outro": {
     "notes": "Brand end slate (like a news channel): the reel's last picture blurs, the red S. icon lands and opens into the red Shortlist. tab (house brand, decision 163; kept in colour), then the reel's cta_hook and the contact button. Sonic logo generated once and cached at library/brand/shortlist/sting.mp3 (delete it there to regenerate).",
@@ -87,12 +86,8 @@
   "hook_seconds": 2.6,
   "max_shot_seconds": 4.0,
   "edit_styles": {
-    "default": "crisp",
+    "default": "editorial",
     "by_format": {
-      "breaking": "newsroom",
-      "myth_reality": "punchy",
-      "comparison": "crisp",
-      "nobody_tells_you": "explainer",
       "story": "documentary"
     }
   },

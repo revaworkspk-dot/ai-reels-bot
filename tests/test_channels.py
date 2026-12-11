@@ -549,3 +549,17 @@ def test_every_reel_composes_its_own_music(monkeypatch, tmp_path):
     t = [0.0, 0.5, 1.0, 3.0, 5.0, 6.5, 7.0]
     words = [TimedWord(text=w, start=s, end=s + 0.3) for w, s in zip("one two three four five six seven".split(), t)]
     assert mr.long_beats(script, words) == {1}  # 1.0 -> 7.0 s is over 4.0 + 1.2; the first beat is the cover's job
+
+
+def test_shortlist_reel_look_is_calm_and_sticker_free():
+    """Owner, 11 Dec (decision 184, quiz): no cartoon stickers, clean cuts only, one caption style on Shortlist."""
+    from pipeline import build_edl
+    look = json.loads((ROOT / "channels" / "shortlist" / "look.json").read_text())
+    assert look["stickers"] is False and look["caption_styles"] == ["lower"]
+    styles = {look["edit_styles"]["default"], *look["edit_styles"]["by_format"].values()}
+    used = set(look["transitions"]) | {look["twist_transition"]} | {t for s in styles for t in build_edl.EDIT_STYLES[s]["transitions"]}
+    assert used <= {"none", "zoom"}  # no whip, flash or glitch
+    assert "No stickers on this channel" in (ROOT / "channels" / "shortlist" / "bible.md").read_text()
+    src = (ROOT / "pipeline" / "make_reel.py").read_text()
+    assert 'PROFILE["look"].get("stickers", True)' in src  # the media stage makes none even if a script still lists some
+    assert "stickers" not in json.loads((ROOT / "channels" / "ai" / "look.json").read_text())  # AI channel keeps its stickers

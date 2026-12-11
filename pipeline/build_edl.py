@@ -25,6 +25,8 @@ EDIT_STYLES = {
                "motions": ["punchIn", "punchIn", "pan"], "about": "quick, energetic cuts for lists and myths"},
     "explainer": {"transitions": ["zoom", "none", "none", "whip", "none"], "hook_seconds": 2.8, "max_shot_seconds": 4.4,
                   "motions": ["kenBurns", "punchIn", "kenBurns"], "about": "calmer, lets each point land"},
+    "editorial": {"transitions": ["none", "none", "zoom", "none", "none", "zoom"], "hook_seconds": 2.6, "max_shot_seconds": 4.0,
+                  "motions": ["kenBurns", "punchIn", "kenBurns"], "about": "hard cuts and slow pushes only - no whip, no flash"},
     "documentary": {"transitions": ["none", "none", "zoom", "none"], "hook_seconds": 3.0, "max_shot_seconds": 5.0,
                     "motions": ["kenBurns", "pan", "kenBurns"], "about": "slow pushes and hard cuts for stories"},
 }

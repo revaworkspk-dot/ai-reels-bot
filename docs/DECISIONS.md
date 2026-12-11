@@ -873,3 +873,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     library AI picture is used once per reel: `ReelPhotos` no longer forgets, the cover's background photo is not one
     the reel also shows, and a Redo / fix search excludes every picture of the reel, not only the neighbours.
     Across reels nothing changes: proven photos are still preferred.
+184. **Shortlist reels: no stickers, calm cuts, one caption style** (owner, 2026-12-11, quiz before the next reel:
+    what inside the reel looks least like The Economist). `look.json`: `"stickers": false` (the media stage makes
+    none; bible and critic rules say lists are a checklist graphic - changes decision 43 for this channel only),
+    transitions are hard cuts and slow pushes only (new edit style `editorial`; `story` keeps `documentary`; no whip,
+    no flash, twist = zoom), captions always `lower`. The AI channel is unchanged.

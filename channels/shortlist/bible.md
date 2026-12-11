@@ -127,7 +127,7 @@ Use them instead of AI pictures whenever the line is information rather than a s
 never two in a row. They don't count as real-world shots, so the at-least-half-real rule still applies to the rest.
 - `checklist`: a spoken list of 2-5 things to have or do. `items` = 1-3 words each, in the order and words SAID
   (each ticks in on its word). `headline` = 2-5 word title ("Four things to have ready"), `kicker` = context in 2-5
-  words ("Before ADGM says yes"). A list line is a checklist OR one sticker per item - never one still picture.
+  words ("Before ADGM says yes"). A list line is always a `checklist` graphic - never one still picture.
 - `steps`: an order of events/process. 2-3 `steps` [{title (2-4 words, as said), sub (≤7 words)}], `headline`, `kicker`.
 - `compare`: two options side by side (mainland vs free zone, DIFC vs ADGM). `left`/`right` = {title, rows (2-4
   rows, ≤5 words each)}; `pick` = the side the line recommends, else "none". Only facts that are in the sources.
@@ -158,3 +158,5 @@ daylight scenes.
 - **No empty recaps** ("Licence, exam, card, permit.") - the takeaway card and the caption recap.
 - The critic reads the script as a listener hearing it ONCE and rewrites any line that would not make sense.
 
+## No stickers on this channel (owner, 11 Dec 2026)
+Leave `stickers` empty on every beat. This overrides the Writer's VISUAL PUNCHLINES and LISTS rules and the Critic's check 9: no pop-in cut-outs, no sticker sounds. Metaphors are simply said; a spoken list is shown as a `checklist`, `steps` or `compare` graphic.
