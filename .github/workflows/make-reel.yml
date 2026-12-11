@@ -160,7 +160,7 @@ jobs:
             command -v ffmpeg >/dev/null || scripts/apt-install.sh ffmpeg
           fi
           if [ "${{ inputs.mode }}" = "full" ]; then
-            pip install -r pipeline/requirements-full.txt && { timeout 480 python -m playwright install --with-deps chromium || timeout 480 python -m playwright install --with-deps chromium; }  # capped: never a 47-min hang
+            pip install -r pipeline/requirements-full.txt && { scripts/wait-apt.sh; timeout 480 python -m playwright install --with-deps chromium || { scripts/wait-apt.sh; timeout 480 python -m playwright install --with-deps chromium; }; }  # capped: never a 47-min hang
           elif [ "${{ inputs.mode }}" = "voice" ]; then
             pip install -r pipeline/requirements.txt
           else
