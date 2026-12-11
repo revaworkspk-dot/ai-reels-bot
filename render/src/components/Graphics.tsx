@@ -7,6 +7,7 @@ import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 import {docKind, makeData, Paper, LAYOUT} from './Documents';
 import {card, ink, isLight, line, muted, paper, softShadow, textOn} from '../light';
 import {GRAPHIC_BOTTOM} from '../util';
+import {PaperGrid} from './Background';
 
 // Light looks (owner, 11 Dec: "bigger, fill the screen"): type and rows are larger and the graphic uses the full height
 // above the caption band. Dark looks (the AI channel) keep their sizes.
@@ -28,7 +29,7 @@ const Head: React.FC<{kicker?: string; title?: string; theme: Theme; shot?: Shot
   const {fps} = useVideoConfig();
   const p = spring({frame: f, fps, config: {damping: 16}});
   return (
-    <div style={{opacity: p, transform: `translateY(${(1 - p) * 30}px)`}}>
+    <div style={{position: 'relative', opacity: p, transform: `translateY(${(1 - p) * 30}px)`}}>
       {kicker ? <div style={{font: `700 ${L ? 38 : 30}px ${BODY_FONT}`, letterSpacing: 8, color: L ? theme.primary : theme.accent, textTransform: 'uppercase'}}>{kicker}</div> : null}
       {title ? <div style={{font: theme.headFont === 'body' ? `800 ${L ? 104 : 84}px ${BODY_FONT}` : `700 ${L ? 116 : 92}px ${DISPLAY_FONT}`, letterSpacing: theme.headFont === 'body' ? -2 : undefined,
         lineHeight: 1.02, color: L ? ink(theme) : theme.secondary, margin: '22px 0 40px', textWrap: 'balance'} as React.CSSProperties}>{title}</div> : null}
@@ -73,6 +74,7 @@ export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
   return (
     // centred in the frame above the captions (owner, 11 Dec: the checker saw the bottom 40% blank)
     <AbsoluteFill style={{padding: BIG(theme) ? `150px 64px ${BELOW}px` : '160px 90px 420px', justifyContent: 'center'}}>
+      <PaperGrid theme={theme} />
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       {items.map((it, k) => {
         const at = (shot.reveal?.[k] ?? 0.5 + k * 0.6) * fps;
@@ -106,6 +108,7 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
   const B = BIG(theme), row = B ? 290 : 212, dot = B ? 150 : 122;
   return (
     <AbsoluteFill style={{padding: B ? '170px 64px 0' : '230px 90px 0'}}>
+      <PaperGrid theme={theme} />
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       <div style={{position: 'relative'}}>
         <div style={{position: 'absolute', left: dot / 2 - 3, top: dot / 2, width: 6, height: Math.max(0, steps.length - 1) * row, background: `${theme.primary}30`}} />
@@ -141,6 +144,7 @@ export const CompareShot: React.FC<P> = ({shot, theme}) => {
   const B = BIG(theme);
   return (
     <AbsoluteFill style={{padding: B ? '170px 50px 0' : '230px 70px 0'}}>
+      <PaperGrid theme={theme} />
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       <div style={{display: 'flex', gap: B ? 24 : 30, position: 'relative', minHeight: B ? 700 : undefined}}>
         {cols.map((c, k) => {

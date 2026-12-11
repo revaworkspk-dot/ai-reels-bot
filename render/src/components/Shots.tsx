@@ -4,6 +4,7 @@ import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, useCurre
 import {Shot, Theme} from '../types';
 import {asset, highlightZoom, entrySpring, entryStyle, spotlightStyle} from '../util';
 import {CameraMotion} from './Motion';
+import {PaperGrid} from './Background';
 import {CollageShot, LogoShot, LogoVsShot, PhotoShot, WebsiteShot} from './RealShots';
 import {CoverArt} from './CoverArt';
 import {TakeawayShot} from './Takeaway';
@@ -224,6 +225,7 @@ export const StatShot: React.FC<P> = ({shot, theme}) => {
   const land = spring({frame: f - 26, fps, config: {damping: 8, stiffness: 300}});
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
+      <PaperGrid theme={theme} />
       {[0, 1, 2].map((i) => {
         const r = ((f * 6 + i * 160) % 480) + 100;
         if (isLight(theme)) return null; // no pulsing rings on the editorial look

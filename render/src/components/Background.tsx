@@ -3,6 +3,17 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {Theme} from '../types';
 import {card, isLight, paper} from '../light';
 
+/** Squared "maths pad" paper behind the white graphics of a light look (owner, 11 Dec, decision 192; medium strength):
+ *  fine lines every 27 px, a slightly darker one every fifth. Still (it never moves) and 2 px wide, so video
+ *  compression does not make it shimmer. */
+export const PaperGrid: React.FC<{theme: Theme}> = ({theme}) => {
+  if (!isLight(theme)) return null;
+  const fine = '#D4DFEE', strong = '#C2D1E6';
+  return <AbsoluteFill style={{backgroundColor: paper(theme), backgroundImage:
+    `linear-gradient(${strong} 2px, transparent 2px), linear-gradient(90deg, ${strong} 2px, transparent 2px), linear-gradient(${fine} 2px, transparent 2px), linear-gradient(90deg, ${fine} 2px, transparent 2px)`,
+    backgroundSize: '135px 135px, 135px 135px, 27px 27px, 27px 27px'}} />;
+};
+
 /** Animated neon perspective grid + drifting glow orbs. Sits behind every shot. */
 export const Background: React.FC<{theme: Theme}> = ({theme}) => {
   const f = useCurrentFrame();

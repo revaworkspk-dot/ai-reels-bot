@@ -173,14 +173,27 @@ def steps_of(s: dict) -> list[str]:
     return got[:4]  # whole lines: the card wraps and sizes them, never cuts one (owner, 11 Dec)
 
 
+PAD_FINE, PAD_STRONG, PAD_CELL = (212, 223, 238), (194, 209, 230), 27
+
+
+def math_pad() -> Image.Image:
+    """Squared "maths pad" paper for slides without a photo (owner, 11 Dec, decision 192; medium strength): fine lines
+    every 27 px, a slightly darker one every fifth."""
+    im = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(im)
+    for k, x in enumerate(range(0, W, PAD_CELL)):
+        d.line((x, 0, x, H), fill=PAD_STRONG if k % 5 == 0 else PAD_FINE, width=1)
+    for k, y in enumerate(range(0, H, PAD_CELL)):
+        d.line((0, y, W, y), fill=PAD_STRONG if k % 5 == 0 else PAD_FINE, width=1)
+    return im
+
+
 def bookmark(d: ImageDraw.ImageDraw, x: int, y: int, w: int = 54, h: int = 76) -> None:
     d.polygon([(x, y), (x + w, y), (x + w, y + h), (x + w / 2, y + h - w * 0.45), (x, y + h)], fill=RED)
 
 
 def checklist(head: str, steps: list[str]) -> Image.Image:
-    im = Image.new("RGB", (W, H), PAPER)
-    g = soft_edges(guilloche((W, 520), (200, 0, 30), GUILLOCHE["page"], rings=30), 160)
-    im.paste(g, (0, H - 520), g)
+    im = math_pad()  # squared paper replaces the banknote pattern here: one texture per page (decision 192)
     d = ImageDraw.Draw(im)
     bookmark(d, PAD, 170)
     spaced(d, (PAD + 84, 194), "SAVE THIS", font("kick", 30), RED, 5)
@@ -267,7 +280,7 @@ def inside(i: int, n: int, s: dict, photo: Image.Image | None) -> Image.Image:
         if blines:
             block(d, PAD, y + 30, blines, fb, "#3B424C", 1.36)
     else:
-        im = Image.new("RGB", (W, H), CARD)
+        im = math_pad()
         d = ImageDraw.Draw(im)
         big = big_of(i, s)
         top = PAD + 110

@@ -928,3 +928,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     red-string scatter; every piece rises in with a soft fade and then stays still (no stop-motion wobble, no roll /
     drop / swing / slam); logo shots fade in without the flicker, logo-versus has a small "vs" ring instead of the red
     VS block, website windows sit straight. Completes decision 190.
+192. **Shortlist: squared "maths pad" paper on white graphics** (owner, 2026-12-11: "an old classic math pad texture on
+    the white slides or empty space"; first dropped on Claude's advice, then chosen by quiz from mock-ups: carousels and
+    reel graphics, medium strength). Fine pale-blue lines every 27 px, a slightly darker one every fifth. Carousels
+    (`post_slides.math_pad`): inside slides without a photo and the SAVE THIS card, where it replaces the banknote
+    guilloche (one texture per page; changes that part of decision 159). Reels (`PaperGrid` in Background.tsx, light
+    looks only): behind the checklist, steps, compare and number graphics; still and 2 px wide so video compression
+    does not make it shimmer. Not on photo slides, photo frames, collages or covers. To check on the first real reel:
+    that the lines stay clean after Instagram's compression.
