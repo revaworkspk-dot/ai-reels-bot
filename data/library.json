@@ -1647,6 +1647,21 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/c/cc/KhubilaiOnTheHunt.jpg"
+  },
+  {
+   "id": "4fafab04fdf8",
+   "kind": "photo",
+   "path": "library/shared/photo/4fafab04fdf8.jpg",
+   "text": "Yuan dynasty paper banknote Zhiyuan Tongxing Baochao museum",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48878068134",
+   "used_in": [
+    "48878068134"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Zhiyuan_banknote.jpg"
   }
  ],
  "banned": [
