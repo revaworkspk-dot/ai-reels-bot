@@ -179,7 +179,8 @@
     "48608174760",
     "48630081759",
     "48749624598",
-    "48764443945"
+    "48764443945",
+    "48778211082"
    ],
    "source": "",
    "rights": "bought",
@@ -846,6 +847,47 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 41.6
+  },
+  {
+   "id": "3f9f9e353bdc",
+   "kind": "image",
+   "path": "library/shared/image/3f9f9e353bdc.png",
+   "text": "Bright daylight in a modern Dubai apartment living room, a multi-generational South Asian expat family - grandparents, parents and two teenagers - seated around a dining table looking over family papers together, floor-to-ceiling windows with the city skyline behind, editorial photo, vertical frame, natural warm light | for:  Trusts versus foundations, for family wealth. | shows: South Asian family reviewing papers at table, Dubai skyline window",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48778211082",
+   "used_in": [
+    "48778211082"
+   ]
+  },
+  {
+   "id": "e84d859e53b4",
+   "kind": "photo",
+   "path": "library/shared/photo/e84d859e53b4.jpg",
+   "text": "Abu Dhabi Global Market Square Al Maryah Island",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48778211082",
+   "used_in": [
+    "48778211082"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/0/04/The_Galleria_Al_Maryah_Island,.jpg"
+  },
+  {
+   "id": "89458d9ceed8",
+   "kind": "image",
+   "path": "library/shared/image/89458d9ceed8.png",
+   "text": "A British expat couple in their sixties and their adult son and daughter talking calmly around a coffee table in a bright Dubai apartment, the father pointing at a printed page, daylight through tall windows, editorial photo, vertical frame Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: decide who joins the council after you, before the charter is signed. | shows: Older couple, adult son and daughter reviewing papers in bright Dubai apartment",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48778211082",
+   "used_in": [
+    "48778211082"
+   ]
   }
  ]
 }
