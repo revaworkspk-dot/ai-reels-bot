@@ -181,7 +181,8 @@
     "48749624598",
     "48764443945",
     "48778211082",
-    "48786063290"
+    "48786063290",
+    "48798208166"
    ],
    "source": "",
    "rights": "bought",
@@ -875,7 +876,8 @@
    "run": "48778211082",
    "used_in": [
     "48778211082",
-    "48786063290"
+    "48786063290",
+    "48798208166"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/0/04/The_Galleria_Al_Maryah_Island,.jpg"
@@ -976,6 +978,75 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 40.8
+  },
+  {
+   "id": "e281f57e0055",
+   "kind": "image",
+   "path": "library/shared/image/e281f57e0055.png",
+   "text": "Wide shot of a quiet residential street of white family villas in Arabian Ranches, Dubai, in the early morning, one tall palm casting a long shadow across the road and a single parked car far away. Vertical frame, the villas filling the upper two thirds, empty pale road in the lower third. 35mm lens, deep focus, soft early sunlight, calm true-to-life colour. | for:  Trusts versus foundations for family wealth. | shows: Quiet street of white villas, tall palm, one parked car",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48798208166",
+   "used_in": [
+    "48798208166"
+   ]
+  },
+  {
+   "id": "9bd90ff0277f",
+   "kind": "photo",
+   "path": "library/shared/photo/9bd90ff0277f.jpg",
+   "text": "Al Seef Dubai Creek heritage district wind towers",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48798208166",
+   "used_in": [
+    "48798208166"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Wind_Tower_House,_Al_Seef,_Dubai.jpg"
+  },
+  {
+   "id": "901fa28d2c90",
+   "kind": "photo",
+   "path": "library/shared/photo/901fa28d2c90.jpg",
+   "text": "Al Seef Dubai Creek heritage district wind towers",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48798208166",
+   "used_in": [
+    "48798208166"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Wind_Tower_(Barjeel)_in_Al_Fahidi_Historical_Neighborhood,_Dubai.jpg"
+  },
+  {
+   "id": "01dbe11d38df",
+   "kind": "image",
+   "path": "library/shared/image/01dbe11d38df.png",
+   "text": "Medium shot of two Emirati council members, a woman in a sand-coloured abaya and a man in a white kandura, seated across a long pale table in a bright office on Al Maryah Island, Abu Dhabi; she turns a closed grey folder towards him. Vertical frame, the pair in the upper half, clear tabletop in the lower third. 35mm lens, soft daylight from tall windows, true-to-life colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: It owns the assets in its own name, and a council runs it. | shows: Emirati woman and man at pale table, grey folder, Abu Dhabi skyline",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48798208166",
+   "used_in": [
+    "48798208166"
+   ]
+  },
+  {
+   "id": "f6e030f99f59",
+   "kind": "image",
+   "path": "library/shared/image/f6e030f99f59.png",
+   "text": "Close shot of an Emirati woman's hand holding a pen above a blank notepad on a pale oak dining table in a Dubai apartment, a small cup of Arabic coffee beside it. Vertical frame, the hand and pen in the upper middle, bare wood in the lower third, the window behind softly blurred. 85mm lens, shallow depth of field, warm evening daylight, true-to-life colour, fine paper and skin texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: agree who sits on the council before anything is drafted. | shows: Hand with pen over blank notepad, Arabic coffee cup, apartment",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48798208166",
+   "used_in": [
+    "48798208166"
+   ]
   }
  ]
 }
