@@ -13,6 +13,8 @@ character) and stretch the edit's timing (cuts, stickers, SFX, captions) to the 
 FIX (env, ';'-separated, times as seen in the video player):
   "35=image:<prompt>"   new AI picture for the shot on screen at 35 s, from exactly this prompt (~330 credits)
   "39=photo:<search>"   real photo instead (official site / Wikimedia / Openverse search, free)
+  "cover=person:<name>" the A/B covers get a cut-out of that person's real portrait (Wikipedia / Commons, free)
+  "cover=place:<search>" the A/B covers get a real photo behind the words (free)
 """
 from __future__ import annotations
 
@@ -280,6 +282,26 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
     return {str(i): plan.get("note") or "cover changed"}
 
 
+def fix_cover_part(edl: dict, kind: str, text: str) -> str:
+    """Re-edit FIX for a rendered reel's A/B covers (owner, 11 Dec: Kublai Khan's cover showed the DIFC Gate and no
+    Kublai). person: a real portrait of that person from Wikipedia / Commons, cut out (only people whose likeness
+    survives - never an AI face). place: a real photo behind the words, never one the reel already shows. Free."""
+    if kind == "person":
+        from pipeline import assets as A
+        r = A.person_photo(text, GEN / "cover_person_fix")
+        if not r or not r.get("src") or not R.single_subject(GEN / Path(r["src"]).name):
+            return f"cover: no clean real portrait of '{text}' found - cover kept"
+        _cover_files({"person": f"gen/{r['src']}"})
+        return f"cover: real portrait of {text}"
+    if kind == "place":
+        r = R.real_photo(text, "", GEN / "cover_photo_fix", cut=False, used=used_photos(edl))
+        if not r or not r.get("src"):
+            return f"cover: no usable photo of '{text}' - backdrop kept"
+        _cover_files({"texture": f"gen/{r['src']}"})
+        return f"cover: backdrop is a real photo of '{text}'"
+    return f"cover: '{kind}' is not a cover fix (use person or place)"
+
+
 def _board() -> dict:
     try:
         return json.loads((WORK / "board_prev.json").read_text())
@@ -393,6 +415,9 @@ ACTIONS = ("Choose ONE action: 'image' (write a full literal AI picture prompt: 
 
 
 PAST = re.compile(r"\b(\d{1,4}\s?(BC|BCE)|\d{1,2},\d{3} years|\d{3,4} years (old|ago)|AD\s?\d{1,4}|ancient|antiquity|medieval|centuries (old|ago)|"
+                  r"(in|by|from|until) 1[0-7]\d\d(?!\d|,\d|\s*(%|per|dirhams|dollars|euros|pounds|people|companies|firms|units|square|sq|metres|meters|km))|\d{1,2}(st|nd|rd|th)[- ]century|"  # "In 1260" (Kublai Khan)
+                  r"(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|"
+                  r"fifteenth|sixteenth|seventeenth|eighteenth)[- ]century|"
                   r"(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|"
                   r"sixteen|seventeen|eighteen|nineteen|twenty|twenty-\w+|thirty|forty)\s+centuries)\b", re.I)
 
@@ -829,6 +854,9 @@ def main() -> int:
     for item in [x for x in os.environ.get("FIX", "").split(";") if "=" in x and ":" in x]:
         when, rest = item.split("=", 1)
         kind, text = rest.split(":", 1)
+        if when.strip().lower() == "cover":  # "cover=person:<name>" / "cover=place:<search>" - the A/B covers only
+            notes.append(fix_cover_part(edl, kind.strip().lower(), text.strip()))
+            continue
         t, kind, text = float(when.strip().rstrip("s")), kind.strip().lower(), text.strip()
         i = next((k for k, s in enumerate(edl["shots"]) if s["start"] <= t < s["end"]), None)
         if i is None or edl["shots"][i]["type"] in ("cover", "outro", "takeaway"):

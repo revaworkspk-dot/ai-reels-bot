@@ -1106,3 +1106,15 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     starts large and is measured in the browser after the fonts load, shrinking until the table ends above the caption
     band (`CompareTable` in Graphics.tsx; `delayRender` holds the frame until it fits). Dark looks (AI channel) keep the
     two cards. The Look chat owns Graphics.tsx and was told first.
+208. **History covers: the period behind the words, the real face when one survives** (owner, 2026-12-11, Kublai Khan
+    reel run 48869774008, "Money, a history" reel 2: "just wanted to change the cover man"; quiz: Kublai's real portrait,
+    then yes to the code change and a free re-edit). Both covers showed the DIFC Gate behind "Kublai Khan's paper
+    money": the script had no `cover.place`, so the cover fell back to "Dubai skyline daytime", and `past_story` did not
+    see "In 1260" as the past. Now: `past_story` also reads "in / by / from / until" + a year 1000-1799 (not an amount:
+    "in 1500 dirhams" stays today) and "thirteenth century" / "13th-century"; a story from history searches its
+    `cover.place` or `cover.object` for the cover photo, never a modern skyline (none found → the texture). The bible's
+    "Stories from history" says the cover belongs to the period, and that a person whose own likeness survives gets
+    `cover.person` (a cut-out of the real portrait, never an AI face). New re-edit FIX for a rendered reel's A/B covers
+    (free): `cover=person:<name>` (real portrait from Wikipedia / Commons, cut out) and `cover=place:<search>` (real
+    photo behind the words, never one the reel shows). The mistaken "new visuals" tap on the same reel (run
+    48870787116) was cancelled during setup, before any picture was made.

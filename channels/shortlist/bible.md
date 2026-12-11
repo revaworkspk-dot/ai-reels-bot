@@ -233,6 +233,10 @@ person it is about. Learned from the first one, which the owner liked: "the lady
 - **No religion on screen.** Many ancient papers dedicate the gift to gods or name rites. The voice tells the money and
   family structure; pictures avoid temples, altars and rites; a page shot's whole visible text counts, not only its
   highlighted line - when the lines round the quote mention rites, use a stat or statement card instead.
+- **The cover belongs to the period too.** `cover.place` is a real place or museum piece of that time (ruins, a coin,
+  a banknote), never a modern skyline. When the person's own likeness survives (Kublai Khan's Yuan court portrait),
+  `cover.person` names them and the cover carries a cut-out of that real portrait - never an AI face. Owner, 11 Dec:
+  the Kublai Khan cover showed the DIFC Gate building.
 - **Honest in the caption.** The caption says the portraits are imagined ("Portraits of Epikteta are imagined.").
 - **Each graphic says something new.** A checklist and a compare in the same reel never repeat the same rows (the
   Epikteta draft drew "Written rules / Officers / Fines" twice).

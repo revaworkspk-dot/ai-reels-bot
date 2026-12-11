@@ -694,8 +694,12 @@ def cover_assets(script: dict, used: set | None = None) -> dict | None:
         r = None
         if PROFILE["look"].get("cover_style") == "photo":  # bright real photo of the story's place behind the words
             loc = script.get("location") or {}
-            q = c.get("place") or (f"{loc.get('city')} skyline daytime" if loc.get("city") else "Dubai skyline daytime")
-            r = R.real_photo(q, "", GEN / "cover_photo", cut=False, used=used)  # not a photo this reel also shows (decision 183)
+            from pipeline.reedit import past_story
+            if past_story(script):  # a story from history never gets a modern skyline behind it (Kublai Khan had DIFC)
+                q = c.get("place") or (script.get("cover") or {}).get("object", "")
+            else:
+                q = c.get("place") or (f"{loc.get('city')} skyline daytime" if loc.get("city") else "Dubai skyline daytime")
+            r = R.real_photo(q, "", GEN / "cover_photo", cut=False, used=used) if q else None  # not a photo this reel also shows (decision 183)
             r = r if r and r.get("src") else None
         r = r or R.texture(c.get("texture", PROFILE["look"].get("default_texture", "servers")), GEN / "cover_texture", el=ElevenLabs())
         if r:
