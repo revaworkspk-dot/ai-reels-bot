@@ -1602,6 +1602,21 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Yuan_dynasty_banknote.jpg"
+  },
+  {
+   "id": "f70041fb4bed",
+   "kind": "photo",
+   "path": "library/shared/photo/f70041fb4bed.jpg",
+   "text": "Site of Xanadu Shangdu ruins",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48873145076",
+   "used_in": [
+    "48873145076"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Xanadu_(54565367991).jpg"
   }
  ],
  "banned": [
