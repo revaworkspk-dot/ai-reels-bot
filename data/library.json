@@ -186,7 +186,8 @@
     "48798208166",
     "48810262452",
     "48820315556",
-    "48833522583"
+    "48833522583",
+    "48868249092"
    ],
    "source": "",
    "rights": "bought",
@@ -1478,6 +1479,114 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 38.9
+  },
+  {
+   "id": "2d6d642e6789",
+   "kind": "image",
+   "path": "library/shared/image/2d6d642e6789.png",
+   "text": "Close shot of a single dark grey paper note from thirteenth-century China lying on a rough wooden table, its block-printed border and red seal soft and indistinct. Warm daylight falls from a paper-screened window on the left. Vertical frame, the note in the upper half, plain wood in the lower third for captions. 85mm lens, shallow depth of field, true-to-life colour, fine paper-fibre texture. | for:  Kublai Khan's empire ran on paper. | shows: Grey block-printed paper note with red seals on wooden table",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48868249092",
+   "used_in": [
+    "48868249092"
+   ]
+  },
+  {
+   "id": "9c4b8cbfc3a1",
+   "kind": "image",
+   "path": "library/shared/image/9c4b8cbfc3a1.png",
+   "text": "cinematic visual metaphor for: In 1260, he created one paper currency for his whole state. | for: In 1260, he created one paper currency for his whole state. | shows: Medieval Chinese workshop, men pressing and stacking blank paper sheets",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48868249092",
+   "used_in": [
+    "48868249092"
+   ]
+  },
+  {
+   "id": "c029cb98b279",
+   "kind": "image",
+   "path": "library/shared/image/c029cb98b279.png",
+   "text": "Wide shot of a busy earth-paved street inside a walled northern Chinese city of the thirteenth century, timber shopfronts with grey tiled roofs, a man in a plain hemp robe leading a laden donkey away from the camera. Vertical frame, the street running into the upper two thirds, dusty paving in the lower third. Clear morning light, 35mm lens, deep focus, restrained true-to-life colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: What followed matters for savings today. | shows: Old Chinese walled-city dirt street, robed man leading laden donkey",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48868249092",
+   "used_in": [
+    "48868249092"
+   ]
+  },
+  {
+   "id": "08499a7073cc",
+   "kind": "photo",
+   "path": "library/shared/photo/08499a7073cc.jpg",
+   "text": "Yuan dynasty banknote with its printing plate 1287 Tokyo Currency Museum",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48868249092",
+   "used_in": [
+    "48868249092"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/d/de/Yuan_dynasty_banknote_with_its_printing_plate_1287.jpg"
+  },
+  {
+   "id": "ba40e4c4ab85",
+   "kind": "image",
+   "path": "library/shared/image/ba40e4c4ab85.png",
+   "text": "Medium shot of a grain stall in a thirteenth-century northern Chinese market: a seller in a padded cotton robe weighs millet on a hanging hand balance while a customer's hand holds out a folded grey paper note. Sacks and woven baskets around them. Vertical frame, the balance in the upper middle, baskets in the lower third. Soft overcast daylight, 50mm lens, true-to-life colour. | for: Prices rose, and every note bought less. | shows: Padded-robe seller weighs millet on hand balance; customer offers paper note",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48868249092",
+   "used_in": [
+    "48868249092"
+   ]
+  },
+  {
+   "id": "3ae6f98b82df",
+   "kind": "photo",
+   "path": "library/shared/photo/3ae6f98b82df.jpg",
+   "text": "Yuan dynasty Zhizheng banknote museum",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48868249092",
+   "used_in": [
+    "48868249092"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/4/41/Bronze_printing_plate_for_the_Zhiyuan_banknote.jpg"
+  },
+  {
+   "id": "522fc417847b",
+   "kind": "image",
+   "path": "library/shared/image/522fc417847b.png",
+   "text": "Medium shot of a woman in a linen blouse, seen from the side with her face turned away, placing a basket of fresh fruit on the checkout belt of a bright modern supermarket in a Dubai residential mall. Vertical frame, the basket in the upper middle, the clean belt in the lower third. Even bright daylight-white store light, 35mm lens, true-to-life restrained colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: check what your savings would buy today, not just the balance. | shows: Bearded man at supermarket checkout with fruit basket, not a woman",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48868249092",
+   "used_in": [
+    "48868249092"
+   ]
+  },
+  {
+   "id": "5bbf499501c6",
+   "kind": "image",
+   "path": "library/shared/image/5bbf499501c6.png",
+   "text": "cinematic visual metaphor for: Kublai's paper proved it: idle cash buys less as prices climb. | for: Kublai's paper proved it: idle cash buys less as prices climb. | shows: Older man with yuan stacks, apple price sign rising 5→12¥",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48868249092",
+   "used_in": [
+    "48868249092"
+   ]
   }
  ],
  "banned": [
