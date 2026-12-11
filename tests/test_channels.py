@@ -203,7 +203,7 @@ def test_shortlist_profile():
     assert "shortlist" in profile.due("scout", "47 4 * * *") and "shortlist" not in profile.due("scout", "52 3 * * *")
     assert ("shortlist", "south_asia_evening") in profile.due_slots("7 15 * * *") and ("ai", "pk_evening") in profile.due_slots("7 15 * * *")
     assert (profile.reels_prefix(p), profile.state_prefix(p), profile.secret_suffix(p)) == ("reels/shortlist", "state/shortlist", "_SHORTLIST")
-    assert {k: v["percent"] for k, v in p["pillars"].items()} == {"gulf_magnet": 40, "setup_nuances": 30, "wealth_structuring": 20, "culture_facts": 10}
+    assert {k: v["percent"] for k, v in p["pillars"].items()} == {"gulf_magnet": 35, "setup_nuances": 25, "wealth_structuring": 15, "personal_family": 15, "culture_facts": 10}
     assert p["look"]["theme"]["mode"] == "light" and p["look"]["theme"]["accent"] == "#C8001E"  # house brand red (decision 163)
     assert (p["look"]["theme"]["displayFont"], p["look"]["theme"]["bodyFont"]) == ("Source Serif 4", "Source Sans 3")
     for role in ("scout", "writer", "critic"):
@@ -583,3 +583,19 @@ def test_shortlist_audience_follows_the_topic_not_founders(monkeypatch):
     assert any("says 'founders'" in p for p in se.validate({**base, "cta_hook": "What most founders miss about wills"}))
     ok = {**base, "audience": "founders setting up a company", "cta_hook": "What most founders miss"}
     assert not any("the reel is for" in p for p in se.validate(ok))
+
+
+def test_shortlist_has_a_personal_and_family_pillar():
+    """Owner, 11 Dec (decision 186): personal topics (wills, family visas, owning a home) get their own pillar and
+    pictures no longer default to business people."""
+    ch = ROOT / "channels" / "shortlist"
+    prof, fmts = json.loads((ch / "profile.json").read_text()), json.loads((ch / "formats.json").read_text())
+    assert prof["pillars"]["personal_family"]["percent"] == 15 and sum(v["percent"] for v in prof["pillars"].values()) == 100
+    assert any("personal_family" in v["pillars"] for v in fmts["formats"].values())
+    assert "personal_family" not in fmts["series"]["FOUNDER MISTAKES"]["pillars"]
+    assert "personal_family" in prof["caption"]["pillar_notes"] and "`personal_family`" in (ch / "bible.md").read_text()
+    look = json.loads((ch / "look.json").read_text())
+    for k in ("image_style", "image_style_dark"):
+        assert "business community" not in look[k] and "mixed international residents" in look[k]
+    import re
+    assert re.search(json.loads((ch / "scout.json").read_text())["keywords_regex"], "DIFC wills for expat families")

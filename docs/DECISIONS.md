@@ -887,3 +887,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     field, examples cover non-founder topics, FOUNDER MISTAKES is for company-setup reels only, caption CTAs are
     neutral, and `validate` flags founder words in a reel whose audience is not founders (`audience_check`). Also
     corrected: the bible still described the retired navy/gold look and "business-setup advisory".
+186. **Shortlist: a personal / family pillar, and pictures no longer default to business people** (owner, 2026-12-11,
+    after decision 185). New pillar `personal_family` (15%): wills and guardianship, inheritance for expats, family
+    and golden visas, residency, owning a home, personal tax residency - for individuals and families, never told
+    through a company. Mix is now gulf_magnet 35 / setup_nuances 25 / wealth_structuring 15 / personal_family 15 /
+    culture_facts 10 (was 40 / 30 / 20 / 10; `/dial pillar` still rescales). Formats myth_reality, nobody_tells_you,
+    comparison and story accept it; no series yet. The scout's keywords and search hints cover these topics. AI
+    pictures: the default "Dubai's mixed international business community" became "mixed international residents",
+    dressed for the scene; the bible tells the writer to name who the people are (a family, a couple, a homeowner)
+    and keeps office scenes for business lines.

@@ -5,7 +5,8 @@
         "setup_nuances",
         "wealth_structuring",
         "gulf_magnet",
-        "culture_facts"
+        "culture_facts",
+        "personal_family"
       ],
       "brief": "'Everyone thinks X. The rule actually says Y.' Correct one or two common beliefs with the official source, end on the practical consequence."
     },
@@ -19,7 +20,8 @@
       "pillars": [
         "setup_nuances",
         "wealth_structuring",
-        "culture_facts"
+        "culture_facts",
+        "personal_family"
       ],
       "brief": "'Things nobody tells you about X' - 3 specific, verifiable details that people new to this topic miss, each with its number or rule."
     },
@@ -27,14 +29,16 @@
       "pillars": [
         "gulf_magnet",
         "setup_nuances",
-        "wealth_structuring"
+        "wealth_structuring",
+        "personal_family"
       ],
       "brief": "Side by side: two zones, two licence types or two cities on the same 3 measures (cost, time, what you can do). Facts only, no winner by insult."
     },
     "story": {
       "pillars": [
         "gulf_magnet",
-        "culture_facts"
+        "culture_facts",
+        "personal_family"
       ],
       "brief": "A short true story (a project, a place, a record): how it started, the turning point, what it means today."
     }

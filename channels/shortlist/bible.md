@@ -37,13 +37,18 @@ to avoid. Reach without learning is a failed reel on this channel.
 - `comment_prompt`: a question that invites the viewer's own situation, on THIS topic.
 
 ## Content pillars and mix
-- `gulf_magnet` (40%): breaking regional and very local UAE news, megaprojects, Dubai / Abu Dhabi vs other cities,
+- `gulf_magnet` (35%): breaking regional and very local UAE news, megaprojects, Dubai / Abu Dhabi vs other cities,
   the future of the Gulf, history, infrastructure, policy and economic comparisons.
-- `setup_nuances` (30%): real business-setup value per industry (restaurants, e-commerce, consultancy, trading, tech,
+- `setup_nuances` (25%): real business-setup value per industry (restaurants, e-commerce, consultancy, trading, tech,
   crypto / VASP, healthcare, real-estate brokerage...): mainland vs free zone, licence types, approvals, banking,
   visas, costs and timelines, common mistakes.
-- `wealth_structuring` (20%): foundations (DIFC / ADGM), trusts, holding structures, crypto regulation (VARA),
+- `wealth_structuring` (15%): foundations (DIFC / ADGM), trusts, holding structures, crypto regulation (VARA),
   alternative investments, golden visa, corporate tax (9%), substance rules. **Education only.**
+- `personal_family` (15%): the personal side of living and owning in the UAE, for individuals and families - never
+  told through a founder or a company: wills and guardianship (DIFC Courts Wills Service, Abu Dhabi civil family
+  court), inheritance for expats, family and golden visas, residency, owning a home (title deeds, joint ownership),
+  personal tax residency. **Education only.** People in the pictures are families, couples and residents at home or
+  at the authority's counter - not office meetings.
 - `culture_facts` (10%): lighter reach content - culture, records, surprising facts about the UAE and the Gulf.
 
 ## Hard rules (UAE context - these are legal and reputational lines, not style)
@@ -68,7 +73,10 @@ to avoid. Reach without learning is a failed reel on this channel.
 - Real first: an official portal page (website capture), the authority's or free zone's logo, a real photo of its
   building or district (DIFC Gate, ADGM Square, DMCC towers), a stat card for numbers.
 - AI images only when nothing real exists, and then LITERALLY the UAE scene of the line: an Emirati / Dubai office,
-  a licensing counter, a Dubai street, a port in Jebel Ali. Never generic stock (hands flipping pages, a café laptop,
+  a licensing counter, a Dubai street, a port in Jebel Ali - or, on personal topics, a family at home in a Dubai
+  apartment, a couple at a notary's or court counter, a parent with children. The people fit `audience`: write who
+  they are into every prompt (a family, a retired couple, a property owner, a founder). Office workers and meeting
+  rooms only when the line is about a business. Never generic stock (hands flipping pages, a café laptop,
   a handshake), never Western-looking settings (old libraries, European streets), never symbolic objects (law books,
   gavels, scales) for a UAE law - show the official announcement page instead.
 

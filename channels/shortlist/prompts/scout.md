@@ -3,7 +3,7 @@
 Find the best candidate topics for today's reel. Use web search and open the pages.
 
 Freshness: `gulf_magnet` news items should be from the last 72 hours and confirmed by an official source or a major
-outlet. `setup_nuances`, `wealth_structuring` and `culture_facts` are evergreen - any date is fine as long as the
+outlet. `setup_nuances`, `wealth_structuring`, `personal_family` and `culture_facts` are evergreen - any date is fine as long as the
 rule, fee or fact is **current** (check the official portal's latest page) and not already over-covered on Reels.
 
 Look across: {{search_hints}}

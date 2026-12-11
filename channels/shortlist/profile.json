@@ -84,16 +84,20 @@
   "music_pool": [],
   "pillars": {
     "gulf_magnet": {
-      "percent": 40,
+      "percent": 35,
       "emoji": "🌆"
     },
     "setup_nuances": {
-      "percent": 30,
+      "percent": 25,
       "emoji": "🧾"
     },
     "wealth_structuring": {
-      "percent": 20,
+      "percent": 15,
       "emoji": "🏛️"
+    },
+    "personal_family": {
+      "percent": 15,
+      "emoji": "👪"
     },
     "culture_facts": {
       "percent": 10,
@@ -118,6 +122,7 @@
     },
     "pillar_notes": {
       "wealth_structuring": "Educational content, not financial/legal advice.",
+      "personal_family": "Educational content, not legal advice. Rules differ by emirate and personal situation - confirm with the official authority.",
       "setup_nuances": "Fees and rules change - confirm on the official portal. Educational content, not legal advice."
     }
   },
