@@ -1116,5 +1116,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     "Stories from history" says the cover belongs to the period, and that a person whose own likeness survives gets
     `cover.person` (a cut-out of the real portrait, never an AI face). New re-edit FIX for a rendered reel's A/B covers
     (free): `cover=person:<name>` (real portrait from Wikipedia / Commons, cut out) and `cover=place:<search>` (real
-    photo behind the words, never one the reel shows). The mistaken "new visuals" tap on the same reel (run
+    photo behind the words, never one the reel shows). First try (run 48872004837): the Yuan court portrait was
+    found but its cut-out was refused as a "group shot" (a seated emperor in wide robes is wider than tall), so a named
+    portrait now passes up to 1.8 x as wide as tall; the backdrop that run chose (a museum banknote under yellow light)
+    was not bright, so the next try uses the site of Xanadu, Kublai's summer capital. The mistaken "new visuals" tap on the same reel (run
     48870787116) was cancelled during setup, before any picture was made.

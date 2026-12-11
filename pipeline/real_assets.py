@@ -996,8 +996,9 @@ def texture(kind: str, out: Path, el=None) -> dict | None:
         return None
 
 
-def single_subject(path: Path) -> bool:
-    """Keep only the largest subject in a cut-out (drops a second person/object); reject group shots."""
+def single_subject(path: Path, max_ratio: float = 1.15) -> bool:
+    """Keep only the largest subject in a cut-out (drops a second person/object); reject group shots. A named person's
+    own portrait passes a higher max_ratio: a seated emperor in wide robes is wider than tall (Kublai Khan, 11 Dec)."""
     try:
         import numpy as np
         from PIL import Image
@@ -1013,7 +1014,7 @@ def single_subject(path: Path) -> bool:
         a[:, :, 3] = np.where(keep, a[:, :, 3], 0)
         ys, xs = np.where(keep)
         h, w = ys.max() - ys.min(), xs.max() - xs.min()
-        if w > h * 1.15:  # much wider than tall = likely several people side by side
+        if w > h * max_ratio:  # much wider than tall = likely several people side by side
             print(f"cut-out rejected as group shot: {path.name}")
             return False
         Image.fromarray(a).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)).save(path)

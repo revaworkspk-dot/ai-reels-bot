@@ -289,7 +289,7 @@ def fix_cover_part(edl: dict, kind: str, text: str) -> str:
     if kind == "person":
         from pipeline import assets as A
         r = A.person_photo(text, GEN / "cover_person_fix")
-        if not r or not r.get("src") or not R.single_subject(GEN / Path(r["src"]).name):
+        if not r or not r.get("src") or not R.single_subject(GEN / Path(r["src"]).name, max_ratio=1.8):
             return f"cover: no clean real portrait of '{text}' found - cover kept"
         _cover_files({"person": f"gen/{r['src']}"})
         return f"cover: real portrait of {text}"
