@@ -158,15 +158,17 @@ from pipeline.pages import other_page  # noqa: E402,F401  (moved to pipeline/pag
 
 
 def used_photos(edl: dict, but: int | None = None) -> set:
-    """Fingerprints of the photos/pictures on the shots next to shot `but` (all shots when but is None), so a new
-    search never puts the same picture on two cards in a row (owner, 9 Dec: reuse is fine otherwise)."""
-    skip = edl["shots"][but].get("src") if but is not None else None
+    """Fingerprints of the pictures a new search for shot `but` must not bring back: the shot's OWN current picture (a
+    Redo that returns the same photo changed nothing - owner, 11 Dec: "redo brings the same back"), its neighbours (never
+    the same picture on two cards in a row) and the cover. All shots when but is None. Reuse elsewhere is fine (9 Dec)."""
     out = set()
-    near = range(len(edl["shots"])) if but is None else [j for j in (but - 1, but + 1) if 0 <= j < len(edl["shots"])]
+    n = len(edl["shots"])
+    covers = [j for j, s in enumerate(edl["shots"]) if s.get("type") == "cover"] or [0]
+    near = range(n) if but is None else sorted({j for j in (but - 1, but, but + 1, *covers) if 0 <= j < n})
     for sh in [edl["shots"][j] for j in near]:
         for el in [sh] + list(sh.get("elements") or []):
             src = el.get("src")
-            if src and src != skip and (PUB / src).exists():
+            if src and (PUB / src).exists():
                 out.add(R.dhash((PUB / src).read_bytes()))
     return out
 
@@ -307,6 +309,22 @@ def redo_collage(edl: dict, script: dict, i: int, spoken: str) -> dict:
 
 
 def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
+    """Storyboard change for ONE shot. A Redo that finds nothing new does not give up (owner, 11 Dec: "redo never really
+    worked"): Claude is asked for a clearly different visual for the line instead."""
+    out = _apply_shot(edl, script, spec, feedback)
+    parts = spec.split(":")
+    parts = parts[1:] if parts and parts[0] == "shot" else parts
+    if (parts + ["", ""])[1] == "redo" and set(out) == {"_note"}:
+        print(f"redo found nothing new ({out['_note']}) - asking for a clearly different visual")
+        again = _apply_shot(edl, script, f"{parts[0]}:comment",
+                            "Redo: show this line in a clearly different way from the current shot - a different subject, angle "
+                            "or kind of visual. Never bring back the same picture or graphic.")
+        if set(again) != {"_note"}:
+            return again
+    return out
+
+
+def _apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     """Storyboard change for ONE shot (by index): redo / comment / photo. Returns {shot index: what changed}."""
     from pipeline import assets as A
     parts = spec.split(":")
@@ -420,6 +438,11 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
             return {"_note": "no other usable photo for this search - try 📷 with new search words or ✏️ with a comment."}
         elif sh.get("type") == "collage" and sh.get("elements"):  # new photos for the collage's photo slots (people and logos stay)
             return redo_collage(edl, script, i, mr.se.TAG.sub("", line))
+        elif sh.get("type") == "document" and not sh.get("redrawn"):  # first Redo: the paper in today's look (its own UAE
+            import random                                                 # design, on the desk) with new sample numbers (free)
+            from pipeline.build_edl import DESK
+            sh.update(redrawn=True, docSeed=f"redo{random.randint(1000, 9999)}", **({"deskSrc": DESK} if DESK else {}))
+            return {str(i): "the paper redrawn in the new look with new sample details (free) - Redo again for a different visual"}
         elif sh.get("type") in ("stat", "checklist", "steps", "compare", "document"):  # a drawn graphic redrawn looks the same:
             spoken = mr.se.TAG.sub("", line)                                           # a real photo of the line instead (free)
             q = " ".join(x for x in [sh.get("label") or sh.get("headline") or "", spoken] if x)[:120]

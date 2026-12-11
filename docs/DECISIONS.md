@@ -780,3 +780,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     renderer lays the UAE paper onto it with perspective, a soft shadow and a light sheen; the stamp still lands on its word,
     the signature still writes itself, and the kicker and headline sit on a white panel. Channel profile `document_desk`
     (Shortlist: on; the AI channel: none, unchanged). Free per reel.
+174. **Redo always changes the shot** (owner, 2026-12-11: "redo brings the same back ... redo never worked really").
+    `pipeline/reedit.py`: a Redo that finds nothing new no longer stops with a note - Claude is asked for a clearly
+    different visual for the line (new picture, real photo, page or graphic); a new photo search never returns the shot's
+    own picture or the cover (it used to skip only the neighbouring shots); the first Redo of a document graphic redraws it
+    in its own UAE look on the desk (decisions 171, 173) with new sample details, a second Redo picks a different visual.
