@@ -133,7 +133,7 @@ never two in a row. They don't count as real-world shots, so the at-least-half-r
   rows, ≤5 words each)}; `pick` = the side the line recommends, else "none". Only facts that are in the sources.
 - `document`: a named paper that matters (an approval, a licence, a contract). `doc_title` (1-2 words), `stamp` (the
   word said when it lands, e.g. "Approved"), `seal` (the issuer, e.g. "FSRA ADGM"), `headline`, `kicker`. The page
-  is drawn with the real paper's own look - set `doc_kind` (title_deed, noc, trade_licence, moa, emirates_id, visa, ejari,
+  is drawn with the real paper's own look - set `doc_kind` (title_deed, noc, trade_licence, moa, share_register, emirates_id, visa, ejari,
   certificate) so viewers learn which paper is which. Sample data is filled in for you (Fulan Al Fulani, real-format numbers);
   optional `doc_body` (one sentence in the paper's wording, [Name] / [Company Name] / [0000] placeholders) and `doc_fields`.
 A single striking number stays a `stat`.

@@ -6,8 +6,8 @@ import React from 'react';
 import type {Shot} from '../types';
 import {ARABIC_FONT, ARABIC_SANS} from './Fonts';
 
-export type DocKind = 'title_deed' | 'noc' | 'trade_licence' | 'moa' | 'emirates_id' | 'visa' | 'ejari' | 'certificate';
-export const DOC_KINDS: DocKind[] = ['title_deed', 'noc', 'trade_licence', 'moa', 'emirates_id', 'visa', 'ejari', 'certificate'];
+export type DocKind = 'title_deed' | 'noc' | 'trade_licence' | 'moa' | 'share_register' | 'emirates_id' | 'visa' | 'ejari' | 'certificate';
+export const DOC_KINDS: DocKind[] = ['title_deed', 'noc', 'trade_licence', 'moa', 'share_register', 'emirates_id', 'visa', 'ejari', 'certificate'];
 
 /** The kind: the writer's doc_kind, else read from the paper's name, the headline and the kicker. */
 export const docKind = (shot: Shot): DocKind => {
@@ -16,7 +16,7 @@ export const docKind = (shot: Shot): DocKind => {
   const tests: Array<[RegExp, DocKind]> = [
     [/emirates id|identity card|\bid card\b/, 'emirates_id'], [/visa|residen|entry permit/, 'visa'], [/ejari|tenancy|lease|rent/, 'ejari'],
     [/objection|\bnoc\b/, 'noc'], [/title deed|\bdeed\b|ownership|freehold/, 'title_deed'],
-    [/memorandum|\bmoa\b|articles of association/, 'moa'], [/licen[cs]e|trade|commercial/, 'trade_licence'],
+    [/share register|shareholder|share certificate|register of members/, 'share_register'], [/memorandum|\bmoa\b|articles of association/, 'moa'], [/licen[cs]e|trade|commercial/, 'trade_licence'],
   ];
   return tests.find(([re]) => re.test(s.split('|')[0]))?.[1] ?? tests.find(([re]) => re.test(s))?.[1] ?? 'certificate';
 };
@@ -37,7 +37,8 @@ export const makeData = (shot: Shot) => {
   const nat = pick([['Pakistan', 'باكستان'], ['India', 'الهند'], ['United Kingdom', 'المملكة المتحدة'], ['Egypt', 'مصر'], ['Jordan', 'الأردن']]);
   const area = (55 + r() * 140).toFixed(2), rent = (45 + Math.floor(r() * 120)) * 1000;
   return {
-    name: 'Fulan Al Fulani', nameAr: 'فلان الفلاني', company: 'Al Fulan Holding Ltd', companyAr: 'شركة الفلان القابضة المحدودة',
+    name: 'Fulan Al Fulani', nameAr: 'فلان الفلاني', name2: 'Fulana Al Fulani', name2Ar: 'فلانة الفلانية',
+    nat2: pick([['United Kingdom', 'المملكة المتحدة'], ['India', 'الهند'], ['Lebanon', 'لبنان'], ['Canada', 'كندا']]), split: pick([[60, 40], [50, 50], [70, 30], [75, 25]]), company: 'Al Fulan Holding Ltd', companyAr: 'شركة الفلان القابضة المحدودة',
     trade: 'Al Fulan General Trading L.L.C', tradeAr: 'الفلان للتجارة العامة ذ.م.م', developer: 'Al Fulan Developments', developerAr: 'الفلان للتطوير العقاري',
     issued, expires: `${d}/${m}/${+y + 1}`, dob: date(born), eid: `784-${born}-${n(7)}-${Math.floor(r() * 10)}`,
     passport: `${pick(['A', 'B', 'K', 'N', 'P'])}${n(7)}`, file: `201/${year}/${1 + Math.floor(r() * 9)}/${n(6)}`, uid: n(9),
@@ -374,6 +375,41 @@ const Ejari: React.FC<DP> = ({shot, d, sign}) => (
   </div>
 );
 
+/** Register of members: the people who own the company's shares (individuals by default - "Fulan" and "Fulana"). */
+const ShareRegister: React.FC<DP> = ({shot, d, sign}) => {
+  const total = +d.rent.replace(/,/g, '') / 1000;
+  const rows: Array<[string, string, string, string, number]> = [
+    [d.name, d.nameAr, d.nat[0], d.passport, d.split[0]], [d.name2, d.name2Ar, d.nat2[0], `${d.passport[0]}${String(+d.passport.slice(1) + 4137).padStart(7, '0')}`, d.split[1]]];
+  const cell: React.CSSProperties = {padding: '10px 12px', borderTop: '1px solid #1B243322', fontSize: 19};
+  return (
+    <div style={{...BASE, width: 880, height: 880, background: '#FFFEFB', padding: '40px 44px', border: '1px solid #00000022'}}>
+      <Guilloche color="#8A7A55" id="gsr" opacity={0.12} />
+      <div style={{position: 'relative', display: 'flex', justifyContent: 'space-between', fontSize: 18, color: '#5A6270'}}>
+        <span>{shot.seal || 'Registrar of Companies'} · Reg. No. {d.regNo}</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>مسجل الشركات</span></div>
+      <div style={{position: 'relative'}}>{head2('Register of Members', 'سجل المساهمين', '#1B2433', 38)}</div>
+      <div style={{position: 'relative', textAlign: 'center', fontWeight: 600, marginBottom: 18}}>{d.company} · <span dir="rtl" style={{fontFamily: ARABIC_SANS}}>{d.companyAr}</span></div>
+      <div style={{position: 'relative', border: '1px solid #1B243344', background: '#FFFFFFD0'}}>
+        <div style={{display: 'grid', gridTemplateColumns: '2.3fr 1.3fr 1.3fr 0.9fr', background: '#1B2433', color: '#fff', fontWeight: 700, fontSize: 17}}>
+          {['Shareholder · المساهم', 'Nationality', 'Passport No.', 'Shares'].map((h, k) => <div key={k} style={{padding: '8px 12px'}}>{h}</div>)}</div>
+        {rows.map(([n, nAr, nat, pp, pc], k) => (
+          <div key={k} style={{display: 'grid', gridTemplateColumns: '2.3fr 1.3fr 1.3fr 0.9fr'}}>
+            <div style={cell}><b>{n}</b><div dir="rtl" style={{font: `600 18px ${ARABIC_SANS}`, textAlign: 'left'}}>{nAr}</div><div style={{fontSize: 15, color: '#5A6270'}}>Individual · فرد</div></div>
+            <div style={cell}>{nat}</div><div style={cell}>{pp}</div><div style={{...cell, fontWeight: 700}}>{pc}%<div style={{fontSize: 15, color: '#5A6270', fontWeight: 400}}>{Math.round(total * pc / 100)} shares</div></div>
+          </div>))}
+        <div style={{display: 'flex', justifyContent: 'space-between', padding: '10px 12px', borderTop: '2px solid #1B2433', fontWeight: 700}}>
+          <span>Total · المجموع</span><span>{total} shares of AED 1,000 · 100%</span></div>
+      </div>
+      <div style={{position: 'relative', marginTop: 16, fontSize: 17, color: '#5A6270'}}>Entered in the register on {d.issued}. No shares are held by a company or a nominee.
+        <div dir="rtl" style={{fontFamily: ARABIC_SANS}}>لا توجد أسهم مملوكة لشركة أو لمساهم صوري.</div></div>
+      <div style={{position: 'absolute', left: 44, right: 44, bottom: 40, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between'}}>
+        <div><Sig p={sign} /><div style={{fontSize: 16, borderTop: '1px solid #1B2433'}}>Company secretary · أمين السر</div></div>
+        <Qr size={120} seed={d.seed} />
+      </div>
+      <Specimen />
+    </div>
+  );
+};
+
 /** Any other paper: a certificate with a bilingual heading, its wording, fields, signature and seal. */
 const Certificate: React.FC<DP & {name: string; body: string; fields: string[]}> = ({shot, d, sign, name, body, fields}) => (
   <div style={{...BASE, width: 860, height: 1100, background: '#FFFDF7', padding: '44px 54px', border: '2px solid #C9B98F', outline: '1px solid #C9B98F99', outlineOffset: -10}}>
@@ -399,6 +435,7 @@ export const Paper: React.FC<DP & {kind: DocKind; name: string; body: string; fi
     case 'noc': return <Noc {...p} />;
     case 'trade_licence': return <TradeLicence {...p} />;
     case 'moa': return <Moa {...p} />;
+    case 'share_register': return <ShareRegister {...p} />;
     case 'emirates_id': return <EmiratesId {...p} />;
     case 'visa': return <Visa {...p} />;
     case 'ejari': return <Ejari {...p} />;
@@ -408,7 +445,7 @@ export const Paper: React.FC<DP & {kind: DocKind; name: string; body: string; fi
 /** Where the stamp lands on each paper (from the paper's top left), and the paper's size. */
 export const LAYOUT: Record<DocKind, {w: number; h: number; stamp: [number, number]}> = {
   title_deed: {w: 900, h: 1180, stamp: [420, 640]}, noc: {w: 860, h: 1160, stamp: [300, 760]}, trade_licence: {w: 880, h: 1180, stamp: [380, 700]},
-  moa: {w: 880, h: 1180, stamp: [260, 820]}, emirates_id: {w: 940, h: 594, stamp: [420, 330]}, visa: {w: 880, h: 1160, stamp: [360, 760]},
+  moa: {w: 880, h: 1180, stamp: [260, 820]}, share_register: {w: 880, h: 880, stamp: [600, 650]}, emirates_id: {w: 940, h: 594, stamp: [420, 330]}, visa: {w: 880, h: 1160, stamp: [360, 760]},
   ejari: {w: 880, h: 1180, stamp: [330, 880]}, certificate: {w: 860, h: 1100, stamp: [200, 470]},
 };
 

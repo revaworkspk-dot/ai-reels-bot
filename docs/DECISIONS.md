@@ -785,3 +785,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     different visual for the line (new picture, real photo, page or graphic); a new photo search never returns the shot's
     own picture or the cover (it used to skip only the neighbouring shots); the first Redo of a document graphic redraws it
     in its own UAE look on the desk (decisions 171, 173) with new sample details, a second Redo picks a different visual.
+175. **Board review of 11 Dec (shots 6-9)** (owner: "see this frame, evaluate"). (1) A **share register** paper
+    (`share_register`: Register of Members, two individual shareholders Fulan / Fulana Al Fulani with nationality, passport
+    and shares, "no shares held by a company or a nominee") - shot 6 had shown a generic certificate naming a company while
+    the voice said individuals. (2) Papers on the desk are larger. (3) Repetition: shots 7-8-9 were three desk meetings (7
+    and 8 from the identical prompt). The frame checker now flags a different picture of nearly the same scene as its
+    neighbour, and after a change it sees the shots either side as context; Change / Redo is told what the neighbouring
+    shots show and must pick a clearly different scene.

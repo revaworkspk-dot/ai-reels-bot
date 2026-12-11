@@ -350,11 +350,17 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
         from pipeline.claude_cli import run_agent
         still = WORK / "board" / f"shot{i:02d}.png"  # the current picture, as the owner and the checker saw it
         history = shot_history(i)
+        near = []  # what the shots either side show, so the new visual does not repeat them (owner, 11 Dec)
+        for j in (i - 1, i + 1):
+            if 0 <= j < len(edl["shots"]) and edl["shots"][j].get("src") != sh.get("src"):
+                o, ob = edl["shots"][j], _beat_of(edl["shots"][j], script)
+                near.append(f"shot {'before' if j < i else 'after'}: {o.get('type')} - {ob.get('visual_prompt') or o.get('docTitle') or ob.get('query') or o.get('title') or ''}"[:300])
         task = (f"A short-form video shot needs changing. The owner's comment decides what changes.\n"
                 f"Voice during the shot: \"{line}\"\nCurrent shot: {sh.get('type')} - prompt: {b.get('visual_prompt', '')} "
                 f"url: {sh.get('url') or b.get('url', '')} photo query: {b.get('query', '')}\n"
                 + (f"The current frame is this image - open it with the Read tool and look before deciding: {still.resolve()}\n" if still.exists() else "")
                 + (f"Earlier attempts at this shot (do NOT repeat an approach that the checker flagged; pick a clearly different one):\n{history}\n" if history else "")
+                + (f"The neighbouring shots show this - the new visual must be a clearly different scene, setting or kind of visual from both:\n" + "\n".join(near) + "\n" if near else "")
                 + "A real photo or a clean single picture usually beats a text-heavy graphic; a graphic must fill the frame.\n"
                 f"Owner's comment: \"{feedback}\"\n\n"
                 f"Choose ONE action: 'image' (write a full literal AI picture prompt: realistic editorial photo, subject, "

@@ -75,7 +75,7 @@ def grab(video: Path, shots: list[dict]) -> list[dict]:
 def task_text(p: dict, script: dict, shots: list[dict]) -> str:
     look = p.get("look") or {}
     lines = "\n".join(
-        f"Shot {s['n']} ({s['type']}, {s['start']:.1f}-{s['end']:.1f}s) - frame: {s['file']}\n"
+        f"Shot {s['n']} ({s['type']}, {s['start']:.1f}-{s['end']:.1f}s){' - CONTEXT ONLY (already checked: use it only to spot repetition, never note it)' if s.get('context') else ''} - frame: {s['file']}\n"
         f"   Voice during this shot: \"{s['line']}\"" + (f"\n   Intended on-screen text: \"{s['text']}\"" if s["text"] else "")
         for s in shots)
     return (
@@ -96,7 +96,10 @@ def task_text(p: dict, script: dict, shots: list[dict]) -> str:
         f"Intended, never a problem: a web page or article zoomed into one highlighted phrase with the rest of the page "
         f"dimmed (neighbouring words and the site menu being cropped or dark is the design - only flag it when the "
         f"HIGHLIGHTED phrase itself is cut or unreadable); two shots in a row showing the same picture with a different "
-        f"camera move (long lines are cut in two on purpose).\n\n"
+        f"camera move (long lines are cut in two on purpose).\n"
+        f"Repetition IS a problem (owner, 11 Dec): a shot that is a DIFFERENT picture of nearly the same scene as the shot "
+        f"right before or after it (same setting, same kind of people doing the same thing, e.g. two desk meetings in the same "
+        f"office in a row) - note it on that shot and say which neighbour it repeats.\n\n"
         f"{lines}")
 
 

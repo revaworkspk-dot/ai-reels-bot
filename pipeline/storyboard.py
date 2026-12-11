@@ -88,7 +88,7 @@ def stills(edl: dict, idx: list[int]) -> dict[int, Path]:
     return {i: p for i, p in out.items() if p.exists()}
 
 
-def review(edl: dict, script: dict, files: dict[int, Path]) -> dict[int, str]:
+def review(edl: dict, script: dict, files: dict[int, Path], context: set | None = None) -> dict[int, str]:
     """The frame checker on the stills (before any render). {shot index: note}. Never fails the board."""
     try:
         from pipeline import frame_review as fr
@@ -100,13 +100,14 @@ def review(edl: dict, script: dict, files: dict[int, Path]) -> dict[int, str]:
             s = edl["shots"][i]
             line, _ = describe(i, edl, script)
             shots.append({"n": n, "i": i, "type": s.get("type"), "start": s["start"], "end": s["end"], "file": str(f.resolve()),
-                          "line": line or "(no voice)", "text": s.get("text") or (s.get("cover") or {}).get("text") or ""})
+                          "line": line or "(no voice)", "text": s.get("text") or (s.get("cover") or {}).get("text") or "",
+                          "context": i in (context or set())})
         out = run_agent("checker", fr.task_text(profile.load(), script, shots), fr.SCHEMA, tools="Read", timeout=600,
                         system=fr.SYSTEM, add_dirs=(str(STILLS.resolve()),), max_turns=len(shots) + 6)
         by_n = {s["n"]: s["i"] for s in shots}
         notes: dict[int, str] = {}
         for n in out.get("notes") or []:
-            if n.get("shot") in by_n:
+            if n.get("shot") in by_n and by_n[n["shot"]] not in (context or set()):
                 notes[by_n[n["shot"]]] = str(n.get("issue", "")).strip()
         return notes
     except Exception as e:  # noqa: BLE001
@@ -222,9 +223,11 @@ def update() -> int:
     changed = json.loads((WORK / "changed.json").read_text()) if (WORK / "changed.json").exists() else {}
     state["latest"] = discord.run_id()
     idx = [int(k) for k in changed if k in state.get("cards", {})]
-    files = stills(edl, idx) if idx else {}
-    notes = review(edl, script, files) if files else {}
     order = state.get("order") or [int(k) for k in state["cards"]]
+    # the shots either side are shown to the checker too, so a new picture that repeats its neighbour is caught (11 Dec)
+    ctx = sorted({o for i in idx for o in order[max(0, order.index(i) - 1):order.index(i) + 2] if i in order} - set(idx))
+    files = stills(edl, sorted(set(idx) | set(ctx), key=lambda x: (order.index(x) if x in order else x))) if idx else {}
+    notes = review(edl, script, files, context=set(ctx)) if files else {}
     for i in idx:
         text, btns = card(board, i, order.index(i) + 1 if i in order else i + 1, edl, script, notes.get(i, ""), changed[str(i)])
         _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(i)]}", _msg(text, btns),

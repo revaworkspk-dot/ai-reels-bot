@@ -89,7 +89,7 @@ if _P.get("graphics"):  # designed graphics drawn in code (free) - channels opt 
         "doc_title": {"type": "string", "description": "document: the paper's name, 1-2 words, e.g. 'Approval', 'Trade licence'"},
         "stamp": {"type": "string", "description": "document: stamp word that lands when it is said, e.g. 'Approved'"},
         "seal": {"type": "string", "description": "document: issuer on the round seal, e.g. 'FSRA ADGM'"},
-        "doc_kind": {"type": "string", "enum": ["title_deed", "noc", "trade_licence", "moa", "emirates_id", "visa", "ejari", "certificate"],
+        "doc_kind": {"type": "string", "enum": ["title_deed", "noc", "trade_licence", "moa", "share_register", "emirates_id", "visa", "ejari", "certificate"],
                      "description": "document: which UAE paper it is, so it is drawn with that paper's own look (certificate = any other)"},
         "doc_body": {"type": "string", "description": "document: optional, the paper's one-sentence wording as a real one reads, people as [Name], companies as [Company Name], numbers as [0000] - the renderer fills them with the Fulan Al Fulani sample data"},
         "doc_fields": {"type": "array", "maxItems": 4, "items": {"type": "string"}, "description": "document: optional, 2-4 'Label: [placeholder]' lines the real paper shows, e.g. 'Licence No.: [000000]'"},
