@@ -1316,6 +1316,22 @@
    "desk_id": 22,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "79934df8ffdf",
+   "kind": "music",
+   "path": "library/shared/music/79934df8ffdf.mp3",
+   "text": "curious lo-fi electronic | Croesus and the first pure-gold coins",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48855160973",
+   "used_in": [
+    "48855160973"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 38.4
   }
  ],
  "banned": [
