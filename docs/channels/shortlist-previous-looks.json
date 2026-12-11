@@ -1,0 +1,56 @@
+{
+  "notes": "Retired Shortlist reel looks, kept for reference only - nothing reads this file (moved out of channels/shortlist/look.json on 11 Dec 2026, decision 178). To bring one back, copy its fields into look.json -> theme. previous_theme_swiss: blue/amber Swiss editorial light look (decision 104, used until 10 Dec 2026). previous_theme_dark: champagne navy + gold dark look (owner's pick 30 Nov 2026; from the old shortlist.ae brand: navy #0F1E3D / #1B2D55, gold #B08D57, ivory #FBFAF7, Cormorant Garamond + Inter).",
+  "previous_theme_swiss": {
+    "primary": "#1E3A8A",
+    "secondary": "#111418",
+    "accent": "#E8B04B",
+    "bgTop": "#FFFFFF",
+    "bgBottom": "#F4F5F7",
+    "emphasisText": "#111418",
+    "brightness": 1.0,
+    "mode": "light",
+    "ink": "#111418",
+    "paper": "#FFFFFF",
+    "card": "#F4F5F7",
+    "line": "#E3E6EA",
+    "muted": "#5C6470",
+    "displayFont": "Cormorant Garamond",
+    "bodyFont": "Inter",
+    "headFont": "body",
+    "numberFont": "body",
+    "displayScale": 0.86,
+    "coverScale": 0.72,
+    "background": "soft",
+    "grain": 0,
+    "scanlines": false,
+    "coverBg": "#FFFFFF",
+    "coverPhoto": {
+      "brightness": 1.05
+    }
+  },
+  "previous_theme_dark": {
+    "primary": "#F3E3BE",
+    "secondary": "#FFF6E0",
+    "accent": "#E9D29E",
+    "bgTop": "#4A6290",
+    "bgBottom": "#22345E",
+    "emphasisText": "#22345E",
+    "brightness": 1.14,
+    "displayFont": "Cormorant Garamond",
+    "bodyFont": "Inter",
+    "displayScale": 0.86,
+    "coverScale": 0.72,
+    "background": "soft",
+    "grain": 0.04,
+    "scanlines": false,
+    "coverBg": "#22345E",
+    "coverPhoto": {
+      "brightness": 0.85,
+      "grayscale": 1,
+      "tint": "#4A6290",
+      "tintOpacity": 0.55,
+      "vignette": 0.45
+    },
+    "numberFont": "body"
+  }
+}

@@ -80,11 +80,7 @@ if [ -z "${BRAVE_API_KEY:-}" ]; then row BRAVE_API_KEY ❌ "missing (official-si
   n=$(curl -s -H "X-Subscription-Token: $BRAVE_API_KEY" -H "Accept: application/json" "https://api.search.brave.com/res/v1/images/search?q=amazon+warehouse&count=3" | jqr "len(d.get('results') or [])")
   [ "${n:-0}" -gt 0 ] && row BRAVE_API_KEY ✅ "image search works" || row BRAVE_API_KEY ❌ "rejected or no results"
 fi
-if [ -z "${PEXELS_API_KEY:-}" ]; then row PEXELS_API_KEY "➖" "optional, not set"; else
-  n=$(curl -s -H "Authorization: $PEXELS_API_KEY" "https://api.pexels.com/videos/search?query=warehouse&per_page=3" | jqr "len(d.get('videos') or [])")
-  [ "${n:-0}" -gt 0 ] && row PEXELS_API_KEY ✅ "video search works" || row PEXELS_API_KEY ❌ "rejected"
-fi
-if [ -z "${PIXABAY_API_KEY:-}" ]; then row PIXABAY_API_KEY "➖" "optional, not set"; else
+if [ -z "${PIXABAY_API_KEY:-}" ]; then row PIXABAY_API_KEY "➖" "websites only (atc-stock.yml), not set"; else
   n=$(curl -s "https://pixabay.com/api/videos/?key=$PIXABAY_API_KEY&q=city&per_page=3" | jqr "len(d.get('hits') or [])")
   [ "${n:-0}" -gt 0 ] && row PIXABAY_API_KEY ✅ "video search works" || row PIXABAY_API_KEY ❌ "rejected"
 fi

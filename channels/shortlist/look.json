@@ -1,5 +1,5 @@
 {
-  "notes": "House brand 'the leader page' since 10 Dec 2026 (decision 163, from 159): white paper, ink #121212, red #C8001E as the one accent (active caption word, kickers, rules, highlighted cover words in red text, buttons), Source Serif 4 headlines + Source Sans 3 text, the red Shortlist. tab hanging from the cover's top edge and on the end slate. Same as brand/shortlist/brand.json, the website and the carousels. Previous looks kept for reference: previous_theme_swiss (blue/amber Swiss editorial, decision 104), previous_theme_dark (champagne navy). Shortlist brand look from shortlist.ae (extracted Nov 2026): deep navy + warm gold on ivory, Cormorant Garamond headlines + Inter body. theme goes to the renderer in every EDL and cover. background 'soft' = calm navy gradient with slow gold glows (no neon grid); low grain, no scanlines. Brand palette for reference - navy #0F1E3D / #1B2D55 / #22304D / #2E3A55; gold #B08D57, deep #8A6A3A / #7A6033, light #D9BE8C / #E3CCA2 / #C9B48A; ivory #FBFAF7 / #FBF7EE / #F4EFE4; sand #D8D2C4 / #ECE8DF / #E3D9C4; slate #44506A / #5C667D; grey #C8CEDB. transitions / twist_transition: cut styles used (no glitch on this channel). takeaway_card=false: Shortlist ends on the brand end slate (outro) instead of the SAVE THIS card; takeaways stay in the caption. Palette: champagne navy (owner's pick, Nov 30 2026) - brighter navy + champagne gold; options in palettes.json. Covers: soft bright (owner's pick) - lighter photo, soft navy tint, lighter vignette.",
+  "notes": "House brand 'the leader page' since 10 Dec 2026 (decision 163, from 159): white paper, ink #121212, red #C8001E as the one accent (active caption word, kickers, rules, highlighted cover words in red text, buttons), Source Serif 4 headlines + Source Sans 3 text, the red Shortlist. tab hanging from the cover's top edge and on the end slate. Same as brand/shortlist/brand.json, the website and the carousels. theme goes to the renderer in every EDL and cover; mode 'light' = white paper background, no neon grid, grain or scanlines. transitions / twist_transition: cut styles used (no glitch on this channel). takeaway_card=false: Shortlist ends on the brand end slate (outro) instead of the SAVE THIS card; takeaways stay in the caption. Retired looks (Swiss blue/amber, champagne navy) are archived in docs/channels/shortlist-previous-looks.json; nothing reads them.",
   "theme": {
     "primary": "#C8001E",
     "secondary": "#121212",
@@ -99,58 +99,5 @@
   "currency_words": {
     "AED": "dirhams"
   },
-  "cover_style": "photo",
-  "previous_theme_dark": {
-    "primary": "#F3E3BE",
-    "secondary": "#FFF6E0",
-    "accent": "#E9D29E",
-    "bgTop": "#4A6290",
-    "bgBottom": "#22345E",
-    "emphasisText": "#22345E",
-    "brightness": 1.14,
-    "displayFont": "Cormorant Garamond",
-    "bodyFont": "Inter",
-    "displayScale": 0.86,
-    "coverScale": 0.72,
-    "background": "soft",
-    "grain": 0.04,
-    "scanlines": false,
-    "coverBg": "#22345E",
-    "coverPhoto": {
-      "brightness": 0.85,
-      "grayscale": 1,
-      "tint": "#4A6290",
-      "tintOpacity": 0.55,
-      "vignette": 0.45
-    },
-    "numberFont": "body"
-  },
-  "previous_theme_swiss": {
-    "primary": "#1E3A8A",
-    "secondary": "#111418",
-    "accent": "#E8B04B",
-    "bgTop": "#FFFFFF",
-    "bgBottom": "#F4F5F7",
-    "emphasisText": "#111418",
-    "brightness": 1.0,
-    "mode": "light",
-    "ink": "#111418",
-    "paper": "#FFFFFF",
-    "card": "#F4F5F7",
-    "line": "#E3E6EA",
-    "muted": "#5C6470",
-    "displayFont": "Cormorant Garamond",
-    "bodyFont": "Inter",
-    "headFont": "body",
-    "numberFont": "body",
-    "displayScale": 0.86,
-    "coverScale": 0.72,
-    "background": "soft",
-    "grain": 0,
-    "scanlines": false,
-    "coverBg": "#FFFFFF",
-    "coverPhoto": {
-      "brightness": 1.05
-    }
-  }
+  "cover_style": "photo"
 }

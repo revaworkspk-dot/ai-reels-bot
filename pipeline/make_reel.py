@@ -369,7 +369,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     res = R.real_photo(b.get("query") or se.TAG.sub("", b["text"]), b.get("domain", ""), out, used=used_photos,
                                        line=se.TAG.sub("", b.get("text", "")))
                 elif kind == "broll" and b.get("query"):
-                    res = R.broll(b["query"], out)  # Pexels only (Pixabay removed); usually falls back below
+                    res = R.broll(b["query"], out)  # NASA footage for space stories; no stock (decision 178) - usually falls back below
                 elif kind == "collage" and b.get("elements"):
                     els = []
                     for j, e in enumerate(b["elements"][:4]):

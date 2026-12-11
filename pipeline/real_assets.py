@@ -1,8 +1,9 @@
-"""Real-world assets: logos, website captures, official/licensed photos, stock b-roll, cut-outs.
+"""Real-world assets: logos, website captures, official/licensed photos, public-agency footage, cut-outs.
 
 Sourcing order for real things (never AI for a real brand, product, person or place):
   official site (Brave search restricted to the company's domain) -> Wikimedia/Wikipedia -> Openverse (CC)
-  -> Pexels/Pixabay -> caller falls back to an AI image for abstract concepts only.
+  -> caller falls back to an AI image for abstract concepts only. No stock sites (Pexels and Pixabay removed from
+  reels - decision 178; the websites' stock footage is a separate workflow).
 Every returned dict carries a `source` credit shown on screen.
 """
 from __future__ import annotations
@@ -23,7 +24,7 @@ from pipeline.elevenlabs_client import IMAGE_CREDITS  # the channel image model'
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
 WIKI_UA = {"User-Agent": "ai-reels-bot/0.2 (https://github.com/revaworkspk-dot/ai-reels-bot; educational shorts) python-requests"}
 SI_VERSION = "16.38.1"
-SAFE_PHOTO_HOSTS = ("wikimedia.org", "wikipedia.org", "pexels.com", "unsplash.com", "staticflickr.com")
+SAFE_PHOTO_HOSTS = ("wikimedia.org", "wikipedia.org", "staticflickr.com")
 BLOCK_WORDS = re.compile(r"captcha|robot check|are you a robot|access denied|verify you are human|unusual traffic|"
                          r"pardon our interruption|request blocked|403 forbidden|enable javascript and cookies|"
                          r"performing security verification|security check|checking your browser|just a moment|"
@@ -212,15 +213,6 @@ def sticker(query: str, out: Path, el=None) -> dict | None:
             spent = 0
     print(f"sticker '{query}': no clean, verified cut-out -> skipped")
     return {"src": None, "credits": spent} if spent else None
-
-
-def pexels_photos(query: str) -> list[dict]:
-    key = os.environ.get("PEXELS_API_KEY")
-    if not key:
-        return []
-    r = _get("https://api.pexels.com/v1/search", params={"query": query, "per_page": 10, "orientation": "portrait"},
-             headers={"Authorization": key})
-    return [{"img": p["src"]["large2x"], "credit": f"Pexels · {p.get('photographer', '')}"} for p in (r.json().get("photos", []) if r else [])]
 
 
 SPACE_RE = re.compile(r"\b(space|nasa|rocket|satellite|orbit|mars|moon|lunar|astronaut|spacex|starlink|telescope|galaxy|planet|iss)\b", re.I)
@@ -792,7 +784,7 @@ def full_size(img: str) -> str:
 def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set | None = None, line: str = "",
                check: bool = True) -> dict | None:
     """Shared library first (photos any channel already found and Claude checked - decision 119), then the official
-    site (Brave site: search), Wikimedia, Openverse, Pexels. Never unfiltered web photos.
+    site (Brave site: search), Wikimedia, Openverse. Never stock sites or unfiltered web photos.
     check=True: Claude looks at each candidate (up to PHOTO_CHECKS) and skips photos of another place/thing."""
     from pipeline import shared_library as SL
     query = expand_aliases(query)
@@ -859,7 +851,6 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
     if SPACE_RE.search(query):
         candidates = [(x["img"], x["credit"]) for x in nasa_media(query)[:4]] + candidates
     candidates += [(x["img"], x["credit"]) for x in openverse_images(query)[:6]]
-    candidates += [(x["img"], x["credit"]) for x in pexels_photos(query)[:4]]
     print(f"photo '{query}': {len(candidates)} candidates")
     for img, credit in candidates:
         res = take(img, credit, None)
@@ -892,23 +883,12 @@ def library_video(query: str, out: Path, used: set | None = None, line: str = ""
     return None
 
 
-# ---------------------------------------------------------------- stock b-roll
+# ---------------------------------------------------------------- real footage (no stock)
 def broll(query: str, out: Path) -> dict | None:
-    """Real stock footage: Pexels (portrait first) then Pixabay. Landscape clips get a slow pan in the template."""
-    key = os.environ.get("PEXELS_API_KEY")
+    """Real footage from NASA's public library for space stories only. Stock sites are not used in reels (decision
+    178); the team's own Library clips come first in make_reel (decision 165). Landscape clips get a slow pan."""
     picks: list[tuple[str, bool, str]] = []
-    if key:
-        for orient in ("portrait", "landscape"):
-            r = _get("https://api.pexels.com/videos/search", params={"query": query, "per_page": 8, "orientation": orient},
-                     headers={"Authorization": key})
-            for v in (r.json().get("videos", []) if r else []):
-                files = [f for f in v.get("video_files", []) if f.get("file_type") == "video/mp4" and (f.get("height") or 0) >= 720]
-                files.sort(key=lambda f: abs((f.get("height") or 0) - 1920))
-                if files and 3 <= v.get("duration", 0) <= 40:
-                    picks.append((files[0]["link"], (files[0]["width"] or 0) > (files[0]["height"] or 0), f"Pexels · {v.get('user', {}).get('name', '')}"))
-            if picks:
-                break
-    if not picks and SPACE_RE.search(query):
+    if SPACE_RE.search(query):
         picks += [(v["url"], True, v["credit"]) for v in nasa_media(query, "video")[:3]]
     for link, landscape, credit in picks[:4]:
         r = _get(link, headers=UA, timeout=90)

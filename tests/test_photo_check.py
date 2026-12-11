@@ -33,7 +33,6 @@ def _setup(monkeypatch, verdicts):
     imgs = {"https://a/1.jpg": _jpg((200, 0, 0)), "https://b/2.jpg": _jpg((0, 0, 200))}
     monkeypatch.setattr(R, "brave_images", lambda q, count=20: [])
     monkeypatch.setattr(R, "openverse_images", lambda q: [{"img": u, "credit": "Openverse"} for u in imgs])
-    monkeypatch.setattr(R, "pexels_photos", lambda q: [])
     monkeypatch.setattr(R.requests, "get", lambda url, **k: _R(imgs[url]))
     monkeypatch.setattr(R, "dhash", lambda data: hash(data) & 0xFFFF_FFFF_FFFF_FFFF)
     seen = []
@@ -153,3 +152,16 @@ def test_redo_on_a_flagged_shot_lets_claude_fix_the_checkers_issue(monkeypatch, 
     (tmp_path / "board_prev.json").write_text(json.dumps({"notes": {}}))  # no issue: Claude still decides (decision 176)
     reedit.apply_shot(edl, {"beats": []}, "shot:0:redo", "")
     assert len(tasks) == 2 and "checker saw no fault" in tasks[-1]
+
+
+def test_reels_never_search_stock_sites():
+    """Decision 178: no Pexels / Pixabay / Unsplash in the reel pipeline, even if a key is set later."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for f in ("pipeline/real_assets.py", "pipeline/make_reel.py", "pipeline/reedit.py", "pipeline/assets.py"):
+        text = (root / f).read_text().lower()
+        for word in ("api.pexels.com", "pixabay.com", "pexels_api_key", "pixabay_api_key", "unsplash.com"):
+            assert word not in text, f"{f}: {word}"
+    reel = (root / ".github/workflows/make-reel.yml").read_text()
+    assert "PEXELS_API_KEY" not in reel and "PIXABAY_API_KEY" not in reel
+    assert not hasattr(R, "pexels_photos")

@@ -825,3 +825,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     screen, decision 73). The AI channel is unchanged (no split shots; golden file untouched). Found in the same audit
     and left for the owner: static ads still in the old Bodoni / navy / gold look (`pipeline/ad_layouts.py`), and the
     dormant Pexels stock path in reels (`real_assets.real_photo`, `broll`; off while `PEXELS_API_KEY` is unset).
+178. **No stock path left in reels; retired looks archived** (owner, 2026-12-11, quiz after the audit of decision 177).
+    (1) The Pexels photo and clip search is removed from the reel pipeline (`real_assets.real_photo`, `broll`), with
+    the unused `PEXELS_API_KEY` / `PIXABAY_API_KEY` lines of `make-reel.yml` - it was off only because the key was
+    unset and would have switched on by itself. `broll` keeps NASA's public footage for space stories. A test fails if
+    a stock site returns to the reel code. Website stock (`atc-stock.yml`, Pixabay) is untouched. (2) Shortlist's two
+    retired looks moved from `look.json` to `docs/channels/shortlist-previous-looks.json` (nothing read them) and the
+    look note now describes only the house brand. (3) The owner also chose: static ads move to the house brand
+    (samples first), and the two merged session branches are deleted (by the owner on GitHub - Claude's sandbox
+    cannot delete branches).
