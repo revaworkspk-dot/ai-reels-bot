@@ -156,6 +156,21 @@ def split_long_shots(shots: list[dict], word_starts: list[float], look: dict | N
     return added
 
 
+_CHANGED = re.compile(r"beat\d+_(?:fix|redo|page)")  # files a later change wrote: named after the SHOT, not the beat
+
+
+def beat_index(shot: dict) -> int | None:
+    """The script beat a shot belongs to, or None when it cannot be known. An original picture is named after its beat
+    (`beat<beat>.jpg`); a picture made by a later change is named after the SHOT index (`beat<shot>_fix`, `_redoN`,
+    `_page`), which differs from the beat as soon as a long shot was split in two - so a changed shot is never read by
+    its file name; it carries the beat it replaced in `beat` (decision 177)."""
+    if isinstance(shot.get("beat"), int):
+        return shot["beat"]
+    name = str(shot.get("src") or "").split("/")[-1]
+    m = re.match(r"beat(\d+)", name)
+    return int(m.group(1)) if m and not _CHANGED.match(name) else None
+
+
 GRAPHICS = ("checklist", "steps", "compare", "document")
 try:  # the desk photo document shots lie on (channel profile `document_desk`, a file under render/public/)
     from pipeline import profile as _prof

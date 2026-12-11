@@ -190,3 +190,71 @@ def test_storyboard_keeps_each_attempt_in_the_board_history(tmp_path, monkeypatc
     sb.update()
     row = json.loads((work / "board.json").read_text())["tried"]["0"][-1]
     assert row["text"] == "new prompt" and row["before"] == "old prompt" and row["src"] == "gen/beat1_redo0.png"
+
+
+# --- decision 177: a changed picture's file is named after the SHOT, never read as a beat ----------------------------
+
+def _split_reel():
+    """Beat 0 was cut in two (cover + its picture), so every later shot index is one ahead of its beat."""
+    beats = [{"text": "Hook", "visual_prompt": "PROMPT-0"}, {"text": "One", "visual_prompt": "PROMPT-1", "domain": "one.ae"},
+             {"text": "Two", "visual_prompt": "PROMPT-2", "domain": "two.ae", "url": "https://two.ae/x"},
+             {"text": "Three", "visual_prompt": "PROMPT-3", "domain": "three.ae", "url": "https://three.ae/x"}]
+    shots = [{"type": "cover", "start": 0, "end": 2}, {"type": "image", "src": "gen/beat0.jpg", "start": 2, "end": 4},
+             {"type": "image", "src": "gen/beat1.jpg", "start": 4, "end": 6}, {"type": "image", "src": "gen/beat2.jpg", "start": 6, "end": 8},
+             {"type": "image", "src": "gen/beat3.jpg", "start": 8, "end": 10}]
+    return shots, beats
+
+
+def test_beat_index_reads_only_original_pictures():
+    from pipeline.build_edl import beat_index
+    assert beat_index({"src": "gen/beat2.jpg"}) == 2 and beat_index({"src": "gen/beat12a.png"}) == 12
+    assert beat_index({"src": "gen/beat4_1.png"}) == 4  # a collage item of beat 4
+    for changed in ("gen/beat3_fix.jpg", "gen/beat3_redo2.png", "gen/beat3_redo.png", "gen/beat3_fixlogo.svg", "gen/beat3_page.png"):
+        assert beat_index({"src": changed}) is None, changed
+    assert beat_index({"src": "gen/beat3_fix.jpg", "beat": 2}) == 2  # carried by the change
+    assert beat_index({"type": "document"}) is None
+
+
+def test_a_changed_shot_keeps_its_own_beat_not_the_beat_with_its_shot_number(tmp_path, monkeypatch):
+    shots, beats = _split_reel()
+    edl, script = _board_env(tmp_path, monkeypatch, shots, beats)
+    assert reedit._beat_of(edl["shots"][3], script)["domain"] == "two.ae"
+    reedit._set_picture(edl, 3, {"type": "photo", "src": "gen/beat3_fix.jpg"})  # shot 3 shows beat 2
+    assert edl["shots"][3]["beat"] == 2
+    assert reedit._beat_of(edl["shots"][3], script)["domain"] == "two.ae"  # was three.ae: the file name's 3 read as a beat
+    # a picture changed before this fix carries no beat: nothing is better than another beat's site or highlight
+    assert reedit._beat_of({"type": "photo", "src": "gen/beat3_fix.jpg"}, script) == {}
+
+
+def test_a_changed_card_shows_the_instruction_that_made_it(tmp_path, monkeypatch):
+    import json
+    from pipeline import storyboard
+    shots, beats = _split_reel()
+    edl, script = _board_env(tmp_path, monkeypatch, shots, beats)
+    monkeypatch.setattr(storyboard, "WORK", tmp_path / "work")
+    assert "PROMPT-2" in storyboard.describe(3, edl, script)[1]  # untouched: its own beat's prompt
+    reedit._set_picture(edl, 3, {"type": "image", "src": "gen/beat3_redo1.png"})
+    (tmp_path / "work" / "attempt.json").write_text(json.dumps({"3": {"action": "image", "text": "NEW PROMPT"}}))
+    what = storyboard.describe(3, edl, script)[1]
+    assert "NEW PROMPT" in what and "PROMPT-3" not in what and "PROMPT-2" not in what
+    (tmp_path / "work" / "attempt.json").unlink()  # a later run: the board's history row for this picture
+    (tmp_path / "work" / "board_prev.json").write_text(json.dumps({"tried": {"3": [
+        {"text": "OLDER", "src": "gen/beat3_redo0.png"}, {"text": "FROM HISTORY", "src": "gen/beat3_redo1.png"}]}}))
+    assert "FROM HISTORY" in storyboard.describe(3, edl, script)[1]
+    (tmp_path / "work" / "board_prev.json").write_text("{}")  # no record at all: no prompt rather than a wrong one
+    assert "PROMPT" not in storyboard.describe(3, edl, script)[1]
+
+
+def test_a_storyboard_change_never_adds_a_shot(monkeypatch):
+    look = {"hook_seconds": 2.6, "max_shot_seconds": 4.0}
+
+    def reel():  # a long web page shot was just changed to a photo: long enough to be cut in two
+        return {"shots": [{"type": "photo", "src": "gen/beat0_fix.jpg", "start": 0.0, "end": 9.0},
+                          {"type": "image", "src": "gen/beat1.jpg", "start": 9.0, "end": 11.0}],
+                "words": [{"text": "w", "start": t / 2, "end": t / 2 + 0.3} for t in range(22)]}
+    monkeypatch.setenv("SHOT", "shot:0:photo")
+    edl = reel()
+    assert reedit.split_now(edl, look) == 0 and len(edl["shots"]) == 2  # card 2's button still means shot 1
+    monkeypatch.delenv("SHOT")
+    edl = reel()
+    assert reedit.split_now(edl, look) == 1 and len(edl["shots"]) == 3  # the render run makes the cut

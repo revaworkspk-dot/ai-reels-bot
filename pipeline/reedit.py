@@ -174,13 +174,34 @@ def used_photos(edl: dict, but: int | None = None) -> set:
 
 
 def _beat_of(sh: dict, script: dict) -> dict:
-    m = re.match(r"(?:gen/)?beat(\d+)", str(sh.get("src", "")).split("/")[-1])
-    beats = script.get("beats") or []
-    return beats[int(m.group(1))] if m and int(m.group(1)) < len(beats) else {}
+    """The script beat behind a shot ({} when unknown). Never from a changed picture's file name: that number is the
+    shot index, and it pointed at the wrong beat on every reel with a split shot (decision 177)."""
+    from pipeline.build_edl import beat_index
+    n, beats = beat_index(sh), script.get("beats") or []
+    return beats[n] if n is not None and 0 <= n < len(beats) else {}
+
+
+def _keep_beat(sh: dict) -> None:
+    """Call BEFORE a shot's picture is replaced: the shot remembers which beat it belongs to."""
+    from pipeline.build_edl import beat_index
+    n = beat_index(sh)
+    if n is not None:
+        sh["beat"] = n
+
+
+def split_now(edl: dict, look: dict) -> int:
+    """Cut long shots in two (retention) - but never during a storyboard change: the cards and their buttons are keyed
+    by shot index, and a new cut in the middle would make every later button act on the shot before it. The render
+    run (no SHOT) makes the cuts (decision 177)."""
+    if os.environ.get("SHOT"):
+        return 0
+    from pipeline.build_edl import split_long_shots
+    return split_long_shots(edl["shots"], [w["start"] for w in edl.get("words") or []], look)
 
 
 def _set_picture(edl: dict, i: int, new: dict) -> None:
     sh, old_src = edl["shots"][i], edl["shots"][i].get("src")
+    _keep_beat(sh)
     for k in ("cut", "elements", "name", "role", "url", "highlight", "captured", "via", "entry", "srcB", "source", "text",
               "hideCaptions", "cover", "value", "prefix", "suffix", "label"):
         sh.pop(k, None)
@@ -555,9 +576,7 @@ def recapture_pages(edl: dict, script: dict) -> str:
     phrase = {b.get("url"): b.get("highlight_text", "") for b in beats if b.get("url")}
 
     def url_of(sh: dict) -> str:  # article screenshots don't keep their url: take it from the beat the picture came from
-        m = re.match(r"(?:gen/)?beat(\d+)", str(sh.get("src", "")).split("/")[-1])
-        b = beats[int(m.group(1))] if m and int(m.group(1)) < len(beats) else {}
-        return sh.get("url") or b.get("url", "")
+        return sh.get("url") or _beat_of(sh, script).get("url", "")
     done = kept = 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -569,6 +588,7 @@ def recapture_pages(edl: dict, script: dict) -> str:
             if not r:
                 kept += 1
                 continue
+            _keep_beat(sh)
             sh["src"] = f"gen/{r['src']}"
             sh.pop("highlight", None)
             if r.get("highlight"):
@@ -624,15 +644,18 @@ def main() -> int:
             # look at every shot on screen between t-0.5 and t+1 and take the AI picture among them
             near = [k for k, s in enumerate(edl["shots"]) if s["start"] < t + 1.0 and s["end"] > t - 0.5]
             i = next((k for k in near if edl["shots"][k]["type"] in ("image", "hook") and edl["shots"][k].get("src")), None)
-            if i is None or i >= len(script.get("beats", [])):
+            if i is None:
                 notes.append(f"{t:.0f}s: not an AI picture - not regenerated")
                 continue
-            b = script["beats"][i]
-            prompt = b.get("visual_prompt") or f"realistic editorial photo of: {mr.se.TAG.sub('', b['text'])}"
+            b = _beat_of(edl["shots"][i], script)  # the shot's own beat, not beats[shot index] (decision 177)
+            said = b.get("text") or " ".join(w["text"] for w in edl.get("words") or []
+                                             if edl["shots"][i]["start"] <= w["start"] < edl["shots"][i]["end"])
+            prompt = b.get("visual_prompt") or f"realistic editorial photo of: {mr.se.TAG.sub('', said)}"
             # documents never carry a nationality the story isn't about ("British passport" in a China/Dubai story)
             prompt = re.sub(r"\b[A-Z][a-z]+ (passport|ID card|id card|identity card|flag)", r"closed generic \1", prompt)
             prompt += ", no passports or ID documents visible, no handwriting or readable text anywhere"
             r = A.ai_image(el, prompt, GEN / f"beat{i}_redo", dark=mr.sound.profile_for(script) in mr.sound.DARK)
+            _keep_beat(edl["shots"][i])
             edl["shots"][i]["src"] = f"gen/{r['src']}"
             notes.append(f"{t:.0f}s: picture regenerated (~{mr.IMAGE_CREDITS} credits)")
 
@@ -652,6 +675,7 @@ def main() -> int:
             continue
         sh = edl["shots"][i]
         old_src = sh.get("src")
+        _keep_beat(sh)
         if kind == "image":
             from pipeline import assets as A
             from pipeline.elevenlabs_client import ElevenLabs
@@ -696,8 +720,8 @@ def main() -> int:
         relayout(edl, replaced)
         notes.append("stickers re-placed on the new picture(s)")
 
-    from pipeline.build_edl import assign_entries, edit_style, split_long_shots
-    n = split_long_shots(edl["shots"], [w["start"] for w in edl.get("words") or []], {**look, **edit_style(script)})
+    from pipeline.build_edl import assign_entries, edit_style
+    n = split_now(edl, {**look, **edit_style(script)})
     if n:
         notes.append(f"{n} long shot(s) split into two cuts (opening hook card shortened)")
     assign_entries(edl["shots"], script)  # varied cut-out entrances for older reels too

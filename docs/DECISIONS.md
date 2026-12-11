@@ -809,3 +809,19 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     board keeps a real per-shot history (`tried`: action, text, the instruction it replaced, src, checker verdict; last
     10) written by `storyboard.update` from `work/attempt.json`. Replaces decision 174's kind-specific Redo shortcuts
     (same-search photo, collage slot refresh, document redraw); "Real photo" and "Change with a comment" are unchanged.
+177. **A changed shot is never read as a beat by its file name; a storyboard change never adds a shot** (audit for the
+    owner, 2026-12-11: "look at ... any lingering old code affecting our visuals right now"). An original picture is
+    named after its BEAT (`beat<beat>.jpg`); a picture made by Redo / Change / Real photo / `/fix` / recapture is named
+    after the SHOT index (`beat<shot>_fix`, `_redoN`, `_page`). On Shortlist the opening is cut in two, so every later
+    shot index is at least one ahead of its beat, and three old code paths read the shot number as a beat: the board
+    card of a changed AI picture showed ANOTHER beat's prompt (`storyboard.describe`), a "Real photo" or page change
+    searched the other beat's official site and highlight (`reedit._beat_of`), and "regenerate at second N" sent the
+    other beat's prompt to the paid picture model. Now `build_edl.beat_index` reads only original names, a changed shot
+    carries the beat it replaced (`beat` on the shot), and a changed card shows the instruction that made its picture
+    (the board's `tried` row, else this run's `work/attempt.json`); a picture changed before this fix shows no prompt
+    rather than a wrong one. Second fix: a storyboard change no longer cuts a long new picture in two
+    (`reedit.split_now`) - the cut added a shot in the middle, so every later card's buttons acted on the shot before
+    it; the render run makes the cuts. Removed dead code: `render/src/components/SourceTag.tsx` (sources are never on
+    screen, decision 73). The AI channel is unchanged (no split shots; golden file untouched). Found in the same audit
+    and left for the owner: static ads still in the old Bodoni / navy / gold look (`pipeline/ad_layouts.py`), and the
+    dormant Pexels stock path in reels (`real_assets.real_photo`, `broll`; off while `PEXELS_API_KEY` is unset).

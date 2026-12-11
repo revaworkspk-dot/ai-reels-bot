@@ -49,6 +49,27 @@ def board_shots(edl: dict) -> list[int]:
     return out
 
 
+def made_by(i: int, s: dict) -> str | None:
+    """None for a shot that still shows its original picture. For a picture a storyboard change made: the instruction
+    of that change ('' when no record of it is left) - the board's history row for this very picture, else the change
+    this run just made (`work/attempt.json`). The file of a changed picture is named after the SHOT index, so it says
+    nothing about the beat (decision 177: a changed card showed another beat's prompt)."""
+    from pipeline.build_edl import _CHANGED
+    src = str(s.get("src") or "")
+    if not (_CHANGED.match(src.split("/")[-1]) or (isinstance(s.get("beat"), int) and src)):
+        return None
+
+    def load(name: str) -> dict:
+        try:
+            return json.loads((WORK / name).read_text())
+        except (OSError, ValueError):
+            return {}
+    for r in reversed((load("board_prev.json").get("tried") or {}).get(str(i)) or []):
+        if r.get("src") == src:
+            return str(r.get("text") or "")
+    return str((load("attempt.json").get(str(i)) or {}).get("text") or "")
+
+
 def describe(i: int, edl: dict, script: dict) -> tuple[str, str]:
     """(line spoken during the shot, where the picture comes from)."""
     s = edl["shots"][i]
@@ -59,15 +80,18 @@ def describe(i: int, edl: dict, script: dict) -> tuple[str, str]:
         j += 1
     line = " ".join(w["text"] for w in edl.get("words") or [] if s["start"] <= w["start"] < end)
     src = ICON.get(s.get("type"), s.get("type", "shot"))
-    import re
-    m = re.match(r"(?:gen/)?beat(\d+)", str(s.get("src", "")).split("/")[-1])
-    b = (script.get("beats") or [])[int(m.group(1))] if m and int(m.group(1)) < len(script.get("beats") or []) else {}
-    if s.get("type") in ("image", "hook") and (b.get("visual_prompt")):
-        src += f" - prompt: _{b['visual_prompt'][:300]}_"
+    from pipeline.build_edl import beat_index
+    made = made_by(i, s)  # a changed picture: the instruction of that change, never a beat read off its file name
+    n, beats = (None if made is not None else beat_index(s)), script.get("beats") or []
+    b = beats[n] if n is not None and 0 <= n < len(beats) else {}
+    prompt = made if made is not None else b.get("visual_prompt")
+    if s.get("type") in ("image", "hook") and prompt:
+        src += f" - prompt: _{prompt[:300]}_"
     elif s.get("type") in ("website", "screenshot"):
-        src += f" - {s.get('url') or b.get('url', '')}" + (f" · highlight: _{b['highlight_text'][:120]}_" if b.get("highlight_text") else "")
+        hl = s.get("highlight") if made is not None else b.get("highlight_text")
+        src += f" - {s.get('url') or b.get('url', '')}" + (f" · highlight: _{str(hl)[:120]}_" if hl and isinstance(hl, str) else "")
     elif s.get("type") == "photo":
-        src += f" - {s.get('source') or b.get('query', '')}"
+        src += f" - {s.get('source') or made or b.get('query', '')}"
     elif s.get("type") == "logo":
         src += f" - {s.get('name', '')}"
     return line, src
