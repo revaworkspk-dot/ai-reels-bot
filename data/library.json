@@ -182,7 +182,8 @@
     "48764443945",
     "48778211082",
     "48786063290",
-    "48798208166"
+    "48798208166",
+    "48810262452"
    ],
    "source": "",
    "rights": "bought",
@@ -878,7 +879,8 @@
    "used_in": [
     "48778211082",
     "48786063290",
-    "48798208166"
+    "48798208166",
+    "48810262452"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/0/04/The_Galleria_Al_Maryah_Island,.jpg"
@@ -1064,6 +1066,118 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 42.3
+  },
+  {
+   "id": "0ee1705cf4f4",
+   "kind": "image",
+   "path": "library/shared/image/0ee1705cf4f4.png",
+   "text": "Wide shot of weathered marble columns of the Roman Forum standing against a clear blue morning sky, warm stone glowing in soft early sunlight. Vertical frame, the columns rising through the upper two thirds, pale sunlit paving and grass in the lower third for captions. 35mm lens, deep focus, calm true-to-life colour, fine stone texture. | for:  Trusts trace back to ancient Rome. | shows: Roman Forum columns, Temple of Saturn style, blue sky, sunlit paving",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48810262452",
+   "used_in": [
+    "48810262452"
+   ]
+  },
+  {
+   "id": "8b3e29bb54bd",
+   "kind": "image",
+   "path": "library/shared/image/8b3e29bb54bd.png",
+   "text": "Close shot of a man's hand pressing a bronze signet ring into warm red wax on a rolled, blank papyrus scroll resting on a stone table. A sunlit Roman-style courtyard softly blurred behind. Vertical frame, the hand and scroll in the upper middle, plain stone surface in the lower third. 85mm lens, shallow depth of field, warm natural daylight, true-to-life colour, fine wax and papyrus texture. | for:  Romans left property to one heir, bound to pass it on. | shows: Hand presses signet ring into red wax on papyrus scroll, courtyard",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48810262452",
+   "used_in": [
+    "48810262452"
+   ]
+  },
+  {
+   "id": "19cbe9c0744d",
+   "kind": "photo",
+   "path": "library/shared/photo/19cbe9c0744d.jpg",
+   "text": "Curia Julia Roman Forum senate house",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48810262452",
+   "used_in": [
+    "48810262452"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/4/43/Curia_Julia_(Senate_House),_Roman_Forum,_Rome_(9115853194).jpg"
+  },
+  {
+   "id": "1e76d351b0c5",
+   "kind": "image",
+   "path": "library/shared/image/1e76d351b0c5.png",
+   "text": "Medium shot of a middle-aged medieval English landowner in a plain wool cloak handing a heavy iron key to an older English friend in a brown tunic at the wooden gate of a stone manor house in the green English countryside. Vertical frame, the two figures in the upper middle, a gravel path in the lower third. Soft overcast daylight. 35mm lens, natural true-to-life colour, restrained historical-drama finish. | for: Medieval English landowners handed land to friends to hold for others. | shows: Cloaked man hands iron key to older man at manor gate",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48810262452",
+   "used_in": [
+    "48810262452"
+   ]
+  },
+  {
+   "id": "8408bdcde9e5",
+   "kind": "photo",
+   "path": "library/shared/photo/8408bdcde9e5.jpg",
+   "text": "Westminster Hall London interior hammerbeam roof",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48810262452",
+   "used_in": [
+    "48810262452"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Westminster_Hall_interior.jpg"
+  },
+  {
+   "id": "edfbe44ca830",
+   "kind": "photo",
+   "path": "library/shared/photo/edfbe44ca830.jpg",
+   "text": "Vaduz Liechtenstein castle town view",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48810262452",
+   "used_in": [
+    "48810262452"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Vaduz_Castle,_Liechtenstein,_20250502_1246_8569.jpg"
+  },
+  {
+   "id": "f395f8848401",
+   "kind": "image",
+   "path": "library/shared/image/f395f8848401.png",
+   "text": "Close shot of a dark fountain pen resting on a closed navy leather folder on a pale marble desk, high in a Dubai Marina tower. Soft late-morning daylight from a tall window on the right, the marina towers a gentle blur behind. Vertical frame, pen and folder in the upper middle, clean marble in the lower third. 85mm lens, shallow depth of field, true-to-life colour. | for:  From our desk: choose the council members before drafting the charter. | shows: Fountain pen on navy leather folder, marble desk, Marina towers",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48810262452",
+   "used_in": [
+    "48810262452"
+   ]
+  },
+  {
+   "id": "5cd05965c457",
+   "kind": "photo",
+   "path": "library/shared/photo/5cd05965c457.jpg",
+   "text": "Roman Forum, Rome",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48810262452",
+   "used_in": [
+    "48810262452"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/7/78/Roman_Forum_HDR_Panorama.jpg"
   }
  ]
 }
