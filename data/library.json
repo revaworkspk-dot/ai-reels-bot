@@ -43,7 +43,8 @@
    "added": "2026-12-09",
    "run": "48329116516",
    "used_in": [
-    "48329116516"
+    "48329116516",
+    "48722008404"
    ]
   },
   {
@@ -56,7 +57,8 @@
    "added": "2026-12-09",
    "run": "48329116516",
    "used_in": [
-    "48329116516"
+    "48329116516",
+    "48722008404"
    ],
    "source": "dubailand.gov.ae",
    "img": "https://dubailand.gov.ae/media/e22hfs34/dld-picture.jpg"
@@ -373,7 +375,8 @@
    "added": "2026-12-10",
    "run": "48608174760",
    "used_in": [
-    "48608174760"
+    "48608174760",
+    "48722008404"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Jumeirah_Lake_Towers_on_13_June_2007.jpg"
@@ -661,6 +664,60 @@
    "poster": "library/shared/video/lib-13.jpg",
    "duration": 18.4,
    "landscape": false
+  },
+  {
+   "id": "a929ce893e02",
+   "kind": "image",
+   "path": "library/shared/image/a929ce893e02.png",
+   "text": "cinematic visual metaphor for: In 2019, the Dubai Land Department signed agreements with two Ras Al Khaimah authorities. | for: In 2019, the Dubai Land Department signed agreements with two Ras Al Khaimah authorities. | shows: Emirati officials signing documents in office overlooking Dubai skyline",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48722008404",
+   "used_in": [
+    "48722008404"
+   ]
+  },
+  {
+   "id": "abcb870a2a05",
+   "kind": "image",
+   "path": "library/shared/image/abcb870a2a05.png",
+   "text": "cinematic visual metaphor for: Companies registered with them can hold freehold property in Dubai. | for: Companies registered with them can hold freehold property in Dubai. | shows: Key handover with \"Freehold Property Title\" document, Dubai Marina balcony",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48722008404",
+   "used_in": [
+    "48722008404"
+   ]
+  },
+  {
+   "id": "40dd0e2fd7a3",
+   "kind": "image",
+   "path": "library/shared/image/40dd0e2fd7a3.png",
+   "text": "Bright Dubai advisory office in daylight, two Emirati and expatriate professionals at a desk reviewing a printed ownership diagram of boxes and lines, Dubai Marina towers visible through floor-to-ceiling window, realistic editorial photo, no text, no logos | for:  From our desk: get the Land Department's answer for your exact structure before you incorporate. | shows: Emirati and expat reviewing box diagram, Dubai Marina window view",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48722008404",
+   "used_in": [
+    "48722008404"
+   ]
+  },
+  {
+   "id": "1f5fa540879e",
+   "kind": "photo",
+   "path": "library/shared/photo/1f5fa540879e.jpg",
+   "text": "Dubai Marina apartment balcony view",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48722008404",
+   "used_in": [
+    "48722008404"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Beach_@_Jumeirah_Beach_Residence_@_Dubai_Marina_(15664871700).jpg"
   }
  ]
 }
