@@ -194,6 +194,10 @@ A reel is led by pictures, not by white pages. White-page shots are `checklist`,
 - A `collage` shows the same kind of thing in every slot: all logos, or all photos of places, or all people. When it
   compares two or three places or bodies (DIFC and ADGM), each side gets the same kind of picture - never a logo for
   one and a building for the other.
+- Picture variety: every AI picture in a reel shows a different kind of scene - a place, hands with one object, one
+  person, a family. At most one picture of people gathered round a table or sofa in a reel; the next one is a place
+  or a close detail. `visual_prompt` never asks for logos, letterheads or readable papers: an AI picture cannot write,
+  and a logo of one centre under a line about another is a mistake.
 The critic checks this and re-plans the shots when the rhythm is broken.
 
 ## No stickers on this channel (owner, 11 Dec 2026)

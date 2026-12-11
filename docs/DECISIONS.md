@@ -989,3 +989,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     are drawn at one size. (e) Channel rule "Picture rhythm" in the Shortlist bible: never more than two white-page
     shots in a row, each graphic type once per reel, at most two page shots with a short quotable `highlight_text`,
     graphics carry enough to fill the screen, a collage compares like with like.
+198. **Second look at "Trusts vs foundations" (re-planned): four more fixes** (owner, 2026-12-11: "approved the card,
+    look at the new frames"; quiz: all four; pushed after before / after pictures). Light looks only; the AI channel is
+    unchanged. (a) A page that cannot be shown no longer falls back to an unrelated photo: its `highlight_text` is set
+    large as a statement card (`page_shot` -> `{"statement"}`, a `screenshot` shot without a picture) - no quotation
+    marks and no site name, since the page itself was not shown. (b) Documents: the plain certificate is a shorter page
+    (860 x 900) with larger type, and every paper on the desk is drawn as large as the space under the heading allows.
+    (c) Place photos are fetched whole (`real_photo(cut=False)`) and shown large in the white frame, never as a small
+    cut-out on an empty page; people keep their cut-outs. (d) Bible, "Picture rhythm": every AI picture in a reel shows
+    a different kind of scene, at most one of people gathered round a table, and no logos, letterheads or readable
+    papers in a `visual_prompt`.

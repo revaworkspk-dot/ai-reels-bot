@@ -32,6 +32,8 @@ from pipeline import dials, profile  # noqa: E402
 import requests  # noqa: E402
 
 PROFILE = profile.load()
+# Light looks (Shortlist): a place photo is shown large in a frame, never as a small cut-out on an empty page (decision 198)
+LIGHT = ((PROFILE.get("look") or {}).get("theme") or {}).get("mode") == "light"
 GEN = ROOT / "render" / "public" / "gen"
 WORK = ROOT / "work"
 
@@ -306,8 +308,14 @@ def page_shot(b: dict, i: int, out: Path, browser, script: dict, used_photos: se
             b["_fallback"] = f"{was}: no page fit to show - a {g['shot']} graphic instead"
             print(f"beat {i}: {b['_fallback']}")
             return {}
+    if LIGHT and str(b.get("highlight_text") or "").strip():
+        # the page's key line as a large statement card, not an unrelated photo (owner, 11 Dec, decision 198). No
+        # quotation marks and no site name on it: the page could not be shown, so the line stands as the reel's own.
+        b["_fallback"] = f"{was}: no page fit to show - the line as a statement card instead"
+        print(f"beat {i}: {b['_fallback']}")
+        return {"statement": str(b["highlight_text"]).strip()[:220]}
     if info.get("photo_query"):
-        r = R.real_photo(info["photo_query"], "", out, used=used_photos, line=line)
+        r = R.real_photo(info["photo_query"], "", out, used=used_photos, line=line, cut=not LIGHT)
         if r and r.get("src"):
             b["shot"], b["query"] = "photo", info["photo_query"]
             b["_fallback"] = f"{was}: no page fit to show - a real photo of '{info['photo_query']}' instead"
@@ -403,7 +411,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     res, b["shot"] = vid, "broll"  # the team's own clip first (decision 165)
                 elif kind == "photo" and (b.get("query") or b.get("text")):
                     res = R.real_photo(b.get("query") or se.TAG.sub("", b["text"]), b.get("domain", ""), out, used=used_photos,
-                                       line=se.TAG.sub("", b.get("text", "")))
+                                       line=se.TAG.sub("", b.get("text", "")), cut=not LIGHT)
                 elif kind == "broll" and b.get("query"):
                     res = R.broll(b["query"], out)  # NASA footage for space stories; no stock (decision 178) - usually falls back below
                 elif kind == "collage" and b.get("elements"):
@@ -413,7 +421,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                         r = (A.person_photo(e["name"], o) if e["kind"] == "person" else
                              R.logo(e["name"], o) if e["kind"] == "logo" else
                              R.real_photo(e.get("query") or e["name"], e.get("domain", ""), o, used=used_photos,
-                                          line=se.TAG.sub("", b.get("text", ""))))
+                                          line=se.TAG.sub("", b.get("text", "")), cut=not LIGHT))
                         if r:
                             els.append({"src": f"gen/{r['src']}", "cut": r.get("cut", e["kind"] == "person"), "kind": e["kind"],
                                         "label": e.get("label") or (e["name"] if e["kind"] != "logo" else "")})

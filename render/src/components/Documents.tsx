@@ -513,19 +513,19 @@ const ShareRegister: React.FC<DP> = ({shot, d, sign}) => {
 
 /** Any other paper: a certificate with a bilingual heading, its wording, fields, signature and seal. */
 const Certificate: React.FC<DP & {name: string; body: string; fields: string[]}> = ({shot, d, sign, name, body, fields}) => (
-  <div style={{...BASE, width: 860, height: 1100, background: '#FFFDF7', padding: '44px 54px', border: '2px solid #C9B98F', outline: '1px solid #C9B98F99', outlineOffset: -10}}>
+  <div style={{...BASE, width: 860, height: 900, fontSize: 25, background: '#FFFDF7', padding: '40px 54px', border: '2px solid #C9B98F', outline: '1px solid #C9B98F99', outlineOffset: -10}}>
     <div style={{display: 'flex', alignItems: 'center', gap: 18, paddingBottom: 14, borderBottom: '3px double #C9B98F'}}>
       <Rosette size={72} color="#B8913F" />
       <div style={{flex: 1, font: `700 24px 'Source Serif 4'`, textTransform: 'uppercase'}}>{shot.seal || 'Issuing Authority'}</div>
       <div style={{textAlign: 'right', fontSize: 17, color: '#55606F'}}>Ref: {d.ref}<br />Date: {d.issued}</div>
     </div>
-    {head2(name, 'شهادة', '#1B2433', 40)}
-    <p style={{margin: '0 0 18px'}}>{fill(body, d)}</p>
+    {head2(name, 'شهادة', '#1B2433', 46)}
+    <p style={{margin: '0 0 20px'}}>{fill(body, d)}</p>
     <div style={{border: '1px solid #C9B98F'}}>{fields.map((f, k) => { const [l, ...v] = f.split(':');
-      return <div key={k} style={{display: 'flex', padding: '9px 16px', borderTop: k ? '1px solid #C9B98F88' : 'none'}}><div style={{width: 260, color: '#55606F'}}>{l}</div>
+      return <div key={k} style={{display: 'flex', padding: '13px 18px', borderTop: k ? '1px solid #C9B98F88' : 'none'}}><div style={{width: 280, color: '#55606F'}}>{l}</div>
         <b>{fill(`${l}: ${(v.join(':') || '').trim()}`, d).slice(`${l}: `.length)}</b></div>; })}</div>
-    <div style={{position: 'absolute', left: 54, bottom: 60}}><Sig p={sign} /><div style={{fontSize: 17, borderTop: '1px solid #1B2433'}}>Authorised signatory · المفوض بالتوقيع</div></div>
-    <Seal text={shot.seal || 'Issuing Authority'} color="#B8913F" style={{right: 60, bottom: 50}} size={160} />
+    <div style={{position: 'absolute', left: 54, bottom: 46}}><Sig p={sign} /><div style={{fontSize: 17, borderTop: '1px solid #1B2433'}}>Authorised signatory · المفوض بالتوقيع</div></div>
+    <Seal text={shot.seal || 'Issuing Authority'} color="#B8913F" style={{right: 56, bottom: 36}} size={150} />
     <Specimen />
   </div>
 );
@@ -547,7 +547,7 @@ export const Paper: React.FC<DP & {kind: DocKind; name: string; body: string; fi
 export const LAYOUT: Record<DocKind, {w: number; h: number; stamp: [number, number]}> = {
   title_deed: {w: 900, h: 1180, stamp: [690, 1015]}, noc: {w: 860, h: 1160, stamp: [300, 760]}, trade_licence: {w: 880, h: 1240, stamp: [640, 1120]},
   moa: {w: 880, h: 1180, stamp: [260, 820]}, share_register: {w: 880, h: 880, stamp: [600, 650]}, emirates_id: {w: 940, h: 594, stamp: [420, 330]}, visa: {w: 880, h: 1230, stamp: [600, 1090]},
-  ejari: {w: 880, h: 1240, stamp: [660, 1170]}, certificate: {w: 860, h: 1100, stamp: [300, 770]},  // below the field table, clear of the labels and the signature
+  ejari: {w: 880, h: 1240, stamp: [660, 1170]}, certificate: {w: 860, h: 900, stamp: [330, 668]},  // below the field table, clear of the labels and the signature
 };
 
 /** One paper on its own, stamp landed, at full size: the reference picture for "document as a photo" (decision 172). */

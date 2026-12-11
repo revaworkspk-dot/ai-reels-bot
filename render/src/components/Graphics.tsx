@@ -234,12 +234,12 @@ export const DocumentShot: React.FC<P> = ({shot, theme}) => {
   ) : null;
   if (shot.deskSrc) { // decision 173: the paper lies on a real desk photo, seen from above at a slight angle, with its shadow
     // the paper ends above the caption band, so the caption strip never hides its signature line (frame review, 11 Dec)
-    const card = kind === 'emirates_id', headed = !!(shot.kicker || shot.title), k = card ? 0.98 : headed ? 0.76 : 0.86, drift = interpolate(f, [0, 6 * fps], [1.06, 1.0], clamp);
+    const card = kind === 'emirates_id', headed = !!(shot.kicker || shot.title), k = card ? 0.98 : Math.min(0.96, (headed ? 930 : 1130) / (lay.h * 0.95)), drift = interpolate(f, [0, 6 * fps], [1.06, 1.0], clamp);
     return (
       <AbsoluteFill>
         <Img src={staticFile(shot.deskSrc)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${drift})`}} />
         <AbsoluteFill style={{background: 'linear-gradient(180deg, #0000 55%, #0003 100%)'}} />
-        <div style={{position: 'absolute', left: '50%', top: card ? 900 : headed ? 1000 : 900, width: lay.w * k, height: lay.h * k, perspective: 2200,
+        <div style={{position: 'absolute', left: '50%', top: card ? 900 : headed ? 940 : 880, width: lay.w * k, height: lay.h * k, perspective: 2200,
           transform: `translate(-50%,-50%) translateY(${(1 - enter) * 900}px)`}}>
           <div style={{width: lay.w * k, height: lay.h * k, position: 'relative', transformStyle: 'preserve-3d',
             transform: `rotateX(${card ? 14 : 18}deg) rotateZ(${-4 + (1 - enter) * 10}deg)`,

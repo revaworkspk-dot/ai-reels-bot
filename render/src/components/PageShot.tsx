@@ -34,6 +34,17 @@ export const LightPage: React.FC<{shot: Shot; dur: number; theme: Theme; bar: bo
   const qSize = quote.length <= 60 ? 70 : quote.length <= 110 ? 58 : quote.length <= 170 ? 48 : 40;
   const blockH = (bar ? 54 : 0) + viewH + (quote ? 40 + 380 : 0);
   const top = 150 + Math.max(0, (GRAPHIC_BOTTOM - 150 - blockH) / 2);
+  if (!shot.src) { // no page to show: the line alone, large, as a statement card
+    return (
+      <AbsoluteFill style={{padding: `150px 60px ${1920 - GRAPHIC_BOTTOM}px`, justifyContent: 'center'}}>
+        <div style={{background: paper(theme), borderTop: `10px solid ${theme.accent}`, borderBottom: `2px solid ${line(theme)}`, padding: '54px 50px 58px',
+          opacity: enter, transform: `translateY(${(1 - enter) * 40}px)`}}>
+          <div style={{font: `600 ${quote.length <= 60 ? 104 : quote.length <= 110 ? 86 : 68}px ${DISPLAY_FONT}`, lineHeight: 1.1, color: ink(theme), textWrap: 'balance'} as React.CSSProperties}>
+            {quote.charAt(0).toUpperCase() + quote.slice(1)}</div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill>
       <div style={{position: 'absolute', left: (1080 - W) / 2, top, width: W, opacity: enter, transform: `translateY(${(1 - enter) * 40}px)`}}>
