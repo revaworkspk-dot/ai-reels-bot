@@ -792,3 +792,20 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     and 8 from the identical prompt). The frame checker now flags a different picture of nearly the same scene as its
     neighbour, and after a change it sees the shots either side as context; Change / Redo is told what the neighbouring
     shots show and must pick a clearly different scene.
+176. **Every Redo re-engages Claude** (owner, 2026-12-11: "redo brings the same back lol again, redo never worked really ...
+    redo needs to re-engage AI, evaluate the scene and rewrite the prompt each time"). Board 48722008404: shots 7 and 8
+    were two AI pictures from the identical prompt, and a Redo re-sent that prompt plus a random "different angle" phrase,
+    so the picture came back nearly the same. Now (`pipeline/reedit.py` `redo_plan`) every Redo of every shot kind except
+    the cover (own path) is one Claude decision: it opens the current still and the neighbouring cards' stills, reads the
+    voice line, the instruction behind the current picture, every earlier attempt at this shot and the neighbours'
+    instructions, decides what is wrong or stale (the checker's note when there is one) and writes a NEW instruction -
+    free options first (real photo incl. Library / shared photos, page, logo, designed graphic), an AI picture only when it
+    is clearly the best visual, with a completely new prompt. A code guard compares a new AI prompt or photo search with
+    the current, every earlier and the neighbours' instructions (word overlap, house-style words left out, >= 0.5 = too
+    similar) and sends it back to Claude once with that feedback; an AI prompt that still repeats is never generated (no
+    credits). A free choice that finds nothing asks Claude once more, told what failed. Cost per Redo: at most one AI
+    picture (~330 credits), checked by Claude, with the existing single paid retry only if the check finds a fault; a Redo
+    picture uses no reference picture (decision 172) and no library reuse, since both pull it back to the old look. The
+    board keeps a real per-shot history (`tried`: action, text, the instruction it replaced, src, checker verdict; last
+    10) written by `storyboard.update` from `work/attempt.json`. Replaces decision 174's kind-specific Redo shortcuts
+    (same-search photo, collage slot refresh, document redraw); "Real photo" and "Change with a comment" are unchanged.

@@ -269,62 +269,177 @@ def checker_note(i: int) -> str:
     return str((_board().get("notes") or {}).get(str(i), "")).strip()
 
 
+def _tried(i: int) -> list[dict]:
+    return list((_board().get("tried") or {}).get(str(i)) or [])
+
+
 def shot_history(i: int) -> str:
-    """What earlier changes of shot i did and what the checker said after each: so the AI never repeats a failed idea."""
-    rows = (_board().get("tried") or {}).get(str(i)) or []
-    return "\n".join(f"- tried: {r.get('change', '')} -> checker then said: {r.get('checker_after', '')}" for r in rows)
+    """Every earlier attempt at shot i - the instruction used and what the checker said after it - so the AI never
+    repeats a prompt, a search or an idea (decision 176)."""
+    rows = []
+    for r in _tried(i):
+        what = f"{r['action']}: {r['text']}" if r.get("text") else r.get("change", "")
+        rows.append(f"- tried {what[:400]} -> checker then said: {r.get('checker_after', '')}")
+    return "\n".join(rows)
 
 
-REDO_TAKES = ["a different camera angle", "seen from street level", "a wider establishing view", "a closer, tighter framing",
-              "a different time of day", "seen from a higher vantage point", "a different moment with people going about their day"]
+def _graphic_text(g: dict) -> str:
+    bits = [g.get("kind", ""), g.get("headline", ""), g.get("doc_title", ""), ", ".join(g.get("items") or []),
+            ", ".join(s.get("title", "") for s in g.get("steps") or [])]
+    return " - ".join(x for x in bits if x)
 
 
-def redo_collage(edl: dict, script: dict, i: int, spoken: str) -> dict:
-    """Redo on a collage (owner, 11 Dec): each photo slot gets a different real photo from its search; people and logos stay."""
+def current_ask(edl: dict, script: dict, i: int) -> dict:
+    """The instruction behind the picture shot i shows NOW: the board's record of the last change when it made this
+    picture, else the beat it was built from. {"action", "text"}."""
     sh = edl["shots"][i]
-    m = re.match(r"(?:gen/)?beat(\d+)_", str(sh["elements"][0].get("src", "")).split("/")[-1])
+    for r in reversed(_tried(i)):
+        if r.get("text") and r.get("src") and r["src"] == sh.get("src"):
+            return {"action": r.get("action", ""), "text": r["text"]}
+    t = sh.get("type", "")
+    m = re.match(r"(?:gen/)?beat(\d+)\.", str(sh.get("src", "")).split("/")[-1])  # only an original beat picture maps to its beat
     beats = script.get("beats") or []
-    specs = (beats[int(m.group(1))].get("elements") or []) if m and int(m.group(1)) < len(beats) else []
-    used = used_photos(edl, but=i)
-    for el in sh["elements"]:
-        if el.get("src") and (PUB / el["src"]).exists():
-            used.add(R.dhash((PUB / el["src"]).read_bytes()))
-    new, changed = [], 0
-    for j, el in enumerate(sh["elements"]):
-        spec = specs[j] if j < len(specs) else {}
-        if el.get("kind") in ("person", "logo"):
-            new.append(el)
-            continue
-        q = spec.get("query") or spec.get("name") or el.get("label") or spoken
-        r = R.real_photo(q, spec.get("domain", ""), GEN / f"beat{i}_redo_{j}", used=used, line=spoken)
-        if r and r.get("src"):
-            new.append({**el, "src": f"gen/{r['src']}", "cut": r.get("cut", False)})
-            changed += 1
-        else:
-            new.append(el)
-    if not changed:
-        return {"_note": "no other photos fit this collage - use ✏️ Change with a comment or 📷 Real photo with search words."}
-    sh["elements"] = new
-    return {str(i): f"{changed} new photo(s) in the collage (free)"}
+    b = beats[int(m.group(1))] if m and int(m.group(1)) < len(beats) else {}
+    if t in ("image", "hook"):
+        return {"action": "image", "text": b.get("visual_prompt") or ""}
+    if t == "photo":
+        return {"action": "photo", "text": b.get("query") or sh.get("source") or ""}
+    if t in ("website", "screenshot"):
+        return {"action": "page", "text": sh.get("url") or b.get("url") or ""}
+    if t == "logo":
+        return {"action": "logo", "text": sh.get("name") or ""}
+    if t == "collage":
+        return {"action": "collage", "text": ", ".join(str(e.get("label") or e.get("kind") or "") for e in sh.get("elements") or [])}
+    return {"action": t or "shot", "text": " - ".join(str(x) for x in (sh.get("docTitle"), sh.get("headline"), sh.get("label"),
+                                                                       sh.get("text")) if x)}
 
 
-def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
-    """Storyboard change for ONE shot. A Redo that finds nothing new does not give up (owner, 11 Dec: "redo never really
-    worked"): Claude is asked for a clearly different visual for the line instead."""
-    out = _apply_shot(edl, script, spec, feedback)
-    parts = spec.split(":")
-    parts = parts[1:] if parts and parts[0] == "shot" else parts
-    if (parts + ["", ""])[1] == "redo" and set(out) == {"_note"}:
-        print(f"redo found nothing new ({out['_note']}) - asking for a clearly different visual")
-        again = _apply_shot(edl, script, f"{parts[0]}:comment",
-                            "Redo: show this line in a clearly different way from the current shot - a different subject, angle "
-                            "or kind of visual. Never bring back the same picture or graphic.")
-        if set(again) != {"_note"}:
-            return again
+def neighbours(edl: dict, i: int) -> list[tuple[str, int]]:
+    """The cards either side of shot i on the board (its order when known; a split shot's other half is not a neighbour)."""
+    order = [o for o in (_board().get("order") or []) if isinstance(o, int) and 0 <= o < len(edl["shots"])]
+    if i in order:
+        k = order.index(i)
+        return [(side, order[k + d]) for side, d in (("before", -1), ("after", 1)) if 0 <= k + d < len(order)]
+    out, src = [], edl["shots"][i].get("src")
+    for side, d in (("before", -1), ("after", 1)):
+        j = i + d
+        while 0 <= j < len(edl["shots"]) and src and edl["shots"][j].get("src") == src:
+            j += d
+        if 0 <= j < len(edl["shots"]) and edl["shots"][j].get("type") not in ("outro", "takeaway"):
+            out.append((side, j))
     return out
 
 
-def _apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
+_BOILER = set("realistic editorial photo photograph image picture no text logos readable the a an of in on at and with to for "
+              "from by is are visible two one their his her its into over under".split())
+
+
+def _words(t: str) -> set:
+    return {w for w in re.findall(r"[a-z0-9]+", str(t).lower()) if len(w) > 2 and w not in _BOILER}
+
+
+def similarity(a: str, b: str) -> float:
+    """Word overlap of two instructions (Jaccard on the meaningful words, house style words left out). 1 = same words."""
+    wa, wb = _words(a), _words(b)
+    return len(wa & wb) / len(wa | wb) if wa and wb else 0.0
+
+
+TOO_SIMILAR = 0.5
+
+
+def too_similar(text: str, others: list[str]) -> str:
+    """The earlier/neighbouring instruction `text` nearly repeats, or ''."""
+    for o in others:
+        if o and similarity(text, o) >= TOO_SIMILAR:
+            return o
+    return ""
+
+
+def _record(i: int, action: str, text: str, before: str) -> None:
+    """What this change asked for: storyboard.update adds it to the board's per-shot history (`tried`)."""
+    (WORK / "attempt.json").write_text(json.dumps({str(i): {"action": action, "text": str(text)[:600], "before": str(before)[:600]}}))
+
+
+ACTIONS = ("Choose ONE action: 'image' (write a full literal AI picture prompt: realistic editorial photo, subject, setting, "
+           "people's nationality as the story says, no readable text, no passports unless asked), 'photo' (search words for a "
+           "real photo of the exact place/thing - the channel's Library and shared photos are searched first), 'logo' "
+           "(organisation name), 'page' (a url whose page states the line, plus the exact sentence to highlight) or 'graphic' "
+           "(a designed graphic: document = a named paper with doc_title 1-2 words, stamp = the word said when it lands, seal "
+           "= issuer; checklist = items 1-3 words each in the order said; steps = 2-3 steps; compare = left/right columns; "
+           "always a short headline and kicker; use only facts said in the line).")
+
+
+def redo_plan(edl: dict, script: dict, i: int, line: str, issue: str = "", failed: str = "") -> dict:
+    """Redo (decision 176): Claude looks at the current frame and the neighbouring frames, reads the line, the current
+    instruction and every earlier attempt, decides what is wrong or stale and returns a NEW instruction (SHOT_SCHEMA).
+    A new AI prompt or photo search that nearly repeats the current one, an earlier one or a neighbour's is sent back
+    once with that feedback; an AI prompt that still repeats is never sent (no credits spent on the same picture)."""
+    from pipeline.claude_cli import run_agent
+    sh = edl["shots"][i]
+    now = current_ask(edl, script, i)
+    rows = _tried(i)
+    earlier = [now["text"]] + [r.get("text", "") for r in rows] + [r.get("before", "") for r in rows]
+    stills = [(f"this shot (shot {i})", WORK / "board" / f"shot{i:02d}.png")]
+    near = []
+    for side, j in neighbours(edl, i):
+        a = current_ask(edl, script, j)
+        near.append((side, j, a))
+        stills.append((f"the shot {side} it", WORK / "board" / f"shot{j:02d}.png"))
+    seen = [(what, p) for what, p in stills if p.exists()]
+    history = shot_history(i)
+    task = (f"The owner tapped Redo on one shot of a short-form video storyboard. The current picture did not work for "
+            f"them. Evaluate the scene and write a NEW visual instruction - never the same prompt, search or scene again.\n"
+            f"Story: {script.get('title', '')}\nVoice during the shot: \"{line}\"\n"
+            f"Current shot: {sh.get('type')} - {now['action']}: {now['text'] or '(unknown)'}\n"
+            + ("Open these frames with the Read tool and look at them before deciding:\n"
+               + "\n".join(f"- {what}: {p.resolve()}" for what, p in seen) + "\n" if seen else "")
+            + (f"The frame checker found this problem: {issue}. Fix exactly that - you are free to recreate, reimagine or redesign the shot completely.\n" if issue else
+               "The checker saw no fault, so the owner finds it weak, generic or repetitive: decide what is wrong or stale "
+               "(too like its neighbours, a cliché desk meeting, not showing what the line says, the same scene again).\n")
+            + (f"Earlier attempts at this shot - do not repeat any of them:\n{history}\n" if history else "")
+            + ("Neighbouring shots - the new visual must be a clearly different scene, setting and subject from both:\n"
+               + "\n".join(f"- shot {side}: {a['action']}: {a['text']}"[:400] for side, _, a in near) + "\n" if near else "")
+            + (f"Your last choice found nothing usable ({failed}) - choose a different action or other words.\n" if failed else "")
+            + "Prefer the free options when they show the line well: a real photo of the exact place or thing, the official "
+              "page, a logo, or a designed graphic that fills the frame. Choose an AI picture only when it is clearly the best "
+              "visual, and then write a completely new prompt: a different subject, setting, moment and framing tied to the "
+              "line's own words (no people at a desk again if a neighbour or an earlier attempt had that).\n\n" + ACTIONS
+            + " In 'note' say in one short line what is new.")
+    others = [t for t in earlier if t] + [a["text"] for _, _, a in near if a["text"]]
+    kw = {"add_dirs": tuple(sorted({str(p.parent.resolve()) for _, p in seen}))} if seen else {}
+    for attempt in (1, 2):
+        out = run_agent("checker", task, SHOT_SCHEMA, tools="Read", timeout=300, max_turns=8,
+                        system="You are a video editor who rethinks one weak shot of a storyboard and writes one precise new visual instruction.", **kw)
+        act, text = out.get("action", "image"), str(out.get("text", ""))
+        same = too_similar(text, others) if act in ("image", "photo") else (
+            text if text and text.strip().lower() in {o.strip().lower() for o in others} else "")
+        if not same:
+            return out
+        print(f"redo shot {i}: the new {act} instruction repeats an earlier one ({similarity(text, same):.2f}) - asking again")
+        task += (f"\n\nYOUR ANSWER WAS REJECTED: '{text[:300]}' nearly repeats '{same[:300]}' (current, earlier or neighbouring "
+                 "shot). Write something clearly different: another subject, setting and kind of visual.")
+    if act == "image":  # never spend credits on a near-identical picture
+        return {"_note": "Claude kept proposing nearly the same picture - nothing was generated. Use ✏️ Change with a comment to steer it.", "_final": True}
+    return out
+
+
+def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
+    """Storyboard change for ONE shot. A Redo whose free choice (photo, page, logo, graphic) finds nothing asks Claude
+    once more, told what failed (owner, 11 Dec: "redo never really worked")."""
+    out = _apply_shot(edl, script, spec, feedback)
+    parts = spec.split(":")
+    parts = parts[1:] if parts and parts[0] == "shot" else parts
+    if (parts + ["", ""])[1] == "redo" and set(out) == {"_note"} and not out.get("_final"):
+        print(f"redo found nothing ({out['_note']}) - asking for another visual")
+        again = _apply_shot(edl, script, spec, feedback, failed=out["_note"])
+        if set(again) - {"_final"} != {"_note"}:
+            return again
+        return {"_note": again["_note"]}
+    out.pop("_final", None)
+    return out
+
+
+def _apply_shot(edl: dict, script: dict, spec: str, feedback: str, failed: str = "") -> dict:
     """Storyboard change for ONE shot (by index): redo / comment / photo. Returns {shot index: what changed}."""
     from pipeline import assets as A
     parts = spec.split(":")
@@ -342,43 +457,40 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     line = " ".join(w["text"] for w in words if sh["start"] <= w["start"] < sh["end"])
     dark = mr.sound.profile_for(script) in mr.sound.DARK
     issue = (checker_note(i) or feedback.strip()) if kind == "redo" else ""  # the Desk sends the card's checker note too
-    if issue:  # owner, 11 Dec: Redo fixes exactly what the checker found, free to recreate or redesign the shot - Claude decides how
-        kind, feedback = "comment", (f"The frame checker found this problem: {issue}. Fix exactly that. You are free to recreate, "
-                                     "reimagine or redesign the shot completely - a new picture, a real photo, a logo, a page or a "
-                                     "designed graphic - whatever shows the line best without the problem.")
-    if kind == "comment":
+    redo = kind == "redo"
+    if redo:  # decision 176: EVERY Redo re-engages Claude - it looks at this frame and its neighbours, reads the line and
+        #       every earlier attempt, and writes a NEW instruction (never the same prompt or scene again)
+        out = redo_plan(edl, script, i, line, issue, failed)
+        if "_note" in out:
+            return out
+        kind, feedback = out.get("action", "image"), out.get("text", "")
+        note = f"{'Redo (fixing the checker)' if issue else 'Redo'}: {out.get('note', '')}"
+        if kind == "page":
+            b = {**b, "url": feedback, "highlight_text": out.get("highlight", "")}
+    elif kind == "comment":
         from pipeline.claude_cli import run_agent
         still = WORK / "board" / f"shot{i:02d}.png"  # the current picture, as the owner and the checker saw it
         history = shot_history(i)
-        near = []  # what the shots either side show, so the new visual does not repeat them (owner, 11 Dec)
-        for j in (i - 1, i + 1):
-            if 0 <= j < len(edl["shots"]) and edl["shots"][j].get("src") != sh.get("src"):
-                o, ob = edl["shots"][j], _beat_of(edl["shots"][j], script)
-                near.append(f"shot {'before' if j < i else 'after'}: {o.get('type')} - {ob.get('visual_prompt') or o.get('docTitle') or ob.get('query') or o.get('title') or ''}"[:300])
+        near = [f"shot {side}: {a['action']} - {a['text']}"[:300] for side, j in neighbours(edl, i) for a in [current_ask(edl, script, j)]]
         task = (f"A short-form video shot needs changing. The owner's comment decides what changes.\n"
-                f"Voice during the shot: \"{line}\"\nCurrent shot: {sh.get('type')} - prompt: {b.get('visual_prompt', '')} "
-                f"url: {sh.get('url') or b.get('url', '')} photo query: {b.get('query', '')}\n"
+                f"Voice during the shot: \"{line}\"\nCurrent shot: {sh.get('type')} - {current_ask(edl, script, i)['text']}\n"
                 + (f"The current frame is this image - open it with the Read tool and look before deciding: {still.resolve()}\n" if still.exists() else "")
                 + (f"Earlier attempts at this shot (do NOT repeat an approach that the checker flagged; pick a clearly different one):\n{history}\n" if history else "")
                 + (f"The neighbouring shots show this - the new visual must be a clearly different scene, setting or kind of visual from both:\n" + "\n".join(near) + "\n" if near else "")
                 + "A real photo or a clean single picture usually beats a text-heavy graphic; a graphic must fill the frame.\n"
-                f"Owner's comment: \"{feedback}\"\n\n"
-                f"Choose ONE action: 'image' (write a full literal AI picture prompt: realistic editorial photo, subject, "
-                f"setting, people's nationality as the story says, no readable text, no passports unless asked), 'photo' "
-                f"(search words for a real photo of the exact place/thing), 'logo' (organisation name), 'page' (a url "
-                f"whose page states the line, plus the exact sentence to highlight) or 'graphic' (a designed graphic: "
-                f"document = a named paper with doc_title 1-2 words, stamp = the word said when it lands, seal = issuer; "
-                f"checklist = items 1-3 words each in the order said; steps = 2-3 steps; compare = left/right columns; "
-                f"always a short headline and kicker; use only facts said in the line). Follow the comment literally.")
+                f"Owner's comment: \"{feedback}\"\n\n" + ACTIONS + " Follow the comment literally.")
         out = run_agent("checker", task, SHOT_SCHEMA, tools="Read", timeout=300,
                         system="You turn a video owner's comment into one precise visual instruction.", max_turns=6,
                         **({"add_dirs": (str(still.parent.resolve()),)} if still.exists() else {}))
         kind, feedback = out.get("action", "image"), out.get("text", feedback)
-        note = f"{'fixing the checker' if issue else 'from your comment'}: {out.get('note', '')}"
+        note = f"from your comment: {out.get('note', '')}"
         if kind == "page":
             b = {**b, "url": feedback, "highlight_text": out.get("highlight", "")}
     else:
-        note = ""
+        out, note = {}, ""
+    if kind in ("image", "photo", "logo", "page", "graphic"):  # the board keeps every instruction per shot (decision 176)
+        _record(i, kind, feedback if kind != "graphic" else _graphic_text(out.get("graphic") or {}),
+                current_ask(edl, script, i)["text"])
     if kind == "graphic":
         from pipeline.build_edl import GRAPHICS, graphic, graphic_ok
         g = dict(out.get("graphic") or {})
@@ -403,66 +515,12 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
                                 "start": edl["shots"][k2]["start"], "end": edl["shots"][k2]["end"], "transitionIn": "none",
                                 "offset": round(edl["shots"][k2]["start"] - sh["start"], 3)}
         return {str(i): note or f"{g['shot']} graphic (free)"}
-    if kind == "redo":
-        if sh.get("type") in ("image", "hook"):
-            prompt = b.get("visual_prompt") or f"realistic editorial photo of: {mr.se.TAG.sub('', line)}"
-            # the same prompt gives nearly the same picture (owner, 11 Dec: "redo never really does anything"): ask for a new take
-            import random
-            prompt = f"{prompt}. A clearly different take from the earlier picture: {random.choice(REDO_TAKES)}"
-            r = A.ai_image(mr.ElevenLabs(), prompt, GEN / f"beat{i}_redo", dark=dark, line=mr.se.TAG.sub("", line), reuse=False)
-            _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": sh.get("motion") or "kenBurns"})
-            return {str(i): f"new attempt of the same picture (~{mr.IMAGE_CREDITS} credits)"}
-        if sh.get("type") in ("website", "screenshot"):  # a different official page; none -> a real photo (free)
-            spoken = mr.se.TAG.sub("", line)
-            alt = other_page(spoken, sh.get("url") or b.get("url", ""))
-            if alt.get("ok") and alt.get("url"):
-                from playwright.sync_api import sync_playwright
-                with sync_playwright() as pw:
-                    br = pw.chromium.launch()
-                    r = R.website(alt["url"], alt.get("highlight_text", ""), GEN / f"beat{i}_redo", br)
-                    br.close()
-                from pipeline import pages
-                if r and pages.looks_ok(r, GEN, spoken, alt.get("highlight_text", "")):
-                    _set_picture(edl, i, {"type": "website", "src": f"gen/{r['src']}", "url": alt["url"],
-                                          **({"highlight": r["highlight"]} if r.get("highlight") else {})})
-                    return {str(i): f"a different page: {alt['url']} (free)"}
-            q = alt.get("photo_query") or b.get("query") or spoken
-            r = R.real_photo(q, "", GEN / f"beat{i}_redo", used=used_photos(edl, but=i), line=spoken)
-            if r and r.get("src"):
-                _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": r.get("cut", False), "source": r.get("source")})
-                return {str(i): f"no other page states this line - a real photo of '{q}' instead (free)"}
-            return {"_note": "no other page or photo fits this line - try 📷 with search words or ✏️ with a comment."}
-        elif sh.get("type") == "photo":  # a different real photo from the same search (this one and the reel's skipped)
-            used = used_photos(edl, but=i)
-            if sh.get("src") and (PUB / sh["src"]).exists():
-                used.add(R.dhash((PUB / sh["src"]).read_bytes()))
-            r = R.real_photo(b.get("query") or mr.se.TAG.sub("", line), b.get("domain", ""), GEN / f"beat{i}_redo", used=used,
-                             line=mr.se.TAG.sub("", line))
-            if r and r.get("src"):
-                _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": r.get("cut", False), "source": r.get("source")})
-                return {str(i): "a different real photo from the same search (free)"}
-            return {"_note": "no other usable photo for this search - try 📷 with new search words or ✏️ with a comment."}
-        elif sh.get("type") == "collage" and sh.get("elements"):  # new photos for the collage's photo slots (people and logos stay)
-            return redo_collage(edl, script, i, mr.se.TAG.sub("", line))
-        elif sh.get("type") == "document" and not sh.get("redrawn"):  # first Redo: the paper in today's look (its own UAE
-            import random                                                 # design, on the desk) with new sample numbers (free)
-            from pipeline.build_edl import DESK
-            sh.update(redrawn=True, docSeed=f"redo{random.randint(1000, 9999)}", **({"deskSrc": DESK} if DESK else {}))
-            return {str(i): "the paper redrawn in the new look with new sample details (free) - Redo again for a different visual"}
-        elif sh.get("type") in ("stat", "checklist", "steps", "compare", "document"):  # a drawn graphic redrawn looks the same:
-            spoken = mr.se.TAG.sub("", line)                                           # a real photo of the line instead (free)
-            q = " ".join(x for x in [sh.get("label") or sh.get("headline") or "", spoken] if x)[:120]
-            r = R.real_photo(q, "", GEN / f"beat{i}_redo", used=used_photos(edl, but=i), line=spoken)
-            if r and r.get("src"):
-                _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": r.get("cut", False), "source": r.get("source")})
-                return {str(i): "the graphic became a real photo of this line (free) - ✏️ Change with a comment brings a graphic back"}
-            return {"_note": "no real photo fits this line - use ✏️ Change with a comment for a different graphic."}
-        else:
-            return {"_note": "🔁 this shot cannot be redone as it is - use ✏️ Change with a comment or 📷 Real photo with search words."}
-    if kind == "image":
-        r = A.ai_image(mr.ElevenLabs(), feedback, GEN / f"beat{i}_fix", dark=dark)
-        _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": "kenBurns"})
-        return {str(i): note or f"new AI picture from your words (~{mr.IMAGE_CREDITS} credits)"}
+    if kind == "image":  # one picture; a Redo's is checked by Claude with ONE paid retry only if it is faulty (no reference
+        #                   picture and no library reuse on a Redo: both bring back what was there - decision 176)
+        out_f = GEN / (f"beat{i}_redo{len(_tried(i))}" if redo else f"beat{i}_fix")
+        r = A.ai_image(mr.ElevenLabs(), feedback, out_f, dark=dark, **({"line": mr.se.TAG.sub("", line), "reuse": False} if redo else {}))
+        _set_picture(edl, i, {"type": "image", "src": f"gen/{r['src']}", "motion": sh.get("motion") or "kenBurns"})
+        return {str(i): f"{note} (~{r.get('credits', mr.IMAGE_CREDITS)} credits)" if note else f"new AI picture from your words (~{mr.IMAGE_CREDITS} credits)"}
     if kind == "page" and feedback:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
@@ -627,6 +685,7 @@ def main() -> int:
         twin_cuts(edl, i, old_src)
 
     if os.environ.get("SHOT"):  # storyboard: change one shot by index (no render follows)
+        (WORK / "attempt.json").unlink(missing_ok=True)  # the resumed run's record is not this change's
         changed = apply_shot(edl, script, os.environ["SHOT"], os.environ.get("FEEDBACK", ""))
         (WORK / "changed.json").write_text(json.dumps(changed))
         notes.append("storyboard: " + "; ".join(f"shot {k}: {v}" for k, v in changed.items()))

@@ -235,9 +235,13 @@ def update() -> int:
     state["changes"] = state.get("changes", 0) + len(idx)
     kept = state.setdefault("notes", {})
     tried = state.setdefault("tried", {})
+    attempt = json.loads((WORK / "attempt.json").read_text()) if (WORK / "attempt.json").exists() else {}
     for i in idx:  # a changed shot's new check replaces its old one; what was tried is remembered so Redo never goes in circles
-        tried.setdefault(str(i), []).append({"change": str(changed.get(str(i), ""))[:300], "checker_after": notes.get(i, "") or "looks fine"})
-        tried[str(i)] = tried[str(i)][-6:]
+        row = {"change": str(changed.get(str(i), ""))[:300], "checker_after": notes.get(i, "") or "looks fine"}
+        row.update({k: v for k, v in (attempt.get(str(i)) or {}).items() if k in ("action", "text", "before")})
+        row["src"] = edl["shots"][i].get("src") or ""  # with `text`: the instruction behind the picture now shown (decision 176)
+        tried.setdefault(str(i), []).append(row)
+        tried[str(i)] = tried[str(i)][-10:]
         kept.pop(str(i), None)
         if notes.get(i):
             kept[str(i)] = notes[i]

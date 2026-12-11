@@ -106,32 +106,33 @@ def test_sticker_tries_free_search_before_paid_ai(monkeypatch, tmp_path):
     assert r["credits"] == 0 and r["source"] == "Openverse" and cached == ["piggy_bank"]
 
 
-def test_redo_changes_collages_graphics_and_ai_pictures(monkeypatch, tmp_path):
-    """Owner, 11 Dec: "the redo never really does anything". Collages get new photos (people and logos stay), a drawn
-    graphic becomes a real photo of the line, and an AI picture is asked for a different take."""
-    from pipeline import assets as A, reedit
+def test_redo_on_any_kind_of_shot_asks_claude_for_a_new_visual(monkeypatch, tmp_path):
+    """Decision 176 (owner, 11 Dec: "redo needs to re-engage AI, evaluate the scene and rewrite the prompt each time"):
+    a collage, a drawn graphic and an AI picture each go through Claude - no fixed shortcut, no resent prompt."""
+    from pipeline import assets as A, claude_cli, reedit
     monkeypatch.setattr(reedit, "PUB", tmp_path)
     monkeypatch.setattr(reedit, "GEN", tmp_path / "gen")
-    asked = []
+    monkeypatch.setattr(reedit, "WORK", tmp_path)
+    monkeypatch.setattr(reedit.mr, "ElevenLabs", lambda: None)
+    tasks, asked, prompts = [], [], []
+    answers = [{"action": "photo", "text": "Dubai Financial Market trading floor", "note": "a real place"},
+               {"action": "photo", "text": "UAE dirham coins on a scale", "note": "a real object"},
+               {"action": "image", "text": "Night view of an empty tax office queue, numbered ticket machine glowing", "note": "new"}]
+    monkeypatch.setattr(claude_cli, "run_agent", lambda role, task, schema, **k: (tasks.append(task), answers.pop(0))[1])
     monkeypatch.setattr(R, "real_photo", lambda q, d, out, **k: (asked.append(q), {"src": out.name + ".jpg", "cut": False, "source": "Commons"})[1])
+    monkeypatch.setattr(A, "ai_image", lambda el, prompt, out, **k: (prompts.append(prompt), {"src": out.name + ".png"})[1])
     words = [{"text": "Headline", "start": 5.2, "end": 5.6}, {"text": "rates", "start": 5.6, "end": 6.0}]
     edl = {"words": words, "shots": [
-        {"type": "collage", "start": 5.1, "end": 11.0, "elements": [{"src": "gen/beat3_0.png", "kind": "photo", "label": "DUBAI 9%"},
-                                                                     {"src": "gen/beat3_1.png", "kind": "logo", "label": ""}]},
-        {"type": "stat", "start": 11.0, "end": 16.0, "value": 9, "suffix": "%", "label": "UAE above 375,000 dirhams"}]}
-    script = {"beats": [{}, {}, {}, {"elements": [{"kind": "photo", "query": "Dubai skyline dusk"}, {"kind": "logo", "name": "MoF"}]}]}
-    out = reedit.apply_shot(edl, script, "shot:0:redo", "")
-    assert "1 new photo" in out["0"] and edl["shots"][0]["elements"][0]["src"] == "gen/beat0_redo_0.jpg"
-    assert edl["shots"][0]["elements"][1]["src"] == "gen/beat3_1.png" and asked == ["Dubai skyline dusk"]
-    out = reedit.apply_shot(edl, script, "shot:1:redo", "")
-    assert "real photo" in out["1"] and edl["shots"][1]["type"] == "photo" and "value" not in edl["shots"][1]
-    prompts = []
-    monkeypatch.setattr(A, "ai_image", lambda el, prompt, out, **k: (prompts.append(prompt), {"src": out.name + ".png"})[1])
-    monkeypatch.setattr(reedit.mr, "ElevenLabs", lambda: None)
-    edl["shots"].append({"type": "image", "start": 16.0, "end": 18.0, "src": "gen/beat2.png"})
-    script["beats"][2] = {"visual_prompt": "Dubai skyline from Business Bay"}
-    reedit.apply_shot(edl, script, "shot:2:redo", "")
-    assert prompts[0].startswith("Dubai skyline from Business Bay. A clearly different take") 
+        {"type": "collage", "start": 5.1, "end": 11.0, "elements": [{"src": "gen/beat3_0.png", "kind": "photo", "label": "DUBAI 9%"}]},
+        {"type": "stat", "start": 11.0, "end": 16.0, "value": 9, "suffix": "%", "label": "UAE above 375,000 dirhams"},
+        {"type": "image", "start": 16.0, "end": 18.0, "src": "gen/beat2.png"}]}
+    script = {"beats": [{}, {}, {"visual_prompt": "Dubai skyline from Business Bay"}]}
+    for k in range(3):
+        assert str(k) in reedit.apply_shot(edl, script, f"shot:{k}:redo", "")
+    assert len(tasks) == 3 and asked == ["Dubai Financial Market trading floor", "UAE dirham coins on a scale"]
+    assert edl["shots"][1]["type"] == "photo" and "value" not in edl["shots"][1]
+    assert prompts == ["Night view of an empty tax office queue, numbered ticket machine glowing"]
+    assert "Dubai skyline from Business Bay" in tasks[2]  # Claude saw the prompt it had to replace
 
 
 def test_redo_on_a_flagged_shot_lets_claude_fix_the_checkers_issue(monkeypatch, tmp_path):
@@ -148,7 +149,7 @@ def test_redo_on_a_flagged_shot_lets_claude_fix_the_checkers_issue(monkeypatch, 
     edl = {"words": [], "shots": [{"type": "collage", "start": 5.1, "end": 11.0, "elements": [{"src": "gen/beat3_0.png", "kind": "photo"}]}]}
     out = reedit.apply_shot(edl, {"beats": []}, "shot:0:redo", "")
     assert "Dubai photo covers the Hong Kong label" in tasks[0] and "redesign" in tasks[0]
-    assert out["0"].startswith("fixing the checker") and edl["shots"][0]["type"] == "photo"
-    (tmp_path / "board_prev.json").write_text(json.dumps({"notes": {}}))  # no issue: the plain redo, no Claude call
+    assert out["0"].startswith("Redo (fixing the checker)") and edl["shots"][0]["type"] == "photo"
+    (tmp_path / "board_prev.json").write_text(json.dumps({"notes": {}}))  # no issue: Claude still decides (decision 176)
     reedit.apply_shot(edl, {"beats": []}, "shot:0:redo", "")
-    assert len(tasks) == 1
+    assert len(tasks) == 2 and "checker saw no fault" in tasks[-1]
