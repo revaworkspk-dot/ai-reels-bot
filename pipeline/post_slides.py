@@ -1,5 +1,5 @@
 """Carousel slides for a Studio post (Desk, Marketing > Studio; decision 149): 1080 x 1350 JPEGs in the Shortlist look
-(Bodoni Moda headlines, Hanken Grotesk text, navy, gold and white; the light Swiss editorial look of decision 104).
+(house brand "the leader page", decision 159: Source Serif 4 headlines, Source Sans 3 text, white paper, ink and red).
 
 Pictures (decision 152): first the Desk's photo Library (`lib-<id>` in data/library.json, rights checked there; decision 138):
 a slide's "photo" is a lib id or a few words matched against the Library. No match: a text slide (never stock), unless an

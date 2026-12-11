@@ -149,3 +149,24 @@ def test_conversions_api_events():
     assert sent[0]["action_source"] == "system_generated" and sent[0]["user_data"] == {"lead_id": 7001}
     w = sent[-1]
     assert w["event_name"] == "Purchase" and w["action_source"] == "business_messaging" and w["user_data"]["ctwa_clid"] == "c1" and w["custom_data"]["value"] == 9000
+
+
+def test_static_ads_use_the_house_brand(tmp_path):
+    """Decision 179: no Bodoni / Hanken / navy / gold left in the ad layouts; every layout draws and hangs the tab."""
+    from pathlib import Path
+    from PIL import Image
+    from pipeline import ad_layouts as L
+    text = Path(L.__file__).read_text().lower()
+    for old in ("bodoni-moda", "hanken-grotesk", "(15, 30, 61)", "(176, 141, 87)", "logo-navy", "logo-white"):
+        assert old not in text, old
+    assert L.RED == (200, 0, 30) and L.INK == (18, 18, 18) and L.PAPER == (255, 255, 255)
+    photo = tmp_path / "p.jpg"
+    Image.new("RGB", (1200, 1500), (90, 120, 150)).save(photo)
+    idea = {"headline": "Open your Dubai company *without* the guesswork", "sub": "One place.", "cta": "Talk to Shortlist",
+            "backdrop": "DIFC", "kicker": "Company set-up", "body": "Clear steps, fixed fees."}
+    for lay in L.LAYOUTS:
+        out = L.compose(photo, idea, lay, tmp_path / f"{lay}.jpg")
+        assert out and Image.open(out).size == (L.W, L.H), lay
+        box = Image.open(out).convert("RGB").crop((L.PAD + 20, 0, L.PAD + 200, 60))  # the red tab hangs from the top edge
+        r, g, b = (sum(px[k] for px in box.getdata()) / (box.width * box.height) for k in range(3))
+        assert r > 170 and g < 110 and b < 120, (lay, (r, g, b))

@@ -834,3 +834,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     look note now describes only the house brand. (3) The owner also chose: static ads move to the house brand
     (samples first), and the two merged session branches are deleted (by the owner on GitHub - Claude's sandbox
     cannot delete branches).
+179. **Static ads move to the house brand "the leader page"** (owner, 2026-12-11, quiz, after seeing a sheet of six
+    samples). `pipeline/ad_layouts.py`: Source Serif 4 headlines and Source Sans 3 text (was Bodoni Moda + Hanken
+    Grotesk), white paper, ink fades and blocks, red #C8001E for the button, rules, kickers and the one accented
+    headline word (red on paper, a red rule under it on a photo - there is no italic cut), the red Shortlist. tab
+    hanging from the top edge of every layout (it counts as text for the face check), the red hairline frame on the
+    classical layouts, and the S. icon in the sign-off. All seven layouts keep their structure and the face rules.
+    Ads already made are not changed. The old navy/gold logo files in `brand/shortlist/ads/` are no longer read.

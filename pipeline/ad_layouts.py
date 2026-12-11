@@ -1,16 +1,18 @@
-"""Static ad layouts for Shortlist (owner, 9 Dec 2026): website fonts (Bodoni Moda headlines, Hanken Grotesk text),
-big readable headline, the real Shortlist logo, and the entity the ad is about as a faint typographic backdrop
-(our own lettering of the name, never the entity's logo - decision 136).
+"""Static ad layouts for Shortlist in the house brand "the leader page" (decision 179, owner 11 Dec 2026; was Bodoni
+Moda + Hanken Grotesk in navy and gold): Source Serif 4 headlines, Source Sans 3 text, white paper, ink, red #C8001E as
+the one accent, and the red Shortlist. tab hanging from the top edge (brand/shortlist/brand.json). Big readable
+headline, and the entity the ad is about as a faint typographic backdrop (our own lettering of the name, never the
+entity's logo - decision 136).
 
-  overlay - full photo, navy fade at the bottom, white headline, gold button, backdrop word over the photo
-  split   - photo on top, ivory panel below with the backdrop word in sand behind a navy headline
-  band    - full photo with the backdrop word as a masthead, headline in a solid navy block
-  left    - full photo, a soft navy fade from the left edge, text in the left column (owner's ask, 9 Dec)
-  magazine - classical print ad: film-graded full photo, hairline frame, spaced-capitals kicker, headline with one
-             italic word, a short paragraph and a signature block (logo, site, WhatsApp) instead of a button
-  print    - classical print page: the photo framed on ivory paper, kicker, headline and copy set below it
-Classical ideas also carry: kicker, body, and *word* in the headline for the italic accent (owner, 9 Dec: "like an ad
-someone made in Photoshop, classical, real and grounded").
+  overlay - full photo, ink fade at the bottom, white headline, red button, backdrop word over the photo
+  split   - photo on top, white panel below with the backdrop word in pale grey behind an ink headline
+  band    - full photo with the backdrop word as a masthead, headline in a solid ink block
+  left    - full photo, a soft ink fade from the left edge, text in the left column (owner's ask, 9 Dec)
+  magazine - classical print ad: film-graded full photo, red hairline frame, spaced-capitals kicker, headline with
+             one accented word, a short paragraph and a signature block (S. icon, site, WhatsApp) instead of a button
+  print    - classical print page: the photo framed on white paper, kicker, headline and copy set below it
+Classical ideas also carry: kicker, body, and *word* in the headline for the accent - red on paper, a red rule under
+the word on a photo (owner, 9 Dec: "like an ad someone made in Photoshop, classical, real and grounded").
 
 compose(photo, idea, layout, out) -> out. idea: headline, sub, cta, backdrop (the entity name, may be "").
 """
@@ -20,19 +22,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "render" / "public" / "fonts"
-LOGOS = ROOT / "brand" / "shortlist" / "ads"
+LOGOS = ROOT / "brand" / "shortlist" / "logo"
 W, H = 1080, 1350  # 4:5 feed ad
 PAD = 76
 LAYOUTS = ("overlay", "split", "band", "left", "magazine", "print")  # + "cutout" (needs a cut-out building, ad_make.py)
 
-NAVY, NAVY2, GOLD, GOLD_L, IVORY, SAND, INK = (15, 30, 61), (27, 45, 85), (176, 141, 87), (217, 190, 140), (251, 250, 247), (236, 232, 223), (34, 48, 77)
+INK, RED, PAPER, MUTED, LINE, WHITE = (18, 18, 18), (200, 0, 30), (255, 255, 255), (92, 100, 112), (227, 227, 227), (255, 255, 255)
+FAINT = (240, 240, 240)  # the backdrop word on paper
+NAVY = INK  # older name, still used by ad_make.py
 
 
 def font(kind: str, size: int):
     from PIL import ImageFont
-    name = {"head": "bodoni-moda-latin-700-normal.woff2", "head_i": "bodoni-moda-latin-700-italic.woff2",
-            "kick": "hanken-grotesk-latin-600-normal.woff2", "back": "bodoni-moda-latin-600-normal.woff2",
-            "text": "hanken-grotesk-latin-500-normal.woff2", "btn": "hanken-grotesk-latin-700-normal.woff2"}[kind]
+    name = {"head": "source-serif-4-latin-600-normal.woff2", "back": "source-serif-4-latin-600-normal.woff2",
+            "kick": "source-sans-3-latin-700-normal.woff2", "text": "source-sans-3-latin-400-normal.woff2",
+            "btn": "source-sans-3-latin-700-normal.woff2"}[kind]
     return ImageFont.truetype(str(FONTS / name), size)
 
 
@@ -132,10 +136,23 @@ def gradient(w: int, h: int, color, a0: int, a1: int, ease: float = 1.6):
     return col.resize((w, h))
 
 
-def logo(white: bool, width: int):
+TAB_W = 250
+
+
+def tab(img, x: int, width: int = TAB_W) -> None:
+    """The red Shortlist. tab hanging from the top edge, left aligned to the text column (brand rule: never floated,
+    never recoloured). It counts as text for the face check."""
     from PIL import Image
-    im = Image.open(LOGOS / ("logo-white.png" if white else "logo-navy.png")).convert("RGBA")
-    return im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    im = Image.open(LOGOS / "shortlist-tab-600.png").convert("RGBA")
+    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    img.alpha_composite(im, (x, 0))
+    text_at((x, 0, x + width, im.height))
+
+
+def icon(size: int):
+    """The S. icon, for a sign-off too small for the tab."""
+    from PIL import Image
+    return Image.open(LOGOS / "shortlist-icon-192.png").convert("RGBA").resize((size, size), Image.LANCZOS)
 
 
 def backdrop(img, word: str, box: tuple[int, int, int, int], color, alpha: int, anchor: str = "lm"):
@@ -185,19 +202,18 @@ def _text_block(d, x: int, y: int, idea: dict, width: int, head_col, sub_col, ma
 def overlay(photo, idea: dict):
     from PIL import ImageDraw
     img = cover(photo, W, H).convert("RGBA")
-    img.alpha_composite(gradient(W, 260, NAVY, 150, 0, 1.0), (0, 0))  # top: keeps the white logo readable
     d = ImageDraw.Draw(img)
     top = H - PAD - 84 - 44 - _text_block(d, 0, 0, idea, W - 2 * PAD, None, None, draw=False)
     fade = H - top + 420  # starts well above the backdrop word, solid behind the headline
-    img.alpha_composite(gradient(W, fade, NAVY, 0, 238, 0.7), (0, H - fade))
-    img.alpha_composite(logo(True, 250), (PAD, 64))
+    img.alpha_composite(gradient(W, fade, INK, 0, 238, 0.7), (0, H - fade))
+    tab(img, PAD)
     backdrop(img, idea.get("backdrop", "").upper(), (PAD - 8, top - 250, W - PAD + 8, top - 30), (255, 255, 255), 70)
     d = ImageDraw.Draw(img)
     # measure the block, then place it so the button sits PAD from the bottom
     block = _text_block(d, 0, 0, idea, W - 2 * PAD, None, None, draw=False)
     y = H - PAD - 84 - 44 - block
-    _text_block(d, PAD, y, idea, W - 2 * PAD, (255, 255, 255), (232, 228, 218))
-    button(d, PAD, H - PAD - 84, idea["cta"], GOLD_L, NAVY)
+    _text_block(d, PAD, y, idea, W - 2 * PAD, WHITE, (232, 232, 232))
+    button(d, PAD, H - PAD - 84, idea["cta"], RED, WHITE)
     text_at((PAD, y - 20, W - PAD, H - PAD))
     return img
 
@@ -207,41 +223,41 @@ def split(photo, idea: dict):
     ph = 690
     img = cover(photo, W, ph).convert("RGBA")
     from PIL import Image
-    canvas = Image.new("RGBA", (W, H), IVORY + (255,))
+    canvas = Image.new("RGBA", (W, H), PAPER + (255,))
     canvas.alpha_composite(img, (0, 0))
-    backdrop(canvas, idea.get("backdrop", "").upper(), (PAD - 10, ph + 20, W + 260, H - 40), SAND, 255)
+    backdrop(canvas, idea.get("backdrop", "").upper(), (PAD - 10, ph + 20, W + 260, H - 40), FAINT, 255)
+    tab(canvas, PAD)
     d = ImageDraw.Draw(canvas)
-    d.rectangle((PAD, ph + 58, PAD + 80, ph + 63), fill=GOLD)
-    _text_block(d, PAD, ph + 90, idea, W - 2 * PAD, NAVY, INK, max_lines=2, start=96)
+    d.rectangle((PAD, ph + 58, PAD + 80, ph + 63), fill=RED)
+    _text_block(d, PAD, ph + 90, idea, W - 2 * PAD, INK, MUTED, max_lines=2, start=96)
     by = H - PAD - 84
-    button(d, PAD, by, idea["cta"], NAVY, IVORY)
-    lg = logo(False, 210)
-    canvas.alpha_composite(lg, (W - PAD - lg.width, by + (84 - lg.height) // 2))
+    button(d, PAD, by, idea["cta"], RED, WHITE)
+    d.text((W - PAD, by + 42), "shortlist.ae", font=font("kick", 26), fill=INK, anchor="rm")
     return canvas
 
 
 def band(photo, idea: dict):
     from PIL import ImageDraw
     img = cover(photo, W, H).convert("RGBA")
-    img.alpha_composite(gradient(W, 380, NAVY, 170, 0, 1.0), (0, 0))
-    backdrop(img, idea.get("backdrop", "").upper(), (PAD - 8, 40, W - PAD + 8, 300), (255, 255, 255), 120)
+    img.alpha_composite(gradient(W, 420, INK, 170, 0, 1.0), (0, 0))
+    backdrop(img, idea.get("backdrop", "").upper(), (PAD - 8, 130, W - PAD + 8, 380), (255, 255, 255), 120)
+    tab(img, PAD - 20)
     d = ImageDraw.Draw(img)
     bw = W - 2 * PAD + 40
     hf, lines = fit_head(d, idea["headline"], bw - 2 * 56, start=100)
     bh = 86 + _text_block(d, 0, 0, idea, bw - 112, None, None, draw=False, hf=hf, lines=lines) + 40 + 84 + 56
     x0, y0 = PAD - 20, H - PAD + 20 - bh
-    d.rectangle((x0, y0, x0 + bw, y0 + bh), fill=NAVY + (242,))
+    d.rectangle((x0, y0, x0 + bw, y0 + bh), fill=INK + (242,))
     text_at((x0, y0, x0 + bw, y0 + bh))
-    d.rectangle((x0 + 56, y0 + 56, x0 + 56 + 80, y0 + 61), fill=GOLD_L)
-    y = _text_block(d, x0 + 56, y0 + 86, idea, bw - 112, (255, 255, 255), (226, 222, 212), hf=hf, lines=lines)
-    button(d, x0 + 56, y + 40, idea["cta"], GOLD_L, NAVY)
-    lg = logo(True, 190)
-    img.alpha_composite(lg, (x0 + bw - 56 - lg.width, y + 40 + (84 - lg.height) // 2))
+    d.rectangle((x0 + 56, y0 + 56, x0 + 56 + 80, y0 + 61), fill=RED)
+    y = _text_block(d, x0 + 56, y0 + 86, idea, bw - 112, WHITE, (226, 226, 226), hf=hf, lines=lines)
+    button(d, x0 + 56, y + 40, idea["cta"], RED, WHITE)
+    d.text((x0 + bw - 56, y + 40 + 42), "shortlist.ae", font=font("kick", 26), fill=WHITE, anchor="rm")
     return img
 
 
 def left(photo, idea: dict):
-    """Full-page photo; a soft navy fade from one edge (strong behind the text, gone before the other edge). The text
+    """Full-page photo; a soft ink fade from one edge (strong behind the text, gone before the other edge). The text
     goes on the left, or on the right when a face would be under it."""
     from PIL import Image, ImageDraw
     img = cover(photo, W, H, bias=0.3, prefer="right").convert("RGBA")
@@ -261,14 +277,14 @@ def left(photo, idea: dict):
         t = min(1.0, (x - solid) / (end - solid))
         return int(peak * (1 - t * t * (3 - 2 * t)))  # smoothstep: no visible edge
     row = Image.new("RGBA", (W, 1))
-    row.putdata([NAVY + (alpha(x),) for x in range(W)])
+    row.putdata([INK + (alpha(x),) for x in range(W)])
     img.alpha_composite(row.resize((W, H)), (0, 0))
     backdrop(img, idea.get("backdrop", "").upper(), (tx - 6, max(190, y - 300), tx + col + 60, y - 60), (255, 255, 255), 40)
-    img.alpha_composite(logo(True, 240), (tx, 72))
+    tab(img, tx)
     d = ImageDraw.Draw(img)
-    d.rectangle((tx, y - 34, tx + 80, y - 29), fill=GOLD_L)
-    y2 = _text_block(d, tx, y, idea, col, (255, 255, 255), (236, 232, 222), hf=hf, lines=lines)
-    button(d, tx, y2 + 44, idea["cta"], GOLD_L, NAVY)
+    d.rectangle((tx, y - 34, tx + 80, y - 29), fill=RED)
+    y2 = _text_block(d, tx, y, idea, col, WHITE, (236, 236, 236), hf=hf, lines=lines)
+    button(d, tx, y2 + 44, idea["cta"], RED, WHITE)
     text_at((tx, y - 40, tx + col, y2 + 130))
     return img
 
@@ -310,24 +326,24 @@ def tracked(d, xy, text: str, f, fill, track: float = 0.22, anchor_right: bool =
 
 
 def rich_lines(d, text: str, size: int, width: int):
-    """Headline words with *italic* accents, wrapped: [[(word, font), ...], ...]."""
-    fn, fi = font("head", size), font("head_i", size)
+    """Headline words with *accented* words, wrapped: [[(word, font, accented), ...], ...]."""
+    fn = font("head", size)
     words, ital = [], False
     for w in text.split():
         start, end = w.startswith("*"), w.endswith("*") or w.endswith("*?") or w.endswith("*.")
         ital = ital or start
-        words.append((w.replace("*", ""), fi if ital else fn))
+        words.append((w.replace("*", ""), fn, ital))
         if end:
             ital = False
     sp = d.textlength(" ", font=fn)
     lines, cur, cw = [], [], 0.0
-    for w, f in words:
+    for w, f, hot in words:
         ww = d.textlength(w, font=f)
         if cur and cw + sp + ww > width:
             lines.append(cur)
             cur, cw = [], 0.0
         cw += (sp if cur else 0) + ww
-        cur.append((w, f))
+        cur.append((w, f, hot))
     return lines + [cur] if cur else lines
 
 
@@ -341,8 +357,9 @@ def fit_rich(d, text: str, width: int, start: int, low: int, max_lines: int):
 
 
 def classic_block(d, x: int, y: int, idea: dict, width: int, ink, soft, accent, start: int, max_lines: int = 3,
-                  draw: bool = True) -> int:
-    """Kicker, headline (italic accent), short paragraph. Returns the y under it."""
+                  draw: bool = True, on_photo: bool = False) -> int:
+    """Kicker, headline (one accented word: red on paper, a red rule under it on a photo), short paragraph. Returns
+    the y under it."""
     kf = font("kick", 25)
     if idea.get("kicker"):
         if draw:
@@ -355,8 +372,10 @@ def classic_block(d, x: int, y: int, idea: dict, width: int, ink, soft, accent, 
     for k, ln in enumerate(lines):
         if draw:
             xx = x
-            for w, f in ln:
-                d.text((xx, y), w, font=f, fill=ink)
+            for w, f, hot in ln:
+                d.text((xx, y), w, font=f, fill=RED if hot and not on_photo else ink)
+                if hot and on_photo:
+                    d.rectangle((xx, y + asc + 2, xx + d.textlength(w, font=f), y + asc + 2 + max(4, size // 18)), fill=RED)
                 xx += d.textlength(w, font=f) + sp
         y += int((asc + desc) * 0.86) if k < len(lines) - 1 else asc + desc
     body = idea.get("body") or idea.get("sub")
@@ -371,9 +390,9 @@ def classic_block(d, x: int, y: int, idea: dict, width: int, ink, soft, accent, 
 
 
 def signature(img, d, x0: int, x1: int, y: int, ink, rule, light: bool, cta: str = ""):
-    """Thin rule, then logo left and site + WhatsApp right (the classical ad's sign-off, no button)."""
+    """Thin rule, then the S. icon left and site + WhatsApp right (the classical ad's sign-off, no button)."""
     d.line((x0, y, x1, y), fill=rule, width=2)
-    lg = logo(light, 200)
+    lg = icon(56)
     img.alpha_composite(lg, (x0, y + 30))
     sf = font("kick", 22)
     tracked(d, (x1, y + 30 + lg.height // 2 - 12), SIGN.upper(), sf, ink, track=0.12, anchor_right=True)
@@ -401,20 +420,20 @@ def magazine(photo, idea: dict):
     bottom.putdata([(12, 14, 20, int(170 * (v / 359) ** 1.4)) for v in range(360)])
     img.alpha_composite(bottom.resize((W, 360)), (0, H - 360))
     d = ImageDraw.Draw(img)
-    m = 34
-    d.rectangle((m, m, W - m, H - m), outline=(240, 230, 210, 200), width=2)  # hairline frame
-    classic_block(d, x, y, idea, col, (255, 255, 255), (236, 230, 218), GOLD_L, start=100)
+    m = 28
+    d.rectangle((m, m, W - m, H - m), outline=RED + (255,), width=2)  # the brand's red hairline frame; the tab sits over it
+    tab(img, x)
+    d = ImageDraw.Draw(img)
+    classic_block(d, x, y, idea, col, WHITE, (236, 236, 236), WHITE, start=100, on_photo=True)
     text_at(zone(x))
-    signature(img, d, PAD + 10, W - PAD - 10, H - 160, (236, 230, 218), (236, 230, 218, 150), True, idea.get("cta", ""))
+    signature(img, d, PAD + 10, W - PAD - 10, H - 160, (236, 236, 236), (236, 236, 236, 150), True, idea.get("cta", ""))
     text_at((PAD + 10, H - 220, W - PAD - 10, H - 60))
     return img
 
 
 def paper(w: int, h: int):
-    from PIL import Image, ImageFilter
-    base = Image.new("RGB", (w, h), (247, 243, 234))
-    n = Image.effect_noise((w, h), 18).filter(ImageFilter.GaussianBlur(0.8))
-    return Image.blend(base, Image.merge("RGB", (n, n, n)), 0.05).convert("RGBA")
+    from PIL import Image
+    return Image.new("RGBA", (w, h), PAPER + (255,))  # pages are white (house brand)
 
 
 def print_page(photo, idea: dict):
@@ -429,19 +448,21 @@ def print_page(photo, idea: dict):
     pic = film(cover(photo, W - 2 * m, ph, bias=0.3), 0.85).convert("RGBA")
     img.alpha_composite(pic, (m, m))
     d = ImageDraw.Draw(img)
-    d.rectangle((m - 12, m - 12, W - m + 12, m + ph + 12), outline=NAVY + (255,), width=2)  # fine border around the photo
+    d.rectangle((28, 28, W - 28, H - 28), outline=RED + (255,), width=2)  # the brand's red hairline frame
+    tab(img, m)
+    d = ImageDraw.Draw(img)
     if idea.get("credit"):  # photo credit as the licence asks, small under the frame
         d.text((W - m + 12, m + ph + 22), idea["credit"], font=font("text", 17), fill=(120, 124, 135), anchor="ra")
     x = m
-    under = classic_block(d, x, m + ph + 52, idea, W - 2 * m, NAVY, INK, GOLD, start=84, max_lines=2)
+    under = classic_block(d, x, m + ph + 52, idea, W - 2 * m, INK, MUTED, RED, start=84, max_lines=2)
     text_at((m, m + ph + 40, W - m, H - 40), offset=(m, m))
     room = under < H - 130 - 76  # the call to action only when it does not crowd the copy
-    signature(img, d, m, W - m, H - 130, NAVY, NAVY + (110,), False, idea.get("cta", "") if room else "")
+    signature(img, d, m, W - m, H - 130, INK, LINE + (255,), False, idea.get("cta", "") if room else "")
     return img
 
 
 def cutout_page(cut, idea: dict):
-    """Classical print page with a real building cut out (background removed) standing on the ivory paper, the
+    """Classical print page with a real building cut out (background removed) standing on the white paper, the
     entity's name huge and faint behind it, a soft shadow at its base; kicker, headline, copy and signature below.
     cut: RGBA cut-out of the building (owner, 9 Dec: "cut out just the building and use it")."""
     from PIL import Image, ImageDraw, ImageFilter
@@ -451,7 +472,7 @@ def cutout_page(cut, idea: dict):
     while top_h > 520 and classic_block(probe, 0, m + top_h + 40, idea, W - 2 * m, 0, 0, 0, start=84, max_lines=2,
                                         draw=False) >= H - 130 - 76:
         top_h -= 20
-    backdrop(img, idea.get("backdrop", "").upper(), (m - 10, m, W - m + 10, m + int(top_h * 0.62)), SAND, 255, anchor="mm")
+    backdrop(img, idea.get("backdrop", "").upper(), (m - 10, m + 60, W - m + 10, m + 60 + int(top_h * 0.62)), FAINT, 255, anchor="mm")
     rgb = film(cut.convert("RGB"), 0.7)
     rgb.putalpha(cut.getchannel("A"))
     box_w, box_h = W - 2 * m - 40, top_h - 40
@@ -466,9 +487,12 @@ def cutout_page(cut, idea: dict):
     d = ImageDraw.Draw(img)
     if idea.get("credit"):
         d.text((W - m, ground + 14), idea["credit"], font=font("text", 17), fill=(120, 124, 135), anchor="ra")
-    under = classic_block(d, m, ground + 46, idea, W - 2 * m, NAVY, INK, GOLD, start=84, max_lines=2)
+    under = classic_block(d, m, ground + 46, idea, W - 2 * m, INK, MUTED, RED, start=84, max_lines=2)
     room = under < H - 130 - 76
-    signature(img, d, m, W - m, H - 130, NAVY, NAVY + (110,), False, idea.get("cta", "") if room else "")
+    d.rectangle((28, 28, W - 28, H - 28), outline=RED + (255,), width=2)
+    tab(img, m)
+    d = ImageDraw.Draw(img)
+    signature(img, d, m, W - m, H - 130, INK, LINE + (255,), False, idea.get("cta", "") if room else "")
     return img
 
 
