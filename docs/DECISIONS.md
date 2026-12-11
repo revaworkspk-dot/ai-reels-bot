@@ -903,3 +903,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     twenty-one and non-Muslim" - "does not conclude for what, sounds broken"). Writer and Critic prompts (both
     channels): a condition, number or step says what it is for; a line that leaves the listener asking "for what?"
     is fixed. AI test snapshot re-captured on purpose (prompt text only).
+189. **Shortlist: a legal eligibility rule that names a faith may be said** (owner, 2026-12-11, wills script: "keep
+    non-Muslim, it is the legal rule"). The no-religion rule stays; the one exception is an eligibility condition in
+    the law's own words, stated once and neutrally, with no comment. Bible hard rule 2 and the critic rules say so.

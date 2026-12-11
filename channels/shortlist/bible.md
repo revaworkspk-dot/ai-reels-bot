@@ -53,7 +53,9 @@ to avoid. Reach without learning is a failed reel on this channel.
 
 ## Hard rules (UAE context - these are legal and reputational lines, not style)
 1. Never criticise UAE rulers, the government or state institutions. No mocking, no fear-mongering about the UAE.
-2. No religion. No opinions on sensitive regional or international politics (Iran, Israel, Qatar, etc.). Other
+2. No religion. No opinions on sensitive regional or international politics (Iran, Israel, Qatar, etc.). One exception
+   (owner, 11 Dec 2026): a legal eligibility rule that names a faith is stated once, neutrally, in the law's own words
+   ("To register a DIFC will, you must be at least twenty-one and non-Muslim") - no comment, no explanation of belief. Other
    countries appear only in factual **economic / policy comparisons** (tax rate, setup time, visa rules).
 3. **No rumours, no unverified news, no conspiracy or "what they don't tell you about the government" framing.**
    News only from official or major outlets: WAM, Dubai Media Office, Abu Dhabi Media Office, u.ae, The National,
