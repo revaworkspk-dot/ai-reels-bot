@@ -86,7 +86,10 @@ def check_photo(path: Path, query: str, line: str = "") -> tuple[bool, str]:
             "'DIFC Gate') and the photo does not clearly show that building as its main subject: an aerial of a whole "
             "district, a construction site, a different tower, or an indoor scene does not count;\n"
             "- it shows an event (ribbon-cutting, groundbreaking, signing, handshake, panel, award) and the spoken line "
-            "is not about that event.\n"
+            "is not about that event;\n"
+            "- the narrator names something that should be visible (red seals, a crowd, a ship, a signature) and it is not "
+            "in the photo: a different object from the same topic does not count (a printing plate for 'notes stamped "
+            "with red seals' - Kublai Khan reel, 11 Dec).\n"
             + "".join(f"- {r}\n" for r in _channel_photo_rules()) +
             "Otherwise ok=true: for a general place or thing ('Dubai skyline', 'a free zone office', 'a port'), a plausible "
             "photo passes. In 'what', say what is visible and any readable name.")
