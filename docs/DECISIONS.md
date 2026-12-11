@@ -1029,3 +1029,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     "no such model", uses `image_model` (gemini-3.1-flash-image) for the rest of the run - so reels move to Nano
     Banana 3 by themselves the day the API offers it. Only that one refusal falls back; a blocked or failed picture is
     never retried on another model.
+202. **Every Claude call on the same Opus model** (owner, 2026-12-11: "put everything on the same Opus model", after
+    the run logs showed `claude-haiku-5-5` beside Opus in every step that used the web - the writer, the critic and the
+    page check; never in the picture checks). Claude Code hands the pages it fetches, and other background work, to its
+    small model, so the sources a script is checked against were being read by Haiku. `pipeline/claude_cli.py` now
+    starts every call with `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL` (+ `_FORCE=1`) set to
+    `HELPER` = `claude-opus-5-5` (override: profile `claude_models.helper` or env `CLAUDE_HELPER_MODEL`; these settings
+    need a full model name). Both channels. Each "[claude]" log line now shows what every model read and wrote.
+    Test: check-keys run 48806830734 (`claude_web_test`, free) fetched a page and logged Opus only. To confirm on the
+    next script run: the writer's line shows no Haiku. Costs more of the Max subscription's usage, not credits.
