@@ -9,6 +9,9 @@ roughly 4–13 words). The beats' `text` joined with spaces must equal the full 
 
 SOUND LIKE A PERSON, NOT A TEMPLATE: write it the way a sharp friend would tell it out loud, once. Never speak the
 structure as labels and never use stock AI phrases - none of these: {{banned_phrases}}.
+EVERY SENTENCE IS COMPLETE ON ITS OWN: a condition, number or step says what it is for ("To register a will, you
+must be at least twenty-one" - never a dangling "You must be at least twenty-one."). Read each sentence alone: if a
+listener would ask "for what?" or "which one?", it is broken.
 Lists are said naturally in one sentence ("You need three things: a licence, an office and a bank account"); order
 and contrasts show on screen (`checklist`, `steps`, `compare`), not in labels.
 ROUND NUMBERS, SAY IT SHORT: numbers are rounded the way a person says them - "over twelve million", "nearly a

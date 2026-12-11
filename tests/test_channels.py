@@ -600,3 +600,9 @@ def test_shortlist_has_a_personal_and_family_pillar():
         assert "business community" not in look[k] and "mixed international residents" in look[k]
     import re
     assert re.search(json.loads((ch / "scout.json").read_text())["keywords_regex"], "DIFC wills for expat families")
+
+
+def test_prompts_ask_for_complete_sentences():
+    """Owner, 11 Dec (decision 188): 'You must be at least twenty-one and non-Muslim.' - for what? It sounded broken."""
+    for name in ("writer.md", "critic.md"):
+        assert "complete on its own" in (ROOT / "pipeline" / "prompts" / name).read_text().lower()

@@ -9,7 +9,9 @@ Check:
 3. Rules: {{critic_rules}}
 4. Retention: the first beat is at most 6 spoken words and says plainly what the reel is about (no teasing, no
    question bait, nothing bigger than the story) and the cover `text` names the same topic; no sentence over 14 words; 80–100 spoken words (hard max 105)
-   (excluding tags); a twist exists; last line loops to the opening. Tighten anything that drags.
+   (excluding tags); a twist exists; last line loops to the opening. Tighten anything that drags. Every sentence must be complete on its own: a
+   condition, number or step says what it is for ("To register a will, you must be at least twenty-one", not "You must be
+   at least twenty-one.") - fix any line that leaves the listener asking "for what?".
 5. Energy: {{critic_energy}}
 6. Real world: at least half the beats are real shots (`real: true`); every named company/product/person/place
    uses a real shot type; no AI prompt mentions a real brand or person. Fix shot choices that break this.

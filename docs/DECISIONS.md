@@ -899,3 +899,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 187. **Series badge "Family & assets"** (owner, 2026-12-11) for the `personal_family` pillar: used when the reel is
     about an individual's or family's own affairs (wills, guardianship, inheritance, family or golden visas, owning
     a home). On the cover it shows as the red kicker "Family & assets" inside the title card (decision 163).
+188. **Every spoken sentence is complete on its own** (owner, 2026-12-11, wills script: "You must be at least
+    twenty-one and non-Muslim" - "does not conclude for what, sounds broken"). Writer and Critic prompts (both
+    channels): a condition, number or step says what it is for; a line that leaves the listener asking "for what?"
+    is fixed. AI test snapshot re-captured on purpose (prompt text only).
