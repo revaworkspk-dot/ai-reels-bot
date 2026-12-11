@@ -967,5 +967,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Fulani", not the first person again; on a desk shot with a heading, the heading panel is compact and ends above
     the paper's letterhead. Unchanged limits: no real state emblem or authority logo (a neutral crest in its place),
     placeholder people and random real-format numbers, and no AI-generated document pictures (ElevenLabs moderation
-    blocked them, decision 172; the filter is not worked around). STILL TO DO: the redraw of each government paper
-    against real samples - this session could not open the official sample pages (network), waiting for the owner.
+    blocked them, decision 172; the filter is not worked around). The redraw, same day (owner opened the session's internet access; quiz: "push it as it is", "same
+    closeness as the title deed"): title deed from a trustee centre's field-by-field guide (deed no./year, mortgage
+    status, nature of ownership, two-column property description, owners and their shares, QR + barcode + digital-seal
+    note); tenancy contract from the Land Department's own blank unified form (same sections, field names, dotted
+    lines, usage tick boxes, signature boxes); trade licence to the DET structure (License Details / Members /
+    Activities / Address); residence permit and Emirates ID with the authority's current name, the visa titled
+    "Residence", no chip on the card front. Source honesty: only the tenancy contract was matched against an image of
+    the real form; the licence, visa and Emirates ID follow Claude's knowledge of the papers (the ICP site was down)
+    and the title deed a written guide - colours and exact arrangement are a best match, not a traced copy.

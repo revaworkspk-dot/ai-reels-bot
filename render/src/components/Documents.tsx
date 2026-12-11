@@ -232,40 +232,70 @@ const Noc: React.FC<DP> = ({shot, d, sign}) => (
   </div>
 );
 
-const TradeLicence: React.FC<DP> = ({shot, d, sign}) => (
-  <div style={{...BASE, width: 880, height: 1180, background: '#FFFFFF'}}>
-    <Guilloche color="#7FA8B8" id="gtl" opacity={0.18} dense />
-    <div style={{position: 'relative', height: 22, background: 'linear-gradient(90deg,#0E5A6E,#2B8A8F 60%,#C9A24A)'}} />
-    <div style={{position: 'relative', padding: '22px 44px'}}>
-      <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-        <div style={{font: `600 20px 'Source Sans 3'`, lineHeight: 1.3}}>Government of Dubai<br />{shot.seal || 'Department of Economy'}</div>
-        <Rosette size={70} color="#0E5A6E" />
-        <div dir="rtl" style={{font: `700 22px ${ARABIC_SANS}`, textAlign: 'right', lineHeight: 1.4}}>حكومة دبي<br />دائرة الاقتصاد</div>
-      </div>
-      {head2('Commercial Licence', 'رخصة تجارية', '#0E5A6E', 40)}
-      <div style={{display: 'flex', justifyContent: 'center', gap: 40, font: `700 26px 'Source Sans 3'`, marginBottom: 14}}><span>Licence No. {d.licence}</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>رقم الرخصة {d.licence}</span></div>
-      <div style={{border: '1px solid #0E5A6E55', padding: '4px 16px', background: '#FFFFFFCC'}}>
-        <Bi en="Trade Name" ar="الاسم التجاري" v={d.trade} vAr={d.tradeAr} size={20} />
-        <Bi en="Legal Type" ar="الشكل القانوني" v="Limited Liability Company" vAr="ذات مسؤولية محدودة" size={20} />
-        <Bi en="Issue Date" ar="تاريخ الإصدار" v={d.issued} size={20} />
-        <Bi en="Expiry Date" ar="تاريخ الانتهاء" v={d.expires} size={20} />
-        <Bi en="Manager" ar="المدير" v={d.name} vAr={d.nameAr} size={20} />
-        <Bi en="Address" ar="العنوان" v={`Office ${d.unit}, ${d.community[0]}, Dubai`} size={20} line="transparent" />
-      </div>
-      <div style={{marginTop: 14, border: '1px solid #0E5A6E55', background: '#FFFFFFCC'}}>
-        <div style={{display: 'flex', justifyContent: 'space-between', background: '#0E5A6E', color: '#fff', padding: '5px 16px', fontWeight: 700}}><span>Activities</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>الأنشطة</span></div>
-        {(shot.docFields?.length ? shot.docFields.map((x) => fill(x.split(':').pop() || x, d)) : ['General Trading', 'Import & Export', 'Management Consultancy']).slice(0, 3).map((a, k) => (
-          <div key={k} style={{padding: '6px 16px', borderTop: k ? '1px solid #0E5A6E22' : 'none', fontSize: 20}}>{String(4610000 + k * 1201 + (+d.licence % 97))} · {a}</div>))}
-      </div>
-    </div>
-    <div style={{position: 'absolute', left: 44, right: 44, bottom: 36, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between'}}>
-      <Qr size={140} seed={d.seed} />
-      <div style={{display: 'flex', gap: 2, alignItems: 'flex-end', height: 60}}>{Array.from({length: 46}, (_, k) => <div key={k} style={{width: (k * 7) % 3 + 1, height: 60, background: '#111'}} />)}</div>
-      <div style={{textAlign: 'center'}}><Sig p={sign} w={190} /><div style={{fontSize: 16, borderTop: '1px solid #1B2433'}}>Licensing · الترخيص</div></div>
-    </div>
-    <Specimen />
+// Dubai trade licence, redrawn to the structure of the licence the Department of Economy and Tourism issues (decision
+// 196): License Details (licence, register, chamber and D-U-N-S numbers, names, legal type, dates), License Members
+// with nationality, role and shares, License Activities, Address, Remarks, then the print line and the verification code.
+const TEAL = '#0E5A6E';
+const LCell: React.FC<{en: string; ar: string; v: React.ReactNode; w?: string}> = ({en, ar, v, w = '50%'}) => (
+  <div style={{width: w, boxSizing: 'border-box', display: 'flex', alignItems: 'baseline', gap: 8, padding: '6px 12px', borderBottom: '1px solid #C9D6DA'}}>
+    <span style={{fontSize: 14.5, color: '#4D5E66', whiteSpace: 'nowrap'}}>{en}</span>
+    <span style={{flex: 1, font: `600 17.5px 'Source Sans 3', sans-serif`, textAlign: 'center', minWidth: 0}}>{v}</span>
+    <span dir="rtl" style={{font: `400 14.5px ${ARABIC_SANS}`, color: '#4D5E66', whiteSpace: 'nowrap'}}>{ar}</span>
   </div>
 );
+const LBar: React.FC<{en: string; ar: string}> = ({en, ar}) => (
+  <div style={{display: 'flex', justifyContent: 'space-between', background: TEAL, color: '#fff', padding: '4px 12px', font: `700 17px 'Source Sans 3', sans-serif`, marginTop: 10}}>
+    <span>{en}</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>{ar}</span></div>
+);
+const TradeLicence: React.FC<DP> = ({shot, d, sign}) => {
+  const acts = (shot.docFields?.length ? shot.docFields.map((x) => fill(x.split(':').pop() || x, d)) : ['General Trading', 'Import & Export', 'Management Consultancy']).slice(0, 3);
+  const box: React.CSSProperties = {border: '1px solid #C9D6DA', borderTop: 'none', background: '#FFFFFFD9', display: 'flex', flexWrap: 'wrap'};
+  return (
+    <div style={{...BASE, width: 880, height: 1240, background: '#FFFFFF'}}>
+      <Guilloche color="#7FA8B8" id="gtl" opacity={0.16} dense />
+      <div style={{position: 'relative', height: 14, background: `linear-gradient(90deg,${TEAL},#2B8A8F 60%,#C9A24A)`}} />
+      <div style={{position: 'relative', padding: '16px 40px 0'}}>
+        <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: 10}}><Rosette size={58} color="#8A2A2A" /><div style={{font: `700 12px 'Source Sans 3'`, letterSpacing: 1, lineHeight: 1.2}}><div dir="rtl" style={{font: `700 20px ${ARABIC_SANS}`, letterSpacing: 0}}>حكومة دبي</div>GOVERNMENT OF DUBAI</div></div>
+          <div style={{display: 'flex', alignItems: 'center', gap: 10}}><div style={{textAlign: 'right', font: `600 14px 'Source Sans 3'`, lineHeight: 1.2}}><div dir="rtl" style={{font: `700 19px ${ARABIC_SANS}`}}>دائرة الاقتصاد والسياحة</div>{shot.seal || 'Department of Economy and Tourism'}</div><Rosette size={58} color={TEAL} /></div>
+        </div>
+        {head2('Commercial License', 'رخصة تجارية', TEAL, 34)}
+        <LBar en="License Details" ar="تفاصيل الرخصة" />
+        <div style={box}>
+          <LCell en="License No." ar="رقم الرخصة" v={d.licence} /><LCell en="Main License No." ar="رقم الرخصة الأم" v={d.licence} />
+          <LCell w="100%" en="Company Name" ar="اسم الشركة" v={<>{d.trade} <span dir="rtl" style={{fontFamily: ARABIC_SANS}}>· {d.tradeAr}</span></>} />
+          <LCell w="100%" en="Trade Name" ar="الاسم التجاري" v={d.trade} />
+          <LCell en="Legal Type" ar="الشكل القانوني" v="Limited Liability Company (LLC)" /><LCell en="Register No." ar="رقم السجل التجاري" v={d.regNo} />
+          <LCell en="Issue Date" ar="تاريخ الإصدار" v={d.issued} /><LCell en="Expiry Date" ar="تاريخ الانتهاء" v={d.expires} />
+          <LCell en="D&B D-U-N-S® No." ar="الرقم العالمي" v={d.uid} /><LCell en="DCCI No." ar="عضوية الغرفة" v={d.deed} />
+        </div>
+        <LBar en="License Members" ar="أطراف الرخصة" />
+        <div style={{...box, display: 'block'}}>
+          <div style={{display: 'flex', padding: '4px 12px', fontSize: 13.5, color: '#4D5E66', borderBottom: '1px solid #C9D6DA'}}><span style={{width: '12%'}}>No.</span><span style={{width: '34%'}}>Name</span><span style={{width: '22%'}}>Nationality</span><span style={{width: '18%'}}>Role</span><span style={{flex: 1, textAlign: 'right'}}>Shares</span></div>
+          {[[d.regNo, d.name, d.nat[0], 'Manager', `${d.split[0]}%`], [String(+d.regNo + 7), d.name2, d.nat2[0], 'Partner', `${d.split[1]}%`]].map((r, k) => (
+            <div key={k} style={{display: 'flex', padding: '6px 12px', font: `600 17px 'Source Sans 3'`, borderBottom: k ? 'none' : '1px solid #E1E9EB'}}><span style={{width: '12%'}}>{r[0]}</span><span style={{width: '34%'}}>{r[1]}</span><span style={{width: '22%'}}>{r[2]}</span><span style={{width: '18%'}}>{r[3]}</span><span style={{flex: 1, textAlign: 'right'}}>{r[4]}</span></div>))}
+        </div>
+        <LBar en="License Activities" ar="نشاط الرخصة التجارية" />
+        <div style={{...box, display: 'block'}}>{acts.map((a, k) => (
+          <div key={k} style={{padding: '5px 12px', borderTop: k ? '1px solid #E1E9EB' : 'none', font: `600 17px 'Source Sans 3'`}}>{a} <span style={{color: '#4D5E66', fontWeight: 400}}>({String(4610000 + k * 1201 + (+d.licence % 97))})</span></div>))}</div>
+        <LBar en="Address" ar="العنوان" />
+        <div style={box}>
+          <LCell en="Phone No." ar="تليفون" v="+971 4 000 0000" /><LCell en="Mobile No." ar="هاتف متحرك" v="+971 50 000 0000" />
+          <LCell en="P.O. Box" ar="صندوق بريد" v={d.deed.slice(0, 5)} /><LCell en="Parcel ID" ar="رقم القطعة" v={d.plot} />
+          <LCell w="100%" en="Email" ar="البريد الإلكتروني" v="info@alfulan.example" />
+          <LCell w="100%" en="Address" ar="العنوان" v={`Office ${d.unit}, Al Fulan Tower ${d.building}, ${d.community[0]}, Dubai`} />
+        </div>
+      </div>
+      <div style={{position: 'absolute', left: 40, right: 40, bottom: 30, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between'}}>
+        <Qr size={112} seed={d.seed} />
+        <div style={{textAlign: 'center', fontSize: 13.5, color: '#4D5E66'}}><Barcode seed={d.seed} w={230} h={38} /><div>Print Date <b>{d.issued}</b> · Receipt No. <b>{d.ref.replace('/', '')}</b></div>
+          <div dir="rtl" style={{fontFamily: ARABIC_SANS}}>وثيقة إلكترونية معتمدة وصادرة بدون توقيع</div></div>
+        <div style={{textAlign: 'center'}}><Sig p={sign} w={170} /><div style={{fontSize: 14, borderTop: '1px solid #1B2433'}}>Licensing · الترخيص</div></div>
+      </div>
+      <Specimen />
+    </div>
+  );
+};
 
 const Moa: React.FC<DP> = ({shot, d, sign}) => {
   const arts: Array<[string, string, string, string]> = [
@@ -300,14 +330,12 @@ const EmiratesId: React.FC<DP> = ({d, sign}) => (
     <Guilloche color="#3F8A7A" id="geid" opacity={0.28} dense />
     <div style={{position: 'absolute', right: -60, top: 60, width: 420, height: 420, borderRadius: 210, border: '2px solid #3F8A7A33', boxShadow: 'inset 0 0 0 30px #3F8A7A0d'}} />
     <div style={{position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}>
-      <div><div style={{font: `700 26px 'Source Sans 3'`, letterSpacing: 1}}>UNITED ARAB EMIRATES</div><div style={{fontSize: 19, color: '#3F5B55'}}>Resident Identity Card</div></div>
-      <div dir="rtl" style={{textAlign: 'right'}}><div style={{font: `700 28px ${ARABIC_SANS}`}}>الإمارات العربية المتحدة</div><div style={{font: `400 19px ${ARABIC_SANS}`, color: '#3F5B55'}}>بطاقة هوية مقيم</div></div>
+      <div><div style={{font: `700 24px 'Source Sans 3'`, letterSpacing: 1}}>UNITED ARAB EMIRATES</div><div style={{fontSize: 13.5, color: '#3F5B55', letterSpacing: 0.3}}>FEDERAL AUTHORITY FOR IDENTITY, CITIZENSHIP, CUSTOMS &amp; PORT SECURITY</div><div style={{font: `600 19px 'Source Sans 3'`, color: '#22433C', marginTop: 4}}>Resident Identity Card</div></div>
+      <div dir="rtl" style={{textAlign: 'right'}}><div style={{font: `700 26px ${ARABIC_SANS}`}}>الإمارات العربية المتحدة</div><div style={{font: `400 14px ${ARABIC_SANS}`, color: '#3F5B55'}}>الهيئة الاتحادية للهوية والجنسية والجمارك وأمن المنافذ</div><div style={{font: `700 19px ${ARABIC_SANS}`, color: '#22433C', marginTop: 2}}>بطاقة هوية</div></div>
     </div>
-    <div style={{position: 'relative', display: 'flex', gap: 28, marginTop: 18}}>
+    <div style={{position: 'relative', display: 'flex', gap: 28, marginTop: 10}}>
       <div style={{display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center'}}>
-        <Photo w={190} h={238} />
-        <div style={{width: 74, height: 56, borderRadius: 10, background: 'linear-gradient(135deg,#E9CB7A,#B8913F)', border: '1px solid #8A6A2A',
-          backgroundImage: 'linear-gradient(#8A6A2A 1px,transparent 1px),linear-gradient(90deg,#8A6A2A 1px,transparent 1px)', backgroundSize: '25px 19px'}} />
+        <Photo w={200} h={250} />
       </div>
       <div style={{flex: 1, fontSize: 20, lineHeight: 1.3}}>
         <div style={{color: '#3F5B55', fontSize: 16}}>ID Number · رقم الهوية</div>
@@ -332,14 +360,14 @@ const EmiratesId: React.FC<DP> = ({d, sign}) => (
 );
 
 const Visa: React.FC<DP> = ({shot, d, sign}) => (
-  <div style={{...BASE, width: 880, height: 1160, background: '#FFFFFF', padding: '30px 44px'}}>
+  <div style={{...BASE, width: 880, height: 1230, background: '#FFFFFF', padding: '30px 44px'}}>
     <Guilloche color="#B79A5B" id="gvisa" opacity={0.16} />
     <div style={{position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '3px solid #8C1C2B', paddingBottom: 12}}>
-      <div style={{font: `600 21px 'Source Sans 3'`, lineHeight: 1.3}}>United Arab Emirates<br />{shot.seal || 'Residency and Foreigners Affairs'}</div>
+      <div style={{font: `600 21px 'Source Sans 3'`, lineHeight: 1.3}}>United Arab Emirates<br /><span style={{fontSize: 15}}>{shot.seal || 'Federal Authority for Identity, Citizenship, Customs & Port Security'}</span></div>
       <Rosette size={74} color="#8C1C2B" />
-      <div dir="rtl" style={{font: `700 22px ${ARABIC_SANS}`, textAlign: 'right', lineHeight: 1.4}}>الإمارات العربية المتحدة<br />الإقامة وشؤون الأجانب</div>
+      <div dir="rtl" style={{font: `700 22px ${ARABIC_SANS}`, textAlign: 'right', lineHeight: 1.4}}>الإمارات العربية المتحدة<br /><span style={{fontSize: 16}}>الهيئة الاتحادية للهوية والجنسية والجمارك وأمن المنافذ</span></div>
     </div>
-    <div style={{position: 'relative'}}>{head2('Residence Visa', 'تأشيرة إقامة', '#8C1C2B', 40)}</div>
+    <div style={{position: 'relative'}}>{head2('Residence', 'إقامة', '#8C1C2B', 42)}</div>
     <div style={{position: 'relative', display: 'flex', gap: 24}}>
       <div style={{flex: 1, background: '#FFFFFFCC'}}>
         <Bi en="ID Number" ar="رقم الهوية" v={d.eid} size={20} />
@@ -355,6 +383,7 @@ const Visa: React.FC<DP> = ({shot, d, sign}) => (
       <Bi en="Profession" ar="المهنة" v={shot.docFields?.[0] ? fill(shot.docFields[0].split(':').pop() || '', d).trim() : 'Partner'} vAr="شريك" size={20} />
       <Bi en="Sponsor" ar="الكفيل" v={d.company} vAr={d.companyAr} size={20} />
       <Bi en="Place of Issue" ar="مكان الإصدار" v="Dubai" vAr="دبي" size={20} />
+      <Bi en="Accompanied by" ar="المرافقون" v="-" size={20} />
       <Bi en="Issue Date" ar="تاريخ الإصدار" v={d.issued} size={20} />
       <Bi en="Expiry Date" ar="تاريخ الانتهاء" v={d.expires.replace(/\d{4}$/, (y) => String(+y + 1))} size={20} line="transparent" />
     </div>
@@ -516,8 +545,8 @@ export const Paper: React.FC<DP & {kind: DocKind; name: string; body: string; fi
 };
 /** Where the stamp lands on each paper (from the paper's top left), and the paper's size. */
 export const LAYOUT: Record<DocKind, {w: number; h: number; stamp: [number, number]}> = {
-  title_deed: {w: 900, h: 1180, stamp: [690, 1015]}, noc: {w: 860, h: 1160, stamp: [300, 760]}, trade_licence: {w: 880, h: 1180, stamp: [380, 700]},
-  moa: {w: 880, h: 1180, stamp: [260, 820]}, share_register: {w: 880, h: 880, stamp: [600, 650]}, emirates_id: {w: 940, h: 594, stamp: [420, 330]}, visa: {w: 880, h: 1160, stamp: [360, 760]},
+  title_deed: {w: 900, h: 1180, stamp: [690, 1015]}, noc: {w: 860, h: 1160, stamp: [300, 760]}, trade_licence: {w: 880, h: 1240, stamp: [640, 1120]},
+  moa: {w: 880, h: 1180, stamp: [260, 820]}, share_register: {w: 880, h: 880, stamp: [600, 650]}, emirates_id: {w: 940, h: 594, stamp: [420, 330]}, visa: {w: 880, h: 1230, stamp: [600, 1090]},
   ejari: {w: 880, h: 1240, stamp: [660, 1170]}, certificate: {w: 860, h: 1100, stamp: [300, 770]},  // below the field table, clear of the labels and the signature
 };
 
