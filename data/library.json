@@ -178,7 +178,8 @@
    "used_in": [
     "48608174760",
     "48630081759",
-    "48749624598"
+    "48749624598",
+    "48764443945"
    ],
    "source": "",
    "rights": "bought",
@@ -816,6 +817,19 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 39.6
+  },
+  {
+   "id": "867390baf4ea",
+   "kind": "image",
+   "path": "library/shared/image/867390baf4ea.png",
+   "text": "Realistic editorial photo, an Indian expat mother and father at home in a bright Dubai apartment reading printed pages together, their two young children playing on the rug nearby, soft daylight, vertical frame | for:  From our desk: if your children live in Dubai, name a guardian, not only heirs. | shows: Indian parents reading papers on sofa, two kids playing, Dubai apartment",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48764443945",
+   "used_in": [
+    "48764443945"
+   ]
   }
  ]
 }
