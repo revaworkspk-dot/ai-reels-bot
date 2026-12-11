@@ -136,41 +136,70 @@ type DP = {shot: Shot; d: DocData; sign: number};
 const BASE: React.CSSProperties = {position: 'relative', overflow: 'hidden', color: '#1B2433', font: `400 21px 'Source Sans 3', sans-serif`, lineHeight: 1.4};
 
 // ---------- the papers ----------
-const TitleDeed: React.FC<DP> = ({shot, d, sign}) => (
-  <div style={{...BASE, width: 900, height: 1180, background: '#F4EEDD', padding: '40px 46px', border: '14px solid #E5DBC0', outline: '2px solid #A8915A', outlineOffset: -20}}>
-    <Guilloche color="#A8915A" id="gdeed" opacity={0.32} />
-    <div style={{position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '2px solid #A8915A', paddingBottom: 12}}>
-      <div style={{font: `600 22px 'Source Sans 3'`, lineHeight: 1.25}}>Government of Dubai<br />{shot.seal || 'Land Department'}</div>
-      <Rosette size={86} color="#A8915A" />
-      <div dir="rtl" style={{font: `700 24px ${ARABIC_SANS}`, lineHeight: 1.4, textAlign: 'right'}}>حكومة دبي<br />دائرة الأراضي والأملاك</div>
-    </div>
-    <div style={{position: 'relative'}}>{head2('Title Deed', 'سند ملكية', '#6B5426', 46)}</div>
-    <div style={{position: 'relative', display: 'flex', justifyContent: 'space-between', fontSize: 20, marginBottom: 10}}>
-      <span>Issue Date: <b>{d.issued}</b></span><span>Deed No.: <b>{d.deed}</b></span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>حالة الرهن: <b>غير مرهون</b></span>
-    </div>
-    <div style={{position: 'relative', background: '#FFFDF6CC', border: '1px solid #A8915A', padding: '6px 18px'}}>
-      <Bi en="Property Type" ar="نوع العقار" v="Unit" vAr="وحدة" />
-      <Bi en="Community" ar="المنطقة" v={d.community[0]} vAr={d.community[1]} />
-      <Bi en="Plot No." ar="رقم الأرض" v={d.plot} />
-      <Bi en="Municipality No." ar="رقم البلدية" v={d.muni} />
-      <Bi en="Building No." ar="رقم المبنى" v={d.building} />
-      <Bi en="Property No." ar="رقم العقار" v={d.unit} />
-      <Bi en="Floor No." ar="رقم الطابق" v={d.floor} />
-      <Bi en="Area (sq m)" ar="المساحة (م٢)" v={d.area} line="transparent" />
-    </div>
-    <div style={{position: 'relative', marginTop: 16, border: '1px solid #A8915A'}}>
-      <div style={{display: 'flex', justifyContent: 'space-between', background: '#A8915A', color: '#fff', padding: '6px 18px', fontWeight: 700}}><span>Owners</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>الملاك</span></div>
-      <div style={{display: 'flex', justifyContent: 'space-between', padding: '10px 18px', background: '#FFFDF6CC', fontWeight: 600}}>
-        <span>{d.name}</span><span>Share: 100%</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>{d.nameAr}</span></div>
-    </div>
-    <div style={{position: 'absolute', left: 46, right: 46, bottom: 40, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between'}}>
-      <Qr size={150} seed={d.seed} />
-      <div style={{fontSize: 15, color: '#5A6270', maxWidth: 380, textAlign: 'center'}}>This document is issued electronically. Verify it by scanning the code.<div dir="rtl" style={{fontFamily: ARABIC_SANS}}>صدرت هذه الوثيقة إلكترونياً</div></div>
-      <div style={{textAlign: 'center'}}><Sig p={sign} w={200} /><div style={{fontSize: 16, borderTop: '1px solid #1B2433'}}>Registrar · المسجل</div></div>
-    </div>
-    <Specimen />
+// Dubai title deed, redrawn against the real electronic certificate (decision 196; field list checked against a
+// trustee centre's field-by-field guide): deed number / year, issue date, mortgage status and nature of ownership in a
+// top band; the property description as a two-column grid (type, community, building, plot, municipality, unit, floor,
+// parking, areas in sq m and sq ft, common area); "Owners and their shares"; QR, barcode and the digital-seal note.
+const Cell: React.FC<{en: string; ar: string; v: React.ReactNode; vAr?: string; w?: string}> = ({en, ar, v, vAr, w = '50%'}) => (
+  <div style={{width: w, boxSizing: 'border-box', padding: '7px 14px 8px', borderRight: '1px solid #9DB3A6', borderBottom: '1px solid #9DB3A6'}}>
+    <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 14, color: '#4F6359'}}><span>{en}</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>{ar}</span></div>
+    <div style={{display: 'flex', justifyContent: 'space-between', gap: 8, font: `600 20px 'Source Sans 3', sans-serif`}}><span>{v}</span>{vAr ? <span dir="rtl" style={{fontFamily: ARABIC_SANS}}>{vAr}</span> : null}</div>
   </div>
 );
+const Barcode: React.FC<{seed: () => number; w?: number; h?: number}> = ({seed, w = 260, h = 46}) => {
+  const bars = React.useMemo(() => Array.from({length: 62}, () => 1 + Math.floor(seed() * 4)), [seed]);
+  const total = bars.reduce((x, y) => x + y, 0); let x = 0;
+  return <svg width={w} height={h}>{bars.map((bw, k) => { const r = <rect key={k} x={(x / total) * w} y={0} width={k % 2 ? 0 : (bw / total) * w} height={h} fill="#111" />; x += bw; return r; })}</svg>;
+};
+const TitleDeed: React.FC<DP> = ({shot, d, sign}) => {
+  const sqm = +d.area, sqft = (sqm * 10.7639).toFixed(2), common = (sqm * 0.18).toFixed(2), deedNo = `${d.deed}/${d.issued.slice(-4)}`;
+  return (
+    <div style={{...BASE, width: 900, height: 1180, background: '#F1F5EE', padding: '34px 40px', border: '10px solid #DCE6DC', outline: '2px solid #2E6B4F', outlineOffset: -16}}>
+      <Guilloche color="#2E6B4F" id="gdeed" opacity={0.2} dense />
+      <div style={{position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 10, borderBottom: '3px double #2E6B4F'}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 12}}><Rosette size={64} color="#2E6B4F" /><div style={{font: `600 19px 'Source Sans 3'`, lineHeight: 1.25, letterSpacing: 1}}>GOVERNMENT OF DUBAI<div dir="rtl" style={{font: `700 20px ${ARABIC_SANS}`, letterSpacing: 0}}>حكومة دبي</div></div></div>
+        <div style={{display: 'flex', alignItems: 'center', gap: 12}}><div style={{font: `600 19px 'Source Sans 3'`, lineHeight: 1.25, textAlign: 'right', letterSpacing: 1}}>{(shot.seal || 'Land Department').toUpperCase()}<div dir="rtl" style={{font: `700 20px ${ARABIC_SANS}`, letterSpacing: 0}}>دائرة الأراضي والأملاك</div></div><Rosette size={64} color="#A8915A" /></div>
+      </div>
+      <div style={{position: 'relative'}}>{head2('Title Deed', 'شهادة ملكية عقار', '#1F4D39', 44)}</div>
+      <div style={{position: 'relative', display: 'flex', flexWrap: 'wrap', background: '#FFFFFFD9', borderTop: '1px solid #9DB3A6', borderLeft: '1px solid #9DB3A6'}}>
+        <Cell w="25%" en="Title Deed No." ar="رقم الشهادة" v={deedNo} />
+        <Cell w="25%" en="Issue Date" ar="تاريخ الإصدار" v={d.issued} />
+        <Cell w="25%" en="Mortgage Status" ar="حالة الرهن" v="Not mortgaged" />
+        <Cell w="25%" en="Nature of Ownership" ar="نوع الملكية" v="Freehold" />
+      </div>
+      <div style={{position: 'relative', margin: '14px 0 0', background: '#2E6B4F', color: '#fff', padding: '6px 14px', display: 'flex', justifyContent: 'space-between', font: `700 19px 'Source Sans 3'`}}><span>Property Description</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>وصف العقار</span></div>
+      <div style={{position: 'relative', display: 'flex', flexWrap: 'wrap', background: '#FFFFFFD9', borderLeft: '1px solid #9DB3A6'}}>
+        <Cell en="Property Type" ar="نوع العقار" v="Unit" vAr="وحدة" />
+        <Cell en="Community" ar="المنطقة" v={d.community[0]} vAr={d.community[1]} />
+        <Cell en="Building Name" ar="اسم المبنى" v={`Al Fulan Tower ${d.building}`} />
+        <Cell en="Building No." ar="رقم المبنى" v={d.building} />
+        <Cell en="Plot No." ar="رقم الأرض" v={d.plot} />
+        <Cell en="Municipality No." ar="رقم البلدية" v={d.muni} />
+        <Cell en="Property No." ar="رقم العقار" v={d.unit} />
+        <Cell en="Floor No." ar="رقم الطابق" v={d.floor} />
+        <Cell en="Area Sq Meter" ar="المساحة بالمتر المربع" v={d.area} />
+        <Cell en="Area Sq Feet" ar="المساحة بالقدم المربع" v={sqft} />
+        <Cell en="Common Area (sq m)" ar="المساحة المشتركة" v={common} />
+        <Cell en="Parkings" ar="المواقف" v={`B1-${d.unit.slice(-2)}`} />
+      </div>
+      <div style={{position: 'relative', margin: '14px 0 0', background: '#2E6B4F', color: '#fff', padding: '6px 14px', display: 'flex', justifyContent: 'space-between', font: `700 19px 'Source Sans 3'`}}><span>Owners and their shares</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>الملاك وحصصهم</span></div>
+      <div style={{position: 'relative', background: '#FFFFFFD9', border: '1px solid #9DB3A6', borderTop: 'none'}}>
+        <div style={{display: 'flex', padding: '5px 14px', fontSize: 14, color: '#4F6359', borderBottom: '1px solid #9DB3A6'}}><span style={{width: '16%'}}>Owner No.</span><span style={{width: '38%'}}>Name</span><span style={{width: '22%'}}>Nationality</span><span style={{flex: 1, textAlign: 'right'}}>Share (sq m)</span></div>
+        <div style={{display: 'flex', padding: '8px 14px', font: `600 20px 'Source Sans 3'`, alignItems: 'baseline'}}><span style={{width: '16%'}}>{d.regNo}</span><span style={{width: '38%'}}>{d.name} <span dir="rtl" style={{font: `600 18px ${ARABIC_SANS}`, color: '#4F6359'}}>{d.nameAr}</span></span><span style={{width: '22%'}}>{d.nat[0]}</span><span style={{flex: 1, textAlign: 'right'}}>{d.area}</span></div>
+      </div>
+      <div style={{position: 'absolute', left: 40, right: 40, bottom: 34, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between'}}>
+        <div><Qr size={132} seed={d.seed} /></div>
+        <div style={{textAlign: 'center', fontSize: 14, color: '#4F6359', maxWidth: 360}}>
+          <Barcode seed={d.seed} /><div style={{font: `600 16px 'Source Sans 3'`, color: '#1B2433', letterSpacing: 2}}>{deedNo}</div>
+          This certificate is issued electronically and carries a digital seal. Scan the code to verify it.
+          <div dir="rtl" style={{fontFamily: ARABIC_SANS}}>صدرت هذه الشهادة إلكترونياً وتحمل ختماً رقمياً</div>
+        </div>
+        <div style={{textAlign: 'center'}}><Sig p={sign} w={190} /><div style={{fontSize: 15, borderTop: '1px solid #1B2433', paddingTop: 2}}>Registrar · المسجل</div></div>
+      </div>
+      <Specimen />
+    </div>
+  );
+};
 
 const Noc: React.FC<DP> = ({shot, d, sign}) => (
   <div style={{...BASE, width: 860, height: 1160, background: '#FFFFFF', padding: '0 0 40px'}}>
@@ -450,7 +479,7 @@ export const Paper: React.FC<DP & {kind: DocKind; name: string; body: string; fi
 };
 /** Where the stamp lands on each paper (from the paper's top left), and the paper's size. */
 export const LAYOUT: Record<DocKind, {w: number; h: number; stamp: [number, number]}> = {
-  title_deed: {w: 900, h: 1180, stamp: [420, 640]}, noc: {w: 860, h: 1160, stamp: [300, 760]}, trade_licence: {w: 880, h: 1180, stamp: [380, 700]},
+  title_deed: {w: 900, h: 1180, stamp: [690, 1015]}, noc: {w: 860, h: 1160, stamp: [300, 760]}, trade_licence: {w: 880, h: 1180, stamp: [380, 700]},
   moa: {w: 880, h: 1180, stamp: [260, 820]}, share_register: {w: 880, h: 880, stamp: [600, 650]}, emirates_id: {w: 940, h: 594, stamp: [420, 330]}, visa: {w: 880, h: 1160, stamp: [360, 760]},
   ejari: {w: 880, h: 1180, stamp: [330, 880]}, certificate: {w: 860, h: 1100, stamp: [300, 770]},  // below the field table, clear of the labels and the signature
 };
