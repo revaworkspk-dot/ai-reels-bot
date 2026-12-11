@@ -180,7 +180,8 @@
     "48630081759",
     "48749624598",
     "48764443945",
-    "48778211082"
+    "48778211082",
+    "48786063290"
    ],
    "source": "",
    "rights": "bought",
@@ -736,7 +737,8 @@
    "added": "2026-12-11",
    "run": "48724420000",
    "used_in": [
-    "48724420000"
+    "48724420000",
+    "48786063290"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
@@ -858,7 +860,8 @@
    "added": "2026-12-11",
    "run": "48778211082",
    "used_in": [
-    "48778211082"
+    "48778211082",
+    "48786063290"
    ]
   },
   {
@@ -871,7 +874,8 @@
    "added": "2026-12-11",
    "run": "48778211082",
    "used_in": [
-    "48778211082"
+    "48778211082",
+    "48786063290"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/0/04/The_Galleria_Al_Maryah_Island,.jpg"
@@ -904,6 +908,58 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 41.5
+  },
+  {
+   "id": "847fa668794f",
+   "kind": "image",
+   "path": "library/shared/image/847fa668794f.png",
+   "text": "An Indian expat couple in their fifties with their adult daughter, seated across a desk from a British trustee in his fifties in a bright Dubai office tower, the trustee resting his hand on a closed dark folder, Dubai skyline in daylight through the window, calm conversation, editorial photo, vertical frame, no readable text Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: In a trust, a trustee holds the assets for your beneficiaries. | shows: Older man meets couple at desk, Dubai skyline; no daughter",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48786063290",
+   "used_in": [
+    "48786063290"
+   ]
+  },
+  {
+   "id": "dcd91473aa7a",
+   "kind": "image",
+   "path": "library/shared/image/dcd91473aa7a.png",
+   "text": "cinematic visual metaphor for: Families here can register foundations in Dubai's DIFC or Abu Dhabi's ADGM. | for: Families here can register foundations in Dubai's DIFC or Abu Dhabi's ADGM. | shows: Family of five in front of DIFC Gate building, Dubai",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48786063290",
+   "used_in": [
+    "48786063290"
+   ]
+  },
+  {
+   "id": "75e1e13b224b",
+   "kind": "image",
+   "path": "library/shared/image/75e1e13b224b.png",
+   "text": "cinematic visual metaphor for: Families here can register foundations in Dubai's DIFC or Abu Dhabi's ADGM. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Families here can register foundations in Dubai's DIFC or Abu Dhabi's ADGM. | shows: Family reviewing DIFC and ADGM documents at table, Dubai skyline",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48786063290",
+   "used_in": [
+    "48786063290"
+   ]
+  },
+  {
+   "id": "ac6b61755657",
+   "kind": "image",
+   "path": "library/shared/image/ac6b61755657.png",
+   "text": "A British expat couple in their sixties with their adult son and daughter talking calmly around a coffee table in a bright Dubai apartment, a closed folder on the table, the father gesturing towards his son, daylight through tall windows, editorial photo, vertical frame, no readable text Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: decide who joins the council after you, before the charter is signed. | shows: Older couple, two young adults, closed folder, coffee table, Dubai apartment",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48786063290",
+   "used_in": [
+    "48786063290"
+   ]
   }
  ]
 }
