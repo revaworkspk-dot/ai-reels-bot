@@ -1462,6 +1462,22 @@
    ],
    "source": "sardisexpedition.org",
    "img": "https://collections.visualresources.princeton.edu/admin/media/collectiveaccess/images/2/3/0/56050_ca_object_representations_media_23077_large.jpg?height=2000&width=2000"
+  },
+  {
+   "id": "ccc9bf8645c5",
+   "kind": "music",
+   "path": "library/shared/music/ccc9bf8645c5.mp3",
+   "text": "curious lo-fi electronic | Kublai Khan's paper money",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48867948330",
+   "used_in": [
+    "48867948330"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 38.9
   }
  ],
  "banned": [
