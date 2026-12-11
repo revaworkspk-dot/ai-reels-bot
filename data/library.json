@@ -733,6 +733,42 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
+  },
+  {
+   "id": "lib-14",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-14.jpg",
+   "text": "Dubai Land Department Initial Contract of Sale | dubai uae property real estate contract sale contract document land department government of dubai sobha apartment paperwork qr code buyer seller | A scanned Dubai Land Department \"Initial Contract of Sale\" for a 2-bedroom unit at Sobha Creek Vistas G",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-11",
+   "run": "48725722111",
+   "used_in": [],
+   "source": "",
+   "rights": "own",
+   "licence": "",
+   "page": "",
+   "desk_id": 14,
+   "entity": "shortlist",
+   "ads_ok": true
+  },
+  {
+   "id": "lib-15",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-15.jpg",
+   "text": "Registration Trustees Land Department logo | logo registration trustees land department dubai uae real estate property registration government arabic text emblem dld | The bilingual Arabic and English logo of \"Registration Trustees\" (Ameen Al Tasjeel Al Aqari) under the Land Department, with a grey-",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-11",
+   "run": "48725722111",
+   "used_in": [],
+   "source": "",
+   "rights": "own",
+   "licence": "",
+   "page": "",
+   "desk_id": 15,
+   "entity": "shortlist",
+   "ads_ok": false
   }
  ]
 }
