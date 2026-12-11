@@ -1048,6 +1048,22 @@
    "used_in": [
     "48798208166"
    ]
+  },
+  {
+   "id": "bd81ef28e555",
+   "kind": "music",
+   "path": "library/shared/music/bd81ef28e555.mp3",
+   "text": "curious lo-fi electronic | Ancient origins of trusts and foundations",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-11",
+   "run": "48809617449",
+   "used_in": [
+    "48809617449"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 42.3
   }
  ]
 }
