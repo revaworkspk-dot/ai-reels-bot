@@ -411,3 +411,19 @@ export const LAYOUT: Record<DocKind, {w: number; h: number; stamp: [number, numb
   moa: {w: 880, h: 1180, stamp: [260, 820]}, emirates_id: {w: 940, h: 594, stamp: [420, 330]}, visa: {w: 880, h: 1160, stamp: [360, 760]},
   ejari: {w: 880, h: 1180, stamp: [330, 880]}, certificate: {w: 860, h: 1100, stamp: [200, 470]},
 };
+
+/** One paper on its own, stamp landed, at full size: the reference picture for "document as a photo" (decision 172). */
+export const PaperStill: React.FC<{shot: Shot}> = ({shot}) => {
+  const kind = docKind(shot), lay = LAYOUT[kind], d = makeData(shot);
+  const name = shot.docTitle ?? 'Certificate';
+  return (
+    <div style={{width: lay.w, height: lay.h, position: 'relative', background: '#fff'}}>
+      <Paper kind={kind} shot={shot} d={d} sign={1} name={name} body={shot.docBody ?? ''} fields={shot.docFields ?? []} />
+      {shot.stamp ? (
+        <div style={{position: 'absolute', left: lay.stamp[0], top: lay.stamp[1], font: "900 64px 'Source Sans 3', sans-serif", color: '#2E8B57',
+          border: '8px solid #2E8B57', padding: '4px 24px', borderRadius: 14, transform: 'translate(-50%,-50%) rotate(-14deg)', opacity: 0.85,
+          textTransform: 'uppercase', mixBlendMode: 'multiply', whiteSpace: 'nowrap', zIndex: 6}}>{shot.stamp}</div>
+      ) : null}
+    </div>
+  );
+};

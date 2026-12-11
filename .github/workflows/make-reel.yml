@@ -235,6 +235,8 @@ jobs:
           fi
           [ "${{ inputs.ai_video }}" = "false" ] && ARGS="$ARGS --no-ai-video"
           [ "${{ inputs.replan }}" = "true" ] && ARGS="$ARGS --replan"
+          # documents as photos (decision 172) render our drawn paper first, so the renderer is needed before the assets
+          if python3 -c "import sys; sys.path.insert(0, '.'); from pipeline import profile; sys.exit(0 if profile.load().get('document_photo') else 1)"; then (cd render && npm ci --silent); fi
           python pipeline/make_reel.py $ARGS --topic "$TOPIC" --focus "$FOCUS" --feedback "$FEEDBACK" --edits "$EDITS" --count "${{ inputs.count || '5' }}"
       - name: Render
         if: (inputs.mode == 'full' || inputs.resume_run_id != '') && (inputs.board == '' || inputs.board == 'render')

@@ -47,6 +47,9 @@
   "tts_model": "eleven_v4",
   "image_model": "gemini-3.1-flash-image",
   "image_credits": 330,
+  "image_refs": true,
+  "document_photo": false,
+  "image_refs_note": "decision 172: image_refs = AI pictures draw from references (the reel's first person for later person shots; a Library photo of the real place, checked by Claude). document_photo = a document shot becomes a photo of our drawn paper on a desk (off until the owner approves the test, workflow ref-image-test.yml).",
   "image_model_note": "2026-12-10: switched to gemini-3.1-flash-image (owner: ideal models, not cheaper ones; slide test run 48563140919, Claude judge: Flash 6/10, Flash Lite 5, GPT Image 2 4 - most like real photographs; decision 154). 2026-12-05: Recraft is not offered by the ElevenLabs image API (app only) - every call 422'd. API models: gpt-image-*, gemini-*, bytedance-seedream-5-lite/pro. Shortlist uses gemini flash-lite (~206 credits/picture in the app vs ~330-406 on gemini-3.1-flash-image). Back to Flash Lite: image_model gemini-3.1-flash-lite-image + image_credits 206.",
   "narrator_name": "the narrator",
   "voice_test": {

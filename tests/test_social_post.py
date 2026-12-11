@@ -258,3 +258,29 @@ def test_save_this_card_is_a_numbered_checklist():
     assert got == ["Start with your own situation", "Compare the options", "Get advice before you commit"]
     im = post_slides.slide(3, 4, {"headline": "Ask which setup fits", "steps": got}, None)
     assert im.size == (1080, 1350)
+
+
+def test_reference_pictures_same_person_and_inline_format(tmp_path, monkeypatch):
+    """Decision 172: the first person picture is the reference for later person shots; refs go inline as JPEG."""
+    from pipeline import refs, elevenlabs_client as E
+    monkeypatch.setattr(refs, "library_place", lambda text, out: None)
+    r = refs.Reel()
+    first = tmp_path / "p1.png"
+    Image.new("RGB", (2400, 1200), "#123456").save(first)
+    assert r.for_shot("a businessman signing papers in Dubai", "line", tmp_path) == ([], "")
+    r.made("a businessman signing papers in Dubai", first)
+    got, extra = r.for_shot("the same man on a balcony over the marina", "line", tmp_path)
+    assert got == [first] and "same face" in extra
+    assert r.for_shot("an empty office tower at night", "line", tmp_path) == ([], "")
+    assert r.for_shot("a crowd of officials at a signing", "line", tmp_path) == ([], "")
+    ref = E.ref_image(first)
+    assert ref["type"] == "inline_base64" and ref["mime_type"] == "image/jpeg"
+    import base64
+    im = Image.open(io.BytesIO(base64.b64decode(ref["content_base64"])))
+    assert max(im.size) == 1600
+
+
+def test_document_beat_becomes_renderer_props():
+    from pipeline import refs
+    shot = refs.shot_from_beat({"doc_title": "Title deed", "stamp": "Registered", "doc_kind": "title_deed", "headline": "x"})
+    assert shot["docKind"] == "title_deed" and shot["stamp"] == "Registered" and shot["title"] == "x" and shot["docSeed"]

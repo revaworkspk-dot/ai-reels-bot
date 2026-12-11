@@ -327,6 +327,8 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
 
     assets: dict[int, dict] = {}
     used_photos = R.ReelPhotos()  # photos in this reel: a photo may return later, never on two shots in a row
+    from pipeline import refs as RF
+    reel_refs = RF.Reel()  # decision 172: one person all reel, real places from the Library, documents as photos
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -381,6 +383,9 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                                         "label": e.get("label") or (e["name"] if e["kind"] != "logo" else "")})
                     if len(els) >= 2:
                         res = {"elements": els}
+                elif kind == "document" and PROFILE.get("document_photo") and (dp := RF.document_photo(el, RF.shot_from_beat(b), out)):
+                    spent += dp.pop("credits", COST["image"])  # our drawn paper, photographed on a desk (decision 172)
+                    res, b["shot"] = {"src": dp["src"]}, "image"
                 elif kind in ("stat", "checklist", "steps", "compare", "document"):
                     res = {}  # drawn by the renderer - no picture needed
                 if res is None and kind in ("logo", "logo_vs"):
@@ -392,8 +397,11 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                 elif res is None and kind not in ("stat", "checklist", "steps", "compare", "document"):
                     prompt = b.get("visual_prompt") or f"cinematic visual metaphor for: {se.TAG.sub('', b['text'])}"
                     if kind != "hook" or b.get("visual_prompt"):
-                        res = A.ai_image(el, prompt, out, dark=sound.profile_for(script) in sound.DARK,
-                                         line=se.TAG.sub("", b["text"]))
+                        line = se.TAG.sub("", b["text"])
+                        rf, more = reel_refs.for_shot(prompt, line, GEN) if PROFILE.get("image_refs") else ([], "")
+                        res = A.ai_image(el, prompt + more, out, dark=sound.profile_for(script) in sound.DARK, line=line, refs=rf)
+                        if res.get("src"):
+                            reel_refs.made(prompt, GEN / res["src"])
                         spent += res.pop("credits", COST["image"])
                         if kind in ("screenshot", "person", "versus", "ai_video", "website", "photo", "broll", "collage"):
                             b["shot"] = "image"  # fell back

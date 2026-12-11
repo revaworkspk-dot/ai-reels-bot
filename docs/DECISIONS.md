@@ -763,3 +763,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     companies are "Al Fulan ...", and numbers are in the real format (784-YYYY-NNNNNNN-N, 201/YYYY/N/NNNNNN, plot NNN-NNNN, ...)
     but drawn at random for every reel (seed: reel run + shot). Kept: no real emblem or logo (a plain rosette instead) and a
     SPECIMEN mark on every paper. The writer may set `doc_kind`; otherwise it is read from `doc_title`.
+172. **AI pictures draw from reference pictures** (owner, 2026-12-11, quiz: documents as photos, real places from the
+    Library, same person throughout; small paid test ~6 pictures). The ElevenLabs image API takes up to 14 reference
+    pictures with gemini-3.1-flash-image (`images`, sent inline; `pipeline/elevenlabs_client.py` `refs=`). In a reel
+    (`pipeline/refs.py`, Shortlist profile `image_refs: true`; the AI channel is unchanged): the first AI picture of a person
+    is the reference for every later person shot, so the reel keeps one face; a Library photo (`lib-<id>`) of the place the
+    line is about, checked by Claude, is the reference so the scene is set at the real place. `document_photo` (off until
+    the owner approves the test): a document shot becomes a photo of our drawn paper (Remotion `Paper` still) on a desk,
+    text kept exact. Test: `ref-image-test.yml` (`pipeline/ref_image_test.py`), each picture once, no retries.

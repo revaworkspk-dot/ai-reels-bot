@@ -36,6 +36,18 @@ except ImportError:  # used standalone (no pipeline package on the path): keep t
     pass
 
 
+def ref_image(path, max_side: int = 1600) -> dict:
+    """A picture as an inline reference for the image API: JPEG, at most 1600 px on the long side."""
+    import base64
+    import io
+    from PIL import Image, ImageOps
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    im.thumbnail((max_side, max_side))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=90)
+    return {"type": "inline_base64", "content_base64": base64.b64encode(buf.getvalue()).decode(), "mime_type": "image/jpeg"}
+
+
 class ElevenLabsError(RuntimeError):
     pass
 
@@ -154,8 +166,13 @@ class ElevenLabs:
                 raise ElevenLabsError(f"{kind} generation {gid} timed out (last status {status})")
             time.sleep(poll_every)
 
-    def image(self, prompt: str, model_id: str | None = None, aspect_ratio: str = "9:16", **extra) -> tuple[bytes, str]:
+    def image(self, prompt: str, model_id: str | None = None, aspect_ratio: str = "9:16", refs: list | None = None,
+              **extra) -> tuple[bytes, str]:
+        """refs: reference pictures (paths) the model edits or draws from - a real place, the reel's person, our drawn paper
+        (decision 172). Sent inline (type inline_base64); gemini-3.1-flash-image takes up to 14."""
         body = {"model_id": model_id or IMAGE_MODEL, "prompt": prompt, "aspect_ratio": aspect_ratio, **extra}
+        if refs:
+            body["images"] = [ref_image(p) for p in refs[:5]]
         return self._generate_media("image", body, poll_every=3, max_wait=300)
 
     def video(

@@ -1,0 +1,65 @@
+name: Reference picture test
+
+# PAID (ElevenLabs credits; ~6 pictures, about 2,000 credits, approved by the owner on 11 Dec, decision 172): reference
+# pictures - documents photographed from our drawn paper, scenes at real Library places, one person across two scenes
+# (pipeline/ref_image_test.py). Each picture is made once: failures are shown, never retried. The sheet goes to the
+# channel's Discord and is committed to docs/tests/ so Claude can see it.
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel profile', required: false, default: 'shortlist'}
+
+concurrency:
+  group: ref-image-test
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CHANNEL: ${{ inputs.channel || 'shortlist' }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      EL_KEY_SHARED: ${{ secrets.ELEVENLABS_API_KEY }}
+      EL_KEY_CHANNEL: ${{ (inputs.channel || 'shortlist') == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST || '' }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_NO_STAMP: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick ElevenLabs key (channel's own if it is a real sk_ key, else the shared one)
+        run: |
+          if [[ "$EL_KEY_CHANNEL" == sk_* ]]; then K="$EL_KEY_CHANNEL"; else K="$EL_KEY_SHARED"; fi
+          echo "::add-mask::$K"; echo "ELEVENLABS_API_KEY=$K" >> "$GITHUB_ENV"
+      - name: Channel profile (storage paths)
+        run: python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: pip install -q requests pillow
+      - name: Renderer (draws the papers)
+        working-directory: render
+        run: npm ci --silent
+      - name: Generate + sheet (paid)
+        run: python pipeline/ref_image_test.py
+      - name: Upload + post to Discord
+        run: |
+          P="$R2_REELS/ref-test/${{ github.run_id }}"
+          scripts/publish-to-r2.sh "$P" work/ref-test/ref-image-sheet.jpg work/ref-test/*.png work/ref-test/*.jpg > /dev/null || true
+          SHEET_URL="https://media.reva-works.com/$P/ref-image-sheet.jpg" python pipeline/ref_image_test.py --post
+      - name: Commit the sheet (for Claude to look at)
+        run: |
+          mkdir -p docs/tests && cp work/ref-test/ref-image-sheet.jpg docs/tests/ref-image-test-${{ github.run_id }}.jpg
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          git add docs/tests && git commit -m "Reference picture test sheet (run ${{ github.run_id }})"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done

@@ -25,11 +25,12 @@ def domain(url: str) -> str:
 
 
 # ---------- AI generations ----------
-def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: str = "", reuse: bool = True) -> dict:
+def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: str = "", reuse: bool = True,
+             refs: list | None = None) -> dict:
     """AI picture. With `line` (a reel shot): first reuse a picture this channel already paid for, if Claude agrees it
     fits the line (shared library, decision 119) - returns credits 0; else generate and add it to the library."""
     from pipeline import shared_library as SL
-    if line and reuse:  # a 🔁 Redo wants a NEW picture: no reuse, but it is still added
+    if line and reuse and not refs:  # a 🔁 Redo wants a NEW picture: no reuse, but it is still added; a reference asks for a new one
         for rec in SL.find("image", f"{prompt} {line}"):
             p = SL.fetch(rec, out)
             if not p:
@@ -47,7 +48,7 @@ def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: s
             p.unlink(missing_ok=True)
     base, cost, what = out, 0, ""
     for attempt in (1, 2):  # owner 2026-12-07: Claude looks at each AI picture; ONE paid retry if it is faulty
-        data, mime = el.image(prompt + (STYLE_DARK if dark else STYLE))
+        data, mime = el.image(prompt + (STYLE_DARK if dark else STYLE), **({"refs": refs} if refs else {}))
         cost += IMAGE_CREDITS
         out = base.with_suffix(".png" if "png" in mime else ".jpg")
         out.write_bytes(data)
