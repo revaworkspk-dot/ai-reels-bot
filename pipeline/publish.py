@@ -3,9 +3,12 @@
 Usage:
   python pipeline/publish.py --run <reel run id> --when now
   python pipeline/publish.py --run <id> --when us_prime|uk_evening|pk_evening   # add to the queue
+  python pipeline/publish.py --run <id> --when at:<UTC seconds>                # book an exact time (decision 210)
   python pipeline/publish.py --due <slot>                                      # scheduler: publish what's queued for this slot
-
   python pipeline/publish.py --count-due <slot>                                # scheduler: how many reels are queued
+  python pipeline/publish.py --tick [--no-publish]                             # timer: exact-time reels due now + day-before notes
+  python pipeline/publish.py --due at                                          # publish the exact-time reels a timer run claimed
+  python pipeline/publish.py --cancel <id|all>                                 # take reels off the schedule
 
 Everything is read from R2 (media.reva-works.com/reels/<id>/): reel.mp4, script.json, cover.png (or cover-a.png).
 Each platform is skipped cleanly if its keys are missing. Results go to Discord and reels/<id>/published.json.
@@ -28,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import desk, discord  # noqa: E402
 from pipeline import topics as T  # noqa: E402
 from pipeline import profile  # noqa: E402
+from pipeline import schedule as S  # noqa: E402
 
 MEDIA = discord.MEDIA
 PROFILE = discord.PROFILE
@@ -271,7 +275,8 @@ def publish_now(run: str) -> list[dict]:
 
 def load_queue() -> list[dict]:
     try:
-        return requests.get(QUEUE_URL, timeout=15).json()
+        q = requests.get(QUEUE_URL, timeout=15).json()
+        return q if isinstance(q, list) else []
     except Exception:  # noqa: BLE001
         return []
 
@@ -283,44 +288,133 @@ def save_queue(q: list[dict]) -> None:
                    env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"})
 
 
+def update_queue(change) -> list[dict]:
+    """Read the queue fresh, apply change(queue) -> new queue, save. Keeps the window in which two jobs
+    (a tap in Discord and the timer) could overwrite each other's change down to a second."""
+    q = change(load_queue())
+    save_queue(q)
+    return q
+
+
+def name(item: dict) -> str:
+    return item.get("title") or f"reel {item['run']}"
+
+
+def when_label(item: dict) -> str:
+    return S.fmt(item["at"], PROFILE) if S.is_exact(item) else f"next {SLOTS.get(item.get('slot'), item.get('slot'))} slot"
+
+
+def manage_buttons(run: str) -> list[dict]:
+    return [discord._btn("↔️ Move", f"sched|{run}", 1), discord._btn("❌ Cancel", f"unsched|{run}", 4)]
+
+
+def publish_items(items: list[dict]) -> int:
+    """Publish queued items, then take them off the (fresh) queue. Returns how many had a failed platform."""
+    failed = 0
+    for item in items:
+        failed += any(r.get("error") for r in publish_now(item["run"]))
+    done = {(i["run"], i.get("slot"), i.get("at")) for i in items}
+    update_queue(lambda q: [i for i in q if (i["run"], i.get("slot"), i.get("at")) not in done])
+    return failed
+
+
+def tick(publish: bool = True) -> int:
+    """The timer: day-before notes, then claim the exact-time reels due now and publish them (or, for a channel whose
+    keys this job does not hold, claim them and print how many, so the workflow starts "Publish reel" for them)."""
+    now = time.time()
+    q = load_queue()
+    notes, ready = S.to_remind(q, now), S.due(q, now)
+    if not notes and not ready:
+        print(0)
+        return 0
+    for item in notes:
+        discord.post(content=f"⏰ **Tomorrow:** {name(item)}\nGoes out **{S.fmt(item['at'], PROFILE)}**.",
+                     buttons=manage_buttons(item["run"]))
+    keys = {(i["run"], i["at"]) for i in ready}
+    noted = {(i["run"], i["at"]) for i in notes}
+
+    def mark(q):
+        for i in q:
+            if (i["run"], i.get("at")) in noted:
+                i["reminded"] = int(now)
+            if (i["run"], i.get("at")) in keys:
+                i["fired"] = int(now)  # claimed: the next timer run leaves it alone while this one publishes
+        return q
+    update_queue(mark)
+    if not publish:
+        print(len(ready))
+        return 0
+    failed = publish_items(ready)
+    print(f"{len(ready)} exact-time reel(s) published, {failed} with a failed platform", file=sys.stderr)
+    return 1 if failed else 0
+
+
+def book(run: str, when: str) -> int:
+    if when in SLOTS:
+        item = {"run": run, "slot": when, "added": int(time.time())}
+    else:
+        try:
+            at = S.parse_when(when)
+        except ValueError as e:
+            discord.post(content=f"🗓️❌ **Not booked:** reel {run} - {e}. Pick another time.", buttons=[discord._btn("🗓️ Pick a time", f"sched|{run}", 1)])
+            OUT.mkdir(exist_ok=True)
+            (OUT / "reported").write_text("1")
+            print(f"not booked: {e}")
+            return 1
+        item = {"run": run, "at": at, "added": int(time.time())}
+    title = reel_meta(run)["title"]
+    item["title"] = title[:200]
+    update_queue(lambda q: [i for i in q if i["run"] != run] + [item])
+    if S.is_exact(item):
+        discord.post(content=f"🗓️ **Scheduled:** {title}\nGoes out **{S.fmt(item['at'], PROFILE)}**.", buttons=manage_buttons(run))
+        desk.note("scheduled", reel=run, title=title, publish_at=item["at"], at_label=S.fmt(item["at"], PROFILE))
+    else:
+        discord.post(content=f"🗓️ **Scheduled:** {title}\nGoes out at the next **{SLOTS[when]}** slot.")
+        desk.note("scheduled", reel=run, title=title, slot=when, slot_label=SLOTS[when])
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="")
-    ap.add_argument("--when", default="now", choices=["now", *SLOTS])
-    ap.add_argument("--due", default="", choices=["", *SLOTS])
+    ap.add_argument("--when", default="now", help=f"now / a slot ({', '.join(SLOTS)}) / at:<UTC seconds>")
+    ap.add_argument("--due", default="", choices=["", *SLOTS, "at"])
     ap.add_argument("--count-due", default="", choices=["", *SLOTS], help="print how many reels are queued for a slot")
     ap.add_argument("--cancel", default="", help="'all' or a reel run id: remove it from the schedule (nothing is posted)")
+    ap.add_argument("--tick", action="store_true", help="timer: exact-time reels due now and day-before notes")
+    ap.add_argument("--no-publish", action="store_true", help="with --tick: claim what is due and print how many")
     a = ap.parse_args()
+    if a.when not in ("now", *SLOTS) and not a.when.startswith("at:"):
+        ap.error(f"--when must be now, a slot ({', '.join(SLOTS)}) or at:<UTC seconds>")
     if a.cancel:
-        q = load_queue()
-        keep = [] if a.cancel == "all" else [i for i in q if i["run"] != a.cancel]
-        save_queue(keep)
-        gone = len(q) - len(keep)
-        lines = [f"• reel {i['run']} ({SLOTS.get(i['slot'], i['slot'])})" for i in q if i not in keep]
-        discord.post(content=f"🗓️❌ **Schedule cancelled:** {gone} queued post(s) removed." + ("\n" + "\n".join(lines) if lines else ""))
-        print(f"cancelled {gone} queued post(s)")
+        before = load_queue()
+        keep = update_queue(lambda q: [] if a.cancel == "all" else [i for i in q if i["run"] != a.cancel])
+        gone = [i for i in before if i not in keep]
+        lines = [f"• {name(i)} ({when_label(i)})" for i in gone]
+        discord.post(content=f"🗓️❌ **Schedule cancelled:** {len(gone)} queued post(s) removed." + ("\n" + "\n".join(lines) if lines else ""))
+        if a.cancel != "all":
+            desk.note("scheduled", reel=a.cancel, title=name(gone[0]) if gone else "", cancelled=True)
+        print(f"cancelled {len(gone)} queued post(s)")
         return 0
     if a.count_due:
-        print(sum(i["slot"] == a.count_due for i in load_queue()))
+        print(sum(i.get("slot") == a.count_due for i in load_queue()))
         return 0
+    if a.tick:
+        return tick(publish=not a.no_publish)
+    if a.due == "at":  # started by the timer for this channel: everything claimed or due now
+        now = time.time()
+        items = [i for i in load_queue() if S.is_exact(i) and i["at"] <= now + S.LOOKAHEAD]
+        failed = publish_items(items)
+        print(f"{len(items)} exact-time reel(s), {failed} with a failed platform")
+        return 1 if failed else 0
     if a.due:
-        q = load_queue()
-        due = [i for i in q if i["slot"] == a.due]
-        failed = 0
-        for item in due:
-            failed += any(r.get("error") for r in publish_now(item["run"]))
-        save_queue([i for i in q if i["slot"] != a.due])
+        due = [i for i in load_queue() if i.get("slot") == a.due]
+        failed = publish_items(due)
         print(f"{len(due)} queued reel(s) for {a.due}, {failed} with a failed platform")
         return 1 if failed else 0  # the job shows red (❌) in GitHub too, not a false green
     if a.when == "now":
         return 1 if any(r.get("error") for r in publish_now(a.run)) else 0
-    else:
-        q = [i for i in load_queue() if i["run"] != a.run] + [{"run": a.run, "slot": a.when, "added": int(time.time())}]
-        save_queue(q)
-        title = reel_meta(a.run)["title"]
-        discord.post(content=f"🗓️ **Scheduled:** {title}\nGoes out at the next **{SLOTS[a.when]}** slot.")
-        desk.note("scheduled", reel=a.run, title=title, slot=a.when, slot_label=SLOTS[a.when])
-    return 0
+    return book(a.run, a.when)
 
 
 if __name__ == "__main__":

@@ -385,6 +385,12 @@
         "type": 2
        },
        {
+        "custom_id": "sched|777",
+        "label": "🗓️ Pick a time",
+        "style": 2,
+        "type": 2
+       },
+       {
         "custom_id": "redo|777",
         "label": "🎨 Redo visuals",
         "style": 2,
@@ -1094,9 +1100,9 @@
   "https://media.reva-works.com/state/publish_queue.json",
   "https://media.reva-works.com/reels/555/script.json",
   "HEAD https://media.reva-works.com/reels/555/cover.png",
-  "https://media.reva-works.com/state/publish_queue.json",
   "https://media.reva-works.com/reels/555/script.json",
   "HEAD https://media.reva-works.com/reels/555/cover.png",
+  "https://media.reva-works.com/state/publish_queue.json",
   "https://media.reva-works.com/reels/555/script.json",
   "HEAD https://media.reva-works.com/reels/555/cover.png",
   "https://media.reva-works.com/reels/555/published.json",

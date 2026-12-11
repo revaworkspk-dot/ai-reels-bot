@@ -8,6 +8,7 @@
   "discord_channel_id": "",
   "discord_default": true,
   "daily_scout_utc": "52 3 * * *",
+  "clocks": [{"zone": "Asia/Karachi", "label": "PK"}, {"zone": "America/New_York", "label": "New York"}],
   "slots": {
     "us_prime": {
       "cron": "23 1 * * *",

@@ -48,6 +48,13 @@ const dispatch = (env, wf, inputs) => gh(env, `/actions/workflows/${wf}/dispatch
 // A drafted channel ("enabled": false in its profile) has a Discord channel but must not start any job yet.
 const notLive = (ch) => reply(`⏳ **${ch.name}** is set up but not switched on yet. Ask Claude to take it live (narrator pick first).`);
 
+// The publishing queue (state/<ch>/publish_queue.json, written by pipeline/publish.py): read-only here.
+async function queueOf(env, ch) {
+  const q = await (await fetch(`${env.MEDIA_BASE}/state/${ch.storage}publish_queue.json?t=${Date.now()}`)).json().catch(() => []);
+  return Array.isArray(q) ? q.filter((x) => x && x.run) : [];
+}
+const bookedWhen = (x, ch) => (x.at ? whenLabel(x.at, clocksOf(ch)) : `at the next ${String((ch.slots || {})[x.slot] || x.slot || "slot").replace(/^at the next /, "")}`);
+
 async function onCommand(i, env, ctx) {
   const ch = channelOf(i);
   if (ch.live === false) return notLive(ch);
@@ -94,6 +101,16 @@ async function onCommand(i, env, ctx) {
       if (!t) return reply(`Topic #T-${opts.number} not found.`);
       ctx.waitUntil(run(env, { mode: "script", scout_url: media(env, t.scout_run, "scout.json"), pick: String(t.idx) }));
       return reply(`📝 Writing a script for **#T-${t.id} ${t.title}**… lands here in ~5 min.`, false);
+    }
+    case "scheduled": {  // what is booked, soonest first; choose one to move or cancel
+      const q = await queueOf(env, ch);
+      if (!q.length) return reply(`Nothing is scheduled for **${ch.name}**. Book a reel with 🗓️ Pick a time on its video card.`);
+      const items = [...q].sort((a, b) => (a.at || 9e12) - (b.at || 9e12));
+      const lines = items.slice(0, 20).map((x, n) => `${n + 1}. **${x.title || `reel ${x.run}`}** - ${bookedWhen(x, ch)}`);
+      return json({ type: MSG, data: { flags: EPHEMERAL, allowed_mentions: { parse: [] },
+        content: `🗓️ **Scheduled for ${ch.name}** (${q.length})\n${lines.join("\n")}${q.length > 20 ? `\n…and ${q.length - 20} more` : ""}`.slice(0, 2000),
+        components: [{ type: 1, components: [{ type: 3, custom_id: "schpick", placeholder: "Choose one to move or cancel",
+          options: items.slice(0, 25).map((x) => ({ value: String(x.run), label: String(x.title || `reel ${x.run}`).slice(0, 100), description: bookedWhen(x, ch).slice(0, 100) })) }] }] } });
     }
     case "profile":
       ctx.waitUntil(dispatch(env, "dial.yml", { channel: ch.id, action: "show" }));
@@ -149,6 +166,123 @@ async function onCommand(i, env, ctx) {
   return reply("Unknown command.");
 }
 
+// ---- 🗓️ Pick a time (decision 210): any day up to 365 days ahead, any time, shown on the channel's clocks.
+// The panel is private (only the person who tapped sees it). Discord buttons carry no memory, so the picks so far
+// travel in every custom_id: sp|<field>|<run>|<day YYYY-MM-DD>|<hour>|<minute>. Times are the first clock's wall time.
+const MIN_AHEAD = 600, MAX_AHEAD = 365 * 86400, PICK_DAYS = 23;
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const pad = (n) => String(n).padStart(2, "0");
+const clocksOf = (ch) => (ch.clocks && ch.clocks.length ? ch.clocks : [{ zone: "Asia/Karachi", label: "PK" }]);
+export function wall(ts, zone) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric",
+    hour: "numeric", minute: "numeric", hourCycle: "h23", weekday: "short" }).formatToParts(new Date(ts * 1000)).map((x) => [x.type, x.value]));
+  return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour % 24, mi: +p.minute, wd: p.weekday };
+}
+/** A wall time in a zone -> UTC seconds (two passes settle the zone's offset, summer time included). */
+export function toUtc(y, m, d, h, mi, zone) {
+  const want = Date.UTC(y, m - 1, d, h, mi) / 1000;
+  let ts = want;
+  for (let k = 0; k < 3; k++) { const w = wall(ts, zone); ts += want - Date.UTC(w.y, w.m - 1, w.d, w.h, w.mi) / 1000; }
+  return ts;
+}
+const hm = (w) => `${w.h % 12 || 12}${w.mi ? ":" + pad(w.mi) : ""} ${w.h < 12 ? "AM" : "PM"}`;
+const dayOf = (w) => `${w.wd} ${w.d} ${MON[w.m - 1]}`;
+const iso = (w) => `${w.y}-${pad(w.m)}-${pad(w.d)}`;
+/** "Sat 14 Mar 2027, 8:30 PM Dubai · 9:30 PM PK" (the same words as pipeline/schedule.py fmt). */
+export function whenLabel(ts, clocks) {
+  let first = "";
+  return clocks.map((c, n) => {
+    const w = wall(ts, c.zone);
+    if (n === 0) { first = dayOf(w); return `${first} ${w.y}, ${hm(w)} ${c.label}`; }
+    return `${hm(w)} ${c.label}${dayOf(w) !== first ? ` (${dayOf(w)})` : ""}`;
+  }).join(" · ");
+}
+const ZONE_WORDS = { pk: "Asia/Karachi", pkt: "Asia/Karachi", pakistan: "Asia/Karachi", karachi: "Asia/Karachi", lahore: "Asia/Karachi",
+  dubai: "Asia/Dubai", uae: "Asia/Dubai", gst: "Asia/Dubai", "abu dhabi": "Asia/Dubai", uk: "Europe/London", london: "Europe/London",
+  "new york": "America/New_York", et: "America/New_York", est: "America/New_York", edt: "America/New_York" };
+/** Typed date and time -> UTC seconds, or an error. "14 Mar 2027 20:30", "14/03/2027 8:30 pm", "2027-03-14 20:30",
+ *  "14 Mar 8pm" (the next 14 March), "tomorrow 9pm"; a clock word (PK, Dubai, ...) switches the clock. Day comes before month. */
+export function parseTyped(text, clocks, now = Date.now() / 1000) {
+  let t = ` ${String(text).toLowerCase().replace(/[,]/g, " ").replace(/\s+/g, " ").trim()} `;
+  let zone = clocks[0].zone;
+  for (const c of clocks) { const re = new RegExp(`\\s${c.label.toLowerCase()}(\\s+time)?\\s`); if (re.test(t)) { zone = c.zone; t = t.replace(re, " "); } }
+  for (const [word, z] of Object.entries(ZONE_WORDS)) { const re = new RegExp(`\\s${word}(\\s+time)?\\s`); if (re.test(t)) { zone = z; t = t.replace(re, " "); } }
+  let h = null, mi = 0;
+  const cands = (t.match(/\s(\d{1,2})(?:[:.](\d{2}))?\s?(am|pm)?(?=\s)/g) || []).map((x) => x.trim());
+  const tm = cands.find((x) => /:|am|pm/.test(x)) || cands.find((x) => /\./.test(x));
+  if (tm) {
+    const [, hh, mm, ap] = tm.match(/^(\d{1,2})(?:[:.](\d{2}))?\s?(am|pm)?$/);
+    h = +hh; mi = +(mm || 0);
+    if (ap === "pm" && h < 12) h += 12;
+    if (ap === "am" && h === 12) h = 0;
+    if (h > 23 || mi > 59) return { error: `“${tm}” is not a time` };
+    t = t.replace(` ${tm} `, " ").replace(tm, " ");
+  }
+  const today = wall(now, zone);
+  let y = null, m = null, d = null, mt;
+  if (/\btoday\b/.test(t)) ({ y, m, d } = today);
+  else if (/\btomorrow\b/.test(t)) ({ y, m, d } = wall(now + 86400, zone));
+  else if ((mt = t.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/)) && !/\d{1,2}\s*[/.-]|\d\s+[a-z]{3}|[a-z]{3}\s+\d/.test(t.replace(mt[0], ""))) {
+    const want = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(mt[1]);  // the next such day (today if its time is still ahead)
+    for (let k = 0; k < 8; k++) { const w = wall(now + k * 86400, zone);
+      if (["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(w.wd) === want && toUtc(w.y, w.m, w.d, h ?? 23, h === null ? 59 : mi, zone) > now) { ({ y, m, d } = w); break; } }
+  }
+  else if ((mt = t.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/))) [y, m, d] = [+mt[1], +mt[2], +mt[3]];
+  else if ((mt = t.match(/\b(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?\b/))) [d, m, y] = [+mt[1], +mt[2], mt[3] ? +mt[3] : null];
+  else if ((mt = t.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9})(?:\s+(\d{4}))?\b/) || t.match(/\b([a-z]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+(\d{4}))?\b/))) {
+    const [a, b] = /^\d/.test(mt[1]) ? [mt[1], mt[2]] : [mt[2], mt[1]];
+    const mon = MON.findIndex((x) => b.startsWith(x.toLowerCase()));
+    if (mon < 0) return { error: `“${b}” is not a month` };
+    [d, m, y] = [+a, mon + 1, mt[3] ? +mt[3] : null];
+  }
+  if (!d || !m) return { error: "I couldn't find a date. Try `14 Mar 2027 20:30` or `14/03/2027 8:30 pm`." };
+  if (y !== null && y < 100) y += 2000;
+  if (m < 1 || m > 12 || d < 1 || d > 31) return { error: "That date does not exist." };
+  if (y === null) { y = today.y; if (toUtc(y, m, d, 23, 59, zone) < now) y += 1; }
+  const back = new Date(Date.UTC(y, m - 1, d));
+  if (back.getUTCDate() !== d) return { error: "That date does not exist." };
+  return { ts: toUtc(y, m, d, h ?? 0, mi, zone), timed: h !== null };
+}
+
+function pickerData(ch, run, day, h, m, note = "") {
+  const clocks = clocksOf(ch), c0 = clocks[0], now = Date.now() / 1000, today = wall(now, c0.zone);
+  const id = (f, dd = day, hh = h, mm = m) => `sp|${f}|${run}|${dd}|${hh}|${mm}`;
+  const days = [];
+  for (let k = 0; k < PICK_DAYS; k++) { const w = wall(toUtc(today.y, today.m, today.d, 12, 0, c0.zone) + k * 86400, c0.zone);
+    days.push({ value: iso(w), label: `${k === 0 ? "Today · " : k === 1 ? "Tomorrow · " : ""}${dayOf(w)}${w.y !== today.y ? " " + w.y : ""}` }); }
+  if (day && !days.some((o) => o.value === day)) { const [y, mo, d] = day.split("-").map(Number), w = wall(toUtc(y, mo, d, 12, 0, c0.zone), c0.zone);
+    days.unshift({ value: day, label: `${dayOf(w)} ${w.y}` }); }
+  days.push({ value: "other", label: "✍️ Another date (type it)…", description: "Any day up to 365 days ahead" });
+  const [y, mo, d] = (day || iso(today)).split("-").map(Number);
+  const hours = Array.from({ length: 24 }, (_, hh) => { const ts = toUtc(y, mo, d, hh, 0, c0.zone);
+    return { value: String(hh), label: clocks.map((c) => `${hm(wall(ts, c.zone))} ${c.label}`).join(" · ") }; });
+  const mins = ["0", "15", "30", "45"]; if (m !== "" && !mins.includes(String(m))) mins.push(String(m));
+  const sel = (f, placeholder, options, cur) => ({ type: 1, components: [{ type: 3, custom_id: id(f), placeholder,
+    options: options.map((o) => ({ ...o, default: cur !== "" && String(cur) === o.value })) }] });
+  const done = day && h !== "" && m !== "";
+  const ts = done ? toUtc(y, mo, d, +h, +m, c0.zone) : 0, ok = done && ts >= now + MIN_AHEAD && ts <= now + MAX_AHEAD;
+  const why = done && !ok ? (ts < now + MIN_AHEAD ? "⚠️ That time has passed or is less than 10 minutes away." : "⚠️ That is more than 365 days away.") : "";
+  return { flags: EPHEMERAL, allowed_mentions: { parse: [] },
+    content: [`🗓️ **Pick a time** - day, hour and minutes on the **${c0.label}** clock${clocks.length > 1 ? ` (${clocks.slice(1).map((c) => c.label).join(", ")} shown alongside)` : ""}.`,
+      done ? `**${whenLabel(ts, clocks)}**` : "", why, note].filter(Boolean).join("\n"),
+    components: [sel("d", "Day", days, day), sel("h", "Hour", hours, h),
+      sel("m", "Minutes", mins.map((x) => ({ value: x, label: `:${pad(x)}` })), m),
+      { type: 1, components: [{ type: 2, style: 3, label: "✅ Book this time", custom_id: ok ? `schok|${run}|${ts}` : `schok|${run}|0`, disabled: !ok }] }] };
+}
+const typeModal = (run, h, m, label) => json({ type: MODAL, data: { custom_id: `spt|${run}|${h}|${m}`, title: "Type the date and time",
+  components: [{ type: 1, components: [{ type: 4, custom_id: "text", style: 1, required: true, max_length: 60,
+    label: `Date and time (${label} time)`.slice(0, 45), placeholder: "e.g. 14 Mar 2027 20:30 · 14/03/2027 8:30 pm · 2 Jan 9am PK" }] }] } });
+
+async function onPicker(i, env, ctx, ch) {
+  const [, field, run, day0, h0, m0] = i.data.custom_id.split("|");
+  const v = String(i.data.values?.[0] ?? "");
+  let day = day0, h = h0, m = m0;
+  if (field === "d") { if (v === "other") return typeModal(run, h, m, clocksOf(ch)[0].label); day = v; }
+  if (field === "h") h = v;
+  if (field === "m") m = v;
+  return json({ type: UPDATE, data: pickerData(ch, run, day, h, m) });
+}
+
 async function onButton(i, env, ctx) {
   const ch = channelOf(i);
   if (ch.live === false) return notLive(ch);
@@ -156,7 +290,29 @@ async function onButton(i, env, ctx) {
   const media = (env, rid, f) => `${env.MEDIA_BASE}/reels/${ch.storage}${rid}/${f}`;
   const [action, rid, arg, extra] = i.data.custom_id.split("|");
   const who = i.member?.user?.username || i.user?.username || "someone";
+  if (action === "sp") return onPicker(i, env, ctx, ch);
   switch (action) {
+    case "sched":  // 🗓️ Pick a time / ↔️ Move: the private picker
+      if (!/^\d{1,20}$/.test(rid)) return reply("Unknown reel.");
+      return json({ type: MSG, data: pickerData(ch, rid, "", "", "") });
+    case "schok": {
+      const ts = Number(arg), now = Date.now() / 1000;
+      if (!/^\d{1,20}$/.test(rid) || !(ts >= now + MIN_AHEAD) || ts > now + MAX_AHEAD) return json({ type: UPDATE, data: pickerData(ch, rid, "", "", "", "⚠️ That time is no longer possible - pick again.") });
+      ctx.waitUntil(dispatch(env, "publish.yml", { run_id: rid, when: `at:${ts}`, channel: ch.id }));
+      return json({ type: UPDATE, data: { content: `🗓️ **${who}** booked this reel for **${whenLabel(ts, clocksOf(ch))}**. The confirmation (with ↔️ Move and ❌ Cancel) lands in the channel in about a minute.`, components: [] } });
+    }
+    case "unsched":
+      if (!/^\d{1,20}$/.test(rid)) return reply("Unknown reel.");
+      ctx.waitUntil(dispatch(env, "publish.yml", { run_id: rid, when: "cancel", channel: ch.id }));
+      return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n❌ **${who}** took this reel off the schedule - nothing will be posted.`.slice(0, 2000), components: [] } });
+    case "schpick": {  // /scheduled: one booked reel chosen from the list
+      const run = String(i.data.values?.[0] || "");
+      if (!/^\d{1,20}$/.test(run)) return reply("Unknown reel.");
+      const q = await queueOf(env, ch), item = q.find((x) => String(x.run) === run);
+      if (!item) return reply("That reel is not booked any more.");
+      return json({ type: MSG, data: { flags: EPHEMERAL, allowed_mentions: { parse: [] }, content: `🗓️ **${item.title || `reel ${run}`}**\nGoes out ${bookedWhen(item, ch)}.`,
+        components: [{ type: 1, components: [{ type: 2, style: 1, label: "↔️ Move", custom_id: `sched|${run}` }, { type: 2, style: 4, label: "❌ Cancel", custom_id: `unsched|${run}` }] }] } });
+    }
     case "pick":
       ctx.waitUntil(run(env, { mode: "script", scout_url: media(env, rid, "scout.json"), pick: String(arg) }));
       return stamp(`✅ **${who}** picked topic ${Number(arg) + 1}. Writing + fact-checking the script…`);
@@ -252,6 +408,13 @@ async function onModal(i, env, ctx) {
   const [action, rid, arg] = i.data.custom_id.split("|");
   const who = i.member?.user?.username || i.user?.username || "someone";
   const raw = String(i.data.components?.[0]?.components?.[0]?.value || "");
+  if (action === "spt") {  // 🗓️ typed date (and maybe time) -> back to the picker with it filled in
+    const clocks = clocksOf(ch), got = parseTyped(raw, clocks);
+    if (got.error) return json({ type: UPDATE, data: pickerData(ch, rid, "", arg, i.data.custom_id.split("|")[3] || "", `⚠️ ${got.error}`) });
+    const w = wall(got.ts, clocks[0].zone);
+    const [, , h0, m0] = i.data.custom_id.split("|");
+    return json({ type: UPDATE, data: pickerData(ch, rid, iso(w), got.timed ? String(w.h) : h0, got.timed ? String(w.mi) : m0) });
+  }
   if (action === "editm") {  // exact words: one line, nothing else rewritten
     const narration = raw.replace(/\s+/g, " ").trim().slice(0, 4000);
     if (narration.length < 20) return reply("That script is empty - nothing changed.");

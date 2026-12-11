@@ -1138,3 +1138,23 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     series' reels from Kublai on (Croesus was already posted). Reel 3: Stockholms Banco 1661 (Palmstruch, Europe's
     first banknotes, collapse, the Riksbank), lesson "a note is a promise: ask who stands behind it"; the script is
     written only after checking whether a likeness of Palmstruch survives.
+
+210. **Publish at any time, up to a year ahead** (owner, 2026-12-11: "a simple scheduler next to Publish now: any time of
+    day, any day up to 365 days ahead"). Owner picked from three designs (quiz): **picker + type a date**, and the
+    **GitHub timer** over a Cloudflare one-minute timer (told that GitHub runs are often 5-20 minutes late, sometimes
+    more, and now and then skipped). Built:
+    - Discord: **🗓️ Pick a time** on every video card opens a private panel - Day (today + 22 days, "✍️ Another date"
+      opens a box: `14 Mar 2027 20:30`, `14/03/2027 8:30 pm`, `fri 8pm`, `tomorrow 9pm`, a clock word such as PK or
+      Dubai switches the clock), Hour (all 24, both clocks on every line), Minutes (:00/:15/:30/:45, any minute when
+      typed) - then **✅ Book this time**. 10 minutes to 365 days ahead. Clocks per channel in `profile.json` → `clocks`
+      (Shortlist: Dubai then PK; AI: PK then New York); the first clock is the one the picker uses.
+    - The confirmation and a **day-before note** (reels booked more than a day ahead) carry **↔️ Move** / **❌ Cancel**;
+      `/scheduled` lists everything booked, soonest first, and opens Move / Cancel for one.
+    - Desk (Studio): **Pick a time** on the video card (day, time, Dubai or Pakistan clock), Move / Cancel on the
+      Scheduled card. Same queue.
+    - Queue items get `at` (UTC seconds) next to the old `slot`; `publish.py --when at:<s>`, `--tick`, `--due at`.
+      `.github/workflows/publish-timer.yml` runs every 5 minutes, stops in seconds when nothing is due (stdlib check
+      `pipeline/schedule.py busy`), takes reels due in the next 5 minutes (a post goes out at most 5 minutes early)
+      and claims each one for 30 minutes so a slow upload is never posted twice. Slot buttons and `scheduler.yml` unchanged.
+    - Known limit: a reel booked many months ahead fails if a publishing key has expired by then (Meta tokens can);
+      the day-before note is the moment to check.

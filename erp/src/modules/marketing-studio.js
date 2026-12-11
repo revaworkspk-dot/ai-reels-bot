@@ -26,6 +26,12 @@ CREATE INDEX IF NOT EXISTS mkt_reel_cards_thread ON mkt_reel_cards (channel, thr
 
 /** A script run for the team's own subject (Create > Reel): mode script with a topic and nothing to pick, revise or reuse. */
 const fromBrief = (inputs) => inputs.mode === "script" && !!String(inputs.topic || "").trim() && !inputs.scout_url && !inputs.script_url && !inputs.revise_url && !inputs.resume_run_id;
+/** "Sat 14 Mar 2027, 8:30 PM Dubai / 9:30 PM PK" (both clocks are fixed: Dubai UTC+4, Pakistan UTC+5, no summer time). */
+export function atLabel(ts) {
+  const at = (h) => new Date((ts + h * 3600) * 1000), t = (d) => `${d.getUTCHours() % 12 || 12}${d.getUTCMinutes() ? ":" + String(d.getUTCMinutes()).padStart(2, "0") : ""} ${d.getUTCHours() < 12 ? "AM" : "PM"}`;
+  const dxb = at(4), pk = at(5), day = (d) => `${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()]} ${d.getUTCDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]}`;
+  return `${day(dxb)} ${dxb.getUTCFullYear()}, ${t(dxb)} Dubai / ${t(pk)} PK${day(pk) !== day(dxb) ? ` (${day(pk)})` : ""}`;
+}
 /** mkt_reels.brief (decision 169): the subject the team typed in Create, when the reel started from it. */
 export const STUDIO_COLUMNS = { mkt_reels: { brief: "TEXT" } };
 
@@ -57,6 +63,8 @@ export function take(kit, body, conf) {
     if (before) continue; // the same batch sent twice
     if (SUPERSEDES.includes(stage) || (stage === "storyboard" && data.kind === "post"))
       kit.sql.run("UPDATE mkt_reel_cards SET state = 'done', updated_at = ? WHERE channel = ? AND thread = ? AND state = 'open' AND stage NOT IN ('caption', 'published', 'scheduled')", now, channel, thread);
+    if (["scheduled", "published"].includes(stage)) // decision 210: only the newest booking keeps Move / Cancel
+      kit.sql.run("UPDATE mkt_reel_cards SET state = 'done', updated_at = ? WHERE channel = ? AND thread = ? AND state = 'open' AND stage = 'scheduled'", now, channel, thread);
     kit.sql.run("INSERT INTO mkt_reel_cards (entity, channel, thread, run_id, stage, seq, title, base, data, inputs, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
       entity, channel, thread, run, stage, seq, title, base, json, stage === "error" ? JSON.stringify({ workflow: clip(body.workflow, 80), inputs }) : null, now, now);
     n++;
@@ -169,11 +177,19 @@ export function plan(kit, card, action, args, channel) {
     case "render": want(["storyboard"]); return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: "render" }), label: "Render the video", close: true };
     case "cover": { want(["reel"]); const c = String(args.c || ""); if (!(d.covers || []).includes(c)) kit.fail(400, "Choose one of the covers");
       return { workflow: "set-cover.yml", inputs: { run_id: rid, choice: c, channel }, label: `Cover ${c.toUpperCase()} chosen`, mark: `cover:${c}` }; }
-    case "publish": { want(["reel", "published"]); const run = card.stage === "published" ? String(runOf(d.reel) || "") : rid, when = String(args.when || "now");
+    case "publish": { want(["reel", "published", "scheduled"]); const run = card.stage === "reel" ? rid : String(runOf(d.reel) || ""), when = String(args.when || "now");
       if (!/^\d{1,20}$/.test(run)) kit.fail(400, "No reel to publish");
+      const exact = /^at:\d{9,11}$/.test(when); // decision 210: an exact time, UTC seconds, 10 minutes to 365 days ahead
+      if (exact) { const ts = +when.slice(3), now = Date.parse(kit.now()) / 1000 || Date.now() / 1000;
+        if (ts < now + 600) kit.fail(400, "Choose a time at least 10 minutes from now");
+        if (ts > now + 365 * 86400) kit.fail(400, "Choose a time within the next 365 days");
+        return { workflow: "publish.yml", inputs: { run_id: run, when, channel }, label: `Book for ${atLabel(ts)}`, close: card.stage !== "reel" }; }
       const slots = card.stage === "reel" ? d.slots : (kit.parse(kit.sql.all("SELECT data FROM mkt_reel_cards WHERE run_id = ? AND stage = 'reel'", run)[0]?.data, {}) || {}).slots;
       if (when !== "now" && !Object.keys(slots || {}).includes(when)) kit.fail(400, "Choose now or one of the posting slots");
-      return { workflow: "publish.yml", inputs: { run_id: run, when, channel }, label: when === "now" ? "Publish now" : `Publish at the ${when.replace(/_/g, " ")} slot`, close: card.stage === "published" }; }
+      return { workflow: "publish.yml", inputs: { run_id: run, when, channel }, label: when === "now" ? "Publish now" : `Publish at the ${when.replace(/_/g, " ")} slot`, close: card.stage !== "reel" }; }
+    case "unschedule": { want(["scheduled"]); const run = String(runOf(d.reel) || "");
+      if (!/^\d{1,20}$/.test(run) || d.cancelled) kit.fail(400, "Nothing booked to cancel");
+      return { workflow: "publish.yml", inputs: { run_id: run, when: "cancel", channel }, label: "Taken off the schedule", close: true }; }
     case "redo": want(["reel"]); return { ...mk({ mode: "full", script_url: media("script.json"), voice_run: rid }), label: "New pictures (same voice and music)", note: "Uses image credits.", close: true };
     case "kill": want(["reel", "voice", "script", "storyboard"]); return { local: true, label: "Killed", kill: true, close: true };
     case "retry": { want(["error"]); const saved = kit.parse(card.inputs, {}) || {}, inputs = saved.inputs || {};
@@ -187,7 +203,7 @@ export function plan(kit, card, action, args, channel) {
 /** Do it: queue the bot run (or the Desk-only mark) and write it on the card. Returns what happened. */
 export function perform(kit, cardId, action, args) {
   const card = kit.sql.all(`SELECT * FROM mkt_reel_cards WHERE id = ? AND entity IN (${marks(kit.mine)})`, +cardId, ...kit.mine)[0] || kit.fail(404, "That card is gone");
-  if (card.state !== "open" && action !== "scout" && !["cover", "publish"].includes(action)) kit.fail(409, "This card has moved on: use the newest card of the reel");
+  if (card.state !== "open" && action !== "scout" && !["cover", "publish", "unschedule"].includes(action)) kit.fail(409, "This card has moved on: use the newest card of the reel");
   const p = plan(kit, card, action, args || {}, card.channel), now = kit.now();
   let outbox = null;
   if (!p.local) outbox = kit.outbox.add("github.dispatch", { entity: card.entity, title: `Reels bot: ${p.label}`, area: "marketing", ref_type: "reel-card", ref_id: card.id, payload: { workflow: p.workflow, inputs: p.inputs } });

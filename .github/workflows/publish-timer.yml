@@ -1,0 +1,78 @@
+name: Publish timer
+
+# Exact-time publishing (decision 210): reels booked with 🗓️ Pick a time (Discord) or Pick a time (Desk) go out here.
+# Runs every 5 minutes. GitHub starts scheduled runs late (often 5-20 minutes, sometimes more, now and then one is
+# skipped), so a run also takes reels due in the next 5 minutes (pipeline/schedule.py LOOKAHEAD): a post goes out at
+# most 5 minutes early, and late by however late GitHub is. Also sends the day-before note for reels booked far ahead.
+# Most runs find nothing and stop after a few seconds, before anything is installed. The posting slots stay in
+# scheduler.yml. Like scheduler.yml, this job holds the AI channel's keys and publishes its reels itself; for other
+# channels it claims what is due and starts "Publish reel" (which loads that channel's keys) with due=at.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-timer
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+env:
+  YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+  YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+  YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+  META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+  META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+  IG_USER_ID: ${{ secrets.IG_USER_ID }}
+  DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+  DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  R2_NO_STAMP: '1'
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anything due or to remind about?
+        id: busy
+        run: |
+          rows="$(python3 pipeline/schedule.py busy)"
+          echo "rows=$rows" >> "$GITHUB_OUTPUT"
+          echo "${rows:-nothing due}"
+      - uses: actions/setup-python@v5
+        if: steps.busy.outputs.rows != ''
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipeline/requirements.txt
+        if: steps.busy.outputs.rows != ''
+      - name: Publish what's due
+        if: steps.busy.outputs.rows != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROWS: ${{ steps.busy.outputs.rows }}
+        run: |
+          rc=0
+          for row in $ROWS; do
+            IFS=: read -r ch sfx <<< "$row"
+            export CHANNEL="$ch"
+            if [ -z "$sfx" ]; then   # this job's keys belong to this channel: publish here
+              python pipeline/publish.py --tick || rc=1
+              if [ -f work/topics.json ]; then
+                scripts/publish-to-r2.sh "$(python3 pipeline/profile.py env | sed -n 's/^R2_STATE=//p')" work/topics.json > /dev/null
+                rm -f work/topics.json
+              fi
+            else
+              n="$(python pipeline/publish.py --tick --no-publish | tail -n 1)" || { rc=1; continue; }
+              if [ "$n" != "0" ]; then
+                gh workflow run publish.yml -R "$GITHUB_REPOSITORY" -f channel="$ch" -f due=at
+              fi
+            fi
+          done
+          exit $rc

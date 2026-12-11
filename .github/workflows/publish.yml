@@ -1,16 +1,17 @@
 name: Publish reel
 
-# Called by Discord: 🚀 Publish (now) or 🗓️ schedule buttons (adds to the slot queue).
-# Also started by the Publish scheduler for channels other than the AI channel (`due` = slot to publish).
+# Called by Discord: 🚀 Publish (now), 🗓️ slot buttons (adds to the slot queue) or 🗓️ Pick a time (when=at:<UTC seconds>,
+# decision 210). Also started by the Publish scheduler / Publish timer for channels other than the AI channel
+# (`due` = slot to publish, or `at` = the exact-time reels the timer claimed).
 # Publishing keys per channel: the AI channel uses YT_REFRESH_TOKEN, META_PAGE_TOKEN, META_PAGE_ID, IG_USER_ID;
 # another channel uses the same names + its suffix from profile.json, e.g. META_PAGE_TOKEN_SHORTLIST.
 on:
   workflow_dispatch:
     inputs:
       run_id: {description: 'Reel run id', required: false, default: ''}
-      when: {description: 'now / one of the channel''s slots (us_prime / uk_evening / pk_evening) / cancel (run_id = reel or all)', required: false, default: 'now'}
+      when: {description: 'now / one of the channel''s slots (us_prime / uk_evening / pk_evening) / at:<UTC seconds> / cancel (run_id = reel or all)', required: false, default: 'now'}
       channel: {description: 'Channel profile', required: false, default: 'ai'}
-      due: {description: 'Scheduler: publish everything queued for this slot', required: false, default: ''}
+      due: {description: 'Scheduler: publish everything queued for this slot (at = exact-time reels due now)', required: false, default: ''}
 
 permissions:
   contents: read
@@ -59,6 +60,7 @@ jobs:
             python pipeline/publish.py --due "$DUE"
           else
             [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
+            [[ "$WHEN" =~ ^(now|[a-z_]+|at:[0-9]{9,11})$ ]] || { echo "bad when"; exit 1; }
             python pipeline/publish.py --run "$RUN" --when "$WHEN"
           fi
       - name: Tell Discord if the job itself broke (platform failures are already posted with ❌)

@@ -19,12 +19,13 @@ const keys = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign",
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const env = { DISCORD_PUBLIC_KEY: hex(await crypto.subtle.exportKey("raw", keys.publicKey)), GH_REPO: "o/r", GH_DISPATCH_TOKEN: "t", MEDIA_BASE: "https://m" };
 
-let calls = [];
+let calls = [], queue = [];
 globalThis.fetch = async (url, init = {}) => {
   calls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : null });
   if (String(url).includes("topics.json")) return new Response(JSON.stringify({ topics: [{ id: 142, title: "T", status: "suggested", scout_run: "55", idx: 2 }] }));
   if (String(url).includes("last_reel.json")) return new Response(JSON.stringify({ run_id: "777", title: "Reel T" }));
   if (String(url).includes("script.json")) return new Response(JSON.stringify({ narration: "[curious] Old words here for the test script." }));
+  if (String(url).includes("publish_queue.json")) return new Response(JSON.stringify(queue));
   if (String(url).includes("inputs.json")) return new Response(JSON.stringify({ mode: "voice", channel: "ai", topic: "", script_url: "u" }));
   return new Response("{}", { status: 200 });
 };
@@ -151,5 +152,83 @@ const worker2 = (await import(file.replace("index.mjs", "index2.mjs"))).default;
   await Promise.all(pending);
   assert.match((await res.json()).data.content, /not switched on yet/);
   assert.equal(calls.length, 0);
+}
+// --- 🗓️ Pick a time (decision 210): picker panel, typed dates, booking, move/cancel, /scheduled
+{
+  const W = await import(file), SL = "1576571926720159924";
+  const DXB = map.channels.shortlist.clocks;
+  assert.equal(DXB[0].label, "Dubai");
+  assert.equal(W.whenLabel(1773505800, DXB), "Sat 14 Mar 2026, 8:30 PM Dubai · 9:30 PM PK");
+  assert.equal(W.toUtc(2026, 3, 14, 20, 30, "Asia/Dubai"), 1773505800);
+  assert.equal(W.toUtc(2026, 7, 4, 20, 0, "America/New_York"), Date.UTC(2026, 6, 5, 0, 0) / 1000, "summer time handled");
+  const now = Date.UTC(2026, 11, 11, 10, 0) / 1000;  // Fri 11 Dec 2026, 2 PM Dubai
+  const at = (y, m, d, h, mi, z = "Asia/Dubai") => W.toUtc(y, m, d, h, mi, z);
+  for (const [text, want] of [["14 Mar 2027 20:30", at(2027, 3, 14, 20, 30)], ["14/03/2027 8:30 pm", at(2027, 3, 14, 20, 30)],
+    ["2027-03-14 20:30", at(2027, 3, 14, 20, 30)], ["14 Mar 8pm", at(2027, 3, 14, 20, 0)], ["march 14, 2027 9am PK", at(2027, 3, 14, 9, 0, "Asia/Karachi")],
+    ["tomorrow 9pm", at(2026, 12, 12, 21, 0)], ["25 dec", at(2026, 12, 25, 0, 0)], ["fri 8pm", at(2026, 12, 11, 20, 0)], ["fri 11am", at(2026, 12, 18, 11, 0)],
+    ["2 jan 9:15 pakistan", at(2027, 1, 2, 9, 15, "Asia/Karachi")]]) {
+    assert.equal(W.parseTyped(text, DXB, now).ts, want, text);
+  }
+  assert.ok(W.parseTyped("31 feb 2027 9pm", DXB, now).error && W.parseTyped("whenever", DXB, now).error);
+  assert.equal(W.parseTyped("14 Mar 2027", DXB, now).timed, false);
+
+  // the reel card button opens a private picker; selects keep the picks in their custom_ids
+  r = await send(btn("sched|888", SL));
+  let d = r.json.data;
+  assert.equal(r.json.type, 4); assert.equal(d.flags, 64);
+  assert.equal(d.components.length, 4);
+  const opts = (n) => d.components[n].components[0].options;
+  assert.ok(opts(0).length <= 25 && opts(0).at(-1).value === "other" && opts(0)[0].label.startsWith("Today"));
+  assert.equal(opts(1).length, 24); assert.match(opts(1)[20].label, /^8 PM Dubai · 9 PM PK$/);
+  assert.equal(d.components[3].components[0].disabled, true);
+  for (const c of d.components.flat()) for (const x of c.components) assert.ok(x.custom_id.length <= 100);
+  const pickDay = opts(0)[3].value;
+  const sel = (custom_id, v) => ({ type: 3, channel_id: SL, member: { user: { username: "fahad" } }, data: { custom_id, values: [v] } });
+  r = await send(sel(d.components[0].components[0].custom_id, pickDay)); d = r.json.data;
+  r = await send(sel(d.components[1].components[0].custom_id, "20")); d = r.json.data;
+  r = await send(sel(d.components[2].components[0].custom_id, "30")); d = r.json.data;
+  assert.equal(r.json.type, 7);
+  const book = d.components[3].components[0];
+  assert.equal(book.disabled, false);
+  const [y, mo, dd] = pickDay.split("-").map(Number), ts = W.toUtc(y, mo, dd, 20, 30, "Asia/Dubai");
+  assert.equal(book.custom_id, `schok|888|${ts}`);
+  assert.match(d.content, /8:30 PM Dubai · 9:30 PM PK/);
+  assert.equal(opts(0).find((o) => o.default).value, pickDay);
+  r = await send(btn(book.custom_id, SL));
+  assert.deepEqual(dispatched(r)[0].inputs, { run_id: "888", when: `at:${ts}`, channel: "shortlist" });
+  assert.equal(r.json.type, 7); assert.match(r.json.data.content, /booked this reel/);
+  // a stale or forged time is refused
+  r = await send(btn("schok|888|1000", SL));
+  assert.equal(dispatched(r).length, 0); assert.match(r.json.data.content, /no longer possible/);
+  // "Another date" opens the typing box; the typed date fills the picker (time kept when none typed)
+  r = await send(sel("sp|d|888||20|30", "other"));
+  assert.equal(r.json.type, 9); assert.equal(r.json.data.custom_id, "spt|888|20|30");
+  assert.ok(r.json.data.components[0].components[0].label.length <= 45);
+  const typed = (v) => ({ type: 5, channel_id: SL, member: { user: { username: "fahad" } }, data: { custom_id: "spt|888|20|30", components: [{ type: 1, components: [{ custom_id: "text", value: v }] }] } });
+  const far = new Date(Date.now() + 200 * 86400e3), [fy, fm, fd] = [far.getUTCFullYear(), far.getUTCMonth() + 1, far.getUTCDate()];
+  const farText = `${fd}/${String(fm).padStart(2, "0")}/${fy}`, farIso = `${fy}-${String(fm).padStart(2, "0")}-${String(fd).padStart(2, "0")}`;
+  r = await send(typed(farText)); d = r.json.data;
+  assert.equal(r.json.type, 7); assert.equal(opts(0).find((o) => o.default).value, farIso);
+  assert.equal(d.components[3].components[0].custom_id, `schok|888|${W.toUtc(fy, fm, fd, 20, 30, "Asia/Dubai")}`);
+  r = await send(typed(`${farText} 9:45 pm PK`)); d = r.json.data;
+  assert.equal(d.components[3].components[0].custom_id, `schok|888|${W.toUtc(fy, fm, fd, 21, 45, "Asia/Karachi")}`);
+  r = await send(typed(`3 Jun ${fy + 2}`));
+  assert.match(r.json.data.content, /more than 365 days/); assert.equal(r.json.data.components[3].components[0].disabled, true);
+  r = await send(typed("soon-ish"));
+  assert.match(r.json.data.content, /couldn't find a date/);
+
+  // cancel + /scheduled
+  r = await send({ ...btn("unsched|888", SL), message: { content: "🗓️ Scheduled: Golden visa" } });
+  assert.deepEqual(dispatched(r)[0].inputs, { run_id: "888", when: "cancel", channel: "shortlist" });
+  assert.equal(r.json.data.components.length, 0);
+  queue = [];
+  r = await send(cmd("scheduled", [], SL));
+  assert.match(r.json.data.content, /Nothing is scheduled/);
+  queue = [{ run: "1", slot: "uae_lunch" }, { run: "2", at: 1893456000, title: "Golden visa" }];
+  r = await send(cmd("scheduled", [], SL));
+  assert.match(r.json.data.content, /1\. \*\*Golden visa\*\* - .*Dubai · .*PK\n2\. \*\*reel 1\*\* - at the next UAE lunch slot/);
+  r = await send(sel("schpick", "2"));
+  assert.deepEqual(r.json.data.components[0].components.map((b) => b.custom_id), ["sched|2", "unsched|2"]);
+  queue = [];
 }
 console.log("worker ok");

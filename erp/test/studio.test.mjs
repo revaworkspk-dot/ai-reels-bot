@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { world } from "./helper.mjs";
 import { handleHook } from "../src/core.js";
 import { verifyGithubToken, _resetKeys } from "../src/oidc.js";
+import { atLabel } from "../src/modules/marketing-studio.js";
 
 const B = "https://media.reva-works.com/reels/shortlist/";
 const setup = () => { const w = world(); const hook = (body) => handleHook(w.sql, "reels", body, w.opts).data;
@@ -72,6 +73,24 @@ test("cards from the bot become one reel per topic, and each button starts the s
   assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: reel.id, action: "publish", args: { when: "us_prime" } }), /posting slots/);
   call(owner, "POST", "marketing-studio", { card_id: reel.id, action: "publish", args: { when: "uae_evening" } });
   assert.deepEqual(outbox(), { workflow: "publish.yml", inputs: { run_id: "106", when: "uae_evening", channel: "shortlist" }, status: "queued" });
+  // decision 210: an exact time, 10 minutes to 365 days ahead; a scheduled card can be moved or cancelled
+  const soon = Math.round(Date.now() / 1000) + 86400;
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: reel.id, action: "publish", args: { when: `at:${soon - 86400}` } }), /10 minutes/);
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: reel.id, action: "publish", args: { when: `at:${soon + 366 * 86400}` } }), /365 days/);
+  call(owner, "POST", "marketing-studio", { card_id: reel.id, action: "publish", args: { when: `at:${soon}` } });
+  assert.deepEqual(outbox(), { workflow: "publish.yml", inputs: { run_id: "106", when: `at:${soon}`, channel: "shortlist" }, status: "queued" });
+  hook({ channel: "shortlist", run_id: "901", inputs: { run_id: "106", when: `at:${soon}` }, events: [ev("scheduled", 901, { reel: "106", title: "Golden visa", publish_at: soon, at_label: "Sat 12 Dec 2026, 2 PM Dubai · 3 PM PK" })] });
+  const booked = call(owner, "GET", `marketing-studio/${reelId}`).cards.find((c) => c.stage === "scheduled");
+  assert.equal(booked.data.at_label, "Sat 12 Dec 2026, 2 PM Dubai · 3 PM PK");
+  call(owner, "POST", "marketing-studio", { card_id: booked.id, action: "publish", args: { when: `at:${soon + 3600}` } });
+  assert.deepEqual(outbox().inputs, { run_id: "106", when: `at:${soon + 3600}`, channel: "shortlist" });
+  hook({ channel: "shortlist", run_id: "902", inputs: { run_id: "106", when: "cancel" }, events: [ev("scheduled", 902, { reel: "106", title: "Golden visa", cancelled: true })] });
+  const sched = call(owner, "GET", `marketing-studio/${reelId}`).cards.filter((c) => c.stage === "scheduled");
+  assert.deepEqual(sched.map((c) => c.state), ["done", "open"]);
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: sched[1].id, action: "unschedule" }), /Nothing booked/);
+  call(owner, "POST", "marketing-studio", { card_id: booked.id, action: "unschedule" });
+  assert.deepEqual(outbox().inputs, { run_id: "106", when: "cancel", channel: "shortlist" });
+  assert.match(atLabel(1773505800), /^Sat 14 Mar 2026, 8:30 PM Dubai \/ 9:30 PM PK$/);
   hook({ channel: "shortlist", run_id: "900", inputs: { run_id: "106", when: "now" }, events: [ev("published", 900, { reel: "106", results: [{ platform: "Instagram Reels", url: "https://instagram.com/p/x" }] })] });
   r = call(owner, "GET", `marketing-studio/${reelId}`);
   assert.equal(r.reel.status, "published"); assert.equal(r.reel.stage, "reel"); assert.equal(r.cards.at(-1).stage, "published");

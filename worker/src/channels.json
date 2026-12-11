@@ -16,6 +16,16 @@
         "dark_side",
         "explainer",
         "conspiracy"
+      ],
+      "clocks": [
+        {
+          "zone": "Asia/Karachi",
+          "label": "PK"
+        },
+        {
+          "zone": "America/New_York",
+          "label": "New York"
+        }
       ]
     },
     "shortlist": {
@@ -35,7 +45,17 @@
         "personal_family",
         "culture_facts"
       ],
-      "storyboard": true
+      "storyboard": true,
+      "clocks": [
+        {
+          "zone": "Asia/Dubai",
+          "label": "Dubai"
+        },
+        {
+          "zone": "Asia/Karachi",
+          "label": "PK"
+        }
+      ]
     }
   }
 }

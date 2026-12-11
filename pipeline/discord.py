@@ -179,6 +179,7 @@ def reel(title: str, video_url: str, duration: float, credits: int, location: di
     post(content=f"🎬 **{title}**\n{video_url}\n`{duration:.0f}s · {credits:,} ElevenLabs credits`{loc}", embeds=embeds,
          buttons=btns + [_btn("🚀 Publish now", f"publish|{rid}|now", 3)]
          + [_btn(s.get("button") or f"🗓️ {s['label']}", f"publish|{rid}|{name}") for name, s in (PROFILE.get("slots") or {}).items()]
+         + [_btn("🗓️ Pick a time", f"sched|{rid}")]
          + [_btn("🎨 Redo visuals", f"redo|{rid}"), _btn("❌ Kill", f"kill|{rid}", 4)], files=files)
 
 

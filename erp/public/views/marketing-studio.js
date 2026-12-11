@@ -115,6 +115,19 @@ async function waShare(src, caption) {
 }
 const waBtn = (src, caption) => src && btn("Share to WhatsApp Status", () => waShare(src, caption), "ghost");
 
+/** Pick a time (decision 210): any day up to 365 days ahead, any time, in Dubai or Pakistan time (both fixed: UTC+4 / UTC+5). */
+const pickTime = (c, text = "Pick a time") => writer() && btn(text, () => {
+  const off = { dubai: 4, pk: 5 }, today = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10), last = new Date(Date.now() + 365 * 86400e3 + 4 * 3600e3).toISOString().slice(0, 10);
+  const dlgFields = [{ key: "day", label: "Day", type: "date", value: today, required: true, hint: `Up to 365 days ahead (until ${last}).` },
+    { key: "time", label: "Time", type: "time", value: "20:00", required: true },
+    { key: "clock", label: "Clock", options: [{ value: "dubai", label: "Dubai time" }, { value: "pk", label: "Pakistan time (1 hour ahead of Dubai)" }], value: "dubai" }];
+  ask(text === "Move" ? "Move to another time" : "Publish at a time you choose", dlgFields, async (v) => {
+    const [y, m, dd] = String(v.day).split("-").map(Number), [h, mi] = String(v.time).split(":").map(Number);
+    if (!y || !(h >= 0) || !(mi >= 0)) throw new Error("Choose a day and a time.");
+    const ts = Math.round(Date.UTC(y, m - 1, dd, h - off[v.clock], mi) / 1000);
+    await press(c.id, "publish", { when: `at:${ts}` });
+  }, { save: "Book this time" });
+}, "ghost small");
 function reelCard(c, reel) {
   const d = c.data, src = file(c.base, d.video), live = reel.status !== "killed";
   const toCalendar = async () => { try { const cap = (reel._caption || "");
@@ -125,7 +138,7 @@ function reelCard(c, reel) {
     (d.qa || []).length > 0 && section("Check before publishing", ...d.qa.map((q) => $("p", { textContent: clean(q) }))),
     (d.covers || []).length > 0 && $("div", { className: "mk-covers" }, ...d.covers.map((k) => $("figure", { className: "mk-shot" }, file(c.base, `cover-${k}.png`) && $("img", { src: file(c.base, `cover-${k}.png`), alt: `Cover ${k.toUpperCase()}`, loading: "lazy" }),
       $("figcaption", {}, $("b", { textContent: `Cover ${k.toUpperCase()}` }), live && b(`Use cover ${k.toUpperCase()}`, c, "cover", { c: k })))) ),
-    live && $("div", { className: "a" }, b("Publish now", c, "publish", { when: "now" }, "gold"), ...Object.entries(d.slots || {}).map(([k, l]) => b(`Publish: ${clean(l)}`, c, "publish", { when: k })),
+    live && $("div", { className: "a" }, b("Publish now", c, "publish", { when: "now" }, "gold"), ...Object.entries(d.slots || {}).map(([k, l]) => b(`Publish: ${clean(l)}`, c, "publish", { when: k })), pickTime(c),
       c.state === "open" && b("New pictures", c, "redo"), writer() && btn("Put on the calendar", toCalendar, "ghost small"), src && waBtn(src, reel._caption), c.state === "open" && b("Stop this reel", c, "kill", {}, "no small")),
     live && note("Publishing posts the reel to the accounts the bot is connected to (Instagram, Facebook, YouTube). New pictures keep the voice and music and use image credits.")];
 }
@@ -140,7 +153,9 @@ function cardBody(c, reel) {
   if (c.stage === "published") { const failed = (d.results || []).some((r) => r.error);
     return [list(d.results || [], (r) => row(r.platform, [r.url ? $("a", { href: r.url, target: "_blank", rel: "noopener", textContent: r.url }) : r.skipped ? `Not posted: ${r.skipped}` : tag(`Failed: ${clean(r.error)}`, "late"), r.earlier ? "posted earlier" : ""]), "No results."),
       failed && $("div", { className: "a" }, b("Try again (failed ones only)", c, "publish", { when: "now" }, "gold"))]; }
-  if (c.stage === "scheduled") return [note(`Goes out at the next ${clean(d.slot_label || d.slot)} slot.`)];
+  if (c.stage === "scheduled") return d.cancelled ? [note("Taken off the schedule. Nothing was posted.")]
+    : [note(d.at_label ? `Goes out ${clean(d.at_label)}.` : `Goes out at the next ${clean(d.slot_label || d.slot)} slot.`),
+      c.state === "open" && $("div", { className: "a" }, pickTime(c, "Move"), b("Cancel", c, "unschedule", {}, "no small"))];
   return [];
 }
 const TITLE = { script: "Script", voice: "Voice preview", storyboard: "Pictures", reel: "The video", caption: "Caption", error: "Something failed", published: "Publishing", scheduled: "Scheduled" };

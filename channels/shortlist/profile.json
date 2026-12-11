@@ -7,6 +7,7 @@
   "discord_channel_id": "1576571926720159924",
   "discord_default": false,
   "daily_scout_utc": "47 4 * * *",
+  "clocks": [{"zone": "Asia/Dubai", "label": "Dubai"}, {"zone": "Asia/Karachi", "label": "PK"}],
   "slots": {
     "uae_lunch": {
       "cron": "28 8 * * *",

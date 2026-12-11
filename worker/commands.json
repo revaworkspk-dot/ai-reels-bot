@@ -413,5 +413,9 @@
         "description": "Optional: reel number from the video link (default: the latest reel in this channel)"
       }
     ]
+  },
+  {
+    "name": "scheduled",
+    "description": "See the reels booked to publish, and move or cancel one"
   }
 ]
