@@ -2167,6 +2167,86 @@
    "energy": "curious",
    "genre": "deep house",
    "secs": 45.3
+  },
+  {
+   "id": "85cb77b22119",
+   "kind": "image",
+   "path": "library/shared/image/85cb77b22119.png",
+   "text": "cinematic visual metaphor for:  Uzbekistan's IT Park: over 4,200 companies. | for:  Uzbekistan's IT Park: over 4,200 companies. | shows: Image split by horizontal seam; woman's body cut off, headless walkers below",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48996890799",
+   "used_in": [
+    "48996890799"
+   ]
+  },
+  {
+   "id": "1e23f838f574",
+   "kind": "image",
+   "path": "library/shared/image/1e23f838f574.png",
+   "text": "cinematic visual metaphor for: Kazakhstan's tech exports grew about eight times in six years. | for: Kazakhstan's tech exports grew about eight times in six years. | shows: Man photographing city with tripod camera; unrelated to tech exports growth",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48996890799",
+   "used_in": [
+    "48996890799"
+   ]
+  },
+  {
+   "id": "9ac28ae63be4",
+   "kind": "image",
+   "path": "library/shared/image/9ac28ae63be4.png",
+   "text": "cinematic visual metaphor for: In 2025, IT Park and Kazakhstan's Astana Hub signed a memorandum with DIFC. | for: In 2025, IT Park and Kazakhstan's Astana Hub signed a memorandum with DIFC. | shows: Four men meeting at table in glass lobby, \"DIFC GA\" sign",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48996890799",
+   "used_in": [
+    "48996890799"
+   ]
+  },
+  {
+   "id": "ac837e538613",
+   "kind": "image",
+   "path": "library/shared/image/ac837e538613.png",
+   "text": "Wide shot of a young Uzbek software developer in his late twenties, short dark hair, plain grey sweater, seen from behind as he stands at a floor-to-ceiling window of a modern open-plan tech office in Tashkent, one hand resting on the back of an empty desk chair. Beyond the glass, the glass-and-steel towers of today's Tashkent business district rise over tree-lined avenues under a clear sky. Rows of tidy desks with closed laptops and dark monitors recede to the right. Vertical frame, the figure small in the left of the upper two thirds, pale polished floor filling the calm lower third. Bright late-morning daylight pouring through the window, soft shadows. 35mm lens, deep focus, true-to-life restrained colour, fine detail in glass and fabric. | for: Those tax perks belong to the resident company at home. | shows: Man from behind at office window overlooking city towers, empty desks",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48996890799",
+   "used_in": [
+    "48996890799"
+   ]
+  },
+  {
+   "id": "3b4558969189",
+   "kind": "image",
+   "path": "library/shared/image/3b4558969189.png",
+   "text": "Medium shot of one founder, a woman in her thirties with shoulder-length dark hair, wearing a cream blouse and a navy blazer, opening a slim silver laptop at a shared co-working desk: a long pale-oak table with a low divider, a single grey task chair and a small glass of water beside her. The laptop screen is turned away from the camera so only its plain metal lid is seen. She is in a bright co-working space in Dubai's financial district, with tall windows behind her showing office towers as a soft pale blur. Vertical frame, the woman and laptop in the upper middle, the empty oak tabletop filling the calm lower third. Clear morning daylight from the windows on the right, gentle shadows. 50mm lens, moderate shallow focus, true-to-life restrained colour, fine wood and fabric texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48996890799",
+   "used_in": [
+    "48996890799"
+   ]
+  },
+  {
+   "id": "521ec6d2e3cf",
+   "kind": "photo",
+   "path": "library/shared/photo/521ec6d2e3cf.jpg",
+   "text": "Dubai International Financial Centre Gate Avenue Dubai financial centre towers daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48996890799",
+   "used_in": [
+    "48996890799"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Emirates_Towers_in_Dubai_at_dawn.jpg"
   }
  ],
  "banned": [
