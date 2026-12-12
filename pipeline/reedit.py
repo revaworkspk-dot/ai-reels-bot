@@ -313,7 +313,7 @@ def keep_opening(edl: dict, script: dict) -> list[str]:
     if not shots or shots[0].get("type") not in ("image", "photo") or not shots[0].get("src"):
         return []
     b = _beat_of(shots[0], script)
-    if b.get("shot") != "hook":
+    if b.get("shot") != "hook" and not (b.get("headline") and script.get("beats") and b is script["beats"][0]):
         return []
     sh = shots[0]
     sh.update(type="hook", text=B.hook_text(b.get("headline") or b["text"], B.proper_names(script)), hideCaptions=True,

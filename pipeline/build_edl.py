@@ -322,6 +322,9 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
         end = duration if i == len(script["beats"]) - 1 else round(words[starts[i + 1]].start - 0.05, 3)
         a = assets.get(i) or {}
         kind = b["shot"]
+        if i == 0 and b.get("headline") and kind in ("photo", "image", "broll") and not str(a.get("src", "")).endswith(".mp4"):
+            kind = "hook"  # a first beat with a headline is the opening card, its picture behind the words (decision 214:
+            #                the Central Asia board planned beat 0 as a photo + headline and the headline never showed)
         shot: dict = {"start": start, "end": end}
         if kind in ("hook",):
             shot.update(type="hook", text=hook_text(b.get("headline") or b["text"], names), hideCaptions=True,
