@@ -2097,6 +2097,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/4/43/Haussmannian_apartment_building_in_Paris_(33619363893).jpg"
+  },
+  {
+   "id": "ecff46e73038",
+   "kind": "music",
+   "path": "library/shared/music/ecff46e73038.mp3",
+   "text": "curious lo-fi electronic | Foundation or holding company: two ways a UAE family can hold a home in Europe",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48988438715",
+   "used_in": [
+    "48988438715"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 43.9
   }
  ],
  "banned": [
