@@ -1170,3 +1170,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     signatures, raised paper seals, a copper plate behind it). Owner, same day: "why limit prompt wording in the first
     place, what does it save us" - nothing (a picture costs the same whatever the prompt length), so there is no upper
     limit: at least 70 words, as long as the picture needs.
+212. **Shortlist script models: Fable 5.2 trial** (owner, 2026-12-12: "upgrade the reel generation to fable 5.2, let
+    me see what difference it makes"). `channels/shortlist/profile.json` → `claude_models`: scout, writer, critic,
+    checker and the helper (web-page reading) all `claude-fable-5-2` (were Opus). Pictures, voice, music and SFX stay
+    on ElevenLabs - only the thinking steps change: topic choice, script and fact check, picture prompts, photo and
+    frame checks, Redo / comment instructions. If the subscription refuses the model, that one call runs on Opus and
+    the log says so (`claude_cli.run_agent`), so a reel never stops. The AI channel is unchanged. The first Fable
+    reel is "Money, a history" reel 4, made in a separate chat so it can be compared with reels 1-3.

@@ -38,10 +38,12 @@
     "youtube_category_id": "27"
   },
   "claude_models": {
-    "scout": "opus",
-    "writer": "opus",
-    "critic": "opus",
-    "checker": "opus"
+    "scout": "claude-fable-5-2",
+    "writer": "claude-fable-5-2",
+    "critic": "claude-fable-5-2",
+    "checker": "claude-fable-5-2",
+    "helper": "claude-fable-5-2",
+    "note": "Fable 5.2 trial from 12 Dec (owner, decision 212). A model the subscription refuses falls back to opus per call (claude_cli.run_agent). Back to Opus: set these to opus and helper to claude-opus-5-5."
   },
   "voice_id": "7fG9SDkQA4X1OmQsITpL",
   "voice_name": "Owner's own cloned voice (ElevenLabs)",

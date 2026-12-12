@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 
 from pipeline import profile
@@ -21,7 +22,22 @@ def run_agent(role: str, task: str, schema: dict, tools: str = "WebSearch,WebFet
     Pass `system` for small utility agents (e.g. vision checks)."""
     if system is None:
         system = profile.system_prompt(role, profile.load())
-    return _run(role, task, schema, tools, timeout, system, add_dirs, max_turns)
+    try:
+        return _run(role, task, schema, tools, timeout, system, add_dirs, max_turns)
+    except ClaudeError as e:
+        # a model the subscription does not serve (yet) must not stop a reel: once, the same call on Opus (decision 212)
+        if os.environ.get("CLAUDE_MODEL") or not re.search(r"model|not.?found|not available|invalid|unsupported|access", str(e), re.I):
+            raise
+        tried = (profile.load().get("claude_models") or {}).get(role)
+        if not tried or tried in ("opus", HELPER):
+            raise
+        print(f"[claude] {role}: model {tried} refused ({str(e)[:160]}) - this call runs on opus")
+        os.environ["CLAUDE_MODEL"], os.environ["CLAUDE_HELPER_MODEL"] = "opus", HELPER
+        try:
+            return _run(role, task, schema, tools, timeout, system, add_dirs, max_turns)
+        finally:
+            os.environ.pop("CLAUDE_MODEL", None)
+            os.environ.pop("CLAUDE_HELPER_MODEL", None)
 
 
 def _run(role: str, task: str, schema: dict, tools: str, timeout: int, system: str, add_dirs: tuple[str, ...],

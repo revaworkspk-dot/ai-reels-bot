@@ -36,3 +36,19 @@ def test_series_after_the_fact(tmp_path, monkeypatch):
     assert edl["series"] == script["series"] == edl["shots"][0]["cover"]["series"] == "MONEY, A HISTORY"
     assert json.loads((tmp_path / "cover-a.json").read_text())["series"] == "MONEY, A HISTORY"
     assert "not one of" in reedit.set_series(edl, script, "Made up")
+
+
+def test_refused_model_falls_back_to_opus(monkeypatch):
+    from pipeline import claude_cli as C
+    seen = []
+
+    def fake(role, *a):
+        seen.append(C.os.environ.get("CLAUDE_MODEL"))
+        if len(seen) == 1:
+            raise C.ClaudeError("writer: There's an issue with the selected model (claude-fable-5-2). It may not exist or you may not have access to it.")
+        return {"ok": True}
+    monkeypatch.setattr(C, "_run", fake)
+    monkeypatch.setattr(C.profile, "load", lambda: {"claude_models": {"writer": "claude-fable-5-2"}})
+    monkeypatch.delenv("CLAUDE_MODEL", raising=False)
+    assert C.run_agent("writer", "t", {}, system="s") == {"ok": True}
+    assert seen == [None, "opus"] and "CLAUDE_MODEL" not in C.os.environ
