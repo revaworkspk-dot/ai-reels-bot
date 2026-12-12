@@ -1791,6 +1791,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Swedish_plate_money_in_the_British_Museum.jpg"
+  },
+  {
+   "id": "775941dbc699",
+   "kind": "music",
+   "path": "library/shared/music/775941dbc699.mp3",
+   "text": "curious lo-fi electronic | The Medici bill of exchange: money by letter",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48939918228",
+   "used_in": [
+    "48939918228"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 40.4
   }
  ],
  "banned": [
