@@ -94,10 +94,20 @@ picture model does what a photographer's brief tells it, so write one:
   person a story from history is about (below): their face IS the point.
 - **Three scales in a reel:** a wide place, a medium scene, a close detail. Never the same scale twice running, and
   never the same room twice.
-- **Full sentences, 40-70 words, in this order:** the kind of shot and its subject; what is happening; where (name
+- **Full sentences, 70-120 words, in this order:** the kind of shot and its subject; what is happening; where (name
   the real UAE place when there is one); the framing (vertical, where the subject sits, calm space in the lower third
   for the captions); the light; the lens feel (85mm with shallow focus for a detail, 35mm for a scene); colour and
   finish (true-to-life, restrained). Describe what is in the picture; do not list what is not.
+- **Describe the thing itself, as a museum catalogue would** (owner, 12 Dec, Stockholms Banco shot 1: "paper notes,
+  each closed with a red wax seal" came out as sealed letters - "can our prompts be more elaborate please"). Never a
+  bare noun ("a banknote", "a contract", "a coin"): give its real size, material, shape, colour, how it is printed,
+  written, stamped or worn, and what sits on it - for a 1661 Stockholms Banco note: one flat upright sheet of
+  off-white laid paper the size of a hand, a black woodcut border, small printed type, a hand-inked amount, a row of
+  brown ink signatures, raised paper seals in a corner. For a person: age, build, hair, clothes of their year and
+  place, what their hands do. When the thing has a common look-alike (an early note and a sealed letter, an ingot
+  and a brick, a ledger and a book), add one short "not a ..." clause - the only time a prompt says what is not there.
+- **Say why it is in the picture.** When the line contrasts two things (copper plates and light paper), show both:
+  the subject sharp, the other softly behind it.
 - Papers, screens and signs are blank, closed or turned away - the model cannot write.
 - The two examples below show the FORM only. Never reuse their scenes (hands over a desk, the DIFC Gate plaza): find
   the subject and action of your own line.

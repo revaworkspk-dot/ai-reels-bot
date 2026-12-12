@@ -427,7 +427,10 @@ def _record(i: int, action: str, text: str, before: str) -> None:
     (WORK / "attempt.json").write_text(json.dumps({str(i): {"action": action, "text": str(text)[:600], "before": str(before)[:600]}}))
 
 
-ACTIONS = ("Choose ONE action: 'image' (write a full literal AI picture prompt: realistic editorial photo, subject, setting, "
+ACTIONS = ("Choose ONE action: 'image' (write a full literal AI picture prompt of 70-120 words: realistic editorial photo, subject, setting, "
+           "the main object described as a museum catalogue would - real size, material, shape, colour, how it is printed, "
+           "stamped, written or worn - a person's age, build, hair, clothes of their time and what their hands do, and one "
+           "short 'not a ...' clause when the object has a common look-alike (an early banknote vs a sealed letter), "
            "people's nationality only when the line is about one country's people - never one nationality as a stand-in for residents or expats, no readable text, no passports unless asked), 'photo' (search words for a "
            "real photo of the exact place/thing - the channel's Library and shared photos are searched first), 'logo' "
            "(organisation name), 'page' (a url whose page states the line, plus the exact sentence to highlight) or 'graphic' "

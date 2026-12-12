@@ -1158,3 +1158,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
       and claims each one for 30 minutes so a slow upload is never posted twice. Slot buttons and `scheduler.yml` unchanged.
     - Known limit: a reel booked many months ahead fails if a publishing key has expired by then (Meta tokens can);
       the day-before note is the moment to check.
+211. **Picture prompts are full descriptions, 70-120 words** (owner, 2026-12-12, Stockholms Banco storyboard: shot 1
+    "paper notes, each closed with a red wax seal" came out as sealed letters; "can our prompts be more elaborate
+    please ... are we limiting sentence length on prompts as well"). Yes - the Shortlist bible capped AI picture
+    prompts at 40-70 words. Now 70-120 words, and the main object is described as a museum catalogue would (real size,
+    material, shape, how it is printed, stamped, signed or worn), a person by age, build, hair, clothes of their time
+    and what their hands do, plus one "not a ..." clause when the object has a common look-alike. Redo and comment
+    prompts follow the same rule (`reedit.ACTIONS`). The generator always received the whole prompt; the storyboard
+    card showed only 300 characters (now 1000) and the picture checker read 400 (now 1200). Shot 1 redone with a
+    full description of a 1661 Stockholms Banco note (flat laid-paper sheet, woodcut border, hand-inked amount,
+    signatures, raised paper seals, a copper plate behind it).
