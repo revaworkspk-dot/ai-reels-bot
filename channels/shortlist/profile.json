@@ -273,7 +273,7 @@
     "facts": "Re-verify every fee, timeline, threshold and rule against the official portal or regulator page; delete anything not confirmed there; make sure numbers are dated."
   },
   "pronunciation": {
-    "notes": "Applied to every voice call (pipeline/elevenlabs_client.py speakable). spell = read letter by letter; words = read as a word (only the caption spelling is restored); say = rewrites that keep the word count; spell_exact = spelled only when written in capitals (IT = I T, "it" stays a word). Captions always show the written form.",
+    "notes": "Applied to every voice call (pipeline/elevenlabs_client.py speakable). spell = read letter by letter; words = read as a word (only the caption spelling is restored); say = rewrites that keep the word count; spell_exact = spelled only when written in capitals (IT = I T, the word it stays a word). Captions always show the written form.",
     "spell": [
       "DIFC",
       "ADGM",
