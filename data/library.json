@@ -1933,6 +1933,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Portrait_of_Lorenzo_de'_Medici,_the_Magnificent_(1449%E2%80%931492),_by_Giorgio_Vasari_-_Uffizi_Gallery.jpg"
+  },
+  {
+   "id": "7085a7bf9629",
+   "kind": "music",
+   "path": "library/shared/music/7085a7bf9629.mp3",
+   "text": "curious lo-fi electronic | Foundation or holding company: two ways a UAE family can hold a home in Europe",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48969033538",
+   "used_in": [
+    "48969033538"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 42.3
   }
  ],
  "banned": [
