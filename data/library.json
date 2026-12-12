@@ -2151,6 +2151,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/4/4a/The_house_of_Ferreira_das_Tabuletas_(6910541853).jpg"
+  },
+  {
+   "id": "d7cee96f8818",
+   "kind": "music",
+   "path": "library/shared/music/d7cee96f8818.mp3",
+   "text": "curious deep house | Central Asia's tech parks and the DIFC door to the Gulf",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48996773783",
+   "used_in": [
+    "48996773783"
+   ],
+   "energy": "curious",
+   "genre": "deep house",
+   "secs": 45.3
   }
  ],
  "banned": [
