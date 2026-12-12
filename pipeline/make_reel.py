@@ -341,6 +341,23 @@ ALT_VIEW = (" A clearly different picture of the same story moment than a wide e
             "another angle, same place and the same people.")
 
 
+def literal_prompt(b: dict) -> str:
+    """The AI picture for a shot whose real photo or page was not found and that has no `visual_prompt` of its own.
+    Was "cinematic visual metaphor for: <line>" (6 words): it drew four men at a cafe for "signed a memorandum with
+    DIFC" and a man with a tripod for "tech exports grew" (Central Asia storyboard, 12 Dec 2026, decision 214). Now a
+    full literal brief (bible: at least 70 words) of the place or thing the shot was meant to show, today."""
+    line = se.TAG.sub("", b.get("text", "")).strip()
+    subject = (b.get("label") or b.get("query") or "").strip()
+    subject = re.sub(r"\b(daytime|skyline|aerial|photo|image)\b", "", subject, flags=re.I).strip(" ,") or line
+    return (f"Realistic editorial photograph of {subject}, exactly as this real place or thing looks today, shown "
+            f"literally for the narrated line \"{line}\". The real place is the whole subject: its actual buildings, "
+            "materials, streets and surroundings in their true proportions, with at most one or two small passers-by "
+            "far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the "
+            "upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, "
+            "35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too "
+            "far away to read.")
+
+
 def second_picture(b: dict, i: int, res: dict, el, used_photos, reel_refs, dark: bool) -> tuple[dict | None, int]:
     """(picture, credits) for the second half of a long shot: another real photo for a photo shot, a new AI picture
     for an AI shot. None = nothing better found (the cut then shows the first picture with another camera move)."""
@@ -349,7 +366,7 @@ def second_picture(b: dict, i: int, res: dict, el, used_photos, reel_refs, dark:
         r = R.real_photo(b.get("query") or line, b.get("domain", ""), out, cut=False, used=used_photos, line=line, tall=LIGHT)
         return ({"src": f"gen/{r['src']}", "source": r.get("source")}, 0) if r and r.get("src") else (None, 0)
     if b["shot"] == "image" and str(res.get("src", "")).endswith((".png", ".jpg", ".jpeg", ".webp")):
-        prompt = (b.get("visual_prompt") or f"cinematic visual metaphor for: {line}") + ALT_VIEW
+        prompt = (b.get("visual_prompt") or literal_prompt(b)) + ALT_VIEW
         rf, more = reel_refs.for_shot(prompt, line, GEN) if PROFILE.get("image_refs") else ([], "")
         r = A.ai_image(el, prompt + more, out, dark=dark, line=line, reuse=False, refs=rf)
         cost = r.pop("credits", COST["image"])
@@ -411,6 +428,10 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                 elif kind in ("photo", "broll") and (vid := R.library_video(b.get("query") or se.TAG.sub("", b.get("text", "")), out, used_photos,
                                                                            line=se.TAG.sub("", b.get("text", "")))):
                     res, b["shot"] = vid, "broll"  # the team's own clip first (decision 165)
+                elif kind == "photo" and R.COMMONS_FILE.match(str(b.get("url") or "")) and \
+                        (cf := R.commons_file(b["url"], out, b.get("label") or b.get("query") or "",
+                                              se.TAG.sub("", b.get("text", "")), cut=not LIGHT, used=used_photos)):
+                    res = cf  # the exact Commons file the script named, not a word search (decision 214)
                 elif kind == "photo" and (b.get("query") or b.get("text")):
                     res = R.real_photo(b.get("query") or se.TAG.sub("", b["text"]), b.get("domain", ""), out, used=used_photos,
                                        line=se.TAG.sub("", b.get("text", "")), cut=not LIGHT, tall=LIGHT)
@@ -441,7 +462,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     res, b["shot"] = vid, "broll"  # before an AI picture (decision 165)
                     b["_fallback"] = f"{kind} not available - used the team's own video"
                 elif res is None and kind not in ("stat", "checklist", "steps", "compare", "document"):
-                    prompt = b.get("visual_prompt") or f"cinematic visual metaphor for: {se.TAG.sub('', b['text'])}"
+                    prompt = b.get("visual_prompt") or literal_prompt(b)
                     if kind != "hook" or b.get("visual_prompt"):
                         line = se.TAG.sub("", b["text"])
                         rf, more = reel_refs.for_shot(prompt, line, GEN) if PROFILE.get("image_refs") else ([], "")

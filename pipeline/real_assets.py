@@ -823,6 +823,59 @@ def too_wide(w: int, h: int) -> bool:
     return h <= 0 or w / h > 1.25
 
 
+COMMONS_FILE = re.compile(r"^https?://commons\.(?:m\.)?wikimedia\.org/wiki/(File:[^?#]+)", re.I)
+FREE_LICENCE = re.compile(r"\b(cc[ -]?by|cc[ -]?0|cc[ -]?zero|public domain|pd\b|attribution)", re.I)
+
+
+def commons_file(url: str, out: Path, query: str = "", line: str = "", cut: bool = False,
+                 used: set | None = None) -> dict | None:
+    """The exact Wikimedia Commons file a script names (`url` = commons.wikimedia.org/wiki/File:...), instead of a word
+    search. A search for a city far from the Gulf returned Gulf skylines (Central Asia storyboard, 12 Dec 2026: "Tashkent
+    City" found the DIFC Gate and Etihad Towers, then an AI picture). Free licences only; the photo check still runs
+    (temples, rites, a wrong subject are refused). None = not a Commons file, not free, or refused."""
+    from urllib.parse import unquote
+    m = COMMONS_FILE.match((url or "").strip())
+    if not m:
+        return None
+    title = unquote(m.group(1)).replace("_", " ")
+    r = None
+    for wait in (0, 4, 12):  # Commons answers 429 when busy: wait and ask again before giving up
+        time.sleep(wait)
+        r = _get("https://commons.wikimedia.org/w/api.php", headers=WIKI_UA, params={
+            "action": "query", "format": "json", "titles": title, "prop": "imageinfo",
+            "iiprop": "url|extmetadata", "iiurlwidth": 1600})
+        if r:
+            break
+    page = next(iter((r.json().get("query", {}).get("pages", {}) if r else {}).values()), {})
+    ii = (page.get("imageinfo") or [{}])[0]
+    meta = ii.get("extmetadata") or {}
+    lic = (meta.get("LicenseShortName") or {}).get("value", "")
+    if not ii.get("url") or not FREE_LICENCE.search(lic):
+        print(f"commons file {title}: {'not found' if not ii.get('url') else 'licence not free: ' + lic}")
+        return None
+    artist = re.sub(r"<[^>]+>", "", (meta.get("Artist") or {}).get("value", "")).strip()[:60]
+    credit = f"{artist or 'Wikimedia Commons'} · {lic} · Wikimedia Commons"
+    for img in (ii.get("thumburl"), ii["url"], ii.get("thumburl")):
+        d = _get(img, headers=WIKI_UA, timeout=40) if img else None
+        if not d and img:
+            time.sleep(5)
+        if not d or not _valid_image(d.content, 500)[0]:
+            continue
+        if used is not None and img in used:
+            return None
+        if os.environ.get("PHOTO_CHECK", "1") != "0" and not _photo_ok(d.content, out, query or title, line):
+            return None
+        if used is not None:
+            used.add(img)
+        print(f"commons file {title}: used ({lic})")
+        if cut:
+            p, clean = cutout(d.content, out)
+            return {"src": p.name, "cut": clean, "source": credit, "img": img}
+        p = save_image(d.content, out, 500)
+        return {"src": p.name, "cut": False, "source": credit, "img": img} if p else None
+    return None
+
+
 def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set | None = None, line: str = "",
                check: bool = True, tall: bool = False) -> dict | None:
     """Shared library first (photos any channel already found and Claude checked - decision 119), then the official

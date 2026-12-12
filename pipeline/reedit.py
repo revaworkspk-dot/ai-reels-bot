@@ -579,6 +579,19 @@ def set_shot(edl: dict, i: int, spec: str) -> dict:
                   source=r.get("source"), entry="slideUp")
         _record(i, "photo", f"set: portrait of {name}", "")
         return {str(i): f"real portrait of {name}"}
+    if want.get("type") == "photo" and want.get("url"):  # {"type": "photo", "url": "https://commons.wikimedia.org/wiki/File:..."}
+        #  the exact Commons file (free licence and photo check as in make_reel; decision 214) - Commons only, no other address
+        if not R.COMMONS_FILE.match(str(want["url"])):
+            return {"_note": "set: only a commons.wikimedia.org/wiki/File: link is taken - nothing changed"}
+        sh = edl["shots"][i]
+        line = " ".join(str(w.get("text", "")) for w in edl.get("words") or []
+                        if isinstance(w, dict) and sh.get("start", 0) <= w.get("start", -1) < sh.get("end", 0))
+        r = R.commons_file(want["url"], GEN / f"beat{i}_setcommons", str(want.get("label", "")), line)
+        if not r:
+            return {"_note": f"set: {want['url']} not usable (not found, not a free licence, or refused) - nothing changed"}
+        _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": False, "source": r.get("source", "")})
+        _record(i, "photo", f"set: Commons {want['url'].rsplit('/', 1)[-1][:60]}", "")
+        return {str(i): f"Commons photo {want['url'].rsplit('/', 1)[-1][:60]}"}
     lib = {a["id"]: a for a in SL.load()}
 
     def get(lib_id: str, k: int) -> str | None:

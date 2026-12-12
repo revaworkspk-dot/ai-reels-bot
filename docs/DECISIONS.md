@@ -1183,3 +1183,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     (other currencies converted, US dollars at the fixed 3.6725 peg, peg named once in the caption); hard rule 5 says a
     figure is said as the body it counts (IT Park's 147 residents are not "the country's" 147); the 6-word opening is
     counted in spoken words, numbers read out. Mistakes the storyboard of this reel shows get the same treatment.
+
+214. **Real photos by their exact Commons file; no more 6-word fallback pictures** (owner, 2026-12-12, Central Asia
+    storyboard run 48996890799: "redo [the mistakes] with proper prompts and fix the prompts pls, tired of seeing wrong
+    images being generated"). Three of the board's real-photo shots became wrong AI pictures. Now: (1) a `photo` beat
+    with `url` = a commons.wikimedia.org/wiki/File: page uses that file (free licence from Commons' own metadata, the
+    usual photo check, retries when Commons is busy) before any search; (2) a fallback AI picture with no
+    `visual_prompt` gets a full literal brief of the place today (`literal_prompt`, ~110 words) instead of "cinematic
+    visual metaphor for: <line>"; (3) storyboard `shot:<i>:set` takes `{"type": "photo", "url": "<Commons file>"}`
+    (Commons only, free); (4) bible: name the exact photo, and give shots whose photo is uncertain a full
+    `visual_prompt`. Shots 0, 2 and 4 of the board are redone with the named files.

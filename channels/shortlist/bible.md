@@ -78,6 +78,16 @@ to avoid. Reach without learning is a failed reel on this channel.
 ## Visuals for this channel
 - Real first: an official portal page (website capture), the authority's or free zone's logo, a real photo of its
   building or district (DIFC Gate, ADGM Square, DMCC towers), a stat card for numbers.
+- **Name the exact photo when you found it** (owner, 12 Dec 2026: "tired of seeing wrong images"). A `photo` beat whose
+  right picture you found on Wikimedia Commons carries that file page in `url`
+  (`https://commons.wikimedia.org/wiki/File:...`, free licence checked): the pipeline then uses that very file. A word
+  search alone is a gamble, worst for places far from the Gulf - "Tashkent City towers" brought back the DIFC Gate and
+  Etihad Towers, "Astana EXPO" a car park, and each shot became an AI picture. Give `query` and `label` too (the
+  fallback), and look for a Commons file for every real place you plan.
+- **A shot that may fall back to an AI picture still gets a full `visual_prompt`** when its real photo is uncertain
+  (a city outside the UAE, a building with few free photos): write the literal place as it looks today, at least 70
+  words, by the rules below - never leave the fallback to chance. The Central Asia storyboard's fallbacks drew four men
+  at a cafe for "signed a memorandum with DIFC".
 - AI images only when nothing real exists, and then LITERALLY the scene of the line - for a line about today, the
   UAE scene: a licensing counter, a Dubai
   street, a port in Jebel Ali, a front door in a Dubai apartment block, a court or notary counter. The people fit
