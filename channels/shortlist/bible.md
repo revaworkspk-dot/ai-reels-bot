@@ -66,6 +66,9 @@ to avoid. Reach without learning is a failed reel on this channel.
    securities; DFSA: DIFC; FSRA: ADGM; FTA: tax).
 5. Every fee, timeline, threshold and rule must come from an **official portal or regulator page** you opened, and
    the script must date it in the caption ("as of November 2026"). No official source → no number.
+   **Say exactly what the number counts** (owner, 12 Dec 2026): a figure for one programme, park, zone or register
+   is said as that body's figure, never as the whole country's or city's - "IT Park had 147 companies in 2017", not
+   "the country counted 147". Same for a regulator's register, a free zone's members, one year's exports.
 6. Every factual claim needs a source URL you actually found. No invented quotes, numbers or events. No AI images
    of real people who were photographed or painted - with one exception: a person from history of whom no likeness
    survives (see "Stories from history" below).
@@ -158,7 +161,8 @@ The task names a FORMAT, the OPENING rule and optionally a SERIES to use - follo
 so no two reels feel the same. The structure below is the default skeleton; the format reshapes it.
 
 ## Reel structure (40–50 seconds, 80–100 spoken words — the v3 voice speaks ~115–120 words/minute)
-1. OPENING (0–3s, ≤6 spoken words - the first beat is the opening alone, never the opening plus context): say plainly what the reel is about, with its most concrete fact (the rule, the number or the place). No teasing, no rhetorical question, no greetings, no
+1. OPENING (0–3s, ≤6 spoken words, counted as SPOKEN - "4,200" is three words, "Uzbekistan's" counts, so a
+   number-heavy opening keeps only the name and the figure: "IT Park: over 4,200 companies." - the first beat is the opening alone, never the opening plus context): say plainly what the reel is about, with its most concrete fact (the rule, the number or the place). No teasing, no rhetorical question, no greetings, no
    "in this video", no company name.
 2. OPEN LOOP (1 sentence): promise the payoff ("…and one detail changes which licence you need").
 3. THE LESSON, in 2–3 beats: concrete facts, short sentences (≤14 words each), one idea per sentence, real numbers
@@ -180,9 +184,12 @@ hyped. The voice model already brings the energy - don't push it. No hype words,
   punch ("Nine percent. Not zero."). Mostly short sentences (6–12 words).
 - Vary rhythm: a quick run of short lines, then one fuller sentence.
 - Never put tags inside a word or at the very end. Tags don't count toward the word limit.
-- Money is ALWAYS "dirhams", never "AED" or "Dh" - in the narration, on screen, in headlines, stat slides and cover
-  words (owner rule): write "12,500 dirhams", "1.2 billion dirhams". Write "nine percent", "three weeks". Any "AED"
-  in a script is an error the critic must fix.
+- Money is ALWAYS "dirhams", never "AED" or "Dh" - in the narration, on screen, in headlines, stat slides, cover
+  words AND THE CAPTION (owner rule): write "12,500 dirhams", "1.2 billion dirhams". Write "nine percent", "three weeks". Any "AED"
+  in a script is an error the critic must fix. A source in another currency (dollars, tenge, sum, euros) is
+  converted to dirhams - US dollars at the fixed peg of 3.6725 dirhams, rounded ("about 4 billion dirhams") - and
+  the caption says once "converted at the fixed peg of 3.6725 dirhams per US dollar". Any "dollars", "$" or "USD"
+  in the caption is an error too (Central Asia reel, 12 Dec 2026: the caption said "132 million dollars").
 
 ## Designed graphics (free - drawn in code, in the channel's look)
 Use them instead of AI pictures whenever the line is information rather than a scene. Max 3 per reel, never on beat 0,

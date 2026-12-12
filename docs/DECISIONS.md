@@ -1177,3 +1177,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     frame checks, Redo / comment instructions. If the subscription refuses the model, that one call runs on Opus and
     the log says so (`claude_cli.run_agent`), so a reel never stops. The AI channel is unchanged. The first Fable
     reel is "Money, a history" reel 4, made in a separate chat so it can be compared with reels 1-3.
+
+213. **Bible fixes from the Central Asia script** (owner, 2026-12-12: "if the bot makes mistakes fix the bible"; run
+    48996040074, the second Fable 5.2 script). Three slips, each now a bible rule: the dirhams rule covers the caption
+    (other currencies converted, US dollars at the fixed 3.6725 peg, peg named once in the caption); hard rule 5 says a
+    figure is said as the body it counts (IT Park's 147 residents are not "the country's" 147); the 6-word opening is
+    counted in spoken words, numbers read out. Mistakes the storyboard of this reel shows get the same treatment.
