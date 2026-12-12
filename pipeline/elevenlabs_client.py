@@ -217,7 +217,7 @@ def clean_for_tts(text: str) -> str:
     text = text.replace("*", "")
     def fix(m: re.Match) -> str:
         w = m.group(0)
-        keep = set(_PRON.get("spell") or []) | set(_PRON.get("spell_exact") or []) | set(_PRON.get("words") or [])
+        keep = set(_PRON.get("spell") or []) | set(_PRON.get("spell_exact") or [])  # "words" ones are spoken as words: lowered
         # the channel's own acronyms stay as written so `speakable` can spell them (Central Asia reel, 12 Dec: "IT Park"
         # was lowered to "it Park" - spoken as the word "it" and shown small in the captions)
         return w if w.upper() in ACRONYMS or w in keep or len(w) <= 1 else w.lower()
