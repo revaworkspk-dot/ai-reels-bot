@@ -198,8 +198,14 @@ def proper_names(script: dict) -> set[str]:
     """Words the script writes with a capital in the middle of a sentence (Kublai, Khan, Stockholm): names that must keep
     their capital when an ALL CAPS headline becomes sentence case (Kublai Khan reel, 11 Dec: "Kublai khan's")."""
     names: set[str] = set()
-    for t in [b.get("text") or "" for b in script.get("beats", [])] + [script.get("title") or "", script.get("topic") or ""]:
+    texts = [b.get("text") or "" for b in script.get("beats", [])] + [script.get("title") or "", script.get("topic") or "",
+             script.get("caption") or "", script.get("lesson") or ""] + list(script.get("takeaways") or []) + \
+        [s.get("title") or "" for s in script.get("sources") or [] if isinstance(s, dict)]
+    for t in texts:
         toks = (no_tags(t) if isinstance(t, str) else "").split()
+        if isinstance(t, str) and t.upper() != t:  # acronyms the script writes in capitals in normal text (IT, DIFC):
+            #  kept UPPER in a sentence-case headline (Central Asia board, 12 Dec: "It Park uzbekistan") - stored upper case
+            names.update(a for w in toks if re.fullmatch(r"[A-Z]{2,6}", a := re.sub(r"['’]s$|\W", "", w)))
         for prev, w in zip(toks, toks[1:]):
             m = re.match(r"^\W*([A-Z][a-z][\w'’-]*)", w)
             if m and not re.search(r"[.!?:]\W*$", prev):
@@ -219,7 +225,7 @@ def hook_text(text: str, names: set[str] | None = None) -> str:
     names = names or set()
 
     def low(w: str) -> str:
-        if re.sub(r"[^A-Z]", "", w) in ACRONYMS or any(c.isdigit() for c in w):
+        if (letters := re.sub(r"[^A-Z]", "", w)) in ACRONYMS or letters in names or any(c.isdigit() for c in w):
             return w
         lw = w.lower()
         core = re.sub(r"['’]s$", "", re.sub(r"^\W+|\W+$", "", lw))

@@ -855,7 +855,7 @@ def commons_file(url: str, out: Path, query: str = "", line: str = "", cut: bool
         return None
     artist = re.sub(r"<[^>]+>", "", (meta.get("Artist") or {}).get("value", "")).strip()[:60]
     credit = f"{artist or 'Wikimedia Commons'} · {lic} · Wikimedia Commons"
-    for img in (ii.get("thumburl"), ii["url"], ii.get("thumburl")):
+    for img in (ii["url"], ii.get("thumburl"), ii["url"]):  # the original first: a vertical crop needs every pixel
         d = _get(img, headers=WIKI_UA, timeout=40) if img else None
         if not d and img:
             time.sleep(5)
