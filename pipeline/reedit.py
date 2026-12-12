@@ -304,6 +304,25 @@ def fix_cover_part(edl: dict, kind: str, text: str) -> str:
     return f"cover: '{kind}' is not a cover fix (use person or place)"
 
 
+def keep_opening(edl: dict, script: dict) -> list[str]:
+    """The opening card stays an opening card (decision 181): when a change gives the first shot a new picture or photo,
+    the picture goes behind the headline instead of replacing it (Stockholms Banco, 12 Dec: a comment Redo on shot 1
+    turned the hook into a plain picture and the render lost "Europe's first banknotes")."""
+    from pipeline import build_edl as B
+    shots = edl.get("shots") or []
+    if not shots or shots[0].get("type") not in ("image", "photo") or not shots[0].get("src"):
+        return []
+    b = _beat_of(shots[0], script)
+    if b.get("shot") != "hook":
+        return []
+    sh = shots[0]
+    sh.update(type="hook", text=B.hook_text(b.get("headline") or b["text"], B.proper_names(script)), hideCaptions=True,
+              motion="punchIn")
+    for k in ("cut", "source", "alt", "entry"):
+        sh.pop(k, None)
+    return ["opening headline card kept over the new picture"]
+
+
 def set_series(edl: dict, script: dict, name: str) -> str:
     """A finished reel joins a series after the fact (Kublai Khan, 11 Dec: "Money, a history" was chosen after the
     render): the badge on the video, on the first-frame cover and on the A/B covers. Must be one of the channel's
@@ -958,6 +977,7 @@ def main() -> int:
         relayout(edl, replaced)
         notes.append("stickers re-placed on the new picture(s)")
 
+    notes.extend(keep_opening(edl, script))
     from pipeline.build_edl import assign_entries, edit_style
     n = split_now(edl, {**look, **edit_style(script)})
     if n:

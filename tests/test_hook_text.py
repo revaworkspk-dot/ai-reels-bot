@@ -52,3 +52,13 @@ def test_refused_model_falls_back_to_opus(monkeypatch):
     monkeypatch.delenv("CLAUDE_MODEL", raising=False)
     assert C.run_agent("writer", "t", {}, system="s") == {"ok": True}
     assert seen == [None, "opus"] and "CLAUDE_MODEL" not in C.os.environ
+
+
+def test_opening_card_survives_a_new_picture(monkeypatch):
+    from pipeline import reedit
+    monkeypatch.setattr(B, "_LOOK", {"theme": {"mode": "light"}})
+    edl = {"shots": [{"type": "image", "src": "gen/beat0_fix.png", "beat": 0, "start": 0, "end": 3}]}
+    script = {"beats": [{"shot": "hook", "headline": "EUROPE'S FIRST *BANKNOTES*", "text": "Europe's first banknotes."}]}
+    assert reedit.keep_opening(edl, script)
+    sh = edl["shots"][0]
+    assert sh["type"] == "hook" and sh["src"] == "gen/beat0_fix.png" and sh["text"] == "Europe's first *banknotes*"
