@@ -187,7 +187,8 @@
     "48810262452",
     "48820315556",
     "48833522583",
-    "48868249092"
+    "48868249092",
+    "48969240165"
    ],
    "source": "",
    "rights": "bought",
@@ -1310,7 +1311,8 @@
    "added": "2026-12-11",
    "run": "48827720193",
    "used_in": [
-    "48833522583"
+    "48833522583",
+    "48969240165"
    ],
    "source": "",
    "rights": "own",
@@ -1949,6 +1951,152 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 42.3
+  },
+  {
+   "id": "015e699d24a8",
+   "kind": "photo",
+   "path": "library/shared/photo/015e699d24a8.jpg",
+   "text": "Paris Haussmann apartment buildings street balconies daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48969240165",
+   "used_in": [
+    "48969240165"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Immeuble_59_boulevard_Haussmann_Paris_1.jpg"
+  },
+  {
+   "id": "d21323e6586b",
+   "kind": "image",
+   "path": "library/shared/image/d21323e6586b.png",
+   "text": "Medium shot, seen from behind, of two council members seated side by side at one end of a long pale-oak meeting table: a woman in her forties with dark hair tied back, wearing a charcoal blazer, and a man in his sixties with short grey hair in a light grey suit. Between them on the table lies one closed, unmarked navy card folder; the woman's right hand rests flat on it while the man holds a capped pen above the table. They are in a bright meeting room high in a Dubai office tower, a wall of windows ahead of them showing only a pale, hazy blur of towers. Vertical frame, the two backs and shoulders in the upper two thirds, the empty near end of the oak table filling the calm lower third. Soft even morning daylight from the windows, gentle shadows. 35mm lens, moderate depth of field, true-to-life restrained colour, natural wool and wood texture. | for: A foundation has no owners. A council",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48969240165",
+   "used_in": [
+    "48969240165"
+   ]
+  },
+  {
+   "id": "823dc7fb509e",
+   "kind": "photo",
+   "path": "library/shared/photo/823dc7fb509e.jpg",
+   "text": "Menton old town houses French Riviera seafront",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48969240165",
+   "used_in": [
+    "48969240165"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Vieille_ville_de_Menton.jpg"
+  },
+  {
+   "id": "bf6e66da09f7",
+   "kind": "photo",
+   "path": "library/shared/photo/bf6e66da09f7.jpg",
+   "text": "French Ministry of Economy and Finance Bercy building Paris",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48969240165",
+   "used_in": [
+    "48969240165"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Le_m%C3%A9tro_du_c%C3%B4t%C3%A9_de_Bercy.jpg"
+  },
+  {
+   "id": "e41ae819c17f",
+   "kind": "photo",
+   "path": "library/shared/photo/e41ae819c17f.jpg",
+   "text": "Lisbon street tiled house facades azulejo residential",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48969240165",
+   "used_in": [
+    "48969240165"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/2/22/Azulejos_house_(3).JPG"
+  },
+  {
+   "id": "f9e0c1d31f0a",
+   "kind": "photo",
+   "path": "library/shared/photo/f9e0c1d31f0a.jpg",
+   "text": "Lisbon street tiled house facades azulejo residential",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48969240165",
+   "used_in": [
+    "48969240165"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Azulejos_house_(1).JPG"
+  },
+  {
+   "id": "60121ac79ab2",
+   "kind": "image",
+   "path": "library/shared/image/60121ac79ab2.png",
+   "text": "Close detail shot of a single hand setting down a set of house keys on a closed folder. The keys are two worn brass door keys of the long European kind, about the length of a finger, on a plain steel ring with a small brown leather tab; the folder is closed, unmarked, dark green card with an elastic band round it, lying on a narrow light-oak console table in the entrance hall of a Dubai apartment. The hand is a man's, in his sixties, with a white shirt cuff just in frame. Behind, softly out of focus, a pale wall and the edge of a front door. Vertical frame, the keys and hand in the upper middle, empty oak table surface across the lower third. Soft daylight from the left, 85mm lens, shallow depth of field, true-to-life colour, fine brass, leather and wood texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). D",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48969240165",
+   "used_in": [
+    "48969240165"
+   ]
+  },
+  {
+   "id": "afb5582dc709",
+   "kind": "photo",
+   "path": "library/shared/photo/afb5582dc709.jpg",
+   "text": "Paris Haussmann apartment buildings street",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48969240165",
+   "used_in": [
+    "48969240165"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/9/99/D%C3%A9tail_immeuble_haussmannien.JPG"
+  },
+  {
+   "id": "add6565c7367",
+   "kind": "photo",
+   "path": "library/shared/photo/add6565c7367.jpg",
+   "text": "Lisbon tiled house facades street",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48969240165",
+   "used_in": [
+    "48969240165"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Azulejos,_tiled_facade,_house_front,_Lisbon_(49649713612).jpg"
+  },
+  {
+   "id": "99fd2455156e",
+   "kind": "photo",
+   "path": "library/shared/photo/99fd2455156e.jpg",
+   "text": "Paris Haussmann apartment buildings",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48969240165",
+   "used_in": [
+    "48969240165"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/4/43/Haussmannian_apartment_building_in_Paris_(33619363893).jpg"
   }
  ],
  "banned": [
