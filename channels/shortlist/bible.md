@@ -94,7 +94,7 @@ picture model does what a photographer's brief tells it, so write one:
   person a story from history is about (below): their face IS the point.
 - **Three scales in a reel:** a wide place, a medium scene, a close detail. Never the same scale twice running, and
   never the same room twice.
-- **Full sentences, 70-120 words, in this order:** the kind of shot and its subject; what is happening; where (name
+- **Full sentences, at least 70 words and as long as the picture needs (no upper limit - it costs nothing), in this order:** the kind of shot and its subject; what is happening; where (name
   the real UAE place when there is one); the framing (vertical, where the subject sits, calm space in the lower third
   for the captions); the light; the lens feel (85mm with shallow focus for a detail, 35mm for a scene); colour and
   finish (true-to-life, restrained). Describe what is in the picture; do not list what is not.

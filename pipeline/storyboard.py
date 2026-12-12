@@ -86,7 +86,7 @@ def describe(i: int, edl: dict, script: dict) -> tuple[str, str]:
     b = beats[n] if n is not None and 0 <= n < len(beats) else {}
     prompt = made if made is not None else b.get("visual_prompt")
     if s.get("type") in ("image", "hook") and prompt:
-        src += f" - prompt: _{prompt[:1000]}_"  # the whole prompt (owner, 12 Dec: up to 120 words)
+        src += f" - prompt: _{prompt[:1500]}_"  # the whole prompt (owner, 12 Dec: no length limit)
     elif s.get("type") in ("website", "screenshot"):
         hl = s.get("highlight") if made is not None else b.get("highlight_text")
         src += f" - {s.get('url') or b.get('url', '')}" + (f" · highlight: _{str(hl)[:120]}_" if hl and isinstance(hl, str) else "")
