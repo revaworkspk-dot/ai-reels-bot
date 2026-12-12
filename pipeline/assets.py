@@ -153,6 +153,24 @@ def screenshot(url: str, phrase: str, out: Path, browser) -> dict | None:
 
 
 # ---------- real person photo (Wikimedia Commons, license-checked) + background removal ----------
+def _image_bytes(urls: list, tries: int = 3) -> bytes | None:
+    """First URL that really returns an image. Wikimedia answers a rate limit or a refused thumbnail width with an
+    HTML page, which used to reach rembg as 'cannot identify image file' and turned a real portrait into an AI
+    picture (Medici reel, Giovanni di Bicci, 12 Dec). Retries with a short wait, then tries the next URL."""
+    import time
+    for url in [u for u in urls if u]:
+        for i in range(tries):
+            try:
+                r = requests.get(url, headers=UA, timeout=30)
+                if r.ok and r.headers.get("content-type", "").startswith("image/"):
+                    return r.content
+                print(f"  image fetch {r.status_code} {r.headers.get('content-type', '')[:30]} - {url[:90]}")
+            except requests.RequestException as e:
+                print(f"  image fetch error {e} - {url[:90]}")
+            time.sleep(2 * (i + 1))
+    return None
+
+
 def person_photo(name: str, out: Path) -> dict | None:
     try:
         r = requests.get("https://en.wikipedia.org/w/api.php", headers=UA, timeout=20, params={
@@ -172,7 +190,10 @@ def person_photo(name: str, out: Path) -> dict | None:
             print(f"{name}: image license '{lic}' not reusable, skipping")
             return None
         artist = re.sub("<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip()[:40]
-        img = requests.get(info.get("thumburl") or info["url"], headers=UA, timeout=30).content
+        img = _image_bytes([info.get("thumburl"), info["url"]])
+        if not img:
+            print(f"person photo failed for {name}: Commons sent no image (rate limit or thumbnail size refused)")
+            return None
         from rembg import remove  # heavy import, only when needed
         cut = remove(img)
         out = out.with_suffix(".png")

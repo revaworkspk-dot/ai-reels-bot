@@ -286,6 +286,37 @@ def test_set_shot_builds_a_collage_from_named_library_photos_only(tmp_path, monk
     assert "_note" in bad and edl["shots"][0]["type"] == "collage"
 
 
+def test_set_shot_person_puts_the_real_portrait_on_a_board_shot(tmp_path, monkeypatch):
+    """Medici board, 12 Dec: Giovanni di Bicci's portrait failed to download, the shot became an AI picture; the
+    board can now name the person and get the real portrait back (free). No usable portrait changes nothing."""
+    import json
+    from pipeline import assets as A
+    from pipeline import real_assets as R
+    monkeypatch.setattr(reedit, "GEN", tmp_path)
+    monkeypatch.setattr(reedit, "_record", lambda *a: None)
+    monkeypatch.setattr(R, "single_subject", lambda p, max_ratio=1.15: True)
+    monkeypatch.setattr(A, "person_photo", lambda name, out: {"src": "beat3_setperson.png", "source": "Wikimedia Commons · PD"})
+    edl = {"shots": [{"start": 0, "end": 3, "type": "image", "src": "gen/beat3.png", "motion": "kenBurns"}]}
+    out = reedit.set_shot(edl, 0, json.dumps({"type": "person", "name": "Giovanni di Bicci de' Medici", "role": "Founder"}))
+    sh = edl["shots"][0]
+    assert sh["type"] == "cutout" and sh["src"] == "gen/beat3_setperson.png" and "motion" not in sh and "0" in out
+    monkeypatch.setattr(A, "person_photo", lambda name, out: None)
+    assert "_note" in reedit.set_shot(edl, 0, json.dumps({"type": "person", "name": "Nobody"}))
+
+
+def test_image_bytes_skips_an_html_error_page(monkeypatch):
+    """Wikimedia's rate-limit page reached rembg as 'cannot identify image file' (Medici reel, 12 Dec)."""
+    from pipeline import assets as A
+
+    class Resp:
+        def __init__(self, ct, ok=True):
+            self.ok, self.status_code, self.headers, self.content = ok, 200 if ok else 429, {"content-type": ct}, b"IMG"
+    calls = []
+    monkeypatch.setattr(A.requests, "get", lambda url, **k: calls.append(url) or (Resp("text/html", ok=False) if "thumb" in url else Resp("image/jpeg")))
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    assert A._image_bytes(["https://x/thumb.jpg", "https://x/full.jpg"]) == b"IMG" and calls[-1].endswith("full.jpg")
+
+
 def test_story_from_history_never_gets_the_modern_document_graphic():
     """Owner, 11 Dec: a Redo drew a 2026 Dubai certificate for a widow of 200 BC (decision 205)."""
     old = {"title": "A family foundation, 2,200 years old: Epikteta of Thera", "narration": "Around 200 BC on Thera..."}

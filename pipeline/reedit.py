@@ -558,12 +558,27 @@ def set_shot(edl: dict, i: int, spec: str) -> dict:
     """`shot:<i>:set` with FEEDBACK = JSON naming the exact pictures, all from the shared library (owner, 11 Dec: "bring
     DIFC back" - a collage of two named Library photos). {"type": "photo", "lib": "lib-21"} or
     {"type": "collage", "elements": [{"lib": "lib-2", "label": "DIFC"}, {"lib": "lib-21", "label": "ADGM"}]}.
-    Only library ids are taken (never an address), and a banned picture is refused."""
+    Only library ids are taken (never an address), and a banned picture is refused.
+    {"type": "person", "name": "...", "role": "..."} puts that person's real portrait (Wikipedia / Commons) on the shot."""
     from pipeline import shared_library as SL
     try:
         want = json.loads(spec)
     except json.JSONDecodeError:
         return {"_note": "set: the description is not valid JSON"}
+    if want.get("type") == "person":  # {"type": "person", "name": "Giovanni di Bicci de' Medici"} - that person's own
+        #  portrait (Wikipedia / Commons), cut out, free; same test as the re-edit FIX "<s>=person:<name>" (decision 209)
+        from pipeline import assets as A
+        name = str(want.get("name", "")).strip()
+        r = A.person_photo(name, GEN / f"beat{i}_setperson") if name else None
+        if not r or not R.single_subject(GEN / r["src"], max_ratio=1.8):
+            return {"_note": f"set: no usable portrait of '{name}' - nothing changed"}
+        sh = edl["shots"][i]
+        for k in ("elements", "url", "highlight", "captured", "via", "motion", "srcB", "cut", "alt", "entry", "quote"):
+            sh.pop(k, None)
+        sh.update(type="cutout", src=f"gen/{r['src']}", name=name, role=str(want.get("role", ""))[:60],
+                  source=r.get("source"), entry="slideUp")
+        _record(i, "photo", f"set: portrait of {name}", "")
+        return {str(i): f"real portrait of {name}"}
     lib = {a["id"]: a for a in SL.load()}
 
     def get(lib_id: str, k: int) -> str | None:
