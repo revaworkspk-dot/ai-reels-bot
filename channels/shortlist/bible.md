@@ -277,6 +277,8 @@ A reel is led by pictures, not by white pages. White-page shots are `checklist`,
   said over a picture, not drawn again.
 - At most two page shots (`screenshot` / `website`) per reel, and their `highlight_text` is one short sentence (under
   about 20 words) that reads well on its own: it is shown large on screen as a quote.
+- A graphic's rows are the same kind of thing as its headline (owner, 12 Dec 2026): a `steps` headed "From 147 to over
+  4,200" holds counts only, never a memorandum in the middle; a different event is its own line over a picture.
 - A graphic carries enough to fill the screen: `steps` has 3 steps, `compare` has 3 rows a side. With less to show, use
   a picture and let the caption carry the words.
 - A `collage` shows the same kind of thing in every slot: all logos, or all photos of places, or all people. When it

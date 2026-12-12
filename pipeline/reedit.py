@@ -590,8 +590,10 @@ def set_shot(edl: dict, i: int, spec: str) -> dict:
         if not r:
             return {"_note": f"set: {want['url']} not usable (not found, not a free licence, or refused) - nothing changed"}
         _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": False, "source": r.get("source", "")})
-        _record(i, "photo", f"set: Commons {want['url'].rsplit('/', 1)[-1][:60]}", "")
-        return {str(i): f"Commons photo {want['url'].rsplit('/', 1)[-1][:60]}"}
+        from urllib.parse import unquote
+        name = unquote(want["url"].rsplit("/", 1)[-1]).replace("_", " ")[:60]
+        _record(i, "photo", f"set: Commons {name}", "")
+        return {str(i): f"Commons photo {name}"}
     lib = {a["id"]: a for a in SL.load()}
 
     def get(lib_id: str, k: int) -> str | None:
