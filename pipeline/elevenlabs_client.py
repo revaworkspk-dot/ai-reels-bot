@@ -217,7 +217,10 @@ def clean_for_tts(text: str) -> str:
     text = text.replace("*", "")
     def fix(m: re.Match) -> str:
         w = m.group(0)
-        return w if w.upper() in ACRONYMS or len(w) <= 1 else w.lower()
+        keep = set(_PRON.get("spell") or []) | set(_PRON.get("spell_exact") or []) | set(_PRON.get("words") or [])
+        # the channel's own acronyms stay as written so `speakable` can spell them (Central Asia reel, 12 Dec: "IT Park"
+        # was lowered to "it Park" - spoken as the word "it" and shown small in the captions)
+        return w if w.upper() in ACRONYMS or w in keep or len(w) <= 1 else w.lower()
     text = re.sub(r"\b[A-Z]{2,}\b", fix, text)
     # "US" right after a verb is the pronoun, not the country: "DM US", "FOLLOW US", "JOIN US" -> "us"
     text = re.sub(r"\b(dm|message|email|call|contact|join|follow|tell|ask|with|for|to|from|send|book|visit|help|show)\s+US\b",
