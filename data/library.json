@@ -1662,6 +1662,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Zhiyuan_banknote.jpg"
+  },
+  {
+   "id": "82e64a3f9813",
+   "kind": "music",
+   "path": "library/shared/music/82e64a3f9813.mp3",
+   "text": "curious lo-fi electronic | Money, a history (3): Stockholms Banco and Europe's first banknotes",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48936259161",
+   "used_in": [
+    "48936259161"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 38.8
   }
  ],
  "banned": [
