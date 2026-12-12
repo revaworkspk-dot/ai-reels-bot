@@ -1053,7 +1053,8 @@
    "added": "2026-12-11",
    "run": "48798208166",
    "used_in": [
-    "48798208166"
+    "48798208166",
+    "48936483776"
    ]
   },
   {
@@ -1678,6 +1679,118 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 38.8
+  },
+  {
+   "id": "1eedc51685a2",
+   "kind": "image",
+   "path": "library/shared/image/1eedc51685a2.png",
+   "text": "Close shot of a small stack of thick, cream handmade paper notes, each closed with a red wax seal, lying on a worn dark oak table. A merchant's room in 1660s Stockholm with soft daylight from a leaded window on the left. Vertical frame, the notes in the upper middle, plain oak in the lower third. 85mm lens, shallow depth of field, true-to-life muted colour, fine paper and wax texture. | for:  Europe's first banknotes, sixteen sixty-one. | shows: Wax-sealed cream paper notes on dark oak table, leaded window",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48936483776",
+   "used_in": [
+    "48936483776"
+   ]
+  },
+  {
+   "id": "f808fff49fc5",
+   "kind": "photo",
+   "path": "library/shared/photo/f808fff49fc5.jpg",
+   "text": "Swedish copper plate money 10 daler Economy Museum Royal Coin Cabinet Stockholm",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48936483776",
+   "used_in": [
+    "48936483776"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/d/d7/10_daler_sm_pl%C3%A5tmynt.jpg"
+  },
+  {
+   "id": "1067483a2a8d",
+   "kind": "image",
+   "path": "library/shared/image/1067483a2a8d.png",
+   "text": "Medium portrait of a man in his early fifties in 1660s Stockholm: lean build, shoulder-length greying brown hair, a short pointed beard and moustache, a black wool doublet with a plain white linen falling collar. He stands at a heavy oak counting table in a whitewashed stone merchant's room, one hand resting on a small stack of blank paper notes. Vertical frame, the man in the upper two thirds, the table in the lower third. Daylight from a small leaded window on the left. 50mm lens, editorial photograph, true-to-life muted colour. | for: Johan Palmstruch's Stockholms Banco offered light paper notes instead. | shows: Greying 17th-century man in black doublet, hand on paper stack",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48936483776",
+   "used_in": [
+    "48936483776"
+   ]
+  },
+  {
+   "id": "ea908be775a4",
+   "kind": "photo",
+   "path": "library/shared/photo/ea908be775a4.png",
+   "text": "Stockholms Banco credit note 1666 Credityf Zedels",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48936483776",
+   "used_in": [
+    "48936483776"
+   ],
+   "source": "commons.wikimedia.org",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/9/98/Kreditivsedel_1661.png"
+  },
+  {
+   "id": "91d615acb5e4",
+   "kind": "image",
+   "path": "library/shared/image/91d615acb5e4.png",
+   "text": "Wide street scene in 1660s Stockholm old town: a crowd of townspeople in dark wool coats and linen caps presses towards the open door of a stone merchant house, several holding up folded papers. A narrow cobbled lane between ochre and red plastered facades, overcast morning light. Vertical frame, the doorway in the upper middle, wet cobbles in the lower third. 35mm lens, deep focus, restrained true-to-life colour, editorial realism. | for: Holders rushed to swap them back, and the bank failed. | shows: 17th-century crowd waving papers at stone merchant house door, cobbled lane",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48936483776",
+   "used_in": [
+    "48936483776"
+   ]
+  },
+  {
+   "id": "ff1aea94eb64",
+   "kind": "image",
+   "path": "library/shared/image/ff1aea94eb64.png",
+   "text": "Close shot of the same man as before, now older and thinner, his hair grey and beard untrimmed, sitting on a plain wooden bench beside a small barred stone window in a 1660s Stockholm prison room, hands clasped on his knees, gaze lowered. Pale daylight falls through the bars across his face. Vertical frame, head and hands in the upper two thirds, bare stone floor in the lower third. 85mm lens, shallow focus, muted true-to-life colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: In sixteen sixty-eight, Palmstruch was sentenced, then spared. | shows: Grey-haired bearded man, hands clasped, in a stone cell by a barred window",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48936483776",
+   "used_in": [
+    "48936483776"
+   ]
+  },
+  {
+   "id": "7c657695a5ad",
+   "kind": "photo",
+   "path": "library/shared/photo/7c657695a5ad.jpg",
+   "text": "Sveriges Riksbank building Brunkebergstorg Stockholm",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48936483776",
+   "used_in": [
+    "48936483776"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Sveriges_Riksbank,_Brunkebergstorg,_2020.jpg"
+  },
+  {
+   "id": "e3a792d4b582",
+   "kind": "photo",
+   "path": "library/shared/photo/e3a792d4b582.jpg",
+   "text": "Swedish copper plate money at the Economy Museum Royal Coin Cabinet Stockholm",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48936483776",
+   "used_in": [
+    "48936483776"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Swedish_plate_money_in_the_British_Museum.jpg"
   }
  ],
  "banned": [
