@@ -103,6 +103,26 @@ def revoice(edl: dict, script: dict) -> str:
     return f"voice re-recorded with the channel's voice ({len(text)} credits), timing re-fitted"
 
 
+def new_music(edl: dict, script: dict, style: str) -> str:
+    """FIX "music=style:<words>": a newly composed track for this reel in the style the owner names (Central Asia reel,
+    12 Dec 2026: "create a regional -stan music track"), fitted to the current word timings (after a revoice, the new
+    ones). The words lead the style; the reel's emotion profile keeps the arc (hook, groove, twist, outro). ~music credits."""
+    from pipeline import sound
+    from pipeline.elevenlabs_client import ElevenLabs, TimedWord
+    words = [TimedWord(w["text"], w["start"], w["end"]) for w in edl.get("words") or []]
+    if not words or not style:
+        return "music: no word timings or no style given - kept the old music"
+    a = dict(script.get("audio") or {})
+    parts = [s.strip() for s in style.split(",") if s.strip()]
+    a.update(genre=parts[0], styles=parts[1:7], mood=a.get("mood") or "")
+    path, cost = sound.make_music(ElevenLabs(), {**script, "audio": a}, words, GEN / "music.mp3")
+    if not path:
+        return "music: composition failed - kept the old music"
+    edl["music"] = {**(edl.get("music") or {}), "src": "gen/music.mp3"}
+    edl["music"].pop("loop", None)  # composed for this length
+    return f"new music composed: {style[:80]} (~{cost} credits)"
+
+
 def relayout(edl: dict, shots: list[int]) -> None:
     """Stickers on a replaced picture were placed for the OLD picture (a bank card landed on a face like a hat).
     Place them again around the new picture's text, faces and subject (Claude looks once; no sound regeneration)."""
@@ -938,6 +958,9 @@ def main() -> int:
         kind, text = rest.split(":", 1)
         if when.strip().lower() == "series":  # "series=name:<SERIES>" - the series badge on the video and both covers
             notes.append(set_series(edl, script, text.strip()))
+            continue
+        if when.strip().lower() == "music":  # "music=style:<words>" - compose a new track in that style (decision 215)
+            notes.append(new_music(edl, script, text.strip()))
             continue
         if when.strip().lower() == "cover":  # "cover=person:<name>" / "cover=place:<search>" - the A/B covers only
             notes.append(fix_cover_part(edl, kind.strip().lower(), text.strip()))

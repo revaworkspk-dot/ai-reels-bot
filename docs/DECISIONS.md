@@ -1193,3 +1193,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     visual metaphor for: <line>"; (3) storyboard `shot:<i>:set` takes `{"type": "photo", "url": "<Commons file>"}`
     (Commons only, free); (4) bible: name the exact photo, and give shots whose photo is uncertain a full
     `visual_prompt`. Shots 0, 2 and 4 of the board are redone with the named files.
+
+215. **Re-edit can compose new music in a named style** (owner, 2026-12-12, Central Asia reel: "revoice and create a
+    regional -stan music track, let's see what comes out"). New re-edit FIX `music=style:<genre>, <style>, ...`
+    (`reedit.new_music`): a newly composed ElevenLabs track fitted to the current word timings (after `revoice`, the
+    new ones), the first words as the genre, the reel's emotion arc kept. Same session: the voice cleanup no longer
+    lowers the channel's own spelled acronyms (IT was voiced and captioned "it"), `pronunciation.spell_exact` spells
+    acronyms that are also words only in capitals.
