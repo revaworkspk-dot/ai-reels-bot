@@ -1918,6 +1918,21 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/2/2c/2738_-_Firenze_-_Palazzo_Medici_Riccardi_-_Foto_Giovanni_Dall'Orto,_27-Oct-2007.jpg"
+  },
+  {
+   "id": "1b7e76572b8a",
+   "kind": "photo",
+   "path": "library/shared/photo/1b7e76572b8a.jpg",
+   "text": "Lorenzo il Magnifico portrait Vasari Uffizi painting",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48942068486",
+   "used_in": [
+    "48942068486"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Portrait_of_Lorenzo_de'_Medici,_the_Magnificent_(1449%E2%80%931492),_by_Giorgio_Vasari_-_Uffizi_Gallery.jpg"
   }
  ],
  "banned": [
