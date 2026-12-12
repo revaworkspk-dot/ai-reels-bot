@@ -188,7 +188,8 @@
     "48820315556",
     "48833522583",
     "48868249092",
-    "48969240165"
+    "48969240165",
+    "48988634665"
    ],
    "source": "",
    "rights": "bought",
@@ -1312,7 +1313,8 @@
    "run": "48827720193",
    "used_in": [
     "48833522583",
-    "48969240165"
+    "48969240165",
+    "48988634665"
    ],
    "source": "",
    "rights": "own",
@@ -1962,7 +1964,8 @@
    "added": "2026-12-12",
    "run": "48969240165",
    "used_in": [
-    "48969240165"
+    "48969240165",
+    "48988634665"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Immeuble_59_boulevard_Haussmann_Paris_1.jpg"
@@ -1977,7 +1980,8 @@
    "added": "2026-12-12",
    "run": "48969240165",
    "used_in": [
-    "48969240165"
+    "48969240165",
+    "48988634665"
    ]
   },
   {
@@ -1990,7 +1994,8 @@
    "added": "2026-12-12",
    "run": "48969240165",
    "used_in": [
-    "48969240165"
+    "48969240165",
+    "48988634665"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Vieille_ville_de_Menton.jpg"
@@ -2005,7 +2010,8 @@
    "added": "2026-12-12",
    "run": "48969240165",
    "used_in": [
-    "48969240165"
+    "48969240165",
+    "48988634665"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Le_m%C3%A9tro_du_c%C3%B4t%C3%A9_de_Bercy.jpg"
@@ -2035,7 +2041,8 @@
    "added": "2026-12-12",
    "run": "48969240165",
    "used_in": [
-    "48969240165"
+    "48969240165",
+    "48988634665"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Azulejos_house_(1).JPG"
@@ -2063,7 +2070,8 @@
    "added": "2026-12-12",
    "run": "48969240165",
    "used_in": [
-    "48969240165"
+    "48969240165",
+    "48988634665"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/99/D%C3%A9tail_immeuble_haussmannien.JPG"
@@ -2078,7 +2086,8 @@
    "added": "2026-12-12",
    "run": "48969240165",
    "used_in": [
-    "48969240165"
+    "48969240165",
+    "48988634665"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Azulejos,_tiled_facade,_house_front,_Lisbon_(49649713612).jpg"
@@ -2093,7 +2102,8 @@
    "added": "2026-12-12",
    "run": "48969240165",
    "used_in": [
-    "48969240165"
+    "48969240165",
+    "48988634665"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/4/43/Haussmannian_apartment_building_in_Paris_(33619363893).jpg"
@@ -2113,6 +2123,34 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 43.9
+  },
+  {
+   "id": "d96ea96db678",
+   "kind": "image",
+   "path": "library/shared/image/d96ea96db678.png",
+   "text": "Close detail shot of a single hand setting down a set of house keys on a closed folder. The keys are two worn brass door keys of the long European kind, about the length of a finger, on a plain steel ring with a small brown leather tab; the folder is closed, unmarked, dark green card with an elastic band round it, lying on a narrow light-oak console table in the entrance hall of a Dubai apartment. The hand is a man's, in his sixties, with a white shirt cuff just in frame. Behind, softly out of focus, a pale wall and the edge of a front door. Vertical frame, the keys and hand in the upper middle, empty oak table surface across the lower third. Soft daylight from the left, 85mm lens, shallow depth of field, true-to-life colour, fine brass, leather and wood texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). D",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48988634665",
+   "used_in": [
+    "48988634665"
+   ]
+  },
+  {
+   "id": "0fbbc0730bee",
+   "kind": "photo",
+   "path": "library/shared/photo/0fbbc0730bee.jpg",
+   "text": "Lisbon tiled house facades street",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-12",
+   "run": "48988634665",
+   "used_in": [
+    "48988634665"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/4/4a/The_house_of_Ferreira_das_Tabuletas_(6910541853).jpg"
   }
  ],
  "banned": [
