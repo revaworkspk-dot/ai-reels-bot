@@ -230,6 +230,7 @@ def clean_for_tts(text: str) -> str:
 def speakable(text: str, rules: dict | None = None) -> tuple[str, dict[str, str]]:
     """Apply the channel's pronunciation rules (profile.json -> pronunciation) to the text sent to the voice.
       spell: acronyms read letter by letter ("DIFC" -> "D-I-F-C"; a plural s is kept: "SMEs" -> "S-M-Es")
+      spell_exact: the same, but only in capitals - for acronyms that are also words ("IT Park", never "it")
       words: acronyms read as a word ("RAKEZ") - only their on-screen spelling is restored
       say:   [{"pattern", "replace"}] regex rewrites that keep the word count ("AED 12,500" -> "12,500 dirhams")
     Returns (text to speak, {spoken form lower-case: written form}) so captions show the written form.
@@ -241,14 +242,15 @@ def speakable(text: str, rules: dict | None = None) -> tuple[str, dict[str, str]
             new = m.expand(r["replace"])
             return new if len(new.split()) == len(m.group(0).split()) else m.group(0)  # never shift the timings
         text = re.sub(r["pattern"], sub, text, flags=re.I)
-    for acro in sorted(rules.get("spell") or [], key=len, reverse=True):  # "FZ-LLC" before "LLC"
+    exact = set(rules.get("spell_exact") or [])  # acronyms that are also English words ("IT" / "it"): capitals only
+    for acro in sorted(set(rules.get("spell") or []) | exact, key=len, reverse=True):  # "FZ-LLC" before "LLC"
         def spell(m: re.Match, acro=acro) -> str:
             # spell_join "-" (default) or " " - spaces sound more natural on eleven_v4 ("A D G M"); captions are merged
             # back to "ADGM" by restore_written
             spoken = rules.get("spell_join", "-").join(re.sub(r"\W", "", acro.upper())) + m.group(1)
             back[spoken.lower()] = acro + m.group(1)
             return spoken
-        text = re.sub(rf"\b{re.escape(acro)}(s?)\b", spell, text, flags=re.I)
+        text = re.sub(rf"\b{re.escape(acro)}(s?)\b", spell, text, flags=0 if acro in exact else re.I)
     for acro in rules.get("words") or []:
         back[acro.lower()] = acro
     return text, back
