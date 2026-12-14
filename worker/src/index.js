@@ -81,6 +81,10 @@ const bookedWhen = (x, ch) =>(x.at ? whenLabel(x.at, clocksOf(ch)) : `at the nex
 async function onCommand(i, env, ctx) {
   const ch = channelOf(i);
   if (ch.live === false) return notLive(ch);
+  // A footage channel makes reels only from the owner's clips (no Scout, no Writer, no /fix on make-reel files).
+  if (ch.footage && ["scout", "make", "pick", "topics", "fix"].includes(i.data.name)) {
+    return reply("🎞️ This channel makes reels from your own clips: send them with /footage. To change a finished reel, tap ✂️ Re-cut on its card.");
+  }
   // Every job is started for this Discord channel's profile; files live under reels/<storage><run>/ and state/<storage>.
   const run = (env, inputs) => dispatch(env, "make-reel.yml", { ...inputs, channel: ch.id });
   const media = (env, rid, f) => `${env.MEDIA_BASE}/reels/${ch.storage}${rid}/${f}`;

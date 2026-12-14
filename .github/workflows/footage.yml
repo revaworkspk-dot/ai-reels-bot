@@ -1,0 +1,156 @@
+name: Footage edit
+# Footage mode (decision 216, docs/FOOTAGE.md): the owner's own phone clips -> automatic talking-head edit
+# (cuts ums/pauses/retakes, captions, title, music, end card) -> preview card with Publish buttons.
+# Started from Discord: /footage (urls), ✂️ Re-cut (resume_run_id + note), 🔁 Retry (inputs.json, "workflow": "footage").
+# Public repo, public logs: the clip links are signed/private. They are read from the event file, masked, and never
+# put in a step's env (GitHub prints step env in the log) or in the public R2 copy of inputs.json. Raw and normalised
+# clips stay in the run artifact only (14 days) - never in R2.
+run-name: ${{ inputs.resume_run_id != '' && format('Footage edit · re-cut {0}', inputs.resume_run_id) || 'Footage edit' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Channel profile (a footage channel, e.g. sales). Discord sets this from the channel you typed in.'
+        required: false
+        default: 'sales'
+      urls:
+        description: 'Clip links, one per line (Discord attachments, Google Drive, Dropbox). Not printed in the log.'
+        required: false
+        default: ''
+      note:
+        description: 'Optional instructions, e.g. "keep under 40s, title: 5 marla plots ready"'
+        required: false
+        default: ''
+      resume_run_id:
+        description: 'Re-cut: an earlier footage run id - reuses its clips + transcript (no new download or speech-to-text)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read     # gh run download (re-cut)
+  id-token: write   # signs the cards sent to the Desk (pipeline/desk.py); no secret involved
+
+concurrency:
+  group: footage-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  footage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CHANNEL: ${{ inputs.channel || 'sales' }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      EL_KEY_SHARED: ${{ secrets.ELEVENLABS_API_KEY }}
+      EL_KEY_CHANNEL: ${{ inputs.channel == 'sales' && secrets.ELEVENLABS_API_KEY_SALES || inputs.channel == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST || '' }}
+      CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+      GITHUB_TOKEN: ${{ github.token }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clip links (masked, kept out of every log)
+        run: |
+          mkdir -p work
+          jq -r '.inputs.urls // ""' "$GITHUB_EVENT_PATH" | tr -d '\r' | sed '/^[[:space:]]*$/d' > work/footage_urls.txt
+          while IFS= read -r u; do echo "::add-mask::$u"; done < work/footage_urls.txt
+          echo "$(wc -l < work/footage_urls.txt) clip link(s)"
+      - name: Remember inputs (for Retry; the clip links stay in the artifact, not in R2)
+        run: |
+          jq --arg run "${{ github.run_id }}" '(.inputs // {}) as $i
+            | $i + {workflow: "footage", urls: "", resume_run_id: (if ($i.resume_run_id // "") != "" then $i.resume_run_id else $run end)}' \
+            "$GITHUB_EVENT_PATH" > work/inputs.json
+      - name: Pick ElevenLabs key (channel's own if it is a real sk_ key, else the shared one)
+        run: |
+          if [[ "$EL_KEY_CHANNEL" == sk_* ]]; then K="$EL_KEY_CHANNEL"; echo "Using the channel's own ElevenLabs key"
+          else K="$EL_KEY_SHARED"; [ -n "$EL_KEY_CHANNEL" ] && echo "::warning::Channel ElevenLabs key is not an sk_ key (key ID pasted?) - using the shared key"; fi
+          echo "::add-mask::$K"; echo "ELEVENLABS_API_KEY=$K" >> "$GITHUB_ENV"
+      - name: Channel profile (storage paths)
+        run: python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: render/package-lock.json
+      - name: Install ffmpeg, Claude Code, Python deps
+        run: |
+          command -v ffmpeg >/dev/null || scripts/apt-install.sh ffmpeg
+          npm install -g @anthropic-ai/claude-code
+          pip install -r pipeline/requirements.txt
+      - name: Re-cut - reuse the clips + transcript of an earlier run
+        if: inputs.resume_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RID: ${{ inputs.resume_run_id }}
+        run: |
+          [[ "$RID" =~ ^[0-9]{1,20}$ ]] || { echo "::error::bad resume_run_id"; exit 1; }
+          gh run download "$RID" -n reel -D resume
+          if [ -d resume/work/footage ]; then mkdir -p work && rm -rf work/footage && cp -r resume/work/footage work/footage; fi
+          # links come along only when this run got none (Retry / re-cut of a run that failed before speech-to-text)
+          if [ ! -s work/footage_urls.txt ] && [ -s resume/work/footage_urls.txt ]; then
+            while IFS= read -r u; do echo "::add-mask::$u"; done < resume/work/footage_urls.txt
+            cp resume/work/footage_urls.txt work/footage_urls.txt
+          fi
+          rm -rf resume
+          echo "Re-cut of run $RID" >> "$GITHUB_STEP_SUMMARY"
+      - name: Edit (download, speech-to-text, cut plan, captions, music, end card)
+        env:
+          FOOTAGE_NOTE: ${{ inputs.note }}
+        run: |
+          export FOOTAGE_URLS="$(cat work/footage_urls.txt 2>/dev/null)"
+          python pipeline/footage.py make
+      - name: Render
+        working-directory: render
+        run: |
+          npm ci
+          ../scripts/apt-install.sh libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
+          echo "render on $(nproc) cores"
+          npx remotion render Reel out/reel.mp4 --props=public/gen/edl.json --concurrency=$(nproc)  # public repo: 4-core runners
+      - name: Frame review (Claude checks one frame per shot - Max subscription, no credits)
+        if: hashFiles('render/out/reel.mp4') != ''
+        continue-on-error: true
+        timeout-minutes: 12
+        run: python pipeline/frame_review.py
+      - name: Publish links (R2 - never the clips)
+        if: always()
+        env:
+          R2_NO_STAMP: '1'
+        run: scripts/publish-to-r2.sh "$R2_REELS/${{ github.run_id }}" render/out/reel.mp4 work/script.json render/public/gen/edl.json render/public/gen/voice.mp3 render/public/gen/words.json work/inputs.json
+      - name: Remember the latest reel
+        if: success() && hashFiles('render/out/reel.mp4') != ''
+        env:
+          R2_NO_STAMP: '1'
+        run: |
+          jq -n --arg id "${{ github.run_id }}" --arg t "$(jq -r '.title // ""' work/script.json)" '{run_id: $id, title: $t, footage: true}' > work/last_reel.json
+          scripts/publish-to-r2.sh "$R2_STATE" work/last_reel.json > /dev/null
+      - name: Save lessons log (QA + frame-review notes, per channel)
+        if: always() && hashFiles('work/lessons.jsonl') != ''
+        env:
+          R2_NO_STAMP: '1'
+        run: scripts/publish-to-r2.sh "$R2_STATE" work/lessons.jsonl > /dev/null
+      - name: Notify Discord
+        if: always()
+        run: |
+          if [ "${{ job.status }}" = "success" ] && [ -f render/out/reel.mp4 ]; then python pipeline/footage.py notify
+          elif [ "${{ job.status }}" = "failure" ]; then python pipeline/notify.py error "Footage edit"; fi
+      - name: Tell the Desk (Marketing > Studio; channels with "desk" in their profile)
+        if: always()
+        continue-on-error: true
+        run: python pipeline/desk.py send
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reel
+          path: |
+            work/
+            render/out/reel.mp4
+            render/public/gen/
+          retention-days: 14

@@ -10,6 +10,8 @@ const root = new URL("..", import.meta.url).pathname;
 const map = JSON.parse(readFileSync(join(root, "worker/src/channels.json"), "utf8"));
 // a second channel, to prove routing + namespacing
 map.channels.demo = { name: "Demo", discord_channel_id: "999", storage: "demo/", slots: { lunch: "at the next lunch slot" }, pillars: ["a", "b"] };
+// a footage channel (decision 216): /footage, ✂️ Re-cut and Retry go to footage.yml
+map.channels.sales = { live: true, name: "Sales", discord_channel_id: "4242", storage: "sales/", slots: { pk_evening: "at the next Pakistan evening slot" }, pillars: ["property"], footage: true };
 const src = readFileSync(join(root, "worker/src/index.js"), "utf8").replace('import MAP from "./channels.json";', `const MAP = ${JSON.stringify(map)};`);
 const file = join(mkdtempSync(join(process.env.TMPDIR || tmpdir(), "worker-")), "index.mjs");
 writeFileSync(file, src);
@@ -26,6 +28,8 @@ globalThis.fetch = async (url, init = {}) => {
   if (String(url).includes("last_reel.json")) return new Response(JSON.stringify({ run_id: "777", title: "Reel T" }));
   if (String(url).includes("script.json")) return new Response(JSON.stringify({ narration: "[curious] Old words here for the test script." }));
   if (String(url).includes("publish_queue.json")) return new Response(JSON.stringify(queue));
+  if (String(url).includes("/reels/sales/") && String(url).includes("inputs.json"))
+    return new Response(JSON.stringify({ workflow: "footage", channel: "sales", urls: "", note: "shorter", resume_run_id: "901", stray: "x" }));
   if (String(url).includes("inputs.json")) return new Response(JSON.stringify({ mode: "voice", channel: "ai", topic: "", script_url: "u" }));
   return new Response("{}", { status: 200 });
 };
@@ -230,5 +234,63 @@ const worker2 = (await import(file.replace("index.mjs", "index2.mjs"))).default;
   r = await send(sel("schpick", "2"));
   assert.deepEqual(r.json.data.components[0].components.map((b) => b.custom_id), ["sched|2", "unsched|2"]);
   queue = [];
+}
+// --- 🎞️ footage mode (decision 216)
+{
+  const FT = "4242", SIGNED = "https://cdn.discordapp.com/attachments/1/2/talk.mp4?ex=abc&is=def&hm=secret";
+  const footage = (options, resolved, channel_id = FT) => ({ ...cmd("footage", options, channel_id), data: { name: "footage", options, resolved: { attachments: resolved } } });
+  const atts = { a1: { id: "a1", filename: "talk.mp4", content_type: "video/mp4", url: SIGNED },
+    a2: { id: "a2", filename: "IMG_0042.MOV", url: "https://cdn.discordapp.com/attachments/1/3/IMG_0042.MOV?ex=1" },
+    a3: { id: "a3", filename: "price-list.pdf", content_type: "application/pdf", url: "https://cdn.discordapp.com/attachments/1/4/price-list.pdf" } };
+  const logs = [], log0 = console.log;
+  console.log = (...a) => logs.push(a.join(" "));
+  r = await send(footage([{ name: "clip1", value: "a1" }, { name: "clip2", value: "a2" },
+    { name: "link", value: " https://drive.google.com/file/d/XYZ/view?usp=sharing  https://www.dropbox.com/s/k/walk.mp4?dl=0 " },
+    { name: "note", value: "keep under 40s,\n title: 5 marla plots ready" }], atts));
+  console.log = log0;
+  assert.deepEqual(dispatched(r), [{ wf: "footage.yml", ref: "main", inputs: { channel: "sales",
+    urls: [SIGNED, atts.a2.url, "https://drive.google.com/file/d/XYZ/view?usp=sharing", "https://www.dropbox.com/s/k/walk.mp4?dl=0"].join("\n"),
+    note: "keep under 40s, title: 5 marla plots ready" } }]);
+  assert.equal(r.json.data.flags, 0); assert.match(r.json.data.content, /Got 4 clips/);
+  assert.ok(!r.json.data.content.includes("cdn.discordapp.com") && !logs.some((l) => l.includes("cdn.discordapp.com")), "signed URLs never shown or logged");
+  // a link alone is enough (big files): clip1 is optional in commands.json
+  r = await send(footage([{ name: "link", value: "https://drive.google.com/file/d/XYZ/view" }], {}));
+  assert.deepEqual(dispatched(r)[0].inputs, { channel: "sales", urls: "https://drive.google.com/file/d/XYZ/view", note: "" });
+  assert.match(r.json.data.content, /Got 1 clip…/);
+  // only in a footage channel
+  r = await send(footage([{ name: "clip1", value: "a1" }], atts, "123"));
+  assert.equal(dispatched(r).length, 0); assert.equal(r.json.data.flags, 64);
+  assert.equal(r.json.data.content, "Use /footage in your sales channel.");
+  // not a video / not a web link / nothing at all
+  r = await send(footage([{ name: "clip1", value: "a1" }, { name: "clip2", value: "a3" }], atts));
+  assert.equal(dispatched(r).length, 0); assert.match(r.json.data.content, /`price-list.pdf` is not a video/); assert.equal(r.json.data.flags, 64);
+  r = await send(footage([{ name: "link", value: "drive.google.com/file/d/XYZ" }], {}));
+  assert.equal(dispatched(r).length, 0); assert.match(r.json.data.content, /web links only/);
+  r = await send(footage([], {}));
+  assert.equal(dispatched(r).length, 0); assert.match(r.json.data.content, /at least one clip/);
+  const cmdDef = JSON.parse(readFileSync(join(root, "worker/commands.json"), "utf8")).find((c) => c.name === "footage");
+  assert.deepEqual(cmdDef.options.map((o) => [o.name, o.type]), [["clip1", 11], ["clip2", 11], ["clip3", 11], ["clip4", 11], ["link", 3], ["note", 3]]);
+  assert.ok(cmdDef.description.length <= 100 && /link/.test(cmdDef.description));
+  // ✂️ Re-cut: a box for the change, then footage.yml re-edits from the saved transcript
+  r = await send(btn("recut|901", FT));
+  assert.equal(r.json.type, 9); assert.equal(r.json.data.custom_id, "recutm|901");
+  { const t = r.json.data.components[0].components[0];
+    assert.ok(r.json.data.title.length <= 45 && t.label.length <= 45 && t.placeholder.length <= 100 && t.style === 2 && t.required); }
+  r = await send({ type: 5, channel_id: FT, member: { user: { username: "fahad" } },
+    data: { custom_id: "recutm|901", components: [{ type: 1, components: [{ custom_id: "text", value: "drop the prices part,\nmake it shorter" }] }] } });
+  assert.deepEqual(dispatched(r), [{ wf: "footage.yml", ref: "main", inputs: { channel: "sales", resume_run_id: "901", note: "drop the prices part, make it shorter" } }]);
+  assert.match(r.json.data.content, /re-cut/);
+  // 🔁 Retry of a footage run -> footage.yml with only its own inputs; publish + kill work as on any reel
+  r = await send(btn("retry|902", FT));
+  assert.equal(r.calls[0].url, "https://m/reels/sales/902/inputs.json");
+  assert.deepEqual(dispatched(r), [{ wf: "footage.yml", ref: "main", inputs: { note: "shorter", resume_run_id: "901", channel: "sales" } }]);
+  r = await send(btn("publish|902|pk_evening", FT));
+  assert.deepEqual(dispatched(r)[0].inputs, { run_id: "902", when: "pk_evening", channel: "sales" });
+  for (const name of ["scout", "make", "fix"]) {  // no Scout / Writer / make-reel /fix in a footage channel
+    r = await send(cmd(name, [], FT));
+    assert.equal(dispatched(r).length, 0); assert.match(r.json.data.content, /\/footage/);
+  }
+  r = await send(btn("kill|902", FT));
+  assert.equal(dispatched(r).length, 0); assert.match(r.json.data.content, /killed this reel/);
 }
 console.log("worker ok");
