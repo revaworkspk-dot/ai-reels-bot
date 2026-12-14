@@ -1,0 +1,28 @@
+{
+  "notes": "Clean real-estate look for talking-head footage: dark background, warm gold accent, white text, Montserrat. Captions in one block style; no stickers.",
+  "theme": {
+    "primary": "#F5B700",
+    "secondary": "#FFFFFF",
+    "accent": "#F5B700",
+    "bgTop": "#1A1A1A",
+    "bgBottom": "#0A0A0A",
+    "emphasisText": "#111111",
+    "brightness": 1.0,
+    "displayFont": "Montserrat",
+    "bodyFont": "Montserrat",
+    "background": "soft",
+    "grain": 0,
+    "scanlines": false
+  },
+  "cutout_styles": {
+    "default": "neon"
+  },
+  "caption_styles": [
+    "block"
+  ],
+  "stickers": false,
+  "image_style": ", realistic photograph, natural light, vertical 9:16 composition, no text, no logos, no watermark",
+  "image_style_dark": ", realistic photograph, natural light, vertical 9:16 composition, no text, no logos, no watermark",
+  "cover_textures": {},
+  "follow_line": "FOLLOW FOR MUMTAZ CITY UPDATES"
+}

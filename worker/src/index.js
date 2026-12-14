@@ -53,7 +53,30 @@ async function queueOf(env, ch) {
   const q = await (await fetch(`${env.MEDIA_BASE}/state/${ch.storage}publish_queue.json?t=${Date.now()}`)).json().catch(() => []);
   return Array.isArray(q) ? q.filter((x) => x && x.run) : [];
 }
-const bookedWhen = (x, ch) => (x.at ? whenLabel(x.at, clocksOf(ch)) : `at the next ${String((ch.slots || {})[x.slot] || x.slot || "slot").replace(/^at the next /, "")}`);
+// ---- 🎞️ Footage mode (decision 216): the owner's own clips -> footage.yml. Attachment URLs are signed: never log them.
+const FOOTAGE_INPUTS = ["urls", "note", "resume_run_id"];  // footage.yml inputs besides channel
+const MAX_CLIPS = 8;
+const isVideo = (a) => /^video\//i.test(String(a?.content_type || "")) || /\.(mp4|mov|m4v|webm)$/i.test(String(a?.filename || ""));
+/** /footage options -> {urls} or {error}. clip1..clip4 are attachment ids resolved in i.data.resolved.attachments. */
+export function footageClips(i, opts) {
+  const att = i.data?.resolved?.attachments || {}, urls = [], bad = [];
+  for (const k of ["clip1", "clip2", "clip3", "clip4"]) {
+    if (!opts[k]) continue;
+    const a = att[opts[k]];
+    if (a?.url && isVideo(a)) urls.push(a.url);
+    else bad.push(a?.filename ? `\`${String(a.filename).slice(0, 60)}\`` : k);
+  }
+  if (bad.length) return { error: `🎞️ ${bad.join(", ")} ${bad.length > 1 ? "are not videos" : "is not a video"}. Send MP4, MOV, M4V or WebM clips - or put a Google Drive / Dropbox link in \`link\`.` };
+  const links = String(opts.link || "").split(/\s+/).filter(Boolean);
+  const notLink = links.filter((l) => !/^https:\/\/[^\s/]+\.[a-z]{2,}(\/\S*)?$/i.test(l));
+  if (notLink.length) return { error: "🔗 `link` takes web links only (https://…, e.g. a Google Drive or Dropbox share link), separated by spaces." };
+  urls.push(...links);
+  if (!urls.length) return { error: "🎞️ Attach at least one clip (or give a Google Drive / Dropbox link in `link`)." };
+  if (urls.length > MAX_CLIPS) return { error: `🎞️ Up to ${MAX_CLIPS} clips per reel, please.` };
+  return { urls };
+}
+
+const bookedWhen = (x, ch) =>(x.at ? whenLabel(x.at, clocksOf(ch)) : `at the next ${String((ch.slots || {})[x.slot] || x.slot || "slot").replace(/^at the next /, "")}`);
 
 async function onCommand(i, env, ctx) {
   const ch = channelOf(i);
@@ -111,6 +134,14 @@ async function onCommand(i, env, ctx) {
         content: `🗓️ **Scheduled for ${ch.name}** (${q.length})\n${lines.join("\n")}${q.length > 20 ? `\n…and ${q.length - 20} more` : ""}`.slice(0, 2000),
         components: [{ type: 1, components: [{ type: 3, custom_id: "schpick", placeholder: "Choose one to move or cancel",
           options: items.slice(0, 25).map((x) => ({ value: String(x.run), label: String(x.title || `reel ${x.run}`).slice(0, 100), description: bookedWhen(x, ch).slice(0, 100) })) }] }] } });
+    }
+    case "footage": {  // 🎞️ the owner's own clips -> automatic talking-head edit (footage channels only)
+      if (!ch.footage) return reply("Use /footage in your sales channel.");
+      const got = footageClips(i, opts);
+      if (got.error) return reply(got.error);
+      const note = String(opts.note || "").replace(/\s+/g, " ").trim().slice(0, 500);
+      ctx.waitUntil(dispatch(env, "footage.yml", { channel: ch.id, urls: got.urls.join("\n"), note }));
+      return reply(`🎞️ Got ${got.urls.length} clip${got.urls.length > 1 ? "s" : ""}${note ? ` (note: ${note})` : ""}… editing now, the preview lands here in ~8-12 min.`, false);
     }
     case "profile":
       ctx.waitUntil(dispatch(env, "dial.yml", { channel: ch.id, action: "show" }));
@@ -346,11 +377,15 @@ async function onButton(i, env, ctx) {
       return stamp(`🎨 **${who}** asked for new visuals. Same voice and music, new pictures (~25 min, uses image credits)…`);
     case "retry":
       // Start a fresh run on the latest code with the failed run's original inputs (a plain re-run reuses old code).
+      // A footage run saves "workflow": "footage" in its inputs.json -> footage.yml with only its own inputs.
       ctx.waitUntil((async () => {
         const r = await fetch(media(env, rid, "inputs.json"));
         if (r.ok) {
-          const inputs = Object.fromEntries(Object.entries(await r.json()).filter(([, v]) => v !== "" && v !== null).map(([k, v]) => [k, String(v)]));
-          await run(env, inputs); // `run` sets channel to the one the button was tapped in
+          const saved = await r.json(), footage = saved.workflow === "footage";
+          const inputs = Object.fromEntries(Object.entries(saved).filter(([k, v]) => v !== "" && v !== null && k !== "workflow"
+            && (!footage || FOOTAGE_INPUTS.includes(k))).map(([k, v]) => [k, String(v)]));
+          if (footage) await dispatch(env, "footage.yml", { ...inputs, channel: ch.id });
+          else await run(env, inputs); // `run` sets channel to the one the button was tapped in
         } else {
           await gh(env, `/actions/runs/${rid}/rerun-failed-jobs`);
         }
@@ -390,6 +425,12 @@ async function onButton(i, env, ctx) {
     case "sbgo":
       ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: "render" }));
       return stamp(`🎬 **${who}** is rendering the video from the storyboard (~10 min). It lands in the channel as usual.`);
+    case "recut":  // ✂️ Re-cut (footage reels): same clips and transcript, the owner's change in words
+      if (!/^\d{1,20}$/.test(rid)) return reply("Unknown reel.");
+      return json({ type: MODAL, data: { custom_id: `recutm|${rid}`, title: "Re-cut this reel",
+        components: [{ type: 1, components: [{ type: 4, custom_id: "text", style: 2, required: true, max_length: 1000,
+          label: "What should change?",
+          placeholder: "e.g. drop the part about prices, make it shorter, title: Possession ready plots" }] }] } });
     case "kill":
       return stamp(`❌ **${who}** killed this reel.`);
     case "publish": {
@@ -421,6 +462,12 @@ async function onModal(i, env, ctx) {
     ctx.waitUntil(dispatch(env, "make-reel.yml", { mode: "script", script_url: `${env.MEDIA_BASE}/reels/${ch.storage}${rid}/script.json`,
       edits: JSON.stringify({ narration }), channel: ch.id }));
     return reply(`✍️ **${who}** edited the script. A new card with exactly these words lands here in ~3 min - nothing else is rewritten.`, false);
+  }
+  if (action === "recutm") {  // ✂️ Re-cut: footage.yml re-edits from the saved transcript (no new download or speech-to-text)
+    const note = raw.replace(/\s+/g, " ").trim().slice(0, 1000);
+    if (!/^\d{1,20}$/.test(rid) || !note) return reply("Nothing to do.");
+    ctx.waitUntil(dispatch(env, "footage.yml", { channel: ch.id, resume_run_id: rid, note }));
+    return reply(`✂️ **${who}** asked for a re-cut: “${note}”. Same clips; the new preview lands here in ~6-10 min.`, false);
   }
   const text = raw.replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
   if (!text || !["sbcm", "sbpm", "sbbm"].includes(action)) return reply("Nothing to do.");

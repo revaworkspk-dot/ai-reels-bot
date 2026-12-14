@@ -1,0 +1,84 @@
+{
+  "id": "sales",
+  "name": "Sales reels (Mumtaz City)",
+  "language": "en",
+  "enabled": false,
+  "notes": "Footage channel (decision 216, docs/FOOTAGE.md): the owner's own phone clips of himself talking to camera, edited automatically (pipeline/footage.py, workflow footage.yml, Discord /footage). The `footage` block makes it a footage channel (the Worker allows /footage here). No scouting, no AI voice: the owner speaks for himself. Personal sales brand for Mumtaz City Islamabad. Storage: reels/sales/<run>/, state/sales/. Publishing secrets (later): META_PAGE_TOKEN_SALES, META_PAGE_ID_SALES, IG_USER_ID_SALES, YT_REFRESH_TOKEN_SALES. Go-live: Discord channel id below, enabled true, regenerate the Worker map.",
+  "discord_channel_id": "",
+  "discord_default": false,
+  "clocks": [{"zone": "Asia/Karachi", "label": "PK"}, {"zone": "Asia/Dubai", "label": "Dubai"}],
+  "slots": {
+    "pk_evening": {
+      "cron": "7 15 * * *",
+      "label": "Pakistan evening (≈8 PM PKT)",
+      "button": "🗓️ PK evening",
+      "say": "at the next Pakistan evening slot"
+    },
+    "uae_evening": {
+      "cron": "2 16 * * *",
+      "label": "UAE evening (≈8 PM Dubai, overseas Pakistanis in the Gulf)",
+      "button": "🗓️ UAE evening",
+      "say": "at the next UAE evening slot"
+    }
+  },
+  "publish": {
+    "platforms": [
+      "instagram",
+      "facebook",
+      "youtube"
+    ],
+    "youtube_category_id": "22"
+  },
+  "claude_models": {
+    "scout": "opus",
+    "writer": "opus",
+    "critic": "opus",
+    "checker": "opus"
+  },
+  "voice_id": "",
+  "voice_name": "The owner's own voice (from his clips - no AI voice)",
+  "narrator_name": "the owner",
+  "music_pool": [],
+  "pillars": {
+    "property": {
+      "percent": 100,
+      "emoji": "🏠"
+    }
+  },
+  "default_pillar": "property",
+  "footage": {
+    "stt_model": "scribe_v1",
+    "language": null,
+    "max_seconds": 75,
+    "min_seconds": 5,
+    "pause_keep": 0.35,
+    "outro": {
+      "name": "Your Name",
+      "role": "Property Advisor · Mumtaz City",
+      "cta": "Want details on this?",
+      "action": "WhatsApp me",
+      "contact": "WhatsApp +92 3XX XXXXXXX",
+      "duration": 3.2
+    },
+    "music_query": "calm corporate real estate",
+    "claims_file": "claims.json"
+  },
+  "audio": {
+    "pillar_energy": {},
+    "dark_keywords": [],
+    "dark_energy": "curious",
+    "default_energy": "curious",
+    "default_sfx_style": "soft cinematic",
+    "dark_library_categories": [],
+    "music_profiles_override": {}
+  },
+  "prompt_vars": {
+    "image_prompt_look": "a plain, realistic photograph of the real place",
+    "audio_genre_palette": "calm, warm corporate background music under the owner's own voice - never loud, never dramatic.",
+    "prompt_grade_note": "The template applies the channel's clean dark look - don't ask for colour tints.",
+    "critic_rules": "the owner speaks for himself in his own clips. Never invent or change a claim. Prices, payment plans, approvals (NOC, RDA, CDA), possession dates and returns only exactly as on the official list in channels/sales/claims.json - flag anything else for the owner, never rewrite it. No guaranteed profit or return.",
+    "critic_energy": "keep the owner's own words and tone; only cut ums, long pauses and retakes.",
+    "critic_prompt_cleanup": "no generic stock looks; real photos of the project only."
+  },
+  "frame_review": true
+}

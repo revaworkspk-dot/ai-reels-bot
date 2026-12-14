@@ -1,0 +1,6 @@
+{
+  "notes": "What the owner may say in a sales reel, checked by pipeline/footage.py on every transcript. Fill these from the OFFICIAL Mumtaz City price list / approved marketing claims. allowed_numbers: exact figures that are fine to say or show (e.g. \"5 marla\", \"PKR 45 lakh\", \"4 years\"); allowed_claims: approved sentences (e.g. \"NOC approved by RDA\"). Any watch word in the transcript that is not covered by an allowed number or claim is FLAGGED on the preview card for the owner to check - it is never silently changed or cut. Both lists are empty on purpose until the owner fills them in, so every claim is flagged for now.",
+  "allowed_numbers": [],
+  "allowed_claims": [],
+  "watch_words": ["approved", "approval", "NOC", "RDA", "CDA", "possession", "guaranteed", "guarantee", "return", "profit", "%", "lakh", "crore", "price", "installment", "booking"]
+}

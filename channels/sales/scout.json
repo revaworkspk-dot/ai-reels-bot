@@ -1,0 +1,9 @@
+{
+  "notes": "Footage channel: no scouting (the owner brings his own clips through /footage). Empty sources on purpose.",
+  "sources": [],
+  "keywords_regex": "",
+  "spike_thresholds": {},
+  "breaking": {"enabled": false},
+  "search_hints": "Mumtaz City Islamabad official announcements and price lists only.",
+  "trend_hint": "not used - this channel does not scout."
+}

@@ -1,0 +1,10 @@
+{
+  "notes": "Footage channel: the owner records his own clips, so there is no Scout/Writer rotation. Minimal stub so the profile stays valid.",
+  "formats": {
+    "talking_head": {"pillars": ["property"], "brief": "The owner talks to camera about one thing a buyer should know (a plot size, a block, a payment plan, possession). His own words, tightened: ums, long pauses and retakes cut."}
+  },
+  "hook_styles": {
+    "plain_topic": "Open by saying plainly what this reel is about, in at most 6 spoken words. No teasing."
+  },
+  "series": {}
+}

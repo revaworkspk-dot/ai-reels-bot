@@ -83,6 +83,13 @@ def _load(cid: str) -> dict:
     for name, slot in (p.get("slots") or {}).items():
         if not ID_RE.match(name) or not slot.get("cron") or not slot.get("label"):
             raise ProfileError(f"channels/{cid}/profile.json: slot '{name}' needs an id-like name, cron and label")
+    if p.get("footage") is not None:  # footage channel (decision 216): the block pipeline/footage.py reads
+        fb = p["footage"]
+        if not isinstance(fb, dict) or not fb:
+            raise ProfileError(f"channels/{cid}/profile.json: footage must be a settings block (see docs/FOOTAGE.md)")
+        claims = fb.get("claims_file")
+        if claims:
+            _json(d / claims)  # must exist and be valid JSON
     return p
 
 
@@ -203,6 +210,7 @@ def worker_map() -> dict:
         chans[cid] = {"live": live(p), "name": p["name"], "discord_channel_id": p.get("discord_channel_id", ""), "storage": storage_prefix(p),
                       "slots": {k: v.get("say") or v["label"] for k, v in (p.get("slots") or {}).items()},
                       "pillars": list(p["pillars"]), **({"storyboard": True} if p.get("storyboard") else {}),
+                      **({"footage": True} if p.get("footage") else {}),  # footage channel: /footage allowed here
                       **({"clocks": p["clocks"]} if p.get("clocks") else {})}
         if p.get("discord_default"):
             default = cid
