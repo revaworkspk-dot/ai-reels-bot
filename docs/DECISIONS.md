@@ -1200,3 +1200,19 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     new ones), the first words as the genre, the reel's emotion arc kept. Same session: the voice cleanup no longer
     lowers the channel's own spelled acronyms (IT was voiced and captioned "it"), `pronunciation.spell_exact` spells
     acronyms that are also words only in capitals.
+
+216. **Footage mode (Phase 1): the owner's own clips → automatic talking-head edit** (owner, 2026-12-14: a personal
+    sales channel for Mumtaz City Islamabad, where he talks to camera himself). New drafted channel `channels/sales/`
+    (`"enabled": false` until the Discord channel ID, name and WhatsApp number are in; a `footage` settings block makes
+    it a footage channel). Discord `/footage` (clips as attachments, `link` for Google Drive / Dropbox when Discord's
+    upload cap is too small, optional `note`) → workflow `footage.yml` → `pipeline/footage.py` cuts ums, pauses and
+    retakes, adds captions, title, music and an end card → preview card with Publish, ✂️ Re-cut (a box for the change;
+    same clips and transcript, no new speech-to-text) and Kill; Retry goes back to `footage.yml`. **Claims are flagged,
+    never silently changed**: prices, approvals (NOC/RDA/CDA), possession, returns and other watch words not on the
+    official list (`channels/sales/claims.json`, empty until the owner sends the list, so everything is flagged) are
+    shown on the card for the owner to decide. **Raw clips never go to public R2**: they stay in the run artifact only
+    (14 days, needed for Re-cut and Retry; note: artifacts of a public repo can be downloaded by signed-in GitHub
+    users); the signed clip links are read from the event file, masked, and left out of logs and of the public
+    `inputs.json`. Scouting, `/make`, `/pick`, `/topics` and `/fix` are off in footage channels. Guide:
+    `docs/FOOTAGE.md`. (Phase 2: walkthrough b-roll + screenshots placed from the transcript; Phase 3: text behind the
+    person with a segmentation model - both not built.)

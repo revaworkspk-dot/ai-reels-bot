@@ -213,3 +213,21 @@ def error(stage: str, msg: str) -> None:
     desk.note("error", what=stage, message=msg[:1500])
     post(embeds=[{"title": f"⚠️ {stage} failed", "description": f"{msg[:1500]}\n\n[Open run]({run_url()})", "color": 0xFF3355}],
          buttons=[_btn("🔁 Retry", f"retry|{run_id()}", 1)])
+
+
+def footage_reel(title: str, video_url: str, duration: float, credits: int, qa: list[str] | None = None) -> None:
+    """Footage mode (pipeline/footage.py): the cut of the owner's own clips. Same publish buttons as reel() (so publishing
+    works unchanged); ✂️ Re-cut replaces 🎨 Redo visuals (a re-cut reuses the saved transcript: no new credits)."""
+    rid = run_id()
+    desk.note("reel", title=title, video="reel.mp4", duration=round(duration, 1), credits=credits, qa=qa or [], footage=True,
+              slots={k: v.get("label") or k for k, v in (PROFILE.get("slots") or {}).items()})
+    embeds = []
+    if qa:
+        embeds.append({"title": "🔍 Check before publishing", "description": "\n".join(f"• {n}" for n in qa)[:4000], "color": AMBER,
+                       "footer": {"text": "✂️ Re-cut: tell the bot what to change (keep a line, drop a take, shorter, new title)"}})
+    cost = f"~{credits:,} ElevenLabs credits (speech-to-text, approximate)" if credits else "no new ElevenLabs credits"
+    post(content=f"🎬 **{title}**\n{video_url}\n`{duration:.0f}s · {cost}`", embeds=embeds,
+         buttons=[_btn("🚀 Publish now", f"publish|{rid}|now", 3)]
+         + [_btn(s.get("button") or f"🗓️ {s['label']}", f"publish|{rid}|{name}") for name, s in (PROFILE.get("slots") or {}).items()]
+         + [_btn("🗓️ Pick a time", f"sched|{rid}")]
+         + [_btn("✂️ Re-cut", f"recut|{rid}", 1), _btn("❌ Kill", f"kill|{rid}", 4)])

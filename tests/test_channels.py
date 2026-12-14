@@ -616,3 +616,22 @@ def test_collage_pieces_are_one_kind_on_light_looks(monkeypatch):
     assert B.same_kind(mixed[:2]) == mixed[:2]                            # two pieces are left alone
     monkeypatch.setattr(B, "_LOOK", {})
     assert B.same_kind(mixed) == mixed                                    # dark looks unchanged
+
+
+def test_sales_is_a_drafted_footage_channel(chans):
+    """Decision 216: the footage channel is valid while drafted, and the Worker learns `footage: true` at go-live."""
+    p = profile.load("sales")
+    assert not profile.live(p) and p["footage"]["claims_file"] == "claims.json"
+    assert (profile.reels_prefix(p), profile.state_prefix(p), profile.secret_suffix(p)) == ("reels/sales", "state/sales", "_SALES")
+    assert "sales" not in profile.worker_map()["channels"]  # no Discord channel yet
+    claims = json.loads((chans / "sales" / "claims.json").read_text())
+    assert claims["allowed_numbers"] == [] and claims["allowed_claims"] == [] and "NOC" in claims["watch_words"]
+    f = chans / "sales" / "profile.json"
+    q = json.loads(f.read_text())
+    q.update(enabled=True, discord_channel_id="4242")
+    f.write_text(json.dumps(q))
+    profile._load.cache_clear()
+    m = profile.worker_map()["channels"]
+    assert m["sales"]["footage"] is True and m["sales"]["live"] is True and m["sales"]["storage"] == "sales/"
+    assert "footage" not in m["ai"] and "footage" not in m["shortlist"]
+    assert "sales" not in profile.due("scout") and "sales" not in profile.due("breaking")  # footage channels never scout
