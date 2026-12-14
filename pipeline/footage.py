@@ -485,14 +485,14 @@ def flag_claims(words: list[dict], claims: dict | None, max_lines: int = 10) -> 
     hits.sort()
     groups = [list(hits[0])]
     for a, b in hits[1:]:
-        if a <= groups[-1][1] + 4:
+        if a <= groups[-1][1] + 2 and b - groups[-1][0] <= 8:  # neighbours share a line; a line never grows past ~9 words
             groups[-1][1] = max(groups[-1][1], b)
         else:
             groups.append([a, b])
     lines = []
     for a, b in groups:
-        ctx = " ".join(texts[max(0, a - 4):b + 5])
-        lines.append(f"Check claim at {words[a]['start']:.0f}s: “{ctx}”")
+        ctx = " ".join(texts[max(0, a - 3):b + 4])
+        lines.append(f"Check claim at {words[a]['start']:.0f}s: “{ctx[:160]}”")
     if len(lines) > max_lines:
         lines = lines[:max_lines] + [f"…and {len(lines) - max_lines} more claims to check in the transcript"]
     return lines
@@ -520,14 +520,16 @@ def guard_caption(caption: str, known: str) -> tuple[str, list[str]]:
     out, notes = [], []
     for line in (caption or "").splitlines():
         toks = line.split()
+        tags = bool(toks) and all(t.startswith("#") for t in toks)
         bad = set()
-        for a, b in number_spans(toks):
+        # a hashtag line: every hashtag is its own claim (#5marla #10marla are two, not one run)
+        for a, b in ([(i, i) for i, t in enumerate(toks) if _num_token(_norm_tokens(t))] if tags else number_spans(toks)):
             phrase = [x for t in toks[a:b + 1] for x in _norm_tokens(t)]
             if not _contains(k, phrase):
                 bad.update(range(a, b + 1))
         if not bad:
             out.append(line)
-        elif toks and all(t.startswith("#") for t in toks):
+        elif tags:
             keep = [t for i, t in enumerate(toks) if i not in bad]
             notes.append(f"Caption: removed {' '.join(toks[i] for i in sorted(bad))} (number not said in the clip).")
             if keep:
@@ -819,7 +821,7 @@ payment plans) with the exact words.
 def plan_task(clips: list[dict], note: str, claims: dict | None, max_s: float, min_s: float, previous: dict | None = None) -> str:
     lines = [f"Make an edit of these {len(clips)} clip(s). Length: between {min_s:.0f} and {max_s:.0f} seconds of speech."]
     lines.append(f"Owner's note: {note.strip()}" if (note or "").strip() else "Owner's note: (none)")
-    if claims:
+    if claims and (claims["allowed_numbers"] or claims["allowed_claims"]):
         lines.append("Claims the owner has confirmed (allowed): " + "; ".join(claims["allowed_numbers"] + claims["allowed_claims"])[:1500])
     else:
         lines.append("No confirmed claims list for this channel: list every claim in `claims`.")
@@ -991,8 +993,8 @@ def make() -> int:
         if toks and sum(x in seen for x in toks) / len(toks) < 0.5:
             qa.append(f"Check claim: “{c.get('text', '')[:140]}”")
     qa += [f"Editor note: {n}" for n in (plan.get("notes") or [])[:5]]
-    if not claims:
-        qa.append("No claims.json for this channel - every number and claim above needs your check.")
+    if not claims or not (claims["allowed_numbers"] or claims["allowed_claims"]):
+        qa.append("No confirmed claims yet (channels/<id>/claims.json is empty) - every number and claim above needs your check.")
     if any(re.search(r"X{2,}|your name", str(o.get(k, "")), re.I) for k in ("name", "contact")) or not o.get("contact"):
         qa.append("End card: the name or WhatsApp number is still a placeholder (channel profile → footage.outro).")
 
