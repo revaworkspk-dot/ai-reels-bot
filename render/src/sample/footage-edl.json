@@ -1,0 +1,138 @@
+{
+ "title": "Footage sample (synthetic test clip)",
+ "durationSec": 10,
+ "footage": true,
+ "captionStyle": "block",
+ "theme": {
+  "primary": "#F5B700",
+  "secondary": "#FFFFFF",
+  "accent": "#F5B700",
+  "bgTop": "#1A1A1A",
+  "bgBottom": "#0A0A0A",
+  "emphasisText": "#111111",
+  "brightness": 1.0,
+  "displayFont": "Montserrat",
+  "bodyFont": "Montserrat",
+  "background": "soft",
+  "grain": 0,
+  "scanlines": false
+ },
+ "voiceover": {
+  "src": "gen/test-talk.mp4"
+ },
+ "autoSfx": false,
+ "words": [
+  {
+   "text": "Plots",
+   "start": 0.15,
+   "end": 0.58
+  },
+  {
+   "text": "here",
+   "start": 0.64,
+   "end": 1.04
+  },
+  {
+   "text": "doubled",
+   "start": 1.1,
+   "end": 1.59,
+   "emphasis": true
+  },
+  {
+   "text": "in",
+   "start": 1.65,
+   "end": 1.99
+  },
+  {
+   "text": "two",
+   "start": 2.05,
+   "end": 2.42
+  },
+  {
+   "text": "years.",
+   "start": 2.48,
+   "end": 2.94
+  },
+  {
+   "text": "Here",
+   "start": 3.25,
+   "end": 3.65
+  },
+  {
+   "text": "is",
+   "start": 3.71,
+   "end": 4.05
+  },
+  {
+   "text": "why",
+   "start": 4.11,
+   "end": 4.48
+  },
+  {
+   "text": "I",
+   "start": 4.54,
+   "end": 4.85
+  },
+  {
+   "text": "still",
+   "start": 4.91,
+   "end": 5.34
+  },
+  {
+   "text": "say",
+   "start": 5.4,
+   "end": 5.77
+  },
+  {
+   "text": "buy",
+   "start": 5.83,
+   "end": 6.2,
+   "emphasis": true
+  },
+  {
+   "text": "now.",
+   "start": 6.26,
+   "end": 6.66
+  }
+ ],
+ "shots": [
+  {
+   "type": "footage",
+   "start": 0,
+   "end": 2.4,
+   "src": "gen/test-talk.mp4",
+   "from": 0,
+   "zoom": 1,
+   "title": "Plot prices *doubled* here"
+  },
+  {
+   "type": "footage",
+   "start": 2.4,
+   "end": 4.6,
+   "src": "gen/test-talk.mp4",
+   "from": 3.0,
+   "zoom": 1.12
+  },
+  {
+   "type": "footage",
+   "start": 4.6,
+   "end": 6.4,
+   "src": "gen/test-talk.mp4",
+   "from": 5.0,
+   "zoom": 1
+  },
+  {
+   "type": "outro",
+   "start": 6.4,
+   "end": 10,
+   "outro": {
+    "name": "Your Name",
+    "role": "Property Advisor \u00b7 Mumtaz City",
+    "cta": "Thinking of buying a plot?",
+    "action": "Message me today",
+    "contact": "+92 300 0000000"
+   },
+   "hideCaptions": true
+  }
+ ]
+}

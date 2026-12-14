@@ -10,6 +10,7 @@ import {CollageShot, LogoShot, LogoVsShot, PhotoShot, WebsiteShot} from './RealS
 import {CoverArt} from './CoverArt';
 import {TakeawayShot} from './Takeaway';
 import {OutroShot} from './Outro';
+import {FootageShot} from './Footage';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 import {card, ink, isLight, line, paper, softShadow, textOn} from '../light';
 import {outline} from './Outline';
@@ -263,6 +264,7 @@ export const ShotView: React.FC<P> = (p) => {
     case 'collage': return <CollageShot {...p} style={p.style ?? 'neon'} />;
     case 'takeaway': return <TakeawayShot shot={p.shot} theme={p.theme} />;
     case 'outro': return <OutroShot shot={p.shot} theme={p.theme} />;
+    case 'footage': return <FootageShot shot={p.shot} theme={p.theme} />;
     case 'checklist': return <ChecklistShot shot={p.shot} theme={p.theme} dur={p.dur} />;
     case 'steps': return <StepsShot shot={p.shot} theme={p.theme} dur={p.dur} />;
     case 'compare': return <CompareShot shot={p.shot} theme={p.theme} dur={p.dur} />;

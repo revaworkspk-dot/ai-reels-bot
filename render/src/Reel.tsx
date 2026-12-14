@@ -43,7 +43,7 @@ export const Reel: React.FC<EDL> = (edl) => {
   // Camera shake on impacts.
   const t = f / FPS;
   const shakeCue = cues.find((c) => (c.type === 'hit' || c.type === 'bass') && t >= c.at && t < c.at + 0.3);
-  const shakeAmt = shakeCue ? (1 - (t - shakeCue.at) / 0.3) * 14 : 0;
+  const shakeAmt = shakeCue && !edl.footage ? (1 - (t - shakeCue.at) / 0.3) * 14 : 0; // real camera footage never shakes
   const sx = (random(`sx${f}`) - 0.5) * 2 * shakeAmt;
   const sy = (random(`sy${f}`) - 0.5) * 2 * shakeAmt;
 
@@ -56,7 +56,9 @@ export const Reel: React.FC<EDL> = (edl) => {
 
   return (
     <AbsoluteFill style={{background: theme.bgBottom, ...themeVars(theme)}}>
-      <AbsoluteFill style={{transform: `translate(${sx}px, ${sy}px)`, filter: `contrast(1.06) saturate(1.15) brightness(${theme.brightness})`}}>
+      {/* Footage reels keep the camera's own colour: no contrast/saturation grade, only the theme's brightness. */}
+      <AbsoluteFill style={edl.footage ? {filter: theme.brightness !== 1 ? `brightness(${theme.brightness})` : undefined}
+        : {transform: `translate(${sx}px, ${sy}px)`, filter: `contrast(1.06) saturate(1.15) brightness(${theme.brightness})`}}>
         <Background theme={theme} />
         {edl.shots.map((s, i) => {
           const from = Math.round(s.start * FPS);
