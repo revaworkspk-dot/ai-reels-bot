@@ -14,7 +14,7 @@ export type Word = {
 
 export type Shot = {
   type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage' | 'cover' | 'takeaway' | 'outro'
-    | 'checklist' | 'steps' | 'compare' | 'document';
+    | 'checklist' | 'steps' | 'compare' | 'document' | 'footage';
   // designed graphics (components/Graphics.tsx): heading, items/steps/columns/document, reveal = seconds from shot start
   kicker?: string; title?: string; items?: string[]; steps?: {title: string; sub?: string}[];
   left?: {title: string; rows: string[]}; right?: {title: string; rows: string[]}; pick?: 'left' | 'right' | 'none';
@@ -65,10 +65,16 @@ export type Shot = {
   cover?: {text: string; layout?: 'left' | 'center'; person?: string; logo?: string; texture?: string; series?: string};
   // outro: brand end slate on the blurred last picture (look.json -> outro)
   sound?: string; // outro: the channel's sonic logo
-  outro?: {icon: string; wordmark: string; cta: string; action: string; url?: string; contact?: string; bg?: string; bgVideo?: string; keepColour?: boolean}; // keepColour: logos shown in their own colours (no ink filter)
+  // keepColour: logos shown in their own colours (no ink filter). No icon/wordmark image: name (big wordmark text) + role under it.
+  outro?: {icon?: string; wordmark?: string; name?: string; role?: string; cta: string; action: string; url?: string; contact?: string; bg?: string; bgVideo?: string; keepColour?: boolean};
   // takeaway: closing SAVE THIS card (+ the channel's follow line under it)
   takeaways?: string[];
   follow?: string;
+  // footage: the creator's own camera clip (src), muted (the voice is edl.voiceover), played from `from` seconds into src;
+  // zoom = punch-in (1 = full frame, e.g. 1.12 hides a jump cut); title = headline panel at the top until reel time titleUntil (default 2.6)
+  from?: number;
+  zoom?: number;
+  titleUntil?: number;
   // collage: up to 4 real elements
   elements?: CollageElement[];
   // stat
@@ -136,6 +142,8 @@ export type EDL = {
   stickers?: Sticker[];
   /** Recurring series badge, e.g. "AI FAIL OF THE WEEK". */
   series?: string;
+  /** Built from the creator's own camera footage: no global colour grade and no camera shake (real footage stays natural). */
+  footage?: boolean;
 };
 
 // Fallback look (the AI channel: toxic green on black, lifted for phone screens). Each channel's real theme lives in
