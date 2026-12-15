@@ -132,6 +132,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/uae-central-bank-flagged-bank-branches-ubl/", "words": ["united bank limited", "ubl uae branches", "central bank of the uae", "cbuae statement", "anti-money laundering", "aml violations", "banque misr", "flagged bank", "correspondent banking", "bank compliance"]},
         {"path": "/guides/golden-visa-family-sponsorship-children-parents/", "words": ["golden visa family", "golden residency", "sponsor parents", "children of any age", "golden visa holder dies", "family residence permit", "health insurance golden visa", "icp golden residency", "sponsor spouse uae"]},
         {"path": "/guides/emirates-nbd-payment-passkeys-ai-agent-limits/", "words": ["emirates nbd", "enbd x", "payment passkeys", "agentic commerce", "ai shopping agents", "one-time passcode", "otp phase-out", "card spending limits", "online card payments", "biometric authentication"]},
         {"path": "/guides/saif-zone-free-zone-licence-mining/", "words": ["saif zone", "sharjah free zone", "sharjah airport free zone", "mining companies uae", "free zone licence scope", "100% foreign ownership", "customs duties free zone", "mines and money"]},
