@@ -74,8 +74,8 @@ def ai_image(el: ElevenLabs, prompt: str, out: Path, dark: bool = False, line: s
     for attempt in (1, 2):  # owner 2026-12-07: Claude looks at each AI picture; ONE paid retry if it is faulty
         data, mime = el.image(prompt + (STYLE_DARK if dark else STYLE), **({"refs": refs} if refs else {}))
         cost += IMAGE_CREDITS
-        out = base.with_suffix(".png" if "png" in mime else ".jpg")
-        out.write_bytes(data)
+        from pipeline import images
+        out = images.write(data, base.with_suffix(".png" if "png" in mime else ".jpg"))  # Google's WebP -> .jpg / .png (15 Dec)
         upright(out)
         if not line or attempt == 2 or os.environ.get("IMAGE_CHECK", "1") == "0":
             break

@@ -184,6 +184,12 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   post buttons Make / Publish the reel, executables reel.make / reel.publish, route marketing-reels. A calendar post of kind "reel" only
   links to a Studio reel ("Put on the calendar" there) and is marked posted when the bot reports it published; the AI no longer plans
   or drafts reels. Owners can empty Marketing for testing: Settings > Start afresh (route marketing-reset, confirm "START AFRESH").
+  15 Dec (decision 216): each storyboard shot has "Upload my photo" (tap or drop a JPG, PNG or WebP on the picture) and, once
+  changed, "Undo". The upload is filed in Marketing > Library as the uploader's own photo (source "studio") and the bot puts it on
+  that shot (`plan` action shot do=upload / undo -> make-reel board `shot:<i>:upload|undo`; `libraryPhoto` makes the library row in
+  `perform`, so an approval waits without one). The video card has "Upload my photo for the covers" (action cover-photo, re-edit
+  FIX `cover=upload:<id>`, video made again) and, on a video made that way (card data `cover_upload`), "Undo my cover photo".
+  `ui.js` `imageType`: a file's type from its name when the browser leaves it blank (.webp on some computers).
 - Clients department: complete (8 Dec). Register of companies and individuals, people with shares (100% cap, 25%+ = beneficial
   owner), KYC reviews (every check before approval, high risk needs owner/manager, next review 1/2/3 years by risk), dated items
   for licence / establishment card / tenancy / passport / visa / Emirates ID, Renewals list with "Renewed", delivery board,

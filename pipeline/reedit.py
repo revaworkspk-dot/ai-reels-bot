@@ -17,6 +17,11 @@ FIX (env, ';'-separated, times as seen in the video player):
   "cover=person:<name>" the A/B covers get a cut-out of that person's real portrait (Wikipedia / Commons, free)
   "cover=place:<search>" the A/B covers get a real photo behind the words (free)
   "series=name:<SERIES>" the reel joins one of the channel's series: badge on the video and the covers (free)
+  "cover=upload:<id>"   the A/B covers get the owner's own photo (Desk Library photo <id>) behind the words (free)
+  "cover=undo:"         the A/B covers go back to the backdrop they had before the last upload (free)
+Storyboard (SHOT="shot:<i>:<kind>"): besides redo/comment/photo/ban/set, "upload" puts the owner's own photo (FEEDBACK =
+{"desk_photo": <Desk Library id>}) on that one shot, and "undo" puts back the shot's picture from before its last change.
+Every change first saves the shot as it was (work/undo.json + gen/undo/), so Undo never touches other shots, voice or music.
 """
 from __future__ import annotations
 
@@ -304,6 +309,27 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
     return {str(i): plan.get("note") or "cover changed"}
 
 
+def _cover_texture(key: str = "texture") -> str | None:
+    """The A/B covers' backdrop now ('' = none). With key "texture_prev": the one before the last upload, None = no upload to undo."""
+    f = GEN / "cover-a.json"
+    c = json.loads(f.read_text()) if f.exists() else {}
+    return c.get(key, "" if key == "texture" else None)
+
+
+def desk_photo(photo_id, out: Path) -> Path:
+    """The owner's own photo from the Desk Library (Studio's "Upload my photo", 15 Dec), fetched with GitHub's signed
+    identity like library_sync. JPG, PNG or WebP in; an upright RGB JPEG out (the renderer and the frame checks read it)."""
+    from pipeline import library_sync as LS
+    pid = int(str(photo_id).strip())
+    data = LS.desk("file", id=pid)
+    if not isinstance(data, (bytes, bytearray)):
+        raise RuntimeError((data or {}).get("error") or "the Desk sent no file")
+    jpg, _, _ = LS.to_jpeg(bytes(data))
+    out = out.with_suffix(".jpg")
+    out.write_bytes(jpg)
+    return out
+
+
 def fix_cover_part(edl: dict, kind: str, text: str) -> str:
     """Re-edit FIX for a rendered reel's A/B covers (owner, 11 Dec: Kublai Khan's cover showed the DIFC Gate and no
     Kublai). person: a real portrait of that person from Wikipedia / Commons, cut out (only people whose likeness
@@ -315,6 +341,20 @@ def fix_cover_part(edl: dict, kind: str, text: str) -> str:
             return f"cover: no clean real portrait of '{text}' found - cover kept"
         _cover_files({"person": f"gen/{r['src']}"})
         return f"cover: real portrait of {text}"
+    if kind == "upload":  # the owner's own photo from the Desk Library behind the words (15 Dec)
+        try:
+            f = desk_photo(text, GEN / "cover_upload")
+        except Exception as e:  # noqa: BLE001
+            return f"cover: your photo could not be fetched ({e}) - cover kept"
+        prev = _cover_texture()
+        _cover_files({"texture": f"gen/{f.name}", "texture_prev": prev})
+        return "cover: your photo is behind the words"
+    if kind == "undo":
+        prev = _cover_texture("texture_prev")
+        if prev is None:
+            return "cover: nothing to undo - cover kept"
+        _cover_files({"texture": prev or None, "texture_prev": None})
+        return "cover: back to the backdrop it had before"
     if kind == "place":
         r = R.real_photo(text, "", GEN / "cover_photo_fix", cut=False, used=used_photos(edl))
         if not r or not r.get("src"):
@@ -701,7 +741,129 @@ def ban_shot(edl: dict, script: dict, i: int, why: str) -> dict:
     return {str(i): msg}
 
 
+def _undo_file() -> Path:
+    return WORK / "undo.json"
+
+
+UNDO_KEEP = 8  # pictures remembered per shot
+
+
+def _shot_group(edl: dict, i: int) -> list[int]:
+    """Shot i and the neighbouring cuts that show the same picture (one storyboard card, changed together by twin_cuts)."""
+    shots, src = edl["shots"], edl["shots"][i].get("src")
+    out = [i]
+    for step in (-1, 1):
+        j = i + step
+        while src and 0 <= j < len(shots) and shots[j].get("src") == src:
+            out.append(j)
+            j += step
+    return sorted(out)
+
+
+def _files_of(sh: dict) -> list[str]:
+    c = sh.get("cover") or {}
+    paths = [sh.get("src"), sh.get("srcB")] + [el.get("src") for el in sh.get("elements") or []] + [c.get(k) for k in ("texture", "person", "logo")]
+    return sorted({p for p in paths if isinstance(p, str) and p.startswith("gen/") and (PUB / p).is_file()})
+
+
+def push_undo(edl: dict, i: int) -> None:
+    """Save shot i (and its twin cuts) as it is now, with copies of its files, before a storyboard change."""
+    import shutil
+    stack = json.loads(_undo_file().read_text()) if _undo_file().exists() else {}
+    rows = stack.setdefault(str(i), [])
+    n = (max([r.get("n", 0) for r in rows]) + 1) if rows else 1
+    group = _shot_group(edl, i)
+    keep = f"undo/{i}_{n}"
+    files = sorted({f for j in group for f in _files_of(edl["shots"][j])})
+    for f in files:
+        dst = GEN / keep / f.removeprefix("gen/")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(PUB / f, dst)
+    row = {"n": n, "shots": {str(j): edl["shots"][j] for j in group}, "files": files, "dir": keep}
+    if edl["shots"][i].get("type") == "cover":
+        row["covers"] = {lay: json.loads((GEN / f"cover-{lay}.json").read_text()) for lay in ("a", "b") if (GEN / f"cover-{lay}.json").exists()}
+    rows.append(row)
+    for old in rows[:-UNDO_KEEP]:
+        shutil.rmtree(GEN / old["dir"], ignore_errors=True)
+    stack[str(i)] = rows[-UNDO_KEEP:]
+    _undo_file().write_text(json.dumps(stack))
+
+
+def drop_undo(i: int) -> None:
+    """The change did nothing: forget the copy saved for it."""
+    import shutil
+    stack = json.loads(_undo_file().read_text()) if _undo_file().exists() else {}
+    if stack.get(str(i)):
+        shutil.rmtree(GEN / stack[str(i)].pop()["dir"], ignore_errors=True)
+        _undo_file().write_text(json.dumps(stack))
+
+
+def undo_shot(edl: dict, i: int) -> dict:
+    """Shot i goes back to the picture it showed before its last change (owner, 15 Dec). Other shots, voice and music
+    stay as they are; a second Undo goes one more step back."""
+    import shutil
+    stack = json.loads(_undo_file().read_text()) if _undo_file().exists() else {}
+    rows = stack.get(str(i)) or []
+    if not rows:
+        return {"_note": "nothing to undo on this shot - it still shows its first picture"}
+    row = rows.pop()
+    for f in row["files"]:
+        src = GEN / row["dir"] / f.removeprefix("gen/")
+        if src.is_file():
+            (PUB / f).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, PUB / f)
+    for j_s, old in row["shots"].items():
+        j = int(j_s)
+        if 0 <= j < len(edl["shots"]):
+            now = edl["shots"][j]
+            edl["shots"][j] = {**old, **{k: now[k] for k in ("start", "end", "transitionIn") if k in now}}
+    for lay, c in (row.get("covers") or {}).items():
+        (GEN / f"cover-{lay}.json").write_text(json.dumps(c))
+    shutil.rmtree(GEN / row["dir"], ignore_errors=True)
+    stack[str(i)] = rows
+    _undo_file().write_text(json.dumps(stack))
+    return {str(i): "back to the previous picture"}
+
+
+def upload_shot(edl: dict, i: int, spec: str) -> dict:
+    """The owner's own photo (Desk Library) on shot i - the cover shot gets it behind its words."""
+    try:
+        want = json.loads(spec) if spec.strip().startswith("{") else {"desk_photo": spec}
+        n = len(list(GEN.glob(f"beat{i}_fixup*.jpg"))) + 1
+        f = desk_photo(want.get("desk_photo"), GEN / f"beat{i}_fixup{n}")
+    except Exception as e:  # noqa: BLE001
+        return {"_note": f"your photo could not be fetched from the Desk ({str(e)[:120]}) - nothing changed"}
+    sh = edl["shots"][i]
+    if sh.get("type") == "cover":
+        sh.setdefault("cover", {})["texture"] = f"gen/{f.name}"
+        _cover_files({"texture": f"gen/{f.name}"})
+        _record(i, "photo", "upload: your photo behind the cover words", "")
+        return {str(i): "your photo is behind the cover words"}
+    _set_picture(edl, i, {"type": "photo", "src": f"gen/{f.name}", "cut": False, "source": "your photo"})
+    _record(i, "photo", "upload: your own photo", "")
+    return {str(i): "your photo"}
+
+
 def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
+    """Every change but Undo first saves the shot as it is (push_undo); a change that did nothing drops that copy."""
+    parts = spec.split(":")
+    parts = parts[1:] if parts and parts[0] == "shot" else parts
+    i_s, kind = (parts + ["", ""])[:2]
+    i = int(i_s) if i_s.strip().lstrip("-").isdigit() else -1
+    there = 0 <= i < len(edl.get("shots") or [])
+    if kind in ("undo", "upload") and not there:
+        return {"_note": "that shot no longer exists"}
+    if kind == "undo":
+        return undo_shot(edl, i)
+    if there:
+        push_undo(edl, i)
+    out = upload_shot(edl, i, feedback) if kind == "upload" else _apply_shot_retry(edl, script, spec, feedback)
+    if there and str(i) not in out:
+        drop_undo(i)
+    return out
+
+
+def _apply_shot_retry(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     """Storyboard change for ONE shot. A Redo whose free choice (photo, page, logo, graphic) finds nothing asks Claude
     once more, told what failed (owner, 11 Dec: "redo never really worked")."""
     out = _apply_shot(edl, script, spec, feedback)

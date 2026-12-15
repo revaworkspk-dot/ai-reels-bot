@@ -55,12 +55,22 @@ def _valid_image(data: bytes, min_side: int = 400) -> tuple[bool, str]:
         return False, ""
 
 
+def _plain(p: Path) -> Path:
+    """A downloaded .webp (or .gif) logo or photo -> .png / .jpg; anything else as it is."""
+    if p.suffix.lower() in (".webp", ".gif", ".bmp", ".tif", ".tiff"):
+        from pipeline import images
+        return images.fix_file(p)
+    return p
+
+
 def save_image(data: bytes, out: Path, min_side: int = 400) -> Path | None:
     ok, fmt = _valid_image(data, min_side)
     if not ok:
         return None
-    ext = {"jpeg": ".jpg", "png": ".png", "webp": ".webp", "gif": ".gif"}.get(fmt, ".png")
-    p = out.with_suffix(ext)
+    if fmt not in ("jpeg", "png"):  # WebP, GIF...: the renderer and the checks get a plain .png / .jpg (15 Dec)
+        from pipeline import images
+        return images.write(data, out)
+    p = out.with_suffix(".jpg" if fmt == "jpeg" else ".png")
     p.write_bytes(data)
     return p
 
@@ -322,7 +332,7 @@ def logo_exact(brand: str, out: Path) -> dict | None:
             if d:
                 p = out.with_suffix(Path(urlparse(url).path).suffix or ".png")
                 p.write_bytes(d.content)
-                p = clean_logo(p)
+                p = clean_logo(_plain(p))
                 if not p:
                     continue
                 print(f"logo {brand}: wikipedia {ft}")
@@ -342,7 +352,7 @@ def logo_exact(brand: str, out: Path) -> dict | None:
         if d:
             p = out.with_suffix(Path(urlparse(url).path).suffix or ".png")
             p.write_bytes(d.content)
-            p = clean_logo(p)
+            p = clean_logo(_plain(p))
             if p:
                 return {"src": p.name, "source": f"{brand} logo · Wikimedia"}
     return None

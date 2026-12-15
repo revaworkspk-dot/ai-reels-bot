@@ -248,3 +248,48 @@ test("Create (decision 169): a reel from the team's own subject skips the Scout;
   const t = call(owner, "POST", "marketing-create", { entity: "shortlist", kind: "text", brief: "three costs people forget" });
   assert.ok(Array.isArray(call(owner, "GET", `posts/${t.post_id}`).record.channels));
 });
+
+test("Upload my photo (15 Dec): the photo goes to the Library as the uploader's own and the bot puts it on that one shot; Undo goes back", () => {
+  const { owner, call, hook, outbox, sql } = setup();
+  const JPG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+  const up = (mime, name) => call(owner, "POST", "upload", undefined, undefined, { bytes: JPG, mime, filename: name }).blob;
+  hook({ channel: "shortlist", run_id: "600", inputs: { mode: "full", board: "make" }, events: [ev("storyboard", 600, { kind: "post", board: "600", title: "Free zones",
+    shots: [{ i: 0, n: 1, cover: true }, { i: 2, n: 2, line: "DIFC opened in 2004" }] })] });
+  const reel = call(owner, "GET", "marketing-studio").reels[0], board = call(owner, "GET", `marketing-studio/${reel.id}`).board;
+  const webp = up("image/webp", "gate.webp");
+  const done = call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 2, n: 2, do: "upload", blob_id: webp.id, line: "DIFC opened in 2004" } }).done;
+  assert.match(done.label, /Shot 2: your photo/); assert.match(done.note, /Library/);
+  const photo = sql.all("SELECT * FROM mkt_photos WHERE blob_id = ?", webp.id)[0];
+  assert.equal(photo.rights, "own"); assert.equal(photo.source, "studio"); assert.equal(photo.entity, "shortlist"); assert.match(photo.notes, /DIFC opened in 2004/);
+  assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "600", board: "shot:2:upload", feedback: JSON.stringify({ desk_photo: photo.id }), channel: "shortlist" });
+  assert.equal(sql.all("SELECT 1 FROM outbox WHERE ref_type = 'photo'").length, 1); // the library sync is asked to tag it
+  // the same upload pressed again is one library photo
+  call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 0, n: 1, do: "upload", blob_id: webp.id } });
+  assert.equal(sql.all("SELECT 1 FROM mkt_photos WHERE blob_id = ?", webp.id).length, 1);
+  assert.equal(outbox().inputs.board, "shot:0:upload");
+  // only photos
+  const pdf = up("application/pdf", "a.pdf");
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 2, do: "upload", blob_id: pdf.id } }), /JPG, PNG or WebP/);
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 2, do: "upload" } }), /Upload the photo first/);
+  // Undo: no text needed, no credits
+  const u = call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 2, n: 2, do: "undo" } }).done;
+  assert.match(u.label, /back to the previous picture/);
+  assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "600", board: "shot:2:undo", channel: "shortlist" });
+});
+
+test("Upload my photo for the covers: both covers get it behind the words (the video is made again); Undo only after an upload", () => {
+  const { owner, call, hook, outbox, sql } = setup();
+  const png = call(owner, "POST", "upload", undefined, undefined, { bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2]), mime: "image/png", filename: "me.png" }).blob;
+  hook({ channel: "shortlist", run_id: "700", inputs: { mode: "full" }, events: [ev("reel", 700, { title: "Golden visa", video: "reel.mp4", covers: ["a", "b"] })] });
+  const reel = call(owner, "GET", "marketing-studio").reels[0], card = call(owner, "GET", `marketing-studio/${reel.id}`).cards.at(-1);
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: card.id, action: "cover-undo" }), /no photo of yours/);
+  call(owner, "POST", "marketing-studio", { card_id: card.id, action: "cover-photo", args: { blob_id: png.id } });
+  const id = sql.all("SELECT id FROM mkt_photos WHERE blob_id = ?", png.id)[0].id;
+  assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "700", fix: `cover=upload:${id}`, channel: "shortlist" });
+  // the new video's card knows its covers carry the owner's photo, so Undo is offered there
+  hook({ channel: "shortlist", run_id: "701", inputs: { mode: "full", resume_run_id: "700", fix: `cover=upload:${id}` }, events: [ev("reel", 701, { title: "Golden visa", video: "reel.mp4", covers: ["a", "b"] })] });
+  const next = call(owner, "GET", `marketing-studio/${reel.id}`).cards.at(-1);
+  assert.equal(next.data.cover_upload, true);
+  call(owner, "POST", "marketing-studio", { card_id: next.id, action: "cover-undo" });
+  assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "701", fix: "cover=undo:", channel: "shortlist" });
+});

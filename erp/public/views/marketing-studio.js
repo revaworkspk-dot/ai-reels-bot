@@ -1,7 +1,7 @@
 // Marketing > Studio: the reels bot's cards (topics, script, voice, storyboard, video, publishing) with the same buttons as
 // Discord. Each button starts the bot's run; owners and managers act at once, anyone else's tap waits in Approvals.
 // New cards arrive when the bot's run ends (a few minutes to a quarter of an hour).
-import { $, api, state, scoped, head, table, list, row, facts, section, tag, etag, btn, ask, act, writer, can, note, when, label, toast, setParams, entityField, ENTITY } from "/ui.js";
+import { $, api, state, scoped, head, table, list, row, facts, section, tag, etag, btn, ask, act, writer, can, note, when, label, toast, setParams, entityField, upload, shrink, imageType, ENTITY } from "/ui.js";
 
 const MEDIA = "https://media.reva-works.com/";
 export const clean = (t) => String(t ?? "").replace(/\p{Extended_Pictographic}️?/gu, "").replace(/\*\*|__|`/g, "").replace(/[ \t]{2,}/g, " ").trim();
@@ -74,19 +74,40 @@ function voiceCard(c) {
       b("Polish script", c, "revise", { why: "polish" }), d.prev && b("Use the previous take", c, "voice-ok", { prev: true }), b("Stop this reel", c, "kill", {}, "no small")),
     open && note(d.storyboard ? "Voice good gathers the pictures; each one comes back here to keep or change before the video is made." : "Voice good makes the pictures and the video (AI pictures use image credits). A new take costs about 600 credits, with new music about 1,100.")];
 }
+/** "Upload my photo" (15 Dec): a JPG, PNG or WebP from the phone or computer goes up to the Desk, then the bot puts it in
+ *  the reel and the Library keeps it. Tap to choose, or drop the photo on the picture. */
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+async function sendPhoto(f, then) {
+  const type = imageType(f);
+  if (!PHOTO_TYPES.includes(type)) return toast(`${f.name}: use a JPG, PNG or WebP photo.`, "bad");
+  try { toast(`Sending ${f.name}...`); const blob = await upload(await shrink(type === f.type ? f : new File([f], f.name, { type }), 3000)); await then(blob.id); }
+  catch (e) { fail(e); }
+}
+const choosePhoto = (then) => { const input = $("input", { type: "file", accept: PHOTO_TYPES.join(",") + ",.webp", hidden: true, onchange: () => input.files[0] && sendPhoto(input.files[0], then) }); input.click(); };
+/** Lets a photo be dropped on a picture (its figure). */
+function dropPhoto(el, then) {
+  el.ondragover = (e) => { if ([...(e.dataTransfer?.items || [])].some((x) => x.kind === "file")) { e.preventDefault(); el.classList.add("over"); } };
+  el.ondragleave = () => el.classList.remove("over");
+  el.ondrop = (e) => { e.preventDefault(); el.classList.remove("over"); const f = e.dataTransfer?.files?.[0]; if (f) sendPhoto(f, then); };
+  return el;
+}
 function boardView(bd, reelOpen) {
   const open = bd.state === "open" && reelOpen, cardId = bd.card_id;
   const say = (i, n, kind) => ask({ photo: `Shot ${n}: real photo of...`, ban: `Shot ${n}: ban this picture for good` }[kind] || `Shot ${n}: what should change?`, [{ key: "text", label: { photo: "Search words, e.g. Al Maryah Island Abu Dhabi", ban: "Which picture, and why? e.g. ADGM - it shows the Galleria mall, not ADGM" }[kind] || "e.g. make it a document graphic: Financial Services Permission, stamp Granted", type: kind === "photo" ? "text" : "textarea", rows: 3, required: true }],
     async (v) => press(cardId, "shot", { i, n, do: kind, text: v.text }), { save: "Send to the bot" });
   return section(`Pictures (${bd.shots.length} shots)`, note(open ? "Keep, redo or describe the change for each picture, then render the video. Each change takes a few minutes and comes back here." : "The video was made from these pictures."),
     ...bd.messages.map((m) => $("p", { className: "mk-flag", textContent: clean(m) })),
-    $("div", { className: "mk-shots" }, ...bd.shots.map((s) => $("figure", { className: "mk-shot" + (s.note ? " flagged" : "") },
+    $("div", { className: "mk-shots" }, ...bd.shots.map((s) => { const mine = (id) => press(cardId, "shot", { i: s.i, n: s.n, do: "upload", blob_id: id, line: s.line || "" });
+      const fig = $("figure", { className: "mk-shot" + (s.note ? " flagged" : "") },
       s.still && s.still.startsWith(MEDIA) ? $("img", { src: s.still, alt: `Shot ${s.n}`, loading: "lazy" }) : $("div", { className: "mk-noimg", textContent: "No still" }),
       $("figcaption", {}, $("b", { textContent: `Shot ${s.n} · ${s.start ?? 0}s` }), $("span", { textContent: clean(s.source) }), s.line && $("q", { textContent: s.line }),
         s.note ? $("span", { className: "mk-bad", textContent: `Checker: ${clean(s.note)}` }) : $("span", { className: "mk-ok", textContent: "Checker: looks fine" }), s.changed && $("span", { textContent: `Changed: ${clean(s.changed)}` }),
         open && writer() && $("div", { className: "a" }, btn("Keep", () => press(cardId, "keep", { i: s.i, n: s.n }), "ghost small"), btn(s.cover ? "New cut-out" : "Redo", () => press(cardId, "shot", { i: s.i, n: s.n, do: "redo" }), "ghost small"),
           btn("Change", () => say(s.i, s.n, "comment"), "ghost small"), s.cover ? btn("No cut-out", () => press(cardId, "shot", { i: s.i, n: s.n, do: "nohero" }), "ghost small") : btn("Real photo", () => say(s.i, s.n, "photo"), "ghost small"),
-          !s.cover && btn("Ban picture", () => say(s.i, s.n, "ban"), "ghost small")))))),
+          !s.cover && btn("Ban picture", () => say(s.i, s.n, "ban"), "ghost small")),
+        open && writer() && $("div", { className: "a mk-mine" }, btn("Upload my photo", () => choosePhoto(mine), "ghost small"),
+          s.changed && btn("Undo", () => press(cardId, "shot", { i: s.i, n: s.n, do: "undo" }), "ghost small"))));
+      return open && writer() ? dropPhoto(fig, mine) : fig; })),
     open && writer() && $("div", { className: "a" }, btn("Render the video", () => press(cardId, "render"), "gold")));
 }
 /** Share to WhatsApp Status (decision 150): WhatsApp has no Status API, so the phone's share sheet does it. The first tap
@@ -138,6 +159,9 @@ function reelCard(c, reel) {
     (d.qa || []).length > 0 && section("Check before publishing", ...d.qa.map((q) => $("p", { textContent: clean(q) }))),
     (d.covers || []).length > 0 && $("div", { className: "mk-covers" }, ...d.covers.map((k) => $("figure", { className: "mk-shot" }, file(c.base, `cover-${k}.png`) && $("img", { src: file(c.base, `cover-${k}.png`), alt: `Cover ${k.toUpperCase()}`, loading: "lazy" }),
       $("figcaption", {}, $("b", { textContent: `Cover ${k.toUpperCase()}` }), live && b(`Use cover ${k.toUpperCase()}`, c, "cover", { c: k })))) ),
+    (d.covers || []).length > 0 && live && c.state === "open" && writer() && $("div", { className: "a mk-mine" },
+      btn("Upload my photo for the covers", () => choosePhoto((id) => press(c.id, "cover-photo", { blob_id: id })), "ghost small"),
+      d.cover_upload && b("Undo my cover photo", c, "cover-undo")),
     live && $("div", { className: "a" }, b("Publish now", c, "publish", { when: "now" }, "gold"), ...Object.entries(d.slots || {}).map(([k, l]) => b(`Publish: ${clean(l)}`, c, "publish", { when: k })), pickTime(c),
       c.state === "open" && b("New pictures", c, "redo"), writer() && btn("Put on the calendar", toCalendar, "ghost small"), src && waBtn(src, reel._caption), c.state === "open" && b("Stop this reel", c, "kill", {}, "no small")),
     live && note("Publishing posts the reel to the accounts the bot is connected to (Instagram, Facebook, YouTube). New pictures keep the voice and music and use image credits.")];

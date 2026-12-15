@@ -13,6 +13,8 @@
 .mk-shots, .mk-covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: 10px 0 14px; }
 .mk-shot { margin: 0; border: 1px solid var(--line); background: #fff; display: flex; flex-direction: column; }
 .mk-shot.flagged { border-color: var(--red); border-left-width: 3px; }
+.mk-shot.over { outline: 2px dashed var(--brand); outline-offset: -4px; }
+.mk-mine { border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 2px; }
 .mk-shot img, .mk-noimg { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: var(--paper); }
 .mk-noimg { display: grid; place-items: center; color: var(--mute); font-size: 13px; }
 .mk-shot figcaption { padding: 8px 10px 10px; display: grid; gap: 4px; font-size: 13.5px; overflow-wrap: anywhere; }

@@ -12,15 +12,18 @@ export async function api(method, path, body) {
 }
 /** Adds the entity chosen in the top bar to a list address. */
 export const scoped = (path) => (state.entity ? path + (path.includes("?") ? "&" : "?") + "entity=" + state.entity : path);
+/** The file's type, from its name when the browser left it blank (some computers do for .webp - owner, 15 Dec). */
+const BY_EXT = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", pdf: "application/pdf", txt: "text/plain", csv: "text/csv" };
+export const imageType = (file) => file.type || BY_EXT[String(file.name || "").split(".").pop().toLowerCase()] || "";
 export async function upload(file) {
-  const r = await fetch("/api/upload", { method: "POST", headers: { "content-type": file.type || "application/octet-stream", "x-file-name": encodeURIComponent(file.name) }, body: file });
+  const r = await fetch("/api/upload", { method: "POST", headers: { "content-type": imageType(file) || "application/octet-stream", "x-file-name": encodeURIComponent(file.name) }, body: file });
   const d = await r.json().catch(() => ({ error: "The upload failed." }));
   if (!r.ok) throw new Error(d.error || "The upload failed.");
   return d.blob;
 }
 /** Phone photos are large: shrink them in the browser before sending. PDFs and small images pass through. */
 export async function shrink(file, max = 2000) {
-  if (!file.type.startsWith("image/") || file.size < 900_000) return file;
+  if (!imageType(file).startsWith("image/") || file.size < 900_000) return file;
   try {
     const img = await createImageBitmap(file), k = Math.min(1, max / Math.max(img.width, img.height));
     const c = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) });

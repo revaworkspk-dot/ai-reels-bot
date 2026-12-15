@@ -1200,3 +1200,17 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     new ones), the first words as the genre, the reel's emotion arc kept. Same session: the voice cleanup no longer
     lowers the channel's own spelled acronyms (IT was voiced and captioned "it"), `pronunciation.spell_exact` spells
     acronyms that are also words only in capitals.
+216. **"Upload my photo" and Undo on every storyboard shot; WebP taken everywhere** (owner, 2026-12-15: "upload my own
+    photo under each generated picture in the Studio, with Undo"; "Google gives WebP images"). Route (owner chose it in the
+    quiz): the photo goes into the Desk Library as the uploader's own (rights own, source studio - tagged by library-sync like
+    any upload, so later reels can find it), and the Desk starts make-reel with `board=shot:<i>:upload`, FEEDBACK
+    `{"desk_photo": <id>}`; the bot fetches it through /hooks/library (op file, GitHub's signed identity) and puts it on that
+    one shot (and its twin cuts) - the cover shot gets it behind its words. Undo = `board=shot:<i>:undo`: every storyboard
+    change first saves the shot as it was (`work/undo.json` + copies of its files in `gen/undo/`, 8 steps per shot), so Undo
+    puts the previous picture back and a second Undo goes one more step; other shots, voice and music never change. A change
+    that did nothing leaves nothing to undo. The video's covers: "Upload my photo for the covers" (re-edit FIX
+    `cover=upload:<id>`, both covers, the video is made again, no credits) and "Undo my cover photo" (`cover=undo:`) on the
+    new video's card. No credits for any of it. WebP: the bot turns WebP (and GIF/BMP/TIFF) into .jpg/.png with Pillow
+    wherever a picture comes in (`pipeline/images.py`: AI pictures - Google's model can answer WebP, which was saved
+    under a .jpg name -, real photos, logos, clips); the Desk reads the type from the name when a browser leaves it blank
+    (some computers do for .webp). Discord storyboard cards are unchanged (the Studio is where reels are made, decision 134).

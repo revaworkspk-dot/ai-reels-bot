@@ -326,3 +326,85 @@ def test_story_from_history_never_gets_the_modern_document_graphic():
     assert reedit.period_clash(old, doc) and not reedit.period_clash(now, doc)
     assert not reedit.period_clash(old, {"action": "image", "text": "a marble slab on ancient Thera"})
     assert "SET IN THE PAST" in reedit.period_rules(old) and reedit.period_rules(now) == ""
+
+
+# --- 15 Dec: "Upload my photo" and Undo on one storyboard shot ---------------------------------------------------------
+
+def _board(tmp_path, monkeypatch):
+    from PIL import Image
+    gen, work = tmp_path / "gen", tmp_path / "work"
+    gen.mkdir(), work.mkdir()
+    monkeypatch.setattr(reedit, "PUB", tmp_path)
+    monkeypatch.setattr(reedit, "GEN", gen)
+    monkeypatch.setattr(reedit, "WORK", work)
+    for name, colour in (("beat2.png", "blue"), ("beat5.png", "green"), ("photo.webp", "red")):
+        Image.new("RGB", (90, 160), colour).save(gen / name)
+    return {"shots": [{"type": "cover", "start": 0, "end": 2.4, "cover": {"text": "FREE ZONES"}},
+                      {"type": "image", "src": "gen/beat2.png", "start": 2.4, "end": 5, "beat": 1},
+                      {"type": "image", "src": "gen/beat2.png", "start": 5, "end": 7, "beat": 1},  # a twin cut of the same picture
+                      {"type": "image", "src": "gen/beat5.png", "start": 7, "end": 9, "beat": 2}], "words": []}
+
+
+def test_upload_puts_the_owners_photo_on_one_shot_and_undo_puts_the_old_one_back(tmp_path, monkeypatch):
+    edl = _board(tmp_path, monkeypatch)
+    old_bytes = (tmp_path / "gen" / "beat2.png").read_bytes()
+    asked = []
+
+    def fake_photo(pid, out):
+        asked.append(pid)
+        from pipeline import images
+        return images.write((tmp_path / "gen" / "photo.webp").read_bytes(), out)  # the Desk sent a WebP
+    monkeypatch.setattr(reedit, "desk_photo", fake_photo)
+    out = reedit.apply_shot(edl, {}, "shot:1:upload", '{"desk_photo": 42}')
+    assert out == {"1": "your photo"} and asked == [42]
+    assert edl["shots"][1]["src"] == edl["shots"][2]["src"] == "gen/beat1_fixup1.jpg"  # the twin cut changes with it
+    assert edl["shots"][1]["type"] == "photo" and (tmp_path / "gen" / "beat1_fixup1.jpg").exists()
+    assert edl["shots"][3]["src"] == "gen/beat5.png"  # other shots untouched
+    (tmp_path / "gen" / "beat2.png").write_bytes(b"overwritten by a later change")  # Undo must bring back the old file too
+    assert reedit.apply_shot(edl, {}, "shot:1:undo", "") == {"1": "back to the previous picture"}
+    assert edl["shots"][1]["src"] == edl["shots"][2]["src"] == "gen/beat2.png" and edl["shots"][1]["type"] == "image"
+    assert (tmp_path / "gen" / "beat2.png").read_bytes() == old_bytes
+    assert edl["shots"][1]["start"] == 2.4 and edl["shots"][2]["start"] == 5
+    assert set(reedit.apply_shot(edl, {}, "shot:1:undo", "")) == {"_note"}  # nothing more to undo
+
+
+def test_a_change_that_did_nothing_leaves_nothing_to_undo(tmp_path, monkeypatch):
+    edl = _board(tmp_path, monkeypatch)
+    monkeypatch.setattr(reedit, "_apply_shot", lambda *a, **k: {"_note": "no real photo found"})
+    assert set(reedit.apply_shot(edl, {}, "shot:3:photo", "x")) == {"_note"}
+    assert set(reedit.apply_shot(edl, {}, "shot:3:undo", "")) == {"_note"}
+
+
+def test_undo_steps_back_through_several_changes(tmp_path, monkeypatch):
+    edl = _board(tmp_path, monkeypatch)
+    n = iter(range(1, 9))
+
+    def change(edl_, script, spec, feedback, failed=""):
+        k = next(n)
+        (tmp_path / "gen" / f"beat3_fix{k}.png").write_bytes((tmp_path / "gen" / "beat5.png").read_bytes())
+        edl_["shots"][3]["src"] = f"gen/beat3_fix{k}.png"
+        return {"3": f"change {k}"}
+    monkeypatch.setattr(reedit, "_apply_shot", change)
+    reedit.apply_shot(edl, {}, "shot:3:comment", "a")
+    reedit.apply_shot(edl, {}, "shot:3:comment", "b")
+    assert edl["shots"][3]["src"] == "gen/beat3_fix2.png"
+    reedit.apply_shot(edl, {}, "shot:3:undo", "")
+    assert edl["shots"][3]["src"] == "gen/beat3_fix1.png"
+    reedit.apply_shot(edl, {}, "shot:3:undo", "")
+    assert edl["shots"][3]["src"] == "gen/beat5.png"
+
+
+def test_cover_upload_and_undo_change_only_the_backdrop(tmp_path, monkeypatch):
+    import json
+    edl = _board(tmp_path, monkeypatch)
+    gen = tmp_path / "gen"
+    for lay in ("a", "b"):
+        (gen / f"cover-{lay}.json").write_text(json.dumps({"text": "FREE ZONES", "texture": "gen/marble.png"}))
+    monkeypatch.setattr(reedit, "desk_photo", lambda pid, out: (out.with_suffix(".jpg").write_bytes(b"x"), out.with_suffix(".jpg"))[1])
+    assert "your photo" in reedit.fix_cover_part(edl, "upload", "7")
+    c = json.loads((gen / "cover-b.json").read_text())
+    assert c["texture"] == "gen/cover_upload.jpg" and c["texture_prev"] == "gen/marble.png" and c["text"] == "FREE ZONES"
+    assert "back to" in reedit.fix_cover_part(edl, "undo", "")
+    c = json.loads((gen / "cover-a.json").read_text())
+    assert c["texture"] == "gen/marble.png" and "texture_prev" not in c
+    assert "nothing to undo" in reedit.fix_cover_part(edl, "undo", "")

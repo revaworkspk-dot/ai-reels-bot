@@ -31,7 +31,7 @@ def main() -> int:
         extra = {}
         if a.start_frame:
             sf = Path(a.start_frame)
-            mime_in = "image/png" if sf.suffix.lower() == ".png" else "image/jpeg"
+            mime_in = {".png": "image/png", ".webp": "image/webp"}.get(sf.suffix.lower(), "image/jpeg")
             extra["start_frame"] = {"type": "inline_base64", "mime_type": mime_in,
                                     "content_base64": base64.b64encode(sf.read_bytes()).decode()}
         data, mime = el.video(
@@ -43,10 +43,11 @@ def main() -> int:
             **extra,
         )
         path = out / "clip.mp4"
+        path.write_bytes(data)
     else:
         data, mime = el.image(a.prompt, model_id=a.model or "gemini-3.1-flash-image")
-        path = out / ("clip.png" if "png" in mime else "clip.jpg")
-    path.write_bytes(data)
+        from pipeline import images
+        path = images.write(data, out / ("clip.png" if "png" in mime else "clip.jpg"))  # a WebP becomes .jpg / .png
     spent = el.subscription().get("character_count", 0) - before
     msg = f"## Generated {a.kind}\n\n**Prompt:** {a.prompt}\n\n" + (f"**Start frame:** `{a.start_frame}`\n\n" if a.start_frame else "") + f"**File:** `{path.name}` ({len(data) // 1024} KB, {mime})\n\n**Credits spent:** {spent:,}\n"
     print(msg)

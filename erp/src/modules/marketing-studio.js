@@ -56,7 +56,9 @@ export function take(kit, body, conf) {
   for (const ev of (Array.isArray(body.events) ? body.events : []).slice(0, 40)) {
     if (!ev || !STAGES.includes(ev.stage) || !/^\d{1,20}$/.test(String(ev.run_id)) || !okBase(ev.base)) continue;
     const run = String(ev.run_id), seq = (seen[ev.stage] = (seen[ev.stage] ?? -1) + 1), thread = threadFor(kit, channel, run, inputs, ev);
-    const { stage, run_id, base, at, ...data } = ev, json = JSON.stringify(data);
+    const { stage, run_id, base, at, ...data } = ev;
+    if (stage === "reel" && /(?:^|;)\s*cover=upload:/.test(inputs.fix || "")) data.cover_upload = true; // its covers carry the owner's photo: Undo is offered
+    const json = JSON.stringify(data);
     if (json.length > 120000) continue;
     const title = clip(ev.title || "", 300) || null;
     const before = kit.sql.all("SELECT id FROM mkt_reel_cards WHERE run_id = ? AND stage = ? AND seq = ?", run, stage, seq)[0];
@@ -142,6 +144,28 @@ export function oneReel(kit, id) {
 }
 
 // ---------- acting ----------
+const PHOTO_MIMES = ["image/jpeg", "image/png", "image/webp"];
+/** An uploaded picture for "Upload my photo" (Studio, 15 Dec): JPG, PNG or WebP, uploaded by someone in the Desk. */
+function photoBlob(kit, id) {
+  const meta = kit.blob.meta(Math.round(+id)) || kit.fail(400, "Upload the photo first");
+  if (!PHOTO_MIMES.includes(meta.mime)) kit.fail(400, "Photos must be JPG, PNG or WebP");
+  return meta;
+}
+/** The uploaded photo in Marketing > Library as the uploader's own photo (rights "own", source "studio"), so the library
+ *  sync tags it and later reels can find it; the same upload pressed twice is one library photo. Returns its id. */
+export function libraryPhoto(kit, card, blobId, line) {
+  const had = kit.sql.all("SELECT id FROM mkt_photos WHERE blob_id = ? AND status != 'removed' LIMIT 1", blobId)[0];
+  if (had) return had.id;
+  const meta = kit.blob.meta(blobId), now = kit.now();
+  kit.sql.run(`INSERT INTO mkt_photos (entity, title, tags, notes, rights, blob_id, source, cutout, added_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+    card.entity, null, "[]", clip(`Uploaded in Studio for the reel "${card.title || ""}"${line ? `, under the line: ${line}` : ""}`, 1000), "own", meta.id, "studio", 0, meta.created_by ?? kit.user.id, now, now);
+  const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
+  kit.log("create", "photos", id, card.entity, null, { rights: "own", source: "studio" }, "marketing");
+  if (!kit.sql.all("SELECT 1 FROM outbox WHERE kind = 'github.dispatch' AND status = 'queued' AND ref_type = 'photo' LIMIT 1").length)
+    kit.outbox.add("github.dispatch", { entity: card.entity, title: "Photo library: tag, cut out and share", area: "marketing", ref_type: "photo", ref_id: id, payload: { workflow: "library-sync.yml", inputs: {} } });
+  return id;
+}
+
 /** What each button starts: { workflow, inputs, note? (credits), close? } or { local } for Desk-only marks. */
 export function plan(kit, card, action, args, channel) {
   const d = kit.parse(card.data, {}) || {}, rid = card.run_id, media = (f) => `${card.base}/${f}`, mk = (inputs) => ({ workflow: "make-reel.yml", inputs: { ...inputs, channel } });
@@ -163,8 +187,13 @@ export function plan(kit, card, action, args, channel) {
     case "retake": { want(["voice"]); const style = ["energy", "calm", "same"].includes(args.style) ? args.style : "same", keep = args.music !== "new";
       return { ...mk({ mode: "voice", script_url: media("script.json"), voice_style: style, ...(keep ? { music_run: rid } : {}), prev_voice_run: rid }),
         label: `New take: ${{ energy: "more energy", calm: "calmer", same: "fresh take" }[style]}${keep ? "" : " and new music"}`, note: keep ? "About 600 voice credits." : "About 1,100 voice credits (voice and music).", close: true }; }
-    case "shot": { want(["storyboard"]); const i = Math.round(+args.i), kind = { redo: "redo", comment: "comment", photo: "photo", nohero: "nohero", ban: "ban" }[args.do];
-      if (!(i >= 0) || !kind) kit.fail(400, "Choose a shot and a change"); const text = String(args.text || "").replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
+    case "shot": { want(["storyboard"]); const i = Math.round(+args.i), kind = { redo: "redo", comment: "comment", photo: "photo", nohero: "nohero", ban: "ban", upload: "upload", undo: "undo" }[args.do];
+      if (!(i >= 0) || !kind) kit.fail(400, "Choose a shot and a change");
+      if (kind === "upload") { const blob = photoBlob(kit, args.blob_id); // 15 Dec: the owner's own photo on this one shot, kept in the Library for later reels
+        return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: `shot:${i}:upload` }), upload: { blob: blob.id, line: clip(args.line, 200) },
+          label: `Shot ${args.n || i + 1}: your photo`, note: "No credits. Your photo is also saved in Marketing, Library.", mark: `shot:${i}` }; }
+      if (kind === "undo") return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: `shot:${i}:undo` }), label: `Shot ${args.n || i + 1}: back to the previous picture`, note: "No credits.", mark: `shot:${i}` };
+      const text = String(args.text || "").replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
       if (["comment", "photo", "ban"].includes(kind) && !text) kit.fail(400, { photo: "Give the search words for the real photo", ban: "Say which picture and why" }[kind] || "Say what should change");
       const board = String(d.board || rid);
       let issue = ""; // Redo fixes what the checker found (decision 167): the shot's latest checker note goes with it
@@ -190,6 +219,11 @@ export function plan(kit, card, action, args, channel) {
     case "unschedule": { want(["scheduled"]); const run = String(runOf(d.reel) || "");
       if (!/^\d{1,20}$/.test(run) || d.cancelled) kit.fail(400, "Nothing booked to cancel");
       return { workflow: "publish.yml", inputs: { run_id: run, when: "cancel", channel }, label: "Taken off the schedule", close: true }; }
+    case "cover-photo": { want(["reel"]); const blob = photoBlob(kit, args.blob_id); // 15 Dec: the owner's photo behind the words of both covers; the video is made again (no credits)
+      return { ...mk({ mode: "full", resume_run_id: rid, fix: "cover=upload:PHOTO" }), upload: { blob: blob.id, line: clip(card.title || "", 200) },
+        label: "Covers: your photo behind the words", note: "No credits. The video and both covers are made again (about 10 minutes). Your photo is also saved in Marketing, Library." }; }
+    case "cover-undo": want(["reel"]); if (!d.cover_upload) kit.fail(400, "These covers have no photo of yours to take off");
+      return { ...mk({ mode: "full", resume_run_id: rid, fix: "cover=undo:" }), label: "Covers: back to the backdrop before your photo", note: "No credits. The video and both covers are made again (about 10 minutes)." };
     case "redo": want(["reel"]); return { ...mk({ mode: "full", script_url: media("script.json"), voice_run: rid }), label: "New pictures (same voice and music)", note: "Uses image credits.", close: true };
     case "kill": want(["reel", "voice", "script", "storyboard"]); return { local: true, label: "Killed", kill: true, close: true };
     case "retry": { want(["error"]); const saved = kit.parse(card.inputs, {}) || {}, inputs = saved.inputs || {};
@@ -206,6 +240,8 @@ export function perform(kit, cardId, action, args) {
   if (card.state !== "open" && action !== "scout" && !["cover", "publish", "unschedule"].includes(action)) kit.fail(409, "This card has moved on: use the newest card of the reel");
   const p = plan(kit, card, action, args || {}, card.channel), now = kit.now();
   let outbox = null;
+  if (p.upload) { const id = libraryPhoto(kit, card, p.upload.blob, p.upload.line);
+    if (p.inputs.board) p.inputs.feedback = JSON.stringify({ desk_photo: id }); else p.inputs.fix = p.inputs.fix.replace("PHOTO", String(id)); }
   if (!p.local) outbox = kit.outbox.add("github.dispatch", { entity: card.entity, title: `Reels bot: ${p.label}`, area: "marketing", ref_type: "reel-card", ref_id: card.id, payload: { workflow: p.workflow, inputs: p.inputs } });
   const acted = kit.parse(card.acted, []) || []; acted.push({ what: p.mark || action, label: p.label, by: kit.user.id, at: now, outbox });
   kit.sql.run("UPDATE mkt_reel_cards SET acted = ?, state = ?, updated_at = ? WHERE id = ?", JSON.stringify(acted), p.close ? "done" : card.state, now, card.id);
