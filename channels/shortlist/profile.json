@@ -132,6 +132,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/dubai-two-year-property-visa-sole-joint/", "words": ["property owner visa", "two-year visa", "title deed", "joint ownership", "dubai land department", "cube centre", "property investor visa", "residence visa dubai"]},
         {"path": "/guides/dubai-property-owner-visa-joint-ownership/", "words": ["property owner visa", "two-year property visa", "dubai land department", "cube centre", "title deed", "joint ownership", "property investor visa", "dubai residency", "golden visa"]},
         {"path": "/guides/uae-corporate-tax-registration/", "words": ["corporate tax registration", "register for corporate tax", "emaratax", "tax registration", "AED 10,000 penalty", "small business relief", "registration deadline", "corporate tax", "company tax"]},
         {"path": "/guides/corporate-tax-records/", "words": ["records", "bookkeeping", "audit", "transfer pricing", "financial statements"]},
