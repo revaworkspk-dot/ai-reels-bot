@@ -137,10 +137,12 @@ def test_same_reel_again_replaces_the_old_page(tmp_path, monkeypatch):
     (site / "public/guides/old-slug/a.webp").write_bytes(b"x")
     (site / "src/content/guides/other.md").write_text('---\ntitle: other\nreel: "T-50"\n---\nx')
     monkeypatch.setattr(A, "ROOT", tmp_path)
+    (tmp_path / "profile.json").write_text('{\n  "caption": {\n    "site_links": {\n      "pages": [\n        {"path": "/guides/old-slug/", "words": ["x"]},\n        {"path": "/a/", "words": ["a"]}\n      ]\n    }\n  }\n}\n')
     monkeypatch.setattr(A.profile, "load", lambda *a, **k: {"dir": str(tmp_path), "article": {"enabled": True, "site_dir": "site"}})
     A.apply({"slug": "new-slug", "topic_id": 5, "markdown": "---\ntitle: new\n---\nbody", "images": []}, tmp_path)
     names = sorted(f.name for f in (site / "src/content/guides").glob("*.md"))
     assert names == ["new-slug.md", "other.md"] and not (site / "public/guides/old-slug/a.webp").exists()
+    assert [x["path"] for x in json.loads((tmp_path / "profile.json").read_text())["caption"]["site_links"]["pages"]] == ["/a/"]
 
 
 def test_internal_links_must_exist():

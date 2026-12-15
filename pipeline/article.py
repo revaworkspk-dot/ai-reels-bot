@@ -337,6 +337,7 @@ def apply(art: dict, img_dir: Path) -> list[str]:
             if old.stem != slug and re.search(rf'^reel:\s*"?T-{art["topic_id"]}"?\s*$', old.read_text(), re.M):
                 old.unlink()
                 changed.append(str(old.relative_to(ROOT)))
+                drop_link_page(Path(p["dir"]) / "profile.json", f"/guides/{old.stem}/")
                 for f in sorted((site / "public" / "guides" / old.stem).glob("*")):
                     f.unlink()
     page = guides / f"{slug}.md"
@@ -351,6 +352,15 @@ def apply(art: dict, img_dir: Path) -> list[str]:
     if words and add_link_words(Path(p["dir"]) / "profile.json", f"/guides/{slug}/", words):
         changed.append(str((Path(p["dir"]) / "profile.json").relative_to(ROOT)))
     return changed
+
+
+def drop_link_page(prof_file: Path, path: str) -> None:
+    """Removes a deleted page's line from caption.site_links.pages (one-line entries written by add_link_words)."""
+    raw = prof_file.read_text()
+    out = "\n".join(l for l in raw.split("\n") if not (f'"path": "{path}"' in l))
+    if out != raw:
+        json.loads(out)
+        prof_file.write_text(out)
 
 
 def add_link_words(prof_file: Path, path: str, words: list[str]) -> bool:
