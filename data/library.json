@@ -2237,7 +2237,8 @@
    "added": "2026-12-12",
    "run": "48996890799",
    "used_in": [
-    "48996890799"
+    "48996890799",
+    "49510119934"
    ]
   },
   {
@@ -2582,6 +2583,101 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Dubai_metro_green_line.jpg"
+  },
+  {
+   "id": "4b39d77a22d4",
+   "kind": "photo",
+   "path": "library/shared/photo/4b39d77a22d4.jpg",
+   "text": "Sheikh Zayed Road towers Dubai daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510119934",
+   "used_in": [
+    "49510119934"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Sheikh_Zayed_Road_on_28_December_2007.jpg"
+  },
+  {
+   "id": "2b640e0744fc",
+   "kind": "image",
+   "path": "library/shared/image/2b640e0744fc.png",
+   "text": "Medium shot of a small trading company's shopfront on a street in Deira, Dubai, in bright mid-morning light: a man in his forties, seen from behind in a light blue shirt and dark trousers, lifts a grey metal roller shutter with one hand, a ring of keys in the other. Stacked brown cardboard cartons wait just inside the doorway. The sign board above the shop is plain and blank. Vertical frame, the man and the half-open shutter in the upper middle, sunlit pale paving in the lower third. 35mm lens, natural depth, warm daylight, true-to-life restrained colour. | for: Businesses below that go live on 1 July 2027. | shows: Shop sign shows garbled faded text \"AL WAHA TRA..LC\", should be blank",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510119934",
+   "used_in": [
+    "49510119934"
+   ]
+  },
+  {
+   "id": "c32e36cd63c0",
+   "kind": "image",
+   "path": "library/shared/image/c32e36cd63c0.png",
+   "text": "Wide shot of a modern federal government office building in Abu Dhabi on a clear bright day: a broad low-rise block of pale sandstone cladding and tinted glass, a wide stepped entrance with a canopy, and a single UAE flag in red, green, white and black on a tall white pole in front. Rows of date palms line the forecourt and one small figure in a white kandura walks towards the entrance. Vertical frame, the building and flag in the upper two thirds, pale paving in the lower third. 35mm lens, deep focus, soft sunlight, true-to-life restrained colour, the facade free of any lettering. | for: Government entities follow on 1 October. | shows: Sandstone-glass government building, UAE flag, palms, man in kandura",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510119934",
+   "used_in": [
+    "49510119934"
+   ]
+  },
+  {
+   "id": "9f5de756aede",
+   "kind": "image",
+   "path": "library/shared/image/9f5de756aede.png",
+   "text": "Close shot of two hands at a shop till in a Dubai mall: a cashier's hand passes a narrow strip of white thermal till paper, about a hand long and curling slightly at the end, its faint grey print too soft to read, to a customer's hand holding a small paper shopping bag by its cord handles. A dark stone counter top below, warm shop lighting and softly blurred shelves behind. Vertical frame, the hands and the paper slip in the upper middle, plain counter in the lower third. 85mm lens, shallow depth of field, bright even light, true-to-life restrained colour, fine skin and paper texture. | for: Sales to consumers stay outside the mandate for now. | shows: Cashier hands receipt strip to customer holding paper bag at counter",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510119934",
+   "used_in": [
+    "49510119934"
+   ]
+  },
+  {
+   "id": "4115c505b28f",
+   "kind": "image",
+   "path": "library/shared/image/4115c505b28f.png",
+   "text": "Medium shot from behind of one woman accountant in her thirties, dark hair tied back, wearing a cream blouse, seated at a white desk in a small bright office in Business Bay, Dubai. She types on a keyboard with both hands in front of two monitors that face away at an angle so only their thin dark edges and back panels show. A closed grey ring binder and a mug sit at her elbow. Large window on the left with soft daylight and a pale blur of towers. Vertical frame, her shoulders and the monitors in the upper two thirds, clear desk surface in the lower third. 35mm lens, gentle depth of field, true-to-life restrained colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: choose your provider early. Connecting your accounting system takes longer than sign",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510119934",
+   "used_in": [
+    "49510119934"
+   ]
+  },
+  {
+   "id": "31054d0a618f",
+   "kind": "image",
+   "path": "library/shared/image/31054d0a618f.png",
+   "text": "Medium shot from behind of one woman accountant in her thirties, dark hair tied back, wearing a cream blouse, seated at a white desk in a small bright office in Business Bay, Dubai. She types on a keyboard with both hands in front of two monitors that face away at an angle so only their thin dark edges and back panels show. A closed grey ring binder and a mug sit at her elbow. Large window on the left with soft daylight and a pale blur of towers. Vertical frame, her shoulders and the monitors in the upper two thirds, clear desk surface in the lower third. 35mm lens, gentle depth of field, true-to-life restrained colour. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510119934",
+   "used_in": [
+    "49510119934"
+   ]
+  },
+  {
+   "id": "48d58c4a7fe5",
+   "kind": "photo",
+   "path": "library/shared/photo/48d58c4a7fe5.jpg",
+   "text": "Sheikh Zayed Road Dubai daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510119934",
+   "used_in": [
+    "49510119934"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Sheikh_Zayed_Road_9.jpg"
   }
  ],
  "banned": [
