@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from pipeline.claude_cli import ClaudeError  # noqa: E402
 from pipeline import script_engine as se  # noqa: E402
 from pipeline import assets as A  # noqa: E402
 from pipeline import real_assets as R  # noqa: E402
@@ -112,9 +113,13 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
     save("critic.json", critic)
     problems = se.validate(final)
     if problems:  # one more Critic pass with the concrete problems
-        final, critic2 = se.critique({**final, "_structural_problems": problems})
-        final.pop("_structural_problems", None)
-        critic["notes"] += critic2.get("notes", [])
+        try:
+            final, critic2 = se.critique({**final, "_structural_problems": problems})
+            final.pop("_structural_problems", None)
+            critic["notes"] += critic2.get("notes", [])
+        except ClaudeError as e:  # e.g. the 5-hour limit: keep the checked script, show the open problems (decision 217)
+            final.pop("_structural_problems", None)
+            critic["notes"] += [f"Second critic pass did not run ({str(e)[:120]}); the problems below are still open."]
         problems = se.validate(final)
     final["topic_id"] = draft.get("topic_id")
     final["verification"] = critic.get("verification", "confirmed")

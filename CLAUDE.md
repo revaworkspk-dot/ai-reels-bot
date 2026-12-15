@@ -15,7 +15,9 @@ Nothing runs on the owner's PC. English only for now (multilingual parked for la
 - GitHub Actions (public repo: 4-core runners, unlimited free minutes) runs every job. Renders use `--concurrency=$(nproc)`.
   Run logs are public: never print secrets, tokens or unpublished private data in a log.
 - Claude Code headless on the owner's **Max subscription** via `CLAUDE_CODE_OAUTH_TOKEN` (no API key).
-  Models per agent in `channels/ai/profile.json` → `claude_models` (currently **opus** for scout, writer, critic).
+  Models per agent in `channels/<id>/profile.json` → `claude_models`, effort per agent in `claude_effort` (`--effort`; empty = CLI default).
+  AI: **opus** for scout, writer, critic. Shortlist: **Opus 5.5**, writer + critic **high**, scout + checker **medium** (decision 217; was Fable 5.2, decision 212).
+  Side-by-side test of two setups: `model-compare.yml` (nothing published).
 - ElevenLabs Pro (credits): voice `eleven_v3`, **Titan** library voice (`channels/ai/profile.json`), images
   (`gemini-3.1-flash-image`), optional Veo video, per-reel composed music + SFX.
 - Remotion 4 template in `render/` (toxic-green neon look), driven by an EDL JSON.

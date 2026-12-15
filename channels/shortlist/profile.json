@@ -38,13 +38,14 @@
     "youtube_category_id": "27"
   },
   "claude_models": {
-    "scout": "claude-fable-5-2",
-    "writer": "claude-fable-5-2",
-    "critic": "claude-fable-5-2",
-    "checker": "claude-fable-5-2",
-    "helper": "claude-fable-5-2",
-    "note": "Fable 5.2 trial from 12 Dec (owner, decision 212). A model the subscription refuses falls back to opus per call (claude_cli.run_agent). Back to Opus: set these to opus and helper to claude-opus-5-5."
+    "scout": "claude-opus-5-5",
+    "writer": "claude-opus-5-5",
+    "critic": "claude-opus-5-5",
+    "checker": "claude-opus-5-5",
+    "helper": "claude-opus-5-5",
+    "note": "Opus 5.5 from 15 Dec (owner, decision 217, after the side-by-side with Fable 5.2 of decision 212). Roll back: git revert the decision-217 commit, or set these to claude-fable-5-2 and empty claude_effort."
   },
+  "claude_effort": {"scout": "medium", "writer": "high", "critic": "high", "checker": "medium"},
   "voice_id": "7fG9SDkQA4X1OmQsITpL",
   "voice_name": "Owner's own cloned voice (ElevenLabs)",
   "tts_model": "eleven_v4",

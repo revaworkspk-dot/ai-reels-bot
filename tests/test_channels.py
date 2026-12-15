@@ -236,7 +236,9 @@ def test_shortlist_pipeline_paths_caption_and_look():
     assert o["outro"]["cta"] == "Setting up in the UAE?"  # fixture script has no cta_hook: channel default
     assert abs(o["end"] - o["start"] - 3.8) < 0.01 and out["edl"]["durationSec"] == o["end"] and o["sound"] == "gen/sting.mp3"
     assert out["tts"]["voice"] == "7fG9SDkQA4X1OmQsITpL"  # owner's own cloned voice
-    assert all(c["model"] == "claude-fable-5-2" for c in out["claude"])  # Fable 5.2 trial (decision 212)
+    assert all(c["model"] == "claude-opus-5-5" for c in out["claude"])  # Opus 5.5 after the side-by-side (decision 217)
+    eff = {"scout": "medium", "writer": "high", "critic": "high", "checker": "medium"}
+    assert all(c.get("effort") in eff.values() for c in out["claude"])
 
 
 def test_shortlist_feed_filters(monkeypatch):

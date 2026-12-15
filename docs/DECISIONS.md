@@ -1214,3 +1214,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     wherever a picture comes in (`pipeline/images.py`: AI pictures - Google's model can answer WebP, which was saved
     under a .jpg name -, real photos, logos, clips); the Desk reads the type from the name when a browser leaves it blank
     (some computers do for .webp). Discord storyboard cards are unchanged (the Studio is where reels are made, decision 134).
+
+217. **Shortlist models: Opus 5.5 with effort per role, ending the Fable 5.2 trial of decision 212** (owner,
+    2026-12-15: Fable "burns too much compute"; one Shortlist script hit the 5-hour Max limit halfway). Checked first,
+    not switched blindly: `model-compare.yml` (run 49506659031) ran the same Scout and the same script topic (Dubai air
+    taxi) on both setups, nothing published. List price per Claude Code: Fable 5.2 Scout $3.34 + script $4.19 = $7.53;
+    Opus 5.5 medium $1.31 + $1.58 = $2.89 (about 2.6x less), as fast or faster. Both scripts passed the fact check; each
+    critic caught one thing the other did not. Owner's choice (quiz): Opus for everything, **high** effort for writer
+    and critic, medium for scout and checker. New profile setting `claude_effort` (role → low/medium/high/xhigh/max)
+    goes to the CLI's `--effort`; empty = the CLI default, so the AI channel is unchanged. Also: when the second critic
+    pass fails (e.g. the 5-hour limit) the reel keeps the first critic's script and shows the open problems instead of
+    losing the work. Roll back: `git revert` this decision's commit (back to Fable, no effort setting).

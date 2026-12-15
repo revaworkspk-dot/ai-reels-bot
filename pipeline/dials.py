@@ -275,6 +275,7 @@ def card(p: dict) -> dict:
     slots = " · ".join(s["label"] for s in (p.get("slots") or {}).values()) or "none"
     theme = p["look"]["theme"]
     models = p.get("claude_models") or {}
+    effort = {k: v for k, v in (p.get("claude_effort") or {}).items() if v}
     log_file = Path(p["dir"]) / "CHANGELOG.md"
     recent = [l for l in (log_file.read_text().splitlines() if log_file.exists() else []) if l.startswith("- ")][-3:]
     fields = [
@@ -287,7 +288,8 @@ def card(p: dict) -> dict:
         {"name": "🔎 Focus", "value": active_focus(p), "inline": True},
         {"name": "🔭 Scout sources", "value": "\n".join(f"• {s.get('section') or s['type']}" for s in p["scout"]["sources"])[:1000] or "web search only"},
         {"name": "🎙️ Voice · models", "value": f"{p.get('voice_name', p.get('voice_id', '?'))} · {p.get('tts_model', '')}\n"
-                                               + " · ".join(f"{r}: {m}" for r, m in models.items())},
+                                               + " · ".join(f"{r}: {m}" + (f" ({effort[r]})" if r in effort else "")
+                                                            for r, m in models.items() if r != "note")},
         {"name": "🎨 Look", "value": f"primary {theme['primary']} · secondary {theme['secondary']} · accent {theme['accent']}\n"
                                     f"captions: {', '.join(p['look'].get('caption_styles', []))}"},
         {"name": "🗓️ Posting slots", "value": slots[:1000]},
