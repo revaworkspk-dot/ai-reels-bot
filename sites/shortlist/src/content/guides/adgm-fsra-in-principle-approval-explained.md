@@ -9,6 +9,7 @@ takeaways:
   - "The FSRA's pre-conditions include an ADGM commercial licence, premises in ADGM, bank accounts and, where relevant, capital."
   - "Bank of Palestine Global took about eleven months to go from IPA (December 2025) to permission (November 2026)."
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-115"
 faqs:
   - q: "What is an In-Principle Approval (IPA) in ADGM?"

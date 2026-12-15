@@ -9,6 +9,7 @@ takeaways:
   - The fee also covers validating the will and issuing the probate order.
   - Registration is by video call, signed on a touch screen, with two witnesses.
 updated: 2026-12-15
+published: 2026-12-15
 faqs:
   - q: Who can register a DIFC will?
     a: Non-Muslims aged 18 or over with assets in the UAE, or minor children for guardianship. You do not need to be a UAE resident.

@@ -183,6 +183,7 @@ def render_md(a: dict, topic_id, pics: list[dict], img_base: str, today: str) ->
           f"topic: {_yaml_str(a['topic'])}", f"lesson: {_yaml_str(a['lesson'])}", "takeaways:"]
     fm += [f"  - {_yaml_str(t)}" for t in a.get("takeaways") or []]
     fm.append(f"updated: {today}")
+    fm.append(f"published: {today}")  # apply() keeps the first date when a reel's article is made again
     if topic_id:
         fm.append(f"reel: \"T-{topic_id}\"")
     lead = next((x for x in pics if x["role"] == "lead"), None)
@@ -332,6 +333,16 @@ def apply(art: dict, img_dir: Path) -> list[str]:
     slug = art["slug"]
     guides = site / "src" / "content" / "guides"
     changed = []
+    md = art["markdown"]
+    first = None  # the article's true first date: kept when a page is replaced (decision 225)
+    for old in guides.glob("*.md"):
+        t = old.read_text()
+        if old.stem == slug or (art.get("topic_id") and re.search(rf'^reel:\s*"?T-{art["topic_id"]}"?\s*$', t, re.M)):
+            m = re.search(r"^published:\s*(\S+)", t, re.M) or re.search(r"^updated:\s*(\S+)", t, re.M)
+            if m and (first is None or m.group(1) < first):
+                first = m.group(1)
+    if first:
+        md = re.sub(r"^published:.*$", f"published: {first}", md, count=1, flags=re.M)
     if art.get("topic_id"):  # the same reel made into an article again: the new version replaces the old page
         for old in guides.glob("*.md"):
             if old.stem != slug and re.search(rf'^reel:\s*"?T-{art["topic_id"]}"?\s*$', old.read_text(), re.M):
@@ -341,7 +352,7 @@ def apply(art: dict, img_dir: Path) -> list[str]:
                 for f in sorted((site / "public" / "guides" / old.stem).glob("*")):
                     f.unlink()
     page = guides / f"{slug}.md"
-    page.write_text(art["markdown"])
+    page.write_text(md)
     changed.append(str(page.relative_to(ROOT)))
     for name in art.get("images") or []:
         dst = site / "public" / "guides" / slug / name

@@ -5,7 +5,9 @@ const guides = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/guides" }),
   schema: z.object({
     title: z.string(), description: z.string(), topic: z.string(), lesson: z.string(),
-    takeaways: z.array(z.string()).optional(), updated: z.coerce.date(), reel: z.string().optional(),
+    takeaways: z.array(z.string()).optional(), updated: z.coerce.date(),
+    // When the page first went up (true date, never moved). `updated` = when its facts were last checked (decision 225).
+    published: z.coerce.date().optional(), reel: z.string().optional(),
     // Questions answered on the page (shown under "Questions" and sent to search engines as FAQPage). Only real, checked answers.
     faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
     // Lead picture (articles made from reels, decision 222): shown under the title, used as og:image and Article image.

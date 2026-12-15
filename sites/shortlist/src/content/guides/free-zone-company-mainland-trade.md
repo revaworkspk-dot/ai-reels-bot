@@ -8,6 +8,7 @@ takeaways:
   - Mainland sales need a distributor, branch or licence.
   - Choose the route before you choose the zone.
 updated: 2026-12-15
+published: 2026-12-07
 ---
 
 Many founders pick a free zone for the price and the speed, then discover months later that their biggest customers sit on the mainland. The licence they bought was never designed to reach them.

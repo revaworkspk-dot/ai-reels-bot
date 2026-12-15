@@ -9,6 +9,7 @@ takeaways:
   - "Hong Kong: 8.25% on the first HK$2 million of a corporation's profits, 16.5% above."
   - "In a connected Hong Kong group, only one nominated company gets the lower tier."
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-271"
 image:
   src: "/guides/dubai-singapore-hong-kong-company-tax/dubai-marina-towers-company-tax.webp"

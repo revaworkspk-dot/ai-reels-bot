@@ -9,6 +9,7 @@ takeaways:
   - "Free-zone fintechs can settle client payments in dirhams through a separate account at a Central Bank-licensed bank."
   - "None of it is automatic: approvals and implementing decisions still decide who can use the new routes."
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-101"
 faqs:
   - q: "Can a DIFC or ADGM company now serve mainland clients without a mainland licence?"

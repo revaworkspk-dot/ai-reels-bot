@@ -9,6 +9,7 @@ takeaways:
   - "UBL must take legal action against the staff involved; enforcement against the bank will come later."
   - "Banque Misr's five UAE branches also stayed open after a similar US move in August 2026."
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-171"
 image:
   src: "/guides/uae-central-bank-flagged-bank-branches-ubl/business-owner-reviewing-transfer-documents-dubai.webp"

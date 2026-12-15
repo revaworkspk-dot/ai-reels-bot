@@ -9,6 +9,7 @@ takeaways:
   - A clear ownership chart saves weeks.
   - Each bank decides for itself; a refusal at one is not a refusal at all.
 updated: 2026-12-15
+published: 2026-12-15
 faqs:
   - q: What documents do I need to open a business bank account in the UAE?
     a: Banks usually ask for the trade licence, the company's formation documents (memorandum and articles, certificate of incorporation, share register), passports, visas and Emirates IDs of the owners and signatories, proof of address, and a short business profile with expected transactions. Each bank sets its own list.

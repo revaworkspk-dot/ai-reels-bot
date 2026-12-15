@@ -9,6 +9,7 @@ takeaways:
   - "Neither licence needs an office lease; both are set up through a licensed DMCC Registered Agent."
   - "The 0% corporate tax rate is not automatic: it depends on meeting the Qualifying Free Zone Person conditions."
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-194"
 image:
   src: "/guides/dmcc-holding-company-vs-spv/ownership-chart-whiteboard-dubai-office.webp"

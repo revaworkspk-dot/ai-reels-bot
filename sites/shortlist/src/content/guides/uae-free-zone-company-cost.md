@@ -9,6 +9,7 @@ takeaways:
   - The office you choose sets how many visas you can have.
   - The cheapest zone can be the most expensive if it fits your customers badly.
 updated: 2026-12-15
+published: 2026-12-15
 faqs:
   - q: How much does it cost to set up a free-zone company in the UAE?
     a: It depends on the zone, the activity, the office and the number of visas. Ask each zone for a written quote that lists the licence, registration, office, establishment card, each visa and the yearly renewal, then compare the totals over three years.

@@ -9,6 +9,7 @@ takeaways:
   - "If the holder dies, the family may stay until their own permits expire."
   - "The family needs comprehensive, valid health insurance, and for some categories it must stay valid for the whole residency."
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-309"
 image:
   src: "/guides/golden-visa-family-sponsorship-children-parents/dubai-skyline-residential-districts-aerial.webp"

@@ -9,6 +9,7 @@ takeaways:
   - "Completed property only"
   - "Title deed must be issued in Dubai"
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-299"
 image:
   src: "/guides/dubai-two-year-property-visa-sole-joint/owner-reading-dubai-title-deed-shares.webp"

@@ -9,6 +9,7 @@ takeaways:
   - "Once approved, the foundation stops filing corporate tax returns and the tax position moves to its beneficiaries."
   - "A company under the foundation qualifies only if it is wholly owned and controlled by the foundation, meets the conditions and applies itself."
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-163"
 image:
   src: "/guides/uae-family-foundation-corporate-tax/family-foundation-structure-chart-dubai.webp"

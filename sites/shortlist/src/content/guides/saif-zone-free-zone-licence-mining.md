@@ -9,6 +9,7 @@ takeaways:
   - "A SAIF Zone company can be 100% foreign-owned, but its licence covers business inside the free zone only."
   - "Selling into the UAE market is allowed, subject to customs duties, so decide where your customers are before you choose a zone."
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-314"
 image:
   src: "/guides/saif-zone-free-zone-licence-mining/sharjah-international-airport-terminal-dome.webp"

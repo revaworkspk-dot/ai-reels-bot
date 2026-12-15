@@ -63,7 +63,7 @@ def test_finish_writes_named_webp_and_the_page(tmp_path, monkeypatch):
     assert img.format == "WEBP" and max(img.size) == 1600
     assert max(Image.open(tmp_path / "out" / "img" / "difc-logo.webp").size) == 480
     md = (tmp_path / "out" / "difc-foundation-guide.md").read_text()
-    assert 'reel: "T-321"' in md and 'src: "/guides/difc-foundation-guide/gate-building-difc.webp"' in md
+    assert "published: " in md and 'reel: "T-321"' in md and 'src: "/guides/difc-foundation-guide/gate-building-difc.webp"' in md
     assert 'credit: "Photo: Jane Doe · CC BY-SA 4.0"' in md
     assert '<figure class="photo badge"><img src="/guides/difc-foundation-guide/difc-logo.webp"' in md
     assert "Illustration" in md and "## Sources\n\n- [DIFC](https://www.difc.com/)" in md
@@ -133,13 +133,14 @@ def test_same_reel_again_replaces_the_old_page(tmp_path, monkeypatch):
     site = tmp_path / "site"
     (site / "src/content/guides").mkdir(parents=True)
     (site / "public/guides/old-slug").mkdir(parents=True)
-    (site / "src/content/guides/old-slug.md").write_text('---\ntitle: old\nreel: "T-5"\n---\nx')
+    (site / "src/content/guides/old-slug.md").write_text('---\ntitle: old\nupdated: 2026-12-15\npublished: 2026-12-10\nreel: "T-5"\n---\nx')
     (site / "public/guides/old-slug/a.webp").write_bytes(b"x")
     (site / "src/content/guides/other.md").write_text('---\ntitle: other\nreel: "T-50"\n---\nx')
     monkeypatch.setattr(A, "ROOT", tmp_path)
     (tmp_path / "profile.json").write_text('{\n  "caption": {\n    "site_links": {\n      "pages": [\n        {"path": "/guides/old-slug/", "words": ["x"]},\n        {"path": "/a/", "words": ["a"]}\n      ]\n    }\n  }\n}\n')
     monkeypatch.setattr(A.profile, "load", lambda *a, **k: {"dir": str(tmp_path), "article": {"enabled": True, "site_dir": "site"}})
-    A.apply({"slug": "new-slug", "topic_id": 5, "markdown": "---\ntitle: new\n---\nbody", "images": []}, tmp_path)
+    A.apply({"slug": "new-slug", "topic_id": 5, "markdown": "---\ntitle: new\nupdated: 2026-12-20\npublished: 2026-12-20\n---\nbody", "images": []}, tmp_path)
+    assert "published: 2026-12-10" in (site / "src/content/guides/new-slug.md").read_text()  # the first date is kept
     names = sorted(f.name for f in (site / "src/content/guides").glob("*.md"))
     assert names == ["new-slug.md", "other.md"] and not (site / "public/guides/old-slug/a.webp").exists()
     assert [x["path"] for x in json.loads((tmp_path / "profile.json").read_text())["caption"]["site_links"]["pages"]] == ["/a/"]

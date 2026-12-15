@@ -4,6 +4,7 @@ description: "Structures that made sense at setup often stop fitting as a busine
 topic: "Structuring"
 lesson: "Structures that made sense at setup often stop fitting as a business and family grow."
 updated: 2026-11-08
+published: 2026-11-08
 ---
 
 Many UAE structures are set up quickly to get trading, then left alone for years. As the business and family change, the structure can start working against you.

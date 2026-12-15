@@ -9,6 +9,7 @@ takeaways:
   - "Branches of foreign companies no longer need a UAE national service agent."
   - "Activities of strategic impact can still carry foreign-ownership limits, so check your exact activity first."
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-106"
 faqs:
   - q: "Do I need an Emirati partner to open a mainland company in Dubai?"

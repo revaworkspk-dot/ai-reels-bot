@@ -9,6 +9,7 @@ takeaways:
   - "The standard route is for companies whose shareholders are individuals; if another company is a shareholder, the Land Department decides case by case."
   - "Get the Land Department's answer for your exact ownership chain before you incorporate the company."
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-278"
 image:
   src: "/guides/rak-company-own-dubai-property-spv/dubai-marina-flat-key-company-box.webp"

@@ -1271,3 +1271,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     pages (links to pages that do not exist become plain text) and name DIFC/ADGM where the subject genuinely touches
     them. Safeguards kept: facts only from the reel's sources or official pages, the site must build, pictures only
     with a proper credit. Back to review: set `auto_publish` to false.
+225. **True dates on articles, no backdating** (owner, 15 Dec 2026, quiz, after asking about backdating to mid-2025):
+    every guide shows "Published <first date>" and, when the facts were re-checked later, "· Updated <date>"; both go
+    into the Article data (datePublished / dateModified). `published` never moves; a reel's article made again keeps
+    its first date. Backdating was advised against: the articles cite 2026 rules and fees (a 2025 date would make them
+    visibly wrong), Google records when it first finds a page, and its spam policies name fake dates.

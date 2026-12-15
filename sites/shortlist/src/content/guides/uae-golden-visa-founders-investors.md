@@ -9,6 +9,7 @@ takeaways:
   - Entrepreneurs need an approved project, not a fixed sum.
   - Spouse and children can be sponsored.
 updated: 2026-12-15
+published: 2026-12-15
 faqs:
   - q: How much do I need to invest for a UAE golden visa?
     a: The federal portal lists a minimum capital of AED 2 million for investors, through property ownership or through an establishment paying at least AED 250,000 a year in taxes. Property routes are run by each emirate's land department, which sets the details.

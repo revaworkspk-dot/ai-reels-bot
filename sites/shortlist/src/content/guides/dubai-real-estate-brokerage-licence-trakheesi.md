@@ -9,6 +9,7 @@ takeaways:
   - "Every agent needs a Real Estate Activity Practice Card, which requires the annual brokerage exam and a Dubai Police good conduct certificate."
   - "The practice card is valid only as long as the company's trade licence."
 updated: 2026-12-15
+published: 2026-12-15
 reel: "T-247"
 image:
   src: "/guides/dubai-real-estate-brokerage-licence-trakheesi/dubai-marina-apartment-balcony-view.webp"
