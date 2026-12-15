@@ -1225,3 +1225,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     goes to the CLI's `--effort`; empty = the CLI default, so the AI channel is unchanged. Also: when the second critic
     pass fails (e.g. the 5-hour limit) the reel keeps the first critic's script and shows the open problems instead of
     losing the work. Roll back: `git revert` this decision's commit (back to Fable, no effort setting).
+218. **Shortlist website SEO and AI-answer pass** (owner, 15 Dec 2026, quiz): build the technical pack (robots.txt,
+    sitemap.xml, schema.org graph on every page: Organization + ProfessionalService, WebSite, WebPage, BreadcrumbList,
+    Article on guides, FAQPage only for real questions shown on the page; search titles per page via `seo_title`),
+    llms.txt and an "At a glance" facts block on About, and a page-speed pass (phone-size hero film 2.1 MB instead of
+    5 MB). Listing steps for the owner in `docs/channels/shortlist-seo.md`. This month: six question guides and
+    links from reels and posts to the site; the owner also wants every Shortlist reel to become a full blog-style
+    article (plan in the same file, build after the owner's go). No prices or timelines are published until the owner
+    gives the figures. The Google Business Profile address is on hold (see the file). Roll back: `git revert`.

@@ -6,6 +6,8 @@ const guides = defineCollection({
   schema: z.object({
     title: z.string(), description: z.string(), topic: z.string(), lesson: z.string(),
     takeaways: z.array(z.string()).optional(), updated: z.coerce.date(), reel: z.string().optional(),
+    // Questions answered on the page (shown under "Questions" and sent to search engines as FAQPage). Only real, checked answers.
+    faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
   }),
 });
 // One JSON file per page: a list of blocks rendered by src/components/Blocks.astro.
@@ -22,6 +24,6 @@ const block = z.discriminatedUnion("type", [
 ]);
 const pages = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/pages" }),
-  schema: z.object({ path: z.string(), title: z.string(), description: z.string().optional().default(""), blocks: z.array(block) }),
+  schema: z.object({ path: z.string(), title: z.string(), seo_title: z.string().optional(), description: z.string().optional().default(""), blocks: z.array(block) }),
 });
 export const collections = { guides, pages };

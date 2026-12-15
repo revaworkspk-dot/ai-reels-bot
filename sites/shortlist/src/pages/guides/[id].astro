@@ -8,8 +8,18 @@ export async function getStaticPaths() {
 const { g } = Astro.props;
 const { Content } = await render(g);
 const date = g.data.updated.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const site = Astro.site.href.replace(/\/$/, "");
+const schema = [
+  { "@type": "Article", "@id": `${url}#article`, headline: g.data.title, description: g.data.description, abstract: g.data.lesson,
+    dateModified: g.data.updated.toISOString().slice(0, 10), datePublished: g.data.updated.toISOString().slice(0, 10),
+    author: { "@id": `${site}/#org` }, publisher: { "@id": `${site}/#org` }, mainEntityOfPage: { "@id": `${url}#page` },
+    image: `${site}/brand/og.png`, articleSection: g.data.topic, inLanguage: "en" },
+  ...(g.data.faqs?.length ? [{ "@type": "FAQPage", "@id": `${url}#faq`, mainEntity: g.data.faqs.map((f) => ({
+    "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
+];
 ---
-<Base title={g.data.title} description={g.data.description}>
+<Base title={g.data.title} description={g.data.description} ogType="article" schema={schema} crumbs={[{ label: "Guides", href: "/guides/" }, { label: g.data.title }]}>
   <section class="hero" style="padding-bottom:40px">
     <div class="wrap">
       <p class="crumbs"><a href="/">Home</a> / <a href="/guides/">Guides</a> / {g.data.topic}</p>
@@ -26,6 +36,12 @@ const date = g.data.updated.toLocaleDateString("en-GB", { day: "numeric", month:
         <aside class="takeaways">
           <h2>In short</h2>
           <ul class="checks">{g.data.takeaways.map((t) => <li>{t}</li>)}</ul>
+        </aside>
+      )}
+      {g.data.faqs?.length > 0 && (
+        <aside class="takeaways faqs">
+          <h2>Questions</h2>
+          {g.data.faqs.map((f) => <><h3>{f.q}</h3><p>{f.a}</p></>)}
         </aside>
       )}
       <p class="note">General guidance, not legal or tax advice. Rules differ by emirate, zone and activity, and they change. Confirm the position for your activity before relying on it.</p>

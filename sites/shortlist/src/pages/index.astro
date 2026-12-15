@@ -4,10 +4,11 @@ import Enquiry from "../components/Enquiry.astro";
 import { getCollection } from "astro:content";
 const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - +a.data.updated).slice(0, 3);
 ---
-<Base description="Company setup, structuring, compliance and succession in the UAE. One boutique firm that sets it up properly, then keeps it in order year after year.">
+<Base preload="/media/hero-poster.jpg" description="Company setup, structuring, compliance and succession in the UAE. One boutique firm that sets it up properly, then keeps it in order year after year.">
   <section class="hero film" data-film>
     <div class="film-frame">
       <video class="film-bg" autoplay muted loop playsinline preload="metadata" poster="/media/hero-poster.jpg" aria-hidden="true" tabindex="-1">
+        <source src="/media/hero-sm.mp4" type="video/mp4" media="(max-width: 760px)" />
         <source src="/media/hero.mp4" type="video/mp4" />
       </video>
     </div>

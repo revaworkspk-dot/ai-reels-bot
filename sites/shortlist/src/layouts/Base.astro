@@ -2,9 +2,39 @@
 import "../styles/global.css";
 import { SITE, NAV, FOOT } from "../site.js";
 const zones = ["Dubai Mainland", "DIFC", "ADGM", "DMCC", "RAKEZ", "SPC Free Zone"];
-const { title, description } = Astro.props;
+// crumbs: [{ label, href? }] after Home, for the BreadcrumbList. schema: extra JSON-LD nodes (Article, FAQPage).
+const { title, description, crumbs = [], schema = [], ogType = "website", preload } = Astro.props;
 const path = Astro.url.pathname;
 const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business setup, structuring and succession`;
+const site = Astro.site.href.replace(/\/$/, "");
+const pageUrl = new URL(path, Astro.site).href;
+// One graph per page: the firm, the website, this page and its breadcrumb (structured data for search and AI answers).
+const org = {
+  "@type": ["Organization", "ProfessionalService"], "@id": `${site}/#org`,
+  name: SITE.name, legalName: SITE.legal, url: `${site}/`,
+  logo: { "@type": "ImageObject", url: `${site}/brand/icon-512.png`, width: 512, height: 512 },
+  image: `${site}/brand/og.png`,
+  description: "Licensed corporate service provider in Dubai: UAE company setup (mainland and free zone), holding structures, corporate tax and accounting compliance, and DIFC and ADGM wills. Not a law firm.",
+  telephone: SITE.phone.replace(/\s/g, ""), email: SITE.email,
+  address: SITE.address
+    ? { "@type": "PostalAddress", streetAddress: SITE.address.street, addressLocality: SITE.address.locality, addressCountry: SITE.address.country }
+    : { "@type": "PostalAddress", addressLocality: "Dubai", addressCountry: "AE" },
+  areaServed: { "@type": "Country", name: "United Arab Emirates" },
+  knowsAbout: ["UAE company formation", "UAE free zones", "Dubai mainland company setup", "UAE corporate tax", "UAE VAT", "DIFC wills", "ADGM wills", "DIFC and ADGM foundations", "UAE golden visa", "Economic substance and AML compliance"],
+  contactPoint: { "@type": "ContactPoint", telephone: SITE.phone.replace(/\s/g, ""), email: SITE.email, contactType: "customer service", areaServed: "AE", availableLanguage: ["English"] },
+  ...(SITE.social.length ? { sameAs: SITE.social } : {}),
+};
+const trail = [{ label: "Home", href: "/" }, ...crumbs];
+const graph = [
+  org,
+  { "@type": "WebSite", "@id": `${site}/#website`, url: `${site}/`, name: SITE.name, publisher: { "@id": `${site}/#org` }, inLanguage: "en" },
+  { "@type": "WebPage", "@id": `${pageUrl}#page`, url: pageUrl, name: full, description, isPartOf: { "@id": `${site}/#website` }, about: { "@id": `${site}/#org` }, inLanguage: "en",
+    ...(path !== "/" ? { breadcrumb: { "@id": `${pageUrl}#crumbs` } } : {}) },
+  ...(path !== "/" ? [{ "@type": "BreadcrumbList", "@id": `${pageUrl}#crumbs`, itemListElement: trail.map((c, i) => ({
+    "@type": "ListItem", position: i + 1, name: c.label, ...(c.href || i === trail.length - 1 ? { item: c.href ? new URL(c.href, Astro.site).href : pageUrl } : {}) })) }] : []),
+  ...schema,
+];
+const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 ---
 <!doctype html>
 <html lang="en">
@@ -20,11 +50,12 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
+    {preload && <link rel="preload" href={preload} as="image" fetchpriority="high" />}
     <link rel="preload" href="/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:url" content={new URL(path, Astro.site)} />
     <meta property="og:site_name" content="Shortlist" />
     <meta property="og:image" content={new URL("/brand/og.png", Astro.site)} />
@@ -34,6 +65,8 @@ const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business se
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={new URL("/brand/og.png", Astro.site)} />
     <meta name="theme-color" content="#C8001E" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Shortlist for AI assistants" />
+    <script type="application/ld+json" set:html={ld} />
     <script is:inline>document.documentElement.classList.add("js")</script>
     {import.meta.env.PUBLIC_NOINDEX && <meta name="robots" content="noindex, nofollow" />}
   </head>

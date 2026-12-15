@@ -8,6 +8,11 @@ export const SITE = {
   atc: "https://atc.shortlist.ae/",
   desk: "https://desk.shortlist.ae/", // team sign-in (the ERP). Shown in the top strip only when deskLive is true.
   deskLive: true,
+  email: "enquiries@shortlist.ae",
+  // Public profiles of the firm (Instagram, LinkedIn, YouTube, Facebook). Listed as sameAs in the structured data.
+  social: [],
+  // Street address for search engines and maps. Empty until the owner confirms the address on the licence.
+  address: null, // e.g. { street: "...", locality: "Dubai", country: "AE" }
 };
 // Enquiry link tagged with the page it was clicked on, so the lead's source is recorded.
 export const enquiry = (page) => `${SITE.form}?utm_source=website&utm_content=${encodeURIComponent(page)}`;

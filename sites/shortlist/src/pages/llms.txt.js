@@ -1,0 +1,41 @@
+// llms.txt: a plain-text map of the site for AI assistants (https://llmstxt.org). Built from the same content as the pages.
+import { getCollection } from "astro:content";
+import { SITE } from "../site.js";
+const SKIP = new Set(["privacy-policy", "terms-of-use", "data-deletion"]);
+export async function GET({ site }) {
+  const base = site.href.replace(/\/$/, "");
+  const pages = (await getCollection("pages")).filter((p) => !SKIP.has(p.data.path)).sort((a, b) => a.data.path.localeCompare(b.data.path));
+  const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - +a.data.updated);
+  const line = (url, name, note) => `- [${name}](${base}/${url}): ${note}`;
+  const txt = `# Shortlist
+
+> Shortlist (${SITE.legal}) is a licensed corporate service provider in Dubai, United Arab Emirates. It sets up UAE companies (mainland, free zone and offshore), builds holding and family structures, keeps companies compliant (corporate tax, VAT, accounting, renewals) and arranges DIFC and ADGM wills. It is not a law firm: where legal advice or drafting is needed, it works with qualified counsel.
+
+## Key facts
+
+- Legal name: ${SITE.legal}
+- What it is: a licensed corporate service provider, not a law firm
+- Based in: Dubai, United Arab Emirates. Serves clients across the UAE and abroad.
+- Experience: built on more than 17 years of UAE corporate services, including seven years setting up companies inside DMCC
+- Services: UAE company setup (mainland, free zone, offshore), business bank accounts, golden visa, holding and corporate structuring, private client and family advisory, venture readiness, corporate tax and VAT, accounting and reporting, governance and renewals, DIFC and ADGM wills, will-or-foundation succession planning, family governance
+- Also runs: Africa Trade Connect (${SITE.atc}), which introduces African importers who need long-tenor letters of credit to trade finance partners. Shortlist acts as an introducer only.
+- Contact: ${SITE.phone} (WhatsApp or call), ${SITE.email}. Replies the same working day.
+- Website: ${base}/
+
+## Services
+
+${pages.map((p) => line(`${p.data.path}/`, p.data.seo_title || p.data.title, p.data.description)).join("\n")}
+${line("setup/", "UAE business setup: mainland and free zone", "How to set up a company in the UAE: mainland or free zone, the steps, the documents and what happens after the licence.")}
+${line("find-your-structure/", "Find your structure", "A short questionnaire that suggests which UAE structures fit a founder or family.")}
+
+## Guides
+
+${guides.map((g) => line(`guides/${g.id}/`, g.data.title, `${g.data.lesson} (updated ${g.data.updated.toISOString().slice(0, 10)})`)).join("\n")}
+
+## Optional
+
+${line("contact/", "Contact", "Enquiry form, WhatsApp and email.")}
+${line("privacy-policy/", "Privacy policy", "How personal information is handled.")}
+`;
+  return new Response(txt, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}

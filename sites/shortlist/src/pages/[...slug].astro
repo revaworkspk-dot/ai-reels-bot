@@ -12,6 +12,6 @@ const crumbs = parts.length > 1 && SECTIONS[parts[0]]
   ? [{ label: SECTIONS[parts[0]], href: `/${parts[0]}/` }, { label: p.data.title }]
   : [{ label: p.data.title }];
 ---
-<Base title={p.data.title} description={p.data.description}>
+<Base title={p.data.seo_title || p.data.title} description={p.data.description} crumbs={crumbs}>
   <Blocks blocks={p.data.blocks} crumbs={crumbs} />
 </Base>

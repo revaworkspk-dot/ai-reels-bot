@@ -5,7 +5,7 @@ import { getCollection } from "astro:content";
 const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - +a.data.updated);
 const topics = [...new Set(guides.map((g) => g.data.topic))];
 ---
-<Base title="Guides" description="Plain-English guides to UAE business setup, structuring, wills and corporate tax, written for clients rather than lawyers.">
+<Base title="Guides to UAE company setup, tax and wills" description="Plain-English guides to UAE business setup, structuring, wills and corporate tax, written for clients rather than lawyers." crumbs={[{ label: "Guides" }]}>
   <section class="hero pic" style="--img:url(/media/still-place.jpg)"><div class="wrap">
     <p class="crumbs"><a href="/">Home</a> / Guides</p>
     <p class="eyebrow">Guides</p>
