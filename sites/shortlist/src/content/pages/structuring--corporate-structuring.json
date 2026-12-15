@@ -14,7 +14,7 @@
    "type": "split",
    "eyebrow": "Corporate Structuring & Migration",
    "h2": "Structure follows the business.",
-   "html": "<p>Founders bring in partners, businesses expand, investors want holding entities, and older structures need simplifying. Each change needs the right vehicle, the right documents and an eye on ongoing obligations.</p><p>We have spent over 17 years setting up and maintaining UAE companies, including seven years inside DMCC itself.</p>"
+   "html": "<p>Founders bring in partners, businesses expand, investors want holding entities, and older structures need simplifying. Each change needs the right vehicle, the right documents and an eye on ongoing obligations.</p><p>We have spent over 17 years setting up and maintaining UAE companies, and much of our structuring work now sits in DIFC and ADGM: prescribed companies, SPVs and holding companies.</p>"
   },
   {
    "type": "cards",
@@ -30,8 +30,8 @@
     {
      "tag": "",
      "h3": "Holding companies & SPVs",
-     "p": "Holding and asset-owning entities that keep shares, property and investments separate from trading risk.",
-     "href": ""
+     "p": "DIFC prescribed companies, ADGM SPVs and other holding entities that keep shares, property and investments separate from trading risk.",
+     "href": "/structuring/difc-adgm/"
     },
     {
      "tag": "",

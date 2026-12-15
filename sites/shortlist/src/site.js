@@ -11,8 +11,8 @@ export const SITE = {
   email: "enquiries@shortlist.ae",
   // Public profiles of the firm (Instagram, LinkedIn, YouTube, Facebook). Listed as sameAs in the structured data.
   social: [],
-  // Street address for search engines and maps. Empty until the owner confirms the address on the licence.
-  address: null, // e.g. { street: "...", locality: "Dubai", country: "AE" }
+  // Office address shown on the site, in search engines and on Google Maps (owner, 15 Dec 2026). Use it identically everywhere.
+  address: { street: "Office No. 304-17, 3rd Floor, Jumeirah Bay, X2 Tower, Plot No. JLT-PH2-X2A, Jumeirah Lakes Towers (JLT)", locality: "Dubai", country: "AE", short: "X2 Tower, JLT, Dubai" },
 };
 // Enquiry link tagged with the page it was clicked on, so the lead's source is recorded.
 export const enquiry = (page) => `${SITE.form}?utm_source=website&utm_content=${encodeURIComponent(page)}`;
@@ -30,7 +30,7 @@ export const STILLS = { setup: "setup", structuring: "structuring", compliance: 
 export const stillFor = (path) => { const k = STILLS[path.split("/").filter(Boolean)[0]]; return k ? `/media/still-${k}.jpg` : null; };
 export const FOOT = [
   { h: "Start", links: [["/setup/", "Business setup"], ["/setup/mainland/", "Mainland company"], ["/setup/free-zone/", "Free-zone company"], ["/setup/offshore/", "Offshore company"], ["/setup/golden-visa/", "Golden visa"], ["/setup/bank-account/", "Business bank account"]] },
-  { h: "Protect", links: [["/structuring/", "Structuring"], ["/structuring/corporate-structuring/", "Holding companies"], ["/structuring/private-client/", "Private client"], ["/structuring/venture-readiness/", "Venture readiness"], ["/wills-succession/", "Wills and succession"], ["/wills-succession/will-or-foundation/", "Will or foundation"]] },
+  { h: "Protect", links: [["/structuring/", "Structuring"], ["/structuring/difc-adgm/", "DIFC and ADGM structures"], ["/structuring/corporate-structuring/", "Holding companies"], ["/structuring/private-client/", "Private client"], ["/structuring/venture-readiness/", "Venture readiness"], ["/wills-succession/", "Wills and succession"], ["/wills-succession/will-or-foundation/", "Will or foundation"]] },
   { h: "Maintain", links: [["/compliance/", "Compliance"], ["/compliance/tax-regulatory/", "Corporate tax and VAT"], ["/compliance/accounting/", "Accounting and reporting"], ["/compliance/governance/", "Governance and renewals"], ["/guides/", "Guides"]] },
   { h: "Firm", links: [["/about/", "About"], ["/who-we-help/", "Who we help"], ["/find-your-structure/", "Find your structure"], ["/contact/", "Contact"]] },
 ];

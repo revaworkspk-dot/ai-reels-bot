@@ -16,7 +16,7 @@ Perplexity, Google AI Overviews) when people ask about UAE company setup, free z
 | Speed (phone, home) | 5.75 MB, 5 MB of it the film | 2.85 MB (phone-size film `hero-sm.mp4`), poster preloaded, CLS 0 |
 | 301s from old site | 23 rules in `public/_redirects`, working (checked /about.html) | Unchanged |
 | Prices, timelines | None on any page | Waiting for the owner's figures |
-| Address | "Dubai, United Arab Emirates" only | On hold, see "Address" below |
+| Address | "Dubai, United Arab Emirates" only | JLT X2 Tower office on contact page, footer and structured data |
 
 ## Owner steps (direct links)
 
@@ -28,19 +28,30 @@ Perplexity, Google AI Overviews) when people ask about UAE company setup, free z
    https://search.google.com/search-console/sitemaps?resource_id=sc-domain:shortlist.ae , add `sitemap.xml`, Submit.
 3. **Bing Webmaster Tools** (also feeds ChatGPT search and Copilot): https://www.bing.com/webmasters , "Import from
    Google Search Console" (one click once step 2 is done). Sitemap is imported with it.
-4. **Google Business Profile** (Maps): https://business.google.com/create , only after the address question is settled.
+4. **Google Business Profile** (Maps): see "Address and Google Maps" below.
 5. Send Claude the links of the firm's public profiles (Instagram, LinkedIn, YouTube, Facebook) for `SITE.social`.
 
-## Address (on hold)
+## Address and Google Maps (owner, 15 Dec 2026)
 
-The owner offered the DIFC office of another company (where a shareholder is a director): Innovation One, DIFC.
-Before it is used anywhere:
-- Google Business Profile needs the business itself to meet clients at that address in its stated hours, with its
-  own sign; another company's office or a shared desk usually leads to suspension.
-- The address must match Shortlist Consultancy FZE's trade licence for directories and free-zone listings; a DIFC
-  address for an FZE licensed elsewhere can also read as a DIFC-regulated firm.
-Safe options: the address on the FZE licence, or a service-area profile (address hidden, "serves UAE").
-Once confirmed, set `SITE.address` in `sites/shortlist/src/site.js` and use the same name, address and phone everywhere.
+Owner's choice: the site, structured data and Google show **Office No. 304-17, 3rd Floor, Jumeirah Bay, X2 Tower,
+Plot No. JLT-PH2-X2A, Jumeirah Lakes Towers (JLT), Dubai** (an office of another company a shareholder directs, which
+Shortlist may use). The UAQ licence address is not shown. Use this exact address, the name "Shortlist" and
++971 50 566 3645 everywhere (Business Profile, Bing Places, directories, LinkedIn).
+
+Getting on Google Maps:
+1. Open https://business.google.com/create , business name **Shortlist** (no extra keywords), category
+   "Business management consultant" (secondary: "Corporate office", "Business to business service"),
+   "Yes, I have a location customers can visit", enter the JLT address, phone, website https://shortlist.ae .
+2. Verification: Google usually asks for a **video** recorded on the spot in one continuous take: the street or
+   tower outside, the way in to office 304-17, a **Shortlist sign or plaque** at the office, and something only the
+   business holds (keys to the office, a Shortlist document or the work area). Without a Shortlist sign at the door
+   verification usually fails, so put up a plaque first.
+3. Hours: only hours when someone from Shortlist is really there (or "by appointment" by keeping hours short).
+4. After approval: add services (DIFC and ADGM foundations, company setup, wills...), photos of the real office and
+   team, and ask real clients for reviews. Never buy or swap reviews.
+Risk to know: Google may suspend a profile if the address is found to be another company's office with no
+Shortlist presence. If verification fails, switch to a service-area profile (address hidden, "serves UAE").
+Bing Places: https://www.bingplaces.com (import from Google once verified).
 
 ## Directories and mentions (ongoing)
 
@@ -72,3 +83,12 @@ Every approved Shortlist reel also becomes a full blog-style guide in `sites/sho
 3. Approved articles are committed and go to the preview; the live site is updated in batches after the owner's yes.
 4. The reel caption links to the article.
 Build only after the owner's go.
+
+## DIFC and ADGM positioning (owner, 15 Dec 2026)
+
+Owner: take DMCC out, lead with DIFC and ADGM for structures, foundations, trusts, SPVs and succession planning.
+Done on the preview: new page /structuring/difc-adgm/, DIFC/ADGM wording on home, About, Structuring, Corporate
+structuring, Private client, structured data and llms.txt; DMCC removed from experience lines, the home figures and
+the ticker. The Find-your-structure questionnaire still lists DMCC as one free-zone option for clients (advice, not
+a claim about us). No new experience figures were invented: a line such as "N years / N foundations in DIFC" needs
+the owner's real numbers. Shortlist is described as not a trustee: trusts go through licensed trust companies.

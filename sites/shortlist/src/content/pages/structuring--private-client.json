@@ -2,7 +2,7 @@
  "path": "structuring/private-client",
  "title": "Private Client & Family Advisory",
  "seo_title": "Private client and family wealth structuring, UAE",
- "description": "Foundations, holding structures and the administration behind them, so family wealth stays organised, controlled and ready to pass on.",
+ "description": "DIFC and ADGM foundations, holding structures, trust arrangements and succession planning, so family wealth stays organised, controlled and ready to pass on.",
  "blocks": [
   {
    "type": "hero",
@@ -24,7 +24,13 @@
     {
      "tag": "",
      "h3": "Foundations",
-     "p": "DIFC and ADGM foundations: setup, council documentation and ongoing maintenance.",
+     "p": "DIFC and ADGM foundations: choosing the centre, charter and by-laws, council set-up, registration and yearly maintenance.",
+     "href": "/structuring/difc-adgm/"
+    },
+    {
+     "tag": "",
+     "h3": "Trust arrangements",
+     "p": "Working with licensed trust companies and counsel under DIFC and ADGM trust law, and keeping the companies around the trust in order.",
      "href": ""
     },
     {

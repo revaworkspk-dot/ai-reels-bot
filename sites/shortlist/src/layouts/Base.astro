@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import { SITE, NAV, FOOT } from "../site.js";
-const zones = ["Dubai Mainland", "DIFC", "ADGM", "DMCC", "RAKEZ", "SPC Free Zone"];
+const zones = ["DIFC", "ADGM", "Dubai Mainland", "RAKEZ", "SPC Free Zone"];
 // crumbs: [{ label, href? }] after Home, for the BreadcrumbList. schema: extra JSON-LD nodes (Article, FAQPage).
 const { title, description, crumbs = [], schema = [], ogType = "website", preload } = Astro.props;
 const path = Astro.url.pathname;
@@ -14,13 +14,13 @@ const org = {
   name: SITE.name, legalName: SITE.legal, url: `${site}/`,
   logo: { "@type": "ImageObject", url: `${site}/brand/icon-512.png`, width: 512, height: 512 },
   image: `${site}/brand/og.png`,
-  description: "Licensed corporate service provider in Dubai: UAE company setup (mainland and free zone), holding structures, corporate tax and accounting compliance, and DIFC and ADGM wills. Not a law firm.",
+  description: "Licensed corporate service provider in Dubai for DIFC and ADGM structures (foundations, prescribed companies, SPVs, trust arrangements), succession planning and wills, UAE company setup, and corporate tax and accounting compliance. Not a law firm.",
   telephone: SITE.phone.replace(/\s/g, ""), email: SITE.email,
   address: SITE.address
     ? { "@type": "PostalAddress", streetAddress: SITE.address.street, addressLocality: SITE.address.locality, addressCountry: SITE.address.country }
     : { "@type": "PostalAddress", addressLocality: "Dubai", addressCountry: "AE" },
   areaServed: { "@type": "Country", name: "United Arab Emirates" },
-  knowsAbout: ["UAE company formation", "UAE free zones", "Dubai mainland company setup", "UAE corporate tax", "UAE VAT", "DIFC wills", "ADGM wills", "DIFC and ADGM foundations", "UAE golden visa", "Economic substance and AML compliance"],
+  knowsAbout: ["DIFC foundations", "ADGM foundations", "DIFC prescribed companies", "ADGM special purpose vehicles", "DIFC and ADGM trusts", "Succession planning in the UAE", "UAE company formation", "UAE free zones", "Dubai mainland company setup", "UAE corporate tax", "UAE VAT", "DIFC wills", "ADGM wills", "UAE golden visa", "Economic substance and AML compliance"],
   contactPoint: { "@type": "ContactPoint", telephone: SITE.phone.replace(/\s/g, ""), email: SITE.email, contactType: "customer service", areaServed: "AE", availableLanguage: ["English"] },
   ...(SITE.social.length ? { sameAs: SITE.social } : {}),
 };
@@ -115,7 +115,7 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
             <ul>
               <li><a href={SITE.whatsapp}>{SITE.phone}<small>WhatsApp or call</small></a></li>
               <li><a href="mailto:enquiries@shortlist.ae">enquiries@shortlist.ae<small>Email</small></a></li>
-              <li><span>Dubai, United Arab Emirates<small>Meetings by appointment</small></span></li>
+              <li><span>{SITE.address.short}<small>Office 304-17. Meetings by appointment</small></span></li>
             </ul>
           </div>
         </nav>

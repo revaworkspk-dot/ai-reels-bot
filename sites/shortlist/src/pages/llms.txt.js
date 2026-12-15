@@ -9,15 +9,15 @@ export async function GET({ site }) {
   const line = (url, name, note) => `- [${name}](${base}/${url}): ${note}`;
   const txt = `# Shortlist
 
-> Shortlist (${SITE.legal}) is a licensed corporate service provider in Dubai, United Arab Emirates. It sets up UAE companies (mainland, free zone and offshore), builds holding and family structures, keeps companies compliant (corporate tax, VAT, accounting, renewals) and arranges DIFC and ADGM wills. It is not a law firm: where legal advice or drafting is needed, it works with qualified counsel.
+> Shortlist (${SITE.legal}) is a licensed corporate service provider in Dubai, United Arab Emirates. Its focus is DIFC and ADGM structures: foundations, prescribed companies, SPVs and trust arrangements, with succession planning and DIFC and ADGM wills. It also sets up UAE companies (mainland, free zone and offshore) and keeps them compliant (corporate tax, VAT, accounting, renewals). It is not a law firm: where legal advice or drafting is needed, it works with qualified counsel.
 
 ## Key facts
 
 - Legal name: ${SITE.legal}
-- What it is: a licensed corporate service provider, not a law firm
+- What it is: a licensed corporate service provider, not a law firm and not a trustee
 - Based in: Dubai, United Arab Emirates. Serves clients across the UAE and abroad.
-- Experience: built on more than 17 years of UAE corporate services, including seven years setting up companies inside DMCC
-- Services: UAE company setup (mainland, free zone, offshore), business bank accounts, golden visa, holding and corporate structuring, private client and family advisory, venture readiness, corporate tax and VAT, accounting and reporting, governance and renewals, DIFC and ADGM wills, will-or-foundation succession planning, family governance
+- Experience: built on more than 17 years of UAE corporate services; much of its work now sits in DIFC and ADGM
+- Services: DIFC and ADGM foundations, DIFC prescribed companies, ADGM SPVs, trust arrangements (with licensed trustees and counsel), succession planning, UAE company setup (mainland, free zone, offshore), business bank accounts, golden visa, holding and corporate structuring, private client and family advisory, venture readiness, corporate tax and VAT, accounting and reporting, governance and renewals, DIFC and ADGM wills, will-or-foundation succession planning, family governance
 - Also runs: Africa Trade Connect (${SITE.atc}), which introduces African importers who need long-tenor letters of credit to trade finance partners. Shortlist acts as an introducer only.
 - Contact: ${SITE.phone} (WhatsApp or call), ${SITE.email}. Replies the same working day.
 - Website: ${base}/

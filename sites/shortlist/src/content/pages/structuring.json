@@ -1,14 +1,14 @@
 {
  "path": "structuring",
  "title": "Structuring and private client",
- "seo_title": "Holding companies and foundations in the UAE",
- "description": "Holding companies, foundations and ownership structures for founders and families in the UAE.",
+ "seo_title": "DIFC and ADGM structures, holding companies and foundations",
+ "description": "DIFC and ADGM foundations, SPVs, prescribed companies, holding companies and trust arrangements for founders and families in the UAE.",
  "blocks": [
   {
    "type": "hero",
    "eyebrow": "Structuring",
    "h1": "Ownership that is clear today and still works in twenty years.",
-   "lead": "Holding companies, foundations and investor-ready structures, set up with compliance and succession in mind from the first day."
+   "lead": "DIFC and ADGM foundations, SPVs and holding companies, set up with compliance and succession in mind from the first day."
   },
   {
    "type": "diagram",
@@ -20,8 +20,13 @@
   {
    "type": "cards",
    "eyebrow": "What we do",
-   "h2": "Three kinds of structuring work.",
+   "h2": "Four kinds of structuring work.",
    "cards": [
+    {
+     "h3": "DIFC and ADGM structures",
+     "p": "Foundations, prescribed companies, SPVs and trust arrangements in the UAE's common-law centres.",
+     "href": "/structuring/difc-adgm/"
+    },
     {
      "h3": "Corporate structuring and migration",
      "p": "Formation, holding companies, SPVs, redomiciliation and reorganisation.",

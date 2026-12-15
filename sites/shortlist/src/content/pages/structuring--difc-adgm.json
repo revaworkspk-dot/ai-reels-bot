@@ -1,0 +1,96 @@
+{
+ "path": "structuring/difc-adgm",
+ "title": "DIFC and ADGM structures",
+ "seo_title": "DIFC and ADGM foundations, SPVs and trusts",
+ "description": "DIFC and ADGM foundations, prescribed companies, SPVs and trust arrangements for holding assets and planning succession in the UAE, set up and kept in order.",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": "DIFC and ADGM",
+   "h1": "Common-law structures for wealth that has to last.",
+   "lead": "Foundations, prescribed companies, SPVs and trust arrangements in the UAE's two common-law financial centres, chosen for what they hold and who they pass to."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Why DIFC and ADGM",
+   "h2": "English-style law, UAE address.",
+   "html": "<p>DIFC in Dubai and ADGM in Abu Dhabi are financial free zones with their own civil and commercial laws based on English common law, their own courts and their own registrars. Families and founders use them to hold shares, property and investments under rules they recognise, close to where they live and work.</p><p>We help you choose the vehicle, prepare the documents, register it and then keep it in order: registers, resolutions, renewals and the records a bank or buyer will ask for.</p>"
+  },
+  {
+   "type": "cards",
+   "eyebrow": "Vehicles",
+   "h2": "What we set up and maintain.",
+   "cards": [
+    {
+     "tag": "DIFC · ADGM",
+     "h3": "Foundations",
+     "p": "An entity with its own legal personality that holds assets for beneficiaries or a purpose, run by a council under a charter and by-laws. Often the backbone of family succession.",
+     "href": "/structuring/private-client/"
+    },
+    {
+     "tag": "DIFC",
+     "h3": "Prescribed companies",
+     "p": "A light holding vehicle for shares, property and other assets, used by families, founders and groups, with lower costs than a full operating company.",
+     "href": "/structuring/corporate-structuring/"
+    },
+    {
+     "tag": "ADGM",
+     "h3": "SPVs and holding companies",
+     "p": "Special purpose vehicles that ring-fence an asset, a financing or an investment away from trading risk.",
+     "href": "/structuring/corporate-structuring/"
+    },
+    {
+     "tag": "DIFC · ADGM",
+     "h3": "Trust arrangements",
+     "p": "Both centres have modern trust laws. We work with licensed trust companies and counsel on the trust itself, and take care of the companies and records around it.",
+     "href": ""
+    },
+    {
+     "tag": "DIFC · ADGM",
+     "h3": "Wills",
+     "p": "Wills registered with the DIFC Courts or ADGM Courts, so UAE assets pass as you intend.",
+     "href": "/wills-succession/"
+    },
+    {
+     "tag": "Ongoing",
+     "h3": "Administration",
+     "p": "Registers, council and board resolutions, beneficial-ownership filings, renewals and accounts, kept current every year.",
+     "href": "/compliance/governance/"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "eyebrow": "How it works",
+   "h2": "From the question to a working structure.",
+   "steps": [
+    {
+     "h3": "Map",
+     "p": "What you own, where it sits, who should control it and who should benefit."
+    },
+    {
+     "h3": "Choose",
+     "p": "Foundation, prescribed company, SPV, trust or a mix, in DIFC or ADGM, with the reasons written down."
+    },
+    {
+     "h3": "Set up",
+     "p": "Charter, by-laws, articles and registration, with registered service providers and qualified counsel where the rules require them."
+    },
+    {
+     "h3": "Keep in order",
+     "p": "Annual renewals, registers, resolutions and records, so the structure still works when it is needed."
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Our role",
+   "h2": "Clear about who does what.",
+   "html": "<p>Shortlist is a licensed corporate service provider, not a law firm and not a trustee. Where a structure needs legal drafting, a licensed trustee or a registered DIFC or ADGM service provider, we bring them in and coordinate the work, so you deal with one firm throughout.</p>"
+  },
+  {
+   "type": "cta",
+   "title": "Discuss a DIFC or ADGM structure"
+  }
+ ]
+}

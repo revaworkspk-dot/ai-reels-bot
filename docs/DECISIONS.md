@@ -1233,3 +1233,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     links from reels and posts to the site; the owner also wants every Shortlist reel to become a full blog-style
     article (plan in the same file, build after the owner's go). No prices or timelines are published until the owner
     gives the figures. The Google Business Profile address is on hold (see the file). Roll back: `git revert`.
+219. **Shortlist leads with DIFC and ADGM; JLT office address** (owner, 15 Dec 2026, quiz): DMCC taken out of the
+    site's experience lines, home figures and ticker; new page /structuring/difc-adgm/ (foundations, prescribed
+    companies, SPVs, trust arrangements, wills, administration) and DIFC/ADGM wording across the site. No invented
+    experience figures; Shortlist is "not a law firm and not a trustee". Address shown everywhere: Office No. 304-17,
+    X2 Tower, JLT (UAQ licence address hidden); Google Maps steps and risk in `docs/channels/shortlist-seo.md`.
+    Not live until the owner's yes. Roll back: `git revert`.
