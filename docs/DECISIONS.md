@@ -1255,3 +1255,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     sparing AI pictures for abstract ideas) plus small official logos of bodies the article names. Descriptive
     file names, alt text and captions from the photo check, copied into the site as WebP; the lead is the
     og:image. Details in `docs/channels/shortlist-seo.md`.
+223. **Reels become articles: built** (owner, 15 Dec 2026): when a Shortlist reel is published or booked, publish.yml
+    starts `article.yml` (once per reel). `pipeline/article.py` drafts a website guide from the reel's script, sources
+    and pictures (prompt `pipeline/prompts/article.md`, role `article`, Opus 5.5 high), with the picture rules of
+    decision 222, and posts a Discord card: ✅ Approve / ✏️ Change (a comment box; the rest is kept) / ⏭️ Skip.
+    Approve writes the guide (`reel: T-<n>`, lead `image`, figures, Sources) and its WebP pictures into the site, adds
+    its phrases to `caption.site_links`, builds the site (never commits a page that does not build), pushes and starts
+    the preview; 🌐 Go live then publishes the whole site. The reel's pictures are only kept 14 days with its run; a
+    later article has no pictures. Profile switch: `article.enabled`. Roll back: set it to false.

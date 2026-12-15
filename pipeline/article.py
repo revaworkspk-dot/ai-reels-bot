@@ -1,0 +1,366 @@
+"""Reels become articles (decisions 218, 222): a website guide drafted from one approved reel, for the owner to approve.
+
+  draft  (workflow article.yml, started when a reel is published or booked): reads the reel's script.json, edl.json and
+         words.json plus its pictures (render/public/gen from the reel run's artifact), asks Claude for the guide, turns
+         the chosen pictures into named WebP files and posts a card: ✅ Approve / ✏️ Change / ⏭️ Skip.
+         Output in work/article/: article.json (everything), <slug>.md (the page), img/*.webp.
+  apply  (✅ Approve): writes the page and pictures into the channel's site (profile `article.site_dir`), adds the
+         article's phrases to caption.site_links so later reels on the subject link to it, and commits. The workflow then
+         builds the site and puts it on the preview; 🌐 Go live publishes it.
+
+Only channels with `"article": {"enabled": true, ...}` in their profile take part. Pictures follow decision 222: free-
+licence photos with their credit, own/bought Library photos, small official logos, at most one AI picture; never
+website captures, cut-outs, covers or photos found by general search.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from pipeline import profile  # noqa: E402
+
+WORK = ROOT / "work" / "article"
+FREE = re.compile(r"\b(CC[ -]?(BY|0|PDM)|creative commons|public domain|PD|CC0|wikimedia|commons)\b", re.I)
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "slug": {"type": "string"}, "title": {"type": "string"}, "description": {"type": "string"},
+        "topic": {"type": "string"}, "lesson": {"type": "string"},
+        "takeaways": {"type": "array", "items": {"type": "string"}},
+        "faqs": {"type": "array", "items": {"type": "object", "properties": {"q": {"type": "string"}, "a": {"type": "string"}},
+                                             "required": ["q", "a"]}},
+        "body": {"type": "string", "description": "Markdown body: ## sections, optional table, one > pull quote, closing checklist"},
+        "sources": {"type": "array", "items": {"type": "object", "properties": {"title": {"type": "string"}, "url": {"type": "string"}},
+                                               "required": ["title", "url"]}},
+        "link_words": {"type": "array", "items": {"type": "string"}},
+        "pictures": {"type": "array", "items": {"type": "object", "properties": {
+            "id": {"type": "string"}, "role": {"type": "string", "enum": ["lead", "inline"]},
+            "after_heading": {"type": "string"}, "alt": {"type": "string"}, "caption": {"type": "string"},
+            "filename": {"type": "string"}}, "required": ["id", "role", "alt", "filename"]}},
+    },
+    "required": ["slug", "title", "description", "topic", "lesson", "takeaways", "faqs", "body", "sources", "pictures"],
+}
+
+
+def cfg(p: dict | None = None) -> dict:
+    c = (p or profile.load()).get("article") or {}
+    return c if c.get("enabled") else {}
+
+
+def slugify(s: str, words: int = 7) -> str:
+    return "-".join(re.findall(r"[a-z0-9]+", s.lower())[:words]) or "picture"
+
+
+# ---------------------------------------------------------------- pictures
+def kind_of(shot: dict, gen: Path) -> str | None:
+    """Which pictures may go on the website (decision 222), or None."""
+    t, src, source = shot.get("type"), str(shot.get("src") or ""), str(shot.get("source") or "")
+    if not src or not (gen / Path(src).name).exists():
+        return None
+    if t == "logo":
+        return "logo"
+    if t == "photo" and not shot.get("cut"):
+        if Path(src).name.startswith("lib-") or FREE.search(source):
+            return "photo"
+        return None  # a photo found by general search: fine in a reel, not on the website
+    if t in ("image", "hook") and src.startswith("gen/") and not source:
+        return "ai"
+    return None
+
+
+def said_during(words: list[dict], start: float, end: float) -> str:
+    return " ".join(w["text"] for w in words if start - 0.05 <= w["start"] < end)[:300]
+
+
+def candidates(edl: dict, words: list[dict], gen: Path) -> list[dict]:
+    out, seen = [], set()
+    for sh in edl.get("shots") or []:
+        k = kind_of(sh, gen)
+        if not k:
+            continue
+        name = Path(str(sh["src"])).name
+        if name in seen:
+            continue
+        seen.add(name)
+        out.append({"id": f"p{len(out) + 1}", "kind": k, "file": str(gen / name), "credit": sh.get("source") or "",
+                    "name": sh.get("name") or "", "said": said_during(words, sh.get("start", 0), sh.get("end", 0))})
+    return out[:14]
+
+
+def to_webp(src: Path, out: Path, kind: str) -> tuple[int, int]:
+    from PIL import Image, ImageOps
+    im = ImageOps.exif_transpose(Image.open(src))
+    im = im.convert("RGBA") if kind == "logo" else im.convert("RGB")
+    im.thumbnail((480, 480) if kind == "logo" else (1600, 1600))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out, "WEBP", quality=82, method=6)
+    return im.size
+
+
+# ---------------------------------------------------------------- the page
+def _yaml_str(s: str) -> str:
+    return json.dumps(str(s), ensure_ascii=False)
+
+
+def credit_html(c: str) -> str:
+    return re.sub(r"\s+", " ", c).strip()
+
+
+def figure(pic: dict, url: str) -> str:
+    """One picture in the page body, in the site's photo treatment (caption, then the credit)."""
+    cap, cred = pic.get("caption") or "", credit_html(pic.get("credit") or "")
+    if pic["kind"] == "ai":
+        cred = "Illustration"
+    elif pic["kind"] == "photo" and cred and not cred.lower().startswith("photo"):
+        cred = f"Photo: {cred}"
+    elif pic["kind"] == "logo":
+        cred = ""
+    text = " · ".join(x for x in (cap, cred) if x)
+    w, h = pic["size"]
+    cls = "photo badge" if pic["kind"] == "logo" else "photo"
+    return (f'<figure class="{cls}"><img src="{url}" alt="{_esc(pic["alt"])}" width="{w}" height="{h}" loading="lazy" decoding="async" />'
+            + (f"<figcaption><span>{_esc(text)}</span></figcaption>" if text else "") + "</figure>")
+
+
+def _esc(s: str) -> str:
+    return str(s).replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def insert_figures(body: str, figs: list[tuple]) -> str:
+    """Each figure goes after the first paragraph under its heading (beside the text it illustrates); a badge (logo,
+    third item True) goes straight under the heading so the paragraph wraps beside it; unknown headings: the end."""
+    lines = body.split("\n")
+    tail = []
+    for head, fig, *badge in figs:
+        head = head.strip().lstrip("#").strip().lower()
+        at = next((i for i, l in enumerate(lines) if head and l.startswith("## ") and l[3:].strip().lower() == head), None)
+        if at is None:
+            tail.append(fig)
+            continue
+        j = at + 1
+        if badge and badge[0]:
+            lines[j:j] = ["", fig]
+            continue
+        while j < len(lines) and not lines[j].strip():
+            j += 1
+        while j < len(lines) and lines[j].strip() and not lines[j].startswith("#"):
+            j += 1
+        lines[j:j] = ["", fig]
+    return "\n".join(lines) + ("\n\n" + "\n\n".join(tail) if tail else "")
+
+
+def render_md(a: dict, topic_id, pics: list[dict], img_base: str, today: str) -> str:
+    """The guide file for the site's guides collection (front matter + body with figures + Sources)."""
+    body = insert_figures(a["body"].strip(), [(p.get("after_heading") or "", figure(p, f"{img_base}/{p['out']}"), p["kind"] == "logo")
+                                              for p in pics if p["role"] == "inline"])
+    if a.get("sources"):
+        body += "\n\n## Sources\n\n" + "\n".join(f"- [{s['title']}]({s['url']})" for s in a["sources"] if s.get("url"))
+    fm = ["---", f"title: {_yaml_str(a['title'])}", f"description: {_yaml_str(a['description'])}",
+          f"topic: {_yaml_str(a['topic'])}", f"lesson: {_yaml_str(a['lesson'])}", "takeaways:"]
+    fm += [f"  - {_yaml_str(t)}" for t in a.get("takeaways") or []]
+    fm.append(f"updated: {today}")
+    if topic_id:
+        fm.append(f"reel: \"T-{topic_id}\"")
+    lead = next((x for x in pics if x["role"] == "lead"), None)
+    if lead:
+        fm += ["image:", f"  src: {_yaml_str(img_base + '/' + lead['out'])}", f"  alt: {_yaml_str(lead['alt'])}",
+               f"  width: {lead['size'][0]}", f"  height: {lead['size'][1]}"]
+        if lead.get("caption"):
+            fm.append(f"  caption: {_yaml_str(lead['caption'])}")
+        if lead.get("credit") and lead["kind"] == "photo":
+            fm.append(f"  credit: {_yaml_str(credit_html(lead['credit']))}")
+    if a.get("faqs"):
+        fm.append("faqs:")
+        for f in a["faqs"]:
+            fm += [f"  - q: {_yaml_str(f['q'])}", f"    a: {_yaml_str(f['a'])}"]
+    fm.append("---")
+    return "\n".join(fm) + "\n\n" + body.strip() + "\n"
+
+
+# ---------------------------------------------------------------- draft
+def task_text(script: dict, cands: list[dict], feedback: str, previous: dict | None, existing: list[str]) -> str:
+    pics = "\n".join(f"- {c['id']} ({c['kind']}{', ' + c['name'] if c['name'] else ''}): file {c['file']}"
+                     f"{'; credit: ' + c['credit'] if c['credit'] else ''}; said on screen: \"{c['said']}\"" for c in cands) or "- none"
+    src = "\n".join(f"- {s.get('title', '')}: {s.get('url', '')}" for s in script.get("sources") or [])
+    parts = [
+        f"Write the website guide for this reel.\n\nREEL TITLE: {script.get('title', '')}",
+        f"LESSON: {script.get('lesson', '')}",
+        f"NARRATION:\n{re.sub(r'\[[^\]]*\]', '', script.get('narration', '')).strip()}",
+        f"TAKEAWAYS: {json.dumps(script.get('takeaways') or [], ensure_ascii=False)}",
+        f"SOURCES THE SCRIPT WAS CHECKED AGAINST:\n{src or '- none listed'}",
+        f"PICTURES YOU MAY USE (open each file before choosing):\n{pics}",
+        "SLUGS ALREADY ON THE SITE (do not reuse one): " + ", ".join(existing),
+    ]
+    if previous:
+        parts.append("YOUR PREVIOUS DRAFT (keep what works, change what the owner asks):\n" + json.dumps(
+            {k: previous.get(k) for k in ("title", "body", "faqs", "pictures")}, ensure_ascii=False)[:12000])
+    if feedback:
+        parts.append(f"THE OWNER'S CHANGE REQUEST (do exactly this): {feedback}")
+    return "\n\n".join(parts)
+
+
+def draft(run: str, gen: Path, script_file: Path, feedback: str = "", previous: dict | None = None) -> dict:
+    from pipeline import claude_cli
+    p = profile.load()
+    c = cfg(p)
+    script = json.loads(script_file.read_text())
+    edl = json.loads((gen / "edl.json").read_text()) if (gen / "edl.json").exists() else {"shots": []}
+    words = json.loads((gen / "words.json").read_text()) if (gen / "words.json").exists() else []
+    cands = candidates(edl, words, gen)
+    guides = ROOT / c.get("site_dir", "") / "src" / "content" / "guides"
+    existing = sorted(f.stem for f in guides.glob("*.md")) if guides.is_dir() else []
+    system = profile.system_prompt("article", p)
+    if (Path(p["dir"]) / "persona.md").exists():
+        system += "\n\n" + (Path(p["dir"]) / "persona.md").read_text()
+    a = claude_cli.run_agent("article", task_text(script, cands, feedback, previous, existing), SCHEMA,
+                             tools="WebSearch,WebFetch,Read", timeout=1500, system=system, add_dirs=(str(gen),), max_turns=60)
+    a["slug"] = slugify(a.get("slug") or a["title"])
+    if a["slug"] in existing and not (previous and previous.get("slug") == a["slug"]):
+        a["slug"] += "-" + dt.date.today().strftime("%Y%m")
+    return finish(a, cands, script, run)
+
+
+def finish(a: dict, cands: list[dict], script: dict, run: str) -> dict:
+    """Turn the chosen pictures into named WebP files and write the page."""
+    by_id = {x["id"]: x for x in cands}
+    pics, used, n_ai, lead = [], set(), 0, False
+    for pic in a.get("pictures") or []:
+        cnd = by_id.get(pic.get("id"))
+        if not cnd or pic["id"] in used:
+            continue
+        role = pic.get("role") if pic.get("role") in ("lead", "inline") else "inline"
+        if cnd["kind"] == "logo" and role == "lead":
+            role = "inline"
+        if role == "lead" and lead:
+            role = "inline"
+        if cnd["kind"] == "ai":
+            if n_ai:
+                continue
+            n_ai += 1
+        if role == "inline" and sum(1 for x in pics if x["role"] == "inline") >= 3:
+            continue
+        name = slugify(pic.get("filename") or pic.get("alt") or cnd["id"])
+        while any(x["out"] == f"{name}.webp" for x in pics):
+            name += "-2"
+        out = f"{name}.webp"
+        size = to_webp(Path(cnd["file"]), WORK / "img" / out, cnd["kind"])
+        pics.append({**pic, "role": role, "kind": cnd["kind"], "credit": cnd["credit"], "out": out, "size": list(size)})
+        used.add(pic["id"])
+        lead = lead or role == "lead"
+    img_base = f"/guides/{a['slug']}"
+    today = dt.date.today().isoformat()
+    md = render_md(a, script.get("topic_id"), pics, img_base, today)
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / f"{a['slug']}.md").write_text(md)
+    art = {**a, "run": run, "topic_id": script.get("topic_id"), "reel_title": script.get("title"), "pictures": pics,
+           "markdown": md, "md_file": f"{a['slug']}.md", "images": [x["out"] for x in pics], "made": today}
+    (WORK / "article.json").write_text(json.dumps(art, indent=2, ensure_ascii=False))
+    return art
+
+
+# ---------------------------------------------------------------- apply
+def apply(art: dict, img_dir: Path) -> list[str]:
+    """Write the approved article into the site and its phrases into caption.site_links. Returns changed paths."""
+    p = profile.load()
+    c = cfg(p)
+    site = ROOT / c["site_dir"]
+    slug = art["slug"]
+    page = site / "src" / "content" / "guides" / f"{slug}.md"
+    page.write_text(art["markdown"])
+    changed = [str(page.relative_to(ROOT))]
+    for name in art.get("images") or []:
+        dst = site / "public" / "guides" / slug / name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes((img_dir / name).read_bytes())
+        changed.append(str(dst.relative_to(ROOT)))
+    words = [w.strip().lower() for w in art.get("link_words") or [] if 2 < len(w.strip()) < 60]
+    if words and add_link_words(Path(p["dir"]) / "profile.json", f"/guides/{slug}/", words):
+        changed.append(str((Path(p["dir"]) / "profile.json").relative_to(ROOT)))
+    return changed
+
+
+def add_link_words(prof_file: Path, path: str, words: list[str]) -> bool:
+    """Adds {"path", "words"} to caption.site_links.pages as a one-line edit (the file's own layout is kept)."""
+    raw = prof_file.read_text()
+    data = json.loads(raw)
+    pages = ((data.get("caption") or {}).get("site_links") or {}).get("pages")
+    if pages is None or any(x.get("path") == path for x in pages):
+        return False
+    anchor = '      "pages": [\n'
+    if anchor not in raw:
+        return False
+    line = f'        {{"path": "{path}", "words": {json.dumps(words[:10], ensure_ascii=False)}}},\n'
+    out = raw.replace(anchor, anchor + line, 1)
+    json.loads(out)
+    prof_file.write_text(out)
+    return True
+
+
+# ---------------------------------------------------------------- Discord card
+def card(art: dict, base_url: str) -> None:
+    from pipeline import desk, discord
+    run = art["run"]
+    lead = next((x for x in art["pictures"] if x["role"] == "lead"), None)
+    words = len(re.findall(r"\w+", art.get("body", "")))
+    desk.note("article", title=art["title"], slug=art["slug"], description=art["description"], words=words,
+              md=f"{base_url}/{art['md_file']}", lead=f"{base_url}/img/{lead['out']}" if lead else "")
+    pics = ", ".join(f"{x['role']}: {x['alt'][:50]}" for x in art["pictures"]) or "no pictures"
+    files = [(WORK / art["md_file"], "text/markdown")]
+    embed = {"title": f"📰 {art['title']}"[:256], "color": 0xC8001E,
+             "description": (f"{art['description']}\n\n**Lesson:** {art['lesson']}\n**{words} words · {len(art.get('faqs') or [])} questions"
+                             f" · {len(art.get('sources') or [])} sources**\n**Pictures:** {pics}\n\nThe full page is attached "
+                             f"({art['md_file']}). Approve puts it on the preview; nothing goes live without 🌐 Go live.")[:4000]}
+    if lead:
+        files.append((WORK / "img" / lead["out"], "image/webp"))
+        embed["image"] = {"url": f"attachment://{lead['out']}"}
+    discord.post(content=f"📰 **Article from reel #T-{art.get('topic_id') or '?'}** · `/guides/{art['slug']}/`", embeds=[embed],
+                 buttons=[discord._btn("✅ Approve", f"artok|{run}", 3), discord._btn("✏️ Change", f"artch|{run}", 1),
+                          discord._btn("⏭️ Skip", f"artskip|{run}", 2)], files=files)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mode", choices=["draft", "apply", "card"])
+    ap.add_argument("--run", required=True, help="the reel's run id")
+    ap.add_argument("--gen", default=str(ROOT / "render" / "public" / "gen"))
+    ap.add_argument("--script", default=str(ROOT / "work" / "script.json"))
+    ap.add_argument("--feedback", default="")
+    ap.add_argument("--previous", default="", help="article.json of the draft being changed")
+    ap.add_argument("--base-url", default="", help="public folder of the article files on R2")
+    a = ap.parse_args()
+    if not cfg():
+        print("articles are not switched on for this channel")
+        return 0
+    if a.mode == "draft":
+        prev = json.loads(requests.get(a.previous, timeout=30).text) if a.previous.startswith("http") else None
+        art = draft(a.run, Path(a.gen), Path(a.script), a.feedback, prev)
+        print(f"article drafted: /guides/{art['slug']}/ ({len(art['pictures'])} pictures)")
+        return 0
+    if a.mode == "card":
+        card(json.loads((WORK / "article.json").read_text()), a.base_url)
+        return 0
+    art = requests.get(f"{a.base_url}/article.json", timeout=30).json()
+    img = WORK / "img"
+    img.mkdir(parents=True, exist_ok=True)
+    for name in art.get("images") or []:
+        r = requests.get(f"{a.base_url}/img/{name}", timeout=60)
+        r.raise_for_status()
+        (img / name).write_bytes(r.content)
+    for f in apply(art, img):
+        print(f"wrote {f}")
+    (WORK / "slug.txt").write_text(art["slug"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -79,7 +79,7 @@ Executive Council Resolution No. 11 of 2025. Facts checked 15 Dec: DIFC wills ag
 
 Reels and posts link back (**built 15 Dec**, decision 221): each Shortlist caption and Studio post gets "📖 Full guide: <page>" above the footer, chosen by `pipeline/site_links.py` from the profile's `caption.site_links` phrase list. Add phrases there when a new guide or page goes live; `tests/test_site_links.py` checks every listed page exists.
 
-## Reels become articles (owner's idea, plan only)
+## Reels become articles (owner's idea; **built 15 Dec**, decision 223)
 
 Every approved Shortlist reel also becomes a full blog-style guide in `sites/shortlist/src/content/guides/`:
 1. After the script is approved, a writer step drafts the article from `script.json`, the reel's sources and the bible

@@ -1,0 +1,133 @@
+name: Article from a reel
+
+# Reels become articles (decisions 218, 222). Started by publish.yml when a reel of a channel with "article" switched on
+# is published or booked (mode draft), and by the Discord buttons on the article card: ✅ Approve (approve),
+# ✏️ Change (change + feedback), 🌐 Go live (live). Nothing reaches the live site without 🌐 Go live.
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel profile', required: false, default: 'shortlist'}
+      run_id: {description: 'The reel run id', required: true}
+      mode: {description: 'draft | change | approve | live', required: false, default: 'draft'}
+      feedback: {description: 'change: what the owner wants different', required: false, default: ''}
+
+permissions:
+  contents: write
+  actions: write   # reads the reel's artifact; starts the site preview / live workflows
+  id-token: write  # signs the card sent to the Desk (pipeline/desk.py)
+
+concurrency:
+  group: article-${{ inputs.channel }}  # one at a time per site: approvals commit to main
+  cancel-in-progress: false
+
+env:
+  CHANNEL: ${{ inputs.channel }}
+  RUN: ${{ inputs.run_id }}
+  MODE: ${{ inputs.mode }}
+  GH_TOKEN: ${{ github.token }}
+  R2_NO_STAMP: '1'
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+  DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+
+jobs:
+  article:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check inputs and channel
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
+          [[ "$MODE" =~ ^(draft|change|approve|live)$ ]] || { echo "bad mode"; exit 1; }
+          python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, os
+          from pathlib import Path
+          p = json.loads(Path(f"channels/{os.environ['CHANNEL']}/profile.json").read_text())
+          a = p.get("article") or {}
+          if not a.get("enabled"):
+              raise SystemExit(f"articles are not switched on for {os.environ['CHANNEL']}")
+          for k in ("site_dir", "preview_workflow", "live_workflow", "preview_url", "live_url"):
+              print(f"ART_{k.upper()}={a.get(k, '')}")
+          PY
+          echo "ART_BASE=https://media.reva-works.com/$(python3 pipeline/profile.py env | sed -n 's/^R2_REELS=//p')/$RUN/article" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipeline/requirements.txt "pillow>=10"
+
+      # ---- draft / change: write the article from the reel and post the card
+      - uses: actions/setup-node@v4
+        if: inputs.mode == 'draft' || inputs.mode == 'change' || inputs.mode == 'approve'
+        with:
+          node-version: 22
+      - name: Install Claude Code
+        if: inputs.mode == 'draft' || inputs.mode == 'change'
+        run: npm install -g @anthropic-ai/claude-code
+      - name: The reel's script and pictures
+        if: inputs.mode == 'draft' || inputs.mode == 'change'
+        run: |
+          mkdir -p reel/work reel/render/public/gen
+          if gh run download "$RUN" -n reel -D reel; then echo "pictures from the reel run"
+          else  # artifact gone (kept 14 days): words and shots from R2, no pictures
+            echo "::warning::The reel's pictures are no longer kept; the article will have no pictures"
+            for f in script.json; do curl -fsS "https://media.reva-works.com/$R2_REELS/$RUN/$f" -o "reel/work/$f"; done
+            for f in edl.json words.json; do curl -fsS "https://media.reva-works.com/$R2_REELS/$RUN/$f" -o "reel/render/public/gen/$f" || true; done
+          fi
+      - name: Write the article
+        if: inputs.mode == 'draft' || inputs.mode == 'change'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          FEEDBACK: ${{ inputs.feedback }}
+        run: |
+          PREV=""; [ "$MODE" = "change" ] && PREV="$ART_BASE/article.json"
+          python pipeline/article.py draft --run "$RUN" --gen reel/render/public/gen --script reel/work/script.json \
+            --feedback "$FEEDBACK" --previous "$PREV"
+      - name: Save the draft
+        if: inputs.mode == 'draft' || inputs.mode == 'change'
+        run: |
+          scripts/publish-to-r2.sh "$R2_REELS/$RUN/article" work/article/article.json work/article/*.md
+          shopt -s nullglob; imgs=(work/article/img/*); [ ${#imgs[@]} -gt 0 ] && scripts/publish-to-r2.sh "$R2_REELS/$RUN/article/img" "${imgs[@]}" || true
+      - name: Post the card
+        if: inputs.mode == 'draft' || inputs.mode == 'change'
+        run: python pipeline/article.py card --run "$RUN" --base-url "$ART_BASE"
+
+      # ---- approve: into the site, then the preview
+      - name: Put the article into the site
+        if: inputs.mode == 'approve'
+        run: |
+          python pipeline/article.py apply --run "$RUN" --base-url "$ART_BASE"
+          cd "$ART_SITE_DIR" && npm ci --no-audit --no-fund && npx astro build   # a page that does not build is never committed
+      - name: Commit and start the preview
+        if: inputs.mode == 'approve'
+        run: |
+          SLUG=$(cat work/article/slug.txt)
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          git add "$ART_SITE_DIR/src/content/guides" "$ART_SITE_DIR/public/guides" "channels/$CHANNEL/profile.json"
+          git commit -qm "Article from reel run $RUN: /guides/$SLUG/ ($CHANNEL)"
+          for i in 1 2 3 4; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep 5; done
+          gh workflow run "$ART_PREVIEW_WORKFLOW" -R "$GITHUB_REPOSITORY" --ref main
+          python - <<PY
+          from pipeline import discord
+          discord.post(content="🧪 **On the preview in ~3 min:** $ART_PREVIEW_URL/guides/$SLUG/\nTap 🌐 Go live to publish it on $ART_LIVE_URL (the whole site is published, with every change approved so far).",
+                       buttons=[discord._btn("🌐 Go live", "artlive|$RUN", 3)])
+          PY
+
+      # ---- live: publish the site
+      - name: Publish the site live
+        if: inputs.mode == 'live'
+        run: |
+          gh workflow run "$ART_LIVE_WORKFLOW" -R "$GITHUB_REPOSITORY" --ref main
+          python -c "from pipeline import discord; discord.post(content='🌐 Publishing the website live (~3 min): $ART_LIVE_URL/guides/')"
+
+      - name: Tell Discord if it broke
+        if: failure()
+        run: |
+          python -c "from pipeline import discord; discord.post(embeds=[{'title': '⚠️ Article failed ($MODE)', 'color': discord.RED, 'description': 'Nothing was changed on the website. [Open run](' + discord.run_url() + ')'}])" || true
+      - name: Tell the Desk
+        if: always()
+        continue-on-error: true
+        run: python pipeline/desk.py send

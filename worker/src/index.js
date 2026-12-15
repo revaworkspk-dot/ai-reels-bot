@@ -390,6 +390,22 @@ async function onButton(i, env, ctx) {
     case "sbgo":
       ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: "render" }));
       return stamp(`🎬 **${who}** is rendering the video from the storyboard (~10 min). It lands in the channel as usual.`);
+    // ---- articles made from reels (article.yml, decision 218): the card has Approve / Change / Skip, then Go live
+    case "artok":
+      if (!/^\d{1,20}$/.test(rid)) return reply("Unknown article.");
+      ctx.waitUntil(dispatch(env, "article.yml", { channel: ch.id, run_id: rid, mode: "approve" }));
+      return stamp(`✅ **${who}** approved the article. Adding it to the website and the preview (~5 min)…`);
+    case "artch":
+      if (!/^\d{1,20}$/.test(rid)) return reply("Unknown article.");
+      return json({ type: MODAL, data: { custom_id: `artchm|${rid}`, title: "What should change?",
+        components: [{ type: 1, components: [{ type: 4, custom_id: "text", style: 2, required: true, max_length: 1000,
+          label: "Your change (the rest is kept)", placeholder: "e.g. lead with the fees table; drop the logo; shorter intro" }] }] } });
+    case "artskip":
+      return stamp(`⏭️ **${who}** skipped this article. Nothing goes on the website.`);
+    case "artlive":
+      if (!/^\d{1,20}$/.test(rid)) return reply("Unknown article.");
+      ctx.waitUntil(dispatch(env, "article.yml", { channel: ch.id, run_id: rid, mode: "live" }));
+      return stamp(`🌐 **${who}** is publishing the website live (~3 min).`);
     case "kill":
       return stamp(`❌ **${who}** killed this reel.`);
     case "publish": {
@@ -421,6 +437,12 @@ async function onModal(i, env, ctx) {
     ctx.waitUntil(dispatch(env, "make-reel.yml", { mode: "script", script_url: `${env.MEDIA_BASE}/reels/${ch.storage}${rid}/script.json`,
       edits: JSON.stringify({ narration }), channel: ch.id }));
     return reply(`✍️ **${who}** edited the script. A new card with exactly these words lands here in ~3 min - nothing else is rewritten.`, false);
+  }
+  if (action === "artchm") {  // ✏️ Change on an article card: redraft with the owner's comment
+    const fb = raw.replace(/\s+/g, " ").trim().slice(0, 1000);
+    if (!fb || !/^\d{1,20}$/.test(rid)) return reply("Nothing to change.");
+    ctx.waitUntil(dispatch(env, "article.yml", { channel: ch.id, run_id: rid, mode: "change", feedback: fb }));
+    return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n✏️ ${who}: “${fb.slice(0, 300)}” - a new draft lands here in ~10 min.`.slice(0, 2000), components: [] } });
   }
   const text = raw.replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
   if (!text || !["sbcm", "sbpm", "sbbm"].includes(action)) return reply("Nothing to do.");

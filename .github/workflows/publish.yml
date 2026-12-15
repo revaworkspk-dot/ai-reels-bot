@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  actions: write   # starts article.yml (reels become articles, decision 218)
   id-token: write  # signs the results sent to the Desk (pipeline/desk.py); no secret involved
 
 env:
@@ -63,6 +64,17 @@ jobs:
             [[ "$WHEN" =~ ^(now|[a-z_]+|at:[0-9]{9,11})$ ]] || { echo "bad when"; exit 1; }
             python pipeline/publish.py --run "$RUN" --when "$WHEN"
           fi
+      - name: Draft the website article (channels with "article" switched on; once per reel)
+        if: success() && inputs.run_id != '' && inputs.due == '' && inputs.when != 'cancel'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run_id }}
+        run: |
+          on=$(python3 -c "import json;print(bool((json.load(open('channels/$CHANNEL/profile.json')).get('article') or {}).get('enabled')))")
+          [ "$on" = "True" ] || exit 0
+          if curl -fsI "https://media.reva-works.com/$R2_REELS/$RUN/article/article.json" >/dev/null 2>&1; then echo "article already drafted"; exit 0; fi
+          gh workflow run article.yml -R "$GITHUB_REPOSITORY" --ref main -f channel="$CHANNEL" -f run_id="$RUN" -f mode=draft
       - name: Tell Discord if the job itself broke (platform failures are already posted with ❌)
         if: failure() && hashFiles('publish-out/reported') == ''
         run: |

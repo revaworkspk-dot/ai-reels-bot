@@ -231,4 +231,22 @@ const worker2 = (await import(file.replace("index.mjs", "index2.mjs"))).default;
   assert.deepEqual(r.json.data.components[0].components.map((b) => b.custom_id), ["sched|2", "unsched|2"]);
   queue = [];
 }
+
+// --- articles made from reels (article.yml): Approve / Change (modal) / Skip / Go live, on the channel tapped in
+{
+  let a = await send(btn("artok|888", "999"));
+  assert.deepEqual(dispatched(a), [{ wf: "article.yml", ref: "main", inputs: { channel: "demo", run_id: "888", mode: "approve" } }]);
+  a = await send(btn("artch|888", "999"));
+  assert.equal(a.json.type, 9, "Change opens a text box");
+  assert.equal(a.json.data.custom_id, "artchm|888");
+  a = await send({ type: 5, channel_id: "999", member: { user: { username: "fahad" } }, message: { content: "Article" },
+    data: { custom_id: "artchm|888", components: [{ type: 1, components: [{ custom_id: "text", value: "Lead with the fees table" }] }] } });
+  assert.deepEqual(dispatched(a), [{ wf: "article.yml", ref: "main", inputs: { channel: "demo", run_id: "888", mode: "change", feedback: "Lead with the fees table" } }]);
+  a = await send(btn("artskip|888", "999"));
+  assert.equal(dispatched(a).length, 0, "Skip starts nothing");
+  a = await send(btn("artlive|888", "999"));
+  assert.deepEqual(dispatched(a)[0].inputs, { channel: "demo", run_id: "888", mode: "live" });
+  a = await send(btn("artok|../x", "999"));
+  assert.equal(dispatched(a).length, 0, "bad run id refused");
+}
 console.log("worker ok");

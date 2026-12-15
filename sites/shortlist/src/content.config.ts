@@ -8,6 +8,9 @@ const guides = defineCollection({
     takeaways: z.array(z.string()).optional(), updated: z.coerce.date(), reel: z.string().optional(),
     // Questions answered on the page (shown under "Questions" and sent to search engines as FAQPage). Only real, checked answers.
     faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
+    // Lead picture (articles made from reels, decision 222): shown under the title, used as og:image and Article image.
+    image: z.object({ src: z.string(), alt: z.string(), width: z.number().optional(), height: z.number().optional(),
+      caption: z.string().optional(), credit: z.string().optional() }).optional(),
   }),
 });
 // One JSON file per page: a list of blocks rendered by src/components/Blocks.astro.

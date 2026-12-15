@@ -14,12 +14,13 @@ const schema = [
   { "@type": "Article", "@id": `${url}#article`, headline: g.data.title, description: g.data.description, abstract: g.data.lesson,
     dateModified: g.data.updated.toISOString().slice(0, 10), datePublished: g.data.updated.toISOString().slice(0, 10),
     author: { "@id": `${site}/#org` }, publisher: { "@id": `${site}/#org` }, mainEntityOfPage: { "@id": `${url}#page` },
-    image: `${site}/brand/og.png`, articleSection: g.data.topic, inLanguage: "en" },
+    image: g.data.image ? { "@type": "ImageObject", url: new URL(g.data.image.src, Astro.site).href, ...(g.data.image.width ? { width: g.data.image.width, height: g.data.image.height } : {}), caption: g.data.image.alt } : `${site}/brand/og.png`,
+    articleSection: g.data.topic, inLanguage: "en" },
   ...(g.data.faqs?.length ? [{ "@type": "FAQPage", "@id": `${url}#faq`, mainEntity: g.data.faqs.map((f) => ({
     "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
 ];
 ---
-<Base title={g.data.title} description={g.data.description} ogType="article" schema={schema} crumbs={[{ label: "Guides", href: "/guides/" }, { label: g.data.title }]}>
+<Base title={g.data.title} description={g.data.description} ogType="article" ogImage={g.data.image} schema={schema} crumbs={[{ label: "Guides", href: "/guides/" }, { label: g.data.title }]}>
   <section class="hero" style="padding-bottom:40px">
     <div class="wrap">
       <p class="crumbs"><a href="/">Home</a> / <a href="/guides/">Guides</a> / {g.data.topic}</p>
@@ -31,6 +32,12 @@ const schema = [
   </section>
   <section style="padding-top:8px">
     <div class="wrap">
+      {g.data.image && (
+        <figure class="photo lead">
+          <img src={g.data.image.src} alt={g.data.image.alt} width={g.data.image.width} height={g.data.image.height} fetchpriority="high" decoding="async" />
+          {(g.data.image.caption || g.data.image.credit) && <figcaption><span>{[g.data.image.caption, g.data.image.credit && (g.data.image.credit.toLowerCase().startsWith("photo") ? g.data.image.credit : `Photo: ${g.data.image.credit}`)].filter(Boolean).join(" · ")}</span></figcaption>}
+        </figure>
+      )}
       <article class="prose"><Content /></article>
       {g.data.takeaways && (
         <aside class="takeaways">
