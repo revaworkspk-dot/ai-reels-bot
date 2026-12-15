@@ -2264,6 +2264,90 @@
    "energy": "curious",
    "genre": "deep house",
    "secs": 38.4
+  },
+  {
+   "id": "1b24ce62fc6d",
+   "kind": "image",
+   "path": "library/shared/image/1b24ce62fc6d.png",
+   "text": "Wide shot of a UAE free-zone industrial estate beside an airport on a clear bright morning: long rows of low sand-coloured warehouses with flat roofs and plain roller-shutter doors, stacked shipping containers in muted blue and rust red along a wide tarmac service road, and one cargo aircraft climbing into a pale blue sky in the far distance. Vertical frame, the warehouses and aircraft in the upper two thirds, empty pale tarmac in the lower third for the headline. 35mm lens, deep focus, soft early sunlight, calm true-to-life colour, plain unmarked walls and containers. | for:  Sharjah's SAIF Zone is courting miners. | shows: Sand-coloured warehouses, shipping containers, cargo plane climbing beside desert airport",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49470840749",
+   "used_in": [
+    "49470840749"
+   ]
+  },
+  {
+   "id": "f6c4a4976dc2",
+   "kind": "photo",
+   "path": "library/shared/photo/f6c4a4976dc2.jpg",
+   "text": "Business Design Centre Islington London exhibition hall",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49470840749",
+   "used_in": [
+    "49470840749"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Business_Design_Centre_exterior.jpg"
+  },
+  {
+   "id": "23201ba8010a",
+   "kind": "photo",
+   "path": "library/shared/photo/23201ba8010a.jpg",
+   "text": "Sharjah International Airport terminal building",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49470840749",
+   "used_in": [
+    "49470840749"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/7/77/Sharjah_International_Airport_-_panoramio.jpg"
+  },
+  {
+   "id": "970f874875ae",
+   "kind": "image",
+   "path": "library/shared/image/970f874875ae.png",
+   "text": "Medium shot of a white articulated lorry carrying one plain dark-green shipping container, rolling slowly out through the exit gate of a UAE free zone towards a public highway. A uniformed gate officer, seen from behind in a light khaki shirt and dark trousers, stands beside a small white gatehouse with a raised red-and-white barrier arm. Sand-coloured warehouses behind, date palms by the road. Vertical frame, lorry and gate in the upper two thirds, clean tarmac in the lower third. Bright mid-morning sun, 35mm lens, true-to-life colour, all signs and plates blank. | for: Selling into the UAE market is allowed, subject to customs duties. | shows: White Scania lorry with green container leaving gate, officer, gatehouse, palms",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49470840749",
+   "used_in": [
+    "49470840749"
+   ]
+  },
+  {
+   "id": "a33d727ba004",
+   "kind": "image",
+   "path": "library/shared/image/a33d727ba004.png",
+   "text": "Close shot of one gloved hand resting on the top edge of a stack of copper cathode sheets: flat square plates about a metre wide, a dull salmon-pink metal with a slightly rough matt surface, bundled with steel straps on a wooden pallet, not gold bars and not bricks. The setting is the open loading bay of a warehouse in a UAE free zone, a blurred forklift and bright daylight beyond the doorway. Vertical frame, hand and metal in the upper middle, plain concrete floor in the lower third. 85mm lens, shallow depth of field, soft daylight, true-to-life colour and fine metal texture. | for:  From our desk: decide where your customers are before you choose a free zone. | shows: Gloved hand on strapped copper cathode stack, warehouse bay, blurred forklift",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49470840749",
+   "used_in": [
+    "49470840749"
+   ]
+  },
+  {
+   "id": "b866cb7d96d6",
+   "kind": "photo",
+   "path": "library/shared/photo/b866cb7d96d6.jpg",
+   "text": "Sharjah International Airport",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49470840749",
+   "used_in": [
+    "49470840749"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/6/66/Sharjah_International_Airport_-_Arrival_%5E_Departure_Building_-_panoramio.jpg"
   }
  ],
  "banned": [
