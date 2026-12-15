@@ -2,11 +2,15 @@
 import Base from "../../layouts/Base.astro";
 import Enquiry from "../../components/Enquiry.astro";
 import { getCollection, render } from "astro:content";
+import { serviceFor, FIXED_PAGES } from "../../site.js";
 export async function getStaticPaths() {
   return (await getCollection("guides")).map((g) => ({ params: { id: g.id }, props: { g } }));
 }
 const { g } = Astro.props;
 const { Content } = await render(g);
+const helpPath = serviceFor(g);
+const found = helpPath ? (await getCollection("pages")).find((x) => `/${x.data.path}/` === helpPath) : null;
+const helpPage = found ? found.data : FIXED_PAGES[helpPath] || null;
 const fmt = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const iso = (d) => d.toISOString().slice(0, 10);
 const published = g.data.published || g.data.updated;
@@ -24,7 +28,7 @@ const schema = [
     "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
 ];
 ---
-<Base title={g.data.title} description={g.data.description} ogType="article" ogImage={g.data.image} schema={schema} crumbs={[{ label: "Guides", href: "/guides/" }, { label: g.data.title }]}>
+<Base title={g.data.seo_title || g.data.title} description={g.data.description} ogType="article" ogImage={g.data.image} schema={schema} crumbs={[{ label: "Guides", href: "/guides/" }, { label: g.data.title }]}>
   <section class="hero" style="padding-bottom:40px">
     <div class="wrap">
       <p class="crumbs"><a href="/">Home</a> / <a href="/guides/">Guides</a> / {g.data.topic}</p>
@@ -56,6 +60,12 @@ const schema = [
         <aside class="takeaways faqs">
           <h2>Questions</h2>
           {g.data.faqs.map((f) => <><h3>{f.q}</h3><p>{f.a}</p></>)}
+        </aside>
+      )}
+      {helpPage && (
+        <aside class="takeaways help">
+          <h2>How Shortlist helps</h2>
+          <p><a href={helpPath}>{helpPage.seo_title || helpPage.title}</a>: {helpPage.description}</p>
         </aside>
       )}
       <p class="note">General guidance, not legal or tax advice. Rules differ by emirate, zone and activity, and they change. Confirm the position for your activity before relying on it.</p>

@@ -5,7 +5,7 @@ import Photo from "./Photo.astro";
 import Diagram from "./Diagram.astro";
 import { stillFor } from "../site.js";
 const still = stillFor(Astro.url.pathname);
-const { blocks, crumbs = [] } = Astro.props;
+const { blocks, crumbs = [], related = [] } = Astro.props;
 const body = blocks.filter((b) => b.type !== "cta");
 const cta = blocks.find((b) => b.type === "cta") || {};
 let n = 0;
@@ -51,4 +51,11 @@ const tone = () => (n++ % 2 ? "tint rule" : "rule");
     <section class={tone()}><div class="wrap"><div class="prose rich" set:html={b.html} /></div></section>
   )
 ))}
+{related.length > 0 && (
+  <section class="rule"><div class="wrap">
+    <p class="eyebrow">Guides on this</p>
+    <h2>Read before you decide.</h2>
+    <div class="cards">{related.map((g) => <a class="card" href={`/guides/${g.id}/`}><span class="tag">{g.data.topic}</span><h3>{g.data.seo_title || g.data.title}</h3><p>{g.data.lesson}</p><span class="go">Read the guide →</span></a>)}</div>
+  </div></section>
+)}
 <Enquiry title={cta.title && !/^talk to us/i.test(cta.title) ? cta.title : undefined} text={cta.text} />

@@ -1283,3 +1283,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     replacements found exactly once, never on the updated/published/reel/image lines, and only if the front matter still
     parses; then `updated` = today (`published` never moves, decision 225). Changed guides must build, are committed and
     published live (no review, decision 224); Discord gets "🔎 Monthly fact re-check" with what changed and why.
+227. **SEO audit fixes (mother chat's audit, 15 Dec 2026)**: `public/_headers` sends `X-Robots-Tag: noindex` on
+    shortlistwebsite.pages.dev (and its preview subdomains) and www.shortlist.ae, so only shortlist.ae is indexed (a
+    301 for pages.dev is not possible from the site's files; www still wants the owner's Cloudflare redirect rule);
+    301s for the indexed old links who-we-are.html, private-client-family-advisory.html, corporate-structuring-
+    migration.html; service pages and guides link both ways ("Guides on this" block, "How Shortlist helps" at the end of
+    each guide, map `SERVICE_TOPICS` in `sites/shortlist/src/site.js`, DIFC/ADGM page wins a tie); every title within 60
+    characters (guide `seo_title`, "| Shortlist" dropped when too long; article prompt asks for under 60); 11 thin
+    descriptions rewritten; single H1 on Find your structure; Contact titled "Contact Shortlist, DIFC Dubai"; article
+    topics limited to nine short labels; spaces in source links encoded. Named authors (Person schema), the licence on
+    About and sameAs wait for the owner's facts.

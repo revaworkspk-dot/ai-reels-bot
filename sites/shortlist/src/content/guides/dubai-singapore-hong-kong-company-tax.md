@@ -1,7 +1,8 @@
 ---
 title: "Dubai, Singapore or Hong Kong: where company tax really starts"
+seo_title: "Company tax: Dubai vs Singapore vs Hong Kong"
 description: "How the UAE's 0% band to 375,000 dirhams, Singapore's partial exemption and Hong Kong's two-tiered rates compare, and the group rule that limits them."
-topic: "Corporate tax comparison: UAE, Singapore and Hong Kong"
+topic: "Corporate tax"
 lesson: "Dubai, Singapore and Hong Kong all tax a company's first profits below the headline rate: the UAE at zero up to 375,000 dirhams, Singapore with a partial exemption on the first S$200,000, and Hong Kong at half rate on the first HK$2 million - for only one company in a connected group."
 takeaways:
   - "UAE: 0% on taxable income up to 375,000 dirhams, 9% only on the part above."

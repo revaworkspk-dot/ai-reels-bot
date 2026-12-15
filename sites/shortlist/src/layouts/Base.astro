@@ -6,7 +6,8 @@ const zones = ["DIFC", "ADGM", "Dubai Mainland", "RAKEZ", "SPC Free Zone"];
 const { title, description, crumbs = [], schema = [], ogType = "website", preload, ogImage } = Astro.props;
 const og = ogImage ? new URL(ogImage.src, Astro.site).href : new URL("/brand/og.png", Astro.site).href;
 const path = Astro.url.pathname;
-const full = title ? `${title} | ${SITE.name}` : `${SITE.name} | UAE business setup, structuring and succession`;
+// Search titles stay within ~60 characters: the "| Shortlist" suffix is dropped when it would push past that.
+const full = title ? (`${title} | ${SITE.name}`.length <= 60 ? `${title} | ${SITE.name}` : title) : `${SITE.name} | UAE business setup, structuring and succession`;
 const site = Astro.site.href.replace(/\/$/, "");
 const pageUrl = new URL(path, Astro.site).href;
 // One graph per page: the firm, the website, this page and its breadcrumb (structured data for search and AI answers).

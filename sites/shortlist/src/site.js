@@ -34,3 +34,49 @@ export const FOOT = [
   { h: "Maintain", links: [["/compliance/", "Compliance"], ["/compliance/tax-regulatory/", "Corporate tax and VAT"], ["/compliance/accounting/", "Accounting and reporting"], ["/compliance/governance/", "Governance and renewals"], ["/guides/", "Guides"]] },
   { h: "Firm", links: [["/about/", "About"], ["/who-we-help/", "Who we help"], ["/find-your-structure/", "Find your structure"], ["/contact/", "Contact"]] },
 ];
+
+// Which subjects each service page covers: drives "Guides on this" on service pages and "How Shortlist helps" at the
+// end of each guide (SEO audit 15 Dec 2026: service pages and guides link both ways). More specific pages first.
+export const SERVICE_TOPICS = [
+  ["/structuring/difc-adgm/", ["difc", "adgm", "foundation", "prescribed company", "spv", "special purpose", "trust"]],
+  ["/wills-succession/difc-wills/", ["difc will", "difc wills", "guardian", "probate"]],
+  ["/wills-succession/adgm-wills/", ["adgm will", "adgm wills"]],
+  ["/wills-succession/will-or-foundation/", ["will or foundation", "succession structure"]],
+  ["/setup/golden-visa/", ["golden visa", "visa", "residence", "residency"]],
+  ["/setup/bank-account/", ["bank account", "bank", "passkey", "payment"]],
+  ["/setup/offshore/", ["offshore"]],
+  ["/setup/mainland/", ["mainland", "foreign ownership", "local partner"]],
+  ["/wills-succession/", ["will", "wills", "succession", "inheritance", "estate"]],
+  ["/structuring/private-client/", ["family", "wealth", "family office"]],
+  ["/structuring/corporate-structuring/", ["holding", "restructur", "redomicil", "own property", "property spv"]],
+  ["/structuring/venture-readiness/", ["investor", "raise", "venture", "startup", "start-up"]],
+  ["/compliance/tax-regulatory/", ["corporate tax", "vat", "substance", "aml", "e-invoicing", "tax", "central bank"]],
+  ["/compliance/accounting/", ["records", "bookkeeping", "accounts", "audit"]],
+  ["/setup/free-zone/", ["free zone", "free-zone", "jafza", "saif", "rakez", "dmcc", "ifza", "chamber", "exporters"]],
+  ["/setup/", ["licence", "license", "brokerage", "setup", "set up", "company"]],
+];
+// Pages built outside the pages collection, for the "How Shortlist helps" line.
+export const FIXED_PAGES = {
+  "/setup/": { title: "UAE business setup: mainland and free zone", description: "How to set up a company in the UAE: mainland or free zone, what each allows, the steps, the documents and what happens after the licence." },
+};
+const words = (g) => `${g.data.title} ${g.data.description} ${g.data.topic} ${g.data.lesson}`.toLowerCase();
+const hit = (text, w) => new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(text);
+// Guides that belong on a service page: they link to it (or to a page under it), or their subject matches it.
+export const guidesFor = (path, guides, limit = 6) => {
+  const own = SERVICE_TOPICS.find(([p]) => p === path);
+  const score = (g) => (g.body?.includes(`](${path}`) ? 10 : 0) + (own ? own[1].filter((w) => hit(words(g), w)).length : 0);
+  return guides.map((g) => [score(g), g]).filter(([s]) => s > 0)
+    .sort((a, b) => b[0] - a[0] || +b[1].data.updated - +a[1].data.updated).slice(0, limit).map(([, g]) => g);
+};
+// The one service page a guide should send readers to.
+export const serviceFor = (g) => {
+  const text = words(g);
+  let best = null, top = 0;
+  for (const [p, ws] of SERVICE_TOPICS) {
+    const n = ws.filter((w) => hit(text, w)).length;
+    // the DIFC and ADGM page wins a tie: the site's priority subject (owner, 15 Dec 2026)
+    const s = n * (p === "/setup/" ? 0.5 : 1) + (g.body?.includes(`](${p}`) ? 2 : 0) + (n && p === "/structuring/difc-adgm/" ? 1.5 : 0);
+    if (s > top) { best = p; top = s; }
+  }
+  return best;
+};

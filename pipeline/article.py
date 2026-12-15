@@ -178,7 +178,7 @@ def render_md(a: dict, topic_id, pics: list[dict], img_base: str, today: str) ->
     body = insert_figures(a["body"].strip(), [(p.get("after_heading") or "", figure(p, f"{img_base}/{p['out']}"), p["kind"] == "logo")
                                               for p in pics if p["role"] == "inline"])
     if a.get("sources"):
-        body += "\n\n## Sources\n\n" + "\n".join(f"- [{s['title']}]({s['url']})" for s in a["sources"] if s.get("url"))
+        body += "\n\n## Sources\n\n" + "\n".join(f"- [{s['title']}]({s['url'].strip().replace(' ', '%20')})" for s in a["sources"] if s.get("url"))
     fm = ["---", f"title: {_yaml_str(a['title'])}", f"description: {_yaml_str(a['description'])}",
           f"topic: {_yaml_str(a['topic'])}", f"lesson: {_yaml_str(a['lesson'])}", "takeaways:"]
     fm += [f"  - {_yaml_str(t)}" for t in a.get("takeaways") or []]
@@ -267,6 +267,23 @@ def draft(run: str, gen: Path, script_file: Path, feedback: str = "", previous: 
     return finish(a, cands, script, run)
 
 
+TOPICS = ["Business setup", "DIFC and ADGM", "Structuring", "Corporate tax", "Compliance", "Wills", "Succession",
+          "Residence visas", "Banking"]
+
+
+def topic_label(topic: str, text: str) -> str:
+    """One of the site's short topic labels (shown on cards and above the title), never a sentence or a pillar id."""
+    for t in TOPICS:
+        if (topic or "").strip().lower() == t.lower():
+            return t
+    low = f"{topic} {text}".lower()
+    for t, words in (("DIFC and ADGM", ("difc", "adgm")), ("Corporate tax", ("corporate tax", "vat")), ("Wills", ("will",)),
+                     ("Residence visas", ("visa", "residen")), ("Banking", ("bank",)), ("Structuring", ("holding", "spv", "foundation"))):
+        if any(w in low for w in words):
+            return t
+    return "Business setup"
+
+
 def fix_links(body: str, known: set[str], slug: str) -> str:
     """Internal links must point to a page of the site (or this article); others become plain text."""
     def one(m):
@@ -283,6 +300,7 @@ def finish(a: dict, cands: list[dict], script: dict, run: str) -> dict:
     if c.get("site_dir"):
         known = {x.split(" - ")[0] for x in site_pages(ROOT / c["site_dir"])} | {"/", "/guides/", "/contact/", "/setup/", "/find-your-structure/"}
         a = {**a, "body": fix_links(a["body"], known, a["slug"])}
+    a = {**a, "topic": topic_label(a.get("topic", ""), f"{a.get('title', '')} {a.get('lesson', '')}")}
     by_id = {x["id"]: x for x in cands}
     pics, used, n_ai, lead = [], set(), 0, False
     for pic in a.get("pictures") or []:

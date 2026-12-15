@@ -1,7 +1,8 @@
 ---
 title: "Free-zone substance after ESR: what still keeps your 0% tax rate"
+seo_title: "Free-zone substance and the 0% corporate tax rate"
 description: "UAE economic substance reports ended for years after 2022, but free-zone companies still need adequate substance to keep 0% corporate tax. Here's the test."
-topic: "setup_nuances"
+topic: "Corporate tax"
 lesson: "Economic substance reports aren't required for financial years ending after 2022, but a free-zone company still needs adequate substance (core work in the zone, qualified full-time staff, adequate assets and operating costs) to keep its 0% corporate tax rate."
 takeaways:
   - "Economic substance reports are not required for financial years ending after 31 December 2022."

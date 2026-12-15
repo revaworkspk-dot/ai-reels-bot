@@ -1,7 +1,8 @@
 ---
 title: "Emirates NBD payment passkeys and AI agent spending limits explained"
+seo_title: "Emirates NBD passkeys and AI agent spending limits"
 description: "How Emirates NBD's payment passkeys swap one-time passcodes for fingerprint or face, and how the Agentic Control Centre caps what AI agents spend."
-topic: "Emirates NBD payment passkeys and Agentic Control Centre"
+topic: "Banking"
 lesson: "Emirates NBD credit cardholders can now approve online payments with a fingerprint or face passkey instead of a one-time passcode, and cap what AI shopping agents spend from the Agentic Control Centre in the ENBD X app."
 takeaways:
   - "A payment passkey approves an online card payment by fingerprint or face, with no one-time passcode."

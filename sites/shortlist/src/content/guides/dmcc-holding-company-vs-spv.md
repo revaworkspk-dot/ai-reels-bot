@@ -1,7 +1,7 @@
 ---
 title: "DMCC holding company or SPV: which licence fits?"
 description: "DMCC's SPV and holding company licences compared: what each one owns, why no office lease is needed, who sets them up, and when 0% corporate tax applies."
-topic: "DMCC SPV and holding company licences"
+topic: "Structuring"
 lesson: "In DMCC, an SPV only holds or finances specific assets while a holding company oversees subsidiaries and investments; neither needs an office lease, both go through a licensed Registered Agent, and 0% corporate tax applies only when conditions are met."
 takeaways:
   - "A DMCC SPV holds or finances specific assets and runs no operations."

@@ -1,7 +1,8 @@
 ---
 title: "Golden visa family: children, parents, and if the holder dies"
+seo_title: "Golden visa family sponsorship: children and parents"
 description: "Who a UAE Golden Residency holder can sponsor, why children of any age qualify, health insurance rules, and what happens to the family if the holder dies."
-topic: "UAE Golden Residency family sponsorship"
+topic: "Residence visas"
 lesson: "A Golden Residency holder can obtain residence permits for a spouse, parents and children of any age, and if the holder dies the sponsored family may stay until their own permits expire."
 takeaways:
   - "Children qualify for residence permits regardless of their age."

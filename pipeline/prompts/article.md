@@ -29,8 +29,9 @@ citable answer to the question the reel answers.
   link `/structuring/difc-adgm/` or the matching guide. Never force DIFC or ADGM into a subject where it does not belong.
 - Do not add a "Sources" heading or a disclaimer: the site adds both.
 - `faqs`: 3-5 real questions people ask, each answered in 1-3 sentences that stand alone.
+- `topic`: exactly one of: Business setup, DIFC and ADGM, Structuring, Corporate tax, Compliance, Wills, Succession, Residence visas, Banking.
 - `takeaways`: 3-4 one-line points. `lesson`: the one sentence the reel teaches.
-- `description`: 140-160 characters, says what the page answers. `title`: the question or promise, under 70 characters.
+- `description`: 140-160 characters, says what the page answers. `title`: the question or promise, under 60 characters.
 - `slug`: lowercase words joined by hyphens, 3-7 words, the main search phrase first.
 - `link_words`: 4-10 short phrases (lowercase) a future reel on the same subject would use, for linking.
 

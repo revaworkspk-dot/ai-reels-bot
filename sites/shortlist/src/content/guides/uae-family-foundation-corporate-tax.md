@@ -1,7 +1,8 @@
 ---
 title: "Is a UAE family foundation tax-free? How corporate tax applies"
+seo_title: "Is a UAE family foundation tax-free? Corporate tax"
 description: "UAE family foundations are taxed like companies by default. Learn how FTA approval via EmaraTax makes one tax-transparent, and which subsidiaries can qualify."
-topic: "wealth_structuring"
+topic: "DIFC and ADGM"
 lesson: "A UAE family foundation is registered for corporate tax and files its own returns unless the FTA approves its EmaraTax application to be treated as an unincorporated partnership."
 takeaways:
   - "A family foundation is taxed like a company unless the FTA approves otherwise."
@@ -104,7 +105,7 @@ This guide is general information, not tax advice for your situation. The FTA's 
 - [FTA - Family Foundations as an Unincorporated Partnership application via EmaraTax (10 March 2025)](https://tax.gov.ae/en/media.centre/news/federal.tax.authority.launches.family.foundations.as.an.unincorporated.partnership.application.via.emaratax.digital.platform.aspx)
 - [FTA - Workshop in Abu Dhabi on corporate tax for family foundations (3 July 2025)](https://tax.gov.ae/en/media.centre/News/federal.tax.authority.holds.workshop.in.abu.dhabi.on.corporate.tax.for.family.foundations.aspx)
 - [FTA - Corporate Tax guides and references (Business Bulletin 'Treatment of a Family Foundation', 17 November 2026)](https://tax.gov.ae/en/taxes/corporate.tax/corporate.tax.guides.references.aspx)
-- [FTA - Family Foundations Corporate Tax Guide (June 2026)](https://tax.gov.ae/Datafolder/Files/Pdf/2026/Guide/Family Foundations Guide - EN - 05 06 2026.pdf)
+- [FTA - Family Foundations Corporate Tax Guide (June 2026)](https://tax.gov.ae/Datafolder/Files/Pdf/2026/Guide/Family%20Foundations%20Guide%20-%20EN%20-%2005%2006%202026.pdf)
 - [Baker McKenzie - UAE updates Corporate Tax guidance on family foundations (June 2026)](https://www.bakermckenzie.com/en/insight/publications/2026/06/uae-updates-corporate-tax-guidance-on-family-foundations)
 - [Deloitte - UAE FTA issues updated guide on taxation of family foundations](https://www.deloitte.com/middle-east/en/services/tax/perspectives/uae-fta-issues-updated-guide-on-taxation-of-family-foundations.html)
 - [DLA Piper - UAE Ministerial Decision amends tax treatment of foreign partnerships and family foundations (December 2024)](https://www.dlapiper.com/en/insights/publications/gulf-tax-insights/2024/gulf-tax-insights-december-2024/uae-ministerial-decision-amends-tax-treatment-of-foreign-partnerships-and-family-foundations)

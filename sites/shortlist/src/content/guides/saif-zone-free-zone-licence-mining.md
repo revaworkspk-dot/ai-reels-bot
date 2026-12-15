@@ -1,7 +1,7 @@
 ---
 title: "SAIF Zone in Sharjah: what its free-zone licence covers"
 description: "SAIF Zone took its mining pitch to London. What the Sharjah free zone offers, what its licence covers, and how selling into the UAE market works."
-topic: "setup_nuances"
+topic: "Business setup"
 lesson: "SAIF Zone, beside Sharjah International Airport, hosts about 8,000 companies that can be fully foreign-owned, and its licence covers business inside the free zone only."
 takeaways:
   - "SAIF Zone presented mining and energy opportunities at Mines and Money in London in December 2026."

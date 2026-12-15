@@ -1,7 +1,7 @@
 ---
 title: "Flagged bank in the UAE: what happens to its branches?"
 description: "How the UAE Central Bank handled United Bank Limited's flagged UAE branches in December 2026: the examination, branches staying open, and what comes next."
-topic: "How the UAE Central Bank deals with a bank branch flagged for money laundering, using the United Bank Limited case of December 2026"
+topic: "Banking"
 lesson: "When a UAE bank branch is flagged for money laundering, the Central Bank examines it, keeps branches open for customers, and acts on the bank and staff afterwards."
 takeaways:
   - "The Central Bank found AML violations at UBL's UAE branches."

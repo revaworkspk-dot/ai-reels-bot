@@ -2,16 +2,19 @@
 import Base from "../layouts/Base.astro";
 import Blocks from "../components/Blocks.astro";
 import { getCollection } from "astro:content";
+import { guidesFor } from "../site.js";
 const SECTIONS = { setup: "Business setup", structuring: "Structuring", "wills-succession": "Wills & succession", compliance: "Compliance" };
 export async function getStaticPaths() {
   return (await getCollection("pages")).map((p) => ({ params: { slug: p.data.path }, props: { p } }));
 }
 const { p } = Astro.props;
+const LEGAL = ["privacy-policy", "terms-of-use", "data-deletion", "africa-trade-connect"];
+const related = LEGAL.includes(p.data.path) ? [] : guidesFor(`/${p.data.path}/`, await getCollection("guides"));
 const parts = p.data.path.split("/");
 const crumbs = parts.length > 1 && SECTIONS[parts[0]]
   ? [{ label: SECTIONS[parts[0]], href: `/${parts[0]}/` }, { label: p.data.title }]
   : [{ label: p.data.title }];
 ---
 <Base title={p.data.seo_title || p.data.title} description={p.data.description} crumbs={crumbs}>
-  <Blocks blocks={p.data.blocks} crumbs={crumbs} />
+  <Blocks blocks={p.data.blocks} crumbs={crumbs} related={related} />
 </Base>

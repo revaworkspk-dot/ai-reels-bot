@@ -1,6 +1,7 @@
 ---
 title: "Will or foundation? Choosing a succession structure in the UAE"
-description: "A will says who inherits. A foundation keeps assets together. Many families need both."
+seo_title: "Will or foundation? UAE succession structures"
+description: "Will or foundation for UAE succession? How a DIFC or ADGM will compares with a foundation, what each protects, and when families use both together."
 topic: "Succession"
 lesson: "A will says who inherits. A foundation keeps assets together. Many families need both."
 updated: 2026-11-08

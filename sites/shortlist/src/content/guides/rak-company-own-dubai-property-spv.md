@@ -1,7 +1,8 @@
 ---
 title: "Can a RAK company own property in Dubai? The property SPV rules"
+seo_title: "Can a RAK company own Dubai property? The SPV rules"
 description: "How a RAK ICC or RAKEZ company can hold a Dubai freehold flat: the 2019 Land Department agreements, the no-objection letter and who the shareholders must be."
-topic: "Holding Dubai freehold property through a Ras Al Khaimah company (RAK ICC / RAKEZ property SPV)"
+topic: "Structuring"
 lesson: "Under the 2019 Dubai Land Department agreements, a RAK ICC or RAKEZ company can register Dubai freehold property with a no-objection letter when its shareholders are individuals; if another company owns it, approval is at the Land Department's discretion."
 takeaways:
   - "A company registered with RAK ICC or RAKEZ can hold Dubai freehold property, under agreements the Dubai Land Department signed on 16 July 2019."

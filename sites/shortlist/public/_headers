@@ -1,0 +1,8 @@
+# Only shortlist.ae should be indexed (SEO audit, 15 Dec 2026). The Pages address and www serve the same site;
+# every page's canonical already points to shortlist.ae, and this tells search engines to drop the copies.
+https://shortlistwebsite.pages.dev/*
+  X-Robots-Tag: noindex
+https://:hash.shortlistwebsite.pages.dev/*
+  X-Robots-Tag: noindex
+https://www.shortlist.ae/*
+  X-Robots-Tag: noindex

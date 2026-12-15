@@ -1,7 +1,8 @@
 ---
 title: "Jafza explained: Dubai's customs-bonded free zone at Jebel Ali"
+seo_title: "Jafza explained: Dubai's customs-bonded free zone"
 description: "How Jafza, beside Jebel Ali Port, works: customs-bonded status, duty-free imports until release, no tax on re-exports, and how it grew from 19 firms."
-topic: "gulf_magnet"
+topic: "Business setup"
 lesson: "Jafza, built beside Jebel Ali Port, is the Middle East's largest customs-bonded zone: imports stay duty-free until released into the UAE, and re-exports carry no tax."
 takeaways:
   - "Jafza was set up by royal decree in 1985 with 19 companies; it now hosts over 11,000 businesses from 157 countries."

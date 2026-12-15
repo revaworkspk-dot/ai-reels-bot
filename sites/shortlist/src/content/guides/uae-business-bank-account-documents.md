@@ -1,7 +1,8 @@
 ---
 title: "Opening a UAE business bank account: the documents banks ask for"
+seo_title: "UAE business bank account: documents banks ask for"
 description: Banks are assessing risk, not checking a list. The documents UAE banks usually ask for, why applications stall, and how to prepare a new company's account properly.
-topic: Business setup
+topic: "Banking"
 lesson: UAE banks open accounts for companies whose activity, owners and money trail they can understand quickly, so prepare the story with the documents.
 takeaways:
   - Expect to show the licence, company documents and every owner's ID.

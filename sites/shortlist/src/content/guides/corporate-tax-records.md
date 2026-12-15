@@ -1,6 +1,7 @@
 ---
 title: "Why your records matter more than ever under UAE corporate tax"
-description: "Corporate tax has turned bookkeeping from a back-office task into a compliance requirement."
+seo_title: "UAE corporate tax: the records you must keep"
+description: "Under UAE corporate tax, records decide what you can prove: what to keep, for how long, and how weak bookkeeping turns into penalties and lost reliefs."
 topic: "Corporate tax"
 lesson: "Corporate tax has turned bookkeeping from a back-office task into a compliance requirement."
 updated: 2026-11-08

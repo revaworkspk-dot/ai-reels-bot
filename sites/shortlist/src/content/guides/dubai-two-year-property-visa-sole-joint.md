@@ -1,7 +1,7 @@
 ---
 title: "Dubai's two-year property visa: sole vs joint owner rules"
 description: "Dubai's two-year property owner visa: sole owners face no minimum value, joint owners need 400,000 dirhams each. Rules, documents and how to apply."
-topic: "personal_family"
+topic: "Residence visas"
 lesson: "For Dubai's two-year property owner visa, a sole owner of a completed property faces no minimum value, but on a jointly owned property each owner's share must be at least 400,000 dirhams."
 takeaways:
   - "Sole owner: no minimum property value"

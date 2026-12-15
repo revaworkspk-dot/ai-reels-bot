@@ -4,7 +4,7 @@ import { glob } from "astro/loaders";
 const guides = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/guides" }),
   schema: z.object({
-    title: z.string(), description: z.string(), topic: z.string(), lesson: z.string(),
+    title: z.string(), seo_title: z.string().optional(), description: z.string(), topic: z.string(), lesson: z.string(),
     takeaways: z.array(z.string()).optional(), updated: z.coerce.date(),
     // When the page first went up (true date, never moved). `updated` = when its facts were last checked (decision 225).
     published: z.coerce.date().optional(), reel: z.string().optional(),

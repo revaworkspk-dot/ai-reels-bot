@@ -167,3 +167,10 @@ def test_svg_logo_and_unreadable_picture_are_left_out(tmp_path, monkeypatch):
                                     {"id": "p2", "role": "inline", "alt": "Logo", "filename": "ok logo", "after_heading": "Costs"}]}
     art = A.finish(a, c, {"topic_id": 1}, "9")
     assert [p["out"] for p in art["pictures"]] == ["ok-logo.webp"]
+
+
+def test_topic_is_a_short_label():
+    assert A.topic_label("setup_nuances", "DIFC Innovation Licence for tech start-ups") == "DIFC and ADGM"
+    assert A.topic_label("Wills", "") == "Wills"
+    assert A.topic_label("A long sentence about Emirates NBD payment passkeys", "bank") == "Banking"
+    assert A.topic_label("", "Jafza customs-bonded zone") == "Business setup"

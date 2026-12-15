@@ -1,7 +1,8 @@
 ---
 title: "ADGM's two-step licence: In-Principle Approval, then permission"
+seo_title: "ADGM In-Principle Approval and FSRA permission"
 description: "How the FSRA licenses firms in ADGM: what an In-Principle Approval allows, its pre-conditions, and when a Financial Services Permission lets you start."
-topic: "ADGM financial services licensing: the FSRA's In-Principle Approval and Financial Services Permission, shown through Bank of Palestine Global's 2025-2026 authorisation"
+topic: "DIFC and ADGM"
 lesson: "In ADGM, the FSRA first grants an In-Principle Approval with pre-conditions (commercial licence, premises, bank accounts, capital); only the full Financial Services Permission lets a firm start regulated activity such as taking deposits."
 takeaways:
   - "ADGM's regulator approves a financial firm in two steps: an In-Principle Approval, then a Financial Services Permission."

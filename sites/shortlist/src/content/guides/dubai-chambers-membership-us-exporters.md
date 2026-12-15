@@ -1,7 +1,8 @@
 ---
 title: "Dubai Chambers in the US: what membership gives UAE exporters"
+seo_title: "Dubai Chambers in the US: what it gives exporters"
 description: "Dubai Chambers now has New York and Miami offices and a Palm Beach pact. Who can join, and how certificates of origin and ATA Carnets work for exporters."
-topic: "Dubai Chambers membership, US offices and export documents"
+topic: "Business setup"
 lesson: "Dubai Chambers membership is open to both mainland and free zone companies, and it gives access to e-certificates of origin, ATA Carnets and business matching, backed by a growing US network (New York, Miami, Palm Beach)."
 takeaways:
   - "Dubai Chambers opened its first US office in New York on 13 November 2025 and its second in Miami on 19 November 2026."

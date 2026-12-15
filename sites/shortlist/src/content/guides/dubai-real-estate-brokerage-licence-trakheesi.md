@@ -1,7 +1,8 @@
 ---
 title: "Dubai real estate brokerage licence: Trakheesi and agent cards"
+seo_title: "Dubai brokerage licence: Trakheesi and broker cards"
 description: "How a Dubai real estate brokerage gets licensed: the trade licence, Land Department registration on Trakheesi, and the practice card every agent needs."
-topic: "setup_nuances"
+topic: "Business setup"
 lesson: "In Dubai, a brokerage's trade licence must be registered with the Dubai Land Department on Trakheesi, and every agent needs a Real Estate Activity Practice Card (annual exam + Dubai Police good conduct) before they can broker."
 takeaways:
   - "A trade licence alone does not let a brokerage sell property in Dubai."

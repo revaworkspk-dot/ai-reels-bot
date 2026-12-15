@@ -1,6 +1,6 @@
 ---
 title: "Five signs it’s time to review your UAE company structure"
-description: "Structures that made sense at setup often stop fitting as a business and family grow."
+description: "Five signs your UAE company structure needs a review: new partners or investors, several companies held personally, property in a trading company, and more."
 topic: "Structuring"
 lesson: "Structures that made sense at setup often stop fitting as a business and family grow."
 updated: 2026-11-08

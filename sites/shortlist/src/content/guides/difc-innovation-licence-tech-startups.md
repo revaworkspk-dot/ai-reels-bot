@@ -1,7 +1,7 @@
 ---
 title: "DIFC Innovation Licence: how tech startups set up in DIFC"
 description: "What the DIFC Innovation Licence is, which tech firms qualify, the three steps to apply, the sister licences, and when you need a DFSA licence instead."
-topic: "setup_nuances"
+topic: "DIFC and ADGM"
 lesson: "DIFC's Innovation Licence is a commercial licence for tech firms, applied for on the DIFC portal with space in DIFC, but regulated financial services still need a DFSA licence."
 takeaways:
   - "The Innovation Licence is a DIFC commercial licence for technology and innovation firms."
