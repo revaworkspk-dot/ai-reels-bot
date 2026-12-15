@@ -19,6 +19,7 @@ export async function GET({ site }) {
 - Experience: built on more than 17 years of UAE corporate services; much of its work now sits in DIFC and ADGM
 - Services: DIFC and ADGM foundations, DIFC prescribed companies, ADGM SPVs, trust arrangements (with licensed trustees and counsel), succession planning, UAE company setup (mainland, free zone, offshore), business bank accounts, golden visa, holding and corporate structuring, private client and family advisory, venture readiness, corporate tax and VAT, accounting and reporting, governance and renewals, DIFC and ADGM wills, will-or-foundation succession planning, family governance
 - Also runs: Africa Trade Connect (${SITE.atc}), which introduces African importers who need long-tenor letters of credit to trade finance partners. Shortlist acts as an introducer only.
+- Published government fees (checked December 2026, indicative): ADGM foundation USD 1,000 to set up and USD 500 a year; ADGM SPV USD 1,900 and USD 1,400 a year; ADGM Restricted Scope Company status USD 3,100 extra; DIFC Courts Full Will AED 10,000 single or AED 15,000 mirror, including the probate order; ADGM Courts non-Muslim will notarisation AED 950 + USD 100. Shortlist's own fee is agreed case by case in writing. Details: ${base}/structuring/difc-adgm/
 - Contact: ${SITE.phone} (WhatsApp or call), ${SITE.email}. Replies the same working day.
 - Website: ${base}/
 

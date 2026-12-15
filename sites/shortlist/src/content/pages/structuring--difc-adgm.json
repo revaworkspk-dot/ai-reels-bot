@@ -2,7 +2,7 @@
  "path": "structuring/difc-adgm",
  "title": "DIFC and ADGM structures",
  "seo_title": "DIFC and ADGM foundations, SPVs and trusts",
- "description": "DIFC and ADGM foundations, prescribed companies, SPVs and trust arrangements for holding assets and planning succession in the UAE, set up and kept in order.",
+ "description": "DIFC and ADGM foundations, prescribed companies, SPVs and trust arrangements, with the authorities' published fees: ADGM foundation USD 1,000 to set up and USD 500 a year, SPV USD 1,900.",
  "blocks": [
   {
    "type": "hero",
@@ -58,6 +58,10 @@
      "href": "/compliance/governance/"
     }
    ]
+  },
+  {
+   "type": "prose",
+   "html": "<p class=\"eyebrow\">Government fees</p>\n<h2>What the authorities charge.</h2>\n<p>These are the fees the registries and courts publish. Registered agent, office, drafting and legal costs are separate.</p>\n<table>\n<thead><tr><th>Item</th><th>Authority</th><th>To set up</th><th>Each year</th></tr></thead>\n<tbody>\n<tr><td>Foundation</td><td>ADGM Registration Authority</td><td>USD 1,000</td><td>USD 500</td></tr>\n<tr><td>Special purpose vehicle (SPV)</td><td>ADGM Registration Authority</td><td>USD 1,900</td><td>USD 1,400</td></tr>\n<tr><td>Restricted Scope Company status</td><td>ADGM Registration Authority</td><td>USD 3,100 extra</td><td>&ndash;</td></tr>\n<tr><td>Full Will, single / mirror</td><td>DIFC Courts</td><td>AED 10,000 / AED 15,000, including the later probate order</td><td>&ndash;</td></tr>\n<tr><td>Non-Muslim will notarisation</td><td>ADGM Courts</td><td>AED 950 + USD 100</td><td>&ndash;</td></tr>\n<tr><td>DIFC foundation or prescribed company</td><td>DIFC Registrar of Companies</td><td colspan=\"2\">Confirmed in your quote from the Registrar's current fee table</td></tr>\n</tbody>\n</table>\n<p class=\"note\">Indicative, based on the authorities' published fees as checked in December 2026 (ADGM Registration Authority overview of fees, January 2025; ADGM Courts notary fees, May 2023; DIFC Courts Wills Service). Government fees change from time to time, so we confirm each one against the current tariff before we start, and your quote lists every fee separately.</p>\n<p><b>Our own fee</b> is agreed case by case, in writing, before any work starts: boutique fees for the work your structure actually needs.</p>\n<p class=\"note\">Sources: <a href=\"https://assets.adgm.com/download/assets/ADGM-Schedule-of-Fees.pdf/6c5c6ff4b0a911ef9bb96218d165befe\">ADGM Registration Authority, overview of fees</a> &middot; <a href=\"https://assets.adgm.com/download/assets/ADGM-Courts-Notary-Public-Fees-12-May-2023.pdf/aa19fba2b09c11ef81a9b61d8e723263\">ADGM Courts, notary public fees</a> &middot; <a href=\"https://www.difccourts.ae/services/wills-service/full-will/\">DIFC Courts, Full Will</a></p>"
   },
   {
    "type": "steps",
