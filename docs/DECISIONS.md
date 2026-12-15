@@ -1297,3 +1297,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     (linkedin.com/company/shortlist-consultancy-fze) and Instagram (instagram.com/shortlist.consultancy, confirmed as
     the Page's linked account by the social-brand check) in `SITE.social` -> Organization `sameAs`, footer links,
     llms.txt; Facebook (facebook.com/shortlist.consultancyuae, the username the owner set on 15 Dec, confirmed against the Page by the social-brand check). YouTube later.
+229. **IndexNow and a listing pack** (main chat, 15 Dec 2026): the IndexNow key file is in `sites/shortlist/public/`
+    (`<key>.txt`, also `/indexnow.txt`); `shortlist-site-live.yml` runs `scripts/indexnow.py` after every live publish
+    and submits every sitemap URL to IndexNow (Bing, Yandex and others; Google does not use IndexNow). New articles
+    publish through the same workflow, so they are submitted too. Copy-paste texts and links for LinkedIn, Dubai
+    Chamber, Clutch and GoodFirms in `docs/channels/shortlist-listings.md` (facts only; the owner fills founded year,
+    team size and rates).

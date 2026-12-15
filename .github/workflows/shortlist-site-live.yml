@@ -35,3 +35,6 @@ jobs:
           set -o pipefail
           npx --yes wrangler@4.169.0 pages deploy . --project-name shortlistwebsite --branch main --commit-dirty=true 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
           echo "Live: https://shortlist.ae" >> "$GITHUB_STEP_SUMMARY"
+      - name: Tell IndexNow search engines (Bing and others) about every page
+        continue-on-error: true
+        run: python3 scripts/indexnow.py https://shortlist.ae "$(ls sites/shortlist/public/*.txt | grep -E '/[0-9a-f]{32}\.txt$' | head -1)"
