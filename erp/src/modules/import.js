@@ -159,7 +159,7 @@ export function plan(kit, { kind, text, mapping, entity, options = {}, label }) 
   const guessed = guessMapping(kind, csv.headers), map = checkMapping(kit, kind, csv.headers, mapping && Object.keys(mapping).length ? { ...guessed, ...mapping } : guessed);
   const col = (cells, t) => { const n = csv.headers.findIndex((h) => map[h] === t); return n < 0 ? "" : String(cells[n] ?? "").trim(); };
   const cols = (cells, t) => csv.headers.map((h, n) => (map[h] === t ? [h, String(cells[n] ?? "")] : null)).filter(Boolean);
-  const clients = clientsOf(kit, entity), seen = new Map(), addCompanies = !!options.add_missing_companies, newCompanies = new Map();
+  const clients = clientsOf(kit, entity), seen = new Map(), shares = new Map(), addCompanies = !!options.add_missing_companies, newCompanies = new Map();
   const company = (cells, r) => { // the client a person, login or record belongs to: by id from an earlier file, else by name
     const ref = col(cells, "company_ref"), name = col(cells, "company");
     if (ref) { const hit = refOf(kit, entity, ref, ["clients"]); if (hit) return { id: hit.record_id, name: hit.title }; if (!name) { r.problems.push("company id not found: import the clients file first"); return undefined; } }
@@ -199,6 +199,16 @@ export function plan(kit, { kind, text, mapping, entity, options = {}, label }) 
       else if (hits.length === 1) { r.status = "match"; r.match = { type: "person", id: hits[0].id, name: hits[0].name }; }
       const dupKey = ["passport_no", "emirates_id"].map((k) => key(f[k])).find(Boolean) || `N${norm(f.name)}|${norm(r.company?.name)}`;
       if (seen.has(dupKey)) { r.status = "duplicate"; r.notes.push(`same as row ${seen.get(dupKey)}`); } else seen.set(dupKey, r.n);
+      if (r.share != null && r.company && r.status !== "duplicate") { // a company's shares never pass 100%: the person is still linked, the share is left for the owner to set
+        const ck = r.company.id ? `c${r.company.id}` : `n${norm(r.company.name)}`;
+        const linked = r.match && r.company.id && kit.sql.all("SELECT 1 FROM client_people WHERE client_id = ? AND individual_id = ?", r.company.id, r.match.id).length;
+        if (!linked) {
+          if (!shares.has(ck)) shares.set(ck, r.company.id ? kit.sql.all("SELECT COALESCE(SUM(share_pct), 0) AS s FROM client_people WHERE client_id = ?", r.company.id)[0].s : 0);
+          const total = Math.round((shares.get(ck) + r.share) * 100) / 100;
+          if (total > 100) { r.notes.push(`share ${r.share}% left out: ${r.company.name}'s shares would add up to ${total}%, set it on the company`); r.shareNote = `Share in the imported file: ${r.share}% (left out: the company's shares would have passed 100%)`; r.share = null; }
+          else shares.set(ck, total);
+        }
+      }
     } else if (kind === "logins") {
       const co = company(cells, r);
       const providerRef = col(cells, "provider_ref"), provRef = providerRef ? refOf(kit, entity, providerRef) : null;
@@ -303,7 +313,7 @@ export function commit(kit, input, backup) {
         if (r.match) { pid = r.match.id; c.filled_fields += fill(kit, imp, "individuals", kit.sql.all("SELECT * FROM individuals WHERE id = ?", pid)[0], { ...f, notes: withExtra(notes, r.extra) }); c.matched++; }
         else { pid = kit.create("individuals", { entity, ...f, notes: withExtra(notes, r.extra) }).id; track(kit, imp, "individuals", pid); c.created++; }
         if (cid && !kit.sql.all("SELECT 1 FROM client_people WHERE client_id = ? AND individual_id = ?", cid, pid).length) {
-          const link = kit.create("client-people", { client_id: cid, individual_id: pid, roles: [r.role || "other"], ...(r.share != null ? { share_pct: r.share } : {}) });
+          const link = kit.create("client-people", { client_id: cid, individual_id: pid, roles: [r.role || "other"], ...(r.share != null ? { share_pct: r.share } : {}), ...(r.shareNote ? { notes: r.shareNote } : {}) });
           track(kit, imp, "client-people", link.id); c.linked++;
         }
         ref(kit, imp, "people", r.source_id, "individuals", pid, f.name);

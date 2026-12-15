@@ -164,3 +164,17 @@ test("the assistant cannot reach the import", async () => {
   assert.ok(!w.sql.all("SELECT 1 FROM imports").length);
   assert.ok(out);
 });
+
+test("people: shares that would pass 100% are left out with a note, and the person is still linked", () => {
+  const w = world();
+  commit(w, "clients", "id,name\nc-1,Sample Holding FZE");
+  const csv = "name,company_id,share\nSample Owner A,c-1,100\nSample Owner B,c-1,100";
+  const p = preview(w, "people", csv);
+  assert.deepEqual(p.rows.map((r) => r.status), ["new", "new"]); assert.match(p.rows[1].notes.join(" "), /left out/);
+  const r = commit(w, "people", csv);
+  assert.equal(r.failures.length, 0); assert.equal(r.import.counts.linked, 2);
+  const b = w.sql.all("SELECT share_pct, notes FROM client_people WHERE name = 'Sample Owner B'")[0];
+  assert.equal(b.share_pct, null); assert.match(b.notes, /100%/);
+  const again = commit(w, "people", "name,company_id,share\nSample Owner A,c-1,100\nSample Owner C,c-1,100");
+  assert.equal(again.failures.length, 0); assert.equal(again.import.counts.linked, 1, "the one already linked is not counted again");
+});
