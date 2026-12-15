@@ -733,7 +733,8 @@
    "run": "48722008404",
    "used_in": [
     "48722008404",
-    "49488791592"
+    "49488791592",
+    "49510089391"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Beach_@_Jumeirah_Beach_Residence_@_Dubai_Marina_(15664871700).jpg"
@@ -752,7 +753,8 @@
     "48786063290",
     "48799537222",
     "49488791592",
-    "49510109035"
+    "49510109035",
+    "49510089391"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
@@ -2494,6 +2496,92 @@
    "used_in": [
     "49510109035"
    ]
+  },
+  {
+   "id": "7b3bb159aaa9",
+   "kind": "image",
+   "path": "library/shared/image/7b3bb159aaa9.png",
+   "text": "Wide aerial shot of the Dubai Marina coastline on a clear morning, seen from out over the sea at the height of a low-flying aircraft. A dense cluster of tall, slim glass and concrete residential towers, some twisted and some with stepped crowns, stands along a curved sandy beach and a narrow man-made canal lined with moored white yachts. Pale turquoise water of the Arabian Gulf fills the foreground, with a few small boat wakes. Vertical frame, the towers in the upper half under an open pale blue sky, calm open water in the lower third for the headline. Bright early daylight with a soft coastal haze, 35mm lens feel, deep focus, true-to-life restrained colour. | for:  Airport to Marina: ten minutes. | shows: Aerial Dubai Marina skyline, yacht harbour, beach, turquoise sea",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510089391",
+   "used_in": [
+    "49510089391"
+   ]
+  },
+  {
+   "id": "35dda5afbefc",
+   "kind": "photo",
+   "path": "library/shared/photo/35dda5afbefc.jpg",
+   "text": "Dubai International Airport terminal exterior daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510089391",
+   "used_in": [
+    "49510089391"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Dubai_International_Airport_124150.jpg"
+  },
+  {
+   "id": "075e0f5649dc",
+   "kind": "image",
+   "path": "library/shared/image/075e0f5649dc.png",
+   "text": "Medium shot from directly behind one pilot alone in the cabin of a small electric air taxi. The pilot, seen only from the back, wears a dark flight suit and a plain white helmet and sits in the single front seat, both hands resting on two side-stick controls, facing a wide curved windscreen. Behind the pilot, four grey fabric passenger seats in two rows are plainly empty, their seat belts neatly buckled across the cushions. Through the glass, pale hazy sky and the distant Dubai coastline far below. Vertical frame, the pilot's back and helmet in the upper middle, the empty seats sharp in the lower half. Soft bright daylight filling the cabin, 35mm lens feel, true-to-life colour, the instrument screens dark and blank, every surface plain and unmarked. | for:  Only a pilot was on board. These were test flights. | shows: Lone helmeted pilot from behind, empty buckled seats, Dubai coastline b",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510089391",
+   "used_in": [
+    "49510089391"
+   ]
+  },
+  {
+   "id": "4a821b74ec8d",
+   "kind": "photo",
+   "path": "library/shared/photo/4a821b74ec8d.jpg",
+   "text": "Palm Jumeirah aerial view Dubai daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510089391",
+   "used_in": [
+    "49510089391"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Palm_Jumeirah_on_1_May_2007_Pict_1.jpg"
+  },
+  {
+   "id": "10870793a590",
+   "kind": "photo",
+   "path": "library/shared/photo/10870793a590.jpg",
+   "text": "Dubai Metro train on elevated track daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510089391",
+   "used_in": [
+    "49510089391"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/f/fe/5034_entering_World_Trade_Centre_Station,_Dubai_Metro_20240426.jpg"
+  },
+  {
+   "id": "aed772dbe3a6",
+   "kind": "photo",
+   "path": "library/shared/photo/aed772dbe3a6.jpg",
+   "text": "Dubai Metro train on elevated track daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49510089391",
+   "used_in": [
+    "49510089391"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Dubai_metro_green_line.jpg"
   }
  ],
  "banned": [
