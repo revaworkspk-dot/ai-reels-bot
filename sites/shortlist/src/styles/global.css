@@ -390,4 +390,6 @@ body:has(.hero.film) .site-head.solid { background: rgb(255 255 255 / .97); bord
 .prose .photo.badge img { max-height: none; object-fit: contain; background: #fff; }
 .prose .photo.badge figcaption { display: none; }
 .prose h2 { clear: both; }
-.foot-social { display: flex; gap: 14px; flex-wrap: wrap; }
+.foot-social { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.site-foot .foot-contact .foot-social a { display: inline-flex; color: #fff; line-height: 0; transition: color .2s; }
+.site-foot .foot-contact .foot-social a:hover, .site-foot .foot-contact .foot-social a:focus-visible { color: var(--red); text-decoration: none; }

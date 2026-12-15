@@ -9,6 +9,14 @@ const path = Astro.url.pathname;
 // Search titles stay within ~60 characters: the "| Shortlist" suffix is dropped when it would push past that.
 const full = title ? (`${title} | ${SITE.name}`.length <= 60 ? `${title} | ${SITE.name}` : title) : `${SITE.name} | UAE business setup, structuring and succession`;
 const site = Astro.site.href.replace(/\/$/, "");
+// Footer profile links: small brand marks drawn inline (no outside files), coloured by the footer's text colour.
+const socialName = (u) => (u.includes("linkedin") ? "LinkedIn" : u.includes("instagram") ? "Instagram" : u.includes("facebook") ? "Facebook" : u.includes("youtube") ? "YouTube" : "Profile");
+const ICONS = {
+  LinkedIn: '<rect x="2" y="2" width="20" height="20" rx="3" fill="currentColor"/><rect x="5.6" y="9.6" width="2.8" height="8.4" fill="#121212"/><circle cx="7" cy="6.6" r="1.65" fill="#121212"/><path d="M10.6 9.6h2.7v1.2c.5-.8 1.5-1.4 2.8-1.4 2.3 0 3.3 1.4 3.3 3.9V18h-2.8v-4.2c0-1.2-.4-1.9-1.4-1.9-1.1 0-1.8.8-1.8 2V18h-2.8z" fill="#121212"/>',
+  Instagram: '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/>',
+  Facebook: '<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M13.2 22v-7.4h2.5l.4-2.9h-2.9V9.9c0-.8.3-1.4 1.4-1.4h1.6V5.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2H7.5v2.9h2.6V22z" fill="#121212"/>',
+  YouTube: '<rect x="1.5" y="5" width="21" height="14" rx="4" fill="currentColor"/><path d="M10 9v6l5.2-3z" fill="#121212"/>',
+};
 const pageUrl = new URL(path, Astro.site).href;
 // One graph per page: the firm, the website, this page and its breadcrumb (structured data for search and AI answers).
 const org = {
@@ -46,12 +54,12 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
     <title>{full}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(path, Astro.site)} />
-    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="icon" href="/brand/favicon-16.png" type="image/png" sizes="16x16" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" sizes="180x180" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" href="/brand/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="icon" href="/brand/favicon-32.png?v=2" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/brand/favicon-16.png?v=2" type="image/png" sizes="16x16" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png?v=2" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest?v=2" />
     {preload && <link rel="preload" href={preload} as="image" fetchpriority="high" />}
     <link rel="preload" href="/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -117,7 +125,12 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
             <ul>
               <li><a href={SITE.whatsapp}>{SITE.phone}<small>WhatsApp or call</small></a></li>
               <li><a href="mailto:enquiries@shortlist.ae">enquiries@shortlist.ae<small>Email</small></a></li>
-              {SITE.social.length > 0 && <li class="foot-social">{SITE.social.map((u) => <a href={u} rel="me noopener">{u.includes("linkedin") ? "LinkedIn" : u.includes("instagram") ? "Instagram" : u.includes("facebook") ? "Facebook" : u.includes("youtube") ? "YouTube" : "Profile"}</a>)}</li>}
+              {SITE.social.length > 0 && (
+                <li class="foot-social">{SITE.social.map((u) => { const n = socialName(u); return (
+                  <a href={u} target="_blank" rel="me noopener noreferrer" aria-label={`Shortlist on ${n} (opens in a new tab)`} title={n}>
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" set:html={ICONS[n] || ""} />
+                  </a>); })}</li>
+              )}
               <li><span>{SITE.address.short}<small>{SITE.address.unit}. Meetings by appointment</small></span></li>
             </ul>
           </div>
