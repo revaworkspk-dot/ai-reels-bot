@@ -1296,4 +1296,4 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 228. **Shortlist's public profiles on the site** (owner via the main chat, 15 Dec 2026): LinkedIn company page
     (linkedin.com/company/shortlist-consultancy-fze) and Instagram (instagram.com/shortlist.consultancy, confirmed as
     the Page's linked account by the social-brand check) in `SITE.social` -> Organization `sameAs`, footer links,
-    llms.txt. Facebook joins when the Page has a username (it has none yet); YouTube later.
+    llms.txt; Facebook (facebook.com/shortlist.consultancyuae, the username the owner set on 15 Dec, confirmed against the Page by the social-brand check). YouTube later.

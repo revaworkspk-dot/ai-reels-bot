@@ -13,7 +13,8 @@ export const SITE = {
   social: [
     "https://www.linkedin.com/company/shortlist-consultancy-fze/",
     "https://www.instagram.com/shortlist.consultancy/",
-  ],  // Facebook joins once the Page has a username (owner, 15 Dec)
+    "https://www.facebook.com/shortlist.consultancyuae/",
+  ],  // YouTube joins later (owner, 15 Dec)
   // Office address shown on the site, in search engines and on Google Maps (owner, 15 Dec 2026). Use it identically everywhere.
   address: { street: "IH-00-01-03-OF-05, Level 3, Innovation One, Dubai International Financial Centre (DIFC)", locality: "Dubai", country: "AE", short: "Innovation One, DIFC, Dubai", unit: "Level 3, IH-00-01-03-OF-05" },
 };
