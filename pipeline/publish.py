@@ -60,6 +60,22 @@ def reel_meta(run: str) -> dict:
             "hashtags": script.get("hashtags", []), "location": script.get("location"), "pillar": script.get("pillar")}
 
 
+def _with_site_link(caption: str, cap: dict, meta: dict, platform: str) -> str:
+    """Adds the matching website page (caption.site_links, pipeline/site_links.py) just above the footer."""
+    from pipeline import site_links
+    cfg = cap.get("site_links") or {}
+    if not cfg:
+        return caption
+    text = " ".join(str(meta.get(k) or "") for k in ("title", "topic", "lesson")) + " " + caption
+    line = site_links.line(cfg, text, platform, meta.get("topic_id"))
+    if not line:
+        return caption
+    footer = cap.get("footer", "")
+    if footer and f"\n\n{footer}" in caption:
+        return caption.replace(f"\n\n{footer}", f"\n\n{line}\n\n{footer}", 1)
+    return f"{caption}\n\n{line}".strip()
+
+
 def caption_for(meta: dict, platform: str) -> str:
     """The caption for one platform. Channels with `caption.enquiry` in their profile get an enquiry-form line:
     a tracked link where captions are clickable (`link_platforms`), a "link in bio" line elsewhere. It sits just
@@ -67,6 +83,7 @@ def caption_for(meta: dict, platform: str) -> str:
     from urllib.parse import urlencode
     caption = meta.get("caption") or ""
     cap = PROFILE.get("caption") or {}
+    caption = _with_site_link(caption, cap, meta, platform)
     enq = cap.get("enquiry") or {}
     if not enq.get("url"):
         return caption

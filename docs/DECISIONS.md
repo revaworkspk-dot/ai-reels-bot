@@ -1243,3 +1243,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     decision 219 on the site, footer, contact page and structured data, and for Google Business Profile
     (IH-00-01-03-OF-05, Level 3, Innovation One, DIFC). Legal name stays Shortlist Consultancy FZE; no claim of DIFC
     registration. Maps verification needs a Shortlist sign there (steps in `docs/channels/shortlist-seo.md`).
+221. **Shortlist captions link to the matching website page** (owner, 15 Dec 2026): every reel caption (YouTube,
+    Instagram, Facebook) and Studio post gets "📖 Full guide: <page>" just above the footer
+    (`pipeline/site_links.py`, profile `caption.site_links`). The page is a guide written from that reel
+    (`reel: T-<n>` in its front matter) first, else the page whose phrases appear most in the title, lesson and
+    caption, else /guides/. Facebook and YouTube get a clickable link with utm tags (utm_campaign = T-<n>);
+    Instagram gets a short readable address, because its captions do not make links clickable. Channels without
+    the setting (AI) are unchanged. Roll back: remove `caption.site_links` from the profile.

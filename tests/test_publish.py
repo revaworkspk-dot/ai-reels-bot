@@ -102,3 +102,12 @@ def test_cancel_removes_queued_posts(world, monkeypatch):
     assert pub.main() == 0 and saved[-1] == [{"run": "2", "slot": list(pub.SLOTS)[0]}]
     monkeypatch.setattr(sys, "argv", ["x", "--cancel", "all"])
     assert pub.main() == 0 and saved[-1] == [] and "2 queued" in posts[-1]["content"]
+
+
+def test_site_link_above_footer(monkeypatch):
+    meta = {"caption": "Register for corporate tax in 3 months\n\n📱 Call us\n\n#tag", "topic_id": 5, "title": "Corporate tax registration"}
+    monkeypatch.setattr(pub, "PROFILE", {"caption": {"footer": "📱 Call us", "site_links": {
+        "base": "https://s.example", "default": "/guides/", "line": "Guide: {link}", "link_platforms": ["facebook"],
+        "pages": [{"path": "/guides/ct/", "words": ["corporate tax"]}]}}})
+    assert pub.caption_for(meta, "instagram") == "Register for corporate tax in 3 months\n\nGuide: s.example/guides/ct/\n\n📱 Call us\n\n#tag"
+    assert "Guide: https://s.example/guides/ct/?utm_source=facebook&utm_medium=social&utm_campaign=T-5" in pub.caption_for(meta, "facebook")

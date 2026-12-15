@@ -120,6 +120,34 @@
       "🏢 Shortlist Consultancy, Dubai: shortlist.ae"
     ],
     "footer": "📱 WhatsApp / call: +971 50 566 3645",
+    "site_links": {
+      "notes": "Added by code (pipeline/site_links.py) to reel captions (publish.py) and Studio posts (social_post.py), just above the footer: a guide written from the reel (reel: T-<n>) first, else the page whose phrases appear most in the title, lesson and caption, else default. Facebook and YouTube get a clickable link with utm tags; Instagram gets a short readable address.",
+      "base": "https://shortlist.ae",
+      "default": "/guides/",
+      "guides_dir": "sites/shortlist/src/content/guides",
+      "line": "📖 Full guide: {link}",
+      "link_platforms": ["facebook", "youtube"],
+      "pages": [
+        {"path": "/guides/uae-corporate-tax-registration/", "words": ["corporate tax registration", "register for corporate tax", "emaratax", "tax registration", "AED 10,000 penalty", "small business relief", "registration deadline", "corporate tax", "company tax"]},
+        {"path": "/guides/corporate-tax-records/", "words": ["records", "bookkeeping", "audit", "transfer pricing", "financial statements"]},
+        {"path": "/compliance/tax-regulatory/", "words": ["vat", "goaml", "aml", "economic substance", "substance", "ubo", "ultimate beneficial owner", "fta", "e-invoicing", "einvoicing", "excise"]},
+        {"path": "/guides/difc-wills-steps-documents/", "words": ["difc will", "difc wills", "difc courts wills", "guardianship", "mirror will", "probate"]},
+        {"path": "/guides/difc-vs-adgm-wills/", "words": ["adgm will", "adgm wills", "difc or adgm will", "non-muslim will"]},
+        {"path": "/guides/will-or-foundation-succession/", "words": ["will or foundation", "succession", "inheritance", "sharia", "estate planning", "heirs", "frozen accounts"]},
+        {"path": "/structuring/difc-adgm/", "words": ["foundation", "foundations", "prescribed company", "spv", "special purpose vehicle", "trust", "trusts", "holding company", "difc", "adgm", "family office", "restricted scope"]},
+        {"path": "/wills-succession/family-governance/", "words": ["family business", "family charter", "family governance", "next generation"]},
+        {"path": "/guides/uae-golden-visa-founders-investors/", "words": ["golden visa", "10-year visa", "ten-year visa", "long-term residence", "residency", "investor visa", "visa", "property owner visa", "residence visa"]},
+        {"path": "/guides/mainland-or-free-zone/", "words": ["mainland or free zone", "mainland company", "foreign ownership", "100% ownership", "ded", "department of economy"]},
+        {"path": "/guides/free-zone-company-mainland-trade/", "words": ["sell to the mainland", "trade on the mainland", "mainland customers", "distributor", "mainland branch", "resolution no. 11"]},
+        {"path": "/guides/uae-free-zone-company-cost/", "words": ["free zone cost", "setup cost", "set up cost", "licence fee", "license fee", "cheapest free zone", "flexi desk", "flexi-desk", "package price"]},
+        {"path": "/guides/uae-business-bank-account-documents/", "words": ["bank account", "bank accounts", "account opening", "kyc", "de-risking", "debanked", "source of funds"]},
+        {"path": "/setup/free-zone/", "words": ["free zone", "free-zone", "freezone", "rakez", "ifza", "spc", "meydan", "saif zone", "dmcc", "jafza"]},
+        {"path": "/setup/offshore/", "words": ["offshore"]},
+        {"path": "/setup/", "words": ["licence", "license", "trade licence", "business setup", "company setup", "set up a company", "trakheesi", "brokerage"]},
+        {"path": "/structuring/venture-readiness/", "words": ["investor", "fundraising", "raise capital", "venture capital", "due diligence", "term sheet"]},
+        {"path": "/guides/review-your-structure/", "words": ["restructure", "restructuring", "review your structure", "shareholder agreement"]}
+      ]
+    },
     "enquiry": {
       "notes": "Added at publish time by pipeline/publish.py (caption_for), just above the footer. link_platforms get the form link tagged with utm_source, reel_id (T-<topic number>) and pillar; other platforms get bio_line. The Instagram bio link is https://form.jotform.com/263401134378049?utm_source=instagram",
       "url": "https://form.jotform.com/263401134378049",

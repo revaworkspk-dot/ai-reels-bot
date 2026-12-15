@@ -77,7 +77,7 @@ Executive Council Resolution No. 11 of 2025. Facts checked 15 Dec: DIFC wills ag
 5. DIFC wills: steps, documents and what happens after registration
 6. Opening a UAE business bank account: the documents banks ask for
 
-Reels and posts link back: each Shortlist caption links to the matching guide or service page (`utm_source` kept).
+Reels and posts link back (**built 15 Dec**, decision 221): each Shortlist caption and Studio post gets "📖 Full guide: <page>" above the footer, chosen by `pipeline/site_links.py` from the profile's `caption.site_links` phrase list. Add phrases there when a new guide or page goes live; `tests/test_site_links.py` checks every listed page exists.
 
 ## Reels become articles (owner's idea, plan only)
 

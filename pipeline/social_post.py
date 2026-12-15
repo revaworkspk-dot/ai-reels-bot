@@ -31,7 +31,7 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from pipeline import desk, profile  # noqa: E402
+from pipeline import desk, profile, site_links  # noqa: E402
 
 G = f"https://graph.facebook.com/{os.environ.get('META_GRAPH_VERSION', 'v23.0')}"
 WORK = ROOT / "work" / "social"
@@ -342,6 +342,13 @@ def rehost(s, pid: int, images: list[str], channel: str, run: str, cache: dict) 
     return cache[pid]
 
 
+def with_site_link(prof: dict, text: str, platform: str) -> str:
+    """Adds the matching website page (caption.site_links in the profile, pipeline/site_links.py) to a post."""
+    cfg = (prof.get("caption") or {}).get("site_links") or {}
+    extra = site_links.line(cfg, text, platform) if cfg and text else ""
+    return f"{text}\n\n{extra}" if extra else text
+
+
 def main() -> int:
     prof = profile.load()
     channel = prof.get("id") or os.environ.get("CHANNEL") or ""
@@ -378,10 +385,11 @@ def main() -> int:
         pid, platform = p["post_id"], p["platform"]
         try:
             images = rehost(s, pid, p.get("images") or [], channel, run, cache) if p.get("images") else []
+            text = with_site_link(prof, p.get("text") or "", platform)
             if platform == "instagram":
-                res = post_instagram(meta, ig, ptoken, p.get("text") or "", images)
+                res = post_instagram(meta, ig, ptoken, text, images)
             elif platform == "facebook":
-                res = post_facebook(meta, page, ptoken, p.get("text") or "", images, p.get("link"))
+                res = post_facebook(meta, page, ptoken, text, images, p.get("link"))
             else:
                 raise RuntimeError(f"{platform} is posted by hand")
             ask("posted", post_id=pid, platform=platform, url=res.get("url"), id=str(res.get("id") or ""))
