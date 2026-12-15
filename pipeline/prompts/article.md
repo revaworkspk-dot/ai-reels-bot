@@ -22,6 +22,11 @@ citable answer to the question the reel answers.
 - A table where it genuinely helps (deadlines, fees, a comparison). Markdown tables only.
 - At most one `>` pull quote: the single line worth remembering.
 - End with a short "How to ..." numbered checklist the reader can act on.
+- Link 2-4 pages of the site from SITE PAGES with normal Markdown links, using the exact paths given, where they
+  genuinely help the reader (a fee table, a service, a related guide).
+- The site wants to be the reference for DIFC and ADGM. Where the subject touches DIFC or ADGM, or a DIFC or ADGM
+  structure (foundation, prescribed company, SPV, wills, courts) is a real option for the reader, say so plainly and
+  link `/structuring/difc-adgm/` or the matching guide. Never force DIFC or ADGM into a subject where it does not belong.
 - Do not add a "Sources" heading or a disclaimer: the site adds both.
 - `faqs`: 3-5 real questions people ask, each answered in 1-3 sentences that stand alone.
 - `takeaways`: 3-4 one-line points. `lesson`: the one sentence the reel teaches.

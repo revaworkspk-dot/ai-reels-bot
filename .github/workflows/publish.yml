@@ -71,10 +71,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run_id }}
         run: |
-          on=$(python3 -c "import json;print(bool((json.load(open('channels/$CHANNEL/profile.json')).get('article') or {}).get('enabled')))")
-          [ "$on" = "True" ] || exit 0
+          mode=$(python3 -c "import json;a=json.load(open('channels/$CHANNEL/profile.json')).get('article') or {};print(('auto' if a.get('auto_publish') else 'draft') if a.get('enabled') else '')")
+          [ -n "$mode" ] || exit 0
           if curl -fsI "https://media.reva-works.com/$R2_REELS/$RUN/article/article.json" >/dev/null 2>&1; then echo "article already drafted"; exit 0; fi
-          gh workflow run article.yml -R "$GITHUB_REPOSITORY" --ref main -f channel="$CHANNEL" -f run_id="$RUN" -f mode=draft
+          gh workflow run article.yml -R "$GITHUB_REPOSITORY" --ref main -f channel="$CHANNEL" -f run_id="$RUN" -f mode="$mode"
       - name: Tell Discord if the job itself broke (platform failures are already posted with ❌)
         if: failure() && hashFiles('publish-out/reported') == ''
         run: |

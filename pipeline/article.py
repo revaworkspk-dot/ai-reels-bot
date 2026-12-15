@@ -204,7 +204,25 @@ def render_md(a: dict, topic_id, pics: list[dict], img_base: str, today: str) ->
 
 
 # ---------------------------------------------------------------- draft
-def task_text(script: dict, cands: list[dict], feedback: str, previous: dict | None, existing: list[str]) -> str:
+def site_pages(site: Path) -> list[str]:
+    """'path - title' for every page and guide of the site, so the article can link to them."""
+    out = []
+    for f in sorted((site / "src" / "content" / "pages").glob("*.json")):
+        try:
+            d = json.loads(f.read_text())
+        except ValueError:
+            continue
+        if d.get("path") in ("privacy-policy", "terms-of-use", "data-deletion"):
+            continue
+        out.append(f"/{d['path']}/ - {d.get('seo_title') or d.get('title', '')}")
+    for f in sorted((site / "src" / "content" / "guides").glob("*.md")):
+        m = re.search(r'^title:\s*"?(.+?)"?\s*$', f.read_text(), re.M)
+        out.append(f"/guides/{f.stem}/ - {m.group(1) if m else f.stem}")
+    return out
+
+
+def task_text(script: dict, cands: list[dict], feedback: str, previous: dict | None, existing: list[str],
+              pages: list[str] | None = None) -> str:
     pics = "\n".join(f"- {c['id']} ({c['kind']}{', ' + c['name'] if c['name'] else ''}): file {c['file']}"
                      f"{'; credit: ' + c['credit'] if c['credit'] else ''}; said on screen: \"{c['said']}\"" for c in cands) or "- none"
     src = "\n".join(f"- {s.get('title', '')}: {s.get('url', '')}" for s in script.get("sources") or [])
@@ -216,6 +234,7 @@ def task_text(script: dict, cands: list[dict], feedback: str, previous: dict | N
         f"SOURCES THE SCRIPT WAS CHECKED AGAINST:\n{src or '- none listed'}",
         f"PICTURES YOU MAY USE (open each file before choosing):\n{pics}",
         "SLUGS ALREADY ON THE SITE (do not reuse one): " + ", ".join(existing),
+        "SITE PAGES YOU MAY LINK TO:\n" + "\n".join(f"- {x}" for x in (pages or [])),
     ]
     if previous:
         parts.append("YOUR PREVIOUS DRAFT (keep what works, change what the owner asks):\n" + json.dumps(
@@ -238,7 +257,8 @@ def draft(run: str, gen: Path, script_file: Path, feedback: str = "", previous: 
     system = profile.system_prompt("article", p)
     if (Path(p["dir"]) / "persona.md").exists():
         system += "\n\n" + (Path(p["dir"]) / "persona.md").read_text()
-    a = claude_cli.run_agent("article", task_text(script, cands, feedback, previous, existing), SCHEMA,
+    pages = site_pages(ROOT / c.get("site_dir", "")) if c.get("site_dir") else []
+    a = claude_cli.run_agent("article", task_text(script, cands, feedback, previous, existing, pages), SCHEMA,
                              tools="WebSearch,WebFetch,Read", timeout=1500, system=system, add_dirs=(str(gen),), max_turns=60)
     a["slug"] = slugify(a.get("slug") or a["title"])
     if a["slug"] in existing and not (previous and previous.get("slug") == a["slug"]):
@@ -246,8 +266,22 @@ def draft(run: str, gen: Path, script_file: Path, feedback: str = "", previous: 
     return finish(a, cands, script, run)
 
 
+def fix_links(body: str, known: set[str], slug: str) -> str:
+    """Internal links must point to a page of the site (or this article); others become plain text."""
+    def one(m):
+        path = m.group(2).split("#")[0]
+        if not path.startswith("/") or path in known or path == f"/guides/{slug}/":
+            return m.group(0)
+        return m.group(1)
+    return re.sub(r"\[([^\]]+)\]\((/[^)\s]*)\)", one, body)
+
+
 def finish(a: dict, cands: list[dict], script: dict, run: str) -> dict:
     """Turn the chosen pictures into named WebP files and write the page."""
+    c = cfg()
+    if c.get("site_dir"):
+        known = {x.split(" - ")[0] for x in site_pages(ROOT / c["site_dir"])} | {"/", "/guides/", "/contact/", "/setup/", "/find-your-structure/"}
+        a = {**a, "body": fix_links(a["body"], known, a["slug"])}
     by_id = {x["id"]: x for x in cands}
     pics, used, n_ai, lead = [], set(), 0, False
     for pic in a.get("pictures") or []:
@@ -292,9 +326,18 @@ def apply(art: dict, img_dir: Path) -> list[str]:
     c = cfg(p)
     site = ROOT / c["site_dir"]
     slug = art["slug"]
-    page = site / "src" / "content" / "guides" / f"{slug}.md"
+    guides = site / "src" / "content" / "guides"
+    changed = []
+    if art.get("topic_id"):  # the same reel made into an article again: the new version replaces the old page
+        for old in guides.glob("*.md"):
+            if old.stem != slug and re.search(rf'^reel:\s*"?T-{art["topic_id"]}"?\s*$', old.read_text(), re.M):
+                old.unlink()
+                changed.append(str(old.relative_to(ROOT)))
+                for f in sorted((site / "public" / "guides" / old.stem).glob("*")):
+                    f.unlink()
+    page = guides / f"{slug}.md"
     page.write_text(art["markdown"])
-    changed = [str(page.relative_to(ROOT))]
+    changed.append(str(page.relative_to(ROOT)))
     for name in art.get("images") or []:
         dst = site / "public" / "guides" / slug / name
         dst.parent.mkdir(parents=True, exist_ok=True)

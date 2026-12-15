@@ -127,3 +127,22 @@ def test_reel_saves_full_commons_credit(tmp_path, monkeypatch):
     assert note["credit"] == "Ali Khan · CC BY-SA 4.0 · Wikimedia Commons" and note["page"].endswith("File:Marina.jpg")
     R.credit_note(pic, "https://openverse.example/p.jpg", "Sam · CC BY 4.0")  # already credited: no lookup
     assert json.loads((tmp_path / "beat2.jpg.credit.json").read_text())["credit"] == "Sam · CC BY 4.0" and len(asked) == 1
+
+
+def test_same_reel_again_replaces_the_old_page(tmp_path, monkeypatch):
+    site = tmp_path / "site"
+    (site / "src/content/guides").mkdir(parents=True)
+    (site / "public/guides/old-slug").mkdir(parents=True)
+    (site / "src/content/guides/old-slug.md").write_text('---\ntitle: old\nreel: "T-5"\n---\nx')
+    (site / "public/guides/old-slug/a.webp").write_bytes(b"x")
+    (site / "src/content/guides/other.md").write_text('---\ntitle: other\nreel: "T-50"\n---\nx')
+    monkeypatch.setattr(A, "ROOT", tmp_path)
+    monkeypatch.setattr(A.profile, "load", lambda *a, **k: {"dir": str(tmp_path), "article": {"enabled": True, "site_dir": "site"}})
+    A.apply({"slug": "new-slug", "topic_id": 5, "markdown": "---\ntitle: new\n---\nbody", "images": []}, tmp_path)
+    names = sorted(f.name for f in (site / "src/content/guides").glob("*.md"))
+    assert names == ["new-slug.md", "other.md"] and not (site / "public/guides/old-slug/a.webp").exists()
+
+
+def test_internal_links_must_exist():
+    body = "See [fees](/structuring/difc-adgm/), [x](/nope/), [web](https://u.ae/) and [me](/guides/s/#a)."
+    assert A.fix_links(body, {"/structuring/difc-adgm/"}, "s") == "See [fees](/structuring/difc-adgm/), x, [web](https://u.ae/) and [me](/guides/s/#a)."

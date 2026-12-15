@@ -1,0 +1,125 @@
+name: Articles from all reels
+
+# One go (owner, 15 Dec 2026): every reel of the channel made so far becomes a website guide, published without review.
+# Drafts run three at a time (article.yml mode quiet), then one job puts them all into the site, builds it once and
+# publishes the preview and the live site. Reels whose run is older than 14 days have no pictures left: text only.
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel profile', required: false, default: 'shortlist'}
+      runs: {description: 'Reel run ids, comma separated (empty = every reel made so far)', required: false, default: ''}
+      skip_done: {description: 'Skip reels that already have a guide on the site', type: boolean, default: true}
+
+permissions:
+  contents: write
+  actions: write
+  id-token: write
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.l.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          RUNS: ${{ inputs.runs }}
+          SKIP: ${{ inputs.skip_done }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re, urllib.request
+          from pathlib import Path
+          ch = os.environ["CHANNEL"]
+          prof = json.loads(Path(f"channels/{ch}/profile.json").read_text())
+          state = "state" if prof.get("id") == "ai" else f"state/{ch}"
+          site = Path((prof.get("article") or {}).get("site_dir", "")) / "src/content/guides"
+          done = {m.group(1) for f in site.glob("*.md") for m in [re.search(r'^reel:\s*"?T-(\d+)', f.read_text(), re.M)] if m}
+          get = lambda u: json.loads(urllib.request.urlopen(u, timeout=30).read())
+          runs = [r.strip() for r in os.environ["RUNS"].split(",") if r.strip().isdigit()]
+          if not runs:
+              topics = get(f"https://media.reva-works.com/{state}/topics.json")
+              for t in (topics.get("topics") if isinstance(topics, dict) else topics):
+                  r = t.get("runs") or {}
+                  if not r.get("made") or (os.environ["SKIP"] == "true" and str(t.get("id")) in done):
+                      continue
+                  run = r.get("published")
+                  if not run:  # a storyboard: its latest version
+                      try:
+                          run = get(f"https://media.reva-works.com/{state}/boards/{r['made']}.json").get("latest")
+                      except Exception:
+                          run = None
+                  runs.append(str(run or r["made"]))
+          print("runs=" + json.dumps(sorted(set(runs))))
+          PY
+          cat "$GITHUB_OUTPUT"
+
+  draft:
+    needs: list
+    if: needs.list.outputs.runs != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        run: ${{ fromJSON(needs.list.outputs.runs) }}
+    uses: ./.github/workflows/article.yml
+    with:
+      channel: ${{ inputs.channel }}
+      run_id: ${{ matrix.run }}
+      mode: quiet
+    secrets: inherit
+
+  publish:
+    needs: [list, draft]
+    if: always() && needs.list.outputs.runs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CHANNEL: ${{ inputs.channel }}
+      GH_TOKEN: ${{ github.token }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install -r pipeline/requirements.txt "pillow>=10"
+      - name: Put every drafted article into the site
+        env:
+          RUNS: ${{ needs.list.outputs.runs }}
+        run: |
+          python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+          REELS=$(python3 pipeline/profile.py env | sed -n 's/^R2_REELS=//p')
+          : > slugs.txt
+          for run in $(echo "$RUNS" | python3 -c "import json,sys;print(' '.join(json.load(sys.stdin)))"); do
+            base="https://media.reva-works.com/$REELS/$run/article"
+            if curl -fsI "$base/article.json" >/dev/null; then
+              rm -rf work/article && python pipeline/article.py apply --run "$run" --base-url "$base" && cat work/article/slug.txt >> slugs.txt && echo >> slugs.txt
+            else echo "::warning::run $run: no article drafted"; fi
+          done
+          SITE=$(python3 -c "import json;print(json.load(open('channels/$CHANNEL/profile.json'))['article']['site_dir'])")
+          echo "SITE=$SITE" >> "$GITHUB_ENV"
+          cd "$SITE" && npm ci --no-audit --no-fund && npx astro build
+      - name: Commit, publish the preview and the live site
+        run: |
+          N=$(grep -c . slugs.txt || true)
+          [ "$N" -gt 0 ] || { echo "nothing to publish"; exit 0; }
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          git add "$SITE/src/content/guides" "$SITE/public/guides" "channels/$CHANNEL/profile.json"
+          git commit -qm "Articles from $N reels ($CHANNEL)"
+          for i in 1 2 3 4 5 6; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
+          A=$(python3 -c "import json;print(json.load(open('channels/$CHANNEL/profile.json'))['article'].get('preview_workflow',''))")
+          L=$(python3 -c "import json;a=json.load(open('channels/$CHANNEL/profile.json'))['article'];print(a.get('live_workflow',''), a.get('live_url',''))")
+          gh workflow run "$A" -R "$GITHUB_REPOSITORY" --ref main
+          gh workflow run "${L% *}" -R "$GITHUB_REPOSITORY" --ref main
+          LIVE="${L#* }"
+          python - <<PY
+          from pipeline import discord
+          slugs = [s for s in open("slugs.txt").read().split() if s]
+          discord.post(content=f"📰 **{len(slugs)} articles from reels published** (live in ~3 min):\n" + "\n".join(f"$LIVE/guides/{s}/" for s in slugs)[:1800])
+          PY

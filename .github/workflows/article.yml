@@ -2,14 +2,21 @@ name: Article from a reel
 
 # Reels become articles (decisions 218, 222). Started by publish.yml when a reel of a channel with "article" switched on
 # is published or booked (mode draft), and by the Discord buttons on the article card: ✅ Approve (approve),
-# ✏️ Change (change + feedback), 🌐 Go live (live). Nothing reaches the live site without 🌐 Go live.
+# ✏️ Change (change + feedback), 🌐 Go live (live). With "auto_publish" in the profile (owner, 15 Dec: no review), publish.yml
+# starts mode auto: draft, into the site and live in one go, then a notice. article-batch.yml calls mode quiet (draft only).
 on:
   workflow_dispatch:
     inputs:
       channel: {description: 'Channel profile', required: false, default: 'shortlist'}
       run_id: {description: 'The reel run id', required: true}
-      mode: {description: 'draft | change | approve | live', required: false, default: 'draft'}
+      mode: {description: 'draft | change | approve | live | auto | quiet', required: false, default: 'draft'}
       feedback: {description: 'change: what the owner wants different', required: false, default: ''}
+  workflow_call:
+    inputs:
+      channel: {type: string, required: false, default: 'shortlist'}
+      run_id: {type: string, required: true}
+      mode: {type: string, required: false, default: 'quiet'}
+      feedback: {type: string, required: false, default: ''}
 
 permissions:
   contents: write
@@ -17,7 +24,7 @@ permissions:
   id-token: write  # signs the card sent to the Desk (pipeline/desk.py)
 
 concurrency:
-  group: article-${{ inputs.channel }}  # one at a time per site: approvals commit to main
+  group: article-${{ inputs.channel }}-${{ inputs.run_id }}  # one at a time per reel; commits to main rebase and retry
   cancel-in-progress: false
 
 env:
@@ -41,7 +48,7 @@ jobs:
       - name: Check inputs and channel
         run: |
           [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
-          [[ "$MODE" =~ ^(draft|change|approve|live)$ ]] || { echo "bad mode"; exit 1; }
+          [[ "$MODE" =~ ^(draft|change|approve|live|auto|quiet)$ ]] || { echo "bad mode"; exit 1; }
           python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
           python3 - <<'PY' >> "$GITHUB_ENV"
           import json, os
@@ -61,14 +68,14 @@ jobs:
 
       # ---- draft / change: write the article from the reel and post the card
       - uses: actions/setup-node@v4
-        if: inputs.mode == 'draft' || inputs.mode == 'change' || inputs.mode == 'approve'
+        if: inputs.mode != 'live'
         with:
           node-version: 22
       - name: Install Claude Code
-        if: inputs.mode == 'draft' || inputs.mode == 'change'
+        if: inputs.mode == 'draft' || inputs.mode == 'change' || inputs.mode == 'quiet' || inputs.mode == 'auto'
         run: npm install -g @anthropic-ai/claude-code
       - name: The reel's script and pictures
-        if: inputs.mode == 'draft' || inputs.mode == 'change'
+        if: inputs.mode == 'draft' || inputs.mode == 'change' || inputs.mode == 'quiet' || inputs.mode == 'auto'
         run: |
           mkdir -p reel/work reel/render/public/gen
           if gh run download "$RUN" -n reel -D reel; then echo "pictures from the reel run"
@@ -78,7 +85,7 @@ jobs:
             for f in edl.json words.json; do curl -fsS "https://media.reva-works.com/$R2_REELS/$RUN/$f" -o "reel/render/public/gen/$f" || true; done
           fi
       - name: Write the article
-        if: inputs.mode == 'draft' || inputs.mode == 'change'
+        if: inputs.mode == 'draft' || inputs.mode == 'change' || inputs.mode == 'quiet' || inputs.mode == 'auto'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           FEEDBACK: ${{ inputs.feedback }}
@@ -87,7 +94,7 @@ jobs:
           python pipeline/article.py draft --run "$RUN" --gen reel/render/public/gen --script reel/work/script.json \
             --feedback "$FEEDBACK" --previous "$PREV"
       - name: Save the draft
-        if: inputs.mode == 'draft' || inputs.mode == 'change'
+        if: inputs.mode == 'draft' || inputs.mode == 'change' || inputs.mode == 'quiet' || inputs.mode == 'auto'
         run: |
           scripts/publish-to-r2.sh "$R2_REELS/$RUN/article" work/article/article.json work/article/*.md
           shopt -s nullglob; imgs=(work/article/img/*); [ ${#imgs[@]} -gt 0 ] && scripts/publish-to-r2.sh "$R2_REELS/$RUN/article/img" "${imgs[@]}" || true
@@ -97,24 +104,29 @@ jobs:
 
       # ---- approve: into the site, then the preview
       - name: Put the article into the site
-        if: inputs.mode == 'approve'
+        if: inputs.mode == 'approve' || inputs.mode == 'auto'
         run: |
           python pipeline/article.py apply --run "$RUN" --base-url "$ART_BASE"
           cd "$ART_SITE_DIR" && npm ci --no-audit --no-fund && npx astro build   # a page that does not build is never committed
-      - name: Commit and start the preview
-        if: inputs.mode == 'approve'
+      - name: Commit, start the preview (and in auto mode the live site)
+        if: inputs.mode == 'approve' || inputs.mode == 'auto'
         run: |
           SLUG=$(cat work/article/slug.txt)
           git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
           git add "$ART_SITE_DIR/src/content/guides" "$ART_SITE_DIR/public/guides" "channels/$CHANNEL/profile.json"
           git commit -qm "Article from reel run $RUN: /guides/$SLUG/ ($CHANNEL)"
-          for i in 1 2 3 4; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep 5; done
+          for i in 1 2 3 4 5 6; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
           gh workflow run "$ART_PREVIEW_WORKFLOW" -R "$GITHUB_REPOSITORY" --ref main
-          python - <<PY
+          if [ "$MODE" = "auto" ]; then
+            gh workflow run "$ART_LIVE_WORKFLOW" -R "$GITHUB_REPOSITORY" --ref main
+            python -c "from pipeline import discord; discord.post(content='📰 **Article published** (live in ~3 min): $ART_LIVE_URL/guides/$SLUG/')"
+          else
+            python - <<PY
           from pipeline import discord
           discord.post(content="🧪 **On the preview in ~3 min:** $ART_PREVIEW_URL/guides/$SLUG/\nTap 🌐 Go live to publish it on $ART_LIVE_URL (the whole site is published, with every change approved so far).",
                        buttons=[discord._btn("🌐 Go live", "artlive|$RUN", 3)])
           PY
+          fi
 
       # ---- live: publish the site
       - name: Publish the site live

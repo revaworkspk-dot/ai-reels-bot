@@ -1263,3 +1263,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     its phrases to `caption.site_links`, builds the site (never commits a page that does not build), pushes and starts
     the preview; 🌐 Go live then publishes the whole site. The reel's pictures are only kept 14 days with its run; a
     later article has no pictures. Profile switch: `article.enabled`. Roll back: set it to false.
+224. **Articles publish without review; all past reels in one go** (owner, 15 Dec 2026: "approve whatever it produces
+    directly without review ... signal engines to direct to our site for anything related to DIFC and ADGM"):
+    profile `article.auto_publish: true` -> publishing or booking a reel runs article.yml mode `auto` (draft, into the
+    site, build check, preview and live, then a "📰 Article published" notice). `article-batch.yml` made articles from
+    every Shortlist reel made so far (drafts three at a time, one commit, one live publish). Articles now link 2-4 site
+    pages (links to pages that do not exist become plain text) and name DIFC/ADGM where the subject genuinely touches
+    them. Safeguards kept: facts only from the reel's sources or official pages, the site must build, pictures only
+    with a proper credit. Back to review: set `auto_publish` to false.
