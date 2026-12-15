@@ -64,10 +64,13 @@ def fb_check() -> list[str]:
     out.append(f"- permissions on the key: {', '.join(sc) or '(none listed)'}")
     for need in ("pages_manage_posts", "pages_manage_metadata", "pages_read_engagement"):
         out.append(f"  - {need}: {'✅' if need in sc else '❌ missing'}")
-    pg = call("GET", page, tok, params={"fields": "name,picture.type(large){url},cover{source}"})
+    pg = call("GET", page, tok, params={"fields": "name,link,username,instagram_business_account{username},picture.type(large){url},cover{source}"})
     if "error" in pg:
         return out + [f"- ❌ page: {err(pg)}"]
     out.append(f"- page: **{pg.get('name')}** · cover set: {'yes' if pg.get('cover') else 'no'}")
+    out.append(f"- public address: {pg.get('link') or '?'} (username: {pg.get('username') or 'none'})")  # for the site's sameAs
+    ig = (pg.get("instagram_business_account") or {}).get("username")
+    out.append(f"- linked Instagram: {'https://www.instagram.com/' + ig + '/' if ig else 'none linked to the Page'}")
     out.append(f"- current picture: {((pg.get('picture') or {}).get('data') or {}).get('url', '?')}")
     if pg.get("cover"):
         out.append(f"- current cover: {pg['cover'].get('source', '?')}")
