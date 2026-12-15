@@ -93,3 +93,37 @@ def test_apply_writes_into_the_site_and_link_words(tmp_path, monkeypatch):
 def test_off_when_not_switched_on():
     assert A.cfg({"article": {"enabled": False}}) == {} and A.cfg({}) == {}
     assert A.cfg({"article": {"enabled": True, "site_dir": "s"}})["site_dir"] == "s"
+
+
+def test_credit_note_decides_and_bare_commons_is_refused(tmp_path):
+    gen = tmp_path / "gen"
+    gen.mkdir()
+    for n in ("a.jpg", "b.jpg"):
+        Image.new("RGB", (800, 600)).save(gen / n)
+    (gen / "a.jpg.credit.json").write_text(json.dumps({"img": "https://upload.wikimedia.org/x/A.jpg",
+        "credit": "Jane Roe · CC BY-SA 4.0 · Wikimedia Commons", "page": "https://commons.wikimedia.org/wiki/File:A.jpg"}))
+    edl = {"shots": [{"type": "photo", "src": "gen/a.jpg", "source": "Wikimedia Commons", "start": 0, "end": 1},
+                     {"type": "photo", "src": "gen/b.jpg", "source": "Wikimedia Commons", "start": 1, "end": 2}]}
+    c = A.candidates(edl, [], gen)
+    assert len(c) == 1 and c[0]["credit"].startswith("Jane Roe · CC BY-SA") and c[0]["page"].endswith("File:A.jpg")
+    fig = A.figure({**c[0], "alt": "A", "caption": "Cap", "size": [800, 600]}, "/x.webp")
+    assert '<span>Cap · <a href="https://commons.wikimedia.org/wiki/File:A.jpg" rel="noopener">Photo: Jane Roe · CC BY-SA 4.0 · Wikimedia Commons</a></span>' in fig
+
+
+def test_reel_saves_full_commons_credit(tmp_path, monkeypatch):
+    from pipeline import real_assets as R
+
+    class Resp:
+        def json(self):
+            return {"query": {"pages": {"1": {"imageinfo": [{"descriptionurl": "https://commons.wikimedia.org/wiki/File:Marina.jpg",
+                    "extmetadata": {"LicenseShortName": {"value": "CC BY-SA 4.0"}, "Artist": {"value": "<a href='x'>Ali Khan</a>"}}}]}}}}
+    asked = []
+    monkeypatch.setattr(R, "_get", lambda url, **k: asked.append(k["params"]["titles"]) or Resp())
+    pic = tmp_path / "beat2.jpg"
+    pic.write_bytes(b"x")
+    R.credit_note(pic, "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Marina.jpg/800px-Marina.jpg", "Wikimedia Commons")
+    note = json.loads((tmp_path / "beat2.jpg.credit.json").read_text())
+    assert asked == ["File:Marina.jpg"]
+    assert note["credit"] == "Ali Khan · CC BY-SA 4.0 · Wikimedia Commons" and note["page"].endswith("File:Marina.jpg")
+    R.credit_note(pic, "https://openverse.example/p.jpg", "Sam · CC BY 4.0")  # already credited: no lookup
+    assert json.loads((tmp_path / "beat2.jpg.credit.json").read_text())["credit"] == "Sam · CC BY 4.0" and len(asked) == 1

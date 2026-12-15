@@ -9,6 +9,7 @@ const { g } = Astro.props;
 const { Content } = await render(g);
 const date = g.data.updated.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const url = new URL(Astro.url.pathname, Astro.site).href;
+const photoCredit = (c) => (c.toLowerCase().startsWith("photo") ? c : `Photo: ${c}`);
 const site = Astro.site.href.replace(/\/$/, "");
 const schema = [
   { "@type": "Article", "@id": `${url}#article`, headline: g.data.title, description: g.data.description, abstract: g.data.lesson,
@@ -35,7 +36,10 @@ const schema = [
       {g.data.image && (
         <figure class="photo lead">
           <img src={g.data.image.src} alt={g.data.image.alt} width={g.data.image.width} height={g.data.image.height} fetchpriority="high" decoding="async" />
-          {(g.data.image.caption || g.data.image.credit) && <figcaption><span>{[g.data.image.caption, g.data.image.credit && (g.data.image.credit.toLowerCase().startsWith("photo") ? g.data.image.credit : `Photo: ${g.data.image.credit}`)].filter(Boolean).join(" · ")}</span></figcaption>}
+          {(g.data.image.caption || g.data.image.credit) && (
+            <figcaption><span>{g.data.image.caption}{g.data.image.caption && g.data.image.credit && " · "}{g.data.image.credit && (g.data.image.credit_url
+              ? <a href={g.data.image.credit_url} rel="noopener">{photoCredit(g.data.image.credit)}</a> : photoCredit(g.data.image.credit))}</span></figcaption>
+          )}
         </figure>
       )}
       <article class="prose"><Content /></article>

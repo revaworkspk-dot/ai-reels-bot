@@ -9,6 +9,7 @@ Every returned dict carries a `source` credit shown on screen.
 from __future__ import annotations
 
 import io
+import json
 import os
 import re
 import time
@@ -1008,6 +1009,43 @@ COMMONS_FILE = re.compile(r"^https?://commons\.(?:m\.)?wikimedia\.org/wiki/(File
 FREE_LICENCE = re.compile(r"\b(cc[ -]?by|cc[ -]?0|cc[ -]?zero|public domain|pd\b|attribution)", re.I)
 
 
+def commons_credit(img_url: str) -> dict:
+    """Full credit for a picture on upload.wikimedia.org: {"credit": "<artist> · <licence> · Wikimedia Commons",
+    "page": <file page>} or {} (not Commons, not found, licence not free). One free API call."""
+    from urllib.parse import unquote, urlparse
+    u = urlparse(img_url or "")
+    if not u.netloc.endswith("upload.wikimedia.org"):
+        return {}
+    parts = [x for x in u.path.split("/") if x]
+    name = parts[-2] if "thumb" in parts and len(parts) >= 2 else (parts[-1] if parts else "")
+    if not name:
+        return {}
+    r = _get("https://commons.wikimedia.org/w/api.php", headers=WIKI_UA, params={
+        "action": "query", "format": "json", "titles": f"File:{unquote(name)}", "prop": "imageinfo", "iiprop": "url|extmetadata"})
+    page = next(iter((r.json().get("query", {}).get("pages", {}) if r else {}).values()), {})
+    ii = (page.get("imageinfo") or [{}])[0]
+    meta = ii.get("extmetadata") or {}
+    lic = (meta.get("LicenseShortName") or {}).get("value", "")
+    if not FREE_LICENCE.search(lic):
+        return {}
+    artist = re.sub(r"<[^>]+>", "", (meta.get("Artist") or {}).get("value", "")).strip()[:60]
+    return {"credit": f"{artist or 'Unknown author'} · {lic} · Wikimedia Commons", "page": ii.get("descriptionurl", "")}
+
+
+def credit_note(saved: Path | None, img: str, credit: str) -> None:
+    """Writes <picture>.credit.json beside a saved real photo: where it came from and its full credit, for the website
+    articles made from reels (decision 222). The reel's on-screen credit is unchanged. Never raises."""
+    if not saved:
+        return
+    try:
+        note = {"img": img, "credit": credit}
+        if "wikimedia.org" in (img or "") and not FREE_LICENCE.search(credit or ""):
+            note.update(commons_credit(img))
+        saved.with_name(saved.name + ".credit.json").write_text(json.dumps(note, ensure_ascii=False))
+    except Exception as e:  # noqa: BLE001
+        print(f"  credit note skipped: {str(e)[:120]}")
+
+
 def commons_file(url: str, out: Path, query: str = "", line: str = "", cut: bool = False,
                  used: set | None = None) -> dict | None:
     """The exact Wikimedia Commons file a script names (`url` = commons.wikimedia.org/wiki/File:...), instead of a word
@@ -1051,8 +1089,10 @@ def commons_file(url: str, out: Path, query: str = "", line: str = "", cut: bool
         print(f"commons file {title}: used ({lic})")
         if cut:
             p, clean = cutout(d.content, out)
+            credit_note(p, img, credit)
             return {"src": p.name, "cut": clean, "source": credit, "img": img}
         p = save_image(d.content, out, 500)
+        credit_note(p, img, credit)
         return {"src": p.name, "cut": False, "source": credit, "img": img} if p else None
     return None
 
@@ -1120,8 +1160,10 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
                 SL.add("photo", orig, query, source=credit, img=img)
         if cut:
             p, clean = cutout(r.content, out)
+            credit_note(p, img, credit)
             return {"src": p.name, "cut": clean, "source": credit, "img": img}
         p = save_image(r.content, out, 500)
+        credit_note(p, img, credit)
         return {"src": p.name, "cut": False, "source": credit, "img": img} if p else None
 
     for rec in SL.find("photo", query):

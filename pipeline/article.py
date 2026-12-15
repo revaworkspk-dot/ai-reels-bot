@@ -29,7 +29,8 @@ sys.path.insert(0, str(ROOT))
 from pipeline import profile  # noqa: E402
 
 WORK = ROOT / "work" / "article"
-FREE = re.compile(r"\b(CC[ -]?(BY|0|PDM)|creative commons|public domain|PD|CC0|wikimedia|commons)\b", re.I)
+# a free licence named in the credit; "Wikimedia Commons" alone is not enough (no author, no licence: it cannot be credited)
+FREE = re.compile(r"\b(CC[ -]?(BY|0|PDM)|creative commons|public domain|PD|CC0)\b", re.I)
 
 SCHEMA = {
     "type": "object",
@@ -62,11 +63,21 @@ def slugify(s: str, words: int = 7) -> str:
 
 
 # ---------------------------------------------------------------- pictures
+def credit_note(gen: Path, name: str) -> dict:
+    """The full credit the reel saved beside a real photo (real_assets.credit_note): {img, credit, page}, or {}."""
+    f = gen / f"{name}.credit.json"
+    try:
+        return json.loads(f.read_text()) if f.exists() else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def kind_of(shot: dict, gen: Path) -> str | None:
     """Which pictures may go on the website (decision 222), or None."""
-    t, src, source = shot.get("type"), str(shot.get("src") or ""), str(shot.get("source") or "")
+    t, src = shot.get("type"), str(shot.get("src") or "")
     if not src or not (gen / Path(src).name).exists():
         return None
+    source = str(credit_note(gen, Path(src).name).get("credit") or shot.get("source") or "")
     if t == "logo":
         return "logo"
     if t == "photo" and not shot.get("cut"):
@@ -92,7 +103,9 @@ def candidates(edl: dict, words: list[dict], gen: Path) -> list[dict]:
         if name in seen:
             continue
         seen.add(name)
-        out.append({"id": f"p{len(out) + 1}", "kind": k, "file": str(gen / name), "credit": sh.get("source") or "",
+        note = credit_note(gen, name)
+        out.append({"id": f"p{len(out) + 1}", "kind": k, "file": str(gen / name), "credit": note.get("credit") or sh.get("source") or "",
+                    "page": note.get("page") or "",
                     "name": sh.get("name") or "", "said": said_during(words, sh.get("start", 0), sh.get("end", 0))})
     return out[:14]
 
@@ -125,11 +138,12 @@ def figure(pic: dict, url: str) -> str:
         cred = f"Photo: {cred}"
     elif pic["kind"] == "logo":
         cred = ""
-    text = " · ".join(x for x in (cap, cred) if x)
     w, h = pic["size"]
     cls = "photo badge" if pic["kind"] == "logo" else "photo"
+    link = f' <a href="{_esc(pic["page"])}" rel="noopener">{_esc(cred)}</a>' if cred and pic.get("page") else ""
+    text = _esc(" · ".join(x for x in (cap, "" if link else cred) if x)) + (" ·" if cap and link else "") + link
     return (f'<figure class="{cls}"><img src="{url}" alt="{_esc(pic["alt"])}" width="{w}" height="{h}" loading="lazy" decoding="async" />'
-            + (f"<figcaption><span>{_esc(text)}</span></figcaption>" if text else "") + "</figure>")
+            + (f"<figcaption><span>{text}</span></figcaption>" if text else "") + "</figure>")
 
 
 def _esc(s: str) -> str:
@@ -179,6 +193,8 @@ def render_md(a: dict, topic_id, pics: list[dict], img_base: str, today: str) ->
             fm.append(f"  caption: {_yaml_str(lead['caption'])}")
         if lead.get("credit") and lead["kind"] == "photo":
             fm.append(f"  credit: {_yaml_str(credit_html(lead['credit']))}")
+            if lead.get("page"):
+                fm.append(f"  credit_url: {_yaml_str(lead['page'])}")
     if a.get("faqs"):
         fm.append("faqs:")
         for f in a["faqs"]:
@@ -254,7 +270,8 @@ def finish(a: dict, cands: list[dict], script: dict, run: str) -> dict:
             name += "-2"
         out = f"{name}.webp"
         size = to_webp(Path(cnd["file"]), WORK / "img" / out, cnd["kind"])
-        pics.append({**pic, "role": role, "kind": cnd["kind"], "credit": cnd["credit"], "out": out, "size": list(size)})
+        pics.append({**pic, "role": role, "kind": cnd["kind"], "credit": cnd["credit"], "page": cnd.get("page") or "",
+                     "out": out, "size": list(size)})
         used.add(pic["id"])
         lead = lead or role == "lead"
     img_base = f"/guides/{a['slug']}"
