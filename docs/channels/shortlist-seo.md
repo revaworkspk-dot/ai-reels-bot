@@ -87,8 +87,16 @@ Every approved Shortlist reel also becomes a full blog-style guide in `sites/sho
    takeaways and `faqs`.
 2. The draft appears as a card in Discord `#shortlist` and in the Desk Studio: Approve / Edit words / Skip.
 3. Approved articles are committed and go to the preview; the live site is updated in batches after the owner's yes.
-4. The reel caption links to the article.
-Build only after the owner's go.
+4. The reel caption links to the article (the `reel: T-<n>` guide wins in `pipeline/site_links.py`).
+
+Pictures (owner, 15 Dec 2026, decision 222): 1 lead picture (under the title, also the article's og:image and
+Article `image`) + up to 3 inside, next to the paragraph they illustrate. Allowed: reel pictures that passed the photo
+check AND allow web use - Commons/Openverse free-licence photos with the credit line (photographer, licence, source
+link, as `src/components/Photo.astro` shows), Library photos marked own/bought, AI pictures only for abstract ideas,
+and official logos of bodies the article names (small, only beside that body's mention). Never: website screenshots,
+stickers, covers, search-found photos. Files are copied into the site (`public/guides/<slug>/`) as WebP, sized, with
+descriptive file names (`difc-courts-building-dubai.webp`), alt text and caption written from the photo check's
+description, width/height set and lazy-loaded below the lead.
 
 ## DIFC and ADGM positioning (owner, 15 Dec 2026)
 

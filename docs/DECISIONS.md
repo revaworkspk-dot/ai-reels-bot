@@ -1250,3 +1250,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     caption, else /guides/. Facebook and YouTube get a clickable link with utm tags (utm_campaign = T-<n>);
     Instagram gets a short readable address, because its captions do not make links clickable. Channels without
     the setting (AI) are unchanged. Roll back: remove `caption.site_links` from the profile.
+222. **Pictures in articles made from reels** (owner, 15 Dec 2026, quiz): 1 lead + up to 3 inside; reel pictures
+    that passed the photo check and allow web use (free-licence photos with credit, own/bought Library photos,
+    sparing AI pictures for abstract ideas) plus small official logos of bodies the article names. Descriptive
+    file names, alt text and captions from the photo check, copied into the site as WebP; the lead is the
+    og:image. Details in `docs/channels/shortlist-seo.md`.
