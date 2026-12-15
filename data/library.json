@@ -63,7 +63,8 @@
     "48730150450",
     "48730191067",
     "48730299882",
-    "48856491999"
+    "48856491999",
+    "49488791592"
    ],
    "source": "dubailand.gov.ae",
    "img": "https://dubailand.gov.ae/media/e22hfs34/dld-picture.jpg"
@@ -731,7 +732,8 @@
    "added": "2026-12-11",
    "run": "48722008404",
    "used_in": [
-    "48722008404"
+    "48722008404",
+    "49488791592"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Beach_@_Jumeirah_Beach_Residence_@_Dubai_Marina_(15664871700).jpg"
@@ -748,7 +750,8 @@
    "used_in": [
     "48724420000",
     "48786063290",
-    "48799537222"
+    "48799537222",
+    "49488791592"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
@@ -2397,6 +2400,47 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 35.5
+  },
+  {
+   "id": "004e4054e95c",
+   "kind": "image",
+   "path": "library/shared/image/004e4054e95c.png",
+   "text": "Medium shot of the front door of an apartment in a modern Dubai residential tower, a woman's hand turning a brass key in the lock, seen from the side so only her hand and the sleeve of a light linen shirt are in frame. The door is pale oak with a brushed steel handle, the corridor wall beside it is warm white, and a window at the end of the corridor lets in bright daylight. Vertical frame, the hand and key in the upper middle, plain door surface in the lower third for the words. Soft natural daylight, 35mm lens, true-to-life restrained colour, fine wood and metal texture. | for:  Dubai's property visa: no minimum value.",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49488791592",
+   "used_in": [
+    "49488791592"
+   ]
+  },
+  {
+   "id": "e04489149883",
+   "kind": "photo",
+   "path": "library/shared/photo/e04489149883.jpg",
+   "text": "Jumeirah Village Circle apartment buildings Dubai",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49488791592",
+   "used_in": [
+    "49488791592"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Madinat_Jumeirah-Dubai3303.JPG"
+  },
+  {
+   "id": "85274fa426b2",
+   "kind": "image",
+   "path": "library/shared/image/85274fa426b2.png",
+   "text": "Close shot of a couple's hands at a light wooden dining table in a Dubai apartment: a woman's hand rests a fingertip on one line of a single A4 sheet of thick cream certificate paper with a pale green ornamental border, the sheet angled away from the camera so its print is only a soft blur, not a letter or a book; a man's hand beside hers holds a capped black pen. A set of house keys lies near the edge of the table. Daylight from a balcony window on the right, the room behind a pale blur. Vertical frame, the hands and sheet in the upper middle, empty table in the lower third. 85mm lens, shallow depth of field, true-to-life colour, fine paper and skin texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: read the shares on your title deed before yo",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49488791592",
+   "used_in": [
+    "49488791592"
+   ]
   }
  ],
  "banned": [
