@@ -335,18 +335,17 @@ def _save_logo(data: bytes, url: str, out: Path, brand: str, check: bool) -> Pat
     return clean_logo(p)
 
 
-def search_logo(brand: str, out: Path, domain: str = "", checks: int = 3) -> dict | None:
+def search_logo(brand: str, out: Path, domain: str = "", checks: int = 4) -> dict | None:
     """Last source: Brave image search "<brand> logo". Results from the brand's own site and Wikimedia first, PNG/SVG
     before JPG; every raster candidate is checked by Claude (up to `checks`), an SVG only if its address says logo."""
     hint = str(profile.load().get("logo_search_hint") or "").strip()  # e.g. "UAE": the GCAA, not the UK's or Saudi's
-    items = (brave_images(f"{brand} {hint} logo", count=20) if hint and hint.lower() not in brand.lower() else []) + \
-        brave_images(f"{brand} logo", count=20)
-    if domain:
-        items = brave_images(f"{brand} logo site:{domain}", count=10) + items
+    queries = ([f"{brand} logo site:{domain}"] if domain else []) + \
+        ([f"{brand} {hint} logo"] if hint and hint.lower() not in brand.lower() else []) + [f"{brand} logo"]
+    items = [{**it, "q": qi} for qi, q in enumerate(queries) for it in brave_images(q, count=20)]
 
-    def rank(it):
+    def rank(it):  # the official site first, then the hinted search ("... UAE logo"), then the plain one
         h, u = host(it["img"]), it["img"].lower().split("?")[0]
-        return (0 if domain and domain in h else 1 if "wikimedia.org" in h else 2,
+        return (0 if domain and domain in h else 1, it["q"], 0 if "wikimedia.org" in h else 1,
                 0 if u.endswith(".svg") else 1 if u.endswith(".png") else 2)
     seen, tried = set(), 0
     for it in sorted(items, key=rank):
