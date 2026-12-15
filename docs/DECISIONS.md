@@ -1239,3 +1239,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     experience figures; Shortlist is "not a law firm and not a trustee". Address shown everywhere: Office No. 304-17,
     X2 Tower, JLT (UAQ licence address hidden); Google Maps steps and risk in `docs/channels/shortlist-seo.md`.
     Not live until the owner's yes. Roll back: `git revert`.
+220. **Shortlist address: Innovation One, DIFC** (owner, 15 Dec 2026, quiz): replaces the JLT X2 Tower office of
+    decision 219 on the site, footer, contact page and structured data, and for Google Business Profile
+    (IH-00-01-03-OF-05, Level 3, Innovation One, DIFC). Legal name stays Shortlist Consultancy FZE; no claim of DIFC
+    registration. Maps verification needs a Shortlist sign there (steps in `docs/channels/shortlist-seo.md`).
