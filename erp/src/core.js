@@ -271,6 +271,8 @@ export function makeKit(sql, user, opts = {}) {
   kit.create = (resource, body) => createRecord(kit, resource, body);
   kit.update = (resource, id, set) => updateRecord(kit, resource, id, set);
   kit.get = (resource, id) => getRecord(kit, resource, id);
+  kit.remove = (resource, id) => { const def = defOf(kit, resource), before = rawRecord(kit, resource, id); def.beforeDelete?.(kit, before); // as the Delete button does
+    sql.run(`DELETE FROM ${def.table || resource} WHERE id = ?`, before.id); kit.log("delete", resource, before.id, before.entity, before, null, def.area); return before; };
   kit.createDeal = (body) => createDeal(kit, body);
   kit.moveDeal = (deal, body) => moveDeal(kit, deal, body);
   kit.addActivity = (deal, kind, text) => addActivity(kit, deal, kind, text);
@@ -1204,7 +1206,7 @@ export function handle(sql, user, req, opts = {}) {
     }
 
     const custom = ROUTES[name];
-    if (custom) { kit.need(custom.area); return custom.fn(kit, { m, id, sub, body, q, path: req.path, bytes: req.bytes, mime: req.mime, filename: req.filename }); }
+    if (custom) { kit.need(custom.area); return custom.fn(kit, { m, id, sub, body, q, path: req.path, bytes: req.bytes, mime: req.mime, filename: req.filename, backup: req.backup }); } // backup: set only by the Worker (imports)
 
     const def = defOf(kit, name);
     if (m === "GET" && !id) return ok({ [name]: listRecords(kit, name, q) });

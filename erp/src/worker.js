@@ -192,6 +192,22 @@ export class ErpStore extends DurableObject {
       throw new HttpError(404, "Not found");
     } catch (e) { if (e instanceof HttpError) return { status: e.status, data: { error: e.message } }; return { status: 500, data: { error: String(e?.message || e) } }; }
   }
+  /** Admin > Import, saving: owners only; the file is checked first (nothing saved), then a "before-import" backup is taken, and only
+   *  when it succeeded is the import saved, in one transaction, with the backup's id on it. Test mode has no backups. */
+  async importCommit(who, owners, body) {
+    try {
+      const user = this.owner(who, owners), path = "/api/data-import";
+      const check = this.call(who, { method: "POST", path, query: {}, body: { ...body, op: "check" } }, owners);
+      if (check.status >= 400) return check;
+      let backup = null;
+      if (!testKey(this.env)) {
+        const b = await this.backup("before-import", user.id);
+        if (!b.ok) return { status: 503, data: { error: `Nothing was imported: the backup taken before every import failed (${b.error})` } };
+        backup = b.id;
+      }
+      return this.guard((sql) => handle(sql, this.userOf(who, owners)(sql), { method: "POST", path, query: {}, body, backup }, this.opts()));
+    } catch (e) { if (e instanceof HttpError) return { status: e.status, data: { error: e.message } }; throw e; }
+  }
   async assistant(who, body, owners) {
     try { return { status: 200, data: await runAssistant({ tx: this.tx, ai: claude(this.env), userOf: this.userOf(who, owners), history: body.history || [], text: body.text || "", files: body.files || [], entity: body.entity, opts: this.opts() }) }; }
     catch (e) { if (e instanceof HttpError) return { status: e.status, data: { error: e.message } }; throw e; }
@@ -312,6 +328,7 @@ export default {
       if (request.method !== "GET" && !bare) { try { body = await request.json(); } catch { return json({ error: "Send JSON" }, 400); } }
       if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Send a JSON object" }, 400);
       if (path === "/api/assistant" && request.method === "POST") { const out = await store().assistant(who, body, owners); ctx.waitUntil(store().work()); return respond(out); } // anything the chat queued (reading, reminders due now) runs straight after
+      if (path === "/api/data-import" && request.method === "POST" && body.op === "commit") return respond(await store().importCommit(who, owners, body)); // backup first, then save
       const bk = /^\/api\/backups(?:\/(now|drill|restore))?$/.exec(path);
       if (bk && (request.method === "GET" ? !bk[1] : request.method === "POST" && bk[1])) return respond(await store().backups(who, owners, { method: request.method, action: bk[1], body }));
       // A new agent gets its key once, here; only the hash is stored.

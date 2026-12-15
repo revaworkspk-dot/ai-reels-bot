@@ -226,7 +226,7 @@ export async function runAssistant({ tx, ai, userOf, history = [], text, files =
     // The vault is open to the chat for listing, adding and changing entries (its own fences apply); never for showing a secret,
     // re-sealing or the access report, so no stored password ever reaches the AI.
     const vaultOk = /^\/api\/vault-(items|factors)(\/\d+)?\/?$/.test(url.pathname) || (method === "GET" && /^\/api\/vault-documents(\/\d+)?\/?$/.test(url.pathname));
-    if (!vaultOk && (/^\/api\/(export|seed|reset|upload|blobs|assistant|vault|chat-steps|settings|users)/.test(url.pathname) && method !== "GET" || /^\/api\/(export|blobs|vault)/.test(url.pathname))) throw new HttpError(403, "That part is not available to the assistant");
+    if (!vaultOk && (/^\/api\/(export|seed|reset|upload|blobs|assistant|vault|chat-steps|settings|users)/.test(url.pathname) && method !== "GET" || /^\/api\/(export|blobs|vault|data-import)/.test(url.pathname))) throw new HttpError(403, "That part is not available to the assistant");
     if (method === "POST" && /^\/api\/[\w-]+$/.test(url.pathname.replace(/\/$/, "")) && (REGISTRY.RESOURCES[name] || name === "deals")) throw new HttpError(400, "New records go through desk_act (record.create, or the matching step), so the owners' automation rules apply");
     const req = { method, path: url.pathname.replace(/\/$/, ""), query: Object.fromEntries(url.searchParams), body: body ? JSON.parse(body) : {} };
     if (method === "GET") return tx((sql) => handle(sql, userOf(sql), req, opts)).data;

@@ -146,13 +146,13 @@ export async function readBackup(bucket, db, id, keys) {
 }
 
 /** Which backups to keep: the newest 7, every one from the last 35 days, the newest of each of the last 12 months,
- *  and any "before-restore" one for 90 days. ids are newest first. */
+ *  and any "before-restore" or "before-import" one for 90 days. ids are newest first. */
 export function toPrune(ids, kinds = {}, now = new Date()) {
   const day = (id) => `${id.slice(0, 4)}-${id.slice(4, 6)}-${id.slice(6, 8)}`, age = (id) => (now - Date.parse(day(id) + "T00:00:00Z")) / 864e5;
   const months = new Set(), keep = new Set();
   ids.forEach((id, i) => {
     const mon = id.slice(0, 6);
-    if (i < 7 || age(id) <= 35 || (kinds[id] === "before-restore" && age(id) <= 90)) keep.add(id);
+    if (i < 7 || age(id) <= 35 || (["before-restore", "before-import"].includes(kinds[id]) && age(id) <= 90)) keep.add(id);
     if (!months.has(mon) && age(id) <= 366) { months.add(mon); keep.add(id); }
   });
   return ids.filter((id) => !keep.has(id));

@@ -1,4 +1,4 @@
-# Desk status and next steps (handover, 8 Dec 2026)
+# Desk status and next steps (handover, 8 Dec 2026; updated 15 Dec)
 
 Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the parts you need: it is large.
 
@@ -237,6 +237,24 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   entry (6350 or book_head, VAT SR, against 2175 Due to Shortlist; client paid -> against 1220). Renewal date moves on one cycle; renewal
   shows under Expiries (dated_items kind subscription); agent "Subscription renewals" asks "was it charged?". Route /api/owed-to-us[/client].
   Books template has 2175 (system due_firm); `backfill` adds it to books opened before.
+
+- Import (15 Dec, owners' request: move the separate Supabase "vault" into the Desk; `src/modules/import.js`, `public/views/import.js`,
+  `public/views/unzip.js`, tests `test/import.test.mjs`). Admin > Import, owners only (the assistant is barred in jobs.js; managers, staff,
+  agents refused). The owner drops one CSV (Supabase Table Editor > Export to CSV), says what it holds (clients, people, vault logins,
+  other records) and the entity; the Desk guesses a place for every column (changeable), then previews without saving: new / matches
+  existing (clients by licence number or name; people by passport, Emirates ID, visa, then exact name; logins by client + name + username)
+  / already there / problem. Matches only get their empty fields filled. Columns with no field go to the record's notes ("Imported details");
+  a column whose header looks secret can only be sealed or left out. Logins go through the Vault's own routes, so passwords, security
+  answers, PINs, memorable words, customer numbers and backup codes are sealed with the row binding; security questions, code-by-email
+  addresses and SMS numbers become sign-in steps. People and logins find their company by name or by its Supabase id from an earlier
+  file (`import_refs`); "Add companies that are missing" makes them. Other records go to `import_records` (Admin > Import > Imported
+  records, Desk search) with any secret columns sealed into a Vault secure note. Saving: POST op commit is caught by the Worker
+  (`importCommit`): owner check, dry check, a "before-import" backup (kept 90 days like before-restore), then the import in one transaction
+  with the backup id; a failed backup imports nothing (test mode has no backups). Kept: counts only (`imports.counts`, history line
+  "import"), ids made / filled (`import_items`). Undo per import: removes what it made, empties what it filled, keeps records changed or
+  used since. Documents: Admin > Import > Documents and the Inbox now take many files or a zip (opened in the browser; PDFs and pictures
+  go to the Inbox to be read and filed). Kernel: `kit.remove(resource, id)`; custom routes get `req.backup` (set only by the Worker).
+  Limits: 4 MB and 5,000 rows per file.
 
 ## Next (do not start without the owners' go, in this order)
 1. Bank statement upload and matching (per client book).

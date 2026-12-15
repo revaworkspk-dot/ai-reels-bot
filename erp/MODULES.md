@@ -51,7 +51,7 @@ them. `prepare` may change `row` (computed columns: add them to `row` even if no
 
 **The kit** (see `makeKit` in core.js): `sql.all/run`, `user`, `mine` (entities), `scope` (entities chosen on screen: use it in reports and tiles),
 `today`, `now()`, `fail(status, msg)`, `ok(data, status)`, `has(area)`, `need(area)`, `can(...roles)`, `canWrite(roles?)`, `entityOf(v)`,
-`create(resource, body)`, `update(resource, id, set)`, `get(resource, id)`, `createDeal(body)`, `moveDeal(deal, body)`, `addActivity(deal, kind, text)`,
+`create(resource, body)`, `update(resource, id, set)`, `get(resource, id)`, `remove(resource, id)` (as the Delete button: beforeDelete, then a history line), `createDeal(body)`, `moveDeal(deal, body)`, `addActivity(deal, kind, text)`,
 `startPlaybook(pb, { ref_type, ref_id, label, start, owner_id })`, `log(action, resource, id, entity, before, after)`, `userName(id)`,
 `setting(entity, key, fallback)` / `setSetting` (entity `"*"` = both), `nextNumber(key)`, `addDays(date, n)`, `round2(n)`, `isDate(v)`, `parse(json, fallback)`,
 `act({...})` (file a proposal and run it at once if the owners' autonomy rules allow: this is how agents and AI results do things),

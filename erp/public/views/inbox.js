@@ -1,9 +1,11 @@
 // Inbox: drop any document or photo. The AI reads it, names it, and files it where it belongs.
 import { $, api, state, scoped, head, list, row, etag, tag, when, day, btn, act, writer, note, dropzone, upload, shrink, toast, fileLink, facts, dialog, closeDialog, ask, label, ENTITY, table, setParams } from "/ui.js";
 
+import { unzip } from "/views/unzip.js";
 const STATUS = { reading: ["being read", "gold"], filed: ["filed", "green"], "needs-review": ["needs a look", "late"], failed: ["could not be read", "late"] };
-async function send(files, extra = {}) {
-  let n = 0;
+async function send(dropped, extra = {}) { // a zip is opened here and each PDF or picture in it goes in on its own
+  let n = 0; const files = [];
+  for (const f of dropped) if (/\.zip$/i.test(f.name) || /zip/.test(f.type)) { try { const z = await unzip(f); files.push(...z.files); if (z.skipped.length) toast(`Left out of ${f.name}: ${z.skipped.length} file(s) that are not PDF or pictures.`); } catch (e) { toast(`${f.name}: ${e.message}`, "bad"); } } else files.push(f);
   for (const f of files) { try { const blob = await upload(await shrink(f)); await api("POST", "inbox", { blob_id: blob.id, entity: state.entity || undefined, ...extra }); n++; } catch (e) { toast(`${f.name}: ${e.message}`, "bad"); } }
   if (n) toast(`${n} file${n > 1 ? "s" : ""} sent. ${state.me.ai ? "Reading now." : "Waiting for the AI key to be connected."}`);
   await state.refresh();
@@ -20,7 +22,7 @@ export default { id: "inbox", label: "Inbox", tabs: {
     const { files, ai } = await api("GET", "inbox");
     return [head("Inbox"),
       !ai && note("The AI key is not connected yet: files are stored and will be read as soon as it is."),
-      writer() && dropzone("Drop anything here", (fs) => send(fs)),
+      writer() && dropzone("Drop anything here", (fs) => send(fs), { accept: "application/pdf,image/*,.zip,application/zip" }),
       note(`The Desk reads each file and files it by itself: ${state.me.intake.map((t) => t.label.toLowerCase()).join("; ")}.`),
       list(files, (f) => row($("a", { href: "#", textContent: f.name, onclick: (e) => { e.preventDefault(); open(f); } }),
         [etag(f.entity), tag(...(STATUS[f.status] || [f.status])), [f.kind && label(f.kind), f.summary, when(f.created_at)].filter(Boolean).join(" · ")],

@@ -1,4 +1,5 @@
 // Admin: who may sign in and what they can see, entity settings, and the full history.
+import { importTab } from "/views/import.js";
 import { $, api, state, head, list, row, etag, tag, when, btn, ask, act, can, note, label, ENTITY, section, toast, tiles, person } from "/ui.js";
 
 export default { id: "admin", label: "Admin", group: "System", tabs: {
@@ -44,6 +45,7 @@ export default { id: "admin", label: "Admin", group: "System", tabs: {
       section("Backups", list(b.list, (x) => row(when(x.at), [tag(x.kind || "?", x.kind === "before-restore" ? "gold" : ""), x.error || `${x.rows} rows · ${mb(x.bytes)} · ${x.id}`], !x.error && btn("Restore", () => restore(x), "no small")), "No backups yet. The first one is made within an hour of switching backups on.")),
       section("Log", list(b.log, (l) => row(`${l.kind} · ${l.ok ? "done" : "failed"}`, [!l.ok && tag("failed", "late"), [when(l.at), l.ref, l.by_user ? person(l.by_user) : "", l.note].filter(Boolean).join(" · ")]), "Nothing yet."))];
   },
+  Import: (ctx) => importTab(ctx),
   History: async () => {
     const { events } = await api("GET", "events?limit=300");
     return [head("History", can("owner") && btn("Download backup", async () => { const d = await api("GET", "export"); const a = $("a", { href: URL.createObjectURL(new Blob([JSON.stringify(d)], { type: "application/json" })), download: `desk-backup-${d.exported_at.slice(0, 10)}.json` }); a.click(); }, "ghost")),
