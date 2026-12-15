@@ -1,0 +1,67 @@
+name: Model compare
+# Side-by-side test of two Claude setups on the same Scout run and the same script topic (decision 217).
+# Nothing is published, no topic cards, no ElevenLabs credits; one comparison card goes to the channel's Discord.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Channel profile (folder in channels/)'
+        required: false
+        default: 'shortlist'
+      focus:
+        description: 'Optional: steer both Scouts'
+        required: false
+        default: ''
+      topic:
+        description: "Optional: script topic for both (blank = setup A's top Scout pick)"
+        required: false
+        default: ''
+      a:
+        description: 'Optional setup A as JSON {"label","models","effort"} (blank = Fable 5.2, default effort)'
+        required: false
+        default: ''
+      b:
+        description: 'Optional setup B as JSON (blank = Opus 5.5, medium effort)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      CHANNEL: ${{ inputs.channel || 'shortlist' }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Channel profile (storage paths)
+        run: python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code && claude --version
+      - name: Install Python deps
+        run: pip install -r pipeline/requirements.txt
+      - name: Compare
+        env:
+          FOCUS: ${{ inputs.focus }}
+          TOPIC: ${{ inputs.topic }}
+          SETUP_A: ${{ inputs.a }}
+          SETUP_B: ${{ inputs.b }}
+        run: python pipeline/model_compare.py --focus "$FOCUS" --topic "$TOPIC" --a "$SETUP_A" --b "$SETUP_B"
+      - name: Keep the full results in R2
+        if: always()
+        run: scripts/publish-to-r2.sh "$R2_STATE/model-compare/${{ github.run_id }}" work/compare.json work/compare.md
