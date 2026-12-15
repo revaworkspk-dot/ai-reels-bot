@@ -667,12 +667,15 @@ def logo_fallback(b: dict, i: int, out: Path) -> dict | None:
     """A logo could not be found. Prefer real photos of the brand(s) (a building, a product) over a text slide, and never
     put words on screen the narrator does not say ("DIFC VS ADGM" while the line says "DIFC and ADGM")."""
     names = [n for n in (b.get("brand"), b.get("brand_b")) if n]
+    line = se.TAG.sub("", b.get("text", "")).strip()
     try:
         if len(names) == 1:
-            r = R.real_photo(names[0], b.get("domain", ""), out)
-            if r:
-                b["shot"], b["_fallback"] = "photo", f"no {names[0]} logo found - used a real photo instead"
-                return r
+            # the organisation itself, then its building (government bodies rarely have a findable logo - 15 Dec)
+            for q, dom in ((names[0], b.get("domain", "")), (f"{names[0]} headquarters building", "")):
+                r = R.real_photo(q, dom, out, line=line, cut=not LIGHT, tall=LIGHT)
+                if r and r.get("src"):
+                    b["shot"], b["_fallback"] = "photo", f"no {names[0]} logo found - used a real photo instead"
+                    return r
         else:
             els = []
             for j, n in enumerate(names):
@@ -684,6 +687,12 @@ def logo_fallback(b: dict, i: int, out: Path) -> dict | None:
                 return {"elements": els}
     except Exception as e:  # noqa: BLE001
         print(f"beat {i} logo fallback failed: {e}")
+    if LIGHT and len(names) == 1 and line:
+        # not the bare name on empty paper ("nothing to look at for 4 seconds", owner 15 Dec): the spoken line, which
+        # names the organisation, as a large statement card - the same fallback as an unshowable page (decision 198)
+        b["shot"] = "website"
+        b["_fallback"] = f"no {names[0]} logo or photo found - the line as a statement card instead"
+        return {"statement": line[:220]}
     joiner = " VS " if VS_WORDS.search(se.TAG.sub("", b.get("text", ""))) else " & "
     b["shot"] = "hook"  # last resort: the names as a big headline
     b["headline"] = joiner.join(names).upper()
