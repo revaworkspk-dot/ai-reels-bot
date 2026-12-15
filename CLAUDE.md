@@ -67,7 +67,7 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
 - Music is **composed per reel**, matched to the story's **emotion** (ominous/tense/melancholic/eerie/curious/hype/
   triumphant); dark findings never get upbeat dance music; drop lands on the twist; audible from second one.
 - SFX generated per reel; whoosh quiet and on ~half the cuts; effects duck under the voice.
-- Real-world assets: logos (Simple Icons → Wikipedia → Commons, plain newest logo), website captures in a browser
+- Real-world assets: logos (Simple Icons → Wikipedia → Commons (every name word in the file name) → Wikidata P154 → the body's own home page → Brave image search with the channel's `logo_search_hint`; website/search logos pass a Claude logo check; plain newest logo; test with `test-real-assets.yml` input `logos`), website captures in a browser
   frame with bot-wall detection → Internet Archive → skip, license-checked Wikimedia/Openverse photos.
 - Covers A/B: real B&W cut-out + AI texture library + 2–4 huge words; first beat matches the cover.
 - Location tag only for a genuine place in the story. Posting slots: US prime / UK evening / PK evening.
