@@ -21,3 +21,23 @@ def test_dark_channel_keeps_name_headline(monkeypatch):
     monkeypatch.setattr(M, "LIGHT", False)
     b = {"shot": "logo", "brand": "Acme", "text": "Acme did a thing."}
     assert M.logo_fallback(b, 3, Path("/tmp/x")) is None and b["shot"] == "hook" and b["headline"] == "ACME"
+
+
+def test_logo_sources_in_order(monkeypatch, tmp_path):
+    from pipeline import real_assets as R
+    calls = []
+    monkeypatch.setattr(R, "logo_exact", lambda n, out: calls.append(("exact", n)))
+    monkeypatch.setattr(R, "wikidata_logo", lambda n, out: (calls.append(("wikidata", n)), (None, "gcaa.gov.ae"))[1])
+    monkeypatch.setattr(R, "site_logo", lambda n, d, out: calls.append(("site", d)))
+    monkeypatch.setattr(R, "search_logo", lambda n, out, d="": (calls.append(("search", d)), {"src": "x.png"})[1])
+    monkeypatch.setattr(R, "expand_aliases", lambda t: t)
+    assert R.logo("General Civil Aviation Authority", tmp_path / "l") == {"src": "x.png"}
+    assert [c[0] for c in calls] == ["exact", "wikidata", "site", "search"] and calls[2][1] == "gcaa.gov.ae"
+
+
+def test_logo_check_is_not_the_sticker_check(monkeypatch, tmp_path):
+    """The sticker check rejects logos by design - logo candidates must go through vision.check_logo."""
+    from pipeline import real_assets as R, vision
+    monkeypatch.setattr(vision, "check_logo", lambda p, b: (True, "the logo"))
+    monkeypatch.setattr(vision, "check_sticker", lambda p, q: (False, "a logo"))
+    assert R._logo_ok(tmp_path / "x.png", "RTA") is True

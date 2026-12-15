@@ -421,7 +421,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     if ra and rb:
                         res = {"src": ra["src"], "srcB": rb["src"]}
                 elif kind == "logo" and b.get("brand"):
-                    res = R.logo(b["brand"], out)
+                    res = R.logo(b["brand"], out, b.get("domain", ""))
                     if res:
                         res["name"] = b["brand"]
                 elif kind == "logo_vs" and b.get("brand") and b.get("brand_b"):
@@ -447,7 +447,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     for j, e in enumerate(b["elements"][:4]):
                         o = GEN / f"beat{i}_{j}"
                         r = (A.person_photo(e["name"], o) if e["kind"] == "person" else
-                             R.logo(e["name"], o) if e["kind"] == "logo" else
+                             R.logo(e["name"], o, e.get("domain", "")) if e["kind"] == "logo" else
                              R.real_photo(e.get("query") or e["name"], e.get("domain", ""), o, used=used_photos,
                                           line=se.TAG.sub("", b.get("text", "")), cut=not LIGHT))
                         if r:

@@ -314,7 +314,7 @@ def test_qa_catches_wrong_on_screen_text_and_fallbacks():
 
 def test_logo_fallback_uses_the_lines_connector(monkeypatch, tmp_path):
     import pipeline.make_reel as mr
-    monkeypatch.setattr(mr.R, "logo", lambda n, out: None)
+    monkeypatch.setattr(mr.R, "logo", lambda n, out, domain="": None)
     monkeypatch.setattr(mr.R, "real_photo", lambda q, d, out, cut=True: None)
     monkeypatch.setattr(mr, "GEN", tmp_path)
     b = {"shot": "logo_vs", "brand": "DIFC", "brand_b": "ADGM", "text": "[serious] DIFC and ADGM firms can now work onshore."}

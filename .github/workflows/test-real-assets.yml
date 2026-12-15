@@ -2,6 +2,15 @@ name: Test real-world assets
 
 on:
   workflow_dispatch:
+    inputs:
+      logos:
+        description: 'Optional: only test logo finding for these names, separated by ; (uses Claude checks, no credits)'
+        required: false
+        default: ''
+      channel:
+        description: 'Channel profile (search aliases, Claude models)'
+        required: false
+        default: 'shortlist'
 
 jobs:
   test:
@@ -9,12 +18,22 @@ jobs:
     timeout-minutes: 20
     env:
       BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CHANNEL: ${{ inputs.channel || 'shortlist' }}
+      LOGOS: ${{ inputs.logos }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r pipeline/requirements-full.txt && python -m playwright install --with-deps chromium
+      - uses: actions/setup-node@v4
+        if: inputs.logos != ''
+        with:
+          node-version: 22
+      - name: Install Claude Code (logo checks)
+        if: inputs.logos != ''
+        run: npm install -g @anthropic-ai/claude-code
+      - run: pip install -r pipeline/requirements-full.txt && { [ -n "$LOGOS" ] || python -m playwright install --with-deps chromium; }
       - run: python pipeline/test_real_assets.py
       - name: Publish results
         if: always()

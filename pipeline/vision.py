@@ -48,6 +48,19 @@ def check_sticker(path: Path, query: str) -> tuple[bool, str]:
     return bool(out.get("ok")), str(out.get("what", ""))[:80]
 
 
+def check_logo(path: Path, brand: str) -> tuple[bool, str]:
+    """(ok, what): is this picture the logo of `brand` itself (decision 217: logos from websites and image search)?"""
+    path = Path(path).resolve()
+    task = (f"Image file: {path}\n\nThis will be shown as the logo of '{brand}' while the narrator names it. "
+            f"Is it clearly the logo (emblem and/or wordmark) of '{brand}' itself, readable at a glance? "
+            "Answer ok=false for: the logo of a different organisation, a parent or partner, a sub-brand, campaign, event "
+            "or award logo, an old logo if a newer one is obvious, a photo, a banner or ad with other text, a screenshot, "
+            "a blurry or cropped mark, or several logos together. A plain wordmark of the name counts as ok.")
+    out = run_agent("checker", task, STICKER_SCHEMA, tools="Read", timeout=240, system=SYSTEM,
+                    add_dirs=(str(path.parent),), max_turns=4)
+    return bool(out.get("ok")), str(out.get("what", ""))[:80]
+
+
 PHOTO_SCHEMA = {
     "type": "object",
     "properties": {

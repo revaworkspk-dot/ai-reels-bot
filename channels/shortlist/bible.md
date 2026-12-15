@@ -78,6 +78,12 @@ to avoid. Reach without learning is a failed reel on this channel.
 ## Visuals for this channel
 - Real first: an official portal page (website capture), the authority's or free zone's logo, a real photo of its
   building or district (DIFC Gate, ADGM Square, DMCC towers), a stat card for numbers.
+- **Use logos freely** (owner, 15 Dec 2026: "make it comfortable pulling logos and using them"). When a line names an
+  authority, ministry, free zone, bank or company, a `logo` beat is a good real shot - the pipeline now finds logos on
+  Wikipedia, Wikidata, the body's own website and image search, and Claude checks each one. Give `brand` as the full
+  official name ("General Civil Aviation Authority", not "GCAA") and `domain` as its official site ("gcaa.gov.ae")
+  whenever you know it. A `collage` of the two or three bodies' logos suits a line that names them together. Logos
+  are still never drawn by AI (`visual_prompt` never asks for one).
 - **Name the exact photo when you found it** (owner, 12 Dec 2026: "tired of seeing wrong images"). A `photo` beat whose
   right picture you found on Wikimedia Commons carries that file page in `url`
   (`https://commons.wikimedia.org/wiki/File:...`, free licence checked): the pipeline then uses that very file. A word

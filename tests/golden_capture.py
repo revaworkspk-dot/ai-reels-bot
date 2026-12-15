@@ -202,7 +202,7 @@ pw.sync_playwright = lambda: _PW()
 sys.modules["playwright"] = types.ModuleType("playwright")
 sys.modules["playwright.sync_api"] = pw
 mr.ElevenLabs = FakeEL
-mr.R.logo = lambda brand, out: {"src": out.name + ".svg"}
+mr.R.logo = lambda brand, out, domain="": {"src": out.name + ".svg"}
 mr.R.website = lambda url, hl, out, browser: {"src": out.name + ".png", "url": url, "captured": "2026-11-29", "via": "live", "source": "example.com"}
 mr.R.sticker = lambda q, out, el=None: {"src": out.name + ".png", "cut": True}
 mr.R.texture = lambda kind, out, el=None: {"src": out.name + ".png"}

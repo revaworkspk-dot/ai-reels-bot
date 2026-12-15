@@ -287,12 +287,170 @@ def expand_aliases(text: str) -> str:
     return text
 
 
-def logo(brand: str, out: Path) -> dict | None:
-    """Brand logo: Simple Icons (CC0 vectors) -> Wikipedia infobox logo -> Wikimedia Commons search."""
+def logo(brand: str, out: Path, domain: str = "") -> dict | None:
+    """Brand logo: Simple Icons (CC0 vectors) -> Wikipedia infobox logo -> Wikimedia Commons search -> Wikidata's
+    logo record (P154) -> the organisation's own website (owner, 15 Dec: "make it comfortable pulling logos" - UAE
+    authorities and free zones were often missed by the first three)."""
     full = expand_aliases(brand)
-    if full != brand:
-        return logo_exact(full, out) or logo_exact(brand, out)
-    return logo_exact(brand, out)
+    names = [full, brand] if full != brand else [brand]
+    for n in names:
+        r = logo_exact(n, out)
+        if r:
+            return r
+    site = domain
+    for n in names:
+        r, site_found = wikidata_logo(n, out)
+        if r:
+            return r
+        site = site or site_found
+    return (site_logo(full, site, out) if site else None) or search_logo(full, out, site)
+
+
+def _logo_ok(p: Path, brand: str) -> bool:
+    """Claude looks at a logo found on a website or by image search; a failed check rejects (never a wrong logo)."""
+    from pipeline import vision
+    try:
+        ok, what = vision.check_logo(p, brand)
+        print(f"logo check '{brand}': {'OK' if ok else 'REJECTED'} - shows: {what}")
+        return ok
+    except Exception as e:  # noqa: BLE001
+        print(f"logo check '{brand}' unavailable ({str(e)[:120]}) -> reject")
+        return False
+
+
+def _save_logo(data: bytes, url: str, out: Path, brand: str, check: bool) -> Path | None:
+    """A downloaded logo -> plain file -> (Claude check) -> clean_logo. SVG is kept as it is (not checked by eye)."""
+    if url.lower().split("?")[0].endswith(".svg") or data.lstrip()[:300].lower().find(b"<svg") >= 0:
+        p = out.with_suffix(".svg")
+        p.write_bytes(data)
+        return p
+    ok, fmt = _valid_image(data, 64)
+    if not ok:
+        return None
+    p = out.with_suffix("." + ("jpg" if fmt == "jpeg" else (fmt or "png")))
+    p.write_bytes(data)
+    p = _plain(p)
+    if check and not _logo_ok(p, brand):
+        return None
+    return clean_logo(p)
+
+
+def search_logo(brand: str, out: Path, domain: str = "", checks: int = 3) -> dict | None:
+    """Last source: Brave image search "<brand> logo". Results from the brand's own site and Wikimedia first, PNG/SVG
+    before JPG; every raster candidate is checked by Claude (up to `checks`), an SVG only if its address says logo."""
+    items = brave_images(f"{brand} logo", count=20)
+    if domain:
+        items = brave_images(f"{brand} logo site:{domain}", count=10) + items
+
+    def rank(it):
+        h, u = host(it["img"]), it["img"].lower().split("?")[0]
+        return (0 if domain and domain in h else 1 if "wikimedia.org" in h else 2,
+                0 if u.endswith(".svg") else 1 if u.endswith(".png") else 2)
+    seen, tried = set(), 0
+    for it in sorted(items, key=rank):
+        url = it["img"]
+        if url in seen or tried >= checks:
+            continue
+        seen.add(url)
+        is_svg = url.lower().split("?")[0].endswith(".svg")
+        if is_svg and "logo" not in url.lower():
+            continue
+        d = _get(url, headers=WIKI_UA if "wikimedia.org" in host(url) else UA)
+        if not d:
+            continue
+        tried += 0 if is_svg else 1
+        p = _save_logo(d.content, url, out, brand, check=True)
+        if p:
+            print(f"logo {brand}: image search ({host(url)})")
+            return {"src": p.name, "source": f"{brand} logo · {host(url)}"}
+    print(f"logo {brand}: image search found nothing usable ({len(items)} results, {tried} checked)")
+    return None
+
+
+def _norm(t: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", re.sub(r"^the\s+", "", t.lower()))
+
+
+def wikidata_logo(brand: str, out: Path) -> tuple[dict | None, str]:
+    """Wikidata: the item whose label or alias IS the brand -> its logo image (P154, a Commons file) and its official
+    website (P856, used by site_logo when there is no logo record). Returns (logo or None, website domain or "")."""
+    r = _get("https://www.wikidata.org/w/api.php", headers=WIKI_UA, params={
+        "action": "wbsearchentities", "format": "json", "language": "en", "type": "item", "limit": 5, "search": brand})
+    hits = [h for h in (r.json().get("search", []) if r else [])
+            if _norm((h.get("match") or {}).get("text", "")) == _norm(brand) or _norm(h.get("label", "")) == _norm(brand)]
+    for h in hits[:2]:
+        c = _get("https://www.wikidata.org/w/api.php", headers=WIKI_UA, params={
+            "action": "wbgetentities", "format": "json", "ids": h["id"], "props": "claims"})
+        claims = (((c.json().get("entities") or {}).get(h["id"]) or {}).get("claims") or {}) if c else {}
+
+        def vals(p):
+            return [((x.get("mainsnak") or {}).get("datavalue") or {}).get("value") for x in claims.get(p, [])
+                    if x.get("rank") != "deprecated"]
+        site = next((urlparse(v).netloc.removeprefix("www.") for v in vals("P856") if isinstance(v, str)), "")
+        for fname in [v for v in vals("P154") if isinstance(v, str)][:2]:
+            d = _get("https://commons.wikimedia.org/wiki/Special:FilePath/" + fname.replace(" ", "_"), headers=WIKI_UA)
+            if not d:
+                continue
+            p = out.with_suffix(Path(fname).suffix.lower() or ".png")
+            p.write_bytes(d.content)
+            p = clean_logo(_plain(p))
+            if p:
+                print(f"logo {brand}: wikidata {h['id']} {fname}")
+                return {"src": p.name, "source": f"{brand} logo · Wikimedia"}, site
+        if site:
+            return None, site
+    return None, ""
+
+
+_LOGO_TAG = re.compile(r"<(img|link|meta)\b[^>]*>", re.I)
+
+
+def site_logo(brand: str, domain: str, out: Path) -> dict | None:
+    """The logo on the organisation's own home page: an <img> whose src/alt/class/id says "logo" (header first, SVG
+    preferred), then an SVG icon or the apple-touch-icon. Raster candidates are checked by Claude (is this <brand>'s
+    logo?); an SVG is taken only when its name or alt text says logo."""
+    from urllib.parse import urljoin
+    domain = re.sub(r"^https?://", "", domain).strip("/").split("/")[0]
+    page = None
+    for base in (f"https://{domain}/", f"https://www.{domain}/"):
+        page = _get(base, headers=UA)
+        if page and "<" in page.text[:2000]:
+            break
+    if not page:
+        print(f"logo {brand}: {domain} home page did not load")
+        return None
+    cands: list[tuple[int, str, bool]] = []  # (rank, url, named_logo)
+    for n, m in enumerate(_LOGO_TAG.finditer(page.text[:400_000])):
+        tag = m.group(0)
+        attr = dict((k.lower(), v) for k, v in re.findall(r'([\w:-]+)\s*=\s*["\']([^"\']*)["\']', tag))
+        if m.group(1).lower() == "img":
+            src = attr.get("src") or attr.get("data-src") or ""
+            text = " ".join(attr.get(k, "") for k in ("src", "alt", "class", "id", "title")).lower()
+            if src and "logo" in text and not src.startswith("data:"):
+                cands.append((n + (0 if src.lower().split("?")[0].endswith(".svg") else 1000), src, True))
+        elif m.group(1).lower() == "link":
+            rel, href = attr.get("rel", "").lower(), attr.get("href", "")
+            if href and "icon" in rel and (href.lower().split("?")[0].endswith(".svg") or "apple-touch" in rel):
+                cands.append((5000 + n, href, False))
+    seen, tried = set(), 0
+    for _, src, named in sorted(cands):
+        url = urljoin(page.url, src)
+        if url in seen or tried >= 3:
+            continue
+        seen.add(url)
+        d = _get(url, headers=UA)
+        if not d:
+            continue
+        is_svg = url.lower().split("?")[0].endswith(".svg") or d.content.lstrip()[:300].lower().find(b"<svg") >= 0
+        if is_svg and not named:
+            continue
+        tried += 0 if is_svg else 1
+        p = _save_logo(d.content, url, out, brand, check=True)
+        if p:
+            print(f"logo {brand}: {domain} home page")
+            return {"src": p.name, "source": f"{brand} logo · {domain}"}
+    print(f"logo {brand}: nothing usable on {domain} ({len(cands)} candidates)")
+    return None
 
 
 def logo_exact(brand: str, out: Path) -> dict | None:
