@@ -2248,6 +2248,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Emirates_Towers_in_Dubai_at_dawn.jpg"
+  },
+  {
+   "id": "8a94a66b0304",
+   "kind": "music",
+   "path": "library/shared/music/8a94a66b0304.mp3",
+   "text": "curious deep house | SAIF Zone takes its mining pitch to London",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49470543500",
+   "used_in": [
+    "49470543500"
+   ],
+   "energy": "curious",
+   "genre": "deep house",
+   "secs": 38.4
   }
  ],
  "banned": [
