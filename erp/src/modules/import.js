@@ -59,7 +59,8 @@ export const TARGETS = {
     username: T("Username or login email"), password: T("Password", { secret: true }), login_type: T("Type (bank, government...)"), notes: T("Notes"),
     otp_email: T("Code by email: the address"), otp_sms: T("Code by SMS: the number"), security_question: T("Security question"), security_answer: T("Security answer", { secret: true }),
     memorable: T("Memorable word", { secret: true }), pin: T("PIN", { secret: true }), account_id: T("Customer or user number", { secret: true }), recovery_codes: T("Backup codes", { secret: true }),
-    other_secret: T("Another secret (sealed as a sign-in step)", { secret: true }), ...COMMON },
+    other_secret: T("Another secret (sealed as a sign-in step)", { secret: true }),
+    login_sets: T("List of logins in one cell (one Vault login each, passwords sealed)", { secret: true }), secret_questions: T("List of security questions and answers (answers sealed)", { secret: true }), ...COMMON },
   other: { title: T("Title"), ...COMPANY, secret: T("Secret: seal it in the Vault", { secret: true }), notes: T("Notes"), ...COMMON },
 };
 const words = (h) => String(h).replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -76,7 +77,8 @@ const GUESS = {
     [/role|position|title|designation/, "role"], [/share|percent|stake/, "share_pct"], [/nationality|citizenship/, "nationality"], [/birth|dob/, "dob"],
     [/passport.*(expir)/, "passport_expiry"], [/passport/, "passport_no"], [/(emirates id|eid).*(expir)/, "emirates_id_expiry"], [/emirates id|^eid/, "emirates_id"], [/visa.*(expir)/, "visa_expiry"], [/visa/, "visa_no"],
     [/e ?mail/, "email"], [/phone|mobile|tel|whatsapp/, "phone"], [/^notes?$|remarks|comments?/, "notes"]],
-  logins: [[/^(company|company name|client|client name|organisation|organization|business|business name)$/, "company"], [/^(company|client|org|organisation|organization|business) ?(id|uuid|ref)$/, "company_ref"],
+  logins: [[/^(login sets?|logins|credentials|accounts|users|login details)$/, "login_sets"], [/^(secret|security) questions?( and answers)?$|^questions?$/, "secret_questions"],
+    [/^(entity name|authority|free ?zone|issuer)$/, "provider"], [/^(company|company name|client|client name|organisation|organization|business|business name)$/, "company"], [/^(company|client|org|organisation|organization|business) ?(id|uuid|ref)$/, "company_ref"],
     [/^(provider|bank|portal|service|platform|authority|institution|site name|website name)( name)?$/, "provider"], [/^(provider|bank|portal|service|platform|authority|institution) ?(id|uuid|ref)$/, "provider_ref"],
     [/^(title|name|login name|label|account name|account)$/, "title"], [/url|website|link|site|address/, "url"], [/user ?name|login|user ?id|^email$|login email|account email|^user$/, "username"],
     [/^(password|pass|pwd|passcode|passwd)$|^password/, "password"], [/question/, "security_question"], [/answer/, "security_answer"], [/memorable/, "memorable"], [/\bpin\b/, "pin"],
@@ -86,7 +88,7 @@ const GUESS = {
 };
 /** The mapping shown first: every header gets a target; secret-looking headers only ever get a secret target or "Leave out". */
 export function guessMapping(kind, headers) {
-  const used = new Set(), out = {}, multi = new Set(["extra", "skip", "security_question", "security_answer", "other_secret", "secret"]);
+  const used = new Set(), out = {}, multi = new Set(["extra", "skip", "security_question", "security_answer", "other_secret", "secret", "secret_questions"]);
   for (const h of headers) {
     const w = words(h); let t = null;
     for (const [re, target] of [...GUESS.any, ...(GUESS[kind] || [])]) if (re.test(w) && TARGETS[kind][target] && (multi.has(target) || !used.has(target))) { t = target; break; }
@@ -103,7 +105,7 @@ function checkMapping(kit, kind, headers, mapping) {
     if (looksSecret(h) && !targets[t].secret && t !== "skip") kit.fail(400, `"${h}" looks like it holds secrets: seal it or leave it out (it cannot go into notes or a plain field)`);
     map[h] = t;
   }
-  const once = Object.entries(map).filter(([, t]) => !["extra", "skip", "security_question", "security_answer", "other_secret", "secret"].includes(t)).map(([, t]) => t);
+  const once = Object.entries(map).filter(([, t]) => !["extra", "skip", "security_question", "security_answer", "other_secret", "secret", "secret_questions"].includes(t)).map(([, t]) => t);
   const twice = once.find((t, n) => once.indexOf(t) !== n); if (twice) kit.fail(400, `Two columns are mapped to "${targets[twice].label}": pick one`);
   if (kind === "clients" && !once.includes("name")) kit.fail(400, "Pick the column that holds the name");
   if (kind === "people" && !once.includes("name") && !once.includes("first_name") && !once.includes("last_name")) kit.fail(400, "Pick the column that holds the name");
@@ -138,6 +140,49 @@ const PERSON_ROLES = ["shareholder", "manager", "director", "signatory", "employ
 const personRole = (v) => { const w = norm(v); if (!w) return null; const hit = PERSON_ROLES.find((r) => w.includes(r)); return hit || (/owner|partner|investor/.test(w) ? "shareholder" : /ceo|gm|general manager|md|managing/.test(w) ? "manager" : /sign/.test(w) ? "signatory" : /staff|employee/.test(w) ? "employee" : "other"); };
 const httpsUrl = (v) => { let s = String(v ?? "").trim(); if (!s) return null; if (/^http:\/\//i.test(s)) s = "https://" + s.slice(7); else if (!/^https:\/\//i.test(s)) s = "https://" + s.replace(/^\/+/, "");
   try { const u = new URL(s); return /\./.test(u.hostname) && !/\s/.test(s) ? s.slice(0, 500) : undefined; } catch { return undefined; } };
+
+
+// ---------- lists inside one cell (Supabase json / jsonb columns) ----------
+const KEY_USER = /^(user ?name|user|login|email|e ?mail|user ?id|login ?id|account|account ?name)$/, KEY_LABEL = /^(label|name|title|type|role|description|portal)$/;
+const KEY_PASS = /pass|pwd|secret|pin|encrypt|cipher|hash/, KEY_Q = /question|^q$|prompt/, KEY_A = /answer|^a$|response|reply|encrypt|cipher/;
+/** A value the old app scrambled with its own key (or hashed): it cannot be used as a password as it is. */
+export function looksEncrypted(key, v) {
+  const s = String(v ?? "").trim(); if (!s) return false;
+  if (/encrypt|cipher|hash/i.test(String(key))) return true;
+  return /^(U2FsdGVkX1|\$2[aby]\$|\$argon2|\\x[0-9a-f]{16})/i.test(s) || (/^[A-Za-z0-9+/_-]{40,}={0,2}$/.test(s) && !/\s/.test(s)) || /^[0-9a-f]{24,}:[0-9a-f]{16,}(:[0-9a-f]+)?$/i.test(s);
+}
+const words2 = (k) => String(k).replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const parseJson = (v) => { try { return JSON.parse(String(v)); } catch { return undefined; } };
+/** A cell holding several logins: [{ label, username, password / encrypted_password, ... }]. Returns [{ label, username, password, encrypted, steps, extra }] or null. */
+export function loginList(v) {
+  let j = parseJson(v); if (j === undefined) return null; if (j && !Array.isArray(j) && typeof j === "object") j = [j]; if (!Array.isArray(j)) return null;
+  return j.filter((o) => o && typeof o === "object").map((o) => {
+    const x = { label: null, username: null, password: null, encrypted: false, steps: [], extra: [] };
+    for (const [k, val] of Object.entries(o)) {
+      if (val == null || val === "") continue; const w = words2(k), text = typeof val === "object" ? JSON.stringify(val) : String(val);
+      if (KEY_USER.test(w) && !x.username) x.username = text.slice(0, 200);
+      else if (KEY_PASS.test(w) && !x.password) { x.password = text; if (looksEncrypted(k, text)) x.encrypted = true; }
+      else if (KEY_PASS.test(w) || looksSecret(k)) { x.steps.push({ kind: "other", detail: k, secret: text }); if (looksEncrypted(k, text)) x.encrypted = true; }
+      else if (KEY_LABEL.test(w) && !x.label) x.label = text.slice(0, 80);
+      else if (/question|answer/.test(w)) { const got = questionList(text); if (got) for (const q of got) { if (q.encrypted) x.encrypted = true; x.steps.push({ kind: "security_question", detail: q.question, secret: q.answer }); } }
+      else x.extra.push(`${k}: ${text.slice(0, 500)}`);
+    }
+    return x;
+  });
+}
+/** A cell holding security questions: [{ question, answer }], { "question": "answer" } or ["question", ...]. Returns [{ question, answer, encrypted }] or null. */
+export function questionList(v) {
+  const j = typeof v === "string" ? parseJson(v) : v; if (j === undefined || j === null) return null;
+  const list = Array.isArray(j) ? j : typeof j === "object" ? (Object.keys(j).some((k) => KEY_Q.test(words2(k)) || KEY_A.test(words2(k))) ? [j] : Object.entries(j).map(([question, answer]) => ({ question, answer }))) : null;
+  if (!list) return null;
+  return list.map((o) => {
+    if (typeof o !== "object" || o === null) return { question: String(o).slice(0, 500), answer: null, encrypted: false };
+    let question = null, answer = null, enc = false;
+    for (const [k, val] of Object.entries(o)) { if (val == null || val === "") continue; const w = words2(k), text = typeof val === "object" ? JSON.stringify(val) : String(val);
+      if (KEY_Q.test(w) && !question) question = text.slice(0, 500); else if (KEY_A.test(w) && !answer) { answer = text; if (looksEncrypted(k, text)) enc = true; } }
+    return { question, answer, encrypted: enc };
+  }).filter((q) => q.question || q.answer);
+}
 
 // ---------- reading one file into planned rows ----------
 const owner = (kit) => { if (kit.system || kit.chat || kit.user.role !== "owner" || kit.user.agent_key) kit.fail(403, "Only an owner, signed in, can import"); };
@@ -215,26 +260,35 @@ export function plan(kit, { kind, text, mapping, entity, options = {}, label }) 
       if (providerRef && !provRef) r.notes.push("provider id not found in earlier imports");
       const url = col(cells, "url"), u = url ? httpsUrl(url) : null;
       if (url && u === undefined) { r.notes.push("website address not understood: kept in notes"); r.extra.push(`Website: ${url}`); }
-      const f = r.fields; f.provider = col(cells, "provider") || provRef?.title || null; f.url = u || null; f.username = col(cells, "username") || null; f.notes = col(cells, "notes") || null; f.login_type = loginType(col(cells, "login_type"));
-      let host = null; try { host = f.url ? new URL(f.url).hostname.replace(/^www\./, "") : null; } catch { /* none */ }
-      f.title = (col(cells, "title") || [f.provider || host || "Login", f.username && !col(cells, "title") ? `(${f.username})` : ""].filter(Boolean).join(" ")).slice(0, 200);
-      r.secrets = cols(cells, "password").filter(([, v]) => v !== "").length ? { password: cols(cells, "password").find(([, v]) => v !== "")[1] } : {};
+      const base = { provider: col(cells, "provider") || provRef?.title || null, url: u || null, notes: col(cells, "notes") || null, login_type: loginType(col(cells, "login_type")) };
+      let host = null; try { host = base.url ? new URL(base.url).hostname.replace(/^www\./, "") : null; } catch { /* none */ }
+      const steps = [];
       const qs = cols(cells, "security_question"), as = cols(cells, "security_answer");
-      r.steps = [];
-      for (let k = 0; k < Math.max(qs.length, as.length); k++) if ((qs[k]?.[1] || "") !== "" || (as[k]?.[1] || "") !== "") r.steps.push({ kind: "security_question", detail: qs[k]?.[1] || null, secret: as[k]?.[1] || null });
-      for (const [t, kindOf] of [["memorable", "memorable"], ["pin", "pin"], ["account_id", "account_id"], ["recovery_codes", "recovery_codes"]]) for (const [h, v] of cols(cells, t)) if (v !== "") r.steps.push({ kind: kindOf, detail: h, secret: v });
-      for (const [h, v] of cols(cells, "other_secret")) if (v !== "") r.steps.push({ kind: "other", detail: h, secret: v });
-      for (const [t, kindOf] of [["otp_email", "otp_email"], ["otp_sms", "otp_sms"]]) for (const [, v] of cols(cells, t)) if (v !== "") r.steps.push({ kind: kindOf, detail: v.slice(0, 500), secret: null });
-      r.label = `${f.title}${co?.name ? ` · ${co.name}` : ""}`;
-      r.sealed = (r.secrets.password ? 1 : 0) + r.steps.filter((s) => s.secret).length;
-      if (!r.secrets.password && !r.steps.length && !f.username && !f.url) r.problems.push("nothing to keep: no password, username, address or sign-in step");
+      for (let k = 0; k < Math.max(qs.length, as.length); k++) if ((qs[k]?.[1] || "") !== "" || (as[k]?.[1] || "") !== "") steps.push({ kind: "security_question", detail: qs[k]?.[1] || null, secret: as[k]?.[1] || null });
+      for (const [t, kindOf] of [["memorable", "memorable"], ["pin", "pin"], ["account_id", "account_id"], ["recovery_codes", "recovery_codes"]]) for (const [h, v] of cols(cells, t)) if (v !== "") steps.push({ kind: kindOf, detail: h, secret: v });
+      for (const [h, v] of cols(cells, "other_secret")) if (v !== "") steps.push({ kind: "other", detail: h, secret: v });
+      for (const [t, kindOf] of [["otp_email", "otp_email"], ["otp_sms", "otp_sms"]]) for (const [, v] of cols(cells, t)) if (v !== "") steps.push({ kind: kindOf, detail: v.slice(0, 500), secret: null });
+      let encrypted = false;
+      for (const [h, v] of cols(cells, "secret_questions")) if (v.trim()) { const got = questionList(v); if (got === null) r.notes.push(`${h} not readable as a list: sealed as it is`), steps.push({ kind: "other", detail: h, secret: v }); else { for (const q of got) { if (q.encrypted) encrypted = true; steps.push({ kind: "security_question", detail: q.question, secret: q.answer }); } } }
+      const pass = cols(cells, "password").find(([, v]) => v !== "")?.[1] || null;
+      if (pass && looksEncrypted("password", pass)) encrypted = true;
+      let sets = null; const setsCell = col(cells, "login_sets");
+      if (setsCell) { sets = loginList(setsCell); if (sets === null) r.problems.push("the list of logins could not be read"); else if (sets.some((x) => x.encrypted)) encrypted = true; }
+      const plain = col(cells, "username") || null;
+      const titleOf = (username, label, many) => (col(cells, "title") || [base.provider || host || "Login", label && many ? `- ${label}` : "", username ? `(${username})` : ""].filter(Boolean).join(" ")).slice(0, 200);
+      r.items = sets && sets.length ? sets.map((x) => ({ ...base, title: titleOf(x.username, x.label, sets.length > 1), username: x.username, password: x.password || (sets.length === 1 ? pass : null), notes: [base.notes, ...x.extra].filter(Boolean).join("\n") || null, steps: [...steps, ...x.steps] }))
+        : [{ ...base, title: titleOf(plain, null, false), username: plain, password: pass, steps }];
+      if (encrypted) r.problems.push("the passwords look encrypted by the old app: they would arrive still scrambled. Ask Claude before importing");
+      r.label = `${r.items.length > 1 ? `${r.items.length} logins: ` : ""}${r.items[0].title}${co?.name ? ` · ${co.name}` : ""}`;
+      r.sealed = r.items.reduce((n, it) => n + (it.password ? 1 : 0) + it.steps.filter((x) => x.secret).length, 0);
+      if (r.items.every((it) => !it.password && !it.steps.length && !it.username && !it.url)) r.problems.push("nothing to keep: no password, username, address or sign-in step");
       if (co === undefined) r.status = "problem"; else if (co) r.company = co;
       if (co !== undefined) {
-        const cid = co?.id ?? null;
-        const dup = !co?.create && kit.sql.all("SELECT id FROM vault_items WHERE entity = ? AND COALESCE(client_id, 0) = ? AND lower(title) = lower(?) AND lower(COALESCE(username, '')) = lower(?)", entity, cid || 0, f.title, f.username || "")[0];
-        if (dup) { r.status = "duplicate"; r.match = { type: "login", id: dup.id, name: f.title }; r.notes.push("already in the Vault: left as it is"); }
+        const cid = co?.id ?? null, dups = r.items.map((it) => !co?.create && kit.sql.all("SELECT id FROM vault_items WHERE entity = ? AND COALESCE(client_id, 0) = ? AND lower(title) = lower(?) AND lower(COALESCE(username, '')) = lower(?)", entity, cid || 0, it.title, it.username || "")[0]);
+        if (dups.every(Boolean)) { r.status = "duplicate"; r.match = { type: "login", id: dups[0].id, name: r.items[0].title }; r.notes.push("already in the Vault: left as it is"); }
+        else if (dups.some(Boolean)) { r.items = r.items.filter((_, k) => !dups[k]); r.notes.push(`${dups.filter(Boolean).length} of its logins already in the Vault: left out`); }
       }
-      const dupKey = `${norm(co?.name)}|${norm(f.title)}|${norm(f.username)}`;
+      const dupKey = `${norm(co?.name)}|${r.items.map((it) => `${norm(it.title)}/${norm(it.username)}`).join("|")}`;
       if (r.status !== "duplicate") { if (seen.has(dupKey)) { r.status = "duplicate"; r.notes.push(`same as row ${seen.get(dupKey)}`); } else seen.set(dupKey, r.n); }
     } else {
       const co = company(cells, r);
@@ -318,11 +372,13 @@ export function commit(kit, input, backup) {
         }
         ref(kit, imp, "people", r.source_id, "individuals", pid, f.name);
       } else if (p.kind === "logins") {
-        const cid = clientFor(r), f = r.fields;
-        const it = vroute(kit, "vault-items", "POST", { entity, kind: "login", title: f.title, url: f.url, username: f.username, provider: f.provider, login_type: f.login_type, client_id: cid, notes: withExtra(f.notes, r.extra), ...(r.secrets.password ? { secret: r.secrets.password } : {}) }).item;
-        track(kit, imp, "vault-items", it.id); c.logins++; c.created++; if (r.secrets.password) c.sealed++;
-        for (const s of r.steps) { vroute(kit, "vault-factors", "POST", { item_id: it.id, kind: s.kind, detail: s.detail, ...(s.secret ? { secret: s.secret } : {}) }); c.steps++; if (s.secret) c.sealed++; }
-        ref(kit, imp, "logins", r.source_id, "vault-items", it.id, f.title);
+        const cid = clientFor(r); let first = null;
+        for (const f of r.items) {
+          const it = vroute(kit, "vault-items", "POST", { entity, kind: "login", title: f.title, url: f.url, username: f.username, provider: f.provider, login_type: f.login_type, client_id: cid, notes: withExtra(f.notes, r.extra), ...(f.password ? { secret: f.password } : {}) }).item;
+          track(kit, imp, "vault-items", it.id); c.logins++; c.created++; if (f.password) c.sealed++; first ||= it;
+          for (const s of f.steps) { vroute(kit, "vault-factors", "POST", { item_id: it.id, kind: s.kind, detail: s.detail, ...(s.secret ? { secret: s.secret } : {}) }); c.steps++; if (s.secret) c.sealed++; }
+        }
+        if (first) ref(kit, imp, "logins", r.source_id, "vault-items", first.id, first.title);
       } else {
         const cid = clientFor(r), tt = kit.now();
         kit.sql.run("INSERT INTO import_records (entity, import_id, source, title, client_id, data, notes, hash, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)", entity, imp.id, r.source, r.fields.title, cid, JSON.stringify(r.data), r.fields.notes, r.hash, tt, tt);

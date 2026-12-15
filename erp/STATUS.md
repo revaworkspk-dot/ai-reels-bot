@@ -261,6 +261,9 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   used since. Documents: Admin > Import > Documents and the Inbox now take many files or a zip (opened in the browser; PDFs and pictures
   go to the Inbox to be read and filed). Kernel: `kit.remove(resource, id)`; custom routes get `req.backup` (set only by the Worker).
   A share that would take a company past 100% is left out (person still linked, the figure kept in the link's notes) instead of failing the row.
+  Logins kept as a JSON list in one cell (Supabase `login_sets`: label, username, password) become one Vault login each; a JSON list of
+  security questions (`secret_questions`) becomes sealed security-question steps. Passwords that look scrambled by the old app
+  (key "encrypted…", "hash", or ciphertext-like values) make the row a problem, so nothing useless is sealed.
   Limits: 4 MB and 5,000 rows per file.
 
 ## Next (do not start without the owners' go, in this order)

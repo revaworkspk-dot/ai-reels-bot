@@ -178,3 +178,30 @@ test("people: shares that would pass 100% are left out with a note, and the pers
   const again = commit(w, "people", "name,company_id,share\nSample Owner A,c-1,100\nSample Owner C,c-1,100");
   assert.equal(again.failures.length, 0); assert.equal(again.import.counts.linked, 1, "the one already linked is not counted again");
 });
+
+test("vault logins kept as a list in one cell (Supabase json): one Vault login each, questions sealed, scrambled passwords stopped", () => {
+  const w = world();
+  commit(w, "clients", "id,name\nc-1,Sample Holding FZE");
+  const q = (o) => `"${JSON.stringify(o).replace(/"/g, '""')}"`;
+  const sets = q([{ label: "Admin", username: "sample.admin", password: "Sample-Set-Pass-1" }, { label: null, username: "sample.ops", password: "Sample-Set-Pass-2", note: "front desk" }]);
+  const qs = q([{ question: "Sample city?", answer: "Sample-Answer-City" }]);
+  const csv = `id,company_id,entity_name,portal_url,login_sets,secret_questions,notes,created_at\nl1,c-1,Sample Zone,https://portal.sample.example/,${sets},${qs},OTP to the office phone,2026-01-01`;
+  const p = preview(w, "logins", csv);
+  assert.equal(p.mapping.login_sets, "login_sets"); assert.equal(p.mapping.secret_questions, "secret_questions"); assert.equal(p.mapping.entity_name, "provider");
+  assert.equal(p.rows[0].status, "new"); assert.equal(p.rows[0].sealed, 4);
+  for (const s of ["Sample-Set-Pass-1", "Sample-Set-Pass-2", "Sample-Answer-City"]) assert.ok(!JSON.stringify(p).includes(s));
+  const r = commit(w, "logins", csv);
+  assert.equal(r.import.counts.logins, 2); assert.equal(r.import.counts.sealed, 4);
+  const items = w.sql.all("SELECT * FROM vault_items ORDER BY id");
+  assert.deepEqual(items.map((i) => i.username), ["sample.admin", "sample.ops"]);
+  assert.equal(items[0].client_name, "Sample Holding FZE"); assert.equal(items[0].provider, "Sample Zone");
+  assert.match(items[1].notes, /note: front desk/);
+  assert.equal(w.call(w.owner, "POST", `vault-items/${items[1].id}/reveal`, {}).secret, "Sample-Set-Pass-2");
+  const f = w.sql.all("SELECT id, detail FROM vault_factors WHERE item_id = ? AND kind = 'security_question'", items[0].id)[0];
+  assert.equal(f.detail, "Sample city?"); assert.equal(w.call(w.owner, "POST", `vault-factors/${f.id}/reveal`, {}).secret, "Sample-Answer-City");
+  for (const [table, v] of everyValue(w.sql)) for (const s of ["Sample-Set-Pass-1", "Sample-Set-Pass-2", "Sample-Answer-City"]) assert.ok(!v.includes(s), `a secret was found in ${table}`);
+  assert.equal(preview(w, "logins", csv).rows[0].status, "duplicate");
+  const enc = q([{ label: null, username: "sample.x", encrypted_password: "U2FsdGVkX19sampleSampleSampleSampleSample" }]);
+  const pe = preview(w, "logins", `id,company_id,login_sets\nl2,c-1,${enc}`);
+  assert.equal(pe.rows[0].status, "problem"); assert.match(pe.rows[0].problems.join(" "), /encrypted/);
+});
