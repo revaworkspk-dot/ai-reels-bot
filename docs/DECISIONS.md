@@ -1276,3 +1276,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     into the Article data (datePublished / dateModified). `published` never moves; a reel's article made again keeps
     its first date. Backdating was advised against: the articles cite 2026 rules and fees (a 2025 date would make them
     visibly wrong), Google records when it first finds a page, and its spam policies name fake dates.
+226. **Monthly fact re-check of the guides** (owner, 15 Dec 2026): `article-recheck.yml` runs on the 2nd of every month
+    (and by hand, input `only` for chosen slugs). For each guide, `pipeline/recheck.py` asks Claude (role `recheck`,
+    prompt `pipeline/prompts/recheck.md`) to check its fees, deadlines, thresholds, rules and law numbers against official
+    sources and return exact, minimal replacements with a reason and an official source each. Code applies only
+    replacements found exactly once, never on the updated/published/reel/image lines, and only if the front matter still
+    parses; then `updated` = today (`published` never moves, decision 225). Changed guides must build, are committed and
+    published live (no review, decision 224); Discord gets "🔎 Monthly fact re-check" with what changed and why.

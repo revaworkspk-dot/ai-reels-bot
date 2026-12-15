@@ -43,11 +43,12 @@
     "critic": "claude-opus-5-5",
     "checker": "claude-opus-5-5",
     "article": "claude-opus-5-5",
+    "recheck": "claude-opus-5-5",
     "helper": "claude-opus-5-5",
     "note": "Opus 5.5 from 15 Dec (owner, decision 217, after the side-by-side with Fable 5.2 of decision 212). Roll back: git revert the decision-217 commit, or set these to claude-fable-5-2 and empty claude_effort."
   },
   "logo_search_hint": "UAE",
-  "claude_effort": {"scout": "medium", "writer": "high", "critic": "high", "checker": "medium", "article": "high"},
+  "claude_effort": {"scout": "medium", "writer": "high", "critic": "high", "checker": "medium", "article": "high", "recheck": "high"},
   "article": {"enabled": true, "auto_publish": true, "site_dir": "sites/shortlist", "preview_workflow": "shortlist-site-deploy.yml", "live_workflow": "shortlist-site-live.yml",
               "preview_url": "https://shortlist-preview.reva-works.com", "live_url": "https://shortlist.ae",
               "note": "Reels become articles (decisions 218, 222): publish.yml starts article.yml when a reel is published or booked; card in Discord with Approve / Change / Skip; Approve puts it on the preview, Go live publishes the site. auto_publish (owner, 15 Dec: no review): publishing a reel publishes its article straight away, with a notice. pipeline/article.py"},

@@ -1,0 +1,113 @@
+name: Monthly fact re-check of the guides
+
+# Decision 226: on the 2nd of every month each website guide is checked against official sources (pipeline/recheck.py,
+# prompt pipeline/prompts/recheck.md). Only exact, minimal corrections backed by an official source are made; a guide
+# that changed gets today's "updated" date (its "published" date never moves). Changed guides are built, committed and
+# published live without review (decision 224), and Discord gets a summary of what changed and why.
+on:
+  schedule:
+    - cron: '23 5 2 * *'   # 2nd of the month, 05:23 UTC (09:23 Dubai, 10:23 PKT)
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel profile', required: false, default: 'shortlist'}
+      only: {description: 'Only these guide slugs, comma separated (empty = all)', required: false, default: ''}
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  CHANNEL: ${{ inputs.channel || 'shortlist' }}
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      slugs: ${{ steps.l.outputs.slugs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          pip install -q -r pipeline/requirements.txt
+          ALL=$(python pipeline/recheck.py list)
+          python3 - "$ALL" <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re, sys
+          allg = json.loads(sys.argv[1])
+          only = [s.strip() for s in os.environ.get("ONLY", "").split(",") if s.strip()]
+          pick = [s for s in allg if (not only or s in only) and re.fullmatch(r"[a-z0-9-]{3,90}", s)]
+          print("slugs=" + json.dumps(pick))
+          PY
+
+  check:
+    needs: list
+    if: needs.list.outputs.slugs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        slug: ${{ fromJSON(needs.list.outputs.slugs) }}
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code && pip install -q -r pipeline/requirements.txt pyyaml
+      - run: python pipeline/recheck.py check --slug "${{ matrix.slug }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recheck-${{ matrix.slug }}
+          path: work/recheck/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  publish:
+    needs: [list, check]
+    if: always() && needs.list.result == 'success' && needs.list.outputs.slugs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install -q -r pipeline/requirements.txt pyyaml
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: recheck-*
+          path: reports
+          merge-multiple: true
+      - name: Put the corrected guides into the site, build, commit, publish live
+        run: |
+          SITE=$(python3 -c "import json;print(json.load(open('channels/$CHANNEL/profile.json'))['article']['site_dir'])")
+          LIVE_WF=$(python3 -c "import json;print(json.load(open('channels/$CHANNEL/profile.json'))['article']['live_workflow'])")
+          shopt -s nullglob
+          files=(reports/*.md)
+          for f in "${files[@]}"; do cp "$f" "$SITE/src/content/guides/$(basename "$f")"; done
+          if [ ${#files[@]} -gt 0 ]; then
+            (cd "$SITE" && npm ci --no-audit --no-fund && npx astro build)   # a guide that does not build is never committed
+            git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+            git add "$SITE/src/content/guides"
+            git commit -qm "Monthly fact re-check: ${#files[@]} guides updated ($CHANNEL)"
+            for i in 1 2 3 4 5 6; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
+            gh workflow run "$LIVE_WF" -R "$GITHUB_REPOSITORY" --ref main
+          fi
+      - name: Summary to Discord
+        if: always()
+        run: python pipeline/recheck.py summary --reports reports
