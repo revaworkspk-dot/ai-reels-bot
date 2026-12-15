@@ -146,3 +146,21 @@ def test_same_reel_again_replaces_the_old_page(tmp_path, monkeypatch):
 def test_internal_links_must_exist():
     body = "See [fees](/structuring/difc-adgm/), [x](/nope/), [web](https://u.ae/) and [me](/guides/s/#a)."
     assert A.fix_links(body, {"/structuring/difc-adgm/"}, "s") == "See [fees](/structuring/difc-adgm/), x, [web](https://u.ae/) and [me](/guides/s/#a)."
+
+
+def test_svg_logo_and_unreadable_picture_are_left_out(tmp_path, monkeypatch):
+    gen = tmp_path / "gen"
+    gen.mkdir()
+    (gen / "logo.svg").write_text("<svg/>")
+    (gen / "bad.png").write_bytes(b"not an image")
+    Image.new("RGB", (900, 600)).save(gen / "ok.png")
+    edl = {"shots": [{"type": "logo", "src": "gen/logo.svg", "start": 0, "end": 1},
+                     {"type": "image", "src": "gen/bad.png", "start": 1, "end": 2},
+                     {"type": "logo", "src": "gen/ok.png", "start": 2, "end": 3}]}
+    c = A.candidates(edl, [], gen)
+    assert [x["file"].split("/")[-1] for x in c] == ["bad.png", "ok.png"]
+    monkeypatch.setattr(A, "WORK", tmp_path / "out")
+    a = {**_article(), "pictures": [{"id": "p1", "role": "lead", "alt": "x", "filename": "bad"},
+                                    {"id": "p2", "role": "inline", "alt": "Logo", "filename": "ok logo", "after_heading": "Costs"}]}
+    art = A.finish(a, c, {"topic_id": 1}, "9")
+    assert [p["out"] for p in art["pictures"]] == ["ok-logo.webp"]

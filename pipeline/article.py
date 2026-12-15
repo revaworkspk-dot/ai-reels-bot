@@ -75,8 +75,8 @@ def credit_note(gen: Path, name: str) -> dict:
 def kind_of(shot: dict, gen: Path) -> str | None:
     """Which pictures may go on the website (decision 222), or None."""
     t, src = shot.get("type"), str(shot.get("src") or "")
-    if not src or not (gen / Path(src).name).exists():
-        return None
+    if not src or not (gen / Path(src).name).exists() or Path(src).suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+        return None  # missing, or a vector logo (SVG) the picture tools cannot read
     source = str(credit_note(gen, Path(src).name).get("credit") or shot.get("source") or "")
     if t == "logo":
         return "logo"
@@ -303,7 +303,11 @@ def finish(a: dict, cands: list[dict], script: dict, run: str) -> dict:
         while any(x["out"] == f"{name}.webp" for x in pics):
             name += "-2"
         out = f"{name}.webp"
-        size = to_webp(Path(cnd["file"]), WORK / "img" / out, cnd["kind"])
+        try:
+            size = to_webp(Path(cnd["file"]), WORK / "img" / out, cnd["kind"])
+        except Exception as e:  # noqa: BLE001 - an unreadable picture is left out, never the whole article
+            print(f"picture {pic['id']} left out: {str(e)[:120]}")
+            continue
         pics.append({**pic, "role": role, "kind": cnd["kind"], "credit": cnd["credit"], "page": cnd.get("page") or "",
                      "out": out, "size": list(size)})
         used.add(pic["id"])
