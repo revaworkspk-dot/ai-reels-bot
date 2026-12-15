@@ -1,0 +1,170 @@
+{
+  "title": "E-invoicing starts 1 January 2027: who goes first, and who has until July",
+  "pillar": "setup_nuances",
+  "format": "myth_reality",
+  "hook_style": "plain_topic",
+  "series": "TAX TRUTH",
+  "audience": "UAE business owners and finance teams",
+  "lesson": "UAE e-invoicing goes live on 1 January 2027 only for businesses with annual revenue of 50 million dirhams or more; smaller businesses must appoint an Accredited Service Provider by 31 March 2027 and go live on 1 July 2027.",
+  "narration": "[confident] E-invoicing starts 1 January. That date is only for the largest companies. [serious] Businesses with annual revenue of fifty million dirhams or more go live then. Businesses below that go live on 1 July 2027. Before then, by 31 March, they must appoint an accredited service provider. You pick one from the Ministry of Finance's official list. Government entities follow on 1 October. Sales to consumers stay outside the mandate for now. [warm] From our desk: choose your provider early. Connecting your accounting system takes longer than signing. A smaller company's first deadline is 31 March, not July.",
+  "beats": [
+    {
+      "text": "[confident] E-invoicing starts 1 January.",
+      "shot": "hook",
+      "headline": "E-INVOICING STARTS *1 JANUARY*",
+      "visual_prompt": "Close shot of a single printed invoice sheet lying flat on a pale oak desk, seen from a slight angle so its printed lines are soft and unreadable: one upright A4 page of bright white office paper with faint grey table rules and a blank header area, not a letter or a certificate. Beside it sits an open slim silver laptop turned away from the camera, only its lid and hinge visible. A finance office in a Dubai tower in bright morning daylight from a window on the right, the city a pale blur beyond. Vertical frame, the sheet and laptop in the upper two thirds, clear empty desk in the lower third. 85mm lens, shallow depth of field, true-to-life restrained colour, fine paper and wood texture."
+    },
+    {
+      "text": "That date is only for the largest companies.",
+      "shot": "photo",
+      "real": true,
+      "query": "Sheikh Zayed Road towers Dubai daytime",
+      "label": "Sheikh Zayed Road, Dubai",
+      "visual_prompt": "Wide shot of the row of tall glass and steel office towers along Sheikh Zayed Road in Dubai on a clear bright morning, seen from a pedestrian bridge looking down the twelve-lane highway with light traffic. The towers stand in a tight line on both sides, pale blue sky above, a little haze towards the horizon. Vertical frame, the towers filling the upper two thirds, the calm grey road surface in the lower third. 35mm lens, deep focus, soft early sunlight, true-to-life restrained colour, no signs or lettering in view."
+    },
+    {
+      "text": "[serious] Businesses with annual revenue of fifty million dirhams or more go live then.",
+      "shot": "stat",
+      "value": 50,
+      "suffix": " million dirhams",
+      "label": "Annual revenue or more: live 1 January 2027"
+    },
+    {
+      "text": "Businesses below that go live on 1 July 2027.",
+      "shot": "image",
+      "visual_prompt": "Medium shot of a small trading company's shopfront on a street in Deira, Dubai, in bright mid-morning light: a man in his forties, seen from behind in a light blue shirt and dark trousers, lifts a grey metal roller shutter with one hand, a ring of keys in the other. Stacked brown cardboard cartons wait just inside the doorway. The sign board above the shop is plain and blank. Vertical frame, the man and the half-open shutter in the upper middle, sunlit pale paving in the lower third. 35mm lens, natural depth, warm daylight, true-to-life restrained colour."
+    },
+    {
+      "text": "Before then, by 31 March, they must appoint an accredited service provider.",
+      "shot": "screenshot",
+      "real": true,
+      "url": "https://mof.gov.ae/en/news/ministry-of-finance-announces-the-issuance-of-two-ministerial-decisions-on-the-scope-of-obligations-and-the-timelines-for-implementing-the-electronic-invoicing-system-2/",
+      "highlight_text": "must appoint an Accredited Service Provider by 31 March 2027"
+    },
+    {
+      "text": "You pick one from the Ministry of Finance's official list.",
+      "shot": "website",
+      "real": true,
+      "url": "https://mof.gov.ae/en/about-us/initiatives/einvoicing/einvoicing-accredited-service-providers-asps/",
+      "highlight_text": "This list is updated periodically to include newly Accredited Service Providers."
+    },
+    {
+      "text": "Government entities follow on 1 October.",
+      "shot": "photo",
+      "real": true,
+      "query": "UAE Ministry of Finance building Abu Dhabi",
+      "label": "Government entities: 1 October 2027",
+      "visual_prompt": "Wide shot of a modern federal government office building in Abu Dhabi on a clear bright day: a broad low-rise block of pale sandstone cladding and tinted glass, a wide stepped entrance with a canopy, and a single UAE flag in red, green, white and black on a tall white pole in front. Rows of date palms line the forecourt and one small figure in a white kandura walks towards the entrance. Vertical frame, the building and flag in the upper two thirds, pale paving in the lower third. 35mm lens, deep focus, soft sunlight, true-to-life restrained colour, the facade free of any lettering."
+    },
+    {
+      "text": "Sales to consumers stay outside the mandate for now.",
+      "shot": "image",
+      "visual_prompt": "Close shot of two hands at a shop till in a Dubai mall: a cashier's hand passes a narrow strip of white thermal till paper, about a hand long and curling slightly at the end, its faint grey print too soft to read, to a customer's hand holding a small paper shopping bag by its cord handles. A dark stone counter top below, warm shop lighting and softly blurred shelves behind. Vertical frame, the hands and the paper slip in the upper middle, plain counter in the lower third. 85mm lens, shallow depth of field, bright even light, true-to-life restrained colour, fine skin and paper texture."
+    },
+    {
+      "text": "[warm] From our desk: choose your provider early. Connecting your accounting system takes longer than signing.",
+      "shot": "image",
+      "my_take": true,
+      "visual_prompt": "Medium shot from behind of one woman accountant in her thirties, dark hair tied back, wearing a cream blouse, seated at a white desk in a small bright office in Business Bay, Dubai. She types on a keyboard with both hands in front of two monitors that face away at an angle so only their thin dark edges and back panels show. A closed grey ring binder and a mug sit at her elbow. Large window on the left with soft daylight and a pale blur of towers. Vertical frame, her shoulders and the monitors in the upper two thirds, clear desk surface in the lower third. 35mm lens, gentle depth of field, true-to-life restrained colour."
+    },
+    {
+      "text": "A smaller company's first deadline is 31 March, not July.",
+      "shot": "steps",
+      "kicker": "Revenue under 50 million dirhams",
+      "headline": "From provider to go-live",
+      "steps": [
+        {
+          "title": "Appoint a provider",
+          "sub": "By 31 March 2027"
+        },
+        {
+          "title": "Connect your system",
+          "sub": "Before 1 July 2027"
+        },
+        {
+          "title": "Go live",
+          "sub": "On 1 July 2027"
+        }
+      ]
+    }
+  ],
+  "emphasis_words": [
+    "1 January",
+    "fifty million",
+    "1 July",
+    "31 March",
+    "provider",
+    "consumers"
+  ],
+  "takeaways": [
+    "50 million dirhams or more: 1 January 2027",
+    "Below that: go live 1 July 2027",
+    "Appoint your provider by 31 March 2027",
+    "Government entities: 1 October 2027"
+  ],
+  "caption": "As of December 2026: UAE e-invoicing goes live in phases. Annual revenue of 50 million dirhams or more: 1 January 2027. Below that: appoint an Accredited Service Provider by 31 March 2027 and go live on 1 July 2027. Government entities follow on 1 October 2027. Education, not tax advice.\n\nSend this to whoever runs the invoices in your company.\n\nSources: UAE Ministry of Finance - Ministerial Decision No. 244 of 2025, Ministerial Decision No. 66 of 2026 and the Accredited Service Providers list.",
+  "share_line": "Send this to whoever runs the invoices in your company.",
+  "comment_prompt": "Has your company appointed its accredited service provider yet, or are you still comparing the list?",
+  "cta_hook": "Which e-invoicing date applies to your company?",
+  "hashtags": [
+    "#einvoicing",
+    "#UAEtax",
+    "#UAEbusiness",
+    "#MinistryOfFinance",
+    "#DubaiBusiness",
+    "#VAT",
+    "#FinanceTeams"
+  ],
+  "sources": [
+    {
+      "title": "Ministry of Finance - two ministerial decisions on scope and timelines for the Electronic Invoicing System (29 Sep 2025)",
+      "url": "https://mof.gov.ae/en/news/ministry-of-finance-announces-the-issuance-of-two-ministerial-decisions-on-the-scope-of-obligations-and-the-timelines-for-implementing-the-electronic-invoicing-system-2/"
+    },
+    {
+      "title": "Ministry of Finance - targeted amendments to eInvoicing system decisions (10 May 2026)",
+      "url": "https://mof.gov.ae/en/news/ministry-of-finance-announces-targeted-amendments-to-einvoicing-system-decisions/"
+    },
+    {
+      "title": "Ministry of Finance - eInvoicing Accredited Service Providers (ASPs)",
+      "url": "https://mof.gov.ae/en/about-us/initiatives/einvoicing/einvoicing-accredited-service-providers-asps/"
+    },
+    {
+      "title": "Ministry of Finance - Ministerial Decision No. 244 of 2025 on the Implementation of the Electronic Invoicing System",
+      "url": "https://mof.gov.ae/wp-content/uploads/2025/09/Ministerial-Decision-No.-244-of-2025-on-the-Implementation-of-the-Electronic-Invoicing-System.pdf"
+    },
+    {
+      "title": "Ministry of Finance - Ministerial Decision No. 66 of 2026",
+      "url": "https://mof.gov.ae/wp-content/uploads/2026/05/Ministerial-Resolution-No.-66-of-2026-Amending-Certain-Provisions-of-Ministerial-Resolution-No.-244-of-2025-Regarding-the-Implementation-of-the-Electronic-Invoicing-System-En-20260514.pdf"
+    },
+    {
+      "title": "FTA - Ministerial Decision No. 244 of 2025 and its amendments (consolidated)",
+      "url": "https://tax.gov.ae/Datafolder/Files/Pdf/2026/legislation/Ministerial%20Decision%20No.%20244%20of%202025%20on%20The%20Implementation%20of%20the%20Electronic%20Invoicing%20System%20-%20publishing%20-%2007%202026.pdf"
+    },
+    {
+      "title": "Ministry of Finance - amendments to electronic invoicing regulations (19 Oct 2026)",
+      "url": "https://mof.gov.ae/en/news/ministry-of-finance-amends-electronic-invoicing-regulations-to-ease-the-burden-on-businesses/"
+    }
+  ],
+  "cover": {
+    "text": "E-INVOICING *1 JANUARY*",
+    "texture": "contracts",
+    "object": "printed invoice on office desk",
+    "place": "Sheikh Zayed Road Dubai daytime"
+  },
+  "audio": {
+    "energy": "curious",
+    "genre": "lo-fi electronic",
+    "mood": "measured, precise, assured",
+    "sfx_style": "soft paper and clean digital ticks",
+    "styles": [
+      "100 bpm",
+      "restrained pulse bass",
+      "soft ticking percussion",
+      "warm piano notes"
+    ]
+  },
+  "caption_style": "lower",
+  "topic_id": 293,
+  "verification": "confirmed",
+  "verification_note": "All dates are on the Ministry of Finance's own announcement of 29 Sep 2025 (50 million dirhams or more: live 1 Jan 2027; below: appoint by 31 Mar 2027, live 1 Jul 2027; government entities: 1 Oct 2027). The May 2026 amendment moved only the large-company appointment date. The consumer-sales deferral rests on Ministerial Decision No. 244 of 2025, which I could confirm only through a search summary and advisory-firm write-ups, not by reading the PDF text."
+}
