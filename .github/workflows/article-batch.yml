@@ -36,7 +36,8 @@ jobs:
           state = "state" if prof.get("id") == "ai" else f"state/{ch}"
           site = Path((prof.get("article") or {}).get("site_dir", "")) / "src/content/guides"
           done = {m.group(1) for f in site.glob("*.md") for m in [re.search(r'^reel:\s*"?T-(\d+)', f.read_text(), re.M)] if m}
-          get = lambda u: json.loads(urllib.request.urlopen(u, timeout=30).read())
+          ua = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) reels-bot"}  # Cloudflare refuses Python's default agent
+          get = lambda u: json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=ua), timeout=30).read())
           runs = [r.strip() for r in os.environ["RUNS"].split(",") if r.strip().isdigit()]
           if not runs:
               topics = get(f"https://media.reva-works.com/{state}/topics.json")
@@ -72,7 +73,7 @@ jobs:
 
   publish:
     needs: [list, draft]
-    if: always() && needs.list.outputs.runs != '[]'
+    if: always() && needs.list.result == 'success' && needs.list.outputs.runs != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
