@@ -1293,3 +1293,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     descriptions rewritten; single H1 on Find your structure; Contact titled "Contact Shortlist, DIFC Dubai"; article
     topics limited to nine short labels; spaces in source links encoded. Named authors (Person schema), the licence on
     About and sameAs wait for the owner's facts.
+228. **Shortlist's public profiles on the site** (owner via the main chat, 15 Dec 2026): LinkedIn company page
+    (linkedin.com/company/shortlist-consultancy-fze) and Instagram (instagram.com/shortlist.consultancy, confirmed as
+    the Page's linked account by the social-brand check) in `SITE.social` -> Organization `sameAs`, footer links,
+    llms.txt. Facebook joins when the Page has a username (it has none yet); YouTube later.

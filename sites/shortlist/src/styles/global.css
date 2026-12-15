@@ -390,3 +390,4 @@ body:has(.hero.film) .site-head.solid { background: rgb(255 255 255 / .97); bord
 .prose .photo.badge img { max-height: none; object-fit: contain; background: #fff; }
 .prose .photo.badge figcaption { display: none; }
 .prose h2 { clear: both; }
+.foot-social { display: flex; gap: 14px; flex-wrap: wrap; }

@@ -21,7 +21,7 @@ export async function GET({ site }) {
 - Also runs: Africa Trade Connect (${SITE.atc}), which introduces African importers who need long-tenor letters of credit to trade finance partners. Shortlist acts as an introducer only.
 - Published government fees (checked December 2026, indicative): DIFC foundation USD 350 to set up (registration nil, licence USD 350) and USD 650 a year (licence renewal USD 350 + confirmation statement USD 300); DIFC prescribed company USD 1,100 to set up (registration USD 100 + licence USD 1,000) and USD 1,300 a year; ADGM foundation USD 1,000 to set up and USD 500 a year; ADGM SPV USD 1,900 and USD 1,400 a year; ADGM Restricted Scope Company status USD 3,100 extra; DIFC Courts Full Will AED 10,000 single or AED 15,000 mirror, including the probate order; ADGM Courts non-Muslim will notarisation AED 950 + USD 100; ADGM establishment card AED 1,127.27 and 2-year employment visa from AED 3,237.39 (ADGM Government Services, VAT included). Shortlist's own fee is agreed case by case in writing. Details: ${base}/structuring/difc-adgm/
 - Contact: ${SITE.phone} (WhatsApp or call), ${SITE.email}. Replies the same working day.
-- Website: ${base}/
+- Website: ${base}/${SITE.social.length ? `\n- Profiles: ${SITE.social.join(", ")}` : ""}
 
 ## Services
 

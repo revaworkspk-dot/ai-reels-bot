@@ -117,6 +117,7 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
             <ul>
               <li><a href={SITE.whatsapp}>{SITE.phone}<small>WhatsApp or call</small></a></li>
               <li><a href="mailto:enquiries@shortlist.ae">enquiries@shortlist.ae<small>Email</small></a></li>
+              {SITE.social.length > 0 && <li class="foot-social">{SITE.social.map((u) => <a href={u} rel="me noopener">{u.includes("linkedin") ? "LinkedIn" : u.includes("instagram") ? "Instagram" : u.includes("facebook") ? "Facebook" : u.includes("youtube") ? "YouTube" : "Profile"}</a>)}</li>}
               <li><span>{SITE.address.short}<small>{SITE.address.unit}. Meetings by appointment</small></span></li>
             </ul>
           </div>
