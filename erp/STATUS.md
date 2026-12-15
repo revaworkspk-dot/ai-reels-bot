@@ -238,7 +238,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   shows under Expiries (dated_items kind subscription); agent "Subscription renewals" asks "was it charged?". Route /api/owed-to-us[/client].
   Books template has 2175 (system due_firm); `backfill` adds it to books opened before.
 
-- Import (15 Dec, owners' request: move the separate Supabase "vault" into the Desk; `src/modules/import.js`, `public/views/import.js`,
+- Import (LIVE since 15 Dec 2026, deploy run 49476133523, secure mode; owners' request: move the separate Supabase "vault" into the Desk; `src/modules/import.js`, `public/views/import.js`,
   `public/views/unzip.js`, tests `test/import.test.mjs`). Admin > Import, owners only (the assistant is barred in jobs.js; managers, staff,
   agents refused). The owner drops one CSV (Supabase Table Editor > Export to CSV), says what it holds (clients, people, vault logins,
   other records) and the entity; the Desk guesses a place for every column (changeable), then previews without saving: new / matches
