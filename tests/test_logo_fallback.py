@@ -41,3 +41,10 @@ def test_logo_check_is_not_the_sticker_check(monkeypatch, tmp_path):
     monkeypatch.setattr(vision, "check_logo", lambda p, b: (True, "the logo"))
     monkeypatch.setattr(vision, "check_sticker", lambda p, q: (False, "a logo"))
     assert R._logo_ok(tmp_path / "x.png", "RTA") is True
+
+
+def test_commons_logo_must_name_every_word():
+    from pipeline import real_assets as R
+    assert not R._names_all("File:Civil Aviation Authority logo.svg", "General Civil Aviation Authority")
+    assert R._names_all("File:Emirates NBD Logo.jpg", "Emirates NBD")
+    assert R._names_all("File:Ministry of Finance UAE logo.png", "Ministry of Finance UAE")

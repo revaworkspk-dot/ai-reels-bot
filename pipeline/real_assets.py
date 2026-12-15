@@ -498,7 +498,8 @@ def logo_exact(brand: str, out: Path) -> dict | None:
     r = _get("https://commons.wikimedia.org/w/api.php", headers=WIKI_UA, params={
         "action": "query", "format": "json", "list": "search", "srnamespace": 6, "srlimit": 15, "srsearch": f"{brand} logo"})
     hits = [h["title"] for h in (r.json().get("query", {}).get("search", []) if r else [])]
-    hits = sorted([t for t in hits if "logo" in t.lower() and _logo_score(t, brand)[0] <= 0], key=lambda t: _logo_score(t, brand))
+    hits = sorted([t for t in hits if "logo" in t.lower() and _logo_score(t, brand)[0] <= 0 and _names_all(t, brand)],
+                  key=lambda t: _logo_score(t, brand))
     print(f"logo {brand}: commons candidates {hits[:4]}")
     for t in hits:
         info = _get("https://commons.wikimedia.org/w/api.php", headers=WIKI_UA, params={
@@ -514,6 +515,17 @@ def logo_exact(brand: str, out: Path) -> dict | None:
             if p:
                 return {"src": p.name, "source": f"{brand} logo · Wikimedia"}
     return None
+
+
+_MINOR = {"of", "the", "and", "for", "in", "de", "al", "el"}
+
+
+def _names_all(filename: str, brand: str) -> bool:
+    """Every word of the brand is in the file name: 'Civil Aviation Authority logo.svg' (the UK's) is not the logo of
+    the General Civil Aviation Authority (UAE) - 15 Dec, air-taxi reel."""
+    words = set(re.findall(r"[a-z0-9]+", re.sub(r"^file:", "", filename.lower())))
+    need = {w for w in re.findall(r"[a-z0-9]+", brand.lower()) if w not in _MINOR}
+    return need <= words
 
 
 def clean_logo(p: Path) -> Path | None:
