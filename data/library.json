@@ -2363,6 +2363,24 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Sharjah_-_International_(SHJ_-_OMSJ)_AN0942458.jpg"
+  },
+  {
+   "id": "lib-25",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-25.jpg",
+   "text": "SAIF Zone building entrance | saif zone sharjah free zone uae office building entrance facade signage parked cars car park beige building glass front daytime exterior business | Daytime exterior of a beige office building with a glass entrance and a readable \"SAIF ZONE\" sign with its red round emble",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-15",
+   "run": "49479637290",
+   "used_in": [],
+   "source": "",
+   "rights": "own",
+   "licence": "",
+   "page": "",
+   "desk_id": 25,
+   "entity": "shortlist",
+   "ads_ok": true
   }
  ],
  "banned": [
