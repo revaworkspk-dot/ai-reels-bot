@@ -2381,6 +2381,22 @@
    "desk_id": 25,
    "entity": "shortlist",
    "ads_ok": true
+  },
+  {
+   "id": "f80dd5b8977e",
+   "kind": "music",
+   "path": "library/shared/music/f80dd5b8977e.mp3",
+   "text": "curious lo-fi electronic | Dubai's two-year property owner visa: no minimum value alone, 400,000 dirhams each if owned together",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-15",
+   "run": "49488520881",
+   "used_in": [
+    "49488520881"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 35.5
   }
  ],
  "banned": [
