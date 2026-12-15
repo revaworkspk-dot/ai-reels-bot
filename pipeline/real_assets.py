@@ -338,7 +338,9 @@ def _save_logo(data: bytes, url: str, out: Path, brand: str, check: bool) -> Pat
 def search_logo(brand: str, out: Path, domain: str = "", checks: int = 3) -> dict | None:
     """Last source: Brave image search "<brand> logo". Results from the brand's own site and Wikimedia first, PNG/SVG
     before JPG; every raster candidate is checked by Claude (up to `checks`), an SVG only if its address says logo."""
-    items = brave_images(f"{brand} logo", count=20)
+    hint = str(profile.load().get("logo_search_hint") or "").strip()  # e.g. "UAE": the GCAA, not the UK's or Saudi's
+    items = (brave_images(f"{brand} {hint} logo", count=20) if hint and hint.lower() not in brand.lower() else []) + \
+        brave_images(f"{brand} logo", count=20)
     if domain:
         items = brave_images(f"{brand} logo site:{domain}", count=10) + items
 
