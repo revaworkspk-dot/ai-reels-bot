@@ -64,7 +64,12 @@ clients for Google reviews after a finished job.
 ## Content plan (this month)
 
 Six question guides, facts sourced from official pages (free-zone authorities, DIFC Courts, ADGM Courts, FTA, ICP),
-each with 3-5 `faqs`, reviewed by the owner before publishing:
+each with 3-5 `faqs`, reviewed by the owner before publishing. **Written 15 Dec** (on the preview): `mainland-or-free-zone`,
+`uae-free-zone-company-cost`, `uae-golden-visa-founders-investors`, `uae-corporate-tax-registration`,
+`difc-wills-steps-documents`, `uae-business-bank-account-documents`; `free-zone-company-mainland-trade` gained Dubai
+Executive Council Resolution No. 11 of 2025. Facts checked 15 Dec: DIFC wills age 18+, video registration, AED 10,000 /
+15,000 incl. probate order (difccourts.ae/services/wills-service/full-will/); small business relief to 31 Dec 2029
+(Ministerial Decision 131 of 2026). The free-zone cost and bank guides give no prices (none sourced). Topics were:
 1. How much does a UAE free-zone company cost, and what is in the price?
 2. Mainland or free zone: which one fits your business?
 3. The UAE golden visa for founders and investors: routes and documents

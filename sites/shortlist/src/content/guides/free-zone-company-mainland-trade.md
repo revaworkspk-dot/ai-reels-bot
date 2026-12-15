@@ -7,7 +7,7 @@ takeaways:
   - A free-zone licence covers the zone and overseas.
   - Mainland sales need a distributor, branch or licence.
   - Choose the route before you choose the zone.
-updated: 2026-12-07
+updated: 2026-12-15
 ---
 
 Many founders pick a free zone for the price and the speed, then discover months later that their biggest customers sit on the mainland. The licence they bought was never designed to reach them.
@@ -34,6 +34,8 @@ The free-zone company sells to a mainland-licensed distributor, who clears the g
 
 Several emirates allow a free-zone company to open a branch on the mainland, licensed by the economic department. The branch can invoice mainland customers directly. It needs its own licence, premises and renewals.
 
+In Dubai, Executive Council Resolution No. 11 of 2025 (in force since March 2025) set out two routes for free-zone companies outside DIFC: a mainland branch licence, or a temporary permit for limited activities, both approved by the Department of Economy and Tourism. Mainland activity must be kept in separate accounts.
+
 ### 3. A mainland company
 
 If most of your revenue will come from mainland customers, a mainland company from the start is usually cleaner. Since the 2021 changes to the Commercial Companies Law, most commercial activities allow full foreign ownership on the mainland.
@@ -52,3 +54,8 @@ A free-zone company can qualify for the 0% corporate tax rate only on qualifying
 2. If most are overseas or in free zones, a free-zone company fits.
 3. If most are on the mainland, start with a mainland company, or plan the branch from day one.
 4. If it is mixed, cost both routes over three years, not just year one.
+
+## Sources
+
+- [Full foreign ownership of commercial companies, u.ae](https://u.ae/en/information-and-services/business/Doing-business/doing-business-on-the-mainland/full-foreign-ownership-of-commercial-companies)
+- [Hamdan bin Mohammed issues resolution regulating free zone establishments operating outside their zones, Dubai Media Office, 17 March 2025](https://www.mediaoffice.ae/en/news/2025/march/17-03/hamdan-bin-mohammed-issues-resolution)
