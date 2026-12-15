@@ -98,3 +98,13 @@ structuring, Private client, structured data and llms.txt; DMCC removed from exp
 the ticker. The Find-your-structure questionnaire still lists DMCC as one free-zone option for clients (advice, not
 a claim about us). No new experience figures were invented: a line such as "N years / N foundations in DIFC" needs
 the owner's real numbers. Shortlist is described as not a trustee: trusts go through licensed trust companies.
+
+## Published government fees (owner, 15 Dec 2026, live)
+
+On /structuring/difc-adgm/ ("What the authorities charge") and in llms.txt, with the indicative note (fees confirmed
+against the current tariff before work starts). Sources: DIFC Registrar of Companies table of fees DIFC-CS-GL-03
+Rev. 16 (30 July 2026, PDF sent by the owner; difc.com blocks automated visitors), ADGM Registration Authority
+overview of fees (January 2025), ADGM Government Services fee schedule (26 June 2026, PDF from the owner), ADGM Courts
+notary fees (May 2023), DIFC Courts Full Will page. Shortlist's own fee is never published: agreed case by case
+(owner). No comparative "cheaper than other CSPs" claim; wording is "boutique fees, agreed in writing".
+Refresh when a new fee table is issued.
