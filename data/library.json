@@ -2865,6 +2865,21 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/87/Joby_electric_air_taxi_at_Dubai_Airshow_2025.jpg"
+  },
+  {
+   "id": "3588e650f3f3",
+   "kind": "photo",
+   "path": "library/shared/photo/3588e650f3f3.jpg",
+   "text": "Joby air taxi flying over Dubai skyline vertiport flight",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-16",
+   "run": "49770796112",
+   "used_in": [
+    "49770796112"
+   ],
+   "source": "jobyaviation.com",
+   "img": "https://cdn.sanity.io/images/h5mp19kq/production/99073fcb09bfc80a6abb2269d73a9ee1856a69ac-3840x2500.png?w=1600&fm=webp&q=85"
   }
  ],
  "banned": [
