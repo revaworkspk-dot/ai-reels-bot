@@ -2895,6 +2895,34 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/93/Joby_Aviation_S4_experimental_eVTOL_aircraft_at_Edwards_AFB.jpg"
+  },
+  {
+   "id": "7d118c6d6391",
+   "kind": "image",
+   "path": "library/shared/image/7d118c6d6391.png",
+   "text": "Realistic editorial photograph, early morning soft light, taken at standing eye level on the open rooftop landing deck of a planned air taxi vertiport beside the sea on Palm Jumeirah, Dubai. The main object is an empty circular landing pad about 20 metres across, made of pale grey poured concrete with a non-slip finish, ringed by a flush strip of small white LED edge lights and painted with a plain white circle and a thin red outer ring, no letters or numbers. To one side stand two waist-high brushed-steel charging pedestals with coiled black cables, and a low glass safety balustrade runs around the deck edge. Beyond the railing, the curved residential fronds of Palm Jumeirah stretch away over calm turquoise water, low villas and palm trees on each frond, a hazy pale blue sky. No aircraft on the pad, no people, no skyscraper skyline in frame, no readable text or signage. Not a hospital h",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-16",
+   "run": "49770842062",
+   "used_in": [
+    "49770842062"
+   ]
+  },
+  {
+   "id": "c4f05b8d977a",
+   "kind": "photo",
+   "path": "library/shared/photo/c4f05b8d977a.jpg",
+   "text": "Atlantis The Palm hotel seen from The Pointe waterfront promenade, Palm Jumeirah",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-16",
+   "run": "49770842062",
+   "used_in": [
+    "49770842062"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/3/35/Atlantis_The_Palm_on_8_May_2008_Pict_2.jpg"
   }
  ],
  "banned": [
