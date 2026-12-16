@@ -58,7 +58,9 @@ def note(stage: str, **data) -> None:
 def _inputs() -> dict:
     p = ROOT / "work" / "inputs.json"
     try:
-        return {k: str(v) for k, v in json.loads(p.read_text()).items() if v not in ("", None)} if p.exists() else {}
+        # Booleans as "true"/"false": GitHub refuses "True"/"False" for boolean inputs (Desk Retry got 422).
+        return {k: (str(v).lower() if isinstance(v, bool) else str(v)) for k, v in json.loads(p.read_text()).items()
+                if v not in ("", None)} if p.exists() else {}
     except Exception:  # noqa: BLE001
         return {}
 

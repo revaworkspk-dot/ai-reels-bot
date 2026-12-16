@@ -107,11 +107,11 @@ test("someone who is not an owner or manager files a reel step for approval; err
   call(owner, "POST", `proposals/${asked.proposal.id}/approve`);
   assert.equal(outbox().inputs.mode, "voice");
   // a failed run carries its inputs, so Retry starts it again on the latest code
-  hook({ channel: "shortlist", run_id: "201", workflow: "Make reel", inputs: { mode: "voice", script_url: B + "200/script.json" }, events: [ev("error", 201, { what: "Make reel (voice)", message: "See the run log" })] });
+  hook({ channel: "shortlist", run_id: "201", workflow: "Make reel", inputs: { mode: "voice", script_url: B + "200/script.json", revoice: "False", ai_video: "True" }, events: [ev("error", 201, { what: "Make reel (voice)", message: "See the run log" })] });
   const err = call(owner, "GET", `marketing-studio/${reel.id}`).cards.at(-1);
   assert.equal(err.stage, "error"); assert.equal(err.inputs, undefined); // the saved settings are not sent to the screen
   call(owner, "POST", "marketing-studio", { card_id: err.id, action: "retry" });
-  assert.deepEqual(outbox().inputs, { mode: "voice", script_url: B + "200/script.json", channel: "shortlist" });
+  assert.deepEqual(outbox().inputs, { mode: "voice", script_url: B + "200/script.json", revoice: "false", ai_video: "true", channel: "shortlist" }); // GitHub refuses "True"/"False" (422)
   // the scout button
   call(owner, "POST", "marketing-studio", { action: "scout", entity: "shortlist", focus: "free zones" });
   assert.deepEqual(outbox().inputs, { mode: "scout", channel: "shortlist", focus: "free zones" });

@@ -275,7 +275,9 @@ export function plan(kit, card, action, args, channel) {
       return { ...mk({ mode: "full", resume_run_id: rid, fix: "cover=undo:" }), label: "Covers: back to the backdrop before your photo", note: "No credits. The video and both covers are made again (about 10 minutes)." };
     case "redo": want(["reel"]); return { ...mk({ mode: "full", script_url: media("script.json"), voice_run: rid }), label: "New pictures (same voice and music)", note: "Uses image credits.", close: true };
     case "kill": want(["reel", "voice", "script", "storyboard"]); return { local: true, label: "Killed", kill: true, close: true };
-    case "retry": { want(["error"]); const saved = kit.parse(card.inputs, {}) || {}, inputs = saved.inputs || {};
+    case "retry": { want(["error"]); const saved = kit.parse(card.inputs, {}) || {},
+        // older cards saved booleans as "True"/"False", which GitHub refuses (422): send "true"/"false"
+        inputs = Object.fromEntries(Object.entries(saved.inputs || {}).map(([k, v]) => [k, /^(true|false)$/i.test(String(v)) ? String(v).toLowerCase() : v]));
       if (!Object.keys(inputs).length) kit.fail(409, "This run's settings were not sent with the card. Retry it from Discord.");
       if (/publish/i.test(saved.workflow || "")) return { workflow: "publish.yml", inputs: { ...inputs, channel }, label: "Retry the publishing run", close: true };
       return { ...mk(inputs), label: "Retry on the latest code", close: true }; }
