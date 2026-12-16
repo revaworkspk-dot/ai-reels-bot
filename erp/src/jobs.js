@@ -4,7 +4,7 @@ import { REGISTRY, makeKit, houseUser, handle, getBlob, HttpError, chatCatalogue
 import { SENDERS } from "./connectors.js";
 import { parseMail, senderVerified, replyText, mailKey } from "./mail.js";
 import { MODELS, EFFORTS, costOf, addUsage } from "./models.js";
-import { userForEmail } from "./core.js";
+import { userForEmail, setEmailHalt, isEmailKind } from "./core.js";
 
 const now = () => new Date().toISOString();
 const parse = (v, d) => { try { return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -65,9 +65,14 @@ export async function runJobs({ tx, ai, opts = {}, limit = 6 }) {
 }
 
 export async function runOutbox({ tx, env, limit = 10 }) {
+  const halt = setEmailHalt(env);
+  tx((sql) => { // email kill switch: queued email waits as "halted"; when the switch is off it goes back to the queue
+    const em = Object.keys(REGISTRY.CONNECTORS).filter(isEmailKind);
+    if (em.length) sql.run(`UPDATE outbox SET status = ? WHERE status = ? AND kind IN (${em.map(() => "?").join(",")})`, ...(halt ? ["halted", "queued"] : ["queued", "halted"]), ...em);
+  });
   for (let i = 0; i < limit; i++) {
     const item = tx((sql) => {
-      const kinds = Object.entries(REGISTRY.CONNECTORS).filter(([k, c]) => SENDERS[k] && (c.needs || []).every((n) => env[n])).map(([k]) => k);
+      const kinds = Object.entries(REGISTRY.CONNECTORS).filter(([k, c]) => SENDERS[k] && (c.needs || []).every((n) => env[n]) && !(halt && isEmailKind(k))).map(([k]) => k);
       if (!kinds.length) return null;
       const o = sql.all(`SELECT * FROM outbox WHERE status = 'queued' AND attempts < 3 AND kind IN (${kinds.map(() => "?").join(",")}) ORDER BY id LIMIT 1`, ...kinds)[0];
       if (o) sql.run("UPDATE outbox SET status = 'sending', attempts = attempts + 1 WHERE id = ?", o.id);

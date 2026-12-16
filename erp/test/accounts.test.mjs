@@ -276,3 +276,27 @@ test("questions: a payment that could be one of two invoices is asked about, and
   assert.equal(call(owner, "GET", `invoices/${two.id}`).record.status, "paid"); assert.equal(call(owner, "GET", `invoices/${one.id}`).record.status, "sent");
   assert.equal(sql.all("SELECT COUNT(*) AS n FROM payments")[0].n, 1);
 });
+
+test("email kill switch (EMAIL_HALT): no email drafts, queued email kept as halted and released when the switch is off", async () => {
+  const { setEmailHalt, EMAIL } = await import("../src/core.js");
+  const { runOutbox } = await import("../src/jobs.js");
+  const w = world(), { owner, call, sql, agents } = w;
+  try {
+    const queue = (i) => w.sys().outbox.add("accounts.message", { entity: "shortlist", title: `Send ${i.number}`, payload: { to: "x@example.com" }, ref_type: "invoice", ref_id: i.id, area: "accounts" });
+    const before = sent(w, { bill_to: "Sample Queued" }); queue(before); // queued while email was on
+    setEmailHalt({ EMAIL_HALT: "1" }); assert.equal(EMAIL.halt, true);
+    sent(w, { bill_to: "Sample Late", issue_date: days(-20), due_date: days(-5) });
+    sent(w, { bill_to: "Sample Month", issue_date: days(-60), due_date: days(-40) });
+    const d = inv(w, { bill_to: "Sample Draft" }); sql.run("UPDATE invoices SET created_at = ? WHERE id = ?", days(-5) + "T09:00:00Z", d.id);
+    agents("collections");
+    assert.equal(pending(w, "invoice.reminder").length, 0); assert.equal(pending(w, "invoice.send").length, 0); // nothing drafted
+    assert.equal(call(owner, "GET", "questions").questions.length, 0);                                           // no "send the final reminder?" question
+    const manual = sent(w, { bill_to: "Sample Manual" }); queue(manual); // an invoice email queued while halted: kept, not lost
+    const st = (id) => sql.all("SELECT status FROM outbox WHERE ref_type = 'invoice' AND ref_id = ?", id)[0].status;
+    assert.equal(st(manual.id), "halted");
+    await runOutbox({ tx: (fn) => fn(sql), env: { EMAIL_HALT: "1" } });
+    assert.equal(st(before.id), "halted"); // the earlier queued email is held too
+    await runOutbox({ tx: (fn) => fn(sql), env: {} }); // switch off: back in the queue
+    assert.equal(st(before.id), "queued"); assert.equal(st(manual.id), "queued"); assert.equal(EMAIL.halt, false);
+  } finally { setEmailHalt({}); }
+});

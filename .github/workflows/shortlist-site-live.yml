@@ -4,12 +4,23 @@ name: Shortlist website LIVE (shortlist.ae)
 # Publishes to the existing Cloudflare Pages project, so the previous site stays one click away:
 # Cloudflare > Workers & Pages > shortlistwebsite > Deployments > (older deployment) > Rollback.
 # Needs the GitHub Secret CLOUDFLARE_API_TOKEN_SHORTLIST (a key for Shortlist's own Cloudflare account).
+#
+# Halt switch (owner, 16 Dec 2026, decision 237): "site_halted" in channels/shortlist/profile.json. While true, every run
+# (by hand or started by another workflow) publishes the halted build: one noindex 404 page, real HTTP 404 on every path.
+# Input "site": keep = follow the profile; halt = set site_halted true, commit, publish the halted build;
+# live = set site_halted false, commit, publish the normal site (the one-step undo).
 on:
   workflow_dispatch:
+    inputs:
+      site:
+        description: "keep = follow site_halted in the profile; halt = take the site offline (404); live = put the normal site back"
+        type: choice
+        options: [keep, halt, live]
+        default: keep
 
 concurrency: shortlist-site-live
 permissions:
-  contents: read
+  contents: write   # commits the site_halted switch when the input changes it
 
 jobs:
   live:
@@ -19,10 +30,41 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_SHORTLIST }}
     steps:
       - uses: actions/checkout@v4
+      - name: Halt switch (site_halted in channels/shortlist/profile.json)
+        env:
+          SITE: ${{ inputs.site || 'keep' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          f = Path("channels/shortlist/profile.json"); text = f.read_text(); p = json.loads(text)
+          want = {"halt": True, "live": False}.get(os.environ["SITE"])
+          if want is not None and bool(p.get("site_halted")) != want:
+              key = '"site_halted": ' + ("true" if p.get("site_halted") else "false")
+              assert key in text, "site_halted line not found"
+              f.write_text(text.replace(key, '"site_halted": ' + ("true" if want else "false"), 1))
+              p["site_halted"] = want
+              print("changed")
+          halted = bool(p.get("site_halted"))
+          open(os.environ["GITHUB_ENV"], "a").write(f"HALTED={'1' if halted else ''}\n")
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("shortlist.ae: " + ("HALTED (404 on every path)" if halted else "normal site") + "\n")
+          PY
+          if ! git diff --quiet channels/shortlist/profile.json; then
+            git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+            git commit -qm "shortlist.ae switch: $SITE (site_halted=$([ -n "$HALTED" ] && echo true || echo false))" channels/shortlist/profile.json
+            for i in 1 2 3 4 5; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
+          fi
+      - name: Halted build (one noindex 404 page; no index.html, so every path answers 404)
+        if: env.HALTED == '1'
+        run: |
+          rm -rf halted && mkdir halted && cp sites/shortlist/halted/404.html halted/404.html
+          printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > halted/_headers   # headers only: answers no path with 200
+          ls -la halted
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Build
+        if: env.HALTED != '1'
         working-directory: sites/shortlist
         run: |
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN_SHORTLIST is not set in this repo's Secrets"; exit 1; }
@@ -30,11 +72,21 @@ jobs:
           npm run build
           ! grep -rl 'name="robots" content="noindex' dist || { echo "::error::build is marked noindex"; exit 1; }
       - name: Publish
-        working-directory: sites/shortlist/dist
         run: |
           set -o pipefail
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN_SHORTLIST is not set in this repo's Secrets"; exit 1; }
+          DIR=sites/shortlist/dist; [ -n "$HALTED" ] && DIR=halted
+          cd "$DIR"
           npx --yes wrangler@4.169.0 pages deploy . --project-name shortlistwebsite --branch main --commit-dirty=true 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
-          echo "Live: https://shortlist.ae" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published: https://shortlist.ae ($([ -n "$HALTED" ] && echo 'halted, 404' || echo 'normal site'))" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check what the public sees
+        continue-on-error: true
+        run: |
+          sleep 20
+          for u in https://shortlist.ae/ https://shortlist.ae/structuring/difc-adgm/ https://www.shortlist.ae/ https://shortlistwebsite.pages.dev/ https://shortlistwebsite.pages.dev/guides/; do
+            echo "$u -> $(curl -s -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0 (X11; Linux x86_64) reels-bot' "$u?check=$GITHUB_RUN_ID")" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - name: Tell IndexNow search engines (Bing and others) about every page
+        if: env.HALTED != '1'
         continue-on-error: true
         run: python3 scripts/indexnow.py https://shortlist.ae "$(ls sites/shortlist/public/*.txt | grep -E '/[0-9a-f]{32}\.txt$' | head -1)"

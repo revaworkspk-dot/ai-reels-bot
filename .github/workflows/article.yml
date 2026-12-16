@@ -40,7 +40,21 @@ env:
   DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
 
 jobs:
+  gate:  # site halt switch (decision 237): while site_halted is true in the profile, no article is made or published
+    runs-on: ubuntu-latest
+    outputs:
+      halted: ${{ steps.h.outputs.halted }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: h
+        run: |
+          h=$(python3 -c "import json,os;print('true' if json.load(open('channels/'+os.environ.get('CHANNEL','shortlist')+'/profile.json')).get('site_halted') else 'false')")
+          echo "halted=$h" >> "$GITHUB_OUTPUT"
+          [ "$h" = "true" ] && echo "::notice::The website is halted (site_halted in channels/$CHANNEL/profile.json): no article made or published." || true
+
   article:
+    needs: gate
+    if: needs.gate.outputs.halted != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

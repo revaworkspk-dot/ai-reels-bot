@@ -76,6 +76,11 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
   non-secret settings live in `channels/<id>/profile.json` so Claude can change them.
 
 ## Status / next
+- **HALTED 16 Dec 2026 (owner, decision 237)**: **shortlist.ae is offline** (HTTP 404 on every path, noindex; switch
+  `site_halted` in `channels/shortlist/profile.json`; article auto-publish, article-batch, the monthly re-check and IndexNow do
+  nothing while it is on). Undo: run `shortlist-site-live.yml` with `site = live`. **All Desk email is halted** (`EMAIL_HALT = "1"`
+  in `erp/wrangler.toml`: nothing drafted or sent, queued email kept as `halted`, email-in gets no reply). Undo: run
+  `erp-deploy.yml` with `mode = secure`, `email = on`. Do not publish the site or switch email back on without the owner's go.
 - Publishing code done (YouTube, Instagram, Facebook); **waiting for owner's keys** (see PUBLISHING_SETUP.md).
   YouTube uploads stay private until the project passes Google's API audit.
 - **Channel profiles + dials are done** (`docs/MULTI_CHANNEL_PLAN.md` executed; see "Channel profiles" above).

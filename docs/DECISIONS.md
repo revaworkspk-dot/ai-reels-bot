@@ -1405,3 +1405,19 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     stale - "the same metro as shot 10" stayed after shot 10 became a graphic: after a change, a neighbour that had a
     note is checked again in full and its card updated (clean neighbours stay context only).
 
+
+237. **shortlist.ae offline (404) and all email halted** (owner, 2026-12-16; built the same day on the owner's go). Two
+    switches, both one step to undo, nothing deleted:
+    (1) **Website**: `"site_halted": true` in `channels/shortlist/profile.json`. While it is true, `shortlist-site-live.yml`
+    (the only publisher of Cloudflare Pages project `shortlistwebsite`: shortlist.ae, www, shortlistwebsite.pages.dev)
+    publishes only `sites/shortlist/halted/404.html` (meta robots noindex plus `X-Robots-Tag: noindex` in `_headers`, no
+    index.html, so Pages answers HTTP 404 on every path) and skips the IndexNow ping, whoever starts it. `article.yml`
+    (gate job), `article-batch.yml`, `article-recheck.yml` (monthly) and `publish.yml` (article start) do nothing while it is
+    true. Site source is kept. **Undo: run `shortlist-site-live.yml` with `site = live`** (sets it false, commits, publishes
+    the normal build). `site = halt` takes it offline again. atc.shortlist.ae and desk.shortlist.ae untouched.
+    (2) **Email**: `EMAIL_HALT = "1"` in `erp/wrangler.toml` [vars]. The Desk then drafts and sends no email: agents and the
+    chat file no `invoice.send` / `invoice.reminder` proposals or "send the final reminder?" questions; outbox email
+    (`accounts.message`) is kept with status `halted` (back to `queued` when the switch is off, nothing lost); email
+    reminders stay pending (WhatsApp-only reminders still go); email-in requests are still read and done but get no
+    reply (the mail log notes it). No other email sender exists in this repo (pipeline/, worker/, workflows checked).
+    **Undo: run `erp-deploy.yml` with `mode = secure`, `email = on`.** `email = halt` halts it again; `keep` follows the file.

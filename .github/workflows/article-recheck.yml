@@ -37,6 +37,8 @@ jobs:
           allg = json.loads(sys.argv[1])
           only = [s.strip() for s in os.environ.get("ONLY", "").split(",") if s.strip()]
           pick = [s for s in allg if (not only or s in only) and re.fullmatch(r"[a-z0-9-]{3,90}", s)]
+          if json.load(open(f"channels/{os.environ['CHANNEL']}/profile.json")).get("site_halted"):
+              pick = []  # site halt switch (decision 237): no re-check, nothing republished
           print("slugs=" + json.dumps(pick))
           PY
 

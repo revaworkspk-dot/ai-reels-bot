@@ -123,7 +123,7 @@ CREATE TABLE IF NOT EXISTS reminder_sends (id INTEGER PRIMARY KEY AUTOINCREMENT,
   columns: { reminders: { files: "TEXT", channel: "TEXT NOT NULL DEFAULT 'email'" } }, // 8 Dec: attachments; email / WhatsApp
   resources, executable,
   links: { reminders: { table: "reminders", go: () => "#/reminders/Reminders", name: (r) => r.title } },
-  routes: { "reminder-status": (kit) => { const v = kit.setting("*", "reminders.sending", "off") || "off"; return kit.ok({ sending: v.startsWith("on"), from: v.startsWith("on:") ? v.slice(3) : null }); },
+  routes: { "reminder-status": (kit) => { const v = kit.setting("*", "reminders.sending", "off") || "off"; return kit.ok({ sending: v.startsWith("on"), halted: v === "halted", from: v.startsWith("on:") ? v.slice(3) : null }); },
     "reminder-sends": (kit, req) => kit.ok({ sends: kit.sql.all(`SELECT s.* FROM reminder_sends s JOIN reminders r ON r.id = s.reminder_id WHERE s.reminder_id = ? AND r.entity IN (${kit.marks})${kit.can("owner") ? "" : " AND r.created_by = ?"} ORDER BY s.id DESC LIMIT 50`, +req.id, ...kit.mine, ...(kit.can("owner") ? [] : [kit.user.id])) }) },
   tiles(kit) {
     const n = kit.sql.all(`SELECT COUNT(*) AS n FROM reminders WHERE status = 'active' AND entity IN (${kit.scope.map(() => "?").join(",") || "''"})${kit.can("owner") ? "" : " AND created_by = ?"}`, ...kit.scope, ...(kit.can("owner") ? [] : [kit.user.id]))[0].n;

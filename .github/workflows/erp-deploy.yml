@@ -23,10 +23,15 @@ on:
         type: choice
         options: [secure, test]
         default: secure
+      email:
+        description: "Email kill switch (decision 237). keep = as in erp/wrangler.toml; halt = no email drafted or sent; on = email back on. halt/on commit the change."
+        type: choice
+        options: [keep, halt, "on"]
+        default: keep
 
 concurrency: erp-deploy
 permissions:
-  contents: read
+  contents: write   # commits erp/wrangler.toml when the email switch is changed
 
 jobs:
   deploy:
@@ -39,6 +44,21 @@ jobs:
       DESK_HOST: desk.shortlist.ae
     steps:
       - uses: actions/checkout@v4
+      - name: Email kill switch (EMAIL_HALT in erp/wrangler.toml)
+        env:
+          EMAIL: ${{ inputs.email }}
+        run: |
+          if [ "$EMAIL" = "halt" ] || [ "$EMAIL" = "on" ]; then
+            v=$([ "$EMAIL" = "halt" ] && echo 1 || echo 0)
+            sed -i -E "s/^EMAIL_HALT = \"[01]\"/EMAIL_HALT = \"$v\"/" erp/wrangler.toml
+            grep -q "^EMAIL_HALT = \"$v\"" erp/wrangler.toml || { echo "::error::EMAIL_HALT line not found in erp/wrangler.toml"; exit 1; }
+            if ! git diff --quiet erp/wrangler.toml; then
+              git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+              git commit -qm "Desk email switch: $EMAIL (EMAIL_HALT=$v)" erp/wrangler.toml
+              for i in 1 2 3 4 5; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
+            fi
+          fi
+          echo "Email: $(grep -q '^EMAIL_HALT = "1"' erp/wrangler.toml && echo 'HALTED (nothing drafted or sent)' || echo on)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v4
         with:
           node-version: 22

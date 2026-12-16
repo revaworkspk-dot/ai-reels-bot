@@ -33,6 +33,8 @@ jobs:
           from pathlib import Path
           ch = os.environ["CHANNEL"]
           prof = json.loads(Path(f"channels/{ch}/profile.json").read_text())
+          if prof.get("site_halted"):  # site halt switch (decision 237)
+              print("runs=[]"); raise SystemExit(0)
           state = "state" if prof.get("id") == "ai" else f"state/{ch}"
           site = Path((prof.get("article") or {}).get("site_dir", "")) / "src/content/guides"
           done = {m.group(1) for f in site.glob("*.md") for m in [re.search(r'^reel:\s*"?T-(\d+)', f.read_text(), re.M)] if m}

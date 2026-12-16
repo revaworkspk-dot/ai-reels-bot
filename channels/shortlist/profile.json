@@ -49,6 +49,8 @@
   },
   "logo_search_hint": "UAE",
   "claude_effort": {"scout": "medium", "writer": "high", "critic": "high", "checker": "medium", "article": "high", "recheck": "high"},
+  "site_halted": true,
+  "site_halted_note": "Owner, 16 Dec 2026 (decision 237): shortlist.ae is offline (HTTP 404 on every path, noindex). While true, shortlist-site-live.yml publishes only the 404 page and article.yml, article-batch.yml, article-recheck.yml and publish.yml start nothing that republishes the site. Undo in one step: run shortlist-site-live.yml with site = live (sets this to false and publishes the normal site).",
   "article": {"enabled": true, "auto_publish": true, "site_dir": "sites/shortlist", "preview_workflow": "shortlist-site-deploy.yml", "live_workflow": "shortlist-site-live.yml",
               "preview_url": "https://shortlist-preview.reva-works.com", "live_url": "https://shortlist.ae",
               "note": "Reels become articles (decisions 218, 222): publish.yml starts article.yml when a reel is published or booked; card in Discord with Approve / Change / Skip; Approve puts it on the preview, Go live publishes the site. auto_publish (owner, 15 Dec: no review): publishing a reel publishes its article straight away, with a notice. pipeline/article.py"},

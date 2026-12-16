@@ -73,6 +73,7 @@ jobs:
         run: |
           mode=$(python3 -c "import json;a=json.load(open('channels/$CHANNEL/profile.json')).get('article') or {};print(('auto' if a.get('auto_publish') else 'draft') if a.get('enabled') else '')")
           [ -n "$mode" ] || exit 0
+          [ "$(python3 -c "import json,os;print('true' if json.load(open('channels/'+os.environ.get('CHANNEL','shortlist')+'/profile.json')).get('site_halted') else 'false')")" = "true" ] && { echo "website halted (site_halted): no article"; exit 0; }
           if curl -fsI "https://media.reva-works.com/$R2_REELS/$RUN/article/article.json" >/dev/null 2>&1; then echo "article already drafted"; exit 0; fi
           gh workflow run article.yml -R "$GITHUB_REPOSITORY" --ref main -f channel="$CHANNEL" -f run_id="$RUN" -f mode="$mode"
       - name: Tell Discord if the job itself broke (platform failures are already posted with ❌)

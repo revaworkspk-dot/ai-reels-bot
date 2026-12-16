@@ -6,7 +6,7 @@
 import { findPhotos } from "./photofind.js";
 import { DurableObject } from "cloudflare:workers";
 import { accessEmail } from "./access.js";
-import { migrate, handle, handlePublic, handleHook, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError, makeKit, getBlob } from "./core.js";
+import { migrate, handle, handlePublic, handleHook, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError, makeKit, getBlob, setEmailHalt } from "./core.js";
 import { snapshot, makeBackup, prune, listBackups, readManifest, readBackup, restoreRows, checkCounts, backupKeys, tablesOf, logBackup, lastLog, LOG_SCHEMA } from "./backup.js";
 import { runJobs, runOutbox, runAssistant, runEmail } from "./jobs.js";
 import { replyMime, newMime, MAX_MAIL } from "./mail.js";
@@ -33,6 +33,7 @@ const MAX_UPLOAD = 15 * 1024 * 1024;
 export class ErpStore extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    setEmailHalt(env); // email kill switch (EMAIL_HALT, decision 237)
     const s = ctx.storage.sql, bin = (v) => (v instanceof Uint8Array ? v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) : v);
     this.sql = { all: (q, ...p) => s.exec(q, ...p.map(bin)).toArray(), run: (q, ...p) => { s.exec(q, ...p.map(bin)); }, atomic: (fn) => ctx.storage.transactionSync(fn) };
     this.tx = (fn) => ctx.storage.transactionSync(() => fn(this.sql));
@@ -58,9 +59,9 @@ export class ErpStore extends DurableObject {
     try { await sendStaffReplies({ tx: this.tx, wa: metaClient(this.env) }); } catch (e) { console.error(e); } } // staff replies to WhatsApp leads
   /** Reminders that are due (src/modules/reminders.js), by email and / or WhatsApp. A channel that is not connected leaves its reminders waiting. */
   async sendReminders() {
-    const on = !!this.env.SEND_EMAIL, from = this.env.REMINDER_FROM || "reminders@desk.shortlist.ae", wa = metaClient(this.env);
+    const halt = setEmailHalt(this.env), on = !!this.env.SEND_EMAIL && !halt, from = this.env.REMINDER_FROM || "reminders@desk.shortlist.ae", wa = metaClient(this.env);
     const due = this.tx((sql) => {
-      sql.run("INSERT INTO settings (entity, key, value, updated_at) VALUES ('*', 'reminders.sending', ?, ?) ON CONFLICT (entity, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", JSON.stringify(on ? `on:${from}` : "off"), new Date().toISOString());
+      sql.run("INSERT INTO settings (entity, key, value, updated_at) VALUES ('*', 'reminders.sending', ?, ?) ON CONFLICT (entity, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", JSON.stringify(halt ? "halted" : on ? `on:${from}` : "off"), new Date().toISOString());
       if (testKey(this.env)) return [];
       const list = dueReminders(sql).filter((r) => (r.channel === "whatsapp" ? wa : r.channel === "both" ? on && wa : on));
       for (const r of list) sql.run("UPDATE reminders SET status = 'sending', updated_at = ? WHERE id = ?", new Date().toISOString(), r.id); // claimed: a second check does not send it twice
@@ -361,6 +362,7 @@ export default {
     const raw = await new Response(message.raw).arrayBuffer(), store = storeOf(env);
     const out = await store.email(raw, message.from, (env.OWNER_EMAILS || "").split(",").filter(Boolean));
     if (!out) return;
+    if (setEmailHalt(env)) { await store.mailNote(out.to, "No reply sent: email is halted (EMAIL_HALT). The request itself was done."); return; } // decision 237
     try { await message.reply(new EmailMessage(message.to, message.from, replyMime({ from: message.to, ...out }))); }
     catch (e) { await store.mailNote(out.to, `The reply could not be sent: ${String(e?.message || e).slice(0, 300)}`); }
   },

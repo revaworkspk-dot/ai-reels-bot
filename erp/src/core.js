@@ -296,8 +296,8 @@ export function makeKit(sql, user, opts = {}) {
   kit.outbox = {
     add: (kind, { entity, title, payload, ref_type, ref_id, area } = {}) => {
       if (!CONNECTORS[kind]) fail(400, "Unknown connection");
-      sql.run("INSERT INTO outbox (entity, kind, title, payload, area, ref_type, ref_id, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?)", kit.entityOf(entity), kind, title || kind,
-        JSON.stringify(payload || {}), area || "core", ref_type || null, ref_id || null, user.id, nowIso());
+      sql.run("INSERT INTO outbox (entity, kind, title, payload, status, area, ref_type, ref_id, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)", kit.entityOf(entity), kind, title || kind,
+        JSON.stringify(payload || {}), EMAIL.halt && isEmailKind(kind) ? "halted" : "queued", area || "core", ref_type || null, ref_id || null, user.id, nowIso());
       kit.wake = true;
       return sql.all("SELECT last_insert_rowid() AS id")[0].id;
     },
@@ -531,6 +531,14 @@ function chatResource(name) {
   if (!def || def.area === "vault" || ["files", "playbooks", "templates"].includes(name)) fail(400, `Records of "${name}" cannot be added this way`);
   return def;
 }
+/** Email kill switch (owner, 16 Dec 2026, decision 237): EMAIL_HALT = "1" on the Worker (wrangler.toml [vars], set by erp-deploy.yml
+ *  input "email"). While on, no bot drafts or sends email: agents and the chat file no email proposals, email outbox items are kept with
+ *  status "halted" (never lost; back to "queued" when the switch is off), email reminders wait, and email-in requests get no reply. */
+export const EMAIL = { halt: false };
+export const setEmailHalt = (env) => { EMAIL.halt = String(env?.EMAIL_HALT ?? "") === "1"; return EMAIL.halt; };
+export const isEmailKind = (kind) => /^(email|mail)\.|^invoice\.(send|reminder)$|^accounts\.message$/.test(String(kind || ""));
+/** Whether an agent's item would draft an email: an email step, or a question whose answer would send one. */
+export const draftsEmail = (p) => isEmailKind(p?.kind) || (p?.options || []).some((o) => isEmailKind(o?.do?.kind));
 /** Anything a client or the public would see (messages, posts, sending an invoice, reminders). From the chat these wait for a decision unless an owner explicitly set the step to run by itself. */
 export const isOutward = (kind) => !!EXEC[kind]?.outward || /^(message|post|reel)\.|\.(send|reminder|message|publish)$/.test(kind);
 /** Internal record-keeping a person may ask for in the chat; it runs at once unless the owners set that step to "ask first". Modules add kinds with `chat: true`. */
@@ -558,6 +566,7 @@ function runProposal(kit, p, payload) {
 /** How agents and the AI reader do things: file a proposal, and carry it out at once when the owners' autonomy rules allow.
  *  p = { entity, kind, title, body?, payload?, confidence? (0..1), dedupe?, text? (outward wording to check) }. Returns the proposal. */
 function act(kit, p) {
+  if (EMAIL.halt && isEmailKind(p.kind)) return null; // email is halted: nothing drafted
   const entity = kit.entityOf(p.entity), sql = kit.sql;
   if (p.dedupe) {
     const seen = sql.all("SELECT id, status, created_at FROM proposals WHERE dedupe = ? ORDER BY id DESC LIMIT 1", p.dedupe)[0];
@@ -597,6 +606,7 @@ export function runAgents(sql, { only, env, test } = {}) {
     try {
       for (const p of a.run(kit) || []) {
         if (proposed + done >= set.cap) { skipped++; continue; }
+        if (EMAIL.halt && draftsEmail(p)) { skipped++; continue; } // email is halted: no email drafts or "send it?" questions
         if (p.kind === "question") { // an agent asks the team instead of acting: not again while open, answered recently, or put off
           const last = sql.all("SELECT * FROM questions WHERE dedupe = ? ORDER BY id DESC LIMIT 1", p.dedupe)[0], today = dubaiDate();
           if (last && (last.status === "open" || (last.ask_again ? last.ask_again > today : Date.parse(last.created_at) > Date.now() - (p.quiet_days ?? 14) * DAY))) { skipped++; continue; }
