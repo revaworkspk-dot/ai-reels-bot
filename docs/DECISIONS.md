@@ -1427,3 +1427,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     email halted too** (owner: "halt everything"): repo `reva-bot`, branch `atc-crm`, `EMAIL_HALT = "1"` in
     `atc-crm/wrangler.toml` - the CRM sent nothing itself, but its email templates and "Open in mail app" button are now
     off (WhatsApp stays). **Undo: run reva-bot's `atc-crm-deploy.yml` with `email = on`.**
+    (c) **shortlist.ae email killed at DNS** (owner: "I don't want any inbound or outbound emails", Zoho included):
+    `shortlist-mail-dns.yml` action `halt` saved the 7 mail records (3 Zoho MX, SPF, DMARC, 2 DKIM) to
+    `data/shortlist-mail-dns-backup.json` (public DNS data) and set null MX `0 .`, SPF `v=spf1 -all`, DMARC `p=reject`,
+    DKIM removed - inbound bounces at once, outbound @shortlist.ae mail is refused by receivers. Checked by DNS lookup.
+    **Undo: run `shortlist-mail-dns.yml` with `action = restore`.** Cloudflare Access sign-in codes for the Desk come from
+    Cloudflare's own domain and still work.
