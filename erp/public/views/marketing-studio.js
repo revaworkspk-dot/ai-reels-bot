@@ -119,8 +119,9 @@ function boardView(bd, reelOpen) {
   /** "Record a website" (decision 232): the bot opens the page on a phone and records it scrolling like a person, for this shot's length. */
   const record = (i, n) => ask(`Shot ${n}: record a website`, [
     { key: "url", label: "Link of the page, e.g. https://www.difc.ae/business", type: "text", required: true },
-    { key: "focus", label: "Focus words (optional): the line it should stop on, e.g. Innovation Licence", type: "text" }],
-    async (v) => press(cardId, "shot", { i, n, do: "record", url: v.url, focus: v.focus || "" }), { save: "Record it" });
+    { key: "focus", label: "Focus words (optional): the line it should stop on, e.g. Innovation Licence", type: "text" },
+    { key: "tap", label: "Tap (optional): the link or button it should press, e.g. Apply now. A public next page opens; forms are never sent.", type: "text" }],
+    async (v) => press(cardId, "shot", { i, n, do: "record", url: v.url, focus: v.focus || "", tap: v.tap || "" }), { save: "Record it" });
   return section(`Pictures (${bd.shots.length} shots)`, note(open ? "Keep, redo or describe the change for each picture, then render the video. Each change takes a few minutes and comes back here." : "The video was made from these pictures."),
     ...bd.messages.map((m) => $("p", { className: "mk-flag", textContent: clean(m) })),
     $("div", { className: "mk-shots" }, ...bd.shots.map((s) => { const mine = (id) => press(cardId, "shot", { i: s.i, n: s.n, do: "upload", blob_id: id, line: s.line || "" });

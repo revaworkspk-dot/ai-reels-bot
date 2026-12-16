@@ -133,7 +133,9 @@ CLIP_RULES = {False: {"website_clip_rule": "", "critic_clip_rule": ""}, True: {
                           "recording scrolling like a person instead of a still - only for an official list, register, portal, fee "
                           "table or announcement that the viewer gains from SEEING (rows of approved providers, a fee schedule, a "
                           "portal's service list). `url` must be one of your sources and a public page (no sign-in); `focus` = 2-6 "
-                          "words copied from that page where the scroll should stop (e.g. the table heading). At most 2 clips per "
+                          "words copied from that page where the scroll should stop (e.g. the table heading). Optional `tap` = the exact "
+                          "words of the page's link or button the viewer would press (e.g. \"Apply now\") when the line says to apply or "
+                          "start there: the clip shows a finger tap on it and opens the next public page (forms are never sent). At most 2 clips per "
                           "reel; a plain claim stays a still `website`/`screenshot` with its `highlight_text`."),
     "critic_clip_rule": (" a `clip: true` beat must be an official list, register, portal, fee table or announcement whose page "
                          "shows the line while scrolling, its `url` one of the sources, its `focus` words really on that page, at "

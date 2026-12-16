@@ -84,7 +84,7 @@ def test_record_puts_the_recording_on_the_shot_and_undo_brings_the_picture_back(
     edl = _board(tmp_path, monkeypatch)
     asked, filed = [], []
 
-    def fake_record(url, focus, seconds, out, light=True, browser=None):
+    def fake_record(url, focus, seconds, out, light=True, browser=None, tap=""):
         asked.append((url, focus, round(seconds, 2)))
         out.write_bytes(b"mp4")
         out.with_suffix(".jpg").write_bytes(b"jpg")
@@ -178,7 +178,7 @@ def test_a_recording_that_takes_over_the_next_shot_plays_on_in_it_and_undo_resto
                     {"type": "image", "src": "gen/beat2.png", "start": 6.0, "end": 9.0, "beat": 3}]
     before = json.loads(json.dumps(edl))
 
-    def fake_record(url, focus, seconds, out, light=True, browser=None):
+    def fake_record(url, focus, seconds, out, light=True, browser=None, tap=""):
         out.write_bytes(b"mp4")
         return {"src": out.name, "url": url, "host": "mof.gov.ae", "seconds": seconds, "focus_found": True, "stops": 3, "poster": ""}
     monkeypatch.setattr(W, "record", fake_record)
@@ -199,7 +199,7 @@ def test_writer_marked_clips_become_recordings_and_a_blocked_page_keeps_its_stil
     monkeypatch.setattr(P, "sync_playwright", lambda: types.SimpleNamespace(start=lambda: fake))
     asked = []
 
-    def fake_record(url, focus, seconds, out, light=True, browser=None):
+    def fake_record(url, focus, seconds, out, light=True, browser=None, tap=""):
         asked.append((url, focus, round(seconds, 2)))
         if "blocked" in url:
             raise W.Blocked("asks for a sign-in")
@@ -221,3 +221,18 @@ def test_writer_marked_clips_become_recordings_and_a_blocked_page_keeps_its_stil
     assert s[3] == {"type": "screenshot", "src": "gen/beat2.png", "start": 8.6, "end": 13.0}  # blocked: the still stays, timing too
     assert len(notes) == 2 and "still stays" in notes[1]
     assert W.auto_clips(edl, {"beats": [{}, {}, {}]}, tmp_path) == []  # nothing marked: nothing recorded
+
+
+def test_the_tap_words_reach_the_recorder_and_the_card_says_what_happened(tmp_path, monkeypatch):
+    edl = _board(tmp_path, monkeypatch)
+    seen = []
+
+    def fake_record(url, focus, seconds, out, light=True, browser=None, tap=""):
+        seen.append(tap)
+        out.write_bytes(b"mp4")
+        return {"src": out.name, "url": url, "host": "u.ae", "seconds": seconds, "focus_found": True, "poster": "",
+                "tap": {"asked": tap, "found": True, "opened": "u.ae", "note": ""}}
+    monkeypatch.setattr(W, "record", fake_record)
+    monkeypatch.setattr(W, "to_library", lambda *a, **k: "skipped")
+    out = reedit.apply_shot(edl, {}, "shot:1:record", json.dumps({"record_url": "https://u.ae/x", "tap": "Apply now"}))
+    assert seen == ["Apply now"] and out == {"1": 'recording of u.ae - taps "Apply now" and opens u.ae'}

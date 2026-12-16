@@ -142,6 +142,8 @@ r = await send(recModal("www.difc.ae/business", "  Innovation   Licence "));
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "shot:3:record",
   feedback: JSON.stringify({ record_url: "https://www.difc.ae/business", focus: "Innovation Licence" }), channel: "ai" });
 assert.match(r.json.data.content, /recording difc\.ae/);
+{ const m = { ...recModal("u.ae/x", ""), data: { custom_id: "sbwm|900|3", components: [...recModal("u.ae/x", "").data.components, { type: 1, components: [{ custom_id: "tap", value: " Apply  now " }] }] } };
+  r = await send(m); assert.deepEqual(JSON.parse(dispatched(r)[0].inputs.feedback), { record_url: "https://u.ae/x", tap: "Apply now" }); }
 r = await send(recModal("https://www.difc.ae/", ""));
 assert.equal(JSON.parse(dispatched(r)[0].inputs.feedback).focus, undefined);
 for (const bad of ["http://127.0.0.1/admin", "file:///etc/passwd", "not a link", "http://localhost:8080", "https://user:pw@site.com/"]) {

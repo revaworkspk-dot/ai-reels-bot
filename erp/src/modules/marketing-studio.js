@@ -230,9 +230,9 @@ export function plan(kit, card, action, args, channel) {
         label: `New take: ${{ energy: "more energy", calm: "calmer", same: "fresh take" }[style]}${keep ? "" : " and new music"}`, note: keep ? "About 600 voice credits." : "About 1,100 voice credits (voice and music).", close: true }; }
     case "shot": { want(["storyboard"]); const i = Math.round(+args.i), kind = { redo: "redo", comment: "comment", photo: "photo", nohero: "nohero", ban: "ban", upload: "upload", undo: "undo", record: "record" }[args.do];
       if (!(i >= 0) || !kind) kit.fail(400, "Choose a shot and a change");
-      if (kind === "record") { const url = recordUrl(kit, args.url), focus = clip(String(args.focus || "").replace(/\s+/g, " ").trim(), 200) || ""; // decision 232
+      if (kind === "record") { const url = recordUrl(kit, args.url), focus = clip(String(args.focus || "").replace(/\s+/g, " ").trim(), 200) || "", tap = clip(String(args.tap || "").replace(/\s+/g, " ").trim(), 80) || ""; // decisions 232, 234
         if (shotIs(kit, card, i, "cover")) kit.fail(400, "The cover takes a photo, not a website recording");
-        return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: `shot:${i}:record`, feedback: JSON.stringify({ record_url: url, ...(focus ? { focus } : {}) }) }),
+        return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: `shot:${i}:record`, feedback: JSON.stringify({ record_url: url, ...(focus ? { focus } : {}), ...(tap ? { tap } : {}) }) }),
           label: `Shot ${args.n || i + 1}: record ${hostOf(url)}`, note: "No credits. The bot opens the page on a phone, scrolls it like a person for the length of this shot, and saves the recording in Marketing, Library. A page behind a sign-in or a robot check is not recorded.", mark: `shot:${i}` }; }
       if (kind === "upload" && args.video_key) { const key = videoKey(kit, args.video_key); // 16 Dec: the owner's own video, fitted to the shot, kept in the Library
         if (shotIs(kit, card, i, "cover")) kit.fail(400, "The cover takes a photo, not a video");

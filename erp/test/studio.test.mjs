@@ -316,6 +316,8 @@ test("Record a website (decision 232): a link (and focus words) starts the bot o
   assert.match(done.label, /Shot 3: record difc\.ae/); assert.match(done.note, /No credits/); assert.match(done.note, /sign-in/);
   assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "660", board: "shot:4:record",
     feedback: JSON.stringify({ record_url: "https://www.difc.ae/business", focus: "Innovation Licence" }), channel: "shortlist" });
+  call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 4, n: 3, do: "record", url: "https://u.ae/x", tap: " Apply  now " } });
+  assert.deepEqual(JSON.parse(outbox().inputs.feedback), { record_url: "https://u.ae/x", tap: "Apply now" });
   for (const bad of ["", "not a link", "http://127.0.0.1/", "http://localhost/x", "ftp://difc.ae/x", "https://a:b@difc.ae/"])
     assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 4, do: "record", url: bad } }), /link of the page|not a public website/, bad);
   assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 0, do: "record", url: "https://difc.ae" } }), /cover takes a photo/);

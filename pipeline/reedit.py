@@ -917,6 +917,7 @@ def record_shot(edl: dict, i: int, spec: str) -> dict:
     except ValueError:
         want = {}
     url, focus = str(want.get("record_url") or "").strip(), str(want.get("focus") or "").strip()
+    tap = str(want.get("tap") or "").strip()[:80]
     try:
         url = W.safe_url(url)
     except ValueError as e:
@@ -925,7 +926,7 @@ def record_shot(edl: dict, i: int, spec: str) -> dict:
     n = len(list(GEN.glob(f"beat{i}_fixrec*.mp4"))) + 1
     room = W.make_room(edl, i)  # a short shot borrows time from its neighbours (owner, 16 Dec: at least ~5.5 s)
     try:
-        info = W.record(url, focus, _span(edl, i) + 0.5 + _absorbed_span(edl, room), GEN / f"beat{i}_fixrec{n}.mp4", light=mr.LIGHT)
+        info = W.record(url, focus, _span(edl, i) + 0.5 + _absorbed_span(edl, room), GEN / f"beat{i}_fixrec{n}.mp4", light=mr.LIGHT, tap=tap)
     except W.Blocked as e:
         W.put_back(edl, room)
         return {"_note": f"{host} {e}, so it was not recorded (the bot never gets around a sign-in or a robot check) - nothing changed. Try another page, or record it on your phone and use Upload photo or video."}
@@ -937,12 +938,19 @@ def record_shot(edl: dict, i: int, spec: str) -> dict:
     if room:
         _carry_clip(edl, i, room)
         _remember_room(i, room)
-    _record(i, "video", f"record: {host}" + (f" · focus: {focus}" if focus else ""), "")
+    _record(i, "video", f"record: {host}" + (f" · focus: {focus}" if focus else "") + (f" · tap: {tap}" if tap else ""), "")
     line = " ".join(w["text"] for w in edl.get("words") or [] if sh.get("start", 0) <= w["start"] < sh.get("end", 0))
     print(W.to_library(clip, info, mr.PROFILE.get("id") or os.environ.get("CHANNEL", "ai"), line))
     if info.get("poster"):
         (GEN / info["poster"]).unlink(missing_ok=True)  # only the Library needed the still
     miss = "" if info.get("focus_found") else " (your focus words were not on the page, so it stops on the headings)"
+    t = info.get("tap") or {}
+    if t.get("opened"):
+        miss += f" - taps \"{tap}\" and opens {t['opened']}"
+    elif t.get("found"):
+        miss += f" - taps \"{tap}\" ({t.get('note') or 'stays on the page'})"
+    elif tap:
+        miss += f" ({t.get('note') or 'the tap words were not found'})"
     return {str(i): f"recording of {host}{miss}"}
 
 

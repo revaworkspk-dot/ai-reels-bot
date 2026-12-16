@@ -11,7 +11,7 @@ the shot's length. It then goes through the same path as an uploaded video (reed
 Bot walls and sign-ins are respected: a page that blocks automated browsers, asks to sign in or answers an error is not
 recorded (no archive copy, no tricks) and the owner is told on the card. Runs in GitHub Actions only (Playwright).
 
-  python pipeline/webrec.py <url> [focus words] [seconds]     # a local try: writes work/webrec/try.mp4
+  python pipeline/webrec.py <url> [focus words] [seconds] [tap words]     # a local try: writes work/webrec/try.mp4
 """
 from __future__ import annotations
 
@@ -347,27 +347,110 @@ def bar_png(host: str, out: Path, light: bool = True) -> Path:
 
 
 # ---------------------------------------------------------------- the recording
-def encode(frames: Path, bar: Path, out: Path) -> Path:
+def encode(frames: Path, bars: list[tuple[float, Path]], out: Path) -> Path:
+    """Frames + the browser bar on top -> the clip. bars: [(from second, bar png)] - a tap that opens another site
+    changes the name in the bar at that moment."""
     page_h = OUT_H - BAR_H
-    cmd = ["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", str(frames / "%05d.jpg"), "-i", str(bar), "-filter_complex",
-           f"[0:v]scale={OUT_W}:-2:flags=lanczos,crop={OUT_W}:{page_h}:0:0,setsar=1[p];[1:v]scale={OUT_W}:{BAR_H},setsar=1[b];"
-           f"[b][p]vstack=inputs=2,format=yuv420p[v]", "-map", "[v]", "-an", "-r", str(FPS),
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-movflags", "+faststart", str(out)]
+    ins, graph = [], f"[0:v]scale={OUT_W}:-2:flags=lanczos,crop={OUT_W}:{page_h}:0:0,setsar=1[p];"
+    for k, (_, png) in enumerate(bars):
+        ins += ["-loop", "1", "-i", str(png)]
+        graph += f"[{k + 1}:v]scale={OUT_W}:{BAR_H},setsar=1,format=rgb24[b{k}];"
+    last = "b0"
+    for k, (t0, _) in enumerate(bars[1:], 1):
+        graph += f"[{last}][b{k}]overlay=enable='gte(t,{t0:.3f})'[o{k}];"
+        last = f"o{k}"
+    graph += f"[{last}][p]vstack=inputs=2:shortest=1,format=yuv420p[v]"
+    cmd = ["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", str(frames / "%05d.jpg"), *ins, "-filter_complex", graph,
+           "-map", "[v]", "-an", "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-movflags", "+faststart", str(out)]
     if subprocess.run(cmd, check=False).returncode != 0 or not out.is_file() or out.stat().st_size < 1000:
         raise RuntimeError("the recording could not be encoded")
     return out
 
 
-def record(url: str, focus: str, seconds: float, out: Path, light: bool = True, browser=None) -> dict:
+# ---------------------------------------------------------------- the tap (owner, 16 Dec: "the animation just clicks Apply")
+_TAP_FIND_JS = """(words) => {
+  const want = words.trim().toLowerCase().replace(/\\s+/g, ' ');
+  const sy = scrollY, cands = [];
+  for (const el of document.querySelectorAll('a[href], button, [role=button], [role=link], input[type=submit], input[type=button]')) {
+    if (!el.offsetParent) continue;
+    const text = ((el.innerText || el.value || el.getAttribute('aria-label') || el.title || '') + '').trim().toLowerCase().replace(/\\s+/g, ' ');
+    if (!text || text.length > 120 || !text.includes(want)) continue;
+    const b = el.getBoundingClientRect(); if (b.width < 8 || b.height < 8) continue;
+    const tag = el.tagName.toLowerCase(), form = el.closest('form');
+    const submit = tag === 'input' || (tag === 'button' && (el.type || 'submit') === 'submit' && !!form);
+    const href = tag === 'a' ? el.href : '';
+    cands.push({score: (text === want ? 0 : 1) + (href ? 0 : 0.5), y: b.top + sy, h: b.height, href,
+                kind: href && /^https?:/i.test(href) ? 'link' : submit ? 'submit' : 'button', text: text.slice(0, 60)});
+  }
+  cands.sort((a, b) => a.score - b.score || a.y - b.y);
+  return cands[0] || null;
+}"""
+
+_TAP_DRAW_JS = """([words, p]) => {
+  // p: 0..1 through the tap. A soft finger-tap circle on the button's centre; the button dips while pressed.
+  const want = words.trim().toLowerCase().replace(/\\s+/g, ' ');
+  let el = window.__tapEl;
+  if (!el || !el.isConnected) {
+    el = [...document.querySelectorAll('a[href], button, [role=button], [role=link], input[type=submit], input[type=button]')]
+      .filter(e => e.offsetParent && ((e.innerText || e.value || e.getAttribute('aria-label') || '') + '').trim().toLowerCase().replace(/\\s+/g, ' ').includes(want))[0];
+    window.__tapEl = el;
+  }
+  let dot = document.getElementById('__tapdot');
+  if (!dot) { dot = document.createElement('div'); dot.id = '__tapdot'; document.body.appendChild(dot); }
+  if (!el || p >= 1) { dot.remove(); if (el) el.style.transform = ''; return !!el; }
+  const b = el.getBoundingClientRect(), down = p > 0.15 && p < 0.55;
+  const size = 70 - 18 * Math.min(1, p / 0.3) + 50 * Math.max(0, (p - 0.3) / 0.7), fade = p < 0.55 ? 1 : 1 - (p - 0.55) / 0.45;
+  Object.assign(dot.style, {position: 'fixed', zIndex: 2147483647, pointerEvents: 'none', left: (b.left + b.width / 2 - size / 2) + 'px',
+    top: (b.top + b.height / 2 - size / 2) + 'px', width: size + 'px', height: size + 'px', borderRadius: '50%',
+    background: 'rgba(30,30,30,' + (fade * 0.38) + ')', border: '4px solid rgba(255,255,255,' + (fade * 0.95) + ')',
+    boxShadow: '0 0 0 3px rgba(0,0,0,' + (fade * 0.35) + '), 0 4px 14px rgba(0,0,0,' + (fade * 0.4) + ')'});
+  el.style.transition = 'none'; el.style.transform = down ? 'scale(0.96)' : '';
+  return true;
+}"""
+
+TAP_SECONDS = 0.7
+
+
+def _open(page, url: str, phrases: list[str]) -> dict:
+    """Open url, clear pop-ups, refuse bot walls / sign-ins (Blocked), wake lazy pictures; returns the measured stops."""
+    try:
+        resp = page.goto(url, wait_until="domcontentloaded", timeout=40000)
+    except Exception as e:  # noqa: BLE001
+        raise Blocked(f"did not open ({str(e).splitlines()[0][:80]})") from e
+    try:
+        page.wait_for_load_state("networkidle", timeout=8000)
+    except Exception:  # noqa: BLE001
+        pass
+    page.wait_for_timeout(1500)
+    dismiss(page)
+    check_open(page, resp, url)
+    page.evaluate(_EAGER_JS)
+    found = page.evaluate(_STOPS_JS, [phrases, 20])
+    reach = min(found["maxScroll"], 4000)  # wake lazy pictures down to where the clip may go, then back to the top
+    y = 0
+    while y < reach:
+        y += VIEW_H * 0.8
+        page.evaluate(_GOTO_JS, y)
+        page.wait_for_timeout(250)
+    page.evaluate(_GOTO_JS, 0)
+    page.wait_for_timeout(1200)
+    dismiss(page)  # late pop-ups (newsletter boxes after a scroll)
+    return page.evaluate(_STOPS_JS, [phrases, 20])  # measured again: pictures that loaded moved the lines
+
+
+def record(url: str, focus: str, seconds: float, out: Path, light: bool = True, browser=None, tap: str = "") -> dict:
     """Record `url` scrolling like a person for `seconds` into `out` (.mp4, 1080x1920, no sound).
-    Returns {src, url, host, seconds, focus_found, stops, poster}. Raises Blocked or ValueError (shown to the owner)."""
+    tap: words of a link or button (e.g. "Apply now"): the scroll stops on it, a finger tap is shown, and when it is a plain
+    link to a public page the rest of the clip shows that page. A form button is never pressed (the tap is only drawn),
+    nothing is typed, and a next page behind a sign-in or robot check is not opened - the clip stays on the tap.
+    Returns {src, url, host, seconds, focus_found, stops, poster, depth, rows_seen, tap}. Raises Blocked or ValueError."""
     url = safe_url(url)
     secs = min(MAX_SECONDS, max(1.0, float(seconds)))
     out = out.with_suffix(".mp4")
     work = out.with_name(out.stem + "_frames")
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
-    phrases = focus_list(focus)
+    phrases, tap = focus_list(focus), re.sub(r"\s+", " ", str(tap or "")).strip()[:80]
     own = browser is None
     pw = None
     if own:
@@ -377,47 +460,82 @@ def record(url: str, focus: str, seconds: float, out: Path, light: bool = True, 
     ctx = browser.new_context(viewport={"width": VIEW_W, "height": VIEW_H}, screen={"width": VIEW_W, "height": SCREEN_H},
                               device_scale_factor=DPR, is_mobile=True, has_touch=True, user_agent=MOBILE_UA, locale="en-US",
                               color_scheme="light")
+    frame = [0]
+
+    def shoot() -> None:
+        (work / f"{frame[0]:05d}.jpg").write_bytes(page.screenshot(type="jpeg", quality=90, caret="hide"))
+        frame[0] += 1
+
+    def film(segs: list, dur: float) -> None:
+        for k in range(round(dur * FPS)):
+            page.evaluate(_GOTO_JS, round(position(segs, k / FPS)))
+            shoot()
     try:
         page = ctx.new_page()
-        try:
-            resp = page.goto(url, wait_until="domcontentloaded", timeout=40000)
-        except Exception as e:  # noqa: BLE001
-            raise Blocked(f"did not open ({str(e).splitlines()[0][:80]})") from e
-        try:
-            page.wait_for_load_state("networkidle", timeout=8000)
-        except Exception:  # noqa: BLE001
-            pass
-        page.wait_for_timeout(1500)
-        dismiss(page)
-        check_open(page, resp, url)
-        page.evaluate(_EAGER_JS)
-        found = page.evaluate(_STOPS_JS, [phrases, 20])
-        reach = min(found["maxScroll"], 4000)  # wake lazy pictures down to where the clip may go, then back to the top
-        y = 0
-        while y < reach:
-            y += VIEW_H * 0.8
-            page.evaluate(_GOTO_JS, y)
-            page.wait_for_timeout(250)
-        page.evaluate(_GOTO_JS, 0)
-        page.wait_for_timeout(1200)
-        dismiss(page)  # late pop-ups (newsletter boxes after a scroll)
-        found = page.evaluate(_STOPS_JS, [phrases, 20])  # measured again: pictures that loaded moved the lines
+        found = _open(page, url, phrases)
         stops, focus_found, early = pick_stops(found)
-        segs = plan(secs, found["maxScroll"], stops, seed=url + "|" + "|".join(phrases), long_look=early)
-        n = round(secs * FPS)
-        for k in range(n):
-            page.evaluate(_GOTO_JS, round(position(segs, k / FPS)))
-            (work / f"{k:05d}.jpg").write_bytes(page.screenshot(type="jpeg", quality=90, caret="hide"))
+        seed = url + "|" + "|".join(phrases)
+        target = page.evaluate(_TAP_FIND_JS, tap) if tap else None
+        tap_info = {"asked": tap, "found": bool(target), "opened": "", "note": ""}
         host = host_of(page.url) or host_of(url)
-        bar = bar_png(host, work / "bar.png", light)
-        encode(work, bar, out)
+        bars = [(0.0, bar_png(host, work / "bar0.png", light))]
+        if not target:
+            if tap:
+                tap_info["note"] = f"no link or button saying \"{tap}\" was found on the page, so nothing was tapped"
+            segs = plan(secs, found["maxScroll"], stops, seed=seed, long_look=early)
+            film(segs, secs)
+            depth = max(s_[3] for s_ in segs)
+        else:
+            a_secs = max(min(2.5, secs * 0.6), secs * 0.55)  # first the page, down to the button
+            before = [x for x in stops if x["y"] < target["y"] - VIEW_H * 0.3 and not x.get("row")]
+            segs = plan(a_secs, found["maxScroll"], before + [{"y": target["y"] - VIEW_H * 0.3, "focus": True}], seed=seed, long_look=early)
+            film(segs, a_secs)
+            depth = max(s_[3] for s_ in segs)
+            for k in range(round(TAP_SECONDS * FPS)):  # the tap
+                page.evaluate(_TAP_DRAW_JS, [tap, k / (TAP_SECONDS * FPS)])
+                shoot()
+            page.evaluate(_TAP_DRAW_JS, [tap, 1])
+            rest = secs - frame[0] / FPS
+            nxt = ""
+            if target["kind"] == "link":
+                try:
+                    nxt = safe_url(target["href"])
+                except ValueError:
+                    nxt = ""
+                if nxt and nxt.split("#")[0] == page.url.split("#")[0]:
+                    nxt = ""  # a jump within the page: it simply scrolls on
+            if target["kind"] != "link":
+                tap_info["note"] = "it is a form button, so the tap is shown but never pressed"
+            if nxt and rest > 0.5:
+                p2 = ctx.new_page()  # a second tab: the clip only moves to it once it is known to be open to everyone
+                try:
+                    found2 = _open(p2, nxt, [])
+                    page.close()
+                    page = p2
+                    tap_info["opened"] = host_of(page.url) or host_of(nxt)
+                    bars.append((frame[0] / FPS, bar_png(tap_info["opened"], work / "bar1.png", light)))
+                    stops2, _, _ = pick_stops(found2)
+                    film(plan(rest, found2["maxScroll"], stops2, seed=nxt, long_look=True), rest)
+                except Blocked as e:
+                    p2.close()
+                    tap_info["note"] = f"the page it opens {e}, so the clip stays on the tap"
+                    nxt = ""
+            if not tap_info["opened"]:  # stays on this page: a moment on the tap, then read on below it
+                y0, rest = segs[-1][3], secs - frame[0] / FPS
+                if rest > 0:
+                    below = [{**x, "y": x["y"] - y0} for x in stops if x["y"] > target["y"] + 20]
+                    tail = [(t0, t1, ya + y0, yb + y0) for t0, t1, ya, yb in plan(rest, max(0.0, found["maxScroll"] - y0), below, seed=seed)]
+                    film(tail, rest)
+                    depth = max(depth, max(s_[3] for s_ in tail))
+        while frame[0] < round(secs * FPS):  # rounding: the clip is exactly the shot
+            shoot()
+        encode(work, bars, out)
         poster = out.with_suffix(".jpg")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{min(secs - 0.1, secs * 0.5):.2f}", "-i", str(out), "-frames:v", "1",
                         "-q:v", "3", str(poster)], check=False)
-        depth = max(s[3] for s in segs)
         return {"src": out.name, "url": url, "host": host, "seconds": round(secs, 2), "focus_found": focus_found or not phrases,
-                "stops": len([s for s in segs if s[2] == s[3]]), "poster": poster.name if poster.is_file() else "",
-                "depth": round(depth), "rows_seen": len([y for y in set(found.get("rows") or []) if y < depth + VIEW_H])}
+                "stops": len([s_ for s_ in segs if s_[2] == s_[3]]), "poster": poster.name if poster.is_file() else "",
+                "depth": round(depth), "rows_seen": len([y for y in set(found.get("rows") or []) if y < depth + VIEW_H]), "tap": tap_info}
     finally:
         ctx.close()
         shutil.rmtree(work, ignore_errors=True)
@@ -519,7 +637,7 @@ def auto_clips(edl: dict, script: dict, gen: Path, light: bool = True, most: int
             g = group_of(edl, i) + [int(j) for j in (room.get("absorbed") or {})]
             span = max(edl["shots"][j]["end"] for j in g) - min(edl["shots"][j]["start"] for j in g)
             try:
-                info = record(b["url"], b.get("focus") or b.get("highlight_text") or "", span + 0.5, gen / f"beat{n}_clip.mp4", light, browser)
+                info = record(b["url"], b.get("focus") or b.get("highlight_text") or "", span + 0.5, gen / f"beat{n}_clip.mp4", light, browser, tap=b.get("tap") or "")
             except Exception as e:  # noqa: BLE001 - Blocked, a bad link or a browser failure: the still stays
                 put_back(edl, room)
                 notes.append(f"shot {i}: website clip not recorded ({str(e)[:100]}) - the page still stays")
@@ -582,7 +700,7 @@ if __name__ == "__main__":
     dst = ROOT / "work" / "webrec" / "try.mp4"
     dst.parent.mkdir(parents=True, exist_ok=True)
     try:
-        print(json.dumps(record(a[0], a[1] if len(a) > 1 else "", float(a[2]) if len(a) > 2 else 8.0, dst), indent=1))
+        print(json.dumps(record(a[0], a[1] if len(a) > 1 else "", float(a[2]) if len(a) > 2 else 8.0, dst, tap=a[3] if len(a) > 3 else ""), indent=1))
     except (Blocked, ValueError) as e:
         print(f"not recorded: {e}")
         sys.exit(2)

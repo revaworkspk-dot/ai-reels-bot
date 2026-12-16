@@ -1357,4 +1357,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     empty elsewhere; beat schema fields only on those channels). make-reel captures the page still as usual, then
     `webrec.auto_clips` records the beat once shot lengths are known; a bot wall, sign-in or failure keeps the still
     (whose own fallbacks are a photo or a graphic). `test-webrec.yml` records any page in Actions without touching a board.
+234. **"Tap" in website recordings** (owner, 2026-12-16: "when we say you have to apply through this portal, the animation just
+    clicks Apply"; owner chose: open the next page when it is public). Record a website (Desk dialog, Discord box) has an
+    optional **Tap** field - the words of a link or button, e.g. "Apply now"; Shortlist's writer may set `tap` on a
+    `clip: true` beat when the line says to apply or start there. The scroll stops on that button (about 55 % of the clip),
+    a finger-tap circle grows and fades on it for 0.7 s while the button dips, and then: a plain link to a public page
+    is opened in a second tab and the rest of the clip reads that page from the top (the browser bar switches to its
+    site); a form button is never pressed (the tap is only drawn) and nothing is ever typed; a next page behind a sign-in,
+    UAE PASS or robot check is not shown - the clip stays on the first page and reads on below the button, and the card
+    says why. Tap words not on the page: nothing is tapped and the card says so.
 

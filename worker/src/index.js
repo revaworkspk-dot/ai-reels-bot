@@ -392,7 +392,9 @@ async function onButton(i, env, ctx) {
         components: [{ type: 1, components: [{ type: 4, custom_id: "url", style: 1, required: true, max_length: 1000,
           label: "Link of the page", placeholder: "e.g. https://www.difc.ae/business" }] },
         { type: 1, components: [{ type: 4, custom_id: "focus", style: 1, required: false, max_length: 200,
-          label: "Focus words (optional)", placeholder: "the line it should stop on, e.g. Innovation Licence" }] }] } });
+          label: "Focus words (optional)", placeholder: "the line it should stop on, e.g. Innovation Licence" }] },
+        { type: 1, components: [{ type: 4, custom_id: "tap", style: 1, required: false, max_length: 80,
+          label: "Tap (optional)", placeholder: "a link or button to press, e.g. Apply now (forms are never sent)" }] }] } });
     case "sbgo":
       ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: "render" }));
       return stamp(`🎬 **${who}** is rendering the video from the storyboard (~10 min). It lands in the channel as usual.`);
@@ -462,11 +464,12 @@ async function onModal(i, env, ctx) {
     return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n✏️ ${who}: “${fb.slice(0, 300)}” - a new draft lands here in ~10 min.`.slice(0, 2000), components: [] } });
   }
   if (action === "sbwm") {  // 🌐 Record a website: only a public http(s) link; the bot checks it again and never gets past a sign-in
-    const url = recordLink(raw), focus = String(i.data.components?.[1]?.components?.[0]?.value || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    const url = recordLink(raw), focus = String(i.data.components?.[1]?.components?.[0]?.value || "").replace(/\s+/g, " ").trim().slice(0, 200),
+      tap = String(i.data.components?.[2]?.components?.[0]?.value || "").replace(/\s+/g, " ").trim().slice(0, 80);
     if (!url || !/^\d{1,20}$/.test(rid) || !/^\d{1,3}$/.test(arg || "")) return reply("That is not a public web address - paste the full link, e.g. https://www.difc.ae/business");
     ctx.waitUntil(dispatch(env, "make-reel.yml", { mode: "full", resume_run_id: rid, board: `shot:${arg}:record`,
-      feedback: JSON.stringify({ record_url: url, ...(focus ? { focus } : {}) }), channel: ch.id }));
-    return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who}: recording ${new URL(url).hostname.replace(/^www\./, "")}${focus ? ` (stops on “${focus}”)` : ""} - queued; this card updates in ~4 min.`.slice(0, 2000) } });
+      feedback: JSON.stringify({ record_url: url, ...(focus ? { focus } : {}), ...(tap ? { tap } : {}) }), channel: ch.id }));
+    return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who}: recording ${new URL(url).hostname.replace(/^www\./, "")}${focus ? ` (stops on “${focus}”)` : ""}${tap ? ` (taps “${tap}”)` : ""} - queued; this card updates in ~4 min.`.slice(0, 2000) } });
   }
   const text = raw.replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
   if (!text || !["sbcm", "sbpm", "sbbm"].includes(action)) return reply("Nothing to do.");
