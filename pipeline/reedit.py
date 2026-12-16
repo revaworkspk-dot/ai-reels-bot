@@ -233,7 +233,7 @@ def _set_picture(edl: dict, i: int, new: dict) -> None:
     sh, old_src = edl["shots"][i], edl["shots"][i].get("src")
     _keep_beat(sh)
     for k in ("cut", "elements", "name", "role", "url", "highlight", "captured", "via", "entry", "srcB", "source", "text",
-              "hideCaptions", "cover", "value", "prefix", "suffix", "label", "clipFrom"):
+              "hideCaptions", "cover", "value", "prefix", "suffix", "label", "clipFrom", "badge"):
         sh.pop(k, None)
     sh.update(new)
     for k in [k for k, v in new.items() if v is None]:  # {"src": None}: a collage has no picture of its own

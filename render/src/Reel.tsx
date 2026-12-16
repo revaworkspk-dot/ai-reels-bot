@@ -11,6 +11,7 @@ import {Captions} from './components/Captions';
 import {themeVars} from './components/Fonts';
 import {SeriesBadge} from './components/SeriesBadge';
 import {Stickers} from './components/Stickers';
+import {LogoBadge} from './components/LogoBadge';
 
 const SFX_FILE: Record<SfxCue['type'], string> = {
   whoosh: 'sample/sfx/whoosh.wav', hit: 'sample/sfx/hit.wav', riser: 'sample/sfx/riser.wav',
@@ -66,6 +67,7 @@ export const Reel: React.FC<EDL> = (edl) => {
               <TransitionIn type={s.transitionIn ?? 'none'}>
                 <ShotView shot={s} dur={dur} theme={theme} style={edl.cutoutStyle ?? 'neon'} />
               </TransitionIn>
+              {s.badge ? <LogoBadge badge={s.badge} theme={theme} /> : null}
               {/* Sources are credited in the caption only - never on screen (owner decision #73). */}
             </Sequence>
           );

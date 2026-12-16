@@ -552,6 +552,11 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
         for note in webrec.auto_clips(edl, script, GEN, light=LIGHT):
             print(note)
             summary(f"- {note}\n")
+    if PROFILE.get("logo_overlays") and any(b.get("logo_overlay") for b in script.get("beats") or []):  # decision 236
+        from pipeline import logo_overlay
+        for note in logo_overlay.apply(edl, script, GEN):
+            print(note)
+            summary(f"- {note}\n")
     real = sum(1 for s_ in edl["shots"] if s_["type"] in ("screenshot", "website", "logo", "logovs", "cutout", "vs", "photo", "collage", "stat")
                or (s_["type"] == "video" and s_.get("source")))
     summary(f"Real-world shots: **{real}/{len(edl['shots'])}**\n")

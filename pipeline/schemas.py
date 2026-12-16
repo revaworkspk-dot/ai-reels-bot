@@ -79,6 +79,9 @@ if _P.get("website_clips"):  # decision 233: a recorded phone scroll of a page i
         "clip": {"type": "boolean", "description": "website/screenshot only: show the page as a recorded scroll (official lists, registers, portals, fee tables)"},
         "focus": {"type": "string", "description": "clip only: 2-6 words on that page where the scroll stops"},
         "tap": {"type": "string", "description": "clip only, optional: exact words of the link/button to tap (e.g. 'Apply now') when the line says to apply there"}})
+if _P.get("logo_overlays"):  # decision 236: the real logo laid on an AI picture as a card (pipeline/logo_overlay.py)
+    BEAT["properties"]["logo_overlay"] = {"type": "string", "description": "AI-picture beats only: exact name of the one "
+                                          "organisation the line is about; its real logo is overlaid as a small card"}
 if _P.get("graphics"):  # designed graphics drawn in code (free) - channels opt in with "graphics": true
     BEAT["properties"]["shot"]["enum"] = BEAT["properties"]["shot"]["enum"] + ["checklist", "steps", "compare", "document"]
     BEAT["properties"].update({

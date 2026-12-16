@@ -27,7 +27,7 @@ For each beat choose a `shot`:
 - `ai_video`: only for the FIRST beat if a motion shot shows the topic better than a still. Max 1 per reel.
   `visual_prompt` describes ONE 6-second camera shot (subject, camera move, lighting). No text, no real people.
 - `image`: AI-generated still. `visual_prompt`: one cinematic vertical scene, {{image_prompt_look}}, no text,
-  no real identifiable people, no logos.
+  no real identifiable people, no logos.{{logo_overlay_rule}}
 - `screenshot`: a real web page shown on screen. `url` (must be one of your sources) and `highlight_text`
   (an exact short phrase, 3–12 words, that appears verbatim on that page).
 - `person`: a real public figure the story is about. `person_name` (full name, as on Wikipedia) and `role`

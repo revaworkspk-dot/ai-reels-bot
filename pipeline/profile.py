@@ -142,11 +142,23 @@ CLIP_RULES = {False: {"website_clip_rule": "", "critic_clip_rule": ""}, True: {
                          "most 2 per reel - otherwise remove `clip`;")}}
 
 
+# real logos on AI pictures as an overlay card (decision 236): channels with "logo_overlays": true; empty elsewhere.
+LOGO_RULES = {False: {"logo_overlay_rule": "", "critic_logo_rule": ""}, True: {
+    "logo_overlay_rule": (" LOGO OVERLAY: when the line is about one named organisation (a company, free zone, regulator or "
+                          "authority) and the beat is an AI picture, you may set `logo_overlay` to its exact name: the real logo is "
+                          "laid on top of the picture as a small card - never written into `visual_prompt`, which still has no "
+                          "logos. Never for the UAE federal emblem, an emirate's emblem, a ruler, a royal court or a government "
+                          "coat of arms. At most 3 per reel."),
+    "critic_logo_rule": (" a `logo_overlay` must name exactly the organisation the line is about (never its parent or a similar "
+                         "name), only on an AI-picture beat, never a state, emirate, royal or ruler emblem, at most 3 per reel - "
+                         "otherwise remove it;")}}
+
+
 def _prompt_vars(p: dict) -> dict:
     if str(ROOT) not in sys.path:  # profile.py also runs as a plain script in workflows
         sys.path.insert(0, str(ROOT))
     from pipeline import voice_rules
-    return {**CLIP_RULES[bool(p.get("website_clips"))], **{k: v for k, v in p["scout"].items() if isinstance(v, str)},
+    return {**CLIP_RULES[bool(p.get("website_clips"))], **LOGO_RULES[bool(p.get("logo_overlays"))], **{k: v for k, v in p["scout"].items() if isinstance(v, str)},
             **{k: v for k, v in p.items() if isinstance(v, str)}, **(p.get("prompt_vars") or {}),
             "banned_phrases": voice_rules.prompt_text()}  # engine-wide, one list (voice_rules.py)
 

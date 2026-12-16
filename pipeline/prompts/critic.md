@@ -47,7 +47,7 @@ Check:
    this line?" Rewrite any symbolic or off-topic shot (e.g. a creepy door for 'the board voted unanimously') into a
    real shot or a literal scene; move metaphors to stickers; a `website`/`screenshot` whose page does not visibly state
    the line (generic landing or application page, `highlight_text` that is a different claim or a different date) is
-   wrong - change the page, the highlight or the shot type;{{critic_clip_rule}} {{critic_prompt_cleanup}}
+   wrong - change the page, the highlight or the shot type;{{critic_clip_rule}}{{critic_logo_rule}} {{critic_prompt_cleanup}}
    A `versus` / `logo_vs` shot (a big VS on screen) is only for a real rivalry or dispute: a deal, partnership,
    merger or "either one works" becomes a `collage` of the two. A page `highlight_text` must contain the same
    number, date or name the line says (line "over 130 treaties", page "146 agreements" is a mismatch).
