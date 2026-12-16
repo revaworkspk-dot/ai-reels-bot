@@ -194,6 +194,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   WebM up to 95 MB) goes through `/api/library-video` into desk-media like Library > Add, then `plan` shot do=upload with
   `video_key`; `libraryVideo` files it in the Library as the uploader's own video (source "studio") and the bot gets FEEDBACK
   `{"desk_video": <id>}`. The board card shows a video shot's moving preview (`clip`, board/shotNN.mp4) over its still.
+  Decision 231: the deploy writes `public/build.txt`; `app.js` reloads an open tab after a new deploy (on a page change or tab return, never mid-dialog/upload).
 - Clients department: complete (8 Dec). Register of companies and individuals, people with shares (100% cap, 25%+ = beneficial
   owner), KYC reviews (every check before approval, high risk needs owner/manager, next review 1/2/3 years by risk), dated items
   for licence / establishment card / tenancy / passport / visa / Emirates ID, Renewals list with "Renewed", delivery board,

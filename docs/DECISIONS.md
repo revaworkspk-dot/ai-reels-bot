@@ -1316,3 +1316,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     preview (`board/shotNN.mp4`, 540x960, muted, looped) over the still. Undo works as for photos (the shot and its file
     are saved first). Covers stay photos: the cover shot keeps "Upload my photo", and a video sent to it is refused. No
     credits. Discord storyboard cards are unchanged.
+231. **Open Desk tabs reload themselves after a deploy** (owner, 2026-12-16: the Studio still showed "Upload my photo" an
+    hour after decision 230 went live). The deploy had shipped the new screens; the owner's tab had been open since
+    before it, and the Desk is one page that never fetches its code again on its own. `erp-deploy.yml` now writes
+    `public/build.txt` (the commit); an open tab checks it every 5 minutes and, once it changes, reloads at a safe
+    moment - on moving to another page or coming back to the tab - never with a dialog open or an upload under way
+    (`state.busy`). A tab that is simply reloaded by hand always had the newest code.

@@ -1,7 +1,7 @@
 // Shared building blocks for every screen of the Desk. All text is written with textContent, never as HTML.
 // The look is Fiori (Horizon theme) through UI5 Web Components (ui5-button, ui5-tag, ui5-toast, ...), loaded by /ui5/ui5.js.
 export const $ = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat().filter((k) => k != null && k !== false)); return e; };
-export const state = { me: null, people: [], entity: localStorage.deskEntity || "", refresh: () => {} };
+export const state = { me: null, people: [], entity: localStorage.deskEntity || "", refresh: () => {}, busy: 0 }; // busy: uploads under way (no self-reload then)
 const dlg = () => document.getElementById("dlg"), form = () => document.getElementById("form");
 
 export async function api(method, path, body) {
@@ -16,7 +16,8 @@ export const scoped = (path) => (state.entity ? path + (path.includes("?") ? "&"
 const BY_EXT = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", pdf: "application/pdf", txt: "text/plain", csv: "text/csv" };
 export const imageType = (file) => file.type || BY_EXT[String(file.name || "").split(".").pop().toLowerCase()] || "";
 export async function upload(file) {
-  const r = await fetch("/api/upload", { method: "POST", headers: { "content-type": imageType(file) || "application/octet-stream", "x-file-name": encodeURIComponent(file.name) }, body: file });
+  state.busy++;
+  const r = await fetch("/api/upload", { method: "POST", headers: { "content-type": imageType(file) || "application/octet-stream", "x-file-name": encodeURIComponent(file.name) }, body: file }).finally(() => state.busy--);
   const d = await r.json().catch(() => ({ error: "The upload failed." }));
   if (!r.ok) throw new Error(d.error || "The upload failed.");
   return d.blob;

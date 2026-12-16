@@ -44,7 +44,7 @@ jobs:
           node-version: 22
       - name: Install and test
         working-directory: erp
-        run: npm ci && npm run build && npm test
+        run: npm ci && npm run build && npm test && printf '%s\n' "$GITHUB_SHA" > public/build.txt  # open Desk tabs reload after a deploy (decision 231)
       - name: End test mode first (secure runs)
         if: inputs.mode != 'test'
         working-directory: erp

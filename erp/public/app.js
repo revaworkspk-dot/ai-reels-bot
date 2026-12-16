@@ -143,6 +143,17 @@ function shell() {
   tabs.addEventListener("tab-select", (e) => { const n = e.detail.tab?.dataset.tab; if (n && tabs.dataset.mod) location.hash = `#/${tabs.dataset.mod}/${encodeURIComponent(n)}`; });
 }
 
+/** A new Desk version (decision 231): the Desk is one page, so a tab left open kept the old screens after a deploy (owner,
+ *  16 Dec: still "Upload my photo"). The deploy writes /build.txt; an open tab checks it every few minutes and reloads itself
+ *  at a safe moment - when you move to another page or come back to the tab - never with a dialog open or an upload going. */
+const build = async () => { try { const r = await fetch("/build.txt", { cache: "no-store" }); const t = r.ok ? (await r.text()).trim() : ""; return /^[0-9a-f]{7,40}$/.test(t) ? t : ""; } catch { return ""; } };
+let built = await build(), stale = false;
+const newer = async () => { if (!stale) { const now = await build(); if (!built) built = now; else if (now && now !== built) stale = true; } return stale; };
+const reloadIfNewer = async () => { if (await newer() && !state.busy && !document.querySelector("dialog[open]")) location.reload(); };
+setInterval(newer, 5 * 60 * 1000);
+addEventListener("hashchange", reloadIfNewer);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reloadIfNewer(); });
+
 try {
   state.me = await api("GET", "me");
   shell(); assistant(); search();

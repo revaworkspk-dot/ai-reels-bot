@@ -93,7 +93,8 @@ async function sendVideo(f, then) {
   if (f.size > MAX_VIDEO) return toast(`${f.name} is ${Math.round(f.size / 1048576)} MB: videos can be up to 95 MB. Shorten or compress it first.`, "bad");
   try {
     toast(`Sending ${f.name} (${Math.max(1, Math.round(f.size / 1048576))} MB)...`);
-    const r = await fetch("/api/library-video", { method: "POST", headers: { "content-type": type, "x-file-name": encodeURIComponent(f.name) }, body: f });
+    state.busy++;
+    const r = await fetch("/api/library-video", { method: "POST", headers: { "content-type": type, "x-file-name": encodeURIComponent(f.name) }, body: f }).finally(() => state.busy--);
     const d = await r.json().catch(() => ({ error: "The upload failed." }));
     if (!r.ok) throw new Error(d.error || "The upload failed.");
     await then(d.video_key);
