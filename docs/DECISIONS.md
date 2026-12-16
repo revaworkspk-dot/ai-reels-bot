@@ -1421,3 +1421,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     reminders stay pending (WhatsApp-only reminders still go); email-in requests are still read and done but get no
     reply (the mail log notes it). No other email sender exists in this repo (pipeline/, worker/, workflows checked).
     **Undo: run `erp-deploy.yml` with `mode = secure`, `email = on`.** `email = halt` halts it again; `keep` follows the file.
+    Follow-ups the same day: (a) Cloudflare kept serving cached copies of the old pages (the old site's HTML was cached
+    up to 7 days and the key may not purge cache, HTTP 401), so the halted build now also has a Pages `_worker.js` that
+    answers every request with the 404 page itself (no-store); all addresses checked 404 afterwards. (b) **ATC CRM
+    email halted too** (owner: "halt everything"): repo `reva-bot`, branch `atc-crm`, `EMAIL_HALT = "1"` in
+    `atc-crm/wrangler.toml` - the CRM sent nothing itself, but its email templates and "Open in mail app" button are now
+    off (WhatsApp stays). **Undo: run reva-bot's `atc-crm-deploy.yml` with `email = on`.**
