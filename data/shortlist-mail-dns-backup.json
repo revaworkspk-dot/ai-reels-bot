@@ -1,0 +1,58 @@
+{
+  "zone": "shortlist.ae",
+  "saved": "2026-12-16T15:39:28.436822Z",
+  "records": [
+    {
+      "type": "MX",
+      "name": "shortlist.ae",
+      "content": "mx3.zoho.com",
+      "ttl": 1,
+      "priority": 50,
+      "proxied": false
+    },
+    {
+      "type": "MX",
+      "name": "shortlist.ae",
+      "content": "mx2.zoho.com",
+      "ttl": 1,
+      "priority": 20,
+      "proxied": false
+    },
+    {
+      "type": "MX",
+      "name": "shortlist.ae",
+      "content": "mx.zoho.com",
+      "ttl": 1,
+      "priority": 10,
+      "proxied": false
+    },
+    {
+      "type": "TXT",
+      "name": "3234317681._domainkey.shortlist.ae",
+      "content": "\"k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDCS6shF5+56ozXXcF7Y/j2O1mly2bfYn6cR/l9yxQKvf0+wBs/E14usl5tA9mgH3V7imYNzo4QgUjcE8wBi52PhEhN/aRJ7erE5uGOKxGW+hZ5VGFaGAENZ+vjKdAbl/ZztZMoTOzGG/8BURwv3vGrmVfL/QWpzH9dcyqATv6TrwIDAQAB\"",
+      "ttl": 1,
+      "proxied": false
+    },
+    {
+      "type": "TXT",
+      "name": "_dmarc.shortlist.ae",
+      "content": "\"v=DMARC1; p=none; rua=mailto:enquiries@shortlist.ae; ruf=mailto:enquiries@shortlist.ae; sp=none; adkim=r; aspf=r; pct=100\"",
+      "ttl": 1,
+      "proxied": false
+    },
+    {
+      "type": "TXT",
+      "name": "shortlist.ae",
+      "content": "\"v=spf1 include:zohomail.com ~all\"",
+      "ttl": 1,
+      "proxied": false
+    },
+    {
+      "type": "TXT",
+      "name": "zmail._domainkey.shortlist.ae",
+      "content": "\"v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCAtrZCHuOt+Ywddve2qicN2dGL4ngOJ/DvxTztbpSuqbXHK1UdEUJ6zfeXvAhPQc0yf9RxbkfKWzMw8bGsahJt9AdUKa6OW57s2o4zlMwvIrlfO/nNsBrOScVBvobHzTLgw+WIRbFe1poD9MJ8F/VG0B7cAJFScFVcDJDwXhJbdQIDAQAB\"",
+      "ttl": 1,
+      "proxied": false
+    }
+  ]
+}
