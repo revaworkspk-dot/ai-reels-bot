@@ -1,0 +1,102 @@
+name: shortlist.ae email DNS halt / restore
+
+# Owner, 16 Dec 2026 (decision 237): "I don't want any inbound or outbound emails" for shortlist.ae (Zoho Mail).
+# halt:    saves every mail record (MX, SPF, DKIM, DMARC) to data/shortlist-mail-dns-backup.json (public DNS data only),
+#          then: null MX "0 ." (senders get an immediate bounce), SPF "v=spf1 -all", DKIM keys removed,
+#          DMARC "p=reject" - receiving servers refuse any mail sent as @shortlist.ae, Zoho's included.
+# restore: deletes the records this workflow added and puts back exactly what the backup holds (the one-step undo).
+# Uses the secret CLOUDFLARE_API_TOKEN_SHORTLIST (needs "Zone: DNS Edit" on shortlist.ae). Prints no record ids or keys.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "halt = no email in or out for shortlist.ae; restore = put the saved records back"
+        type: choice
+        options: [halt, restore]
+        default: halt
+
+concurrency: shortlist-mail-dns
+permissions:
+  contents: write   # commits the backup of the records
+
+jobs:
+  dns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_SHORTLIST }}
+      ACTION: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Change the mail records
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.error
+          from pathlib import Path
+          T, ACTION, ZONE = os.environ["CLOUDFLARE_API_TOKEN"], os.environ["ACTION"], "shortlist.ae"
+          BACKUP, MARK = Path("data/shortlist-mail-dns-backup.json"), "decision 237 email halt"
+          if not T: sys.exit("CLOUDFLARE_API_TOKEN_SHORTLIST is not set")
+          def cf(method, path, body=None):
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+                                           headers={"Authorization": f"Bearer {T}", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=40) as r: return json.load(r)["result"]
+              except urllib.error.HTTPError as e:
+                  codes = []
+                  try: codes = [str(x.get("code")) for x in json.load(e).get("errors", [])]
+                  except Exception: pass
+                  sys.exit(f"Cloudflare refused {method} (HTTP {e.code}, codes {','.join(codes) or '-'}). The key needs 'Zone: DNS Edit' on {ZONE}.")
+          zones = cf("GET", f"/zones?name={ZONE}")
+          if not zones: sys.exit(f"Zone {ZONE} is not visible to the key")
+          z = zones[0]["id"]
+          recs = cf("GET", f"/zones/{z}/dns_records?per_page=1000")
+          def is_mail(r):
+              n, c = r["name"].lower(), str(r.get("content", "")).strip('"').lower()
+              return (r["type"] == "MX" and n == ZONE) or (r["type"] == "TXT" and ((n == ZONE and c.startswith("v=spf1")) or n.endswith(f"._domainkey.{ZONE}") or n == f"_dmarc.{ZONE}"))
+          keep = ("type", "name", "content", "ttl", "priority", "proxied", "comment")
+          if ACTION == "halt":
+              mine = [r for r in recs if (r.get("comment") or "") == MARK]
+              if mine: sys.exit("Already halted (records marked by this workflow exist). Run restore first if you want to redo it.")
+              old = [{k: r.get(k) for k in keep if r.get(k) is not None} for r in recs if is_mail(r)]
+              BACKUP.write_text(json.dumps({"zone": ZONE, "saved": __import__("datetime").datetime.utcnow().isoformat() + "Z", "records": old}, indent=2) + "\n")
+              print(f"Saved {len(old)} mail records: " + ", ".join(sorted(f"{r['type']} {r['name']}" for r in old)))
+              for r in recs:
+                  if is_mail(r): cf("DELETE", f"/zones/{z}/dns_records/{r['id']}")
+              for new in ({"type": "MX", "name": ZONE, "content": ".", "priority": 0},
+                          {"type": "TXT", "name": ZONE, "content": '"v=spf1 -all"'},
+                          {"type": "TXT", "name": f"_dmarc.{ZONE}", "content": '"v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s"'}):
+                  cf("POST", f"/zones/{z}/dns_records", {**new, "ttl": 300, "comment": MARK})
+              print("Halted: null MX, SPF -all, DKIM removed, DMARC reject.")
+          else:
+              if not BACKUP.exists(): sys.exit("No backup found: nothing to restore")
+              old = json.loads(BACKUP.read_text())["records"]
+              for r in recs:
+                  if (r.get("comment") or "") == MARK: cf("DELETE", f"/zones/{z}/dns_records/{r['id']}")
+              have = {(r["type"], r["name"], str(r.get("content"))) for r in cf("GET", f"/zones/{z}/dns_records?per_page=1000")}
+              for r in old:
+                  if (r["type"], r["name"], str(r.get("content"))) not in have:
+                      cf("POST", f"/zones/{z}/dns_records", {k: v for k, v in r.items() if k in keep})
+              print(f"Restored {len(old)} mail records: " + ", ".join(sorted(f"{r['type']} {r['name']}" for r in old)))
+          PY
+      - name: Commit the backup
+        if: inputs.action == 'halt'
+        run: |
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          git add data/shortlist-mail-dns-backup.json
+          git diff --cached --quiet || git commit -qm "shortlist.ae mail DNS backup before the email halt (decision 237)"
+          for i in 1 2 3 4 5; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shortlist-mail-dns-backup
+          path: data/shortlist-mail-dns-backup.json
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: What the world sees now
+        if: always()
+        run: |
+          sleep 15
+          for q in "shortlist.ae MX" "shortlist.ae TXT" "_dmarc.shortlist.ae TXT"; do
+            set -- $q
+            echo "$1 $2: $(curl -s -H 'accept: application/dns-json' "https://cloudflare-dns.com/dns-query?name=$1&type=$2" | python3 -c "import json,sys;print([a['data'] for a in json.load(sys.stdin).get('Answer',[])])")" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
