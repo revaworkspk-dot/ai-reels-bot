@@ -2758,6 +2758,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/85/Deira_-_Dubai_-_United_Arab_Emirates_-_panoramio_-_Matt_Adkins_(7).jpg"
+  },
+  {
+   "id": "b48f31a07826",
+   "kind": "music",
+   "path": "library/shared/music/b48f31a07826.mp3",
+   "text": "curious lo-fi electronic | No will in the UAE? Your spouse gets half, not everything",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-16",
+   "run": "49743950655",
+   "used_in": [
+    "49743950655"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 34.5
   }
  ],
  "banned": [
