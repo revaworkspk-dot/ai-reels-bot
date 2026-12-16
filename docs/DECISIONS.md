@@ -1394,4 +1394,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `real_assets.logo` and adds it there, and sets the shot's `badge`; the renderer's `LogoBadge` draws a white card
     top-left (logo in its own colours, the name beside a bare symbol), clear of the series badge and captions; twin cuts
     keep it without a second entrance; a storyboard change of the picture drops it. The frame checker sees it in the stills.
+237. **Checker fixes after the air-taxi board** (owner, 2026-12-16: "check these checkers", Studio reel 22). Looking at the
+    board's frames: the checker was right on most shots, but three things were wrong. (1) The bot's own retries never
+    ran after an owner's Redo: the storyboard step did not get the SHOT input, so it did not know the change was a Redo
+    (decision 235 only worked on new boards); the step now gets it (this also fixes the "nothing could be changed" note
+    in Discord). (2) The checker called a drawn government paper (a GCAA approval with SPECIMEN mark, placeholder
+    company and neutral seal) "a made-up government document - risky": that is exactly what the owner asked for in
+    decision 196, so the frame review on channels with drawn graphics is told it is intended, and to flag only a real
+    state emblem, a real authority logo, a real person's name or a missing SPECIMEN mark. (3) A neighbour's note went
+    stale - "the same metro as shot 10" stayed after shot 10 became a graphic: after a change, a neighbour that had a
+    note is checked again in full and its card updated (clean neighbours stay context only).
 

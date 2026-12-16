@@ -252,6 +252,7 @@ jobs:
         working-directory: render
         env:
           BOARD_ID: ${{ inputs.board == 'make' && github.run_id || inputs.resume_run_id }}
+          SHOT: ${{ startsWith(inputs.board, 'shot:') && inputs.board || '' }}  # which change this is (auto-retry after a Redo, decision 235)
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}

@@ -349,7 +349,10 @@ def update() -> int:
     # the shots either side are shown to the checker too, so a new picture that repeats its neighbour is caught (11 Dec)
     ctx = sorted({o for i in idx for o in order[max(0, order.index(i) - 1):order.index(i) + 2] if i in order} - set(idx))
     files = stills(edl, sorted(set(idx) | set(ctx), key=lambda x: (order.index(x) if x in order else x))) if idx else {}
-    notes = review(edl, script, files, context=set(ctx)) if files else {}
+    # a neighbour that had a note is checked again in full: its note may be about the picture that just changed
+    # ("the same metro as shot 10" after shot 10 became a graphic - 16 Dec); a clean neighbour stays context only
+    recheck = [j for j in ctx if (state.get("notes") or {}).get(str(j))]
+    notes = review(edl, script, files, context=set(ctx) - set(recheck)) if files else {}
     first = dict(notes)  # what the checker said about the owner's own press, before any try of the bot's
     kind = (os.environ.get("SHOT", "").removeprefix("shot:").split(":") + ["", ""])[1]
     auto = auto_fix(edl, script, idx, files, notes, order, rounds=AUTO_ROUNDS - 1) if kind in AUTO_KINDS and idx else {}
@@ -385,6 +388,17 @@ def update() -> int:
             _api("POST", f"/channels/{state['thread']}/messages", _msg(
                 f"⚠️ Shot {order.index(int(shot)) + 1 if int(shot) in order else shot}: "
                 + (changed.get("_note") or "nothing could be changed - try ✏️ with a comment or 📷 with search words."), []))
+    for j in recheck:  # neighbours re-checked: their card shows the new verdict
+        new = notes.get(j, "")
+        if new == kept.get(str(j), ""):
+            continue
+        kept.pop(str(j), None)
+        if new:
+            kept[str(j)] = new
+        if str(j) in state.get("cards", {}):
+            text, btns = card(board, j, order.index(j) + 1 if j in order else j + 1, edl, script, new, "")
+            _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(j)]}", _msg(text, btns), [files[j]] if j in files else [])
+        desk.note("storyboard", board=board, title=state.get("title", ""), kind="update", shots=desk_shots(edl, script, [j], order, files, notes))
     move_render_to_bottom(board, state)  # last, so the 🎬 Render button is always the newest message
     (WORK / "board.json").write_text(json.dumps(state))
     return 0

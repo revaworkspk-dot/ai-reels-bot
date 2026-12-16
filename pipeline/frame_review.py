@@ -72,6 +72,15 @@ def grab(video: Path, shots: list[dict]) -> list[dict]:
     return got
 
 
+# Channels with drawn graphics (Shortlist): the owner WANTS government papers drawn as real as is safe (decision 196) -
+# the checker kept flagging them as "fake official documents" (16 Dec, air-taxi board, shot 7).
+DOCS_OK = ("Intended, never a problem (owner's decision): a drawn government paper - title deed, NOC, trade licence, visa, "
+           "approval or certificate - that looks real, with a small faint SPECIMEN word, placeholder names such as Fulan Al "
+           "Fulani or Al Fulan Holding, made-up reference numbers and a neutral crest or seal. It teaches viewers what the "
+           "real paper looks like: never call it fake, made-up, risky or misleading. Flag it only when it carries a REAL state "
+           "emblem or a real authority's logo, a real person's name, or no SPECIMEN mark at all.\n\n")
+
+
 def task_text(p: dict, script: dict, shots: list[dict]) -> str:
     look = p.get("look") or {}
     lines = "\n".join(
@@ -100,7 +109,8 @@ def task_text(p: dict, script: dict, shots: list[dict]) -> str:
         f"Repetition IS a problem (owner, 11 Dec): a shot that is a DIFFERENT picture of nearly the same scene as the shot "
         f"right before or after it (same setting, same kind of people doing the same thing, e.g. two desk meetings in the same "
         f"office in a row) - note it on that shot and say which neighbour it repeats.\n\n"
-        f"{lines}")
+        + (DOCS_OK if p.get("graphics") else "")
+        + f"{lines}")
 
 
 def review(video: Path, edl: dict, script: dict) -> list[str]:
