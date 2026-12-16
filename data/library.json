@@ -2880,6 +2880,21 @@
    ],
    "source": "jobyaviation.com",
    "img": "https://cdn.sanity.io/images/h5mp19kq/production/99073fcb09bfc80a6abb2269d73a9ee1856a69ac-3840x2500.png?w=1600&fm=webp&q=85"
+  },
+  {
+   "id": "0d2d97651e0f",
+   "kind": "photo",
+   "path": "library/shared/photo/0d2d97651e0f.jpg",
+   "text": "Joby Aviation electric air taxi test flight Dubai",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-16",
+   "run": "49770815106",
+   "used_in": [
+    "49770815106"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/9/93/Joby_Aviation_S4_experimental_eVTOL_aircraft_at_Edwards_AFB.jpg"
   }
  ],
  "banned": [
