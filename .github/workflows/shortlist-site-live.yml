@@ -79,12 +79,34 @@ jobs:
           cd "$DIR"
           npx --yes wrangler@4.169.0 pages deploy . --project-name shortlistwebsite --branch main --commit-dirty=true 2>&1 | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[email]/g; s/[0-9a-f]{32}/[id]/g'
           echo "Published: https://shortlist.ae ($([ -n "$HALTED" ] && echo 'halted, 404' || echo 'normal site'))" >> "$GITHUB_STEP_SUMMARY"
+      - name: Purge Cloudflare's cache for shortlist.ae (old pages were cached for 7 days)
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          T = os.environ["CLOUDFLARE_API_TOKEN"]
+          def cf(method, path, body=None):  # prints no request or response bodies: public logs
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+                                           headers={"Authorization": f"Bearer {T}", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=40) as r: return json.load(r)
+              except urllib.error.HTTPError as e:
+                  return {"success": False, "http": e.code}
+          z = cf("GET", "/zones?name=shortlist.ae")
+          zones = z.get("result") or []
+          if not zones:
+              print(f"::warning::Zone shortlist.ae not visible to the key (HTTP {z.get('http', 'ok')}): cache not purged; give the key 'Zone: Cache Purge'")
+          else:
+              r = cf("POST", f"/zones/{zones[0]['id']}/purge_cache", {"purge_everything": True})
+              print("Cache purged for shortlist.ae and www" if r.get("success") else f"::warning::Cache purge refused (HTTP {r.get('http', '?')}): give the key 'Zone: Cache Purge'")
+          PY
+          sleep 10
       - name: Check what the public sees
         continue-on-error: true
         run: |
           sleep 20
-          for u in https://shortlist.ae/ https://shortlist.ae/structuring/difc-adgm/ https://www.shortlist.ae/ https://shortlistwebsite.pages.dev/ https://shortlistwebsite.pages.dev/guides/; do
-            echo "$u -> $(curl -s -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0 (X11; Linux x86_64) reels-bot' "$u?check=$GITHUB_RUN_ID")" | tee -a "$GITHUB_STEP_SUMMARY"
+          for u in https://shortlist.ae/ https://shortlist.ae/guides/ https://shortlist.ae/structuring/difc-adgm/ https://www.shortlist.ae/ https://shortlistwebsite.pages.dev/ https://shortlistwebsite.pages.dev/guides/; do
+            echo "$u -> $(curl -s -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0 (X11; Linux x86_64) reels-bot' "$u") (fresh: $(curl -s -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0' "$u?check=$GITHUB_RUN_ID"))" | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - name: Tell IndexNow search engines (Bing and others) about every page
         if: env.HALTED != '1'
