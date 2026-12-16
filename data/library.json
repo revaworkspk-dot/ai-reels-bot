@@ -734,7 +734,8 @@
    "used_in": [
     "48722008404",
     "49488791592",
-    "49510089391"
+    "49510089391",
+    "49745585877"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Beach_@_Jumeirah_Beach_Residence_@_Dubai_Marina_(15664871700).jpg"
@@ -754,7 +755,8 @@
     "48799537222",
     "49488791592",
     "49510109035",
-    "49510089391"
+    "49510089391",
+    "49745585877"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
@@ -2795,6 +2797,45 @@
    "poster": "library/shared/video/lib-26.jpg",
    "duration": 3.7,
    "landscape": false
+  },
+  {
+   "id": "0b5f4e852d69",
+   "kind": "image",
+   "path": "library/shared/image/0b5f4e852d69.png",
+   "text": "Wide shot of a quiet residential street in a Dubai villa community at early morning: a row of low cream-coloured two-storey villas with flat roofs, sand-toned walls and dark wooden front doors, young palm trees along a clean pavement, one woman in light everyday clothes walking away from the camera towards her front gate. Vertical frame, the street running into the upper two thirds, empty pale paving in the lower third for the captions. Soft low sunlight from the left, long gentle shadows. 35mm lens, deep focus, true-to-life restrained colour, bright and calm. | for:  Without a will, spouses get half. | shows: Cream villa street with palms, woman walking on pavement",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-16",
+   "run": "49745585877",
+   "used_in": [
+    "49745585877"
+   ]
+  },
+  {
+   "id": "86a5f5859563",
+   "kind": "image",
+   "path": "library/shared/image/86a5f5859563.png",
+   "text": "Medium shot of a woman in her early forties with dark hair tied back, in a plain cream blouse, standing alone in the entrance hallway of a bright Dubai apartment, holding two small children's school backpacks, one navy and one red, by their straps while looking down at them thoughtfully. Two pairs of small trainers sit on the light wooden floor by the closed front door. Vertical frame, the woman in the upper middle seen slightly from the side, the floor in the lower third left calm for captions. Soft daylight from a window on the right. 35mm lens, gentle depth of field, true-to-life restrained colour, quiet and warm. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: That half belongs to the children, not the surviving parent. | shows: Woman in bright hallway holding n",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-16",
+   "run": "49745585877",
+   "used_in": [
+    "49745585877"
+   ]
+  },
+  {
+   "id": "72a6c15397d0",
+   "kind": "image",
+   "path": "library/shared/image/72a6c15397d0.png",
+   "text": "Close shot of a woman's hand holding a plain dark-blue bank card with no printing in front of the keypad of a cash machine set into a pale stone wall inside a bright Dubai shopping mall, her thumb resting on the card's edge as she pauses before inserting it. The machine's screen is dark and angled away from the camera. Vertical frame, the hand and card in the upper middle, the smooth stone wall softly blurred in the lower third for captions. Even cool indoor daylight. 85mm lens, shallow depth of field, true-to-life colour, fine texture on skin and brushed metal. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Bank accounts can be frozen until heirs are confirmed, sometimes even joint ones. | shows: Hand holding blank blue card at ATM in stone mall wall",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-16",
+   "run": "49745585877",
+   "used_in": [
+    "49745585877"
+   ]
   }
  ],
  "banned": [
