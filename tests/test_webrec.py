@@ -193,10 +193,13 @@ def test_a_recording_that_takes_over_the_next_shot_plays_on_in_it_and_undo_resto
 
 
 def test_writer_marked_clips_become_recordings_and_a_blocked_page_keeps_its_still(tmp_path, monkeypatch):
+    import sys
     import types
-    import playwright.sync_api as P
     fake = types.SimpleNamespace(chromium=types.SimpleNamespace(launch=lambda: types.SimpleNamespace(close=lambda: None)), stop=lambda: None)
-    monkeypatch.setattr(P, "sync_playwright", lambda: types.SimpleNamespace(start=lambda: fake))
+    api = types.ModuleType("playwright.sync_api")  # a stand-in: the test needs no real browser (or Playwright installed)
+    api.sync_playwright = lambda: types.SimpleNamespace(start=lambda: fake)
+    monkeypatch.setitem(sys.modules, "playwright", types.ModuleType("playwright"))
+    monkeypatch.setitem(sys.modules, "playwright.sync_api", api)
     asked = []
 
     def fake_record(url, focus, seconds, out, light=True, browser=None, tap=""):
