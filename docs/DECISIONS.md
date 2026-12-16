@@ -1380,4 +1380,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     still flagged, the bot tries twice more the same way; the owner's own uploads, recordings and chosen photos are
     never retried. Credits: each try of an AI picture costs one image (quality before credits, decision 182).
     `BOARD_AUTOFIX=0` switches it off.
+236. **Real logos on AI pictures: overlay graphics only - agreed, NOT BUILT YET** (owner, 2026-12-16; build only on the
+    owner's go). Real logos may appear on AI-generated pictures as a clear graphic laid on top in the channel's style (a
+    badge, corner mark or label next to the subject, a "DIFC × ADGM" pair over a scene) - never painted into the scene
+    (no logos on buildings, uniforms, documents, signs or products: that fakes real places and implies endorsement), and
+    never the UAE federal emblem, emirate emblems or anything tied to the rulers. The image model is never asked to draw a
+    logo or talked round when it refuses: the real file (the same logo finder as logo shots) is composited by the
+    renderer. Logo files go in the R2 media library with a small index in git, like the asset library (decision 114).
+    Shortlist first; the AI channel keeps "no logos in AI images" (its golden stays the same).
 
