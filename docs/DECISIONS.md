@@ -1366,4 +1366,18 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     site); a form button is never pressed (the tap is only drawn) and nothing is ever typed; a next page behind a sign-in,
     UAE PASS or robot check is not shown - the clip stays on the first page and reads on below the button, and the card
     says why. Tap words not on the page: nothing is tapped and the card says so.
+235. **The storyboard fixes flagged shots on its own first** (owner, 2026-12-16: "the redo should do at least 3 attempts on
+    its own before handing me the storyboard where the checker flags an image or video, and consider the checker's
+    comment - the checker should write a fresh prompt after viewing it, so regeneration does not keep making the same
+    nonsense"). When a board is made, every shot the frame checker flags (not the cover; at most 6 per round) is redone
+    automatically, up to **3 tries**, before the cards are posted (`storyboard.auto_fix`). Each try is the full Redo of
+    decision 176: Claude opens the flagged frame and its neighbours, is given the checker's exact comment and every
+    earlier try with what the checker said after it, and writes a fresh instruction (new AI prompt, photo search, page
+    or graphic; a near-repeat is refused before any credits are spent). The new picture is rendered and checked again;
+    a shot stops at the first clean check, when no new picture can be made, or after 3 tries; no new try starts after
+    25 minutes. The card says "tried N new picture(s) on its own - looks fine now / still flagged", every try is in the
+    shot's history (and in Undo), and the owner then decides. After an owner's Redo (or Ban) whose new picture is
+    still flagged, the bot tries twice more the same way; the owner's own uploads, recordings and chosen photos are
+    never retried. Credits: each try of an AI picture costs one image (quality before credits, decision 182).
+    `BOARD_AUTOFIX=0` switches it off.
 

@@ -17,6 +17,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import requests
@@ -141,6 +142,75 @@ def review(edl: dict, script: dict, files: dict[int, Path], context: set | None 
         return {}
 
 
+AUTO_ROUNDS = 3       # owner, 16 Dec: "at least 3 attempts on its own before handing me the storyboard"
+AUTO_MOST = 6         # flagged shots fixed per round (the rest wait for the owner)
+AUTO_BUDGET = 25 * 60  # seconds: no new try starts after this (the run has a 75-minute limit)
+AUTO_KINDS = ("redo", "ban")  # after an owner's press: only the bot's own pictures are retried, never an upload, recording or set
+
+
+def auto_fix(edl: dict, script: dict, idx: list[int], files: dict, notes: dict, order: list[int] | None = None,
+             rounds: int = AUTO_ROUNDS) -> dict[int, list[str]]:
+    """Shots the checker flagged are redone by the bot itself, up to AUTO_ROUNDS times, before the owner sees them
+    (decision 235). Each try is a full Redo (reedit, decision 176): Claude opens the flagged frame and its neighbours,
+    reads the checker's comment and every earlier try, and writes a fresh instruction - a new AI prompt, photo search,
+    page or graphic, never the same one. The new picture is checked again; a shot stops at the first clean check, when
+    no new picture can be made, or after AUTO_ROUNDS. `notes` and `files` are updated in place; returns what was tried."""
+    if profile.load().get("frame_review") is False or os.environ.get("BOARD_AUTOFIX", "1") == "0":
+        return {}
+    from pipeline import reedit
+    order = order or idx
+    prev = WORK / "board_prev.json"
+    saved = prev.read_text() if prev.exists() else None
+    state = json.loads(saved) if saved else {}
+    state.setdefault("tried", {})
+    done: dict[int, list[str]] = {}
+    stuck: set[int] = set()
+    t0 = time.monotonic()
+    try:
+        for rnd in range(1, rounds + 1):
+            flagged = [i for i in idx if notes.get(i) and i not in stuck and edl["shots"][i].get("type") != "cover"][:AUTO_MOST]
+            if not flagged:
+                break
+            state["notes"] = {str(i): notes[i] for i in flagged}  # the Redo reads the checker's comment from here
+            prev.write_text(json.dumps(state))
+            changed = []
+            for i in flagged:
+                if time.monotonic() - t0 > AUTO_BUDGET:
+                    print(f"[storyboard] auto-fix: time budget used - shot {i} waits for the owner")
+                    break
+                (WORK / "attempt.json").unlink(missing_ok=True)
+                try:
+                    out = reedit.apply_shot(edl, script, f"shot:{i}:redo", "")
+                except Exception as e:  # noqa: BLE001 - one bad try must not lose the board
+                    out = {"_note": f"failed ({type(e).__name__}: {str(e)[:80]})"}
+                if str(i) not in out:
+                    stuck.add(i)
+                    done.setdefault(i, []).append(f"try {rnd}: no new picture ({str(out.get('_note', ''))[:120]})")
+                    continue
+                changed.append(i)
+                done.setdefault(i, []).append(f"try {rnd}: {str(out[str(i)])[:160]}")
+                att = json.loads((WORK / "attempt.json").read_text()).get(str(i), {}) if (WORK / "attempt.json").exists() else {}
+                state["tried"].setdefault(str(i), []).append({"change": str(out[str(i)])[:300], "src": edl["shots"][i].get("src") or "",
+                                                              "auto": rnd, **{k: v for k, v in att.items() if k in ("action", "text", "before")}})
+            if not changed:
+                break
+            ctx = sorted({o for i in changed for o in order[max(0, order.index(i) - 1):order.index(i) + 2] if i in order} - set(changed))
+            files.update(stills(edl, sorted(set(changed) | set(ctx))))
+            again = review(edl, script, {j: files[j] for j in set(changed) | set(ctx) if j in files}, context=set(ctx))
+            for i in changed:
+                notes[i] = again.get(i, "")
+                state["tried"][str(i)][-1]["checker_after"] = notes[i] or "looks fine"
+                print(f"[storyboard] auto-fix shot {i} try {rnd}: {'still flagged - ' + notes[i] if notes[i] else 'looks fine now'}")
+    finally:
+        (WORK / "attempt.json").unlink(missing_ok=True)
+        if saved is None:
+            prev.unlink(missing_ok=True)
+        else:
+            prev.write_text(saved)
+    auto_fix.tried = state["tried"]
+    return done
+
+
 def card(board: str, i: int, n: int, edl: dict, script: dict, note: str = "", changed: str = "") -> tuple[str, list]:
     s = edl["shots"][i]
     line, src = describe(i, edl, script)
@@ -233,9 +303,15 @@ def post() -> int:
     idx = board_shots(edl)
     files = stills(edl, idx)
     notes = review(edl, script, files)
+    auto = auto_fix(edl, script, idx, files, notes)  # decision 235: up to 3 tries of its own on every flagged shot
+    if auto:
+        (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
+    fixed = {str(i): f"tried {len(t)} new picture(s) on its own - " + ("looks fine now" if not notes.get(i) else "still flagged")
+             for i, t in auto.items()}
     state = {"board": board, "latest": board, "title": script.get("title", ""), "cards": {}, "order": idx,
-             "notes": {str(i): t for i, t in notes.items() if t}}  # the checker's issues: Redo fixes exactly these (decision 167)
-    desk.note("storyboard", board=board, title=state["title"], kind="post", shots=desk_shots(edl, script, idx, idx, files, notes))
+             "notes": {str(i): t for i, t in notes.items() if t},  # the checker's issues: Redo fixes exactly these (decision 167)
+             "tried": getattr(auto_fix, "tried", {}) if auto else {}}
+    desk.note("storyboard", board=board, title=state["title"], kind="post", shots=desk_shots(edl, script, idx, idx, files, notes, fixed))
     if not discord.enabled():
         print("[storyboard] Discord not configured")
         (WORK / "board.json").write_text(json.dumps(state))
@@ -248,7 +324,7 @@ def post() -> int:
     where = thread.get("id") or discord.channel()
     state["thread"] = where
     for n, i in enumerate(idx, 1):
-        text, btns = card(board, i, n, edl, script, notes.get(i, ""))
+        text, btns = card(board, i, n, edl, script, notes.get(i, ""), fixed.get(str(i), ""))
         m = _api("POST", f"/channels/{where}/messages", _msg(text, btns), [files[i]] if i in files else [])
         state["cards"][str(i)] = m.get("id", "")
     flagged = sum(1 for i in idx if notes.get(i))
@@ -274,6 +350,14 @@ def update() -> int:
     ctx = sorted({o for i in idx for o in order[max(0, order.index(i) - 1):order.index(i) + 2] if i in order} - set(idx))
     files = stills(edl, sorted(set(idx) | set(ctx), key=lambda x: (order.index(x) if x in order else x))) if idx else {}
     notes = review(edl, script, files, context=set(ctx)) if files else {}
+    first = dict(notes)  # what the checker said about the owner's own press, before any try of the bot's
+    kind = (os.environ.get("SHOT", "").removeprefix("shot:").split(":") + ["", ""])[1]
+    auto = auto_fix(edl, script, idx, files, notes, order, rounds=AUTO_ROUNDS - 1) if kind in AUTO_KINDS and idx else {}
+    if auto:  # the owner's Redo counts as the first try: two more of the bot's own when the checker still flags it
+        (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
+        state["tried"] = getattr(auto_fix, "tried", state.get("tried", {}))
+        for i, t in auto.items():
+            changed[str(i)] = f"{changed.get(str(i), '')}; then tried {len(t)} more on its own - " + ("looks fine now" if not notes.get(i) else "still flagged")
     for i in idx:
         text, btns = card(board, i, order.index(i) + 1 if i in order else i + 1, edl, script, notes.get(i, ""), changed[str(i)])
         _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(i)]}", _msg(text, btns),
@@ -283,11 +367,13 @@ def update() -> int:
     tried = state.setdefault("tried", {})
     attempt = json.loads((WORK / "attempt.json").read_text()) if (WORK / "attempt.json").exists() else {}
     for i in idx:  # a changed shot's new check replaces its old one; what was tried is remembered so Redo never goes in circles
-        row = {"change": str(changed.get(str(i), ""))[:300], "checker_after": notes.get(i, "") or "looks fine"}
+        row = {"change": str(changed.get(str(i), ""))[:300], "checker_after": first.get(i, "") or "looks fine"}
         row.update({k: v for k, v in (attempt.get(str(i)) or {}).items() if k in ("action", "text", "before")})
         row["src"] = edl["shots"][i].get("src") or ""  # with `text`: the instruction behind the picture now shown (decision 176)
-        tried.setdefault(str(i), []).append(row)
-        tried[str(i)] = tried[str(i)][-10:]
+        rows = tried.setdefault(str(i), [])
+        n_auto = len(auto.get(i, []))  # the owner's press came first, the bot's own tries after it
+        rows.insert(len(rows) - n_auto if n_auto else len(rows), row)
+        tried[str(i)] = rows[-10:]
         kept.pop(str(i), None)
         if notes.get(i):
             kept[str(i)] = notes[i]
