@@ -2849,6 +2849,21 @@
    "used_in": [
     "49748171754"
    ]
+  },
+  {
+   "id": "979e90462890",
+   "kind": "photo",
+   "path": "library/shared/photo/979e90462890.jpg",
+   "text": "Joby Aviation air taxi Dubai RTA vertiport",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-16",
+   "run": "49767691540",
+   "used_in": [
+    "49767691540"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/8/87/Joby_electric_air_taxi_at_Dubai_Airshow_2025.jpg"
   }
  ],
  "banned": [
