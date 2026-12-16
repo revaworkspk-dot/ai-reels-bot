@@ -133,6 +133,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/dubai-air-taxi-dxb-marina-2027/", "words": ["dubai air taxi", "joby aviation dubai", "vertiport", "dxb to dubai marina", "rta air taxi 2027", "gcaa approval", "skyports vertiport", "evtol dubai", "palm jumeirah vertiport", "downtown dubai vertiport"]},
         {"path": "/guides/uae-no-will-spouse-inheritance-share/", "words": ["uae will", "no will uae", "inheritance without a will", "spouse inheritance share", "civil personal status law", "non-muslim inheritance uae", "children's share of estate", "guardianship will", "frozen bank account after death", "register a will in dubai"]},
         {"path": "/guides/uae-central-bank-flagged-bank-branches-ubl/", "words": ["united bank limited", "ubl uae branches", "central bank of the uae", "cbuae statement", "anti-money laundering", "aml violations", "banque misr", "flagged bank", "correspondent banking", "bank compliance"]},
         {"path": "/guides/golden-visa-family-sponsorship-children-parents/", "words": ["golden visa family", "golden residency", "sponsor parents", "children of any age", "golden visa holder dies", "family residence permit", "health insurance golden visa", "icp golden residency", "sponsor spouse uae"]},
