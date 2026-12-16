@@ -92,6 +92,8 @@ def describe(i: int, edl: dict, script: dict) -> tuple[str, str]:
         src += f" - {s.get('url') or b.get('url', '')}" + (f" · highlight: _{str(hl)[:120]}_" if hl and isinstance(hl, str) else "")
     elif s.get("type") == "photo":
         src += f" - {s.get('source') or made or b.get('query', '')}"
+    elif s.get("type") == "video" and s.get("source"):
+        src += f" - {s['source']}"
     elif s.get("type") == "logo":
         src += f" - {s.get('name', '')}"
     return line, src
@@ -152,7 +154,8 @@ def card(board: str, i: int, n: int, edl: dict, script: dict, note: str = "", ch
     return text[:2000], [discord._btn("✅ Keep", f"sbk|{board}|{i}", 3), discord._btn("🔁 Redo", f"sbr|{board}|{i}"),
                          discord._btn("✏️ Redo with my comment", f"sbc|{board}|{i}", 1),
                          discord._btn("📷 Real photo instead", f"sbp|{board}|{i}"),
-                         discord._btn("🚫 Ban picture", f"sbb|{board}|{i}", 4)]  # never used again (decision 203)
+                         discord._btn("🚫 Ban picture", f"sbb|{board}|{i}", 4),  # never used again (decision 203)
+                         discord._btn("🌐 Record a website", f"sbw|{board}|{i}")]  # the page scrolled on a phone (decision 232)
 
 
 def preview_clip(i: int, s: dict) -> str:

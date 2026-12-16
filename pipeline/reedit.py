@@ -20,7 +20,8 @@ FIX (env, ';'-separated, times as seen in the video player):
   "cover=upload:<id>"   the A/B covers get the owner's own photo (Desk Library photo <id>) behind the words (free)
   "cover=undo:"         the A/B covers go back to the backdrop they had before the last upload (free)
 Storyboard (SHOT="shot:<i>:<kind>"): besides redo/comment/photo/ban/set, "upload" puts the owner's own photo (FEEDBACK =
-{"desk_photo": <Desk Library id>}) or video ({"desk_video": <id>}, fitted to the shot, muted, 9:16) on that one shot, and "undo" puts back the shot's picture from before its last change.
+{"desk_photo": <Desk Library id>}) or video ({"desk_video": <id>}, fitted to the shot, muted, 9:16) on that one shot, "record"
+records a website scrolling on a phone ({"record_url": <link>, "focus": <words>}, decision 232), and "undo" puts back the shot's picture from before its last change.
 Every change first saves the shot as it was (work/undo.json + gen/undo/), so Undo never touches other shots, voice or music.
 """
 from __future__ import annotations
@@ -858,6 +859,55 @@ def _span(edl: dict, i: int) -> float:
     return max(s.get("end", 0) for s in g) - min(s.get("start", 0) for s in g)
 
 
+def _put_clip(edl: dict, i: int, f: Path, source: str, extra: dict | None = None) -> None:
+    """Shot i (and its twin cuts) becomes a video shot playing clip f; the twin cuts continue the clip instead of starting it again."""
+    _set_picture(edl, i, {"type": "video", "src": f"gen/{f.name}", "landscape": False, "motion": None, "source": source, **(extra or {})})
+    group = _shot_group(edl, i)
+    first = min(edl["shots"][j].get("start", 0) for j in group)
+    for j in group:
+        off = round(edl["shots"][j].get("start", 0) - first, 3)
+        edl["shots"][j].pop("clipFrom", None)
+        if off > 0:
+            edl["shots"][j]["clipFrom"] = off
+
+
+def record_shot(edl: dict, i: int, spec: str) -> dict:
+    """"Record a website" (decision 232): FEEDBACK {"record_url": <link>, "focus": <words>} - the page is opened in a phone
+    browser and recorded scrolling like a person for exactly the shot's length (pipeline/webrec.py), then used like an
+    uploaded video. Bot walls and sign-ins are never bypassed: the owner is told on the card and nothing changes. The
+    recording is also filed in the Desk Library as a website capture with its address."""
+    from pipeline import webrec as W
+    sh = edl["shots"][i]
+    if sh.get("type") == "cover":
+        return {"_note": "the cover takes a photo, not a website recording - nothing changed"}
+    try:
+        want = json.loads(spec) if spec.strip().startswith("{") else {"record_url": spec}
+    except ValueError:
+        want = {}
+    url, focus = str(want.get("record_url") or "").strip(), str(want.get("focus") or "").strip()
+    try:
+        url = W.safe_url(url)
+    except ValueError as e:
+        return {"_note": f"{e} - nothing changed"}
+    host = W.host_of(url)
+    n = len(list(GEN.glob(f"beat{i}_fixrec*.mp4"))) + 1
+    try:
+        info = W.record(url, focus, _span(edl, i) + 0.5, GEN / f"beat{i}_fixrec{n}.mp4", light=mr.LIGHT)
+    except W.Blocked as e:
+        return {"_note": f"{host} {e}, so it was not recorded (the bot never gets around a sign-in or a robot check) - nothing changed. Try another page, or record it on your phone and use Upload photo or video."}
+    except Exception as e:  # noqa: BLE001
+        return {"_note": f"{host} could not be recorded ({str(e).splitlines()[0][:120] if str(e) else type(e).__name__}) - nothing changed"}
+    clip = GEN / info["src"]
+    _put_clip(edl, i, clip, f"website: {host}", {"url": url})
+    _record(i, "video", f"record: {host}" + (f" · focus: {focus}" if focus else ""), "")
+    line = " ".join(w["text"] for w in edl.get("words") or [] if sh.get("start", 0) <= w["start"] < sh.get("end", 0))
+    print(W.to_library(clip, info, mr.PROFILE.get("id") or os.environ.get("CHANNEL", "ai"), line))
+    if info.get("poster"):
+        (GEN / info["poster"]).unlink(missing_ok=True)  # only the Library needed the still
+    miss = "" if info.get("focus_found") else " (your focus words were not on the page, so it stops on the headings)"
+    return {str(i): f"recording of {host}{miss}"}
+
+
 def upload_shot(edl: dict, i: int, spec: str) -> dict:
     """The owner's own photo or video (Desk Library) on shot i - the cover shot gets a photo behind its words; covers
     stay photos, so a video is refused there. A video is trimmed or looped to the shot, muted, cover-cropped to 9:16."""
@@ -878,14 +928,7 @@ def upload_shot(edl: dict, i: int, spec: str) -> dict:
         _record(i, "photo", "upload: your photo behind the cover words", "")
         return {str(i): "your photo is behind the cover words"}
     if vid is not None:
-        _set_picture(edl, i, {"type": "video", "src": f"gen/{f.name}", "landscape": False, "motion": None, "source": "your video"})
-        group = _shot_group(edl, i)  # the twin cuts continue the clip instead of starting it again
-        first = min(edl["shots"][j].get("start", 0) for j in group)
-        for j in group:
-            off = round(edl["shots"][j].get("start", 0) - first, 3)
-            edl["shots"][j].pop("clipFrom", None)
-            if off > 0:
-                edl["shots"][j]["clipFrom"] = off
+        _put_clip(edl, i, f, "your video")
         _record(i, "video", "upload: your own video", "")
         return {str(i): "your video"}
     _set_picture(edl, i, {"type": "photo", "src": f"gen/{f.name}", "cut": False, "source": "your photo"})
@@ -900,13 +943,14 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     i_s, kind = (parts + ["", ""])[:2]
     i = int(i_s) if i_s.strip().lstrip("-").isdigit() else -1
     there = 0 <= i < len(edl.get("shots") or [])
-    if kind in ("undo", "upload") and not there:
+    if kind in ("undo", "upload", "record") and not there:
         return {"_note": "that shot no longer exists"}
     if kind == "undo":
         return undo_shot(edl, i)
     if there:
         push_undo(edl, i)
-    out = upload_shot(edl, i, feedback) if kind == "upload" else _apply_shot_retry(edl, script, spec, feedback)
+    out = (upload_shot(edl, i, feedback) if kind == "upload" else record_shot(edl, i, feedback) if kind == "record"
+           else _apply_shot_retry(edl, script, spec, feedback))
     if there and str(i) not in out:
         drop_undo(i)
     return out

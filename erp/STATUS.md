@@ -195,6 +195,9 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   `video_key`; `libraryVideo` files it in the Library as the uploader's own video (source "studio") and the bot gets FEEDBACK
   `{"desk_video": <id>}`. The board card shows a video shot's moving preview (`clip`, board/shotNN.mp4) over its still.
   Decision 231: the deploy writes `public/build.txt`; `app.js` reloads an open tab after a new deploy (on a page change or tab return, never mid-dialog/upload).
+  16 Dec (decision 232): "Record a website" on every shot but the cover: a link + optional focus words (`plan` shot do=record,
+  `recordUrl` keeps it to public http(s) pages) start make-reel `shot:<i>:record`; the bot files the recording through
+  `/hooks/library` op `recorded` (video, source "website", page_url, credit = the site) and the sync tags it.
 - Clients department: complete (8 Dec). Register of companies and individuals, people with shares (100% cap, 25%+ = beneficial
   owner), KYC reviews (every check before approval, high risk needs owner/manager, next review 1/2/3 years by risk), dated items
   for licence / establishment card / tenancy / passport / visa / Emirates ID, Renewals list with "Renewed", delivery board,

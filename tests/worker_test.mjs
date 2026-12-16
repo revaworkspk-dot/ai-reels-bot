@@ -132,6 +132,22 @@ r = await send(btn("sbgo|900"));
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "render", channel: "ai" });
 r = await send(btn("sbk|900|3"));
 assert.equal(dispatched(r).length, 0);
+// 🌐 Record a website (decision 232): a two-field box; only a public link is sent, with the focus words
+{ const m = (await send(btn("sbw|900|3"))).json;
+  assert.equal(m.type, 9); assert.equal(m.data.custom_id, "sbwm|900|3"); assert.ok(m.data.title.length <= 45);
+  for (const row of m.data.components) { const t = row.components[0]; assert.ok(t.label.length <= 45 && (t.placeholder || "").length <= 100, "sbw modal too long"); } }
+const recModal = (url, focus) => ({ type: 5, channel_id: "123", member: { user: { username: "fahad" } }, message: { content: "Shot 2" },
+  data: { custom_id: "sbwm|900|3", components: [{ type: 1, components: [{ custom_id: "url", value: url }] }, { type: 1, components: [{ custom_id: "focus", value: focus }] }] } });
+r = await send(recModal("www.difc.ae/business", "  Innovation   Licence "));
+assert.deepEqual(dispatched(r)[0].inputs, { mode: "full", resume_run_id: "900", board: "shot:3:record",
+  feedback: JSON.stringify({ record_url: "https://www.difc.ae/business", focus: "Innovation Licence" }), channel: "ai" });
+assert.match(r.json.data.content, /recording difc\.ae/);
+r = await send(recModal("https://www.difc.ae/", ""));
+assert.equal(JSON.parse(dispatched(r)[0].inputs.feedback).focus, undefined);
+for (const bad of ["http://127.0.0.1/admin", "file:///etc/passwd", "not a link", "http://localhost:8080", "https://user:pw@site.com/"]) {
+  r = await send(recModal(bad, ""));
+  assert.equal(dispatched(r).length, 0, bad);
+}
 // --- ✍️ Edit words: pre-filled box, exact words dispatched
 r = await send(btn("edit|777"));
 assert.equal(r.json.type, 9);

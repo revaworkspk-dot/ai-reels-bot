@@ -235,7 +235,28 @@ const forBot = (kit, p) => ({ id: p.id, rev: p.rev, entity: p.entity, title: p.t
   credit: p.credit, page_url: p.page_url, file_url: p.file_url, has_file: !!p.blob_id, cutout: !!p.cutout, tagged: p.people != null, status: p.status, removed: p.status === "removed",
   usable: usable(p), ads_ok: !isVideo(p) && adsOk(p), kind: isVideo(p) ? "video" : "photo", has_video: !!p.video_key, poster_url: p.poster_url, duration: p.duration, width: p.width, height: p.height, media_url: p.media_url, cut_url: p.cut_url, cut_try_url: p.cut_try_url, cut_anyway: p.cut_choice === "anyway", in_library: !!p.in_library });
 
-export function libraryHook(kit, body) {
+/** "Record a website" (decision 232): the reels bot recorded a public page scrolling on a phone for a storyboard shot and put
+ *  the clip on R2. It is filed here as a video, a website capture with its address (rights "own": the team's own recording
+ *  of a public page, like the page captures in every reel; source "website"); the next sync tags it like any video. */
+function recorded(kit, body, entityOf) {
+  const entity = entityOf ? entityOf(clip(body.channel, 40)) : null;
+  if (!entity) return { ignored: "No entity has this reels bot channel (Marketing > Settings)." };
+  const media = clip(body.media_url, 300), poster = clip(body.poster_url, 300), url = clip(body.url, 1000);
+  const okMedia = (u) => /^https:\/\/[^\s/]+\/library\/shared\/video\/web-[0-9a-f]{16}\.(mp4|jpg)$/.test(u || "");
+  if (!okMedia(media) || (poster && !okMedia(poster)) || !/^https?:\/\/\S+$/.test(url || "")) return { error: "bad recording" };
+  const host = clip(body.host, 120) || url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0], now = kit.now(), line = clip(body.line, 300);
+  kit.sql.run(`INSERT INTO mkt_photos (entity, title, tags, notes, rights, source, credit, page_url, cutout, added_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+    entity, clip(`Website: ${host}`, 160), JSON.stringify(tagList(["website", host])), clip(`Recorded in Studio: the page scrolling on a phone${line ? `, under the line: ${line}` : ""}`, 1000),
+    "own", "website", host, url, 0, null, now, now);
+  const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
+  kit.sql.run("UPDATE mkt_photos SET kind = 'video', media_url = ?, poster_url = ?, duration = ?, width = ?, height = ? WHERE id = ?",
+    media, poster || null, Math.round((+body.duration || 0) * 10) / 10 || null, Math.round(+body.width) || null, Math.round(+body.height) || null, id);
+  kit.log("create", "photos", id, entity, null, { rights: "own", source: "website", kind: "video", page_url: url }, "marketing");
+  wake(kit, entity, id);
+  return { ok: true, id };
+}
+
+export function libraryHook(kit, body, entityOf) {
   const op = body.op;
   if (op === "pending") return { photos: kit.sql.all("SELECT * FROM mkt_photos WHERE sync = 1 ORDER BY id LIMIT 25").map((x) => forBot(kit, x)),
     wants: kit.sql.all("SELECT id, entity, subject, purpose, COALESCE(kind, 'photo') AS kind, COALESCE(shape, '') AS shape FROM mkt_photo_wants WHERE status = 'searching' ORDER BY id LIMIT 10") };
@@ -251,6 +272,7 @@ export function libraryHook(kit, body) {
     kit.sql.run("UPDATE mkt_photo_wants SET status = ?, picks = ?, error = ?, updated_at = ? WHERE id = ?", picks.length ? "ready" : "failed", JSON.stringify(picks), error, kit.now(), w.id);
     return { ok: true, picks: picks.length };
   }
+  if (op === "recorded") return recorded(kit, body, entityOf);
   const p = body.id != null ? kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", +body.id)[0] : null;
   if (!p) return { error: "unknown photo" };
   if (op === "video-key") return p.video_key ? { key: p.video_key } : { error: "no video" }; // the Worker streams it from desk-media

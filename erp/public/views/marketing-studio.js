@@ -116,6 +116,11 @@ function boardView(bd, reelOpen) {
   const open = bd.state === "open" && reelOpen, cardId = bd.card_id;
   const say = (i, n, kind) => ask({ photo: `Shot ${n}: real photo of...`, ban: `Shot ${n}: ban this picture for good` }[kind] || `Shot ${n}: what should change?`, [{ key: "text", label: { photo: "Search words, e.g. Al Maryah Island Abu Dhabi", ban: "Which picture, and why? e.g. ADGM - it shows the Galleria mall, not ADGM" }[kind] || "e.g. make it a document graphic: Financial Services Permission, stamp Granted", type: kind === "photo" ? "text" : "textarea", rows: 3, required: true }],
     async (v) => press(cardId, "shot", { i, n, do: kind, text: v.text }), { save: "Send to the bot" });
+  /** "Record a website" (decision 232): the bot opens the page on a phone and records it scrolling like a person, for this shot's length. */
+  const record = (i, n) => ask(`Shot ${n}: record a website`, [
+    { key: "url", label: "Link of the page, e.g. https://www.difc.ae/business", type: "text", required: true },
+    { key: "focus", label: "Focus words (optional): the line it should stop on, e.g. Innovation Licence", type: "text" }],
+    async (v) => press(cardId, "shot", { i, n, do: "record", url: v.url, focus: v.focus || "" }), { save: "Record it" });
   return section(`Pictures (${bd.shots.length} shots)`, note(open ? "Keep, redo or describe the change for each picture, then render the video. Each change takes a few minutes and comes back here." : "The video was made from these pictures."),
     ...bd.messages.map((m) => $("p", { className: "mk-flag", textContent: clean(m) })),
     $("div", { className: "mk-shots" }, ...bd.shots.map((s) => { const mine = (id) => press(cardId, "shot", { i: s.i, n: s.n, do: "upload", blob_id: id, line: s.line || "" });
@@ -130,6 +135,7 @@ function boardView(bd, reelOpen) {
           btn("Change", () => say(s.i, s.n, "comment"), "ghost small"), s.cover ? btn("No cut-out", () => press(cardId, "shot", { i: s.i, n: s.n, do: "nohero" }), "ghost small") : btn("Real photo", () => say(s.i, s.n, "photo"), "ghost small"),
           !s.cover && btn("Ban picture", () => say(s.i, s.n, "ban"), "ghost small")),
         open && writer() && $("div", { className: "a mk-mine" }, s.cover ? btn("Upload my photo", () => choosePhoto(mine), "ghost small") : btn("Upload photo or video", () => chooseMedia(mine, mineVideo), "ghost small"),
+          !s.cover && btn("Record a website", () => record(s.i, s.n), "ghost small"),
           s.changed && btn("Undo", () => press(cardId, "shot", { i: s.i, n: s.n, do: "undo" }), "ghost small"))));
       return open && writer() ? dropPhoto(fig, mine, mineVideo) : fig; })),
     open && writer() && $("div", { className: "a" }, btn("Render the video", () => press(cardId, "render"), "gold")));

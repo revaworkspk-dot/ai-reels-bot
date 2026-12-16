@@ -195,6 +195,18 @@ const videoKey = (kit, key) => { const k = String(key || "");
   if (!/^library-video\/[0-9a-f-]{36}\.(mp4|mov|webm)$/.test(k) || !kit.sql.all("SELECT 1 FROM mkt_video_in WHERE key = ?", k).length) kit.fail(400, "Upload the video first");
   return k; };
 
+/** "Record a website" (decision 232): a public http(s) page only; the bot checks it again before it opens it. */
+export function recordUrl(kit, v) {
+  let u = String(v ?? "").trim();
+  if (u && !/^https?:\/\//i.test(u)) u = `https://${u}`;
+  let p = null; try { p = new URL(u); } catch { /* below */ }
+  const host = p ? p.hostname.toLowerCase() : "";
+  if (!p || !/^https?:$/.test(p.protocol) || !host.includes(".") || u.length > 1000 || /\s/.test(u) || p.username || p.password) kit.fail(400, "Paste the full link of the page, e.g. https://www.difc.ae/business");
+  if (host === "localhost" || /\.(local|internal|localhost)$/.test(host) || /^\[|^(10|127|0)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\./.test(host)) kit.fail(400, "That is not a public website");
+  return p.href;
+}
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "the page"; } };
+
 /** What each button starts: { workflow, inputs, note? (credits), close? } or { local } for Desk-only marks. */
 export function plan(kit, card, action, args, channel) {
   const d = kit.parse(card.data, {}) || {}, rid = card.run_id, media = (f) => `${card.base}/${f}`, mk = (inputs) => ({ workflow: "make-reel.yml", inputs: { ...inputs, channel } });
@@ -216,8 +228,12 @@ export function plan(kit, card, action, args, channel) {
     case "retake": { want(["voice"]); const style = ["energy", "calm", "same"].includes(args.style) ? args.style : "same", keep = args.music !== "new";
       return { ...mk({ mode: "voice", script_url: media("script.json"), voice_style: style, ...(keep ? { music_run: rid } : {}), prev_voice_run: rid }),
         label: `New take: ${{ energy: "more energy", calm: "calmer", same: "fresh take" }[style]}${keep ? "" : " and new music"}`, note: keep ? "About 600 voice credits." : "About 1,100 voice credits (voice and music).", close: true }; }
-    case "shot": { want(["storyboard"]); const i = Math.round(+args.i), kind = { redo: "redo", comment: "comment", photo: "photo", nohero: "nohero", ban: "ban", upload: "upload", undo: "undo" }[args.do];
+    case "shot": { want(["storyboard"]); const i = Math.round(+args.i), kind = { redo: "redo", comment: "comment", photo: "photo", nohero: "nohero", ban: "ban", upload: "upload", undo: "undo", record: "record" }[args.do];
       if (!(i >= 0) || !kind) kit.fail(400, "Choose a shot and a change");
+      if (kind === "record") { const url = recordUrl(kit, args.url), focus = clip(String(args.focus || "").replace(/\s+/g, " ").trim(), 200) || ""; // decision 232
+        if (shotIs(kit, card, i, "cover")) kit.fail(400, "The cover takes a photo, not a website recording");
+        return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: `shot:${i}:record`, feedback: JSON.stringify({ record_url: url, ...(focus ? { focus } : {}) }) }),
+          label: `Shot ${args.n || i + 1}: record ${hostOf(url)}`, note: "No credits. The bot opens the page on a phone, scrolls it like a person for the length of this shot, and saves the recording in Marketing, Library. A page behind a sign-in or a robot check is not recorded.", mark: `shot:${i}` }; }
       if (kind === "upload" && args.video_key) { const key = videoKey(kit, args.video_key); // 16 Dec: the owner's own video, fitted to the shot, kept in the Library
         if (shotIs(kit, card, i, "cover")) kit.fail(400, "The cover takes a photo, not a video");
         return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: `shot:${i}:upload` }), upload: { video: key, line: clip(args.line, 200) },

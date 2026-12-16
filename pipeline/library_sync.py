@@ -206,6 +206,25 @@ def fetch_video(p: dict, out: Path) -> Path:
     return out
 
 
+def recorded_web(p: dict) -> str:
+    """The R2 address of a website recording that waits to be prepared ('' for a person's own upload)."""
+    url = str(p.get("media_url") or "")
+    if p.get("has_video") or not url.startswith(f"{MEDIA}/{VPREFIX}/web-") or not url.endswith(".mp4"):
+        return ""
+    return url
+
+
+def fetch_url(url: str, out: Path) -> Path:
+    import requests
+    with requests.get(url, headers=UA, timeout=300, stream=True) as r:
+        if r.status_code != 200:
+            raise RuntimeError(f"the recording answered {r.status_code}")
+        with out.open("wb") as f:
+            for chunk in r.iter_content(1 << 20):
+                f.write(chunk)
+    return out
+
+
 def probe(path: Path) -> dict:
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:stream_tags=rotate:format=duration",
                           "-of", "json", str(path)], capture_output=True, text=True, check=False)
@@ -266,6 +285,9 @@ def handle_video(p: dict, changes: dict) -> dict:
     pid, name = p["id"], f"lib-{p['id']}"
     report = {"media_url": p.get("media_url"), "in_library": False}
     gone = [f"{name}.mp4", f"{name}.jpg"]
+    if recorded_web(p):  # a website recording's first copy goes with it
+        w = recorded_web(p).rsplit("/", 1)[-1]
+        gone += [w, w.replace(".mp4", ".jpg")]
     if p.get("removed"):
         changes["drop"].append(name)
         r2_rm(gone, VPREFIX)
@@ -281,7 +303,8 @@ def handle_video(p: dict, changes: dict) -> dict:
             return {**report, "in_library": True}
         return report
     WORK.mkdir(parents=True, exist_ok=True)
-    orig = fetch_video(p, WORK / f"{name}-orig")
+    web = recorded_web(p)  # "Record a website" (decision 231): the reels bot's recording already waits on R2, not in desk-media
+    orig = fetch_url(web, WORK / f"{name}-orig") if web else fetch_video(p, WORK / f"{name}-orig")
     light = WORK / f"{name}.mp4"
     video_copy(orig, light)
     info = probe(light)
@@ -305,6 +328,8 @@ def handle_video(p: dict, changes: dict) -> dict:
     report["poster_url"] = r2_put(poster, VPREFIX)
     if not report["media_url"] or not report["poster_url"]:
         raise RuntimeError("upload to the media store failed")
+    if web:  # the recording's first copy is no longer needed
+        r2_rm([web.rsplit("/", 1)[-1], web.rsplit("/", 1)[-1].replace(".mp4", ".jpg")], VPREFIX)
     changes["put"].append(video_entry(p, info["duration"], info["width"], info["height"]))
     return {**report, "duration": info["duration"], "in_library": True}
 

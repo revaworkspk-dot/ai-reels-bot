@@ -387,6 +387,12 @@ async function onButton(i, env, ctx) {
           label: { sbc: "What should change?", sbp: "Search words", sbb: "Which picture, and why?" }[action],
           placeholder: { sbc: "e.g. make it a document graphic: Financial Services Permission, stamp Granted",
             sbp: "e.g. Al Maryah Island Abu Dhabi", sbb: "e.g. ADGM - it shows the Galleria mall, not ADGM" }[action] }] }] } });
+    case "sbw":  // 🌐 Record a website (decision 232): the page on a phone, scrolled like a person, becomes this shot's clip
+      return json({ type: MODAL, data: { custom_id: `sbwm|${rid}|${arg}`, title: "Record a website",
+        components: [{ type: 1, components: [{ type: 4, custom_id: "url", style: 1, required: true, max_length: 1000,
+          label: "Link of the page", placeholder: "e.g. https://www.difc.ae/business" }] },
+        { type: 1, components: [{ type: 4, custom_id: "focus", style: 1, required: false, max_length: 200,
+          label: "Focus words (optional)", placeholder: "the line it should stop on, e.g. Innovation Licence" }] }] } });
     case "sbgo":
       ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: "render" }));
       return stamp(`🎬 **${who}** is rendering the video from the storyboard (~10 min). It lands in the channel as usual.`);
@@ -418,6 +424,17 @@ async function onButton(i, env, ctx) {
   return reply("Unknown button.");
 }
 
+/** A public http(s) page address, or "" (decision 232). */
+export function recordLink(v) {
+  let u = String(v || "").trim();
+  if (u && !/^https?:\/\//i.test(u)) u = `https://${u}`;
+  let p; try { p = new URL(u); } catch { return ""; }
+  const h = p.hostname.toLowerCase();
+  if (!/^https?:$/.test(p.protocol) || !h.includes(".") || u.length > 1000 || /\s/.test(u) || p.username || p.password) return "";
+  if (h === "localhost" || /\.(local|internal|localhost)$/.test(h) || /^\[|^(10|127|0)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\./.test(h)) return "";
+  return p.href;
+}
+
 async function onModal(i, env, ctx) {
   const ch = channelOf(i);
   if (ch.live === false) return notLive(ch);
@@ -443,6 +460,13 @@ async function onModal(i, env, ctx) {
     if (!fb || !/^\d{1,20}$/.test(rid)) return reply("Nothing to change.");
     ctx.waitUntil(dispatch(env, "article.yml", { channel: ch.id, run_id: rid, mode: "change", feedback: fb }));
     return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n✏️ ${who}: “${fb.slice(0, 300)}” - a new draft lands here in ~10 min.`.slice(0, 2000), components: [] } });
+  }
+  if (action === "sbwm") {  // 🌐 Record a website: only a public http(s) link; the bot checks it again and never gets past a sign-in
+    const url = recordLink(raw), focus = String(i.data.components?.[1]?.components?.[0]?.value || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    if (!url || !/^\d{1,20}$/.test(rid) || !/^\d{1,3}$/.test(arg || "")) return reply("That is not a public web address - paste the full link, e.g. https://www.difc.ae/business");
+    ctx.waitUntil(dispatch(env, "make-reel.yml", { mode: "full", resume_run_id: rid, board: `shot:${arg}:record`,
+      feedback: JSON.stringify({ record_url: url, ...(focus ? { focus } : {}) }), channel: ch.id }));
+    return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who}: recording ${new URL(url).hostname.replace(/^www\./, "")}${focus ? ` (stops on “${focus}”)` : ""} - queued; this card updates in ~4 min.`.slice(0, 2000) } });
   }
   const text = raw.replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
   if (!text || !["sbcm", "sbpm", "sbbm"].includes(action)) return reply("Nothing to do.");

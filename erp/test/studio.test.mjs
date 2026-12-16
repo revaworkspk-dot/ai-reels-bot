@@ -307,6 +307,20 @@ test("Upload photo or video (16 Dec): a video goes to the Library as the uploade
   assert.equal(shot.clip, ""); assert.match(shot.still, /\/652\//);
 });
 
+test("Record a website (decision 232): a link (and focus words) starts the bot on that one shot; the cover and non-public links are refused", () => {
+  const { owner, call, hook, outbox } = setup();
+  hook({ channel: "shortlist", run_id: "660", inputs: { mode: "full", board: "make" }, events: [ev("storyboard", 660, { kind: "post", board: "660", title: "Free zones",
+    shots: [{ i: 0, n: 1, cover: true, type: "cover", still: "board/shot00.png" }, { i: 4, n: 3, line: "DIFC has an innovation licence", type: "image", still: "board/shot04.png" }] })] });
+  const reel = call(owner, "GET", "marketing-studio").reels[0], board = call(owner, "GET", `marketing-studio/${reel.id}`).board;
+  const done = call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 4, n: 3, do: "record", url: "www.difc.ae/business", focus: "  Innovation  Licence " } }).done;
+  assert.match(done.label, /Shot 3: record difc\.ae/); assert.match(done.note, /No credits/); assert.match(done.note, /sign-in/);
+  assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "660", board: "shot:4:record",
+    feedback: JSON.stringify({ record_url: "https://www.difc.ae/business", focus: "Innovation Licence" }), channel: "shortlist" });
+  for (const bad of ["", "not a link", "http://127.0.0.1/", "http://localhost/x", "ftp://difc.ae/x", "https://a:b@difc.ae/"])
+    assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 4, do: "record", url: bad } }), /link of the page|not a public website/, bad);
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 0, do: "record", url: "https://difc.ae" } }), /cover takes a photo/);
+});
+
 test("Upload my photo for the covers: both covers get it behind the words (the video is made again); Undo only after an upload", () => {
   const { owner, call, hook, outbox, sql } = setup();
   const png = call(owner, "POST", "upload", undefined, undefined, { bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2]), mime: "image/png", filename: "me.png" }).blob;

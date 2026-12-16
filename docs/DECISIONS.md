@@ -1322,3 +1322,23 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `public/build.txt` (the commit); an open tab checks it every 5 minutes and, once it changes, reloads at a safe
     moment - on moving to another page or coming back to the tab - never with a dialog open or an upload under way
     (`state.busy`). A tab that is simply reloaded by hand always had the newest code.
+232. **"Record a website" on every storyboard shot** (owner, 2026-12-16: paste a link, the bot opens the page in a vertical
+    phone browser, screen-records a natural, human-like scroll and uses it as that shot's clip). Desk Studio shot cards (not
+    the cover) have **Record a website**: a link and optional **focus words**; Discord storyboard cards have
+    **🌐 Record a website** (a two-field box). Both start make-reel `board=shot:<i>:record` with FEEDBACK
+    `{"record_url": <link>, "focus": <words>}` - no credits. `pipeline/webrec.py` runs in GitHub Actions only (Playwright):
+    390x844 phone (page area 390x639 css px under the browser bar, 3x pixels), a real mobile Chrome user agent, the usual
+    cookie/pop-up clicks and overlay clean-up, lazy pictures woken first. The scroll is planned, then filmed frame by frame
+    (30 fps, a real screenshot per frame, so it is smooth on any runner): a first look at the top, thumb-like flicks (fast
+    start, long soft stop) to headings and large key lines with short pauses, the focus words held to the end (a focus
+    phrase that is also in the intro is taken further down, or read in a longer first look), a slow reading drift instead
+    of a frozen frame; the same link always scrolls the same way. Sites that scroll inside `<body>` or a wrapper work. The
+    clip is exactly the shot's length (twin cuts continue it), 1080x1920, muted, with a plain browser bar showing only
+    the site's name - the address never appears anywhere else on screen (sources stay in the caption, decision 73). It
+    goes through the same path as an uploaded video (decision 230): video shot, moving preview on the card, Undo.
+    **Bot walls and sign-ins are respected**: an error, 401/403/429/503, a robot check or a sign-in page is never recorded
+    (no Internet Archive copy, no tricks) and the card says so; local and private addresses are refused (Desk, Worker and
+    bot). The recording is filed in Marketing > Library as a video, source "website", rights "own" (the team's own recording
+    of a public page, like every page capture), credit = the site, page_url = the link: the bot puts it on R2
+    (`library/shared/video/web-<hash>`) and calls `/hooks/library` op `recorded`; library-sync then tags it like any video
+    (people need consent before later reels reuse it).

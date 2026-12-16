@@ -245,3 +245,23 @@ test("Envato asks take photos/videos and a shape; a typed description stays when
   hook({ op: "tagged", id: p.id, title: "Office", tags: ["office"], about: "An office lobby", people: 0, logo: false });
   assert.equal(call(owner, "GET", `marketing-library/${p.id}`).photo.about, "The Federal Tax Authority's front desk in Dubai");
 });
+
+test("Record a website (decision 232): the reels bot files its recording as a website video with its address; the sync tags it", () => {
+  const { owner, call, hook, runs, sql } = setup();
+  const M = "https://media.reva-works.com/library/shared/video/web-0123456789abcdef";
+  const out = hook({ op: "recorded", channel: "shortlist", url: "https://www.difc.ae/business", host: "difc.ae", media_url: `${M}.mp4`, poster_url: `${M}.jpg`, duration: 6.53, width: 1080, height: 1920, line: "DIFC has an innovation licence" }).data;
+  assert.ok(out.ok && out.id);
+  const p = sql.all("SELECT * FROM mkt_photos WHERE id = ?", out.id)[0];
+  assert.equal(p.entity, "shortlist"); assert.equal(p.kind, "video"); assert.equal(p.source, "website"); assert.equal(p.rights, "own");
+  assert.equal(p.page_url, "https://www.difc.ae/business"); assert.equal(p.credit, "difc.ae"); assert.equal(p.duration, 6.5); assert.equal(p.sync, 1);
+  assert.match(p.notes, /innovation licence/); assert.equal(p.title, "Website: difc.ae");
+  assert.equal(runs().length, 1);
+  const shown = call(owner, "GET", `marketing-library/${out.id}`).photo || call(owner, "GET", `marketing-library/${out.id}`);
+  assert.equal(shown.video, `${M}.mp4`);
+  // the sync bot sees it as a video waiting, with no Desk upload (it fetches the R2 copy)
+  const bot = hook({ op: "pending" }).data.photos.find((x) => x.id === out.id);
+  assert.equal(bot.kind, "video"); assert.equal(bot.has_video, false); assert.equal(bot.media_url, `${M}.mp4`);
+  // only the bot's own R2 copies, only a known channel
+  assert.equal(hook({ op: "recorded", channel: "shortlist", url: "https://difc.ae", media_url: "https://evil.example/x.mp4" }).data.error, "bad recording");
+  assert.match(hook({ op: "recorded", channel: "nobody", url: "https://difc.ae", media_url: `${M}.mp4` }).data.ignored, /No entity/);
+});

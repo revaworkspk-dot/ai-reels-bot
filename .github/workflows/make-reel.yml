@@ -209,6 +209,10 @@ jobs:
           REVOICE: ${{ inputs.revoice }}
           SHOT: ${{ startsWith(inputs.board, 'shot:') && inputs.board || '' }}
           FEEDBACK: ${{ inputs.feedback }}
+          # "Record a website" files the recording in the Desk Library (decision 232): the clip goes to R2 first
+          R2_ACCOUNT_ID: ${{ startsWith(inputs.board, 'shot:') && secrets.R2_ACCOUNT_ID || '' }}
+          R2_ACCESS_KEY_ID: ${{ startsWith(inputs.board, 'shot:') && secrets.R2_ACCESS_KEY_ID || '' }}
+          R2_SECRET_ACCESS_KEY: ${{ startsWith(inputs.board, 'shot:') && secrets.R2_SECRET_ACCESS_KEY || '' }}
         run: python pipeline/reedit.py
       - name: Script (Scout → Writer → Critic)${{ inputs.mode == 'full' && ' + voice + visuals' || '' }}
         if: inputs.resume_run_id == ''

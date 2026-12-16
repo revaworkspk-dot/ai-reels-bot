@@ -523,7 +523,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
   hooks: { reels: (kit, body) => take(kit, body, conf), ads: (kit, body) => {
     if (!body.op) { const out = takeAds(kit, body, conf); if (out.entity && (!body.parts || +body.part === +body.parts)) afterSync(kit, out.entity); return out; }
     const entity = adsEntity(kit, body.channel, conf); return entity ? adOps(kit, entity, body) : { ignored: "No entity has this bot channel (Marketing > Settings, Reels bot channel)." };
-  }, library: libraryHook, posts: (kit, body) => postsHook(kit, body, { entityOf: (ch) => adsEntity(kit, ch, conf), setPost, utm, textFor: (p) => postText(p) }) },
+  }, library: (kit, body) => libraryHook(kit, body, (ch) => adsEntity(kit, ch, conf)), posts: (kit, body) => postsHook(kit, body, { entityOf: (ch) => adsEntity(kit, ch, conf), setPost, utm, textFor: (p) => postText(p) }) },
   exportTables: ["mkt_channels", "mkt_campaigns", "mkt_posts", "mkt_reels", "mkt_reel_cards", ...ADS_TABLES, ...ADPLANS_TABLES, ...LIBRARY_TABLES],
   backfill: seedCaps, // decision 146: the monthly ad caps, written once
   columns: { ...LIBRARY_COLUMNS, ...POSTS_COLUMNS, ...STUDIO_COLUMNS }, // 10 Dec: the tried cut-out and the person's call on it
