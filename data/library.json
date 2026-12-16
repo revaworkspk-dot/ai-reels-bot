@@ -2774,6 +2774,27 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 34.5
+  },
+  {
+   "id": "lib-26",
+   "kind": "video",
+   "path": "library/shared/video/lib-26.mp4",
+   "text": "Website: mof.gov.ae | website mofgovae ministry of finance uae einvoicing accredited service providers mobile screenshot government website e-invoicing list phone scroll tax dubai business | Three phone screenshots of the UAE Ministry of Finance website (mof.gov.ae) showing the eInvoicing Accredited",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-16",
+   "run": "49744073349",
+   "used_in": [],
+   "source": "",
+   "rights": "own",
+   "licence": "",
+   "page": "https://mof.gov.ae/en/about-us/initiatives/einvoicing/einvoicing-accredited-service-providers-asps/",
+   "desk_id": 26,
+   "entity": "shortlist",
+   "ads_ok": false,
+   "poster": "library/shared/video/lib-26.jpg",
+   "duration": 3.7,
+   "landscape": false
   }
  ],
  "banned": [
