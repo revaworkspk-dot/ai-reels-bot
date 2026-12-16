@@ -1348,7 +1348,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     then the one before (each keeps 1.8 s; covers, the opening card, SAVE THIS and the end slate never move; the voice
     never moves), and when it is still more than a second short the clip carries into the next shot as a twin cut
     (`webrec.make_room`). Undo gives the time and any taken-over shot back. (2) **Deeper scroll**: table rows, list items
-    and cards are stops (about one per screen, skimmed 0.55 s), so the clip gets past the intro into the list or table;
+    and cards are stops (about one per screen, skimmed 0.55 s; the rest of the shot skims on down the list at a thumb's pace), so the clip gets past the intro into the list or table;
     **focus words are a stop, not the end** - the scroll carries on after them unless nothing follows in time. (3) The
     **series badge** moves under the browser bar while a recorded website is on screen. (4) **Website clips chosen by the
     bot**: channels with `"website_clips": true` (Shortlist; the AI channel is unchanged, golden kept) let the writer set

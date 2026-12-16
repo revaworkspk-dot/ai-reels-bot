@@ -165,8 +165,10 @@ def plan(seconds: float, max_scroll: float, stops: list[dict], seed: str = "", l
         t += p * k
     if t < D:
         tail, ends_on_focus = D - t, route[-1][0]["kind"] == "focus"
-        if not ends_on_focus and tail > 1.2 and y < max_scroll - 40:  # keep reading: a gentle drift instead of a frozen frame
-            segs.append((t, D, y, min(max_scroll, y + 70 * tail)))
+        rows_left = any(x["kind"] == "row" and x["y"] > y + 40 for x in targets)
+        if not ends_on_focus and tail > (0.8 if rows_left else 1.2) and y < max_scroll - 40:
+            # keep reading instead of a frozen frame: a steady skim down a list or table, else a gentle drift
+            segs.append((t, D, y, min(max_scroll, y + (360 if rows_left else 70) * tail)))
         else:
             segs.append((t, D, y, y))
     segs[-1] = (segs[-1][0], D, segs[-1][2], segs[-1][3])
@@ -179,7 +181,7 @@ def position(segs: list[tuple[float, float, float, float]], t: float) -> float:
             if y0 == y1 or t1 <= t0:
                 return y0
             p = (t - t0) / (t1 - t0)
-            slow = abs(y1 - y0) / (t1 - t0) < 120  # a reading drift: even speed with soft ends
+            slow = abs(y1 - y0) / (t1 - t0) < 400  # a reading drift or skim: even speed with soft ends
             e = (1 - math.cos(p * math.pi)) / 2 if slow else ease(p)
             return y0 + (y1 - y0) * e
     return segs[-1][3] if segs else 0.0
