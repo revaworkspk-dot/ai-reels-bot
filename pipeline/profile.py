@@ -126,11 +126,25 @@ def pillar_mix(p: dict | None = None) -> dict[str, int]:
 
 
 # ---------------------------------------------------------------- prompts
+# "website clip" visuals (decision 233): channels with "website_clips": true may ask for a recorded scroll of a page;
+# other channels get empty text, so their prompts stay exactly as they were.
+CLIP_RULES = {False: {"website_clip_rule": "", "critic_clip_rule": ""}, True: {
+    "website_clip_rule": ("\n  WEBSITE CLIP: set `clip: true` on a `website` or `screenshot` beat to show the page as a short phone "
+                          "recording scrolling like a person instead of a still - only for an official list, register, portal, fee "
+                          "table or announcement that the viewer gains from SEEING (rows of approved providers, a fee schedule, a "
+                          "portal's service list). `url` must be one of your sources and a public page (no sign-in); `focus` = 2-6 "
+                          "words copied from that page where the scroll should stop (e.g. the table heading). At most 2 clips per "
+                          "reel; a plain claim stays a still `website`/`screenshot` with its `highlight_text`."),
+    "critic_clip_rule": (" a `clip: true` beat must be an official list, register, portal, fee table or announcement whose page "
+                         "shows the line while scrolling, its `url` one of the sources, its `focus` words really on that page, at "
+                         "most 2 per reel - otherwise remove `clip`;")}}
+
+
 def _prompt_vars(p: dict) -> dict:
     if str(ROOT) not in sys.path:  # profile.py also runs as a plain script in workflows
         sys.path.insert(0, str(ROOT))
     from pipeline import voice_rules
-    return {**{k: v for k, v in p["scout"].items() if isinstance(v, str)},
+    return {**CLIP_RULES[bool(p.get("website_clips"))], **{k: v for k, v in p["scout"].items() if isinstance(v, str)},
             **{k: v for k, v in p.items() if isinstance(v, str)}, **(p.get("prompt_vars") or {}),
             "banned_phrases": voice_rules.prompt_text()}  # engine-wide, one list (voice_rules.py)
 

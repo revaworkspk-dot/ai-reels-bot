@@ -90,32 +90,40 @@ def move_time(dist: float) -> float:
     return min(1.6, max(0.6, 0.45 + abs(dist) / 1600))
 
 
+PAUSE = {"focus": 1.3, "heading": 0.8, "row": 0.55}  # seconds: a key line is read, a heading glanced at, a row skimmed
+
+
 def plan(seconds: float, max_scroll: float, stops: list[dict], seed: str = "", long_look: bool = False) -> list[tuple[float, float, float, float]]:
     """Segments (t0, t1, y0, y1) covering 0..seconds: holds (y0 == y1) and eased moves.
 
-    stops: [{"y": document y of the line, "focus": bool}] - the line is brought to about a quarter down the screen.
-    Focus stops are always visited (in page order) and the clip ends on the last one; other stops (headings, key lines)
-    are visited while time allows. With no stops the page glides down slowly with one pause. long_look: the opening look
-    is longer (the focus line is already on the first screen)."""
+    stops: [{"y": document y, "focus": bool, "row": bool}] - the line is brought to about a quarter down the screen.
+    Focus lines are always visited (headings and rows BEFORE them only when time allows) and are a stop, not the end:
+    after them the clip carries on into the content - headings, then table rows, list items and cards about a screen
+    apart, "several rows deep" (owner, 16 Dec: the MoF list stopped on its first company). It ends on a focus line only
+    when nothing follows in time. With no stops the page glides down slowly with one pause. long_look: a longer opening
+    look (the focus line is already on the first screen)."""
     D = max(0.5, float(seconds))
     rnd = random.Random(hashlib.sha1(seed.encode()).hexdigest())
     jit = lambda x: x * rnd.uniform(0.88, 1.12)  # noqa: E731 - people never pause for exactly the same time
     if max_scroll < 40:  # the page fits the screen: hold it
         return [(0.0, D, 0.0, 0.0)]
     top = lambda y: min(max_scroll, max(0.0, float(y) - VIEW_H * 0.26))  # noqa: E731
-    targets, seen = [], []
-    for s in sorted(stops, key=lambda s: s["y"]):
-        t = top(s["y"])
-        if t < VIEW_H * 0.3 and not s.get("focus"):
+    kind = lambda s: "focus" if s.get("focus") else "row" if s.get("row") else "heading"  # noqa: E731
+    rank = {"focus": 0, "heading": 1, "row": 2}
+    seen: list[dict] = []
+    for st in sorted(stops, key=lambda x: (x["y"], rank[kind(x)])):
+        t, k = top(st["y"]), kind(st)
+        if t < VIEW_H * 0.3 and k != "focus":
             continue  # already on the first screen
-        near = [k for k, x in enumerate(seen) if abs(x["y"] - t) < VIEW_H * 0.35]
+        gap = VIEW_H * (0.8 if k == "row" else 0.35)  # rows: about one stop per screen, not one per row
+        near = [n for n, x in enumerate(seen) if abs(x["y"] - t) < (gap if k == "row" or x["kind"] == "row" else VIEW_H * 0.35)]
         if near:
-            if s.get("focus"):
-                seen[near[0]] = {"y": t, "focus": True}
+            if rank[k] < rank[seen[near[0]]["kind"]]:
+                seen[near[0]] = {"y": t, "kind": k}
             continue
-        seen.append({"y": t, "focus": bool(s.get("focus"))})
-    targets = seen
-    focus = [t for t in targets if t["focus"]]
+        seen.append({"y": t, "kind": k})
+    targets = sorted(seen, key=lambda x: x["y"])
+    focus = [x for x in targets if x["kind"] == "focus"]
     lead = min(1.8, 0.25 * D) if long_look else min(1.1, 0.15 * D)
     if not targets:  # nothing to stop on: a slow glide with one pause (people stop to read)
         far = min(max_scroll, 110 * (D - lead))
@@ -126,19 +134,20 @@ def plan(seconds: float, max_scroll: float, stops: list[dict], seed: str = "", l
         mid = far * 0.5
         return [(0.0, lead, 0.0, 0.0), (lead, lead + m1, 0.0, mid), (lead + m1, lead + m1 + p, mid, mid),
                 (lead + m1 + p, lead + m1 + p + m2, mid, far), (lead + m1 + p + m2, D, far, far)]
-    if focus:  # only what is needed to reach the focus lines, plus headings on the way when time allows
-        last = focus[-1]["y"]
-        targets = [t for t in targets if t["y"] <= last]
     route, y, t = [], 0.0, lead
-    need = sum(move_time(f["y"] - 0) / max(1, len(focus)) for f in focus) + 1.2 * len(focus)  # rough budget for the focus stops
+    last_focus = focus[-1]["y"] if focus else -1.0
+    need = (move_time(last_focus) + PAUSE["focus"] * len(focus)) if focus else 0.0  # time kept for the focus lines
     for tg in targets:
-        mt, pause = move_time(tg["y"] - y), jit(1.4 if tg["focus"] else 0.8)
+        mt, pause = move_time(tg["y"] - y), jit(PAUSE[tg["kind"]])
         left_after = D - (t + mt + pause)
-        if not tg["focus"] and (left_after < 0.4 or (focus and left_after < need)):
-            continue  # skip this heading: the focus line (or the end) needs the time
+        before_focus = tg["y"] < last_focus
+        if tg["kind"] != "focus" and (left_after < 0.3 or (before_focus and left_after < need)):
+            if before_focus:
+                continue  # skip it: the focus line needs the time
+            break  # the shot is over
         route.append((tg, mt, pause))
         t, y = t + mt + pause, tg["y"]
-        if tg["focus"]:
+        if tg["kind"] == "focus":
             need = max(0.0, need - (mt + pause))
     if not route:
         tg = focus[0] if focus else targets[0]
@@ -155,10 +164,9 @@ def plan(seconds: float, max_scroll: float, stops: list[dict], seed: str = "", l
         segs.append((t, t + p * k, y, y))
         t += p * k
     if t < D:
-        tail = D - t
-        if not focus and tail > 1.6 and y < max_scroll - 40:  # keep reading: a gentle drift instead of a frozen frame
-            far = min(max_scroll, y + 70 * tail)
-            segs.append((t, D, y, far))
+        tail, ends_on_focus = D - t, route[-1][0]["kind"] == "focus"
+        if not ends_on_focus and tail > 1.2 and y < max_scroll - 40:  # keep reading: a gentle drift instead of a frozen frame
+            segs.append((t, D, y, min(max_scroll, y + 70 * tail)))
         else:
             segs.append((t, D, y, y))
     segs[-1] = (segs[-1][0], D, segs[-1][2], segs[-1][3])
@@ -217,6 +225,15 @@ _STOPS_JS = """([phrases, minPx]) => {
     const tag = el.tagName.toLowerCase(), heading = /^h[1-3]$/.test(tag) || el.getAttribute('role') === 'heading';
     if (!heading && tag !== 'blockquote' && !(size >= minPx && weight >= 500)) continue;  // a key line: large and heavy
     out.lines.push({y: b.top + sy, text: text.slice(0, 60), size});
+  }
+  // content: table rows, list items and cards (the list or table a page is about), at most 300
+  out.rows = [];
+  for (const el of document.querySelectorAll('tbody tr, table tr, main li, article li, [role=row], [class*=card], [class*=item], [class*=result], [class*=provider], [class*=tile]')) {
+    if (out.rows.length >= 300 || !visible(el)) continue;
+    const b = el.getBoundingClientRect();
+    if (b.height < 24 || b.height > 700 || b.width < innerWidth * 0.5 || (el.innerText || '').trim().length < 3) continue;
+    if (el.closest('header, nav, footer, [role=navigation]')) continue;
+    out.rows.push(Math.round(b.top + sy));
   }
   out.maxScroll = Math.max(0, sc.scrollHeight - sc.clientHeight);
   return out;
@@ -292,6 +309,7 @@ def pick_stops(found: dict) -> tuple[list[dict], bool, bool]:
         else:
             stops.append({"y": h["y"], "focus": True})
     stops += [{"y": ln["y"], "focus": False} for ln in found.get("lines") or []]
+    stops += [{"y": y, "focus": False, "row": True} for y in sorted(set(found.get("rows") or []))]
     return stops, got, early
 
 
@@ -394,14 +412,132 @@ def record(url: str, focus: str, seconds: float, out: Path, light: bool = True, 
         poster = out.with_suffix(".jpg")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{min(secs - 0.1, secs * 0.5):.2f}", "-i", str(out), "-frames:v", "1",
                         "-q:v", "3", str(poster)], check=False)
+        depth = max(s[3] for s in segs)
         return {"src": out.name, "url": url, "host": host, "seconds": round(secs, 2), "focus_found": focus_found or not phrases,
-                "stops": len([s for s in segs if s[2] == s[3]]), "poster": poster.name if poster.is_file() else ""}
+                "stops": len([s for s in segs if s[2] == s[3]]), "poster": poster.name if poster.is_file() else "",
+                "depth": round(depth), "rows_seen": len([y for y in set(found.get("rows") or []) if y < depth + VIEW_H])}
     finally:
         ctx.close()
         shutil.rmtree(work, ignore_errors=True)
         if own:
             browser.close()
             pw.stop()
+
+
+# ---------------------------------------------------------------- room on the timeline (owner, 16 Dec)
+MIN_SECONDS = 5.5   # a website shot shorter than this cannot get past a page's intro
+KEEP_SECONDS = 1.8  # what a neighbouring shot keeps when it lends time
+FIXED = ("cover", "outro", "takeaway", "hook")
+
+
+def group_of(edl: dict, i: int) -> list[int]:
+    """Shot i and the neighbouring cuts that show the same picture (twin cuts)."""
+    shots, src = edl["shots"], edl["shots"][i].get("src")
+    out = [i]
+    for step in (-1, 1):
+        j = i + step
+        while src and 0 <= j < len(shots) and shots[j].get("src") == src:
+            out.append(j)
+            j += step
+    return sorted(out)
+
+
+def make_room(edl: dict, i: int, least: float = MIN_SECONDS) -> dict:
+    """Give shot i (with its twin cuts) at least `least` seconds without moving the voice: the next shot, then the one
+    before, lend time down to KEEP_SECONDS each; if that is not enough the next ordinary shot is taken over (the clip
+    carries into it) when it is still more than a second short. Covers, the opening card, the SAVE THIS card and the end slate never change. Returns what was
+    changed ({"times": {j: [start, end]}, "absorbed": {j: shot}}) so Undo can put it back; {} when nothing changed."""
+    shots = edl["shots"]
+    g = group_of(edl, i)
+    first, last = g[0], g[-1]
+    need = least - (shots[last]["end"] - shots[first]["start"])
+    if need <= 0.05:
+        return {}
+    times = {j: [shots[j]["start"], shots[j]["end"]] for j in range(len(shots))}
+    ok = lambda j: 0 < j < len(shots) and shots[j].get("type") not in FIXED and not shots[j].get("cover")  # noqa: E731
+    changed: dict = {"times": {}, "absorbed": {}}
+
+    def lend(j: int, before: bool) -> None:
+        nonlocal need
+        dur = shots[j]["end"] - shots[j]["start"]
+        give = round(min(need, dur - KEEP_SECONDS), 3)
+        if give <= 0.05:
+            return
+        if before:
+            shots[j]["end"] = round(shots[j]["end"] - give, 3)
+            shots[first]["start"] = round(shots[first]["start"] - give, 3)
+        else:
+            shots[j]["start"] = round(shots[j]["start"] + give, 3)
+            shots[last]["end"] = round(shots[last]["end"] + give, 3)
+        need -= give
+    if ok(last + 1):
+        lend(last + 1, False)
+    if need > 0.05 and ok(first - 1):
+        lend(first - 1, True)
+    if need > 1.0 and ok(last + 1) and shots[last + 1].get("src") != shots[i].get("src"):  # under a second short: close enough
+        changed["absorbed"][last + 1] = json.loads(json.dumps(shots[last + 1]))
+    changed["times"] = {j: t for j, t in times.items() if [shots[j]["start"], shots[j]["end"]] != t or j in changed["absorbed"]}
+    if not changed["times"] and not changed["absorbed"]:
+        return {}
+    return changed
+
+
+def put_back(edl: dict, changed: dict) -> None:
+    """Undo make_room: the lent time and any shot that was taken over."""
+    for j, shot in (changed.get("absorbed") or {}).items():
+        if 0 <= int(j) < len(edl["shots"]):
+            edl["shots"][int(j)] = json.loads(json.dumps(shot))
+    for j, (a, b) in (changed.get("times") or {}).items():
+        if 0 <= int(j) < len(edl["shots"]):
+            edl["shots"][int(j)]["start"], edl["shots"][int(j)]["end"] = a, b
+
+
+# ---------------------------------------------------------------- website clips chosen by the writer (decision 233)
+def auto_clips(edl: dict, script: dict, gen: Path, light: bool = True, most: int = 2) -> list[str]:
+    """Beats the writer marked `clip: true` (channels with "website_clips") become recordings once shot lengths are known.
+    The page still the pipeline already captured is the fallback: a bot wall, a sign-in or any failure keeps it (and a
+    beat whose page could not be captured at all already fell back to a photo or graphic). Returns notes for the log."""
+    from pipeline.build_edl import beat_index
+    beats, notes, done, pw, browser = script.get("beats") or [], [], 0, None, None
+    try:
+        for i, sh in enumerate(edl["shots"]):
+            if done >= most:
+                break
+            if sh.get("type") not in ("website", "screenshot") or (i and sh.get("src") and edl["shots"][i - 1].get("src") == sh.get("src")):
+                continue
+            n = beat_index(sh)
+            b = beats[n] if n is not None and 0 <= n < len(beats) else {}
+            if not b.get("clip") or not b.get("url"):
+                continue
+            if browser is None:
+                from playwright.sync_api import sync_playwright
+                pw = sync_playwright().start()
+                browser = pw.chromium.launch()
+            room = make_room(edl, i)
+            g = group_of(edl, i) + [int(j) for j in (room.get("absorbed") or {})]
+            span = max(edl["shots"][j]["end"] for j in g) - min(edl["shots"][j]["start"] for j in g)
+            try:
+                info = record(b["url"], b.get("focus") or b.get("highlight_text") or "", span + 0.5, gen / f"beat{n}_clip.mp4", light, browser)
+            except Exception as e:  # noqa: BLE001 - Blocked, a bad link or a browser failure: the still stays
+                put_back(edl, room)
+                notes.append(f"shot {i}: website clip not recorded ({str(e)[:100]}) - the page still stays")
+                continue
+            if info.get("poster"):
+                (gen / info["poster"]).unlink(missing_ok=True)
+            pic = {"type": "video", "src": f"gen/{info['src']}", "url": info["url"], "source": f"website: {info['host']}",
+                   "landscape": False, "beat": n}
+            first = min(edl["shots"][j]["start"] for j in g)
+            for j in sorted(set(g)):
+                keep = {k: edl["shots"][j][k] for k in ("start", "end", "transitionIn") if k in edl["shots"][j]}
+                off = round(keep["start"] - first, 3)
+                edl["shots"][j] = {**pic, **keep, **({"clipFrom": off} if off > 0 else {})}
+            done += 1
+            notes.append(f"shot {i}: website clip of {info['host']} ({span:.1f}s)")
+    finally:
+        if browser is not None:
+            browser.close()
+            pw.stop()
+    return notes
 
 
 # ---------------------------------------------------------------- into the Library (decision 138 / 165)

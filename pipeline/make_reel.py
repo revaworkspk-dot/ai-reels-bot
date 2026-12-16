@@ -547,6 +547,11 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                                                                           "cover": {**cover, "layout": "left"},
                                                                           # kept so a long opening can cut to it (split_long_shots)
                                                                           **({"beatShot": first} if first.get("src") and look.get("hook_seconds") else {})}
+    if PROFILE.get("website_clips") and any(b.get("clip") for b in script.get("beats") or []):  # decision 233
+        from pipeline import webrec
+        for note in webrec.auto_clips(edl, script, GEN, light=LIGHT):
+            print(note)
+            summary(f"- {note}\n")
     real = sum(1 for s_ in edl["shots"] if s_["type"] in ("screenshot", "website", "logo", "logovs", "cutout", "vs", "photo", "collage", "stat")
                or (s_["type"] == "video" and s_.get("source")))
     summary(f"Real-world shots: **{real}/{len(edl['shots'])}**\n")

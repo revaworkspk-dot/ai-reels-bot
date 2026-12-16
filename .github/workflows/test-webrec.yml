@@ -1,0 +1,40 @@
+name: Test website recording
+# Records one public page the way "Record a website" does (pipeline/webrec.py) - nothing is published and no board
+# changes. The clip goes to R2 tests/webrec/ (link in the summary) and the log reports how deep the scroll went.
+on:
+  workflow_dispatch:
+    inputs:
+      url: {description: "Public page", required: true}
+      focus: {description: "Focus words (optional)", default: ""}
+      seconds: {description: "Clip length in seconds", default: "6"}
+      channel: {description: "Channel (bar colours)", default: "shortlist"}
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHANNEL: ${{ inputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - name: Install
+        run: |
+          command -v ffmpeg >/dev/null || scripts/apt-install.sh ffmpeg
+          pip install -r pipeline/requirements-full.txt
+          scripts/wait-apt.sh; timeout 480 python -m playwright install --with-deps chromium
+      - name: Record
+        env:
+          URL: ${{ inputs.url }}
+          FOCUS: ${{ inputs.focus }}
+          SECS: ${{ inputs.seconds }}
+        run: python pipeline/webrec.py "$URL" "$FOCUS" "$SECS" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish the clip
+        if: success()
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: scripts/publish-to-r2.sh "tests/webrec/${{ github.run_id }}" work/webrec/try.mp4 work/webrec/try.jpg

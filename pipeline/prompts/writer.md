@@ -44,7 +44,7 @@ REAL-WORLD SHOTS (connect the story to the physical world):
 - `logo_vs`: two companies in real conflict or competition (same rule as `versus`: never for a deal, partnership
   or "both work" - use a `collage` of the two logos). `brand`, `brand_b`.
 - `website`: show a company's/product's real web page in a browser frame. `url` (prefer newsroom / press / product
-  pages, e.g. aboutamazon.com, corporate.bestbuy.com, openai.com/index/...) and optional `highlight_text` (exact phrase).
+  pages, e.g. aboutamazon.com, corporate.bestbuy.com, openai.com/index/...) and optional `highlight_text` (exact phrase).{{website_clip_rule}}
 - `photo`: a real object, product, building or place (warehouse, store, data center, robot, device, HQ).
   `query` (what to find, e.g. "Amazon fulfillment center robots"), `domain` (the company's official site if any).
 - `collage`: 2-4 real elements arranged like a paper cut-out collage (a person + their company logo + a building/product).

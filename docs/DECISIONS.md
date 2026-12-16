@@ -1342,3 +1342,19 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     of a public page, like every page capture), credit = the site, page_url = the link: the bot puts it on R2
     (`library/shared/video/web-<hash>`) and calls `/hooks/library` op `recorded`; library-sync then tags it like any video
     (people need consent before later reels reuse it).
+233. **Website recordings: longer, deeper, and chosen by the writer** (owner via the mother chat, 2026-12-16, after the first
+    live test - the mof.gov.ae list of eInvoicing providers was a short clip that stopped on the first company, and the
+    series badge sat over the browser bar). (1) **At least 5.5 s**: a shorter website shot borrows time from the next shot,
+    then the one before (each keeps 1.8 s; covers, the opening card, SAVE THIS and the end slate never move; the voice
+    never moves), and when it is still more than a second short the clip carries into the next shot as a twin cut
+    (`webrec.make_room`). Undo gives the time and any taken-over shot back. (2) **Deeper scroll**: table rows, list items
+    and cards are stops (about one per screen, skimmed 0.55 s), so the clip gets past the intro into the list or table;
+    **focus words are a stop, not the end** - the scroll carries on after them unless nothing follows in time. (3) The
+    **series badge** moves under the browser bar while a recorded website is on screen. (4) **Website clips chosen by the
+    bot**: channels with `"website_clips": true` (Shortlist; the AI channel is unchanged, golden kept) let the writer set
+    `clip: true` (+ `focus`) on a `website`/`screenshot` beat for an official list, register, portal, fee table or
+    announcement, at most 2 per reel; the critic judges it (prompt variables `website_clip_rule` / `critic_clip_rule`,
+    empty elsewhere; beat schema fields only on those channels). make-reel captures the page still as usual, then
+    `webrec.auto_clips` records the beat once shot lengths are known; a bot wall, sign-in or failure keeps the still
+    (whose own fallbacks are a photo or a graphic). `test-webrec.yml` records any page in Actions without touching a board.
+

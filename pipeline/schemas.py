@@ -74,6 +74,10 @@ BEAT = {
     },
     "required": ["text", "shot"],
 }
+if _P.get("website_clips"):  # decision 233: a recorded phone scroll of a page instead of a still (pipeline/webrec.py)
+    BEAT["properties"].update({
+        "clip": {"type": "boolean", "description": "website/screenshot only: show the page as a recorded scroll (official lists, registers, portals, fee tables)"},
+        "focus": {"type": "string", "description": "clip only: 2-6 words on that page where the scroll stops"}})
 if _P.get("graphics"):  # designed graphics drawn in code (free) - channels opt in with "graphics": true
     BEAT["properties"]["shot"]["enum"] = BEAT["properties"]["shot"]["enum"] + ["checklist", "steps", "compare", "document"]
     BEAT["properties"].update({

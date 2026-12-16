@@ -845,6 +845,9 @@ def undo_shot(edl: dict, i: int) -> dict:
         if 0 <= j < len(edl["shots"]):
             now = edl["shots"][j]
             edl["shots"][j] = {**old, **{k: now[k] for k in ("start", "end", "transitionIn") if k in now}}
+    if row.get("room"):  # a website recording that borrowed time from its neighbours
+        from pipeline import webrec as W
+        W.put_back(edl, row["room"])
     for lay, c in (row.get("covers") or {}).items():
         (GEN / f"cover-{lay}.json").write_text(json.dumps(c))
     shutil.rmtree(GEN / row["dir"], ignore_errors=True)
@@ -871,6 +874,35 @@ def _put_clip(edl: dict, i: int, f: Path, source: str, extra: dict | None = None
             edl["shots"][j]["clipFrom"] = off
 
 
+def _absorbed_span(edl: dict, room: dict) -> float:
+    return sum(edl["shots"][int(j)]["end"] - edl["shots"][int(j)]["start"] for j in (room.get("absorbed") or {}))
+
+
+def _carry_clip(edl: dict, i: int, room: dict) -> None:
+    """A shot taken over by make_room plays on in the same clip (a twin cut of it)."""
+    if not room.get("absorbed"):
+        return
+    pic = {k: v for k, v in edl["shots"][i].items() if k not in ("start", "end", "transitionIn", "entry", "clipFrom")}
+    for j in room["absorbed"]:
+        j = int(j)
+        edl["shots"][j] = {**pic, **{k: edl["shots"][j][k] for k in ("start", "end", "transitionIn") if k in edl["shots"][j]}}
+    group = _shot_group(edl, i)
+    first = min(edl["shots"][j]["start"] for j in group)
+    for j in group:
+        edl["shots"][j].pop("clipFrom", None)
+        off = round(edl["shots"][j]["start"] - first, 3)
+        if off > 0:
+            edl["shots"][j]["clipFrom"] = off
+
+
+def _remember_room(i: int, room: dict) -> None:
+    """Undo of this change also gives the neighbours their time (and any taken-over shot) back."""
+    stack = json.loads(_undo_file().read_text()) if _undo_file().exists() else {}
+    if stack.get(str(i)):
+        stack[str(i)][-1]["room"] = room
+        _undo_file().write_text(json.dumps(stack))
+
+
 def record_shot(edl: dict, i: int, spec: str) -> dict:
     """"Record a website" (decision 232): FEEDBACK {"record_url": <link>, "focus": <words>} - the page is opened in a phone
     browser and recorded scrolling like a person for exactly the shot's length (pipeline/webrec.py), then used like an
@@ -891,14 +923,20 @@ def record_shot(edl: dict, i: int, spec: str) -> dict:
         return {"_note": f"{e} - nothing changed"}
     host = W.host_of(url)
     n = len(list(GEN.glob(f"beat{i}_fixrec*.mp4"))) + 1
+    room = W.make_room(edl, i)  # a short shot borrows time from its neighbours (owner, 16 Dec: at least ~5.5 s)
     try:
-        info = W.record(url, focus, _span(edl, i) + 0.5, GEN / f"beat{i}_fixrec{n}.mp4", light=mr.LIGHT)
+        info = W.record(url, focus, _span(edl, i) + 0.5 + _absorbed_span(edl, room), GEN / f"beat{i}_fixrec{n}.mp4", light=mr.LIGHT)
     except W.Blocked as e:
+        W.put_back(edl, room)
         return {"_note": f"{host} {e}, so it was not recorded (the bot never gets around a sign-in or a robot check) - nothing changed. Try another page, or record it on your phone and use Upload photo or video."}
     except Exception as e:  # noqa: BLE001
+        W.put_back(edl, room)
         return {"_note": f"{host} could not be recorded ({str(e).splitlines()[0][:120] if str(e) else type(e).__name__}) - nothing changed"}
     clip = GEN / info["src"]
     _put_clip(edl, i, clip, f"website: {host}", {"url": url})
+    if room:
+        _carry_clip(edl, i, room)
+        _remember_room(i, room)
     _record(i, "video", f"record: {host}" + (f" · focus: {focus}" if focus else ""), "")
     line = " ".join(w["text"] for w in edl.get("words") or [] if sh.get("start", 0) <= w["start"] < sh.get("end", 0))
     print(W.to_library(clip, info, mr.PROFILE.get("id") or os.environ.get("CHANNEL", "ai"), line))
