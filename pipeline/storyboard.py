@@ -155,6 +155,24 @@ def card(board: str, i: int, n: int, edl: dict, script: dict, note: str = "", ch
                          discord._btn("🚫 Ban picture", f"sbb|{board}|{i}", 4)]  # never used again (decision 203)
 
 
+def preview_clip(i: int, s: dict) -> str:
+    """A video shot's moving preview for the Desk card (16 Dec): a light 540x960 copy, at most 15 s, no sound, next to
+    the still in <run>/board/. '' when the shot is not a video or the copy fails (the still is shown alone)."""
+    src = GEN.parent / str(s.get("src") or "")
+    if s.get("type") != "video" or not str(s.get("src") or "").endswith(".mp4") or not src.is_file():
+        return ""
+    STILLS.mkdir(parents=True, exist_ok=True)
+    out = STILLS / f"shot{i:02d}.mp4"
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-t", "15", "-an", "-vf",
+           "scale=540:960:force_original_aspect_ratio=increase,crop=540:960,fps=30,format=yuv420p",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-movflags", "+faststart", str(out)]
+    try:
+        ok = subprocess.run(cmd, check=False, timeout=120).returncode == 0 and out.is_file()
+    except (OSError, subprocess.SubprocessError):
+        ok = False
+    return f"board/{out.name}" if ok else ""
+
+
 def desk_shots(edl: dict, script: dict, idx: list[int], order: list[int], files: dict, notes: dict, changed: dict | None = None) -> list[dict]:
     """The shots for the Desk's storyboard card; stills are uploaded by the workflow to <run>/board/shotNN.png."""
     out = []
@@ -163,7 +181,7 @@ def desk_shots(edl: dict, script: dict, idx: list[int], order: list[int], files:
         line, src = describe(i, edl, script)
         out.append({"i": i, "n": order.index(i) + 1 if i in order else i + 1, "start": round(s["start"], 1), "type": s.get("type"),
                     "line": line, "source": src, "note": notes.get(i, ""), "still": f"board/{files[i].name}" if i in files else "",
-                    "cover": s.get("type") == "cover", "changed": (changed or {}).get(str(i), "")})
+                    "cover": s.get("type") == "cover", "changed": (changed or {}).get(str(i), ""), "clip": preview_clip(i, s)})
     return out
 
 

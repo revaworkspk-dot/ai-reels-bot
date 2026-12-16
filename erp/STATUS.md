@@ -190,6 +190,10 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   `perform`, so an approval waits without one). The video card has "Upload my photo for the covers" (action cover-photo, re-edit
   FIX `cover=upload:<id>`, video made again) and, on a video made that way (card data `cover_upload`), "Undo my cover photo".
   `ui.js` `imageType`: a file's type from its name when the browser leaves it blank (.webp on some computers).
+  16 Dec (decision 230): the shot button is "Upload photo or video" (the cover shot keeps "Upload my photo"): a video (MP4, MOV,
+  WebM up to 95 MB) goes through `/api/library-video` into desk-media like Library > Add, then `plan` shot do=upload with
+  `video_key`; `libraryVideo` files it in the Library as the uploader's own video (source "studio") and the bot gets FEEDBACK
+  `{"desk_video": <id>}`. The board card shows a video shot's moving preview (`clip`, board/shotNN.mp4) over its still.
 - Clients department: complete (8 Dec). Register of companies and individuals, people with shares (100% cap, 25%+ = beneficial
   owner), KYC reviews (every check before approval, high risk needs owner/manager, next review 1/2/3 years by risk), dated items
   for licence / establishment card / tenancy / passport / visa / Emirates ID, Renewals list with "Renewed", delivery board,

@@ -277,6 +277,36 @@ test("Upload my photo (15 Dec): the photo goes to the Library as the uploader's 
   assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "600", board: "shot:2:undo", channel: "shortlist" });
 });
 
+test("Upload photo or video (16 Dec): a video goes to the Library as the uploader's own video and the bot fits it to that one shot; the cover refuses it; the card shows its preview", () => {
+  const { owner, call, hook, outbox, sql } = setup();
+  hook({ channel: "shortlist", run_id: "650", inputs: { mode: "full", board: "make" }, events: [ev("storyboard", 650, { kind: "post", board: "650", title: "Free zones",
+    shots: [{ i: 0, n: 1, cover: true, type: "cover", still: "board/shot00.png" }, { i: 3, n: 2, line: "DIFC opened in 2004", type: "image", still: "board/shot03.png" }] })] });
+  const reel = call(owner, "GET", "marketing-studio").reels[0], board = call(owner, "GET", `marketing-studio/${reel.id}`).board;
+  const key = "library-video/0b0a6c1e-3f7d-4a59-9d0e-1c2b3a4d5e6f.mp4";
+  call(owner, "POST", "marketing-library", { op: "video-in", key, mime: "video/mp4", size: 1234, name: "walk.mp4" }); // what the Worker does after streaming it into desk-media
+  const done = call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 3, n: 2, do: "upload", video_key: key, line: "DIFC opened in 2004" } }).done;
+  assert.match(done.label, /Shot 2: your video/); assert.match(done.note, /muted/);
+  const v = sql.all("SELECT * FROM mkt_photos WHERE video_key = ?", key)[0];
+  assert.equal(v.kind, "video"); assert.equal(v.rights, "own"); assert.equal(v.source, "studio"); assert.match(v.notes, /DIFC opened in 2004/);
+  assert.equal(sql.all("SELECT photo_id FROM mkt_video_in WHERE key = ?", key)[0].photo_id, v.id);
+  assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "650", board: "shot:3:upload", feedback: JSON.stringify({ desk_video: v.id }), channel: "shortlist" });
+  // pressed again: still one library video
+  call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 3, n: 2, do: "upload", video_key: key } });
+  assert.equal(sql.all("SELECT 1 FROM mkt_photos WHERE video_key = ?", key).length, 1);
+  // covers stay photos; a key nobody uploaded is refused
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 0, do: "upload", video_key: key } }), /cover takes a photo/);
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: board.card_id, action: "shot", args: { i: 3, do: "upload", video_key: "library-video/1b0a6c1e-3f7d-4a59-9d0e-1c2b3a4d5e6f.mp4" } }), /Upload the video first/);
+  // the bot answers with the new still and a moving preview; Undo's answer (a still, no clip) drops the preview
+  hook({ channel: "shortlist", run_id: "651", inputs: { mode: "full", resume_run_id: "650", board: "shot:3:upload" }, events: [ev("storyboard", 651, { kind: "update", board: "650",
+    shots: [{ i: 3, n: 2, type: "video", still: "board/shot03.png", clip: "board/shot03.mp4", changed: "your video" }] })] });
+  let shot = call(owner, "GET", `marketing-studio/${reel.id}`).board.shots.find((s) => s.i === 3);
+  assert.match(shot.clip, /\/651\/board\/shot03\.mp4$/); assert.match(shot.still, /\/651\/board\/shot03\.png$/);
+  hook({ channel: "shortlist", run_id: "652", inputs: { mode: "full", resume_run_id: "650", board: "shot:3:undo" }, events: [ev("storyboard", 652, { kind: "update", board: "650",
+    shots: [{ i: 3, n: 2, type: "image", still: "board/shot03.png", clip: "", changed: "back to the previous picture" }] })] });
+  shot = call(owner, "GET", `marketing-studio/${reel.id}`).board.shots.find((s) => s.i === 3);
+  assert.equal(shot.clip, ""); assert.match(shot.still, /\/652\//);
+});
+
 test("Upload my photo for the covers: both covers get it behind the words (the video is made again); Undo only after an upload", () => {
   const { owner, call, hook, outbox, sql } = setup();
   const png = call(owner, "POST", "upload", undefined, undefined, { bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2]), mime: "image/png", filename: "me.png" }).blob;

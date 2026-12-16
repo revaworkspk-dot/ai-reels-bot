@@ -267,6 +267,7 @@ jobs:
           else python pipeline/storyboard.py update; fi
           mkdir -p work/boards && cp work/board.json "work/boards/$BOARD_ID.json"
           [ -n "$(ls work/board/shot*.png 2>/dev/null)" ] && scripts/publish-to-r2.sh "$R2_REELS/${{ github.run_id }}/board" work/board/shot*.png > /dev/null  # the Desk shows them
+          [ -n "$(ls work/board/shot*.mp4 2>/dev/null)" ] && scripts/publish-to-r2.sh "$R2_REELS/${{ github.run_id }}/board" work/board/shot*.mp4 > /dev/null || true  # video shots: a moving preview (16 Dec)
           scripts/publish-to-r2.sh "$R2_STATE/boards" "work/boards/$BOARD_ID.json" > /dev/null
       - name: Frame review (Claude checks one frame per shot - Max subscription, no credits)
         if: (inputs.mode == 'full' || inputs.resume_run_id != '') && hashFiles('render/out/reel.mp4') != ''

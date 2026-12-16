@@ -136,7 +136,8 @@ export function oneReel(kit, id) {
   let board = null;
   for (const c of cards.filter((x) => x.stage === "storyboard")) {
     if (c.data.kind === "post" || !board) board = { card_id: c.id, board: c.data.board || c.run_id, base: c.base, state: c.state, shots: {}, messages: [] };
-    for (const s of c.data.shots || []) board.shots[s.i] = { ...board.shots[s.i], ...s, still: s.still ? `${c.base}/${s.still}` : board.shots[s.i]?.still || "" };
+    for (const s of c.data.shots || []) board.shots[s.i] = { ...board.shots[s.i], ...s, still: s.still ? `${c.base}/${s.still}` : board.shots[s.i]?.still || "",
+      clip: s.clip ? `${c.base}/${s.clip}` : s.still ? "" : board.shots[s.i]?.clip || "" }; // a video shot's moving preview (16 Dec)
     board.messages = c.data.message ? [c.data.message] : []; // only the latest change's answer (an old "could not" note must not linger)
   }
   if (board) board.shots = Object.values(board.shots).sort((a, b) => a.n - b.n);
@@ -166,6 +167,34 @@ export function libraryPhoto(kit, card, blobId, line) {
   return id;
 }
 
+/** "Upload photo or video" (16 Dec): a video the Worker already streamed into desk-media (Library's video route, decision 165)
+ *  goes into Marketing > Library the same way, as the uploader's own (rights "own", source "studio"); the library sync
+ *  prepares it like any library video. The same upload pressed twice is one library video. Returns its id. */
+export function libraryVideo(kit, card, key, line) {
+  const v = kit.sql.all("SELECT * FROM mkt_video_in WHERE key = ?", String(key || ""))[0] || kit.fail(400, "Upload the video first");
+  if (v.photo_id && kit.sql.all("SELECT 1 FROM mkt_photos WHERE id = ? AND status != 'removed'", v.photo_id).length) return v.photo_id;
+  const now = kit.now();
+  kit.sql.run(`INSERT INTO mkt_photos (entity, title, tags, notes, rights, source, cutout, added_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    card.entity, null, "[]", clip(`Uploaded in Studio for the reel "${card.title || ""}"${line ? `, under the line: ${line}` : ""}`, 1000), "own", "studio", 0, v.created_by ?? kit.user.id, now, now);
+  const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
+  kit.sql.run("UPDATE mkt_photos SET kind = 'video', video_key = ? WHERE id = ?", v.key, id);
+  kit.sql.run("UPDATE mkt_video_in SET photo_id = ? WHERE key = ?", id, v.key);
+  kit.log("create", "photos", id, card.entity, null, { rights: "own", source: "studio", kind: "video" }, "marketing");
+  if (!kit.sql.all("SELECT 1 FROM outbox WHERE kind = 'github.dispatch' AND status = 'queued' AND ref_type = 'photo' LIMIT 1").length)
+    kit.outbox.add("github.dispatch", { entity: card.entity, title: "Photo library: tag, cut out and share", area: "marketing", ref_type: "photo", ref_id: id, payload: { workflow: "library-sync.yml", inputs: {} } });
+  return id;
+}
+/** Whether shot i of this reel's storyboard is of a type (from the board cards as they stand). */
+function shotIs(kit, card, i, type) {
+  let t = null;
+  for (const c of kit.sql.all("SELECT data FROM mkt_reel_cards WHERE channel = ? AND thread = ? AND stage = 'storyboard' ORDER BY id", card.channel, card.thread))
+    for (const s of (kit.parse(c.data, {}) || {}).shots || []) if (s.i === i) t = s.cover ? "cover" : s.type;
+  return t === type;
+}
+const videoKey = (kit, key) => { const k = String(key || "");
+  if (!/^library-video\/[0-9a-f-]{36}\.(mp4|mov|webm)$/.test(k) || !kit.sql.all("SELECT 1 FROM mkt_video_in WHERE key = ?", k).length) kit.fail(400, "Upload the video first");
+  return k; };
+
 /** What each button starts: { workflow, inputs, note? (credits), close? } or { local } for Desk-only marks. */
 export function plan(kit, card, action, args, channel) {
   const d = kit.parse(card.data, {}) || {}, rid = card.run_id, media = (f) => `${card.base}/${f}`, mk = (inputs) => ({ workflow: "make-reel.yml", inputs: { ...inputs, channel } });
@@ -189,6 +218,10 @@ export function plan(kit, card, action, args, channel) {
         label: `New take: ${{ energy: "more energy", calm: "calmer", same: "fresh take" }[style]}${keep ? "" : " and new music"}`, note: keep ? "About 600 voice credits." : "About 1,100 voice credits (voice and music).", close: true }; }
     case "shot": { want(["storyboard"]); const i = Math.round(+args.i), kind = { redo: "redo", comment: "comment", photo: "photo", nohero: "nohero", ban: "ban", upload: "upload", undo: "undo" }[args.do];
       if (!(i >= 0) || !kind) kit.fail(400, "Choose a shot and a change");
+      if (kind === "upload" && args.video_key) { const key = videoKey(kit, args.video_key); // 16 Dec: the owner's own video, fitted to the shot, kept in the Library
+        if (shotIs(kit, card, i, "cover")) kit.fail(400, "The cover takes a photo, not a video");
+        return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: `shot:${i}:upload` }), upload: { video: key, line: clip(args.line, 200) },
+          label: `Shot ${args.n || i + 1}: your video`, note: "No credits. The video plays muted under the voice, cut to this shot. It is also saved in Marketing, Library.", mark: `shot:${i}` }; }
       if (kind === "upload") { const blob = photoBlob(kit, args.blob_id); // 15 Dec: the owner's own photo on this one shot, kept in the Library for later reels
         return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: `shot:${i}:upload` }), upload: { blob: blob.id, line: clip(args.line, 200) },
           label: `Shot ${args.n || i + 1}: your photo`, note: "No credits. Your photo is also saved in Marketing, Library.", mark: `shot:${i}` }; }
@@ -240,7 +273,8 @@ export function perform(kit, cardId, action, args) {
   if (card.state !== "open" && action !== "scout" && !["cover", "publish", "unschedule"].includes(action)) kit.fail(409, "This card has moved on: use the newest card of the reel");
   const p = plan(kit, card, action, args || {}, card.channel), now = kit.now();
   let outbox = null;
-  if (p.upload) { const id = libraryPhoto(kit, card, p.upload.blob, p.upload.line);
+  if (p.upload?.video) p.inputs.feedback = JSON.stringify({ desk_video: libraryVideo(kit, card, p.upload.video, p.upload.line) });
+  else if (p.upload) { const id = libraryPhoto(kit, card, p.upload.blob, p.upload.line);
     if (p.inputs.board) p.inputs.feedback = JSON.stringify({ desk_photo: id }); else p.inputs.fix = p.inputs.fix.replace("PHOTO", String(id)); }
   if (!p.local) outbox = kit.outbox.add("github.dispatch", { entity: card.entity, title: `Reels bot: ${p.label}`, area: "marketing", ref_type: "reel-card", ref_id: card.id, payload: { workflow: p.workflow, inputs: p.inputs } });
   const acted = kit.parse(card.acted, []) || []; acted.push({ what: p.mark || action, label: p.label, by: kit.user.id, at: now, outbox });

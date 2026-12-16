@@ -1303,3 +1303,16 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     publish through the same workflow, so they are submitted too. Copy-paste texts and links for LinkedIn, Dubai
     Chamber, Clutch and GoodFirms in `docs/channels/shortlist-listings.md` (facts only; the owner fills founded year,
     team size and rates).
+230. **"Upload photo or video" on every storyboard shot** (owner, 2026-12-16: "upload a picture OR a video straight from
+    that shot card: one button"). The Studio shot button that was "Upload my photo" (decision 216) now takes JPG, PNG, WebP
+    **and MP4, MOV or WebM up to 95 MB** (tap or drop on the picture). A video reuses the Library's video route (decision
+    165): the Worker streams it into desk-media, the Desk files it in Marketing > Library as the uploader's own video
+    (rights own, source studio; library-sync prepares it like any library video, so later reels can use it), and starts
+    make-reel `board=shot:<i>:upload` with FEEDBACK `{"desk_video": <id>}`. The bot fetches it through
+    /hooks/library-video and fits it to the shot with ffmpeg (`reedit.fit_clip`): cover-cropped to 9:16 1080x1920
+    (portrait or landscape in), sound removed (the reel's voice and music play over it), trimmed to the shot - or looped
+    when shorter - plus half a second. The shot becomes a video shot (no camera move); its twin cuts continue the clip
+    instead of restarting it (new EDL field `clipFrom`, renderer `trimBefore`). The board card shows a light moving
+    preview (`board/shotNN.mp4`, 540x960, muted, looped) over the still. Undo works as for photos (the shot and its file
+    are saved first). Covers stay photos: the cover shot keeps "Upload my photo", and a video sent to it is refused. No
+    credits. Discord storyboard cards are unchanged.

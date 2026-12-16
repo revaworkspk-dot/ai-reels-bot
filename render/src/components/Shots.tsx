@@ -33,16 +33,20 @@ export const ImageShot: React.FC<P> = ({shot, dur, theme}) => (
 );
 
 /** Full-bleed AI video clip (muted), graded like images. */
-export const VideoShot: React.FC<P> = ({shot, dur, theme}) => (
+export const VideoShot: React.FC<P> = ({shot, dur, theme}) => {
+  const {fps} = useVideoConfig();
+  const from = shot.clipFrom && shot.clipFrom > 0 ? Math.round(shot.clipFrom * fps) : undefined;
+  return (
   <AbsoluteFill style={{overflow: 'hidden'}}>
     <CameraMotion type={shot.motion ?? (shot.landscape ? 'pan' : 'none')} dur={dur}>
-      <OffthreadVideo src={asset(shot.src!)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      <OffthreadVideo src={asset(shot.src!)} muted trimBefore={from} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
     </CameraMotion>
     {isLight(theme) ? <AbsoluteFill style={{background: 'linear-gradient(to bottom, transparent 62%, rgba(17,20,24,0.22))'}} /> : <>
     <AbsoluteFill style={{mixBlendMode: 'overlay', opacity: 0.3, background: `linear-gradient(160deg, ${theme.primary}, transparent 45%, ${theme.secondary})`}} />
     <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(0,0,0,0.2), transparent 25%, transparent 55%, rgba(0,0,0,0.5))'}} /></>}
   </AbsoluteFill>
-);
+  );
+};
 
 /** Hook: huge stacked headline, words slam in one by one. */
 export const HookShot: React.FC<P> = ({shot, dur, theme}) => {

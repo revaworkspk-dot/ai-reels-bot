@@ -84,11 +84,31 @@ async function sendPhoto(f, then) {
   catch (e) { fail(e); }
 }
 const choosePhoto = (then) => { const input = $("input", { type: "file", accept: PHOTO_TYPES.join(",") + ",.webp", hidden: true, onchange: () => input.files[0] && sendPhoto(input.files[0], then) }); input.click(); };
-/** Lets a photo be dropped on a picture (its figure). */
-function dropPhoto(el, then) {
+/** "Upload photo or video" (16 Dec): a video (MP4, MOV or WebM up to 95 MB) goes straight to the Desk's video store, like
+ *  Library > Add (decision 165); the bot fits it to the shot, muted, and the Library keeps it. Photos go as before. */
+const VIDEO_TYPES = { mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm" }, MAX_VIDEO = 95 * 1024 * 1024;
+const videoType = (f) => Object.values(VIDEO_TYPES).includes(f.type) ? f.type : VIDEO_TYPES[(f.name.split(".").pop() || "").toLowerCase()] || "";
+async function sendVideo(f, then) {
+  const type = videoType(f);
+  if (f.size > MAX_VIDEO) return toast(`${f.name} is ${Math.round(f.size / 1048576)} MB: videos can be up to 95 MB. Shorten or compress it first.`, "bad");
+  try {
+    toast(`Sending ${f.name} (${Math.max(1, Math.round(f.size / 1048576))} MB)...`);
+    const r = await fetch("/api/library-video", { method: "POST", headers: { "content-type": type, "x-file-name": encodeURIComponent(f.name) }, body: f });
+    const d = await r.json().catch(() => ({ error: "The upload failed." }));
+    if (!r.ok) throw new Error(d.error || "The upload failed.");
+    await then(d.video_key);
+  } catch (e) { fail(e); }
+}
+/** One picker for a shot: a photo goes to sendPhoto, a video to sendVideo. */
+const sendMedia = (f, photo, video) => (videoType(f) ? sendVideo(f, video) : sendPhoto(f, photo));
+const chooseMedia = (photo, video) => { const input = $("input", { type: "file", accept: [...PHOTO_TYPES, ".webp", ...Object.values(VIDEO_TYPES), ".mp4", ".mov", ".webm"].join(","), hidden: true,
+  onchange: () => input.files[0] && sendMedia(input.files[0], photo, video) }); input.click(); };
+/** Lets a photo (or, with `video`, a video) be dropped on a picture (its figure). */
+function dropPhoto(el, then, video) {
   el.ondragover = (e) => { if ([...(e.dataTransfer?.items || [])].some((x) => x.kind === "file")) { e.preventDefault(); el.classList.add("over"); } };
   el.ondragleave = () => el.classList.remove("over");
-  el.ondrop = (e) => { e.preventDefault(); el.classList.remove("over"); const f = e.dataTransfer?.files?.[0]; if (f) sendPhoto(f, then); };
+  el.ondrop = (e) => { e.preventDefault(); el.classList.remove("over"); const f = e.dataTransfer?.files?.[0];
+    if (f) video ? sendMedia(f, then, video) : videoType(f) ? toast("The cover takes a photo, not a video.", "bad") : sendPhoto(f, then); };
   return el;
 }
 function boardView(bd, reelOpen) {
@@ -98,16 +118,19 @@ function boardView(bd, reelOpen) {
   return section(`Pictures (${bd.shots.length} shots)`, note(open ? "Keep, redo or describe the change for each picture, then render the video. Each change takes a few minutes and comes back here." : "The video was made from these pictures."),
     ...bd.messages.map((m) => $("p", { className: "mk-flag", textContent: clean(m) })),
     $("div", { className: "mk-shots" }, ...bd.shots.map((s) => { const mine = (id) => press(cardId, "shot", { i: s.i, n: s.n, do: "upload", blob_id: id, line: s.line || "" });
+      const mineVideo = s.cover ? null : (key) => press(cardId, "shot", { i: s.i, n: s.n, do: "upload", video_key: key, line: s.line || "" }); // covers stay photos
+      const still = s.still && s.still.startsWith(MEDIA) ? s.still : "";
       const fig = $("figure", { className: "mk-shot" + (s.note ? " flagged" : "") },
-      s.still && s.still.startsWith(MEDIA) ? $("img", { src: s.still, alt: `Shot ${s.n}`, loading: "lazy" }) : $("div", { className: "mk-noimg", textContent: "No still" }),
+      s.clip && s.clip.startsWith(MEDIA) ? $("video", { src: s.clip, poster: still, muted: true, loop: true, playsInline: true, controls: true, preload: "metadata", className: "mk-clip", title: `Shot ${s.n} (video)` })
+        : still ? $("img", { src: still, alt: `Shot ${s.n}`, loading: "lazy" }) : $("div", { className: "mk-noimg", textContent: "No still" }),
       $("figcaption", {}, $("b", { textContent: `Shot ${s.n} · ${s.start ?? 0}s` }), $("span", { textContent: clean(s.source) }), s.line && $("q", { textContent: s.line }),
         s.note ? $("span", { className: "mk-bad", textContent: `Checker: ${clean(s.note)}` }) : $("span", { className: "mk-ok", textContent: "Checker: looks fine" }), s.changed && $("span", { textContent: `Changed: ${clean(s.changed)}` }),
         open && writer() && $("div", { className: "a" }, btn("Keep", () => press(cardId, "keep", { i: s.i, n: s.n }), "ghost small"), btn(s.cover ? "New cut-out" : "Redo", () => press(cardId, "shot", { i: s.i, n: s.n, do: "redo" }), "ghost small"),
           btn("Change", () => say(s.i, s.n, "comment"), "ghost small"), s.cover ? btn("No cut-out", () => press(cardId, "shot", { i: s.i, n: s.n, do: "nohero" }), "ghost small") : btn("Real photo", () => say(s.i, s.n, "photo"), "ghost small"),
           !s.cover && btn("Ban picture", () => say(s.i, s.n, "ban"), "ghost small")),
-        open && writer() && $("div", { className: "a mk-mine" }, btn("Upload my photo", () => choosePhoto(mine), "ghost small"),
+        open && writer() && $("div", { className: "a mk-mine" }, s.cover ? btn("Upload my photo", () => choosePhoto(mine), "ghost small") : btn("Upload photo or video", () => chooseMedia(mine, mineVideo), "ghost small"),
           s.changed && btn("Undo", () => press(cardId, "shot", { i: s.i, n: s.n, do: "undo" }), "ghost small"))));
-      return open && writer() ? dropPhoto(fig, mine) : fig; })),
+      return open && writer() ? dropPhoto(fig, mine, mineVideo) : fig; })),
     open && writer() && $("div", { className: "a" }, btn("Render the video", () => press(cardId, "render"), "gold")));
 }
 /** Share to WhatsApp Status (decision 150): WhatsApp has no Status API, so the phone's share sheet does it. The first tap

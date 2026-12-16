@@ -408,3 +408,63 @@ def test_cover_upload_and_undo_change_only_the_backdrop(tmp_path, monkeypatch):
     c = json.loads((gen / "cover-a.json").read_text())
     assert c["texture"] == "gen/marble.png" and "texture_prev" not in c
     assert "nothing to undo" in reedit.fix_cover_part(edl, "undo", "")
+
+
+# --- 16 Dec: "Upload photo or video" - the owner's own clip on one storyboard shot ---------------------------------------
+
+def _probe(p):
+    import json
+    import subprocess
+    j = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height:format=duration",
+                                   "-of", "json", str(p)], capture_output=True, text=True).stdout)
+    v = [s for s in j["streams"] if s["codec_type"] == "video"][0]
+    return v["width"], v["height"], float(j["format"]["duration"]), [s["codec_type"] for s in j["streams"]]
+
+
+def _clip(path, w, h, secs):
+    import subprocess
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc=size={w}x{h}:rate=25:duration={secs}",
+                    "-f", "lavfi", "-i", f"sine=duration={secs}", "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(path)], check=True)
+    return path
+
+
+def test_fit_clip_crops_to_9_16_mutes_and_trims_or_loops(tmp_path):
+    import shutil
+    if not shutil.which("ffmpeg"):
+        import pytest
+        pytest.skip("no ffmpeg")
+    land = reedit.fit_clip(_clip(tmp_path / "land.mp4", 640, 360, 6), tmp_path / "a", 2.5)  # landscape, longer: trimmed
+    w, h, d, kinds = _probe(land)
+    assert (w, h) == (1080, 1920) and abs(d - 2.5) < 0.2 and kinds == ["video"]  # no sound: the reel has its own
+    port = reedit.fit_clip(_clip(tmp_path / "port.mp4", 360, 640, 1), tmp_path / "b", 3.2)  # portrait, shorter: looped
+    w, h, d, _ = _probe(port)
+    assert (w, h) == (1080, 1920) and abs(d - 3.2) < 0.2
+
+
+def test_upload_puts_the_owners_video_on_a_shot_and_undo_brings_the_picture_back(tmp_path, monkeypatch):
+    edl = _board(tmp_path, monkeypatch)
+    edl["shots"][1]["motion"] = "kenBurns"
+    asked = []
+
+    def fake_video(pid, out, seconds):
+        asked.append((pid, round(seconds, 2)))
+        p = out.with_suffix(".mp4")
+        p.write_bytes(b"mp4")
+        return p
+    monkeypatch.setattr(reedit, "desk_video", fake_video)
+    assert reedit.apply_shot(edl, {}, "shot:1:upload", '{"desk_video": 77}') == {"1": "your video"}
+    assert asked == [(77, 5.1)]  # the shot with its twin cut (2.4-7 s) plus a little spare
+    sh = edl["shots"][1]
+    assert sh["type"] == "video" and sh["src"] == "gen/beat1_fixup1.mp4" and sh["landscape"] is False and "motion" not in sh
+    assert edl["shots"][2]["src"] == sh["src"] and edl["shots"][3]["src"] == "gen/beat5.png"
+    assert "clipFrom" not in sh and edl["shots"][2]["clipFrom"] == 2.6  # the twin cut continues the clip
+    assert reedit.apply_shot(edl, {}, "shot:1:undo", "") == {"1": "back to the previous picture"}
+    assert edl["shots"][1]["type"] == "image" and edl["shots"][1]["src"] == "gen/beat2.png" and edl["shots"][1]["motion"] == "kenBurns"
+
+
+def test_the_cover_shot_refuses_a_video(tmp_path, monkeypatch):
+    edl = _board(tmp_path, monkeypatch)
+    monkeypatch.setattr(reedit, "desk_video", lambda *a: (_ for _ in ()).throw(AssertionError("must not fetch")))
+    out = reedit.apply_shot(edl, {}, "shot:0:upload", '{"desk_video": 5}')
+    assert set(out) == {"_note"} and "photo" in out["_note"]
+    assert set(reedit.apply_shot(edl, {}, "shot:0:undo", "")) == {"_note"}  # nothing was changed, so nothing to undo

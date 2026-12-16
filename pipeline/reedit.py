@@ -20,7 +20,7 @@ FIX (env, ';'-separated, times as seen in the video player):
   "cover=upload:<id>"   the A/B covers get the owner's own photo (Desk Library photo <id>) behind the words (free)
   "cover=undo:"         the A/B covers go back to the backdrop they had before the last upload (free)
 Storyboard (SHOT="shot:<i>:<kind>"): besides redo/comment/photo/ban/set, "upload" puts the owner's own photo (FEEDBACK =
-{"desk_photo": <Desk Library id>}) on that one shot, and "undo" puts back the shot's picture from before its last change.
+{"desk_photo": <Desk Library id>}) or video ({"desk_video": <id>}, fitted to the shot, muted, 9:16) on that one shot, and "undo" puts back the shot's picture from before its last change.
 Every change first saves the shot as it was (work/undo.json + gen/undo/), so Undo never touches other shots, voice or music.
 """
 from __future__ import annotations
@@ -232,7 +232,7 @@ def _set_picture(edl: dict, i: int, new: dict) -> None:
     sh, old_src = edl["shots"][i], edl["shots"][i].get("src")
     _keep_beat(sh)
     for k in ("cut", "elements", "name", "role", "url", "highlight", "captured", "via", "entry", "srcB", "source", "text",
-              "hideCaptions", "cover", "value", "prefix", "suffix", "label"):
+              "hideCaptions", "cover", "value", "prefix", "suffix", "label", "clipFrom"):
         sh.pop(k, None)
     sh.update(new)
     for k in [k for k, v in new.items() if v is None]:  # {"src": None}: a collage has no picture of its own
@@ -328,6 +328,33 @@ def desk_photo(photo_id, out: Path) -> Path:
     out = out.with_suffix(".jpg")
     out.write_bytes(jpg)
     return out
+
+
+def fit_clip(src: Path, out: Path, seconds: float) -> Path:
+    """The owner's clip made to fit one shot (16 Dec): cover-cropped to 9:16 1080x1920 (portrait or landscape in), no sound
+    (the reel has its own voice and music), trimmed to the shot - or looped when it is shorter - 30 fps H.264."""
+    import subprocess
+    secs = max(0.5, min(float(seconds), 60.0))
+    out = out.with_suffix(".mp4")
+    cmd = ["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", str(src), "-t", f"{secs:.2f}", "-an", "-vf",
+           "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,format=yuv420p",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-movflags", "+faststart", str(out)]
+    if subprocess.run(cmd, check=False).returncode != 0 or not out.exists() or out.stat().st_size < 1000:
+        raise RuntimeError("the video could not be read - export it again as MP4 (H.264)")
+    return out
+
+
+def desk_video(photo_id, out: Path, seconds: float) -> Path:
+    """The owner's own video from the Desk Library (Studio's "Upload photo or video", 16 Dec): streamed from desk-media
+    through /hooks/library-video (GitHub's signed identity, like library_sync), then fitted to the shot (fit_clip)."""
+    from pipeline import library_sync as LS
+    pid = int(str(photo_id).strip())
+    raw = out.with_name(out.name + "_raw.bin")
+    try:
+        LS.fetch_video({"id": pid}, raw)
+        return fit_clip(raw, out, seconds)
+    finally:
+        raw.unlink(missing_ok=True)
 
 
 def fix_cover_part(edl: dict, kind: str, text: str) -> str:
@@ -825,20 +852,42 @@ def undo_shot(edl: dict, i: int) -> dict:
     return {str(i): "back to the previous picture"}
 
 
+def _span(edl: dict, i: int) -> float:
+    """Seconds shot i is on screen, with its twin cuts (a long shot cut in two shows the same picture)."""
+    g = [edl["shots"][j] for j in _shot_group(edl, i)] or [edl["shots"][i]]
+    return max(s.get("end", 0) for s in g) - min(s.get("start", 0) for s in g)
+
+
 def upload_shot(edl: dict, i: int, spec: str) -> dict:
-    """The owner's own photo (Desk Library) on shot i - the cover shot gets it behind its words."""
+    """The owner's own photo or video (Desk Library) on shot i - the cover shot gets a photo behind its words; covers
+    stay photos, so a video is refused there. A video is trimmed or looped to the shot, muted, cover-cropped to 9:16."""
+    sh, want, vid = edl["shots"][i], {}, None
     try:
         want = json.loads(spec) if spec.strip().startswith("{") else {"desk_photo": spec}
-        n = len(list(GEN.glob(f"beat{i}_fixup*.jpg"))) + 1
-        f = desk_photo(want.get("desk_photo"), GEN / f"beat{i}_fixup{n}")
+        vid = want.get("desk_video")
+        if vid is not None and sh.get("type") == "cover":
+            return {"_note": "the cover takes a photo, not a video - nothing changed"}
+        n = len(list(GEN.glob(f"beat{i}_fixup*.*"))) + 1
+        f = (desk_video(vid, GEN / f"beat{i}_fixup{n}", _span(edl, i) + 0.5) if vid is not None
+             else desk_photo(want.get("desk_photo"), GEN / f"beat{i}_fixup{n}"))
     except Exception as e:  # noqa: BLE001
-        return {"_note": f"your photo could not be fetched from the Desk ({str(e)[:120]}) - nothing changed"}
-    sh = edl["shots"][i]
+        return {"_note": f"your {'video' if vid is not None else 'photo'} could not be used ({str(e)[:120]}) - nothing changed"}
     if sh.get("type") == "cover":
         sh.setdefault("cover", {})["texture"] = f"gen/{f.name}"
         _cover_files({"texture": f"gen/{f.name}"})
         _record(i, "photo", "upload: your photo behind the cover words", "")
         return {str(i): "your photo is behind the cover words"}
+    if vid is not None:
+        _set_picture(edl, i, {"type": "video", "src": f"gen/{f.name}", "landscape": False, "motion": None, "source": "your video"})
+        group = _shot_group(edl, i)  # the twin cuts continue the clip instead of starting it again
+        first = min(edl["shots"][j].get("start", 0) for j in group)
+        for j in group:
+            off = round(edl["shots"][j].get("start", 0) - first, 3)
+            edl["shots"][j].pop("clipFrom", None)
+            if off > 0:
+                edl["shots"][j]["clipFrom"] = off
+        _record(i, "video", "upload: your own video", "")
+        return {str(i): "your video"}
     _set_picture(edl, i, {"type": "photo", "src": f"gen/{f.name}", "cut": False, "source": "your photo"})
     _record(i, "photo", "upload: your own photo", "")
     return {str(i): "your photo"}
