@@ -59,6 +59,11 @@ jobs:
         run: |
           rm -rf halted && mkdir halted && cp sites/shortlist/halted/404.html halted/404.html
           printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > halted/_headers   # headers only: answers no path with 200
+          # A Pages worker answers every request itself (404, no-store), so pages Cloudflare cached from the old site are not served.
+          python3 -c "import json;print('const PAGE = ' + json.dumps(open('halted/404.html').read()) + ';')" > halted/_worker.js
+          cat >> halted/_worker.js <<'JS'
+          export default { async fetch() { return new Response(PAGE, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } }); } };
+          JS
           ls -la halted
       - uses: actions/setup-node@v4
         with:
