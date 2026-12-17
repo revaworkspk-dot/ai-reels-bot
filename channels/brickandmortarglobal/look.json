@@ -1,0 +1,43 @@
+{
+  "notes": "Draft look (decision 240): brick red #D9573A and warm sand #F2B544 on charcoal mortar, cream text. Map shots (phase 2) use the same colours: charcoal land, sand roads, brick-red circle and pins. Owner may swap for a light 'paper' look later.",
+  "theme": {
+    "primary": "#D9573A",
+    "secondary": "#F2E6D0",
+    "accent": "#F2B544",
+    "bgTop": "#1E1B19",
+    "bgBottom": "#0E0C0B",
+    "emphasisText": "#120E0C",
+    "brightness": 1.0,
+    "displayFont": "Montserrat",
+    "bodyFont": "Inter",
+    "background": "soft",
+    "grain": 0.04,
+    "scanlines": false
+  },
+  "cutout_styles": {
+    "default": "neon",
+    "market_pulse": "paper"
+  },
+  "caption_styles": [
+    "lower",
+    "block"
+  ],
+  "image_style": ", realistic architectural and aerial photograph, clear daylight or golden hour, true-to-life colour, sharp detail, vertical 9:16 composition, no text, no logos, no watermark",
+  "image_style_dark": ", realistic documentary photograph, overcast or low evening light, sharp detail, vertical 9:16 composition, no text, no logos, no watermark, not horror, no ruins",
+  "cover_textures": {
+    "skyline": "city skyline towers at dusk",
+    "aerial": "aerial view of a city grid from above",
+    "blueprints": "architectural blueprints and site plans",
+    "cranes": "tower cranes over a construction site at sunrise",
+    "map": "close-up of a paper city map with roads",
+    "bricks": "red brick wall texture",
+    "keys": "apartment keys on a marble table",
+    "desert": "desert land with new roads being built",
+    "rupees": "Pakistani rupee banknotes",
+    "dirhams": "UAE dirham banknotes",
+    "highway": "motorway interchange from above"
+  },
+  "default_texture": "aerial",
+  "hook_seconds": 2.4,
+  "follow_line": "FOLLOW FOR NEW PROJECTS, ON THE MAP"
+}

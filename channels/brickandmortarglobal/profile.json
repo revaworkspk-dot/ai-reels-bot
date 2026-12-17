@@ -1,0 +1,98 @@
+{
+  "id": "brickandmortarglobal",
+  "name": "Brick & Mortar Global",
+  "language": "en",
+  "enabled": false,
+  "notes": "Channel #4 draft (decision 240, concept: docs/channels/brickandmortarglobal.md): a real-estate news channel about new projects and developments in Pakistan, the Gulf and the world's megaprojects, told with maps (zoom-ins, circled locations, pins on the exact plot). enabled=false keeps it out of every schedule and the Worker until the owner gives the Discord channel id. Storage: reels/brickandmortarglobal/<run>/, state/brickandmortarglobal/, data/brickandmortarglobal/covered.json. Publishing secrets: YT_REFRESH_TOKEN_BRICKANDMORTARGLOBAL, META_PAGE_TOKEN_BRICKANDMORTARGLOBAL, META_PAGE_ID_BRICKANDMORTARGLOBAL, IG_USER_ID_BRICKANDMORTARGLOBAL.",
+  "discord_channel_id": "",
+  "discord_channel_id_note": "Owner must fill this: create #brickandmortar in the Reva Reels server, Developer Mode -> right-click -> Copy Channel ID. Then set enabled=true, add the crons below to daily.yml / scheduler.yml and regenerate worker/src/channels.json.",
+  "discord_default": false,
+  "daily_scout_utc": "47 3 * * *",
+  "clocks": [{"zone": "Asia/Karachi", "label": "PK"}, {"zone": "Asia/Dubai", "label": "UAE"}],
+  "slots": {
+    "pk_evening": {
+      "cron": "7 15 * * *",
+      "label": "Pakistan evening (≈8 PM PKT)",
+      "button": "🗓️ PK evening",
+      "say": "at the next Pakistan evening slot"
+    },
+    "gulf_evening": {
+      "cron": "11 16 * * *",
+      "label": "Gulf evening (≈8:10 PM UAE / 7:10 PM KSA)",
+      "button": "🗓️ Gulf evening",
+      "say": "at the next Gulf evening slot"
+    },
+    "uk_evening": {
+      "cron": "7 19 * * *",
+      "label": "UK evening (≈7 PM London, overseas Pakistanis)",
+      "button": "🗓️ UK evening",
+      "say": "at the next UK evening slot"
+    }
+  },
+  "slots_note": "At go-live add `- cron: '47 3 * * *'` to daily.yml and `- cron: '11 16 * * *'` to scheduler.yml (7 15 and 7 19 are already there for the AI channel). profile.py check asks for them once enabled is true.",
+  "desk": {"url": "https://desk.shortlist.ae/hooks/reels", "note": "Cards also go to the Desk (Marketing > Studio, entity Brick & Mortar Global, decision 240): pipeline/desk.py"},
+  "publish": {
+    "platforms": ["instagram", "youtube", "facebook"],
+    "youtube_category_id": "25"
+  },
+  "claude_models": {
+    "scout": "opus",
+    "writer": "opus",
+    "critic": "opus",
+    "checker": "opus"
+  },
+  "voice_id": "dtSEyYGNJqjrtBArPCVZ",
+  "voice_name": "Titan - ContentAI (ElevenLabs library), placeholder until the owner picks the channel voice",
+  "voice_note": "Owner to choose: Titan (as AI), the owner's English clone 7fG9SDkQA4X1OmQsITpL, or a library newsreader voice.",
+  "voice_ready": false,
+  "voice_ready_note": "Draft guard: make-reel voice/full modes stop before any ElevenLabs call until the owner has reviewed the channel and picked a voice.",
+  "tts_model": "eleven_v3",
+  "narrator_name": "the narrator",
+  "music_pool": [],
+  "pillars": {
+    "launch": {"percent": 30, "emoji": "🏗️"},
+    "megaproject": {"percent": 20, "emoji": "🌍"},
+    "area_guide": {"percent": 20, "emoji": "📍"},
+    "market_pulse": {"percent": 15, "emoji": "📊"},
+    "explainer": {"percent": 15, "emoji": "🧠"}
+  },
+  "default_pillar": "launch",
+  "audio": {
+    "pillar_energy": {
+      "megaproject": "triumphant",
+      "market_pulse": "tense"
+    },
+    "dark_keywords": [
+      "delay",
+      "stalled",
+      "sealed",
+      "demolish",
+      "fraud",
+      "scam",
+      "collapse",
+      "crash",
+      "bankrupt",
+      "cancelled"
+    ],
+    "dark_energy": "tense",
+    "default_energy": "curious",
+    "default_sfx_style": "clean cinematic",
+    "dark_library_categories": [],
+    "music_profiles_override": {}
+  },
+  "caption": {
+    "cta_rotation": [
+      "Follow @brickandmortarglobal - new projects, on the map, every day.",
+      "Save this before your next property call. Follow @brickandmortarglobal"
+    ]
+  },
+  "prompt_vars": {
+    "image_prompt_look": "a realistic aerial or street-level photograph of the real place or development (named city, district, road or landmark), golden-hour or clear daylight, true-to-life colour",
+    "audio_genre_palette": "cinematic corporate / modern orchestral pulse for launches and megaprojects;\n  lo-fi electronic or minimal piano for area guides and explainers; restrained cinematic tension for market drops,\n  delays and stalled projects; uplifting cinematic build for record deals and handovers. Never phonk, trap or dance.",
+    "prompt_grade_note": "The template applies the channel grade - don't ask for colour tints, neon or glow.",
+    "critic_rules": "no invented prices, sizes, dates or payment plans; every number from a source; no religion; developer claims framed as the developer's claim; no 'guaranteed returns' or personal investment advice.",
+    "critic_energy": "the narration must sound like a confident property newsreader (3-6 v3 tags, crisp punctuation, numbers spoken clearly). Rewrite flat or salesy lines.",
+    "critic_prompt_cleanup": "remove fantasy architecture, neon and invented skylines from prompts; real places must look like the real place."
+  },
+  "frame_review": true
+}

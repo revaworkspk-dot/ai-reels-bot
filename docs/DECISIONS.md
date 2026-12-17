@@ -1473,3 +1473,19 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Guard: profile `"voice_ready": false` stops make-reel voice / full runs before any ElevenLabs call (no credits in phase 1).
     Next: the owner creates `#loosegravel360` and sends its id -> `discord_channel_id` + `"enabled": true` + crons in
     `daily.yml` / `scheduler.yml` + worker map. Phase 2 (voice) after the first script card is approved.
+
+240. **Brick & Mortar Global: channel #4 drafted, Desk entity added** (owner, 2026-12-17: "create a bot for
+    brickandmortarglobal, add this to the desk for creating AI content for real estate including map zoom-ins, circling
+    locations on map through Earth Studio renders ... conceptualise a real estate channel that shares information about
+    new projects and developments"). Concept, pillars and map plan: `docs/channels/brickandmortarglobal.md`.
+    - `channels/brickandmortarglobal/`: `enabled: false`, `voice_ready: false` (no credits), English, Titan voice as a
+      placeholder until the owner picks one, slots PK evening / Gulf evening (`11 16 * * *`, new) / UK evening, pillars
+      launch 30 / megaproject 20 / area_guide 20 / market_pulse 15 / explainer 15, Google News sources for Pakistan,
+      UAE, Saudi/Qatar and global megaprojects, breaking off, brick red / sand / charcoal draft look.
+    - Desk: fourth entity `brickandmortarglobal` ("Brick & Mortar Global") in `erp/`, Studio only
+      (`posts_per_week` 0), like LooseGravel360 (decision 239).
+    - **Map shots: the owner now wants Earth Studio renders** (this reverses the Nov 2026 "no Earth Studio" choice in
+      `docs/MAP_FLIGHTS.md` for this channel). Plan: automatic MapLibre map shot for every reel + Earth Studio hero
+      clips that the bot prepares as `.esp` projects and the owner renders by hand (no API), overlays locked with
+      Earth Studio's 3D tracking export; Google 3D Tiles automation later. Proof of concept before any engine change.
+    Next: owner sends the `#brickandmortar` Discord id and picks a voice; then the map proof of concept.

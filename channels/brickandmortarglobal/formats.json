@@ -1,0 +1,20 @@
+{
+  "formats": {
+    "on_the_map":    {"pillars": ["launch", "area_guide", "megaproject"], "brief": "Start wide and zoom in: city, district, the exact site circled. Then what is around it (airport, motorway, landmark) and the one number that matters. The map carries the story."},
+    "project_card":  {"pillars": ["launch"], "brief": "A new project in five facts, told plainly: where, what, who builds it, from what price or plan, when it is ready. End on the detail most people miss."},
+    "scale":         {"pillars": ["megaproject"], "brief": "Show how big it is: outline it on the map, compare it with a place the viewer knows, then the progress so far and the date it is meant to finish."},
+    "numbers":       {"pillars": ["market_pulse", "explainer"], "brief": "One number that moved (price, rent, deal size, tax) - what it was, what it is, why, and what it means for a buyer. One idea, clear maths."},
+    "then_now":      {"pillars": ["megaproject", "area_guide", "launch"], "brief": "The same site then and now: empty land or the first render, then what stands today, and what comes next. Progress as the story."},
+    "explained":     {"pillars": ["explainer"], "brief": "One property idea made simple with a real example on the map (off-plan, payment plan, rental yield, freehold zones). End on the one rule to remember."}
+  },
+  "hook_styles": {
+    "plain_topic": "Open by saying plainly what this reel is about: the project or place and its most concrete fact, in at most 6 spoken words. No teasing, no question, no 'POV' or 'Imagine', no claim bigger than the story."
+  },
+  "series": {
+    "ON THE MAP": {"pillars": ["launch", "area_guide"], "when": "a project or area is located and explained on the map"},
+    "MEGAPROJECT WATCH": {"pillars": ["megaproject"], "when": "always for megaproject episodes"},
+    "WHAT IT COSTS": {"pillars": ["launch", "market_pulse"], "when": "the story is about price per square foot, a payment plan or rent"},
+    "THEN VS NOW": {"pillars": ["megaproject", "area_guide"], "when": "the reel compares a site's past and present"},
+    "PROPERTY 101": {"pillars": ["explainer"], "when": "always for explainers"}
+  }
+}

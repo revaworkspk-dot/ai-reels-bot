@@ -14,6 +14,10 @@ fragile and likely against its terms), but its renders may be used in videos **w
 - Writer: use `map` when a story has a genuine place (ties into the location tag) or for comparisons.
 - **Library cache**: each rendered flight saved to R2 `library/maps/<slug>.mp4` (+ `.json` metadata) and reused.
 
+## Update (17 Dec 2026, decision 240)
+For the Brick & Mortar Global channel the owner wants Earth Studio renders after all: section 2 comes back as
+"bot prepares the .esp project, owner renders", next to the automatic map shot. Plan: `docs/channels/brickandmortarglobal.md`.
+
 ## Owner decision (Nov 2026)
 **Only option 1 (automatic OpenStreetMap-based map flights). No Earth Studio / manual clips.** Build it **only if it
 works** - so start with a proof of concept and an acceptance gate:

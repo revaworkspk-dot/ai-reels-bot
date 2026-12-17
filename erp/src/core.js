@@ -6,7 +6,7 @@
 import { createHash, randomBytes, createCipheriv, createDecipheriv } from "node:crypto";
 import { MODULES } from "./modules/index.js";
 
-export const ENTITIES = ["shortlist", "atc", "loosegravel360"]; // loosegravel360: the LooseGravel360 reels channel, Studio only (decision 239)
+export const ENTITIES = ["shortlist", "atc", "loosegravel360", "brickandmortarglobal"]; // loosegravel360 (decision 239) and brickandmortarglobal (decision 240): reels channels, Studio only
 export const ROLES = ["owner", "manager", "staff", "readonly", "agent"];
 /** Areas a person can be given. Everything else ("core": contacts, tasks, expiries, inbox) is open to everyone signed in. */
 export const AREAS = ["sales", "clients", "marketing", "accounts", "books", "hr", "vault"]; // books = Client books (owners' decision 124), apart from the firm's Accounts

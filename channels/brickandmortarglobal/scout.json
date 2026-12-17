@@ -1,0 +1,58 @@
+{
+  "notes": "Scout sources for real-estate projects and developments: Pakistan (Islamabad/Rawalpindi, Lahore, Karachi), the Gulf (UAE, Saudi Arabia, Qatar) and global megaprojects. Google News queries keep to named outlets; filter=true keeps only headlines matching keywords_regex (property words). Breaking alerts off for now. Test without spending: Actions -> Breaking news watcher -> channel=brickandmortarglobal, dry_run=true.",
+  "sources": [
+    {
+      "type": "rss",
+      "name": "Pakistan property news",
+      "section": "Pakistani press on housing societies, launches, RDA / CDA / LDA approvals",
+      "url": "https://news.google.com/rss/search?hl=en-PK&gl=PK&ceid=PK:en&q=(housing+society+OR+real+estate+OR+property+OR+apartments+OR+launch+OR+CDA+OR+RDA+OR+LDA+OR+DHA+OR+Bahria)+(site:dawn.com+OR+site:tribune.com.pk+OR+site:thenews.com.pk+OR+site:brecorder.com+OR+site:propakistani.pk+OR+site:zameen.com)+when:3d",
+      "limit": 14,
+      "filter": true,
+      "max_age_h": 96
+    },
+    {
+      "type": "rss",
+      "name": "UAE property news",
+      "section": "UAE launches, Dubai Land Department deals, Abu Dhabi projects",
+      "url": "https://news.google.com/rss/search?hl=en-AE&gl=AE&ceid=AE:en&q=(property+OR+real+estate+OR+launch+OR+off-plan+OR+tower+OR+community+OR+DLD)+(site:gulfnews.com+OR+site:khaleejtimes.com+OR+site:thenationalnews.com+OR+site:arabianbusiness.com+OR+site:zawya.com)+when:3d",
+      "limit": 14,
+      "filter": true,
+      "max_age_h": 96
+    },
+    {
+      "type": "rss",
+      "name": "Saudi and Qatar giga-projects",
+      "section": "NEOM, Red Sea, Diriyah, Riyadh and Qatar developments",
+      "url": "https://news.google.com/rss/search?hl=en&gl=SA&ceid=SA:en&q=(NEOM+OR+%22The+Line%22+OR+Diriyah+OR+%22Red+Sea+Global%22+OR+ROSHN+OR+%22King+Salman+Park%22+OR+Lusail+OR+%22giga-project%22)+when:4d",
+      "limit": 10,
+      "filter": false,
+      "max_age_h": 120
+    },
+    {
+      "type": "rss",
+      "name": "Global megaprojects",
+      "section": "World megaprojects, new cities, airports and mega towers",
+      "url": "https://news.google.com/rss/search?hl=en&gl=US&ceid=US:en&q=(megaproject+OR+%22new+city%22+OR+%22tallest+tower%22+OR+%22new+capital%22+OR+%22master+plan%22)+(construction+OR+development)+when:4d",
+      "limit": 10,
+      "filter": true,
+      "max_age_h": 120
+    }
+  ],
+  "keywords_regex": "\\b(real estate|property|properties|housing|society|apartment|apartments|tower|towers|villa|villas|plot|plots|launch|launched|off-plan|handover|developer|development|project|master ?plan|megaproject|giga-?project|new city|community|freehold|rent|rents|rental|price per|sq ?ft|square feet|marla|kanal|NOC|RDA|CDA|LDA|DHA|Bahria|Emaar|Damac|Aldar|Nakheel|Sobha|NEOM|ROSHN|Diriyah|Ravi City|Mumtaz City)\\b",
+  "spike_thresholds": {
+    "hn_points": 9999,
+    "hn_max_age_h": 10,
+    "hn_top_rank": 1,
+    "paper_upvotes": 9999,
+    "github_stars": 999999
+  },
+  "breaking": {
+    "enabled": false,
+    "cron": "53 */3 * * *",
+    "max_alerts": 2,
+    "pillar": "launch",
+    "intro": "🏗️ **A big property story is breaking.** Make a reel?"
+  },
+  "search_hints": "developer launch pages and press releases (Emaar, Damac, Aldar, Nakheel, Sobha, ROSHN, NEOM, DHA, Bahria Town,\nMumtaz City, Park View City, Capital Smart City), Dubai Land Department and Abu Dhabi DMT data, RDA / CDA / LDA notices,\nDawn, Tribune, Business Recorder, Zameen.com news, Gulf News, Khaleej Times, The National, Arabian Business,\nmegaproject coverage (construction trade press), and official master plans and site maps.",
+  "trend_hint": "a launch event, a new approval or a record deal usually spreads through local business press and\ndeveloper pages a day or two before property influencers pick it up - be first, and be the one that shows it on the map."
+}
