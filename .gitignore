@@ -12,3 +12,6 @@ work/
 render/public/gen/
 publish-out/
 .pytest_cache/
+
+# Locally generated B-roll clips (large media, not for git)
+broll_*/
