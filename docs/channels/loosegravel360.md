@@ -24,8 +24,8 @@ Files: `channels/loosegravel360/` (profile, bible, persona, formats, scout, look
 Verification badge, format, 🎵 emotion, **🪝 hook options** (▶️ = the one spoken now; 🪝 Use hook n swaps in another,
 word for word, no credits), **🗳️ poll** question + 2-4 options (add the Instagram poll sticker by hand), **📚 Part n/N**
 with the planned later parts, **🔚 outro**, the full caption (poll question first, AI disclosure, sources, at most 5
-hashtags), sources. Buttons as on the other channels (Approve -> voice preview is phase 2: do not press it before the
-voice is set up), plus the hook buttons.
+hashtags), sources. Buttons as on the other channels plus the hook buttons. Approve -> voice preview does nothing paid until phase 2
+(`"voice_ready": false` in the profile stops voice and video runs before any ElevenLabs call).
 
 Rules checked in code after the critic (`channels/loosegravel360/profile.json` -> `script_rules`): hook at most 12
 words stating the fact (no question), 3-5 options; hook + body at most 80 words; outro at most 16 words, 24 with the

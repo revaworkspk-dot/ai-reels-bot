@@ -1470,5 +1470,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
       `posts_per_week` 0). The built-in agents (the reels hook, Desk AI) now cover every entity, like every area, so the
       bot's cards are filed; people see it only when it is ticked in Admin > Team > **Works on** (new button; owners
       created earlier have Shortlist + ATC only).
+    Guard: profile `"voice_ready": false` stops make-reel voice / full runs before any ElevenLabs call (no credits in phase 1).
     Next: the owner creates `#loosegravel360` and sends its id -> `discord_channel_id` + `"enabled": true` + crons in
     `daily.yml` / `scheduler.yml` + worker map. Phase 2 (voice) after the first script card is approved.

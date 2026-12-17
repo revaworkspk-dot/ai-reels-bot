@@ -37,6 +37,8 @@
   "voice_id_backup": "OGiCE9UWeupyG7SY4inS",
   "voice_name": "Owner's own cloned Urdu voice (ElevenLabs, shared account)",
   "voice_note": "Phase 2: the voice must be in our shared ElevenLabs account; language code ur, fallback eleven_v3; voice text in Urdu script with English words in Latin letters (brief section 4). Nothing is spoken in phase 1.",
+  "voice_ready": false,
+  "voice_ready_note": "Phase 1 guard: make-reel voice/full modes stop before any ElevenLabs call (Approve on a script card does nothing paid). Set to true in phase 2, once the Urdu-script voice text and language code ur are built.",
   "tts_model": "eleven_v4",
   "tts_language": "ur",
   "narrator_name": "the narrator",

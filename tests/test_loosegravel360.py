@@ -114,3 +114,17 @@ def test_other_channels_have_no_format_lines():
     assert o["card"] == "" or "Hook options" in o["card"]  # fields only appear when a script carries them
     assert "hook_options" not in o["required"]
     assert not any("hook option" in p for p in o["good"])  # no LooseGravel360 rules on Shortlist
+
+
+def test_no_voice_before_phase_2(tmp_path):
+    """Approve on a LooseGravel360 script card must not spend ElevenLabs credits until the voice is built (voice_ready)."""
+    f = tmp_path / "script.json"
+    f.write_text(json.dumps(GOOD))
+    code = ("import sys, pipeline.elevenlabs_client as el\n"
+            "el.ElevenLabs.__init__ = lambda *a, **k: (_ for _ in ()).throw(SystemExit('paid call attempted'))\n"
+            "import pipeline.make_reel as mr\n"
+            f"sys.argv = ['make_reel', '--mode', 'voice', '--script-file', {str(f)!r}]\n"
+            "print('RC', mr.main())\n")
+    p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT,
+                       env={**os.environ, "CHANNEL": "loosegravel360", "DISCORD_BOT_TOKEN": "", "GITHUB_STEP_SUMMARY": ""})
+    assert "RC 1" in p.stdout and "No voice yet" in p.stdout and "paid call attempted" not in p.stdout + p.stderr, p.stdout + p.stderr[-2000:]

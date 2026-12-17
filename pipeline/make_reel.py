@@ -833,6 +833,11 @@ def main() -> int:
         script = script_stage(cands[min(a.pick, len(cands) - 1)], "")
     else:
         script = script_stage(a.topic.strip(), a.focus.strip())
+    if a.mode in ("voice", "full") and PROFILE.get("voice_ready") is False:  # decision 239: no paid voice before phase 2
+        summary(f"## ⛔ No voice yet\n\n{PROFILE['name']} has no voice set up yet (profile voice_ready = false), so nothing was "
+                "recorded and no ElevenLabs credits were spent. The script is kept as it is.\n")
+        discord.error("voice", f"{PROFILE['name']}: the voice is not set up yet (phase 2) - nothing recorded, no credits spent.")
+        return 1
     if a.mode == "voice":
         if GEN.exists():
             shutil.rmtree(GEN)
