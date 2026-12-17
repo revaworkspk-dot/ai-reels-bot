@@ -2984,6 +2984,112 @@
    "energy": "tense",
    "genre": "dark synth",
    "secs": 44.0
+  },
+  {
+   "id": "832581136c90",
+   "kind": "image",
+   "path": "library/shared/image/832581136c90.png",
+   "text": "Realistic editorial photo, vertical: a frustrated office worker at a desk at night pushing a laptop away, the screen glowing and out of focus, a phone beside it lighting up with notifications, shallow depth of field, moody low light | for:  \"I don't want your Claude output!\" | shows: Frustrated woman at office desk at night, laptop, phone notifications",
+   "channel": "ai",
+   "look": "dark",
+   "added": "2026-12-17",
+   "run": "49976533794",
+   "used_in": [
+    "49976533794"
+   ]
+  },
+  {
+   "id": "a118afd3913e",
+   "kind": "photo",
+   "path": "library/shared/photo/a118afd3913e.jpg",
+   "text": "Y Combinator headquarters Mountain View",
+   "channel": "ai",
+   "look": "dark",
+   "added": "2026-12-17",
+   "run": "49976533794",
+   "used_in": [
+    "49976533794"
+   ],
+   "source": "Coolcaesar · CC BY 4.0",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/3/3a/335_Pioneer_Way.jpg"
+  },
+  {
+   "id": "53fa9cee499a",
+   "kind": "image",
+   "path": "library/shared/image/53fa9cee499a.png",
+   "text": "Realistic editorial photograph of Coworkers bury the author in Claude text: does this make sense?, exactly as this real place or thing looks today, shown literally for the narrated line \"Coworkers bury the author in Claude text: does this make sense?\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: Coworkers bury the author in Claude text: does this make sense? | shows: Glass office building facade, empty paving, two distant passers-by",
+   "channel": "ai",
+   "look": "dark",
+   "added": "2026-12-17",
+   "run": "49976533794",
+   "used_in": [
+    "49976533794"
+   ]
+  },
+  {
+   "id": "081d43c80a7c",
+   "kind": "image",
+   "path": "library/shared/image/081d43c80a7c.png",
+   "text": "Realistic editorial photo, vertical: a tired office employee at a desk late at night with a red pen, marking up a thick printed document page by page, coffee mug and laptop beside them, overhead desk lamp, close-medium shot, document text not legible | for:  You check the robot's homework. Free. | shows: Tired woman marking up a document with red pen under a desk lamp",
+   "channel": "ai",
+   "look": "dark",
+   "added": "2026-12-17",
+   "run": "49976533794",
+   "used_in": [
+    "49976533794"
+   ]
+  },
+  {
+   "id": "81bc9bfbd91c",
+   "kind": "image",
+   "path": "library/shared/image/81bc9bfbd91c.png",
+   "text": "Realistic editorial photo, vertical: an exhausted IT engineer at a cluttered desk covered in blank sticky notes, rubbing their eyes, laptop screen out of focus, late evening office light, shallow depth of field | for: Another says vendors' AI replies ping-ponged until two-day fixes took a week. | shows: Tired engineer rubbing eye at cluttered desk with sticky notes, evening office",
+   "channel": "ai",
+   "look": "dark",
+   "added": "2026-12-17",
+   "run": "49976533794",
+   "used_in": [
+    "49976533794"
+   ]
+  },
+  {
+   "id": "dd03faeb8e0b",
+   "kind": "image",
+   "path": "library/shared/image/dd03faeb8e0b.png",
+   "text": "Realistic editorial photograph of Researchers named it… workslop: AI work that looks good, says nothing., exactly as this real place or thing looks today, shown literally for the narrated line \"Researchers named it… workslop: AI work that looks good, says nothing.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for:  Researchers named it… workslop: AI work that looks good, says nothing. | shows: Generic office building in business park, two dista",
+   "channel": "ai",
+   "look": "dark",
+   "added": "2026-12-17",
+   "run": "49976533794",
+   "used_in": [
+    "49976533794"
+   ]
+  },
+  {
+   "id": "47bae1b3d9bd",
+   "kind": "image",
+   "path": "library/shared/image/47bae1b3d9bd.png",
+   "text": "Realistic editorial photo, vertical: an office worker slumped at a desk rewriting a long printed report by hand, wall clock blurred in the background, afternoon light fading, shallow depth of field, document text not legible | for:  Each one takes two hours to fix! | shows: Tired office worker hand-correcting a stack of printed reports at desk",
+   "channel": "ai",
+   "look": "dark",
+   "added": "2026-12-17",
+   "run": "49976533794",
+   "used_in": [
+    "49976533794"
+   ]
+  },
+  {
+   "id": "72b5e1ceca60",
+   "kind": "image",
+   "path": "library/shared/image/72b5e1ceca60.png",
+   "text": "Realistic editorial photograph of Because they're thinking… I don't want your Claude output., exactly as this real place or thing looks today, shown literally for the narrated line \"Because they're thinking… I don't want your Claude output.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for:  Because they're thinking… I don't want your Claude output. | shows: Generic modern glass office building, empty street, clear daylight",
+   "channel": "ai",
+   "look": "dark",
+   "added": "2026-12-17",
+   "run": "49976533794",
+   "used_in": [
+    "49976533794"
+   ]
   }
  ],
  "banned": [
