@@ -30,5 +30,5 @@ name = "SEND_EMAIL"
 [vars]
 # Email kill switch (decision 237): "1" = no email is drafted or sent (reminders wait, invoice emails kept as "halted",
 # email-in gets no reply). Changed only by erp-deploy.yml input "email" (halt / on), which commits this line.
-EMAIL_HALT = "1"
+EMAIL_HALT = "0"
 REMINDER_FROM = "reminders@desk.shortlist.ae"
