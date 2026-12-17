@@ -30,13 +30,15 @@ For each word give its spoken form:
   "M two", "360" -> "three sixty"), unit words as spoken ("km" -> "کلومیٹر").
 - names of places and people -> Urdu script as Pakistanis write them ("Islamabad" -> "اسلام آباد",
   "Rawalpindi" -> "راولپنڈی", "Fateh Jang" words separately), acronyms said letter by letter in Latin ("CDA" -> "C D A").
+- the same Roman spelling can be different Urdu words: spell each one by its meaning in that place ("ke" = "of" ->
+  "کے", "ke" = "that" -> "کہ"; "ki" -> "کی" or "کہ"; "se" -> "سے"; "yeh" -> "یہ").
 Never translate, never add or drop a word, never change the meaning. Return every word you were given."""
 
 SCHEMA = {
     "type": "object",
     "properties": {"words": {"type": "array", "items": {
-        "type": "object", "properties": {"roman": {"type": "string"}, "spoken": {"type": "string"}},
-        "required": ["roman", "spoken"]}}},
+        "type": "object", "properties": {"n": {"type": "integer"}, "roman": {"type": "string"}, "spoken": {"type": "string"}},
+        "required": ["n", "roman", "spoken"]}}},
     "required": ["words"],
 }
 
@@ -45,13 +47,16 @@ def _core(token: str) -> tuple[str, str, str]:
     return EDGE.match(token).groups()
 
 
-def ask_claude(words: list[str], context: str) -> dict[str, str]:
-    """{roman word: spoken form} for the given words, from one Claude call (no tools)."""
+def ask_claude(words: list[str], context: str) -> list[str]:
+    """The spoken form of each word, in order. Every occurrence is spelled in its own place in the sentence: the same
+    Roman word can be two Urdu words ("hai ke capital" -> کہ, "Haripur ke kuch" -> کے)."""
     from pipeline import claude_cli
     task = ("Sentence for context (do not return it):\n" + context +
-            "\n\nGive the spoken form of each of these words, in this order:\n" + "\n".join(words))
+            "\n\nGive the spoken form of each numbered word, as it is used in that place in the sentence. Return n, the "
+            "word and its spoken form for every line:\n" + "\n".join(f"{i}. {w}" for i, w in enumerate(words, 1)))
     out = claude_cli.run_agent("helper", task, SCHEMA, tools="", timeout=300, system=SYSTEM, max_turns=3)
-    return {w["roman"].strip(): w["spoken"].strip() for w in out.get("words", []) if w.get("roman") and w.get("spoken")}
+    by_n = {int(w["n"]): w["spoken"].strip() for w in out.get("words", []) if w.get("spoken")}
+    return [by_n.get(i, "") for i in range(1, len(words) + 1)]
 
 
 def convert(text: str, fixes: dict[str, str] | None = None, ask=None) -> tuple[str, list[str], list[int]]:
@@ -59,21 +64,16 @@ def convert(text: str, fixes: dict[str, str] | None = None, ask=None) -> tuple[s
     Voice tags ("[warm]") pass through unchanged. A word with no spelling stays in Latin letters (read as written)."""
     fixes = {k.lower(): v for k, v in (fixes or {}).items()}
     toks = text.split()
-    need, seen = [], set()
-    for t in toks:
-        core = _core(t)[1]
-        if TAG.match(t) or not core or core.lower() in fixes or core in seen:
-            continue
-        seen.add(core)
-        need.append(core)
-    found = (ask or ask_claude)(need, text) if need else {}
+    need = [i for i, t in enumerate(toks) if not TAG.match(t) and _core(t)[1] and _core(t)[1].lower() not in fixes]
+    got = (ask or ask_claude)([_core(toks[i])[1] for i in need], text) if need else []
+    found = {i: g for i, g in zip(need, got) if g}
     spoken, groups = [], []
-    for t in toks:
+    for i, t in enumerate(toks):
         if TAG.match(t):
             out = t
         else:
             lead, core, trail = _core(t)
-            say = fixes.get(core.lower()) or found.get(core) or core
+            say = fixes.get(core.lower()) or found.get(i) or core
             say = re.sub(r"\s+", " ", say).strip() or core
             out = f"{lead}{say}{trail}"
         spoken.append(out)

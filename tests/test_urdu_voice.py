@@ -10,7 +10,7 @@ SPELL = {"Islamabad": "اسلام آباد", "ka": "کا", "naya": "نیا", "Gr
 
 def fake_ask(words, context):
     fake_ask.asked = list(words)
-    return {w: SPELL[w] for w in words if w in SPELL}
+    return [SPELL.get(w, "") for w in words]
 
 
 def tw(texts):
@@ -68,3 +68,10 @@ def test_speak_sends_language_and_returns_roman_timings():
         UV.ask_claude = orig
     assert el.sent[1] == "ur" and sent == el.sent[0]
     assert [w.text for w in words] == ["Islamabad", "ka", "naya", "PLAN"]
+
+
+def test_same_roman_word_spelled_per_place():
+    def ask(words, context):
+        return ["ہے", "کہ", "capital", "راولپنڈی", "کے", "کچھ"]
+    text, _, _ = UV.convert("hai ke capital Rawalpindi ke kuch", ask=ask)
+    assert text == "ہے کہ capital راولپنڈی کے کچھ"
