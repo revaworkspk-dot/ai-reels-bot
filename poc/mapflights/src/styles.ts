@@ -3,13 +3,18 @@
 import type {StyleSpecification} from 'maplibre-gl';
 
 export type Brand = {name: string; bg: string; water: string; land: string; road: string; roadMajor: string; building: string;
-  boundary: string; label: string; labelHalo: string; accent: string; glow: string};
+  boundary: string; label: string; labelHalo: string; accent: string; glow: string; places?: string[]};
 
 export const AI: Brand = {name: 'ai', bg: '#020703', water: '#03140a', land: '#061a0c', road: '#0f3b1a', roadMajor: '#1f7a32',
   building: '#0b2a14', boundary: '#39ff14', label: '#b9ffb0', labelHalo: '#020703', accent: '#39ff14', glow: '#ccff00'};
 export const SHORTLIST: Brand = {name: 'shortlist', bg: '#0b1630', water: '#0a1a3a', land: '#0f1e3d', road: '#22304d',
   roadMajor: '#8a6a3a', building: '#1b2d55', boundary: '#b08d57', label: '#fbfaf7', labelHalo: '#0f1e3d',
   accent: '#b08d57', glow: '#d9be8c'};
+
+// Brick & Mortar Global: brick red on concrete charcoal (channels/brickandmortarglobal/look.json)
+export const BMG: Brand = {name: 'brickandmortarglobal', bg: '#141312', water: '#1d2a33', land: '#22201e', road: '#4d4844',
+  roadMajor: '#b8664a', building: '#2e2b28', boundary: '#E2552F', label: '#ffffff', labelHalo: '#141312',
+  accent: '#E2552F', glow: '#ff8a5c', places: ['country', 'city', 'suburb']};
 
 export const styleFor = (b: Brand): StyleSpecification => ({
   version: 8,
@@ -38,7 +43,7 @@ export const styleFor = (b: Brand): StyleSpecification => ({
     {id: 'boundary', type: 'line', source: 'omt', 'source-layer': 'boundary', filter: ['<=', ['get', 'admin_level'], 2],
       paint: {'line-color': b.boundary, 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.8, 8, 1.8], 'line-opacity': 0.8}},
     {id: 'places', type: 'symbol', source: 'omt', 'source-layer': 'place',
-      filter: ['in', ['get', 'class'], ['literal', ['country', 'city', 'town', 'suburb']]],
+      filter: ['in', ['get', 'class'], ['literal', b.places ?? ['country', 'city', 'town', 'suburb']]],
       layout: {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': ['Noto Sans Bold'],
         'text-size': ['interpolate', ['linear'], ['zoom'], 3, 22, 10, 30, 14, 34], 'text-transform': 'uppercase',
         'text-letter-spacing': 0.08},

@@ -1,7 +1,12 @@
 import React from 'react';
 import {Composition} from 'remotion';
 import {MapFlight, FlightProps} from './MapFlight';
-import {AI, SHORTLIST} from './styles';
+import {AI, BMG, SHORTLIST} from './styles';
+import bmg from './data/bmg.json';
+
+type LL = [number, number];
+const P = bmg.places as unknown as Record<string, LL>;
+const at = (k: string, label: string, t: number, below = false) => ({lng: P[k][0], lat: P[k][1], label, at: t, below});
 
 const W = 1080, H = 1920, FPS = 30;
 const C = (id: string, p: FlightProps, sec = 6) =>
@@ -22,5 +27,23 @@ export const Root: React.FC = () => (
       title: 'ABU DHABI FREE ZONES',
       pins: [{lng: 54.389, lat: 24.501, label: 'ADGM', at: 0.6}, {lng: 54.6158, lat: 24.4268, label: 'MASDAR CITY', at: 0.75},
         {lng: 54.65, lat: 24.81, label: 'KEZAD', at: 0.9}]}, 6)}
+    {/* Brick & Mortar Global (owner, 17 Dec): the Greater Islamabad reel's map shots. OSM data in data/bmg.json. */}
+    {/* 4. Pakistan -> Islamabad: today's 906 km² boundary draws itself, then the areas named in the proposal */}
+    {C('BmgIslamabadOutline', {brand: BMG, from: {lng: 70.5, lat: 30.2, zoom: 4.6}, to: {lng: 73.02, lat: 33.76, zoom: 9.2},
+      title: 'GREATER ISLAMABAD?', subtitle: 'Proposal · parts of these areas',
+      outline: {coords: bmg.ict_outline as LL[], draw: [0.45, 0.72], fill: [0.68, 0.8]},
+      badges: [{text: '906 km²  →  3,600 km²?', at: 0.8}],
+      pins: [at('rawalpindi', 'RAWALPINDI', 0.92, true), at('fateh_jang', 'FATEH JANG', 0.97, true), at('murree', 'MURREE', 1.02), at('haripur', 'HARIPUR', 1.07)]}, 8)}
+    {/* 5. Zero Point -> airport by road, then Mumtaz City */}
+    {C('BmgAirportCorridor', {brand: BMG, from: {lng: 73.0654, lat: 33.6943, zoom: 13, pitch: 45, bearing: -20}, to: {lng: 72.95, lat: 33.62, zoom: 10.9},
+      title: 'ISLAMABAD → AIRPORT',
+      path: {coords: bmg.zero_to_airport as LL[], draw: [0.12, 0.72]},
+      badges: [{text: `${bmg.zero_to_airport_km} km · ~${bmg.zero_to_airport_min} min`, at: 0.74}],
+      pins: [at('zero_point', 'ZERO POINT', 0.02), at('airport', 'ISLAMABAD AIRPORT', 0.93, true), at('mumtaz_city', 'MUMTAZ CITY', 1.0)]}, 7)}
+    {/* 6. Rawalpindi Ring Road draws from Thalian (M-2, next to the airport) to Banth (N-5) */}
+    {C('BmgRingRoad', {brand: BMG, from: {lng: 72.84, lat: 33.56, zoom: 12.5, pitch: 40, bearing: 15}, to: {lng: 73.0, lat: 33.5, zoom: 10.2},
+      title: 'RAWALPINDI RING ROAD',
+      reveal: {segments: bmg.ring_road as [number, number, number][][], draw: [0.3, 0.8]},
+      pins: [at('mumtaz_city', 'MUMTAZ CITY', 0.25), at('thalian', 'THALIAN (M-2)', 1.0, true)]}, 7)}
   </>
 );

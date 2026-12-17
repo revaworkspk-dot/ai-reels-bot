@@ -9,9 +9,19 @@ import {interpolateZoom} from 'd3-interpolate';
 import {Brand, styleFor} from './styles';
 
 export type Cam = {lng: number; lat: number; zoom: number; pitch?: number; bearing?: number};
-export type Pin = {lng: number; lat: number; label: string; at?: number}; // at = 0..1 of the flight when it pops in
+export type Pin = {lng: number; lat: number; label: string; at?: number; below?: boolean}; // at = 0..1 of the flight when it pops in; below = label hangs under the point
+type LL = [number, number];
+// Shapes drawn over the flight; draw/fill windows are fractions (0..1) of the whole clip.
+export type Outline = {coords: LL[]; draw: [number, number]; fill?: [number, number]};   // an area boundary that draws itself, then fills
+export type Path = {coords: LL[]; draw: [number, number]};                                // a real road route that draws from A to B
+export type Reveal = {segments: [number, number, number][][]; draw: [number, number]};   // many road pieces, each point with its 0..1 order
+export type Badge = {text: string; at: number; y?: number};                               // a stat card that pops in (at = 0..1 of the clip)
 export type FlightProps = {brand: Brand; from: Cam; to: Cam; pins?: Pin[]; route?: {a: [number, number]; b: [number, number]};
-  globe?: boolean; title?: string};
+  globe?: boolean; title?: string; subtitle?: string; outline?: Outline; path?: Path; reveal?: Reveal; badges?: Badge[]};
+
+const win = (f: number, n: number, w: [number, number]) =>
+  interpolate(f, [w[0] * n, w[1] * n], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.quad)});
+const line = (coordinates: LL[]) => ({type: 'Feature' as const, properties: {}, geometry: {type: 'LineString' as const, coordinates}});
 
 // Web-mercator helpers so the camera follows a smooth zoom-out-pan-zoom-in arc (van Wijk & Nuij, d3.interpolateZoom).
 const merc = (lng: number, lat: number) => [(lng + 180) / 360,
@@ -31,7 +41,7 @@ const greatCircle = (a: [number, number], b: [number, number], n = 128): [number
   });
 };
 
-export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], route, globe, title}) => {
+export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], route, globe, title, subtitle, outline, path, reveal, badges = []}) => {
   const f = useCurrentFrame();
   const {fps, durationInFrames, width, height} = useVideoConfig();
   const ref = useRef<HTMLDivElement>(null);
@@ -55,6 +65,22 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
         m.addLayer({id: 'route-glow', type: 'line', source: 'route', paint: {'line-color': brand.glow, 'line-width': 16, 'line-blur': 10, 'line-opacity': 0.55}});
         m.addLayer({id: 'route', type: 'line', source: 'route', layout: {'line-cap': 'round'}, paint: {'line-color': brand.accent, 'line-width': 5}});
       }
+      const glowLine = (id: string) => {
+        m.addSource(id, {type: 'geojson', data: line([])});
+        m.addLayer({id: `${id}-glow`, type: 'line', source: id, paint: {'line-color': brand.glow, 'line-width': 18, 'line-blur': 12, 'line-opacity': 0.5}});
+        m.addLayer({id, type: 'line', source: id, layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': brand.accent, 'line-width': 6}});
+      };
+      if (outline) {
+        m.addSource('area', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'Polygon', coordinates: [outline.coords]}}});
+        m.addLayer({id: 'area-fill', type: 'fill', source: 'area', paint: {'fill-color': brand.accent, 'fill-opacity': 0}});
+        glowLine('outline');
+      }
+      if (path) glowLine('path');
+      if (reveal) {
+        m.addSource('reveal', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+        m.addLayer({id: 'reveal-glow', type: 'line', source: 'reveal', paint: {'line-color': brand.glow, 'line-width': 18, 'line-blur': 12, 'line-opacity': 0.5}});
+        m.addLayer({id: 'reveal', type: 'line', source: 'reveal', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': brand.accent, 'line-width': 6}});
+      }
       setMap(m);
       m.once('idle', () => continueRender(loadHandle));
     });
@@ -76,6 +102,25 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
       const k = Math.max(2, Math.round(pts.length * interpolate(t, [0.25, 0.95], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})));
       (map.getSource('route') as maplibregl.GeoJSONSource).setData({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: pts.slice(0, k)}});
     }
+    const n = durationInFrames;
+    if (outline) {
+      const k = Math.round(outline.coords.length * win(f, n, outline.draw));
+      (map.getSource('outline') as maplibregl.GeoJSONSource).setData(line(outline.coords.slice(0, Math.max(k, 2))));
+      map.setPaintProperty('outline', 'line-opacity', k < 2 ? 0 : 1);
+      map.setPaintProperty('outline-glow', 'line-opacity', k < 2 ? 0 : 0.5);
+      map.setPaintProperty('area-fill', 'fill-opacity', outline.fill ? 0.22 * win(f, n, outline.fill) : 0);
+    }
+    if (path) {
+      const k = Math.round(path.coords.length * win(f, n, path.draw));
+      (map.getSource('path') as maplibregl.GeoJSONSource).setData(line(path.coords.slice(0, Math.max(k, 2))));
+      map.setPaintProperty('path', 'line-opacity', k < 2 ? 0 : 1);
+    }
+    if (reveal) {
+      const p = win(f, n, reveal.draw);
+      const features = reveal.segments.map((sg) => line(sg.filter((pt) => pt[2] <= p).map((pt) => [pt[0], pt[1]] as LL)))
+        .filter((ft) => ft.geometry.coordinates.length >= 2);
+      (map.getSource('reveal') as maplibregl.GeoJSONSource).setData({type: 'FeatureCollection', features});
+    }
     let done = false;
     const finish = () => { if (!done) { done = true; force((n) => n + 1); continueRender(h); } };
     map.once('idle', finish);
@@ -96,8 +141,8 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
         const s = spring({frame: f - appear, fps, config: {damping: 9, stiffness: 220}});
         const {x, y} = proj(p.lng, p.lat);
         return (
-          <div key={i} style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -100%) scale(${s})`, opacity: s,
-            display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+          <div key={i} style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, ${p.below ? '-13px' : '-100%'}) scale(${s})`, opacity: s,
+            display: 'flex', flexDirection: p.below ? 'column-reverse' : 'column', alignItems: 'center'}}>
             <div style={{fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, fontSize: 34, letterSpacing: 2, color: brand.bg,
               background: brand.accent, padding: '8px 18px', borderRadius: 10, boxShadow: `0 0 30px ${brand.glow}`, whiteSpace: 'nowrap'}}>{p.label}</div>
             <div style={{width: 4, height: 46, background: brand.accent}} />
@@ -105,6 +150,16 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
           </div>
         );
       })}
+      {badges.map((b, i) => {
+        const s = spring({frame: f - b.at * durationInFrames, fps, config: {damping: 12, stiffness: 180}});
+        return <div key={`b${i}`} style={{position: 'absolute', left: 0, right: 0, top: b.y ?? 1480, display: 'flex', justifyContent: 'center',
+          opacity: s, transform: `scale(${0.6 + 0.4 * s})`}}>
+          <div style={{fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, fontSize: 60, color: '#fff', background: brand.bg + 'e6',
+            border: `4px solid ${brand.accent}`, borderRadius: 18, padding: '18px 36px', boxShadow: `0 0 40px ${brand.glow}55`}}>{b.text}</div>
+        </div>;
+      })}
+      {subtitle ? <div style={{position: 'absolute', top: 210, left: 60, right: 60, textAlign: 'center', fontFamily: 'Inter, Arial, sans-serif',
+        fontWeight: 700, fontSize: 38, color: brand.label, opacity: 0.9, textShadow: '0 3px 0 #000'}}>{subtitle}</div> : null}
       {title ? <div style={{position: 'absolute', top: 120, left: 0, right: 0, textAlign: 'center', fontFamily: 'Inter, Arial, sans-serif',
         fontWeight: 900, fontSize: 64, color: brand.label, textShadow: `0 4px 0 #000, 0 0 30px ${brand.glow}`}}>{title}</div> : null}
       <div style={{position: 'absolute', bottom: 40, right: 40, fontFamily: 'Inter, Arial, sans-serif', fontSize: 22, color: '#ffffffaa'}}>

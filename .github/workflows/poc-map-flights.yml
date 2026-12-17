@@ -3,6 +3,10 @@ name: PoC map flights
 # Proof of concept only (docs/MAP_FLIGHTS.md). Renders 3 OpenStreetMap map flights and posts them to Discord.
 on:
   workflow_dispatch:
+    inputs:
+      set:
+        description: 'Which flights: bmg (Brick & Mortar Global, posted to #brickandmortarglobal) or dubai (the first 3, posted to #reels)'
+        default: bmg
 
 jobs:
   render:
@@ -21,9 +25,10 @@ jobs:
       - name: Render 3 flights (software WebGL, timed)
         run: |
           mkdir -p out; : > times.txt
-          for c in GlobeToMarina DubaiSingapore AbuDhabiZones; do
+          if [ "${{ inputs.set }}" = "dubai" ]; then list="GlobeToMarina DubaiSingapore AbuDhabiZones"; else list="BmgIslamabadOutline BmgAirportCorridor BmgRingRoad"; fi
+          for c in $list; do
             s=$(date +%s)
-            npx remotion render src/index.ts $c out/$c.mp4 --gl=swangle --concurrency=1 --timeout=90000 --log=error \
+            npx remotion render src/index.ts $c out/$c.mp4 --gl=swangle --concurrency=$(nproc) --timeout=90000 --log=error \
               && echo "$c $(( $(date +%s) - s ))s" >> times.txt || echo "$c FAILED after $(( $(date +%s) - s ))s" >> times.txt
           done
           cat times.txt
@@ -43,6 +48,7 @@ jobs:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
           RUN: ${{ github.run_id }}
+          SET: ${{ inputs.set }}
         run: |
           pip install -q requests
           python - <<'PY'
@@ -52,11 +58,18 @@ jobs:
           names = {"GlobeToMarina": "1️⃣ Globe → UAE → Dubai Marina (AI neon look)",
                    "DubaiSingapore": "2️⃣ Dubai → Singapore route (Shortlist navy/gold)",
                    "AbuDhabiZones": "3️⃣ Abu Dhabi zoom-out + free-zone pins (Shortlist)"}
+          channel = os.environ["DISCORD_CHANNEL_ID"]
+          if os.environ.get("SET", "bmg") != "dubai":
+              import json
+              names = {"BmgIslamabadOutline": "1️⃣ Pakistan → Islamabad: today's boundary draws itself, then the areas in the Greater Islamabad proposal",
+                       "BmgAirportCorridor": "2️⃣ Zero Point → airport by road, then Mumtaz City",
+                       "BmgRingRoad": "3️⃣ Rawalpindi Ring Road draws from Thalian (next to the airport)"}
+              channel = json.load(open("channels/brickandmortarglobal/profile.json"))["discord_channel_id"]
           lines = [f"{v}\n{base}/{k}.mp4" for k, v in names.items() if pathlib.Path(f"poc/mapflights/out/{k}.mp4").exists()]
           msg = ("🗺️ **Map flights - proof of concept** (OpenStreetMap, no paid keys)\n"
                  "Judge: smooth? no blank/popping tiles? sharp labels? on-brand?\n\n" + "\n\n".join(lines) +
-                 f"\n\n⏱️ Render times (2-core runner):\n```\n{times}\n```\nReply in chat with approve / changes / drop.")
-          r = requests.post(f"https://discord.com/api/v10/channels/{os.environ['DISCORD_CHANNEL_ID']}/messages",
+                 f"\n\n⏱️ Render times:\n```\n{times}\n```\nReply in chat with approve / changes / drop.")
+          r = requests.post(f"https://discord.com/api/v10/channels/{channel}/messages",
                             headers={"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"},
                             json={"content": msg[:2000], "allowed_mentions": {"parse": []}}, timeout=20)
           print("discord", r.status_code)
