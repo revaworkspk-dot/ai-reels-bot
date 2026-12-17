@@ -154,6 +154,8 @@ if _P["look"].get("cover_style") == "photo":  # bright real photo behind the cov
         "Building', 'Abu Dhabi Global Market Square', 'Dubai Marina daytime'. Shown bright behind the cover words. A story from "
         "history: a real place or museum piece of that time (ruins, a coin, a banknote), never a modern city.")}
 SCRIPT["properties"].update(_P.get("script_fields") or {})  # channel-only fields (e.g. Shortlist's end-slate hook)
+if _P.get("script_required"):  # channel-only required fields (LooseGravel360's hook options, outro, poll, part - decision 239)
+    SCRIPT["required"] = SCRIPT["required"] + [k for k in _P["script_required"] if k not in SCRIPT["required"]]
 
 CRITIC = {
     "type": "object",

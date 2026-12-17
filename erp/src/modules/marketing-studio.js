@@ -222,6 +222,9 @@ export function plan(kit, card, action, args, channel) {
     case "edit": { want(["script"]); const narration = String(args.narration || "").replace(/\s+/g, " ").trim().slice(0, 4000);
       if (narration.length < 20) kit.fail(400, "That script is empty");
       return { ...mk({ mode: "script", script_url: media("script.json"), edits: JSON.stringify({ narration }) }), label: "Exact words: new script card", close: true }; }
+    case "hook": { want(["script"]); const n = Number(args.i); // decision 239: another of the card's hook options becomes the spoken opening (no credits)
+      if (!Number.isInteger(n) || n < 1 || n > Math.min(4, (d.hook_options || []).length - 1)) kit.fail(400, "Pick one of this script's hook options");
+      return { ...mk({ mode: "script", script_url: media("script.json"), edits: JSON.stringify({ hook: n }) }), label: `Hook ${n + 1}: new script card`, close: true }; }
     case "voice-ok": { want(["voice"]); const run = args.prev && /^\d{1,20}$/.test(String(d.prev || "")) ? String(d.prev) : rid, base = sameBase(card.base, run);
       return { ...mk({ mode: "full", script_url: `${base}/script.json`, voice_run: run, ...(d.storyboard ? { board: "make" } : {}) }),
         label: run === rid ? "Voice approved: pictures" : "Previous take chosen: pictures", note: "Makes the pictures (AI pictures use image credits).", close: true }; }

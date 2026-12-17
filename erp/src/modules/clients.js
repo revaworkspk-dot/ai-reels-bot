@@ -3,7 +3,7 @@
 // client uses to send documents. Dropped documents (licence, passport, visa, Emirates ID, tenancy, MOA) file themselves here.
 import { makeKit, houseUser } from "../core.js"; // used only inside onDeal, so the hand-over proposal is filed by the Desk, not by whoever closed the sale
 
-const FIRM = { shortlist: "Shortlist", atc: "Africa Trade Connect" };
+const FIRM = { shortlist: "Shortlist", atc: "Africa Trade Connect", loosegravel360: "LooseGravel360" };
 const STATUSES = ["prospect", "onboarding", "active", "dormant", "closed"];
 const LIVE = ["onboarding", "active"];
 const ROLES = ["shareholder", "manager", "director", "signatory", "employee", "dependant", "individual", "other"];

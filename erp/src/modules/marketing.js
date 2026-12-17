@@ -17,6 +17,9 @@ const DEFAULTS = {
     voice: "Calm, precise and practical. Plain English, short sentences. One useful fact per post. No hype, no guarantees, no legal or tax promises." },
   atc: { pillars: ["Trade corridors", "How an introduction works", "Market notes", "From the desk"], reel_channel: "",
     voice: "We are an introducer: we connect verified trade counterparties and step back. Factual and modest. Never name a partner, never use a founder's name or photo." },
+  // decision 239: LooseGravel360 (northern Pakistan travel reels), reels only for now: Studio cards from the bot channel "loosegravel360"
+  loosegravel360: { pillars: ["News", "History", "Roads and weather", "Mountaineering", "Legends", "People"], reel_channel: "loosegravel360", posts_per_week: 0,
+    voice: "A well-travelled friend from the north, in casual Roman Urdu with English words. Real places and facts, one thing learnt per reel. Neutral on Gilgit-Baltistan and Kashmir status. No bait." },
 };
 // Words that must never appear in anything ATC shows the public. Owners can add more per entity (setting marketing.banned_words).
 const BANNED = { atc: ["financ\\w*", "loans?", "lend\\w*", "capital", "credit facilit\\w*"] };
@@ -30,7 +33,7 @@ const marks = (a) => a.map(() => "?").join(",") || "''";
 
 function conf(kit, entity) {
   const d = DEFAULTS[entity], get = (k, f) => kit.setting(entity, `marketing.${k}`, f);
-  return { entity, pillars: list(get("pillars", d.pillars)), voice: String(get("voice", d.voice) || ""), posts_per_week: Math.max(0, Math.min(30, +get("posts_per_week", 5) || 0)),
+  return { entity, pillars: list(get("pillars", d.pillars)), voice: String(get("voice", d.voice) || ""), posts_per_week: Math.max(0, Math.min(30, +get("posts_per_week", d.posts_per_week ?? 5) || 0)),
     reel_channel: String(get("reel_channel", d.reel_channel) || ""), banned_words: list(get("banned_words", [])), fixed_rules: (BANNED[entity] || []).length ? ["financing", "loans", "lending", "capital"] : [], ...adsConf(kit, entity) };
 }
 /** The wording check: returns warnings for anything outward (hook, caption, hashtags, script). Empty list = clean. */
@@ -83,7 +86,8 @@ const decide = (kit, proposal, run) => kit.can("owner", "manager") ? { done: run
 
 // ---------- AI ----------
 const FIRM = { shortlist: "Shortlist, a business-setup firm in Dubai (company formation, visas, structuring, compliance). Website: shortlist.ae.",
-  atc: "Africa Trade Connect (ATC), a desk that introduces verified trade counterparties to each other. It is an introducer only. Website: atc.shortlist.ae." };
+  atc: "Africa Trade Connect (ATC), a desk that introduces verified trade counterparties to each other. It is an introducer only. Website: atc.shortlist.ae.",
+  loosegravel360: "LooseGravel360, a motorcycle and 360-camera travel channel about Pakistan's northern areas (Gilgit-Baltistan, Chitral, Swat, Kaghan-Naran, upper KP, AJK). Handle @loosegravel360." };
 function brief(kit, entity) {
   const c = conf(kit, entity);
   return `You write social media content for ${FIRM[entity]}\nBrand voice: ${c.voice}\nContent pillars: ${c.pillars.join("; ")}.\n` +

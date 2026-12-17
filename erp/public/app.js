@@ -134,7 +134,7 @@ function shell() {
   if (state.me.test) document.getElementById("page").prepend(setAttr($("ui5-message-strip", { className: "testbar", textContent: "Test mode: anyone with the test link can see and change this. Sample records only, no real client details." }), { design: "Critical", "hide-close-button": true }));
   const pick = document.getElementById("entity");
   if (state.me.entities.length > 1) {
-    pick.append(...[["", "Both entities"], ...state.me.entities.map((e) => [e, ENTITY[e]])].map(([v, t]) => setAttr($("ui5-option", { textContent: t }), { value: v, selected: v === state.entity })));
+    pick.append(...[["", state.me.entities.length > 2 ? "All entities" : "Both entities"], ...state.me.entities.map((e) => [e, ENTITY[e]])].map(([v, t]) => setAttr($("ui5-option", { textContent: t }), { value: v, selected: v === state.entity })));
     pick.addEventListener("change", (e) => { state.entity = localStorage.deskEntity = e.detail.selectedOption.value; show(); });
   } else { pick.remove(); state.entity = ""; }
   document.getElementById("menu").onclick = () => { if (narrow()) { document.body.classList.toggle("open"); nav.collapsed = false; } else nav.collapsed = !nav.collapsed; };

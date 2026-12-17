@@ -1,6 +1,7 @@
 # ERP core ("Desk") - phases 0 and 1
 
 One system for both entities (Shortlist Consultancy and Africa Trade Connect) and every department. Plan: `docs/erp-plan.md`.
+A third entity, **LooseGravel360**, uses Marketing > Studio only (its reels bot channel; decision 239).
 **This repo is public: no people, clients, leads, partner names, addresses or keys in code, tests, commits or run logs.**
 
 ## What phase 0 contains
@@ -23,7 +24,7 @@ import of existing records.
 ## Rules built in
 - **Locked by default.** Without the sign-in settings every API call answers "Locked". There is no open mode.
 - **Named people only.** A signed-in email must be on the Team list. The first owners come from the `OWNER_EMAILS` secret.
-- **Roles**: owner, manager, staff, readonly, agent. Each person works on one or both entities and never sees the other's records.
+- **Roles**: owner, manager, staff, readonly, agent. Each person works on one or more entities (Admin > Team > Works on) and never sees the others' records; the built-in agents cover every entity.
 - **Agents propose, people approve.** An agent key can read and can file a proposal; it cannot change anything. An owner or
   manager approves or rejects; nobody decides their own proposal. Approved record-creating proposals run at once;
   anything else (for example a drafted message) is approved for a person to carry out - the system sends nothing.

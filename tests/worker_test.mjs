@@ -77,6 +77,11 @@ assert.deepEqual(dispatched(r)[0].inputs, { mode: "script", scout_url: "https://
 // --- second channel: routed by Discord channel id, namespaced storage, own slots
 r = await send(btn("approve|888", "999"));
 assert.deepEqual(dispatched(r)[0].inputs, { mode: "voice", script_url: "https://m/reels/demo/888/script.json", channel: "demo" });
+r = await send(btn("hookp|888|2", "999"));  // 🪝 Use hook 3 (decision 239): an exact edit, no credits
+assert.deepEqual(dispatched(r)[0].inputs, { mode: "script", script_url: "https://m/reels/demo/888/script.json", edits: '{"hook":2}', channel: "demo" });
+assert.match(r.json.data.content, /picked hook 3/);
+r = await send(btn("hookp|888|9", "999"));
+assert.equal(dispatched(r).length, 0, "a hook number that cannot exist starts nothing");
 r = await send(cmd("topics", [], "999"));
 assert.ok(r.calls[0].url.startsWith("https://m/state/demo/topics.json?"));
 r = await send(btn("publish|888|lunch", "999"));

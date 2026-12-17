@@ -130,6 +130,31 @@ test("the hook ignores channels no entity uses, foreign media addresses, repeats
   assert.throws(() => call(ana, "GET", `marketing-studio/${id}`), /not in the studio/);
 });
 
+test("LooseGravel360 (decision 239): its cards land on the third entity, seen only by people who work on it", () => {
+  const { owner, call, hook, outbox, sql } = setup(), LG = "https://media.reva-works.com/reels/loosegravel360/";
+  const out = hook({ channel: "loosegravel360", run_id: "500", inputs: { mode: "script", topic: "Karakoram Highway closure" },
+    events: [{ stage: "script", run_id: "500", base: LG + "500", title: "KKH band", narration: "Karakoram Highway aaj band hai.", hook_options: ["Karakoram Highway aaj band hai", "Attabad ke paas landslide, KKH band", "Hunza se China ka raasta band"] }] });
+  assert.equal(out.taken, 1); assert.equal(out.entity, "loosegravel360");
+  assert.equal(call(owner, "GET", "marketing-studio").reels.length, 0); // the owner was made before the entity existed: shortlist + atc only
+  call(owner, "PATCH", `users/${owner.id}`, { entities: ["shortlist", "atc", "loosegravel360"] });
+  const lg = sql.all("SELECT * FROM users WHERE id = ?", owner.id)[0];
+  assert.deepEqual(call(lg, "GET", "me").entities, ["shortlist", "atc", "loosegravel360"]);
+  const s = call(lg, "GET", "marketing-studio");
+  assert.equal(s.reels.length, 1); assert.equal(s.reels[0].entity, "loosegravel360");
+  const card = call(lg, "GET", `marketing-studio/${s.reels[0].id}`).cards.at(-1);
+  assert.equal(card.data.hook_options.length, 3);
+  call(lg, "POST", "marketing-studio", { card_id: card.id, action: "hook", args: { i: 2 } }); // another hook, word for word, no credits
+  assert.deepEqual(outbox().inputs, { mode: "script", script_url: LG + "500/script.json", edits: '{"hook":2}', channel: "loosegravel360" });
+  hook({ channel: "loosegravel360", run_id: "501", inputs: { mode: "script", script_url: LG + "500/script.json" },
+    events: [{ stage: "script", run_id: "501", base: LG + "501", title: "KKH band", hook: "Hunza se China ka raasta band", hook_options: ["Hunza se China ka raasta band", "Karakoram Highway aaj band hai"] }] });
+  const card2 = call(lg, "GET", `marketing-studio/${s.reels[0].id}`).cards.at(-1);
+  assert.throws(() => call(lg, "POST", "marketing-studio", { card_id: card2.id, action: "hook", args: { i: 3 } }), /hook options/);
+  assert.throws(() => call(lg, "POST", "marketing-studio", { card_id: card2.id, action: "hook", args: { i: 0 } }), /hook options/);
+  call(lg, "POST", "marketing-studio", { card_id: card2.id, action: "approve" });
+  assert.deepEqual(outbox().inputs, { mode: "voice", script_url: LG + "501/script.json", channel: "loosegravel360" });
+  assert.equal(call(lg, "GET", "marketing-settings").settings.find((c) => c.entity === "loosegravel360").posts_per_week, 0); // reels only: no weekly post target
+});
+
 test("GitHub identity tokens: only GitHub's signature, for this host and this repository, unexpired", async () => {
   const { publicKey, privateKey } = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const jwk = { ...(await crypto.subtle.exportKey("jwk", publicKey)), kid: "k1" };

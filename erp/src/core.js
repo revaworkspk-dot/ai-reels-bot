@@ -6,7 +6,7 @@
 import { createHash, randomBytes, createCipheriv, createDecipheriv } from "node:crypto";
 import { MODULES } from "./modules/index.js";
 
-export const ENTITIES = ["shortlist", "atc"];
+export const ENTITIES = ["shortlist", "atc", "loosegravel360"]; // loosegravel360: the LooseGravel360 reels channel, Studio only (decision 239)
 export const ROLES = ["owner", "manager", "staff", "readonly", "agent"];
 /** Areas a person can be given. Everything else ("core": contacts, tasks, expiries, inbox) is open to everyone signed in. */
 export const AREAS = ["sales", "clients", "marketing", "accounts", "books", "hr", "vault"]; // books = Client books (owners' decision 124), apart from the firm's Accounts
@@ -183,7 +183,8 @@ for (const mod of MODULES) {
 export const REGISTRY = { RESOURCES, ROUTES, EXEC, AGENTS, AI, INTAKE, PUBLIC, HOOKS, CONNECTORS, MODULES, LINKS };
 
 // ---------- people ----------
-const entitiesOf = (user) => user.entities.split(",").filter((e) => ENTITIES.includes(e));
+// The built-in agents (the reels hook, Desk AI...) cover every entity, including entities added after they were created (decision 239).
+const entitiesOf = (user) => (user.agent_key ? [...ENTITIES] : user.entities.split(",")).filter((e) => ENTITIES.includes(e));
 // Owners and the built-in agents (Desk AI...) cover every area, including areas added after they were created.
 const areasOf = (user) => user.role === "owner" || user.agent_key ? [...AREAS] : (user.areas != null ? user.areas.split(",") : DEFAULT_AREAS).filter((a) => AREAS.includes(a));
 /** A WhatsApp number in the form Meta sends it: country code and number, digits only ("+971 50 123 4567" -> "971501234567"). Local numbers (starting 0) are refused. */
@@ -259,7 +260,7 @@ export function makeKit(sql, user, opts = {}) {
     need: (area) => areas.includes(area) || fail(403, "You do not work in that area"),
     can: (...roles) => roles.includes(user.role),
     canWrite: (roles = WRITE_ROLES) => system || roles.includes(user.role) || fail(403, "Your role cannot change this"),
-    entityOf: (value) => { const e = value || mine[0]; if (!ENTITIES.includes(e)) fail(400, "Entity must be shortlist or atc"); if (!mine.includes(e)) fail(403, "You do not work on that entity"); return e; },
+    entityOf: (value) => { const e = value || mine[0]; if (!ENTITIES.includes(e)) fail(400, `Entity must be one of: ${ENTITIES.join(", ")}`); if (!mine.includes(e)) fail(403, "You do not work on that entity"); return e; },
     atomic: (fn) => (sql.atomic ? sql.atomic(fn) : fn()),
     log: (action, resource, id, entity, before, after, area) => rawEvent(sql, user, action, resource, id, entity, area ?? RESOURCES[resource]?.area ?? "core", ...redacted(RESOURCES[resource]?.redact, before, after)),
     userName: (id) => (id && sql.all("SELECT name FROM users WHERE id = ?", id)[0]?.name) || null,

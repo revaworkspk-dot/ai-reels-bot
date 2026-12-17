@@ -1,7 +1,7 @@
 # LooseGravel360 - gap list and build plan (17 Dec 2026)
 
 Owner's brief (the spec): `docs/channels/loosegravel360-brief.md`. Channel id: `loosegravel360`.
-Status: **plan only, waiting for the owner's go.** No code written yet.
+Status: **phase 1 built 17 Dec (decision 239)**, channel drafted (`enabled: false`) until the Discord channel id arrives. Status page: `docs/channels/loosegravel360.md`.
 
 ## Gap list (per stage)
 

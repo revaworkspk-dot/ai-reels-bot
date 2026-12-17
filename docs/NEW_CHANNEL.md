@@ -25,6 +25,8 @@ and out of the Discord Worker (it can still be run by hand with the workflow inp
    | `look.json` | `theme` colours, `cutout_styles` per pillar, `caption_styles`, `image_style` / `image_style_dark`, `cover_textures`, `follow_line`; optional in `theme`: `displayFont` / `bodyFont` (bundled: Anton, Montserrat, Cormorant Garamond, Inter), `displayScale` / `coverScale`, `background` (`grid` or `soft`), `grain`, `scanlines`, `coverBg`; optional `transitions` / `twist_transition` |
    If the engine prompts don't fit the niche at all, add `channels/<id>/prompts/scout.md` / `writer.md` / `critic.md`
    - they replace the engine prompt for that channel only.
+   A different script format (hook options, word caps, a spoken poll, parts): profile `script_fields` + `script_required`
+   + `script_rules` (checked in `script_engine.format_problems`); `channels/loosegravel360/` is the worked example (decision 239).
 3. **Discord**: create a channel in the server (e.g. `#shortlist`), make sure the bot can post there, copy its
    channel ID (Developer Mode → right-click → Copy Channel ID) into `profile.json` → `discord_channel_id`.
    The ID is not a secret. Commands and buttons act on the channel they are used in.

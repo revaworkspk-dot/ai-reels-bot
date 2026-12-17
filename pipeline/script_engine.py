@@ -138,10 +138,13 @@ def apply_edits(script: dict, spec: dict) -> tuple[dict, list[str]]:
     """The owner's exact wording, applied in code - no agent rewrites anything.
       {"replace": [["old text", "new text"], ...]}  each old text must appear exactly once in the narration
       {"narration": "full new narration, [tags] included"}  replaces the whole voiceover
+      {"hook": 2}  channels with hook options (decision 239): option 2 (0-based) becomes the spoken hook (beat 0)
     Beats are patched in place when every change sits inside one beat; otherwise the critic re-splits the beats
     around the locked narration (replan). Returns (script, notes)."""
     import copy
     out, notes = copy.deepcopy(script), []
+    if spec.get("hook") is not None and not isinstance(spec["hook"], bool):
+        return pick_hook(out, int(spec["hook"]))
     if spec.get("narration"):
         out["narration"] = spec["narration"].strip()
         notes.append("whole narration replaced word for word")
@@ -168,7 +171,30 @@ def apply_edits(script: dict, spec: dict) -> tuple[dict, list[str]]:
         if spoken_words(" ".join(b["text"] for b in out["beats"])) != spoken_words(locked):
             raise ValueError("could not fit the new narration into beats without changing words")
         notes.append("beats re-split around the new wording (words locked)")
+    if out.get("hook_options") is not None:  # keep the channel's hook fields true to what is now spoken
+        said = " ".join(spoken_words(out["beats"][0]["text"]))
+        if _norm(said.split()) != _norm(spoken_words(out.get("hook") or "")):
+            out["hook"] = said
+            out["hook_options"] = ([said] + [o for o in out["hook_options"] if _norm(o.split()) != _norm(said.split())])[:5]
     return out, notes
+
+
+def pick_hook(script: dict, i: int) -> tuple[dict, list[str]]:
+    """The owner picked hook option i on the card: it becomes beat 0 and the start of the narration, word for word.
+    Nothing else is rewritten (no agent call). Returns (script, notes)."""
+    opts = script.get("hook_options") or []
+    if not 0 <= i < len(opts):
+        raise ValueError(f"there is no hook option {i + 1} (this script has {len(opts)})")
+    b0 = script["beats"][0]["text"]
+    if not script["narration"].startswith(b0):
+        raise ValueError("the narration does not start with the first beat - cannot swap the hook safely")
+    tags = re.match(r"^((?:\[[^\]]+\]\s*)*)", b0).group(1)
+    new0 = tags + opts[i].strip()
+    script["beats"][0]["text"] = new0
+    script["narration"] = new0 + script["narration"][len(b0):]
+    script["hook"] = opts[i].strip()
+    script["hook_options"] = [opts[i]] + [o for j, o in enumerate(opts) if j != i]
+    return script, [f"hook option {i + 1} chosen: '{opts[i][:80]}'"]
 
 
 def spoken_words(text: str) -> list[str]:
@@ -204,13 +230,16 @@ def validate(script: dict) -> list[str]:
     if spoken_words(joined) != spoken_words(script["narration"]):
         problems.append("beats do not join to the narration")
     n = len(spoken_words(script["narration"]))
-    if not 70 <= n <= 105:
+    rules = PROFILE.get("script_rules") or {}  # channel-only script format (LooseGravel360, decision 239); {} = engine checks
+    if rules:
+        problems += format_problems(script, rules)
+    elif not 70 <= n <= 105:
         problems.append(f"narration has {n} spoken words (target 80-100, max 105) - cut it down")
     REAL = {"screenshot", "website", "logo", "logo_vs", "person", "versus", "photo", "broll", "collage", "stat"}
     real = sum(b["shot"] in REAL for b in script["beats"])
     if real * 2 < len(script["beats"]):
         problems.append(f"only {real}/{len(script['beats'])} real-world shots (need at least half)")
-    if (k := len(spoken_words(script["beats"][0]["text"]))) > OPENING_WORDS:
+    if not rules and (k := len(spoken_words(script["beats"][0]["text"]))) > OPENING_WORDS:
         problems.append(f"the first beat has {k} spoken words (max {OPENING_WORDS}) - the opening only says plainly what "
                         "the reel is about; move the rest into the next beat")
     ac = PROFILE.get("audience_check") or {}
@@ -230,7 +259,86 @@ def validate(script: dict) -> list[str]:
                         "the story on, as a person would tell it; keep every fact and the word count")
     # a figure one of the reel's own sources states (a legal threshold, a tax rate) is exact on purpose (owner, 11 Dec)
     exact = set().union(*(voice_rules.figures(f"{s.get('title', '')} {s.get('note', '')}") for s in script.get("sources") or [] if isinstance(s, dict)))
-    if nums := voice_rules.precise_numbers(" ".join(spoken_words(script["narration"])), exact):
+    if not rules.get("exact_numbers") and (nums := voice_rules.precise_numbers(" ".join(spoken_words(script["narration"])), exact)):
         problems.append(f"numbers too precise for the ear ({' / '.join(nums)}) - round them (over twelve million, nearly a "
                         "quarter of a million) unless the exact figure is the point; a figure the sources state is kept")
     return problems
+
+
+# ---------------------------------------------------------------- channel script format (decision 239)
+# A channel's profile.json -> script_rules replaces the engine's word count and opening check with its own format:
+# hook (with 3-5 options) + body + outro, a spoken poll, parts. AI and Shortlist have no script_rules: nothing changes.
+def _norm(words: list[str]) -> list[str]:
+    return [w for w in (re.sub(r"[^\w']", "", x.lower()) for x in words) if w]
+
+
+def format_problems(script: dict, r: dict) -> list[str]:
+    out = []
+    words = spoken_words(script.get("narration") or "")
+    beats = script.get("beats") or [{"text": ""}]
+    hook, opts = script.get("hook") or "", script.get("hook_options") or []
+    hw = r.get("hook_words_max", 12)
+    lo, hi = (r.get("hook_options") or [3, 5])[:2]
+    if not lo <= len(opts) <= hi:
+        out.append(f"{len(opts)} hook options (need {lo}-{hi}) - write {lo}-{hi} different opening statements, best first")
+    for i, o in enumerate(opts):
+        if len(spoken_words(o)) > hw:
+            out.append(f"hook option {i + 1} has {len(spoken_words(o))} words (max {hw}): \"{o}\"")
+        if "?" in o or re.search(r"\bkya aap jaante|\bkaun (hai|hain|tha|thi|the)\b", o, re.I):
+            out.append(f"hook option {i + 1} asks instead of stating the fact: \"{o}\" - state the fact directly")
+    if opts and _norm(spoken_words(hook)) != _norm(spoken_words(opts[0])):
+        out.append("`hook` is not hook_options[0] - the spoken hook must be the first option")
+    if _norm(spoken_words(beats[0]["text"])) != _norm(spoken_words(hook)):
+        out.append(f"the first beat is not the hook (beat 0: \"{TAG.sub('', beats[0]['text']).strip()}\", hook: \"{hook}\") - beat 0 says exactly the hook")
+    if (k := len(spoken_words(beats[0]["text"]))) > hw:
+        out.append(f"the first beat has {k} spoken words (max {hw}) - the hook states the fact in at most {hw} words")
+    outro = spoken_words(script.get("outro") or "")
+    poll = script.get("poll") or {}
+    q, cta = poll.get("question") or "", r.get("poll_cta", "")
+    if not outro or _norm(words[-len(outro):]) != _norm(outro):
+        out.append("the narration does not end with `outro` - the last words spoken must be exactly the outro")
+    with_poll = bool(cta) and " ".join(_norm(spoken_words(cta))) in " ".join(_norm(outro))
+    cap = r.get("outro_poll_words_max", 24) if with_poll else r.get("outro_words_max", 16)
+    if len(outro) > cap:
+        out.append(f"outro has {len(outro)} spoken words (max {cap}{' with the poll' if with_poll else ''}) - shorten the follow line")
+    body = len(words) - len(outro) if outro and _norm(words[-len(outro):]) == _norm(outro) else len(words)
+    if body > r.get("body_words_max", 80):
+        out.append(f"hook + body has {body} spoken words (max {r.get('body_words_max', 80)}) - make the idea smaller (later parts in "
+                   "next_parts), cut only filler, never facts")
+    elif body < r.get("body_words_min", 0):
+        out.append(f"hook + body has only {body} spoken words (min {r['body_words_min']}) - explain the fact and give the payoff")
+    if cta and not with_poll:
+        out.append(f"the outro must end with the poll question and \"{cta}.\"")
+    elif cta and not " ".join(_norm(outro)).endswith(" ".join(_norm(spoken_words(cta)))):
+        out.append(f"\"{cta}.\" must be the very last words")
+    if q:
+        if len(spoken_words(q)) > r.get("poll_question_words_max", 10):
+            out.append(f"poll question has {len(spoken_words(q))} words (max {r.get('poll_question_words_max', 10)}): \"{q}\"")
+        if not q.strip().endswith("?"):
+            out.append("the poll question must end with '?'")
+        if " ".join(_norm(spoken_words(q))) not in " ".join(_norm(outro)):
+            out.append("the poll question is not spoken in the outro - say exactly poll.question before the poll call")
+    else:
+        out.append("no poll question")
+    po = poll.get("options") or []
+    plo, phi = (r.get("poll_options") or [2, 4])[:2]
+    if not plo <= len(po) <= phi:
+        out.append(f"{len(po)} poll options (need {plo}-{phi})")
+    mx = r.get("poll_option_chars_max", 25)
+    out += [f"poll option \"{o}\" has {len(o)} characters (max {mx})" for o in po if len(o) > mx]
+    part, total = script.get("part"), script.get("part_total")
+    if not (isinstance(part, int) and isinstance(total, int) and 1 <= part <= total):
+        out.append(f"part / part_total must be whole numbers with 1 <= part <= part_total (got {part} / {total})")
+    srcs = [s for s in script.get("sources") or [] if isinstance(s, dict)]
+    wiki = sum("wikipedia.org" in (s.get("url") or "") for s in srcs)
+    if wiki > r.get("wikipedia_max", 1):
+        out.append(f"{wiki} Wikipedia sources (max {r.get('wikipedia_max', 1)}) - use news articles and official pages")
+    if srcs and wiki == len(srcs):
+        out.append("Wikipedia is the only source - add at least one real news article")
+    if len(script.get("hashtags") or []) > r.get("hashtags_max", 99):
+        out.append(f"{len(script['hashtags'])} hashtags (max {r['hashtags_max']}, one of them the location tag)")
+    said = " ".join([script.get("narration") or "", script.get("caption") or "", script.get("share_line") or "",
+                     script.get("comment_prompt") or ""])
+    if bait := [m.group(0) for p in r.get("bait") or [] for m in re.finditer(p, said, re.I)]:
+        out.append(f"engagement bait ({' / '.join(bait)}) - remove it; the only ask is the follow line and the poll")
+    return out

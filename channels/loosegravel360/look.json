@@ -1,0 +1,39 @@
+{
+  "notes": "DRAFT look (phase 1): charcoal / white / lime #9BE22D from the brief (section 5). The real render work - logo watermark top-right, 'AI illustration' label, credit strip, Roman Urdu word-timed captions with the active word in lime, 2 s end card, evidence-card look - is phase 3 (docs/channels/loosegravel360-plan.md). Fonts: bundled Montserrat until the owner's brand font is known.",
+  "theme": {
+    "primary": "#9BE22D",
+    "secondary": "#FFFFFF",
+    "accent": "#9BE22D",
+    "bgTop": "#26282B",
+    "bgBottom": "#121314",
+    "emphasisText": "#121314",
+    "brightness": 1.0,
+    "displayFont": "Montserrat",
+    "bodyFont": "Montserrat",
+    "background": "soft",
+    "grain": 0,
+    "scanlines": false
+  },
+  "cutout_styles": {
+    "default": "neon"
+  },
+  "caption_styles": [
+    "lower"
+  ],
+  "stickers": false,
+  "image_style": "\n\nA realistic documentary photograph from Pakistan's northern areas: natural mountain light, true-to-life colour and skin, the real landscape of the place named (Karakoram, Hindu Kush, Himalaya), vertical 9:16 frame with quiet space in the lower third. People are local northern Pakistanis of the valley named, dressed for the place and season, shown front-on or three-quarter with real emotion; a named real person is never shown as their portrait. Every sign, paper and screen is blank or turned away. No flags, no maps, no political symbols.",
+  "image_style_dark": "\n\nA realistic documentary photograph from Pakistan's northern areas: overcast or dusk mountain light, true-to-life colour, the real landscape of the place named, vertical 9:16 frame with quiet space in the lower third. People are local northern Pakistanis of the valley named, shown with real, restrained emotion; never gore, never victims' faces. Every sign, paper and screen is blank or turned away. No flags, no maps, no political symbols.",
+  "cover_textures": {
+    "karakoram": "Karakoram peaks at dawn",
+    "kkh": "Karakoram Highway winding through a gorge",
+    "glacier": "glacier ice and crevasses",
+    "valley": "green valley with poplar trees and stone houses",
+    "fort": "old stone fort in a mountain valley",
+    "lake": "turquoise mountain lake",
+    "snow": "snowfall on a mountain road",
+    "gravel": "loose gravel road and motorcycle tyre tracks"
+  },
+  "default_texture": "karakoram",
+  "hook_seconds": 4.0,
+  "follow_line": "Follow @loosegravel360"
+}

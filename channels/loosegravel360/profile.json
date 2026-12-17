@@ -1,0 +1,129 @@
+{
+  "id": "loosegravel360",
+  "name": "LooseGravel360",
+  "language": "ur-Latn",
+  "language_note": "Roman Urdu (Urdu in Latin letters), casual educated Pakistani Urdu-English mix. Scripts, captions and on-screen words stay Roman Urdu; the voice text is converted to Urdu script in phase 2 (docs/channels/loosegravel360-plan.md).",
+  "enabled": false,
+  "notes": "Channel #3 (spec: docs/channels/loosegravel360-brief.md, plan: docs/channels/loosegravel360-plan.md, status: docs/channels/loosegravel360.md). Phase 1 (decision 239): script card only, no ElevenLabs credits. Drafted: enabled=false keeps it out of every schedule and the Worker until the owner gives the Discord channel id. Storage: reels/loosegravel360/<run>/, state/loosegravel360/, data/loosegravel360/covered.json. Publishing secrets (phase 4): META_PAGE_TOKEN_LOOSEGRAVEL360, META_PAGE_ID_LOOSEGRAVEL360, IG_USER_ID_LOOSEGRAVEL360, YT_REFRESH_TOKEN_LOOSEGRAVEL360.",
+  "discord_channel_id": "",
+  "discord_default": false,
+  "daily_scout_utc": "41 3 * * *",
+  "clocks": [{"zone": "Asia/Karachi", "label": "PK"}],
+  "slots": {
+    "pk_night": {
+      "cron": "7 16 * * *",
+      "label": "Pakistan night (≈9:07 PM PKT)",
+      "button": "🗓️ PK 9 PM",
+      "say": "at the next Pakistan 9 PM slot"
+    }
+  },
+  "slots_note": "One reel a day at about 21:00 PKT on an odd minute (brief section 7). At go-live add `- cron: '7 16 * * *'` to scheduler.yml and `- cron: '41 3 * * *'` to daily.yml (profile.py check asks for them once enabled is true).",
+  "desk": {"url": "https://desk.shortlist.ae/hooks/reels", "note": "Cards also go to the Desk (Marketing > Studio, entity LooseGravel360, decision 239): pipeline/desk.py"},
+  "publish": {
+    "platforms": ["instagram", "youtube"],
+    "youtube_category_id": "19",
+    "note": "Instagram first; YouTube Shorts after Instagram succeeds (phase 4). Facebook off by default (brief section 7)."
+  },
+  "claude_models": {
+    "scout": "claude-opus-5-5",
+    "writer": "claude-opus-5-5",
+    "critic": "claude-opus-5-5",
+    "checker": "claude-opus-5-5",
+    "helper": "claude-opus-5-5",
+    "note": "Same models as the other channels (decision 217)."
+  },
+  "claude_effort": {"scout": "medium", "writer": "high", "critic": "high", "checker": "medium"},
+  "voice_id": "rSAaQhkx92qTjJud85i6",
+  "voice_id_backup": "OGiCE9UWeupyG7SY4inS",
+  "voice_name": "Owner's own cloned Urdu voice (ElevenLabs, shared account)",
+  "voice_note": "Phase 2: the voice must be in our shared ElevenLabs account; language code ur, fallback eleven_v3; voice text in Urdu script with English words in Latin letters (brief section 4). Nothing is spoken in phase 1.",
+  "tts_model": "eleven_v4",
+  "tts_language": "ur",
+  "narrator_name": "the narrator",
+  "music_pool": [],
+  "pillars": {
+    "news": {"percent": 24, "emoji": "📰"},
+    "history": {"percent": 20, "emoji": "📜"},
+    "roads_weather": {"percent": 10, "emoji": "🛣️"},
+    "mountaineering": {"percent": 7, "emoji": "🏔️"},
+    "legends": {"percent": 6, "emoji": "🐉"},
+    "people": {"percent": 6, "emoji": "🧑‍🌾"},
+    "royals": {"percent": 5, "emoji": "👑"},
+    "climate": {"percent": 5, "emoji": "🧊"},
+    "then_vs_now": {"percent": 4, "emoji": "🕰️"},
+    "myth_busters": {"percent": 4, "emoji": "🔍"},
+    "travel_tips": {"percent": 3, "emoji": "🎒"},
+    "food": {"percent": 2, "emoji": "🍲"},
+    "wildlife": {"percent": 2, "emoji": "🐆"},
+    "hidden_gems": {"percent": 2, "emoji": "💎"},
+    "debate": {"percent": 0, "emoji": "⚖️"},
+    "crime_safety": {"percent": 0, "emoji": "🚨"}
+  },
+  "pillars_note": "The brief's moods, weighted to news and history (they perform best; hidden_gems performed worst). debate and crime_safety are 0%: never auto-picked by the Scout; only when the owner types such a topic, with the two-source rule.",
+  "default_pillar": "news",
+  "caption": {
+    "notes": "Caption block (brief section 6). poll_first_line: code puts 'Part n/N · ' + the poll question as the caption's first line. ai_disclosure is added by code above the sources. share_line / comment_prompt stay empty (no engagement bait). Hashtags: max 5 incl. one location tag (writer + critic).",
+    "poll_first_line": true,
+    "ai_disclosure": "Visuals: AI illustration · Voice: AI",
+    "cta_rotation": [
+      "Follow @loosegravel360 - apna north, roz ek nayi baat.",
+      "Save karein - agli trip pe kaam aayega. Follow @loosegravel360"
+    ],
+    "series_cta": "Part {next} jald aa raha hai - follow @loosegravel360 taake miss na ho"
+  },
+  "script_rules": {
+    "notes": "Channel-only script rules (decision 239), checked in code by script_engine.validate; AI and Shortlist have none, so their checks are unchanged. The narration is spoken as hook + body + outro; the outro carries the poll question and poll_cta at its end.",
+    "hook_words_max": 12,
+    "hook_options": [3, 5],
+    "body_words_max": 80,
+    "body_words_min": 40,
+    "outro_words_max": 16,
+    "outro_poll_words_max": 24,
+    "poll_question_words_max": 10,
+    "poll_cta": "Neeche vote karein",
+    "poll_options": [2, 4],
+    "poll_option_chars_max": 25,
+    "wikipedia_max": 1,
+    "hashtags_max": 5,
+    "exact_numbers": true,
+    "exact_numbers_note": "heights, dates and distances are the point on this channel: the engine's 'round numbers for the ear' check is off",
+    "bait": ["\\blike kar\\w*", "\\bshare kar\\w*", "\\bcomment(s)? (mein|me|kar\\w*)", "\\bend tak dekh\\w*", "\\bsubscribe\\b"]
+  },
+  "script_required": ["hook_options", "hook", "outro", "poll", "part", "part_total"],
+  "script_fields": {
+    "hook_options": {"type": "array", "minItems": 3, "maxItems": 5, "items": {"type": "string"},
+      "description": "3-5 alternative opening lines in Roman Urdu, each at most 12 words, each STATING the fact directly (no question, no 'Kya aap jaante hain', no 'X kaun hai'). The first one is the hook used in `narration`; the owner can pick another on the card."},
+    "hook": {"type": "string", "description": "The hook used now: exactly hook_options[0], and exactly the spoken words of the first beat (voice tags aside)."},
+    "outro": {"type": "string", "description": "The closing words exactly as they end the narration (voice tags aside): a soft follow line (standalone) or a tease of the next part with one real detail plus a short follow line (series), then the poll question and 'Neeche vote karein.' Max 24 spoken words with the poll."},
+    "poll": {"type": "object", "description": "The Instagram poll the owner adds by hand. `question` is spoken at the very end of the outro.",
+      "properties": {
+        "question": {"type": "string", "description": "An opinion or guess question in Roman Urdu, max 10 words, ending in '?'"},
+        "options": {"type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "string"}, "description": "2-4 answers, each max 25 characters, literally answering `question`"}},
+      "required": ["question", "options"]},
+    "part": {"type": "integer", "description": "1 for a standalone reel; the part number in a series"},
+    "part_total": {"type": "integer", "description": "1 for a standalone reel; how many parts the series has"},
+    "next_parts": {"type": "array", "items": {"type": "string"}, "description": "Series only: one line per follow-up part (its small idea and the facts kept for it). Empty for a standalone reel."}
+  },
+  "audio": {
+    "pillar_energy": {"crime_safety": "tense", "legends": "eerie"},
+    "dark_keywords": ["died", "killed", "missing", "flood", "landslide", "avalanche", "accident", "glof"],
+    "dark_energy": "melancholic",
+    "default_energy": "curious",
+    "default_sfx_style": "soft cinematic",
+    "dark_library_categories": [],
+    "music_profiles_override": {},
+    "note": "Phase 3: northern flavour - rubab or plucked strings, frame drum, no vocals (brief section 5)."
+  },
+  "prompt_vars": {
+    "image_prompt_look": "a realistic documentary photo of the real place in Pakistan's northern areas (named valley, road, village or peak), natural light, true-to-life colour",
+    "audio_genre_palette": "cinematic tension (restrained) for news, roads and weather warnings and mountaineering drama; lo-fi electronic (warm, plucked strings feel) for history, people, food and travel tips; never phonk, trap, dance or dark synth. The music itself (rubab, frame drum, no vocals) is set in phase 3.",
+    "prompt_grade_note": "The template applies the channel grade - don't ask for colour tints, neon or glow."
+  },
+  "feedback": {
+    "hook": "Hook options kamzor hain. Write 3-5 NEW hook options in Roman Urdu, each at most 12 words, each stating the most concrete fact directly (place, number, date). No questions, no 'Kya aap jaante hain', no 'X kaun hai'. Put the best first and use it as the first beat.",
+    "long": "Too long. Hook + body must be at most 80 spoken words and the outro at most 24 with the poll. Make the idea smaller (move the rest to next_parts as a later part) - never cut facts out of a heavy topic, cut only filler.",
+    "facts": "Re-verify every fact against the sources: at least one real news article, Wikipedia at most once and never alone, two independent sources for anything news-like. Delete anything not confirmed.",
+    "polish": "Polish it: more natural Roman Urdu as an educated Pakistani speaks it (Urdu-English mix), shorter sentences, a clear payoff line, a better poll question with options that literally answer it. Keep every fact; no engagement bait."
+  },
+  "frame_review": true
+}

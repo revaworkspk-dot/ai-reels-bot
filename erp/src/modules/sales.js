@@ -1,7 +1,7 @@
 // Sales: follow-up discipline, message templates and the message writer, reports, website lead intake, lead scoring and the sales agents.
 // The pipelines themselves (boards, stages, activities) are the kernel's; this module reads them and acts through kit.act.
 const DAY = 864e5;
-const BRAND = { shortlist: "Shortlist", atc: "Africa Trade Connect" };
+const BRAND = { shortlist: "Shortlist", atc: "Africa Trade Connect", loosegravel360: "LooseGravel360" };
 const marks = (list) => list.map(() => "?").join(",") || "''";
 const clip = (v, n = 200) => String(v ?? "").trim().slice(0, n);
 const digits = (v) => { let d = String(v ?? "").replace(/\D/g, "").replace(/^00/, ""); if (/^0\d{9}$/.test(d)) d = "971" + d.slice(1); return d; };

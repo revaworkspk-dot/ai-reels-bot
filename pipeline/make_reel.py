@@ -66,9 +66,15 @@ def full_caption(script: dict) -> str:
     cta = (profile.load().get("dials") or {}).get("cta", "") or (
         rotation[sum(map(ord, script.get("title", ""))) % len(rotation)] if rotation else "")
     note = (cap.get("pillar_notes") or {}).get(script.get("pillar"), "")
-    parts = [script["caption"], (f"🔖 Save this:\n{tk}" if tk else ""), script.get("share_line", ""),
+    first = ""
+    if cap.get("poll_first_line") and (script.get("poll") or {}).get("question"):  # decision 239: the poll question is the line seen before "more"
+        part, total = script.get("part") or 1, script.get("part_total") or 1
+        first = (f"Part {part}/{total} · " if total > 1 else "") + script["poll"]["question"]
+        if cap.get("series_cta") and part < total and not (profile.load().get("dials") or {}).get("cta"):
+            cta = cap["series_cta"].format(next=part + 1)
+    parts = [first, script["caption"], (f"🔖 Save this:\n{tk}" if tk else ""), script.get("share_line", ""),
              (f"💬 {script['comment_prompt']}" if script.get("comment_prompt") else ""), cta, cap.get("footer", ""),
-             " ".join(script["hashtags"]), f"Sources: {', '.join(names[:5])}", note]
+             cap.get("ai_disclosure", ""), " ".join(script["hashtags"]), f"Sources: {', '.join(names[:5])}", note]
     return "\n\n".join(p for p in parts if p).strip()
 
 
@@ -133,8 +139,10 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
     notes = "\n".join(f"- {n}" for n in critic.get("notes", []))
     summary(
         f"## 📝 Script: {final['title']}  \n`{final['pillar']}` · {len(se.spoken_words(final['narration']))} words · "
-        f"critic: **{critic['verdict']}**\n\n> {final['narration']}\n\n| # | Shot | Line |\n|---|---|---|\n{beats}\n\n"
-        f"**Caption:** {final['caption']} {' '.join(final['hashtags'])}\n\n**Sources**\n{srcs}\n\n"
+        f"critic: **{critic['verdict']}**\n\n> {final['narration']}\n"
+        + (f"\n{fmt.strip()}\n\n**Full caption:**\n```\n{final['caption_full']}\n```\n" if (fmt := discord.format_lines(final)) else "")  # hook options / poll / part (decision 239)
+        + f"\n| # | Shot | Line |\n|---|---|---|\n{beats}\n\n"
+        + f"**Caption:** {final['caption']} {' '.join(final['hashtags'])}\n\n**Sources**\n{srcs}\n\n"
         f"<details><summary>Critic notes</summary>\n\n{notes}\n</details>\n"
         + (f"\n⚠️ Remaining structural issues: {problems}\n" if problems else "")
     )

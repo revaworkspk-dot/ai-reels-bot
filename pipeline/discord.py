@@ -121,7 +121,8 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
         style += f"\n🎓 **Lesson:** {s['lesson']}"
     if dials.active(profile.load()):  # only when the owner changed a dial - shows what steered this script
         style += "\n🎚️ **Dials:** " + " · ".join(dials.active(profile.load()))[:300]
-    desc = (f"**{badge}**\n{style}" + (f"\n💬 **My take:** {tag.sub('', take).strip()}" if take else "\n💬 ⚠️ no my-take line") + (f"\n_{note[:200]}_" if note and ver != "confirmed" else "") + f"\n\n{narration}\n\n"
+    fmt = format_lines(s)  # channels with hook options / poll / parts (decision 239); "" for AI and Shortlist
+    desc = (f"**{badge}**\n{style}" + fmt + (f"\n💬 **My take:** {tag.sub('', take).strip()}" if take else "\n💬 ⚠️ no my-take line") + (f"\n_{note[:200]}_" if note and ver != "confirmed" else "") + f"\n\n{narration}\n\n"
             f"**Caption:**\n{s.get('caption_full', s.get('caption', ''))[:500]}\n\n"
             + (f"📍 **Location tag:** {s['location']['city']}, {s['location'].get('region') or s['location']['country']}\n"
                if s.get("location") else "📍 No location tag\n")
@@ -131,13 +132,34 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
     desk.note("script", title=s.get("title"), topic_id=s.get("topic_id"), verification=ver, verification_note=note, style=style,
               my_take=tag.sub("", take).strip(), lesson=s.get("lesson"), narration=s["narration"], caption=s.get("caption_full", s.get("caption", "")),
               location=s.get("location"), shots=[b.get("shot") for b in s["beats"]], words=words, verdict=critic.get("verdict"),
-              sources=[{"title": x.get("title"), "url": x.get("url")} for x in s["sources"][:6]], problems=problems)
+              sources=[{"title": x.get("title"), "url": x.get("url")} for x in s["sources"][:6]], problems=problems,
+              **({k: s[k] for k in ("hook_options", "hook", "outro", "poll", "part", "part_total", "next_parts") if k in s}))
     post(embeds=[{"title": f"📝 {('#T-' + str(s['topic_id']) + ' ') if s.get('topic_id') else ''}{s['title']}", "description": desc[:4000], "color": GREEN, "url": run_url()}],
          buttons=[_btn("✅ Approve → voice preview", f"approve|{rid}", 3),
                   _btn("✏️ Weak hook", f"revise|{rid}|hook"), _btn("✏️ Too long", f"revise|{rid}|long"),
                   _btn("✏️ Check facts", f"revise|{rid}|facts"), _btn("✨ Polish", f"revise|{rid}|polish"),
                   _btn("✍️ Edit words", f"edit|{rid}", 1),
-                  _btn("🔄 Different topic", "rescout|0", 4)])
+                  _btn("🔄 Different topic", "rescout|0", 4)]
+         # the owner picks another hook option: applied word for word in code (make-reel edits {"hook": i}, decision 239)
+         + [_btn(f"🪝 Use hook {i + 1}", f"hookp|{rid}|{i}") for i in range(1, len(s.get("hook_options") or []))][:4])
+
+
+def format_lines(s: dict) -> str:
+    """Script-card lines for a channel's own format: hook options (▶️ = spoken now), the poll the owner adds by hand,
+    part n/N and the planned later parts. Empty when the script has none of these fields."""
+    out = ""
+    if s.get("hook_options"):
+        out += "\n🪝 **Hook options** (▶️ = in the script now):\n" + "\n".join(
+            f"{'▶️' if o.strip() == (s.get('hook') or '').strip() else f'{i + 1}.'} {o}" for i, o in enumerate(s["hook_options"]))
+    if (s.get("poll") or {}).get("question"):
+        out += f"\n🗳️ **Poll** (add the sticker by hand): {s['poll']['question']}\n" + " · ".join(
+            f"▫️ {o}" for o in s["poll"].get("options") or [])
+    if s.get("part_total"):
+        out += f"\n📚 **Part {s.get('part') or 1}/{s['part_total']}**" + (
+            "".join(f"\n   ↳ {n[:140]}" for n in (s.get("next_parts") or [])[:4]))
+    if s.get("outro"):
+        out += f"\n🔚 **Outro:** {s['outro']}"
+    return out
 
 
 def voice(title: str, path, duration: float, credits: int, style: str, note: str = "", prev: str = "") -> None:

@@ -1,0 +1,64 @@
+{
+  "notes": "Scout sources for Pakistan's northern areas (Gilgit-Baltistan, Chitral, Swat, Kaghan-Naran, upper KP, AJK incl. Neelum). Google News queries keep to named outlets and stay stable; filter=true keeps only headlines that name a northern place (keywords_regex = the geography filter); exclude_regex drops national politics, status disputes and celebrity items before the Scout sees them. Breaking alerts are off for now (owner, 17 Dec). Test without spending: Actions -> Breaking news watcher -> channel=loosegravel360, dry_run=true.",
+  "sources": [
+    {
+      "type": "rss",
+      "name": "Pamir Times",
+      "section": "Pamir Times (Gilgit-Baltistan and Chitral local news)",
+      "url": "https://pamirtimes.net/feed/",
+      "limit": 12,
+      "filter": false,
+      "max_age_h": 120
+    },
+    {
+      "type": "rss",
+      "name": "Dawn (northern areas)",
+      "section": "Dawn on Gilgit-Baltistan, Chitral, Swat, Kaghan, Neelum",
+      "url": "https://news.google.com/rss/search?hl=en-PK&gl=PK&ceid=PK:en&q=site:dawn.com+(Gilgit+OR+Hunza+OR+Skardu+OR+Chitral+OR+Swat+OR+Kalam+OR+Naran+OR+Kaghan+OR+Neelum+OR+Karakoram+OR+Baltistan)+when:3d",
+      "limit": 12,
+      "filter": true,
+      "max_age_h": 96
+    },
+    {
+      "type": "rss",
+      "name": "Express Tribune (northern areas)",
+      "section": "The Express Tribune on the northern areas",
+      "url": "https://news.google.com/rss/search?hl=en-PK&gl=PK&ceid=PK:en&q=site:tribune.com.pk+(Gilgit+OR+Hunza+OR+Skardu+OR+Chitral+OR+Swat+OR+Naran+OR+Kaghan+OR+Neelum+OR+Karakoram+OR+Baltistan)+when:3d",
+      "limit": 10,
+      "filter": true,
+      "max_age_h": 96
+    },
+    {
+      "type": "rss",
+      "name": "Pakistan press (northern areas)",
+      "section": "Other Pakistani outlets (The News, APP, Geo, Business Recorder) on the north",
+      "url": "https://news.google.com/rss/search?hl=en-PK&gl=PK&ceid=PK:en&q=(Gilgit-Baltistan+OR+Hunza+OR+Skardu+OR+Chitral+OR+Swat+OR+Naran+OR+Neelum+OR+%22Karakoram+Highway%22+OR+K2+OR+%22Nanga+Parbat%22)+(site:thenews.com.pk+OR+site:app.com.pk+OR+site:geo.tv+OR+site:brecorder.com+OR+site:arynews.tv)+when:3d",
+      "limit": 10,
+      "filter": true,
+      "max_age_h": 96
+    },
+    {
+      "type": "rss",
+      "name": "Mountaineering news",
+      "section": "Expeditions on K2, Nanga Parbat, Broad Peak, Gasherbrum (ExplorersWeb and others)",
+      "url": "https://news.google.com/rss/search?hl=en&gl=PK&ceid=PK:en&q=(K2+OR+%22Nanga+Parbat%22+OR+%22Broad+Peak%22+OR+Gasherbrum+OR+Rakaposhi+OR+Karakoram)+(expedition+OR+summit+OR+climbers+OR+mountaineer)+when:5d",
+      "limit": 8,
+      "filter": true,
+      "max_age_h": 144
+    }
+  ],
+  "keywords_regex": "\\b(Gilgit|Baltistan|Hunza|Nagar|Skardu|Shigar|Khaplu|Ghanche|Astore|Diamer|Chilas|Ghizer|Gupis|Yasin|Ishkoman|Khunjerab|Sost|Passu|Gulmit|Karimabad|Attabad|Deosai|Karakoram|KKH|Babusar|Chitral|Kalash|Booni|Mastuj|Lowari|Shandur|Swat|Kalam|Mingora|Malam Jabba|Ushu|Mahodand|Gabin Jabba|Kumrat|Dir|Kohistan|Besham|Dasu|Kaghan|Naran|Shogran|Saiful Muluk|Lulusar|Mansehra|Balakot|Batagram|Neelum|Keran|Sharda|Kel|Arang Kel|Muzaffarabad|Rawalakot|Banjosa|Leepa|AJK|Azad Kashmir|K2|Nanga Parbat|Rakaposhi|Broad Peak|Gasherbrum|Masherbrum|Tirich Mir|Baltoro|Concordia|Siachen|Biafo|Batura|glaciers?|GLOF|avalanches?|landslides?)\\b",
+  "exclude_regex": "\\b(cricket|PSL|showbiz|drama serial|actress|actor|election rigging|PTI|PML-N|PPP|JUI|no-confidence|LoC firing|ceasefire violation|India-held|occupied Kashmir|IIOJK|terror\\w*|blasphemy)\\b",
+  "spike_thresholds": {
+    "rss_max_age_h": 6
+  },
+  "breaking": {
+    "enabled": false,
+    "cron": "",
+    "max_alerts": 1,
+    "pillar": "news",
+    "intro": "🚨 **Fresh news from the north.** Worth a fast, verified reel?"
+  },
+  "search_hints": "Pakistani outlets (Dawn, The Express Tribune, The News, APP, Geo, Business Recorder), local news (Pamir Times, Gilgit-Baltistan government and tourism pages, KP and AJK tourism departments, NDMA / GBDMA / PDMA weather and road advisories, NHA for the Karakoram Highway and Babusar), mountaineering news (ExplorersWeb, Alpine Club of Pakistan), history (Aga Khan Trust for Culture, museum and heritage pages, books and academic articles - Wikipedia only as a pointer, never alone), WWF-Pakistan and Snow Leopard Foundation for wildlife, ICIMOD for glaciers",
+  "trend_hint": "these are headlines from Pakistani outlets naming a northern place; a story several outlets carry, or a road, weather or glacier update people will travel by, is worth more than a single local item. Geography is strict: only Gilgit-Baltistan, Chitral, Swat, Kaghan-Naran, upper KP and AJK including Neelum."
+}

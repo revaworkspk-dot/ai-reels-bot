@@ -58,6 +58,11 @@ function scriptCard(c) {
   return [facts([["Check", tag(...badge)], ["Lesson", d.lesson], ["My take", d.my_take || "No my-take line"], ["Style", clean(d.style)], ["Location tag", d.location ? [d.location.city, d.location.region || d.location.country].filter(Boolean).join(", ") : "None"],
       ["Words", d.words ? `${d.words} (about ${Math.round(d.words / 2)} seconds)` : null], ["Critic", d.verdict], ["Shots", (d.shots || []).join(" > ")]]),
     d.verification_note && d.verification !== "confirmed" && note(d.verification_note),
+    (d.hook_options || []).length > 0 && [$("h3", { textContent: "Hook options" }), note("The one in the script now is marked. Use another: a new script card with that opening, word for word (no credits)."), // decision 239
+      ...d.hook_options.map((h, i) => $("p", {}, `${h.trim() === String(d.hook || "").trim() ? "▶ " : `${i + 1}. `}${h}`, " ", open && i > 0 && i <= 4 ? b(`Use hook ${i + 1}`, c, "hook", { i }) : ""))],
+    d.poll?.question && [$("h3", { textContent: "Poll (add the Instagram sticker by hand)" }), $("p", { textContent: d.poll.question }), $("p", { textContent: (d.poll.options || []).map((o) => `▫ ${o}`).join("   ") })],
+    d.part_total && $("p", { textContent: [`Part ${d.part || 1} of ${d.part_total}`, ...(d.next_parts || []).slice(0, 4).map((n) => `next: ${n}`)].join(" · ") }),
+    d.outro && facts([["Outro", d.outro]]),
     $("h3", { textContent: "Narration" }), $("pre", { textContent: d.narration || "" }), $("h3", { textContent: "Caption" }), $("pre", { textContent: d.caption || "" }),
     (d.sources || []).length > 0 && [$("h3", { textContent: "Sources" }), ...d.sources.map((s) => $("p", {}, /^https:\/\//.test(s.url || "") ? $("a", { href: s.url, target: "_blank", rel: "noopener", textContent: s.title || s.url }) : s.title))],
     (d.problems || []).length > 0 && $("p", { className: "mk-flag", textContent: d.problems.join("; ") }),

@@ -1,0 +1,37 @@
+{
+  "formats": {
+    "news_explainer": {
+      "pillars": ["news", "roads_weather", "climate", "crime_safety"],
+      "brief": "What happened in the north (place, date, the number), why it happened, and what it means for people there or for a traveller now. Calm, no panic theatre; payoff = the one practical thing to know."
+    },
+    "history_story": {
+      "pillars": ["history", "royals", "people", "mountaineering", "legends"],
+      "brief": "One small true story: a moment, a person or a place - how it started, the turning point, what is still there today. One idea only; a big subject becomes Part 1, 2, 3."
+    },
+    "then_vs_now": {
+      "pillars": ["then_vs_now", "history", "roads_weather", "climate"],
+      "brief": "One place or road then and now, on 2-3 concrete measures (year, travel time, size, ice). Only when the facts really have a before and an after."
+    },
+    "myth_buster": {
+      "pillars": ["myth_busters", "legends", "travel_tips", "wildlife"],
+      "brief": "What people commonly say, and what the record actually shows, with the source. One belief per reel; end on why the truth is more interesting."
+    },
+    "one_fact": {
+      "pillars": ["hidden_gems", "food", "wildlife", "travel_tips", "people", "mountaineering"],
+      "brief": "One surprising, checkable fact about one place, dish, animal or person of the north - stated in the hook, explained in the body, paid off with why it matters to someone visiting or from there."
+    },
+    "debate_both_sides": {
+      "pillars": ["debate"],
+      "brief": "Owner-chosen debates only: both sides in their own sourced words, no verdict, neutral framing, never on Gilgit-Baltistan or Kashmir status."
+    }
+  },
+  "hook_styles": {
+    "plain_topic": "Open with the hook: one Roman Urdu line of at most 12 words that STATES the fact directly (the place, the number, the date, what happened). No question, no 'Kya aap jaante hain', no 'X kaun hai', no teasing. Write 3-5 such options in `hook_options`; the first is the one spoken."
+  },
+  "series": {
+    "PART SERIES": {
+      "pillars": ["history", "royals", "people", "mountaineering", "legends", "news", "then_vs_now", "climate", "myth_busters"],
+      "when": "the subject is too big for one small idea: split it into parts (set part / part_total, put the later parts in next_parts) instead of cutting facts"
+    }
+  }
+}

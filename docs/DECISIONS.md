@@ -1442,3 +1442,33 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     without noindex; Zoho MX, SPF, DKIM and DMARC are back as before; the CRM offers email templates again. The switches
     stay in place for next time. Reels published while the site was halted got no article: `article-batch.yml` with
     skip_done picks them up.
+
+239. **LooseGravel360 phase 1: channel #3 drafted, script card only** (owner, 2026-12-17: "go phase 1", channel id
+    `loosegravel360`, shared ElevenLabs account, a new Discord channel `#loosegravel360` whose id comes later, Instagram
+    poll options on the card with the sticker added by hand). Spec: `docs/channels/loosegravel360-brief.md`; plan and
+    gap list: `docs/channels/loosegravel360-plan.md`; status: `docs/channels/loosegravel360.md`.
+    - `channels/loosegravel360/`: `enabled: false` (no schedule, not in the Worker until the Discord id is set), Roman
+      Urdu, voice `rSAaQhkx92qTjJud85i6` + `eleven_v4` noted for phase 2 (nothing is spoken in phase 1), one slot
+      21:07 PKT (`7 16 * * *`, odd minute), Instagram + YouTube (Facebook off), pillars = the brief's moods weighted to
+      news (24%) and history (20%); `debate` and `crime_safety` are 0% (never auto-picked, owner topics only). Own
+      `prompts/writer.md`, `critic.md`, `scout.md` (Roman Urdu, northern-areas geography, neutral on GB / Kashmir status,
+      sources rule: one real news article at least, Wikipedia at most once and never alone, two independent sources for
+      news, no engagement bait). Scout: Pamir Times + Google News queries on Dawn, Express Tribune, other Pakistani
+      outlets and mountaineering news, a northern-place keyword filter and a politics/status exclude list; breaking off.
+      `look.json` is a draft (charcoal / white / lime #9BE22D) - render work is phase 3.
+    - **Engine, all opt-in per channel so AI and Shortlist are byte-identical (`tests/golden/ai.json` unchanged):**
+      profile `script_required` (extra required script fields); `script_rules` (script_engine.format_problems replaces
+      the 70-105 word and 6-word opening checks: 3-5 hook options of at most 12 words that state the fact, hook = beat 0,
+      hook + body at most 80 words, outro at most 16 / 24 with the poll at the end of the narration, poll question at most
+      10 words + "Neeche vote karein.", 2-4 poll options of at most 25 characters, part / part_total, Wikipedia rule, at
+      most 5 hashtags, bait patterns; `exact_numbers` keeps heights and dates exact); make-reel edits `{"hook": n}` swaps
+      in another hook option word for word (no agent, no credits) - Discord button 🪝 Use hook n (`hookp|<run>|<n>`),
+      Desk Studio "Use hook n"; caption `poll_first_line` ("Part n/N · " + poll question as the first line),
+      `ai_disclosure`, `series_cta`; script card + run summary show hook options (▶️ = spoken now), poll + options,
+      Part n/N with the planned later parts, and the outro.
+    - **Desk:** third entity `loosegravel360` ("LooseGravel360") in `erp/` - Studio only (reels; no weekly post target,
+      `posts_per_week` 0). The built-in agents (the reels hook, Desk AI) now cover every entity, like every area, so the
+      bot's cards are filed; people see it only when it is ticked in Admin > Team > **Works on** (new button; owners
+      created earlier have Shortlist + ATC only).
+    Next: the owner creates `#loosegravel360` and sends its id -> `discord_channel_id` + `"enabled": true` + crons in
+    `daily.yml` / `scheduler.yml` + worker map. Phase 2 (voice) after the first script card is approved.

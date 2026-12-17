@@ -319,6 +319,11 @@ async function onButton(i, env, ctx) {
     case "rescout":
       ctx.waitUntil(run(env, { mode: "scout" }));
       return reply(`➕ **${who}** asked for more topics. Scouting fresh ones (skipping everything already shown)…`, false);
+    case "hookp": {  // 🪝 Use hook n (channels with hook options, decision 239): swapped in code, nothing else rewritten, no credits
+      if (!/^\d{1,20}$/.test(rid) || !/^[0-4]$/.test(arg || "")) return reply("Unknown hook.");
+      ctx.waitUntil(run(env, { mode: "script", script_url: media(env, rid, "script.json"), edits: JSON.stringify({ hook: Number(arg) }) }));
+      return stamp(`🪝 **${who}** picked hook ${Number(arg) + 1}. A new script card with that opening lands here in ~3 min (no credits).`);
+    }
     case "approve":
       ctx.waitUntil(run(env, { mode: "voice", script_url: media(env, rid, "script.json") }));
       return stamp(`✅ **${who}** approved the script. Recording the voice preview (~2 min, ~800 credits)…`);
