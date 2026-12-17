@@ -39,8 +39,9 @@ ki, ko, se, mein, nahi, kyun, bohat, zaroor). Place names in their usual English
 Fateh Jang, Chakri, Thalian). The channel name is written **Brick & Mortar Global**.
 
 ## The map is the star
-Every reel shows **where** on a map: the plan's outline, the project's location, the road's route. Use real photos of
-the actual place, road or building first; official pages and news articles as evidence shots.
+Every reel shows **where** on a map: the plan's outline, the project's location, the road's route - as animated
+OpenStreetMap shots (`map` on a photo beat, 1-2 per reel). Use real photos of the actual place, road or building for the
+other beats; official pages and news articles as evidence shots.
 
 ## Teaching rule
 One concrete `lesson` per reel (a stage, a distance, a date, a rule) said in the narration, and a closing

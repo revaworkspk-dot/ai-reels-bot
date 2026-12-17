@@ -79,6 +79,21 @@ if _P.get("website_clips"):  # decision 233: a recorded phone scroll of a page i
         "clip": {"type": "boolean", "description": "website/screenshot only: show the page as a recorded scroll (official lists, registers, portals, fee tables)"},
         "focus": {"type": "string", "description": "clip only: 2-6 words on that page where the scroll stops"},
         "tap": {"type": "string", "description": "clip only, optional: exact words of the link/button to tap (e.g. 'Apply now') when the line says to apply there"}})
+if _P.get("map_shots"):  # decision 242: a photo beat shown as an animated OpenStreetMap shot (pipeline/mapshot.py)
+    _place = {"type": "object", "properties": {"place": {"type": "string", "description": "the real place, searchable on "
+              "OpenStreetMap, with its city (e.g. 'Mumtaz City, Islamabad')"}, "label": {"type": "string", "description": "pin "
+              "label, 1-3 words, UPPERCASE"}, "below": {"type": "boolean", "description": "label hangs under the point"}},
+              "required": ["place", "label"]}
+    BEAT["properties"]["map"] = {"type": "object", "description": "photo beats only, at most 2 per reel: show the line on an "
+        "animated map instead of the photo (the photo is the fallback)", "properties": {
+        "kind": {"type": "string", "enum": ["outline", "route", "pins"]},
+        "area": {"type": "string", "description": "outline: the administrative area exactly as OpenStreetMap names it "
+                 "('Islamabad Capital Territory')"},
+        "from": {"type": "string", "description": "route: start place"}, "to": {"type": "string", "description": "route: end place"},
+        "pins": {"type": "array", "maxItems": 4, "items": _place},
+        "title": {"type": "string", "description": "optional, 2-4 words UPPERCASE on top of the map"},
+        "stat": {"type": "string", "description": "optional figure card, e.g. '906 km²' (a route shows its km and minutes by itself)"}},
+        "required": ["kind"]}
 if _P.get("logo_overlays"):  # decision 236: the real logo laid on an AI picture as a card (pipeline/logo_overlay.py)
     BEAT["properties"]["logo_overlay"] = {"type": "string", "description": "AI-picture beats only: exact name of the one "
                                           "organisation the line is about; its real logo is overlaid as a small card"}

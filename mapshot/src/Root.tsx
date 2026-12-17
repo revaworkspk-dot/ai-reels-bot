@@ -1,5 +1,5 @@
 import React from 'react';
-import {Composition} from 'remotion';
+import {CalculateMetadataFunction, Composition} from 'remotion';
 import {MapFlight, FlightProps} from './MapFlight';
 import {AI, BMG, SHORTLIST} from './styles';
 import bmg from './data/bmg.json';
@@ -13,8 +13,16 @@ const C = (id: string, p: FlightProps, sec = 6) =>
   <Composition id={id} component={MapFlight as unknown as React.FC<Record<string, unknown>>} width={W} height={H} fps={FPS}
     durationInFrames={sec * FPS} defaultProps={p as unknown as Record<string, unknown>} />;
 
+// The reel pipeline's map shot (pipeline/mapshot.py, decision 242): everything comes in as --props, the length too.
+type ShotProps = FlightProps & {seconds: number};
+const shotMeta: CalculateMetadataFunction<Record<string, unknown>> = ({props}) =>
+  ({durationInFrames: Math.max(30, Math.round(Number((props as unknown as ShotProps).seconds || 5) * FPS))});
+
 export const Root: React.FC = () => (
   <>
+    <Composition id="MapShot" component={MapFlight as unknown as React.FC<Record<string, unknown>>} width={W} height={H} fps={FPS}
+      durationInFrames={150} calculateMetadata={shotMeta}
+      defaultProps={{seconds: 5, brand: BMG, from: {lng: 73.05, lat: 33.7, zoom: 6}, to: {lng: 73.05, lat: 33.7, zoom: 11}} as unknown as Record<string, unknown>} />
     {/* 1. Globe -> UAE -> Dubai Marina, AI neon look */}
     {C('GlobeToMarina', {brand: AI, globe: true, from: {lng: 50, lat: 22, zoom: 1.4}, to: {lng: 55.1403, lat: 25.0805, zoom: 14.2, pitch: 55, bearing: -25},
       pins: [{lng: 55.1403, lat: 25.0805, label: 'DUBAI MARINA', at: 0.97}]}, 7)}

@@ -9,8 +9,8 @@ Channel #4 (decision 240). Files: `channels/brickandmortarglobal/`. Discord: `#b
 ## Not yet
 1. ~~Voice~~ **done 17 Dec**: the owner's cloned Urdu voice through the Urdu-script voice step (decision 241); the owner
    approved the test, `voice_ready: true`. Wrong words go into profile `pronunciation_ur`.
-2. **Animated map shot** - owner's choice (17 Dec): build on OpenStreetMap as a proof of concept, owner approves,
-   then reels use it. Until then maps are still pictures (`photo` with a map query).
+2. ~~Animated map shot~~ **done 17 Dec** (decision 242): the owner approved the test clips; the writer can give 1-2
+   photo beats a `map` (outline / route / pins). Reels written before 17 Dec evening have no maps.
 3. **Publishing keys** - `META_PAGE_TOKEN_BRICKANDMORTARGLOBAL`, `META_PAGE_ID_BRICKANDMORTARGLOBAL`,
    `IG_USER_ID_BRICKANDMORTARGLOBAL`, `YT_REFRESH_TOKEN_BRICKANDMORTARGLOBAL` (docs/PUBLISHING_SETUP.md).
 4. Brand: logo, handle check (@brickandmortarglobal), brand font. Look for now: brick red #E2552F on charcoal, Montserrat.

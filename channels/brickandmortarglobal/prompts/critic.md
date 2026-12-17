@@ -25,8 +25,11 @@ Check:
    contains the same number, date or name as the line; `logo` `brand` is exactly the body named; AI `image` prompts are
    literal, realistic scenes with no readable writing, no logos, no maps, never a named person; no `stickers`, no
    `broll`, no `ai_video`. Every `query` and collage element names exactly what that beat says.
-8. Teaching: `lesson` is specific, correct and said in the narration; `takeaways` 2-3 supported lines.
-9. Caption: `caption` 1-2 Roman Urdu lines; `comment_prompt` and `share_line` helpful and honest; 5-7 hashtags with
+8. Maps: at most 2 beats with `map`, only on `photo` beats, only where the line is about where. `area` is a real
+   administrative area as OpenStreetMap names it - never a proposed boundary that has not been published; `from`/`to`
+   and every pin `place` are real, searchable places with their city, matching what the line says; labels 1-3 words.
+9. Teaching: `lesson` is specific, correct and said in the narration; `takeaways` 2-3 supported lines.
+10. Caption: `caption` 1-2 Roman Urdu lines; `comment_prompt` and `share_line` helpful and honest; 5-7 hashtags with
    the place's tag; `location` is the genuine place at the centre.
 
 Never fix a weak source by adding a caveat to the narration. Instead set `verification`:

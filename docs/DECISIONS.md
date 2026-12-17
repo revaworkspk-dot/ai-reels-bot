@@ -1492,3 +1492,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     workflow `mode=urdu`, `channel=<id>` (posts the clip to the channel's Discord). `voice_ready` stays false until the
     owner has heard a test and said yes.
     Owner heard the second test the same day: "Voice sounds good" -> Brick & Mortar Global `voice_ready: true`.
+242. **Map shots in reels** (owner, 2026-12-17: "i like it" on the three map clips, then "do it"). The proof of concept
+    (decision 42) is approved and moved from `poc/mapflights` to `mapshot/` (Remotion + MapLibre, OpenStreetMap /
+    OpenFreeMap tiles, no keys, attribution on every clip). Channels opt in with profile `"map_shots": true` (+ optional
+    `map_country`); then a `photo` beat may carry `map` = outline (an area's real boundary) / route (road route with
+    its km and minutes) / pins, plus optional title and stat card, at most 2 per reel. `pipeline/mapshot.py` looks the
+    places up on Nominatim (one request a second; a "Name, City" not found is retried as "Name"), routes on the public
+    OSRM router, frames the camera between the title and the captions, renders the clips in parallel after the edit is
+    laid out and puts them in place of the photo like website recordings; the photo stays when a map fails. Never draw
+    a proposed boundary that has not been published. Brick & Mortar Global is the first channel with maps on; other
+    channels unchanged. Render time about 4 min per clip on software WebGL (the PoC goal was 2 min) - accepted for now.

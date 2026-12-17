@@ -19,6 +19,7 @@ export type Badge = {text: string; at: number; y?: number};                     
 export type FlightProps = {brand: Brand; from: Cam; to: Cam; pins?: Pin[]; route?: {a: [number, number]; b: [number, number]};
   globe?: boolean; title?: string; subtitle?: string; outline?: Outline; path?: Path; reveal?: Reveal; badges?: Badge[]};
 
+const labelW = (t: string) => t.length * 25 + 36 + 2 * Math.max(0, t.length - 1);  // ~ width of a pin label at 34 px, 900 weight, spacing 2
 const win = (f: number, n: number, w: [number, number]) =>
   interpolate(f, [w[0] * n, w[1] * n], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.quad)});
 const line = (coordinates: LL[]) => ({type: 'Feature' as const, properties: {}, geometry: {type: 'LineString' as const, coordinates}});
@@ -144,7 +145,9 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
           <div key={i} style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, ${p.below ? '-13px' : '-100%'}) scale(${s})`, opacity: s,
             display: 'flex', flexDirection: p.below ? 'column-reverse' : 'column', alignItems: 'center'}}>
             <div style={{fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, fontSize: 34, letterSpacing: 2, color: brand.bg,
-              background: brand.accent, padding: '8px 18px', borderRadius: 10, boxShadow: `0 0 30px ${brand.glow}`, whiteSpace: 'nowrap'}}>{p.label}</div>
+              background: brand.accent, padding: '8px 18px', borderRadius: 10, boxShadow: `0 0 30px ${brand.glow}`, whiteSpace: 'nowrap',
+              // keep the label inside the frame: a pin near the edge moves its label inwards (the stem stays on the place)
+              transform: `translateX(${Math.round(Math.min(Math.max(x, 24 + labelW(p.label) / 2), width - 24 - labelW(p.label) / 2) - x)}px)`}}>{p.label}</div>
             <div style={{width: 4, height: 46, background: brand.accent}} />
             <div style={{width: 26, height: 26, borderRadius: 13, background: brand.glow, boxShadow: `0 0 0 8px ${brand.accent}55, 0 0 40px ${brand.glow}`}} />
           </div>

@@ -33,8 +33,16 @@ For each beat choose a `shot`:
   like the cover. Give a `visual_prompt` for the background (the real place).
 - `photo`: a real place, road, interchange, building or site. `query` = what to find, specific ("Islamabad
   International Airport terminal", "Rawalpindi Ring Road Chakri interchange", "Islamabad skyline Margalla Hills"). The
-  main shot type: real imagery of the actual subject first. A map of the place is also a `photo` ("map of Islamabad
-  Capital Territory") until the map shot exists.
+  main shot type: real imagery of the actual subject first.
+- MAP (the channel's star, bible: The map is the star): a `photo` beat may also carry `map` - the line is shown as an
+  animated OpenStreetMap shot and the photo (`query`) is only the fallback. Use it in 1-2 beats per reel, where the line
+  is about WHERE: `{"kind": "outline", "area": "Islamabad Capital Territory"}` for an area's boundary (exactly as
+  OpenStreetMap names it); `{"kind": "route", "from": "Zero Point, Islamabad", "to": "Islamabad International Airport"}`
+  for a road distance (km and minutes appear by themselves); `{"kind": "pins"}` for places. Every kind can add up to 4
+  `pins` ({place: searchable name with its city, label: 1-3 words UPPERCASE}), an optional `title` (2-4 words) and an
+  optional `stat` ("906 km²"). Pins only for places the line or the next line names; never a pin for a place whose
+  location you did not check. Never draw an area that is only proposed and has no published boundary - show today's
+  boundary and pin the places named in the proposal instead.
 - `screenshot`: the news article as evidence. `url` (one of your sources) and `highlight_text` (an exact phrase of 3-12
   words that appears verbatim on that page, backing the line).
 - `website`: an official page (CDA, RDA, NHA, a government notification, the project's own page) in a browser frame;

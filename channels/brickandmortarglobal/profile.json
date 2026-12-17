@@ -42,6 +42,9 @@
   "narrator_name": "the narrator",
   "music_pool": [],
   "storyboard": true,
+  "map_shots": true,
+  "map_country": "pk",
+  "map_note": "Owner approved the map clips 17 Dec (decision 242): photo beats may carry a `map` (outline / route / pins), rendered with OpenStreetMap in mapshot/.",
   "frame_review": true,
   "pillars": {
     "plans_news": {"percent": 30, "emoji": "📰"},

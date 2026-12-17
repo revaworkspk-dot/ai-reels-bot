@@ -1,8 +1,8 @@
 {
-  "name": "mapflights-poc",
+  "name": "mapshot",
   "private": true,
   "type": "module",
-  "description": "Proof of concept: OpenStreetMap-based map flights rendered with Remotion + MapLibre (not wired into the pipeline)",
+  "description": "Map shots for reels: OpenStreetMap flights rendered with Remotion + MapLibre (pipeline/mapshot.py, decision 242)",
   "dependencies": {
     "@remotion/cli": "4.0.547",
     "d3-interpolate": "3.0.2",

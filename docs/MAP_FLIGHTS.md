@@ -1,4 +1,7 @@
-# Plan: map flights (zoom to / from places) + location clip library
+# Map flights (zoom to / from places)
+
+**Status (17 Dec 2026): built and in reels - decision 242.** Code: `mapshot/`, `pipeline/mapshot.py`; channels opt in with
+profile `map_shots`. The plan below is kept for the history.
 
 Owner asked for Google-Earth-Studio-style zooms. Earth Studio has **no API** (manual browser tool; automating it is
 fragile and likely against its terms), but its renders may be used in videos **with Google attribution**.

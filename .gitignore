@@ -12,3 +12,5 @@ work/
 render/public/gen/
 publish-out/
 .pytest_cache/
+mapshot/public/
+mapshot/out/
