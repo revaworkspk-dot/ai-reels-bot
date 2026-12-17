@@ -2968,6 +2968,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/7/77/Palm_Jumeirah_from_Dubai_Marina.jpg"
+  },
+  {
+   "id": "2f0f26d8a382",
+   "kind": "music",
+   "path": "library/shared/music/2f0f26d8a382.mp3",
+   "text": "tense dark synth | \"I don't want your Claude output\": the rant that hit every office",
+   "channel": "ai",
+   "look": "dark",
+   "added": "2026-12-17",
+   "run": "49975477915",
+   "used_in": [
+    "49975477915"
+   ],
+   "energy": "tense",
+   "genre": "dark synth",
+   "secs": 44.0
   }
  ],
  "banned": [
