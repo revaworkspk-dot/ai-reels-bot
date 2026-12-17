@@ -1433,3 +1433,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     DKIM removed - inbound bounces at once, outbound @shortlist.ae mail is refused by receivers. Checked by DNS lookup.
     **Undo: run `shortlist-mail-dns.yml` with `action = restore`.** Cloudflare Access sign-in codes for the Desk come from
     Cloudflare's own domain and still work.
+
+238. **Decision 237 undone: site and all email back on** (owner, 2026-12-17: "activate everything we halted or
+    disabled last night"). One run each: `shortlist-site-live.yml` site = live (site_halted false, normal build, IndexNow),
+    `erp-deploy.yml` mode = secure, email = on (EMAIL_HALT "0"; held invoice emails go back to the queue, waiting email
+    reminders go out), reva-bot `atc-crm-deploy.yml` email = on, `shortlist-mail-dns.yml` action = restore (the 7 Zoho
+    records from `data/shortlist-mail-dns-backup.json`). Checked: shortlist.ae, www, pages.dev and inner pages answer 200
+    without noindex; Zoho MX, SPF, DKIM and DMARC are back as before; the CRM offers email templates again. The switches
+    stay in place for next time. Reels published while the site was halted got no article: `article-batch.yml` with
+    skip_done picks them up.

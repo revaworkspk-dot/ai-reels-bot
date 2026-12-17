@@ -76,11 +76,10 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
   non-secret settings live in `channels/<id>/profile.json` so Claude can change them.
 
 ## Status / next
-- **HALTED 16 Dec 2026 (owner, decision 237)**: **shortlist.ae is offline** (HTTP 404 on every path, noindex; switch
-  `site_halted` in `channels/shortlist/profile.json`; article auto-publish, article-batch, the monthly re-check and IndexNow do
-  nothing while it is on). Undo: run `shortlist-site-live.yml` with `site = live`. **All Desk email is halted** (`EMAIL_HALT = "1"`
-  in `erp/wrangler.toml`: nothing drafted or sent, queued email kept as `halted`, email-in gets no reply). Undo: run
-  `erp-deploy.yml` with `mode = secure`, `email = on`. **ATC CRM email** (reva-bot, branch `atc-crm`) is halted too: undo = reva-bot `atc-crm-deploy.yml` with `email = on`. **shortlist.ae mailboxes (Zoho) are cut off at DNS** (null MX, SPF -all, DMARC reject; backup `data/shortlist-mail-dns-backup.json`): undo = `shortlist-mail-dns.yml` with `action = restore`. Do not publish the site or switch email back on without the owner's go.
+- **Halt switches (decision 237, all OFF again since 17 Dec, decision 238)**: shortlist.ae offline = `shortlist-site-live.yml`
+  site = halt (back: site = live); Desk email = `erp-deploy.yml` mode = secure, email = halt / on; ATC CRM email = reva-bot
+  `atc-crm-deploy.yml` email = halt / on; shortlist.ae Zoho mail at DNS = `shortlist-mail-dns.yml` action = halt / restore.
+  Use only on the owner's word.
 - Publishing code done (YouTube, Instagram, Facebook); **waiting for owner's keys** (see PUBLISHING_SETUP.md).
   YouTube uploads stay private until the project passes Google's API audit.
 - **Channel profiles + dials are done** (`docs/MULTI_CHANNEL_PLAN.md` executed; see "Channel profiles" above).
