@@ -138,5 +138,14 @@
     "hook_style": "shock_stat",
     "caption_style": null,
     "series": "WAIT, AI CAN DO THAT?"
+  },
+  {
+    "title": "\"I don't want your Claude output\": the rant that hit every office",
+    "pillar": "news",
+    "date": "2026-12-17",
+    "format": "breaking",
+    "hook_style": "plain_topic",
+    "caption_style": "block",
+    "series": "AI vs JOBS"
   }
 ]
