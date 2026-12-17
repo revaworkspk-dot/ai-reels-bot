@@ -1488,4 +1488,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
       `docs/MAP_FLIGHTS.md` for this channel). Plan: automatic MapLibre map shot for every reel + Earth Studio hero
       clips that the bot prepares as `.esp` projects and the owner renders by hand (no API), overlays locked with
       Earth Studio's 3D tracking export; Google 3D Tiles automation later. Proof of concept before any engine change.
-    Next: owner sends the `#brickandmortar` Discord id and picks a voice; then the map proof of concept.
+    - Owner, same day: voice = his clone `rSAaQhkx92qTjJud85i6`, language = **Roman Urdu mix** (casual Urdu, English
+      property words, project names and numbers in English); bible, persona, CTAs and follow line rewritten. Before voice
+      goes live, test the clone on Roman Urdu; if weak, reuse LooseGravel360's Urdu-script voice step.
+    Next: owner sends the `#brickandmortar` Discord id; then the map proof of concept.

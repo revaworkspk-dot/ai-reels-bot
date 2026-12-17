@@ -1,7 +1,8 @@
 {
   "id": "brickandmortarglobal",
   "name": "Brick & Mortar Global",
-  "language": "en",
+  "language": "ur-Latn",
+  "language_note": "Roman Urdu mix (owner, 17 Dec 2026): casual educated Pakistani Urdu with English property words (payment plan, handover, per square foot, off-plan). Scripts, captions and on-screen words in Roman Urdu; property terms, project names and numbers stay English. Before voice goes live, check the clone reads Roman Urdu well; if not, reuse LooseGravel360's Urdu-script voice text step (docs/channels/loosegravel360-plan.md).",
   "enabled": false,
   "notes": "Channel #4 draft (decision 240, concept: docs/channels/brickandmortarglobal.md): a real-estate news channel about new projects and developments in Pakistan, the Gulf and the world's megaprojects, told with maps (zoom-ins, circled locations, pins on the exact plot). enabled=false keeps it out of every schedule and the Worker until the owner gives the Discord channel id. Storage: reels/brickandmortarglobal/<run>/, state/brickandmortarglobal/, data/brickandmortarglobal/covered.json. Publishing secrets: YT_REFRESH_TOKEN_BRICKANDMORTARGLOBAL, META_PAGE_TOKEN_BRICKANDMORTARGLOBAL, META_PAGE_ID_BRICKANDMORTARGLOBAL, IG_USER_ID_BRICKANDMORTARGLOBAL.",
   "discord_channel_id": "",
@@ -43,9 +44,9 @@
   },
   "voice_id": "rSAaQhkx92qTjJud85i6",
   "voice_name": "Owner's own cloned voice (ElevenLabs 'Fahad craft 1 ivc', shared account)",
-  "voice_note": "Owner chose rSAaQhkx92qTjJud85i6 on 17 Dec 2026 (decision 240). The clone is labelled Urdu in ElevenLabs; scripts are English for now.",
+  "voice_note": "Owner chose rSAaQhkx92qTjJud85i6 on 17 Dec 2026 (decision 240). The clone is labelled Urdu in ElevenLabs; scripts are Roman Urdu.",
   "voice_ready": false,
-  "voice_ready_note": "Draft guard: make-reel voice/full modes stop before any ElevenLabs call until the owner has reviewed the channel and picked a voice.",
+  "voice_ready_note": "Draft guard: make-reel voice/full modes stop before any ElevenLabs call until the owner has reviewed the channel and the Roman Urdu voice test passes.",
   "tts_model": "eleven_v3",
   "narrator_name": "the narrator",
   "music_pool": [],
@@ -82,8 +83,8 @@
   },
   "caption": {
     "cta_rotation": [
-      "Follow @brickandmortarglobal - new projects, on the map, every day.",
-      "Save this before your next property call. Follow @brickandmortarglobal"
+      "Follow @brickandmortarglobal - naye projects, map pe, roz.",
+      "Save kar lein - agli property call se pehle kaam aayega. Follow @brickandmortarglobal"
     ]
   },
   "prompt_vars": {
@@ -91,7 +92,7 @@
     "audio_genre_palette": "cinematic corporate / modern orchestral pulse for launches and megaprojects;\n  lo-fi electronic or minimal piano for area guides and explainers; restrained cinematic tension for market drops,\n  delays and stalled projects; uplifting cinematic build for record deals and handovers. Never phonk, trap or dance.",
     "prompt_grade_note": "The template applies the channel grade - don't ask for colour tints, neon or glow.",
     "critic_rules": "no invented prices, sizes, dates or payment plans; every number from a source; no religion; developer claims framed as the developer's claim; no 'guaranteed returns' or personal investment advice.",
-    "critic_energy": "the narration must sound like a confident property newsreader (3-6 v3 tags, crisp punctuation, numbers spoken clearly). Rewrite flat or salesy lines.",
+    "critic_energy": "the narration must sound like a confident Pakistani property insider talking to a friend in Roman Urdu (3-6 v3 tags, crisp punctuation, numbers spoken clearly). Rewrite flat, salesy or stiff bookish Urdu lines.",
     "critic_prompt_cleanup": "remove fantasy architecture, neon and invented skylines from prompts; real places must look like the real place."
   },
   "frame_review": true

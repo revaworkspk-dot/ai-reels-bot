@@ -2,7 +2,7 @@
 
 **What it is:** a real-estate news channel about new projects and developments in Pakistan, the Gulf and the world's
 megaprojects. Every reel puts the project **on the map**: zoom from the country to the exact plot, circle the site,
-pin what is around it (airport, motorway, landmark), show a number that matters. Made by the reels bot, run from the
+pin what is around it (airport, motorway, landmark), show a number that matters. Language: **Roman Urdu mix** (owner, 17 Dec) with English property words. Made by the reels bot, run from the
 Desk (Marketing > Studio, entity "Brick & Mortar Global") and Discord.
 
 ## Status (17 Dec 2026)
