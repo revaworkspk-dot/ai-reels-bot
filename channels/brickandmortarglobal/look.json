@@ -1,0 +1,37 @@
+{
+  "notes": "Brick red on concrete charcoal, white type. Fonts: bundled Montserrat until a brand font is chosen.",
+  "theme": {
+    "primary": "#E2552F",
+    "secondary": "#FFFFFF",
+    "accent": "#E2552F",
+    "bgTop": "#2A2826",
+    "bgBottom": "#141312",
+    "emphasisText": "#FFFFFF",
+    "brightness": 1.0,
+    "displayFont": "Montserrat",
+    "bodyFont": "Montserrat",
+    "background": "grid",
+    "grain": 0,
+    "scanlines": false
+  },
+  "cutout_styles": {
+    "default": "neon"
+  },
+  "caption_styles": [
+    "lower"
+  ],
+  "stickers": false,
+  "image_style": "\n\nA realistic editorial photograph in Pakistan: daylight, true-to-life colour, the real kind of place named (a CDA sector, a Rawalpindi road, an interchange, a housing site, the Islamabad airport area), construction and city detail, vertical 9:16 frame with quiet space in the lower third. People are ordinary Pakistanis dressed for the place and season; a named real person is never shown as their portrait. Every sign, paper and screen is blank or turned away. No logos, no maps, no flags.",
+  "image_style_dark": "\n\nA realistic editorial photograph in Pakistan: overcast light, true-to-life colour, the real kind of place named, vertical 9:16 frame with quiet space in the lower third. Restrained, never dramatic. Every sign, paper and screen is blank or turned away. No logos, no maps, no flags.",
+  "cover_textures": {
+    "skyline": "Islamabad skyline with the Margalla Hills",
+    "construction": "construction site with cranes and concrete frames",
+    "road": "new highway interchange from above",
+    "plots": "empty marked plots and new roads from above",
+    "airport": "airport terminal and runway",
+    "blueprint": "architect's site plan and drawings"
+  },
+  "default_texture": "skyline",
+  "hook_seconds": 2.6,
+  "follow_line": "Follow @brickandmortarglobal"
+}

@@ -1473,3 +1473,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Guard: profile `"voice_ready": false` stops make-reel voice / full runs before any ElevenLabs call (no credits in phase 1).
     Next: the owner creates `#loosegravel360` and sends its id -> `discord_channel_id` + `"enabled": true` + crons in
     `daily.yml` / `scheduler.yml` + worker map. Phase 2 (voice) after the first script card is approved.
+240. **Brick & Mortar Global: channel #4 live in Discord, script cards first** (owner, 2026-12-17: "build it"; Discord
+    `#brickandmortarglobal` id 1583096547447406774). Real estate on the map - Islamabad / Rawalpindi / airport corridor
+    first, buyers in Pakistan and overseas Pakistanis (UAE first). Roman Urdu with the channel's own writer / critic /
+    scout prompts (`channels/brickandmortarglobal/prompts/`), engine script format (80-100 words, 6-word plain opening,
+    SAVE THIS card), storyboard on. Rules: no price promises, a plan's stage said plainly, societies only with sourced
+    facts. Voice: the owner's own cloned Urdu voice (the LooseGravel360 one); `"voice_ready": false` until the Roman Urdu
+    -> Urdu-script voice step is built (shared with LooseGravel360 phase 2), so Approve stops before any ElevenLabs call.
+    Daily scout 04:13 UTC, one slot 16:19 UTC (PK + UAE evening). Maps: the owner chose to build the animated map shot
+    (OpenStreetMap, proof of concept first - docs/MAP_FLIGHTS.md) before it is used in reels.

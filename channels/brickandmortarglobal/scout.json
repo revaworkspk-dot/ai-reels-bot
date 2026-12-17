@@ -1,0 +1,55 @@
+{
+  "notes": "Real-estate sources, Islamabad / Rawalpindi / airport corridor first, then national property news. Google News queries keep to named outlets; filter=true keeps only headlines matching keywords_regex; exclude_regex drops party politics and unrelated items. Breaking alerts off for now. Test without spending: Actions -> Breaking news watcher -> channel=brickandmortarglobal, dry_run=true.",
+  "sources": [
+    {
+      "type": "rss",
+      "name": "Dawn (Islamabad / Rawalpindi development)",
+      "section": "Dawn on CDA, RDA, master plans, housing societies, Ring Road, the airport corridor",
+      "url": "https://news.google.com/rss/search?hl=en-PK&gl=PK&ceid=PK:en&q=site:dawn.com+(CDA+OR+RDA+OR+%22master+plan%22+OR+%22housing+society%22+OR+%22Ring+Road%22+OR+%22Greater+Islamabad%22+OR+sector+OR+interchange)+(Islamabad+OR+Rawalpindi)+when:4d",
+      "limit": 12,
+      "filter": true,
+      "max_age_h": 120
+    },
+    {
+      "type": "rss",
+      "name": "Express Tribune (Islamabad / Rawalpindi development)",
+      "section": "The Express Tribune on twin-city development, roads and housing",
+      "url": "https://news.google.com/rss/search?hl=en-PK&gl=PK&ceid=PK:en&q=site:tribune.com.pk+(CDA+OR+RDA+OR+%22master+plan%22+OR+%22housing+society%22+OR+%22Ring+Road%22+OR+interchange+OR+expressway)+(Islamabad+OR+Rawalpindi)+when:4d",
+      "limit": 10,
+      "filter": true,
+      "max_age_h": 120
+    },
+    {
+      "type": "rss",
+      "name": "Pakistan press (property)",
+      "section": "The News, APP, Business Recorder, ProPakistani on property, housing and real estate",
+      "url": "https://news.google.com/rss/search?hl=en-PK&gl=PK&ceid=PK:en&q=(%22real+estate%22+OR+property+OR+%22housing+society%22+OR+%22housing+scheme%22+OR+CDA+OR+RDA+OR+LDA)+(site:thenews.com.pk+OR+site:app.com.pk+OR+site:brecorder.com+OR+site:propakistani.pk)+when:4d",
+      "limit": 10,
+      "filter": true,
+      "max_age_h": 120
+    },
+    {
+      "type": "rss",
+      "name": "Overseas buyers",
+      "section": "Property news for overseas Pakistanis (Roshan Digital Account, FBR property tax, overseas buyers)",
+      "url": "https://news.google.com/rss/search?hl=en-PK&gl=PK&ceid=PK:en&q=(%22overseas+Pakistanis%22+OR+%22Roshan+Digital%22)+(property+OR+plot+OR+%22real+estate%22+OR+housing)+when:7d",
+      "limit": 8,
+      "filter": false,
+      "max_age_h": 168
+    }
+  ],
+  "keywords_regex": "\\b(CDA|RDA|LDA|PHATA|master plan|Greater Islamabad|sectors?|housing (societ(y|ies)|schemes?)|societ(y|ies)|plots?|propert(y|ies)|real estate|marla|kanal|possession|NOC|Ring Road|interchanges?|expressway|motorway|metro|airport|Islamabad|Rawalpindi|Fateh Jang|Chakri|Thalian|Gulberg|DHA|Bahria|Park View|Capital Smart City|Mumtaz City|Faisal Town|Blue World|Top City|Naval Anchorage|overseas Pakistanis|Roshan Digital|FBR)\\b",
+  "exclude_regex": "\\b(cricket|PSL|showbiz|actress|actor|PTI|PML-N|PPP|JUI|no-confidence|terror\\w*|blasphemy)\\b",
+  "spike_thresholds": {
+    "rss_max_age_h": 6
+  },
+  "breaking": {
+    "enabled": false,
+    "cron": "",
+    "max_alerts": 1,
+    "pillar": "plans_news",
+    "intro": "🚨 **Fresh property news.** Worth a fast, verified reel?"
+  },
+  "search_hints": "Pakistani outlets (Dawn, The Express Tribune, The News, APP, Business Recorder, ProPakistani, Geo), official pages (CDA cda.gov.pk, RDA rda.gop.pk, NHA, Punjab and federal government notifications, PHATA, FBR for property tax), project pages and approval lists from the authorities, OpenStreetMap and Google Maps only to check locations and distances, never as a source of claims",
+  "trend_hint": "these are headlines from Pakistani outlets on property, housing and twin-city development; a plan or road several outlets carry, or an authority decision that changes an area, is worth more than one developer's announcement. Islamabad, Rawalpindi and the airport corridor first."
+}

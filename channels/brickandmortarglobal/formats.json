@@ -1,0 +1,33 @@
+{
+  "formats": {
+    "plan_explainer": {
+      "pillars": ["plans_news", "infrastructure"],
+      "brief": "What the plan or decision is (the number, the area, who decided, when), shown on the map, where it stands now, and what it means for the areas around it. Payoff = the one sign to watch for next."
+    },
+    "project_on_map": {
+      "pillars": ["projects", "infrastructure"],
+      "brief": "One project or development: where it is on the map (distance to a landmark, road or the airport), what is built so far, its stage, and who it suits. Facts only, no sales pitch."
+    },
+    "then_vs_now": {
+      "pillars": ["infrastructure", "projects", "plans_news"],
+      "brief": "One area, road or project before and after, on 2-3 concrete measures (travel time, what is built, year). Only when the facts really have a before and an after."
+    },
+    "buyer_tip": {
+      "pillars": ["buyer_guide", "overseas"],
+      "brief": "One practical thing a buyer should know, explained with a real example and the official page that shows it. End on what to check."
+    }
+  },
+  "hook_styles": {
+    "plain_topic": "Open with at most 6 spoken Roman Urdu words that say plainly what the reel is about (the plan, the project, the road). No question, no 'Kya aap jaante hain', no teasing. The cover words name the same topic."
+  },
+  "series": {
+    "MAP PE DEKHEIN": {
+      "pillars": ["projects", "infrastructure"],
+      "when": "a reel built around one place on the map: a project, an interchange or a corridor"
+    },
+    "PLAN WATCH": {
+      "pillars": ["plans_news"],
+      "when": "a government or authority plan, followed step by step as it moves (proposed, approved, notified, built)"
+    }
+  }
+}

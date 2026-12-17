@@ -1,0 +1,83 @@
+{
+  "id": "brickandmortarglobal",
+  "name": "Brick & Mortar Global",
+  "language": "ur-Latn",
+  "language_note": "Roman Urdu (Urdu in Latin letters), casual educated Pakistani Urdu-English mix. Scripts, captions and on-screen words stay Roman Urdu. The voice needs the Roman Urdu -> Urdu-script voice step (shared with LooseGravel360 phase 2) before voice_ready is set to true.",
+  "enabled": true,
+  "notes": "Channel #4: real estate - new projects, developments and infrastructure shown on the map, Islamabad / Rawalpindi / airport corridor first, for buyers in Pakistan and overseas Pakistanis (UAE first). Discord #brickandmortarglobal (owner, 17 Dec). Storage: reels/brickandmortarglobal/<run>/, state/brickandmortarglobal/, data/brickandmortarglobal/covered.json. Publishing secrets when the owner has them: META_PAGE_TOKEN_BRICKANDMORTARGLOBAL, META_PAGE_ID_BRICKANDMORTARGLOBAL, IG_USER_ID_BRICKANDMORTARGLOBAL, YT_REFRESH_TOKEN_BRICKANDMORTARGLOBAL. Status and next steps: docs/channels/brickandmortarglobal.md.",
+  "discord_channel_id": "1583096547447406774",
+  "discord_default": false,
+  "daily_scout_utc": "13 4 * * *",
+  "clocks": [{"zone": "Asia/Karachi", "label": "PK"}, {"zone": "Asia/Dubai", "label": "UAE"}],
+  "slots": {
+    "pk_uae_evening": {
+      "cron": "19 16 * * *",
+      "label": "Pakistan + UAE evening (≈9:19 PM PKT / 8:19 PM Dubai)",
+      "button": "🗓️ PK + UAE evening",
+      "say": "at the next Pakistan + UAE evening slot"
+    }
+  },
+  "publish": {
+    "platforms": ["instagram", "facebook", "youtube"],
+    "youtube_category_id": "22",
+    "note": "No publishing keys yet; a publish without keys fails safely and says which secret is missing."
+  },
+  "claude_models": {
+    "scout": "claude-opus-5-5",
+    "writer": "claude-opus-5-5",
+    "critic": "claude-opus-5-5",
+    "checker": "claude-opus-5-5",
+    "helper": "claude-opus-5-5",
+    "note": "Same models as the other channels (decision 217)."
+  },
+  "claude_effort": {"scout": "medium", "writer": "high", "critic": "high", "checker": "medium"},
+  "voice_id": "rSAaQhkx92qTjJud85i6",
+  "voice_id_backup": "OGiCE9UWeupyG7SY4inS",
+  "voice_name": "Owner's own cloned Urdu voice (ElevenLabs, shared account; same voice as LooseGravel360)",
+  "voice_note": "The owner chose their own cloned voice (17 Dec). Roman Urdu text must be turned into Urdu-script voice text (English words stay Latin) with language code ur - the LooseGravel360 phase 2 build; both channels use it.",
+  "voice_ready": false,
+  "voice_ready_note": "Guard (decision 239): until the Urdu-script voice step is built, Approve on a script card stops before any ElevenLabs call. Topic and script cards work from Discord now.",
+  "tts_model": "eleven_v4",
+  "tts_language": "ur",
+  "narrator_name": "the narrator",
+  "music_pool": [],
+  "storyboard": true,
+  "frame_review": true,
+  "pillars": {
+    "plans_news": {"percent": 30, "emoji": "📰"},
+    "projects": {"percent": 25, "emoji": "🏗️"},
+    "infrastructure": {"percent": 20, "emoji": "🛣️"},
+    "buyer_guide": {"percent": 15, "emoji": "🧭"},
+    "overseas": {"percent": 10, "emoji": "✈️"}
+  },
+  "pillars_note": "plans_news = government and authority plans (CDA, RDA, master plans, Greater Islamabad); projects = new societies, towers and developments shown on the map; infrastructure = roads, interchanges, metro, airport links that move an area; buyer_guide = one practical thing a buyer should know; overseas = buying and owning from abroad (UAE first).",
+  "default_pillar": "plans_news",
+  "caption": {
+    "notes": "Added by code: one rotating CTA and the AI disclosure above the sources.",
+    "ai_disclosure": "Visuals: real photos + AI illustration · Voice: AI",
+    "cta_rotation": [
+      "Follow @brickandmortarglobal - naye projects, map pe.",
+      "Save karein - plot dekhne se pehle kaam aayega. Follow @brickandmortarglobal"
+    ]
+  },
+  "audio": {
+    "pillar_energy": {"infrastructure": "hype", "projects": "curious"},
+    "dark_keywords": ["illegal", "demolition", "fraud", "scam", "sealed", "cancelled", "collapsed"],
+    "dark_energy": "tense",
+    "default_energy": "curious",
+    "default_sfx_style": "clean cinematic",
+    "dark_library_categories": [],
+    "music_profiles_override": {}
+  },
+  "prompt_vars": {
+    "image_prompt_look": "a realistic editorial photo of the real place in Pakistan (named sector, road, interchange or town), daylight, true-to-life colour, construction and city detail",
+    "audio_genre_palette": "modern cinematic with a steady pulse for plans, projects and infrastructure; warm lo-fi electronic for buyer guides and overseas explainers; restrained tension for illegal-society or demolition news; never phonk, trap or dance",
+    "prompt_grade_note": "The template applies the channel grade - don't ask for colour tints, neon or glow."
+  },
+  "feedback": {
+    "hook": "The opening is weak. First beat: at most 6 spoken Roman Urdu words that say plainly what the reel is about (the plan, the project, the road). No question, no teasing.",
+    "long": "Too long. Keep the narration to 80-100 spoken words: one idea, facts kept, filler cut.",
+    "facts": "Re-verify every fact against the sources: a real news article or an official CDA / RDA / NHA / government page for every claim. Delete anything not confirmed, especially prices and dates.",
+    "polish": "Polish it: more natural Roman Urdu as an educated Pakistani speaks it (Urdu-English mix), shorter sentences, a clear payoff line on what it means for a buyer. Keep every fact."
+  }
+}

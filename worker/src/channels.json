@@ -28,6 +28,33 @@
         }
       ]
     },
+    "brickandmortarglobal": {
+      "live": true,
+      "name": "Brick & Mortar Global",
+      "discord_channel_id": "1583096547447406774",
+      "storage": "brickandmortarglobal/",
+      "slots": {
+        "pk_uae_evening": "at the next Pakistan + UAE evening slot"
+      },
+      "pillars": [
+        "plans_news",
+        "projects",
+        "infrastructure",
+        "buyer_guide",
+        "overseas"
+      ],
+      "storyboard": true,
+      "clocks": [
+        {
+          "zone": "Asia/Karachi",
+          "label": "PK"
+        },
+        {
+          "zone": "Asia/Dubai",
+          "label": "UAE"
+        }
+      ]
+    },
     "shortlist": {
       "live": true,
       "name": "Shortlist Consultancy",

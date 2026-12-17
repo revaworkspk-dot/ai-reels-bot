@@ -11,6 +11,7 @@ on:
     - cron: '7 15 * * *'   # PK evening: ~8 PM Pakistan (also Shortlist's India / Pakistan evening slot)
     - cron: '28 8 * * *'   # Shortlist UAE lunch: ~12:30 PM Dubai
     - cron: '2 16 * * *'   # Shortlist UAE evening: ~8 PM Dubai
+    - cron: '19 16 * * *'  # Brick & Mortar Global PK + UAE evening: ~9:19 PM Pakistan / 8:19 PM Dubai
   workflow_dispatch:
     inputs:
       slot: {description: 'us_prime / uk_evening / pk_evening', required: true}
