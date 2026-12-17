@@ -11,7 +11,7 @@ Desk (Marketing > Studio, entity "Brick & Mortar Global") and Discord.
 | Channel files `channels/brickandmortarglobal/` | Drafted, `enabled: false`, `voice_ready: false` (no credits spent) |
 | Desk entity `brickandmortarglobal` | Added (Studio only, no weekly post target); tick it in Admin > Team > Works on |
 | Discord `#brickandmortar` | **Owner**: create it and send the channel id |
-| Voice | **Owner**: pick one (Titan placeholder) |
+| Voice | Owner's clone `rSAaQhkx92qTjJud85i6` (chosen 17 Dec) |
 | Publishing keys | Later: `YT_REFRESH_TOKEN_BRICKANDMORTARGLOBAL`, `META_PAGE_TOKEN_…`, `META_PAGE_ID_…`, `IG_USER_ID_…` |
 | Map shots | Phase 2 (below) - not built yet |
 

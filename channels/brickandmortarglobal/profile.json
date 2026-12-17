@@ -41,9 +41,9 @@
     "critic": "opus",
     "checker": "opus"
   },
-  "voice_id": "dtSEyYGNJqjrtBArPCVZ",
-  "voice_name": "Titan - ContentAI (ElevenLabs library), placeholder until the owner picks the channel voice",
-  "voice_note": "Owner to choose: Titan (as AI), the owner's English clone 7fG9SDkQA4X1OmQsITpL, or a library newsreader voice.",
+  "voice_id": "rSAaQhkx92qTjJud85i6",
+  "voice_name": "Owner's own cloned voice (ElevenLabs 'Fahad craft 1 ivc', shared account)",
+  "voice_note": "Owner chose rSAaQhkx92qTjJud85i6 on 17 Dec 2026 (decision 240). The clone is labelled Urdu in ElevenLabs; scripts are English for now.",
   "voice_ready": false,
   "voice_ready_note": "Draft guard: make-reel voice/full modes stop before any ElevenLabs call until the owner has reviewed the channel and picked a voice.",
   "tts_model": "eleven_v3",
