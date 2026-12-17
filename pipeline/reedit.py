@@ -81,7 +81,7 @@ def revoice(edl: dict, script: dict) -> str:
     from pipeline.build_edl import strip_tags
     from pipeline.elevenlabs_client import ElevenLabs, clean_for_tts
     text = clean_for_tts(script["narration"])
-    audio, words = ElevenLabs().tts_with_timestamps(text, os.environ["ELEVENLABS_VOICE_ID"], **mr.VOICE_STYLES["default"])
+    audio, words = mr.speak(ElevenLabs(), text, script["narration"], mr.VOICE_STYLES["default"])  # Urdu channels: decision 241
     (GEN / "voice.mp3").write_bytes(audio)
     (GEN / "words.json").write_text(json.dumps([w.__dict__ for w in words]))
     new = strip_tags(words)

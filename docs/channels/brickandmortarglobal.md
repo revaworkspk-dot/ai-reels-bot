@@ -7,8 +7,9 @@ Channel #4 (decision 240). Files: `channels/brickandmortarglobal/`. Discord: `#b
 - Daily scout 9:13 AM PKT / 8:13 AM Dubai; publishing slot 9:19 PM PKT / 8:19 PM Dubai (no keys yet).
 
 ## Not yet
-1. **Voice** - the owner's cloned Urdu voice (`rSAaQhkx92qTjJud85i6`). Needs the Roman Urdu -> Urdu-script voice step
-   (LooseGravel360 phase 2). Until then `voice_ready: false`: Approve on a script card stops before any paid call.
+1. **Voice** - the owner's cloned Urdu voice (`rSAaQhkx92qTjJud85i6`) through the Urdu-script voice step (built 17 Dec,
+   decision 241). Next: one test (Actions -> Voice test, mode=urdu, channel=brickandmortarglobal, ~300 credits), owner
+   listens, wrong words go into profile `pronunciation_ur`, then `voice_ready: true`.
 2. **Animated map shot** - owner's choice (17 Dec): build on OpenStreetMap as a proof of concept, owner approves,
    then reels use it. Until then maps are still pictures (`photo` with a map query).
 3. **Publishing keys** - `META_PAGE_TOKEN_BRICKANDMORTARGLOBAL`, `META_PAGE_ID_BRICKANDMORTARGLOBAL`,

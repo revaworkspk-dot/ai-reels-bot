@@ -240,6 +240,23 @@ def shared_music(script: dict, need: float) -> tuple[Path | None, str]:
     return None, ""
 
 
+def speak(el: ElevenLabs, text: str, narration: str, style: dict) -> tuple[bytes, list]:
+    """The voiceover with word timings. A channel with "tts_language": "ur" writes Roman Urdu: the voice gets Urdu-script
+    text word for word (pipeline/urdu_voice.py, decision 241) and the timings come back as the Roman words."""
+    if PROFILE.get("tts_language") != "ur":
+        return el.tts_with_timestamps(text, os.environ["ELEVENLABS_VOICE_ID"], **style)
+    from pipeline import urdu_voice as UV
+    shown = narration.replace("*", "").split()  # the script's own capitals ("CDA") for the captions
+    toks = text.split()
+    extra = len(toks) - len(shown)  # energize() may put one tag in front
+    display = toks[:extra] + shown if 0 <= extra <= 1 else None
+    audio, words, sent = UV.speak(el, text, os.environ["ELEVENLABS_VOICE_ID"], style, PROFILE.get("pronunciation_ur"),
+                                  language="ur", display=display)
+    (GEN / "voice_text_ur.txt").write_text(sent)
+    print(f"voice text (Urdu script): {sent}")
+    return audio, words
+
+
 def voice_stage(script: dict, style: str = "default", music_run: str = "", prev_run: str = "") -> int:
     """Generate only the voiceover + word timings, post it to Discord for approval. Returns credits spent.
     music_run: keep the music of that earlier voice run (Redo voice / More energy / Calmer) unless the take no longer fits."""
@@ -248,8 +265,7 @@ def voice_stage(script: dict, style: str = "default", music_run: str = "", prev_
     text = clean_for_tts(script["narration"])
     if style == "energy":
         text = energize(text)
-    audio, words = el.tts_with_timestamps(text, os.environ["ELEVENLABS_VOICE_ID"],
-                                          **VOICE_STYLES.get(style, VOICE_STYLES["default"]))
+    audio, words = speak(el, text, script["narration"], VOICE_STYLES.get(style, VOICE_STYLES["default"]))
     (GEN / "voice.mp3").write_bytes(audio)
     (GEN / "words.json").write_text(json.dumps([w.__dict__ for w in words]))
     # ElevenLabs' usage counter lags; TTS is billed per character, so report the characters sent.
@@ -396,7 +412,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
         words = load_voice(voice_run)
     else:
         text = clean_for_tts(script["narration"])
-        audio, words = el.tts_with_timestamps(text, os.environ["ELEVENLABS_VOICE_ID"], **VOICE_STYLES["default"])
+        audio, words = speak(el, text, script["narration"], VOICE_STYLES["default"])
         (GEN / "voice.mp3").write_bytes(audio)
         spent += len(text)
 

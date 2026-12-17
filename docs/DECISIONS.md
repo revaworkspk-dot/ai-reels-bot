@@ -1482,3 +1482,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     -> Urdu-script voice step is built (shared with LooseGravel360 phase 2), so Approve stops before any ElevenLabs call.
     Daily scout 04:13 UTC, one slot 16:19 UTC (PK + UAE evening). Maps: the owner chose to build the animated map shot
     (OpenStreetMap, proof of concept first - docs/MAP_FLIGHTS.md) before it is used in reels.
+241. **Urdu-script voice step for Roman Urdu channels** (owner, 2026-12-17: "start the voice step"; LooseGravel360 phase 2
+    voice part, Brick & Mortar Global). `pipeline/urdu_voice.py`: the narration stays Roman Urdu everywhere; only the text
+    sent to the voice becomes Urdu script word for word (English words stay Latin, numbers spoken), with `language_code`
+    `ur`. One Claude call (helper model, no tools) spells the words; the channel's own fixes in profile
+    `pronunciation_ur` ({"roman": "urdu"}) win and apply to every later reel. The voice's timings are merged back so each
+    caption word is the Roman word (a word said as several, e.g. "3,600", is one caption word). Used only when a profile
+    has `"tts_language": "ur"` (make-reel voice and media stages, re-voice); AI and Shortlist unchanged. Test: Voice test
+    workflow `mode=urdu`, `channel=<id>` (posts the clip to the channel's Discord). `voice_ready` stays false until the
+    owner has heard a test and said yes.

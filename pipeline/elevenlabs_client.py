@@ -105,6 +105,7 @@ class ElevenLabs:
         similarity: float = 0.8,
         style: float = 0.0,
         speed: float = 1.0,
+        language: str = "",  # ISO 639-1 code sent as language_code (e.g. "ur" for the Urdu-script voice text); "" = auto
     ) -> tuple[bytes, list[TimedWord]]:
         """Returns (mp3 bytes, word timings). Word timings come from the character alignment.
         The channel's pronunciation rules are applied to the text sent; the returned words show the written form."""
@@ -122,6 +123,8 @@ class ElevenLabs:
                 "speed": speed,
             },
         }
+        if language:
+            body["language_code"] = language
         r = self._req(
             "POST",
             f"v1/text-to-speech/{voice_id}/with-timestamps",

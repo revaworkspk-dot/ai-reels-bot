@@ -67,6 +67,39 @@ def compare_voices(el: ElevenLabs, text: str, out: Path) -> list[str]:
     return rows
 
 
+URDU_LINE = ("Islamabad ka naya Greater plan. Hukumat soch rahi hai ke capital ko 906 se 3,600 square kilometre tak "
+             "barhaya jaye. Is mein Rawalpindi, Fateh Jang, Murree aur Haripur ke kuch hisse shamil hain.")
+
+
+def urdu_test(el, voice: str, out: Path) -> int:
+    """Voice a Roman Urdu line the way a reel will (Urdu-script text, language ur), save urdu.mp3 and post the link to the
+    channel's Discord channel so the owner can listen on the phone."""
+    import json
+    from pipeline import urdu_voice as UV
+    from pipeline.make_reel import VOICE_STYLES
+    c = profile.load()
+    line = os.environ.get("VOICE_TEST_LINE") or URDU_LINE
+    audio, words, sent = UV.speak(el, line, voice, VOICE_STYLES["default"], c.get("pronunciation_ur"), language="ur")
+    (out / "urdu.mp3").write_bytes(audio)
+    (out / "urdu_words.json").write_text(json.dumps([w.__dict__ for w in words], ensure_ascii=False))
+    timing = " · ".join(f"{w.text} {w.start:.1f}s" for w in words[:8])
+    report = (f"## Urdu voice test - {c['name']}\n\nModel {c.get('tts_model')} · voice {voice} · {words[-1].end:.1f}s · "
+              f"~{len(sent)} credits\n\nRoman (captions): _{line}_\n\nSent to the voice: {sent}\n\nCaption timing: {timing}\n")
+    print(report)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(report)
+    if os.environ.get("DISCORD_BOT_TOKEN") and c.get("discord_channel_id"):
+        import requests
+        url = f"https://media.reva-works.com/voice-tests/{os.environ.get('RUN', '')}/urdu.mp3"
+        msg = (f"🎙️ **Urdu voice test** ({c.get('voice_name', voice)}, {words[-1].end:.1f}s)\n_{line}_\n\n"
+               f"Sent to the voice:\n{sent}\n\n{url}\nGood / wrong words? Reply in chat - fixes go into pronunciation_ur.")
+        r = requests.post(f"https://discord.com/api/v10/channels/{c['discord_channel_id']}/messages",
+                          headers={"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"},
+                          json={"content": msg[:2000], "allowed_mentions": {"parse": []}}, timeout=20)
+        print("discord", r.status_code)
+    return 0
+
+
 def main() -> int:
     el = ElevenLabs()
     voice = os.environ.get("ELEVENLABS_VOICE_ID", "")
@@ -96,6 +129,8 @@ def main() -> int:
         if os.environ.get("GITHUB_STEP_SUMMARY"):
             Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(report)
         return 0
+    if os.environ.get("VOICE_TEST_MODE") == "urdu":  # decision 241: a Roman Urdu line through the Urdu-script voice step
+        return urdu_test(el, voice, out)
     if os.environ.get("VOICE_TEST_MODE") == "tones":  # same voice, different delivery (tags, speed, stability)
         tones = {k: v for k, v in (_VT.get("tones") or {}).items() if k != "notes"}
         rows = []
