@@ -1491,3 +1491,4 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     has `"tts_language": "ur"` (make-reel voice and media stages, re-voice); AI and Shortlist unchanged. Test: Voice test
     workflow `mode=urdu`, `channel=<id>` (posts the clip to the channel's Discord). `voice_ready` stays false until the
     owner has heard a test and said yes.
+    Owner heard the second test the same day: "Voice sounds good" -> Brick & Mortar Global `voice_ready: true`.
