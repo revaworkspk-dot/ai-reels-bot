@@ -1,0 +1,150 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Map shot proof of concept (decision 240): MapLibre + satellite + brand overlays, driven frame by frame by render.mjs -->
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  @font-face { font-family: Montserrat; font-weight: 800; src: url(fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: Montserrat; font-weight: 900; src: url(fonts/montserrat-latin-900-normal.woff2) format("woff2"); }
+  @font-face { font-family: Inter; font-weight: 700; src: url(fonts/inter-latin-700-normal.woff2) format("woff2"); }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0E0C0B; }
+  #map, #fx { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  #fx { pointer-events: none; }
+  .maplibregl-ctrl-attrib { display: none !important; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<canvas id="fx" width="1080" height="1920"></canvas>
+<script>
+const BRICK = "#D9573A", SAND = "#F2B544", CREAM = "#F2E6D0", CHAR = "#1E1B19";
+const W = 1080, H = 1920;
+const map = new maplibregl.Map({
+  container: "map", interactive: false, attributionControl: false, fadeDuration: 0, preserveDrawingBuffer: true,
+  maxPitch: 70, center: [69.5, 30], zoom: 4,
+  style: { version: 8, sources: {
+      sat: { type: "raster", tileSize: 256, maxzoom: 19,
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"] } },
+    layers: [{ id: "bg", type: "background", paint: { "background-color": CHAR } },
+             { id: "sat", type: "raster", source: "sat", paint: { "raster-saturation": -0.15, "raster-contrast": 0.08 } }] } });
+const ready = new Promise((r) => map.once("load", r));
+const fx = document.getElementById("fx").getContext("2d");
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, u) => a + (b - a) * u;
+
+// Camera between keyframes; the centre follows the zoom (2^z) so the target stays steady on screen while zooming.
+function camera(keys, t) {
+  let i = 0; while (i < keys.length - 2 && t > keys[i + 1].t) i++;
+  const a = keys[i], b = keys[i + 1], u = ease(seg(t, a.t, b.t));
+  const z = lerp(a.zoom, b.zoom, u);
+  const s0 = Math.pow(2, a.zoom), s1 = Math.pow(2, b.zoom), sz = Math.pow(2, z);
+  const w = Math.abs(s1 - s0) < 1e-9 ? u : (sz - s0) / (s1 - s0);
+  return { center: [lerp(a.center[0], b.center[0], w), lerp(a.center[1], b.center[1], w)], zoom: z,
+           bearing: lerp(a.bearing || 0, b.bearing || 0, u), pitch: lerp(a.pitch || 0, b.pitch || 0, u) };
+}
+
+function pill(x, y, title, sub, alpha, anchor = "above") {
+  if (alpha <= 0) return;
+  fx.save(); fx.globalAlpha = alpha;
+  fx.font = "900 46px Montserrat"; const tw = fx.measureText(title).width;
+  fx.font = "700 30px Inter"; const sw = sub ? fx.measureText(sub).width : 0;
+  const pw = Math.max(tw, sw) + 56, ph = sub ? 128 : 84;
+  let px = clamp(x - pw / 2, 30, W - pw - 30), py = anchor === "above" ? y - ph - 46 : y + 46;
+  py += (1 - alpha) * 18;
+  fx.fillStyle = "rgba(20,17,15,0.92)"; roundRect(px, py, pw, ph, 18); fx.fill();
+  fx.fillStyle = BRICK; fx.fillRect(px, py + 14, 8, ph - 28);
+  fx.fillStyle = CREAM; fx.font = "900 46px Montserrat"; fx.textBaseline = "top"; fx.fillText(title, px + 30, py + 18);
+  if (sub) { fx.fillStyle = SAND; fx.font = "700 30px Inter"; fx.fillText(sub, px + 30, py + 76); }
+  fx.restore();
+}
+function roundRect(x, y, w, h, r) { fx.beginPath(); fx.moveTo(x + r, y); fx.arcTo(x + w, y, x + w, y + h, r);
+  fx.arcTo(x + w, y + h, x, y + h, r); fx.arcTo(x, y + h, x, y, r); fx.arcTo(x, y, x + w, y, r); fx.closePath(); }
+function ring(x, y, r, alpha, time) {
+  if (alpha <= 0) return;
+  fx.save(); fx.globalAlpha = alpha;
+  for (let k = 0; k < 2; k++) { const p = ((time * 0.9 + k * 0.5) % 1); fx.globalAlpha = alpha * (1 - p) * 0.8;
+    fx.strokeStyle = BRICK; fx.lineWidth = 6; fx.beginPath(); fx.arc(x, y, r * (1 + p * 0.9), 0, 7); fx.stroke(); }
+  fx.globalAlpha = alpha; fx.strokeStyle = BRICK; fx.lineWidth = 10; fx.setLineDash([]);
+  fx.beginPath(); fx.arc(x, y, r * ease(Math.min(1, alpha * 1.2)), -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * ease(alpha)); fx.stroke();
+  fx.fillStyle = BRICK; fx.beginPath(); fx.arc(x, y, 12, 0, 7); fx.fill();
+  fx.restore();
+}
+function pin(x, y, alpha, color = SAND) {
+  if (alpha <= 0) return;
+  const s = 0.6 + 0.4 * ease(alpha), dy = (1 - ease(alpha)) * -40;
+  fx.save(); fx.globalAlpha = Math.min(1, alpha * 1.5); fx.translate(x, y + dy); fx.scale(s, s);
+  fx.fillStyle = "rgba(0,0,0,0.35)"; fx.beginPath(); fx.ellipse(0, 4, 18, 7, 0, 0, 7); fx.fill();
+  fx.fillStyle = color; fx.beginPath(); fx.moveTo(0, 0); fx.bezierCurveTo(-30, -38, -30, -78, 0, -78);
+  fx.bezierCurveTo(30, -78, 30, -38, 0, 0); fx.fill();
+  fx.fillStyle = CHAR; fx.beginPath(); fx.arc(0, -52, 11, 0, 7); fx.fill();
+  fx.restore();
+}
+function bigLabel(text, alpha, y = 300) {
+  if (alpha <= 0) return;
+  fx.save(); fx.globalAlpha = alpha; fx.font = "900 96px Montserrat"; fx.textAlign = "center";
+  fx.lineWidth = 10; fx.strokeStyle = "rgba(0,0,0,0.55)"; fx.strokeText(text, W / 2, y);
+  fx.fillStyle = CREAM; fx.fillText(text, W / 2, y); fx.restore();
+}
+function credit() {
+  fx.save(); fx.font = "700 22px Inter"; fx.fillStyle = "rgba(242,230,208,0.75)"; fx.textAlign = "right";
+  fx.fillText("Imagery © Esri, Maxar, Earthstar Geographics · Route © OpenStreetMap contributors", W - 30, H - 30); fx.restore();
+}
+function grade() { const g = fx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(14,12,11,0.45)");
+  g.addColorStop(0.25, "rgba(14,12,11,0)"); g.addColorStop(0.8, "rgba(14,12,11,0)"); g.addColorStop(1, "rgba(14,12,11,0.55)");
+  fx.fillStyle = g; fx.fillRect(0, 0, W, H); }
+const P = (ll) => map.project(ll);
+
+let SHOT = null;
+window.setup = async (shot) => { await ready; await document.fonts.load("900 46px Montserrat"); await document.fonts.load("700 30px Inter");
+  SHOT = shot; if (shot.fit) { const c = map.cameraForBounds(shot.fit.bounds, { padding: shot.fit.padding, bearing: shot.fit.bearing || 0, pitch: shot.fit.pitch || 0 });
+    shot.keys.forEach((k) => { if (k.fit) { k.center = [c.center.lng, c.center.lat]; k.zoom = c.zoom + (k.dz || 0); } }); } return true; };
+
+window.frame = async (t, time) => {
+  const c = camera(SHOT.keys, t);
+  map.jumpTo(c);
+  await new Promise((r) => { const to = setTimeout(r, 20000); map.once("idle", () => { clearTimeout(to); r(); }); map.triggerRepaint(); });
+  fx.clearRect(0, 0, W, H); grade();
+  DRAW[SHOT.id](t, time);
+  credit();
+  return true;
+};
+
+const DRAW = {
+  zoom_in(t, time) {
+    bigLabel("PAKISTAN", seg(t, 0.0, 0.08) * (1 - seg(t, 0.25, 0.33)));
+    bigLabel("ISLAMABAD", seg(t, 0.38, 0.45) * (1 - seg(t, 0.6, 0.68)));
+    const m = P(SHOT.pts.mumtaz), a = seg(t, 0.78, 0.92);
+    ring(m.x, m.y, 170, a, time);
+    pill(m.x, m.y - 170, "MUMTAZ CITY", "Srinagar Highway · next to ISB airport", seg(t, 0.84, 0.95));
+  },
+  route(t, time) {
+    const pts = SHOT.route.coords.map(P), d = ease(seg(t, 0.15, 0.72)), n = Math.max(2, Math.round(pts.length * d));
+    fx.save(); fx.lineCap = "round"; fx.lineJoin = "round";
+    fx.strokeStyle = "rgba(0,0,0,0.45)"; fx.lineWidth = 22; fx.beginPath(); pts.slice(0, n).forEach((p, i) => i ? fx.lineTo(p.x, p.y) : fx.moveTo(p.x, p.y)); fx.stroke();
+    fx.strokeStyle = SAND; fx.lineWidth = 12; fx.stroke(); fx.restore();
+    const m = P(SHOT.pts.mumtaz), ap = P(SHOT.pts.airport);
+    ring(m.x, m.y, 70, seg(t, 0.0, 0.12), time);
+    pill(m.x, m.y - 70, "MUMTAZ CITY", null, seg(t, 0.03, 0.15));
+    pin(ap.x, ap.y, seg(t, 0.68, 0.8));
+    pill(ap.x, ap.y - 70, "ISB AIRPORT", null, seg(t, 0.72, 0.84));
+    const k = seg(t, 0.8, 0.92); if (k > 0) { fx.save(); fx.globalAlpha = k; fx.fillStyle = "rgba(20,17,15,0.92)"; roundRect(140, 1560, 800, 150, 24); fx.fill();
+      fx.fillStyle = SAND; fx.font = "900 64px Montserrat"; fx.textAlign = "center"; fx.textBaseline = "middle";
+      fx.fillText(`${SHOT.route.km} km · ~${SHOT.route.min} min`, 540, 1615); fx.fillStyle = CREAM; fx.font = "700 32px Inter";
+      fx.fillText("by road, Mumtaz City → Islamabad airport", 540, 1675); fx.restore(); }
+  },
+  dubai(t, time) {
+    const items = [["DUBAI MARINA", SHOT.pts.marina, 0.05], ["PALM JUMEIRAH", SHOT.pts.palm, 0.45], ["BURJ KHALIFA", SHOT.pts.burj, 0.6]];
+    for (const [name, ll, t0] of items) { const p = P(ll), a = seg(t, t0, t0 + 0.1);
+      if (name === "DUBAI MARINA") ring(p.x, p.y, 60 + 80 * (1 - seg(t, 0.1, 0.5)), a, time); else pin(p.x, p.y, a, name === "BURJ KHALIFA" ? BRICK : SAND);
+      const below = name === "DUBAI MARINA"; pill(p.x, below ? p.y + 40 : p.y - 70, name, null, seg(t, t0 + 0.04, t0 + 0.14), below ? "below" : "above"); }
+    bigLabel("DUBAI", seg(t, 0.8, 0.9), 280);
+  },
+};
+</script>
+</body>
+</html>

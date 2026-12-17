@@ -13,7 +13,7 @@ Desk (Marketing > Studio, entity "Brick & Mortar Global") and Discord.
 | Discord `#brickandmortar` | **Owner**: create it and send the channel id |
 | Voice | Owner's clone `rSAaQhkx92qTjJud85i6` (chosen 17 Dec) |
 | Publishing keys | Later: `YT_REFRESH_TOKEN_BRICKANDMORTARGLOBAL`, `META_PAGE_TOKEN_…`, `META_PAGE_ID_…`, `IG_USER_ID_…` |
-| Map shots | Phase 2 (below) - not built yet |
+| Map shots | Proof of concept rendered 17 Dec (`scripts/map_poc/`), waiting for the owner's verdict |
 
 ## Who it is for
 Pakistani buyers (Islamabad/Rawalpindi, Lahore, Karachi), overseas Pakistanis in the Gulf and UK, and Gulf residents
@@ -56,3 +56,18 @@ circle; Mumtaz City -> airport route; Dubai zoom-out with 3 pins) and post them 
 Real places use real visuals (official renders, photos, maps). AI video (Veo/Seedance) is for general B-roll only:
 keys handover, family on a balcony, calculator and payment plan, motorway at dusk, construction cranes, overseas
 buyer in Dubai. The 14 Sofia Sapphire B-roll clips made on 17 Dec are this kind and can go into the Desk Library.
+
+## Map proof of concept (17 Dec 2026)
+`scripts/map_poc/render.mjs` + `map.html`: MapLibre GL 4.7 in headless Chromium (SwiftShader), Esri World Imagery
+satellite tiles, brand overlays drawn on a canvas (brick-red ring, sand pins, charcoal label cards, Montserrat/Inter),
+camera keyframes with a zoom-following centre, each frame waits for all tiles (no pop-in), ffmpeg to H.264.
+`node scripts/map_poc/render.mjs <out_dir> [zoom_in|route|dubai]`.
+| Shot | Length | Render time (Claude sandbox, CPU only) |
+|---|---|---|
+| Pakistan -> Islamabad -> Mumtaz City circle | 7 s | 129 s |
+| Mumtaz City -> ISB airport, real road route (OSRM, 11.2 km, ~21 min) | 6.5 s | 77 s |
+| Dubai pull-back, Marina ring + Palm / Burj Khalifa pins | 7 s | 149-166 s |
+Coordinates: Nominatim (Mumtaz City 33.58864, 72.85618; ISB 33.55153, 72.8256). Open points before production:
+Esri imagery needs an ArcGIS Location Platform key for commercial use (free tier is large) or another licensed layer;
+OSRM's demo server is for tests only (production: our own OSRM/Valhalla or a keyed router); exact plot pins need
+coordinates from the owner or the developer's master plan; labels in Roman Urdu/English per script.
