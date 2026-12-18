@@ -1,0 +1,67 @@
+name: Reel to the Desk (replay)
+
+# Owner, 18 Dec: put a reel that was made before its channel was on the Desk into Marketing > Studio (its script cards,
+# oldest first, so the newest is the one to act on) and its rendered map clips into Marketing > Library as AI videos.
+# Nothing is posted to Discord; no credits; no Claude.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Channel profile'
+        default: brickandmortarglobal
+      runs:
+        description: 'make-reel run ids whose script cards go to the Studio, oldest first, separated by spaces'
+        default: ''
+      map_runs:
+        description: 'Optional: "PoC map flights" run ids whose clips go to the Library as AI videos'
+        default: ''
+      map_note:
+        description: 'What the map clips show (Library title)'
+        default: 'Map'
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write  # GitHub's signed identity for the Desk (no secret)
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CHANNEL: ${{ inputs.channel }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r pipeline/requirements.txt
+      - name: Script cards to the Studio
+        if: inputs.runs != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for r in ${{ inputs.runs }}; do
+            rm -rf work resume && gh run download "$r" -n reel -D resume && cp -r resume/work work
+            GITHUB_RUN_ID="$r" python pipeline/desk.py replay
+          done
+      - name: Map clips to the Library
+        if: inputs.map_runs != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAP_NOTE: ${{ inputs.map_note }}
+        run: |
+          command -v ffmpeg >/dev/null || scripts/apt-install.sh ffmpeg
+          mkdir -p maps
+          declare -A NAME=([BmgIslamabadOutline]="Islamabad boundary and the Greater Islamabad areas" \
+                           [BmgAirportCorridor]="Zero Point to Islamabad airport by road, Mumtaz City" \
+                           [BmgRingRoad]="Rawalpindi Ring Road from Thalian")
+          for r in ${{ inputs.map_runs }}; do
+            for c in "${!NAME[@]}"; do
+              curl -fsS "https://media.reva-works.com/poc/maps/$r/$c.mp4" -o "maps/${NAME[$c]}.mp4" || echo "no $c in run $r"
+            done
+          done
+          ls maps/*.mp4 >/dev/null 2>&1 && python pipeline/generated.py maps "$CHANNEL" "$MAP_NOTE" maps/*.mp4 || echo "no map clips found"

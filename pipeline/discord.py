@@ -99,6 +99,19 @@ def breaking(cands: list[dict]) -> None:
          embeds=[{"title": "🚨 Breaking", "description": "\n\n".join(lines)[:4000], "color": 0xFF3355}], buttons=btns)
 
 
+def desk_script(s: dict, critic: dict, problems: list[str], style: str = "", take: str | None = None, words: int | None = None) -> dict:
+    """The script card as the Desk gets it (also used to replay an older card into the Studio: pipeline/desk.py replay)."""
+    tag = re.compile(r"\[([^\]]+)\]")
+    take = next((b["text"] for b in s["beats"] if b.get("my_take")), "") if take is None else take
+    words = len(tag.sub(" ", s["narration"]).split()) if words is None else words
+    return dict(title=s.get("title"), topic_id=s.get("topic_id"), verification=critic.get("verification", "confirmed"),
+                verification_note=critic.get("verification_note", ""), style=style, my_take=tag.sub("", take).strip(),
+                lesson=s.get("lesson"), narration=s["narration"], caption=s.get("caption_full", s.get("caption", "")),
+                location=s.get("location"), shots=[b.get("shot") for b in s["beats"]], words=words, verdict=critic.get("verdict"),
+                sources=[{"title": x.get("title"), "url": x.get("url")} for x in s["sources"][:6]], problems=problems,
+                **({k: s[k] for k in ("hook_options", "hook", "outro", "poll", "part", "part_total", "next_parts") if k in s}))
+
+
 def script(s: dict, critic: dict, problems: list[str]) -> None:
     tag = re.compile(r"\[([^\]]+)\]")
     narration = tag.sub(r"*[\1]*", s["narration"])
@@ -129,11 +142,7 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
             + f"**Shots:** {shots}\n**Words:** {words} (~{round(words / 2)}s) · **Critic:** {critic.get('verdict')}"
             f"\n\n**Sources**\n{srcs}" + (f"\n\n⚠️ {'; '.join(problems)}" if problems else ""))
     rid = run_id()
-    desk.note("script", title=s.get("title"), topic_id=s.get("topic_id"), verification=ver, verification_note=note, style=style,
-              my_take=tag.sub("", take).strip(), lesson=s.get("lesson"), narration=s["narration"], caption=s.get("caption_full", s.get("caption", "")),
-              location=s.get("location"), shots=[b.get("shot") for b in s["beats"]], words=words, verdict=critic.get("verdict"),
-              sources=[{"title": x.get("title"), "url": x.get("url")} for x in s["sources"][:6]], problems=problems,
-              **({k: s[k] for k in ("hook_options", "hook", "outro", "poll", "part", "part_total", "next_parts") if k in s}))
+    desk.note("script", **desk_script(s, critic, problems, style=style, take=take, words=words))
     post(embeds=[{"title": f"📝 {('#T-' + str(s['topic_id']) + ' ') if s.get('topic_id') else ''}{s['title']}", "description": desc[:4000], "color": GREEN, "url": run_url()}],
          buttons=[_btn("✅ Approve → voice preview", f"approve|{rid}", 3),
                   _btn("✏️ Weak hook", f"revise|{rid}|hook"), _btn("✏️ Too long", f"revise|{rid}|long"),

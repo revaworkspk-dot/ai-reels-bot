@@ -292,4 +292,10 @@ test("AI pictures (decision 245): filed once as 'AI picture', shown only under A
   // only the bot's own R2 pictures, only a known channel
   assert.equal(hook({ op: "generated", channel: "shortlist", media_url: "https://evil.example/x.jpg" }).data.error, "bad picture");
   assert.match(hook({ op: "generated", channel: "nobody", media_url: M }).data.ignored, /No entity/);
+  // a map clip the bot rendered: an AI video with its still
+  const V = "https://media.reva-works.com/library/shared/video/map-0123456789abcdef";
+  const mv = hook({ op: "generated", channel: "shortlist", media_url: `${V}.mp4`, poster_url: `${V}.jpg`, duration: 7.04, text: "Map: Islamabad to the airport | for: Brick & Mortar reel 1" }).data;
+  const v = sql.all("SELECT * FROM mkt_photos WHERE id = ?", mv.id)[0];
+  assert.equal(v.kind, "video"); assert.equal(v.poster_url, `${V}.jpg`); assert.equal(v.duration, 7); assert.equal(v.source, "generated");
+  assert.equal(hook({ op: "generated", channel: "shortlist", media_url: `${V}.mp4`, poster_url: "https://evil.example/p.jpg" }).data.error, "bad picture");
 });

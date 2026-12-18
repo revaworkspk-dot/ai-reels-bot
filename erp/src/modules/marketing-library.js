@@ -263,8 +263,10 @@ function recorded(kit, body, entityOf) {
 function generated(kit, body, entityOf) {
   const entity = entityOf ? entityOf(clip(body.channel, 40)) : null;
   if (!entity) return { ignored: "No entity has this reels bot channel (Marketing > Settings)." };
-  const media = clip(body.media_url, 300);
-  if (!/^https:\/\/[^\s/]+\/library\/shared\/image\/[0-9a-f]{12}\.(jpg|jpeg|png)$/.test(media || "")) return { error: "bad picture" };
+  const media = clip(body.media_url, 300), poster = clip(body.poster_url, 300);
+  const video = /^https:\/\/[^\s/]+\/library\/shared\/video\/map-[0-9a-f]{16}\.mp4$/.test(media || ""); // a map clip the bot rendered (decision 242)
+  if (!video && !/^https:\/\/[^\s/]+\/library\/shared\/image\/[0-9a-f]{12}\.(jpg|jpeg|png)$/.test(media || "")) return { error: "bad picture" };
+  if (poster && !/^https:\/\/[^\s/]+\/library\/shared\/video\/map-[0-9a-f]{16}\.jpg$/.test(poster)) return { error: "bad picture" };
   const have = kit.sql.all("SELECT id FROM mkt_photos WHERE file_url = ? AND entity = ?", media, entity)[0];
   if (have) return { ok: true, id: have.id, again: true };
   const text = clip(body.text, 1000) || "", part = (k) => (text.split("|").map((x) => x.trim()).find((x) => x.startsWith(k + ":")) || "").slice(k.length + 1).trim();
@@ -274,7 +276,9 @@ function generated(kit, body, entityOf) {
     clip(`Made by AI for a reel${body.run ? ` (run ${clip(body.run, 20)})` : ""}.${line ? ` Line: ${line}.` : ""} Prompt: ${prompt}`, 1000),
     "own", "generated", media, media, 0, "ready", 0, null, now, now);
   const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
-  kit.log("create", "photos", id, entity, null, { rights: "own", source: "generated" }, "marketing");
+  if (video) kit.sql.run("UPDATE mkt_photos SET kind = 'video', title = ?, poster_url = ?, duration = ?, width = 1080, height = 1920, tags = ? WHERE id = ?",
+    clip(`AI map: ${line || prompt}`, 160), poster || null, Math.round((+body.duration || 0) * 10) / 10 || null, JSON.stringify(tagList(["map", "ai picture", "generated"])), id);
+  kit.log("create", "photos", id, entity, null, { rights: "own", source: "generated", ...(video ? { kind: "video" } : {}) }, "marketing");
   return { ok: true, id };
 }
 

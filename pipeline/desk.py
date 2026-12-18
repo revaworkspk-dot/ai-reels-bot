@@ -93,5 +93,21 @@ def send() -> int:
     return 0
 
 
+def replay() -> int:
+    """Send an older run's script card to the Studio (owner, 18 Dec: a reel written before its channel was on the Desk).
+    Run inside that run's files (work/script.json, critic.json, inputs.json) with GITHUB_RUN_ID set to that run.
+    Nothing is posted to Discord."""
+    from pipeline import discord, script_engine as se
+    s = json.loads((ROOT / "work" / "script.json").read_text())
+    try:
+        critic = json.loads((ROOT / "work" / "critic.json").read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        critic = {}
+    OUT.unlink(missing_ok=True)
+    note("script", **discord.desk_script(s, critic, se.validate(s)))
+    return send()
+
+
 if __name__ == "__main__":
-    sys.exit(send() if sys.argv[1:2] == ["send"] else 0)
+    cmd = sys.argv[1:2]
+    sys.exit(send() if cmd == ["send"] else replay() if cmd == ["replay"] else 0)
