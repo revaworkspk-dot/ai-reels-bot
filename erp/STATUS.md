@@ -214,6 +214,25 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   loaded, signed in as owner) then open http://localhost:8787. Checked at 1280 and 390 px wide on 8 Dec (51 screens, dialogs, menu,
   assistant, search, invoice print).
 
+- Annual accounts and corporate tax: built 18 Dec (decision 246; `src/modules/annual.js`, `public/views/annual.js`, `test/annual.test.mjs`,
+  `src/xlsx.js`, `public/share.html`). Area `clients`. A section on every company client's sheet and the tab Clients > Accounts and tax.
+  Profile per client (`client_tax`: financial year end MM-DD, days for the accounts (default 180: check per free zone), audit needed,
+  CT registered). One row per financial year (`annual_accounts`): files kept as received (Excel .xlsx, PDF, photos; kernel `files`
+  ref_type `annual_accounts`), AI job `annual.read` reads the figures (this year and the year before), the trial balance and points to
+  check; the Desk adds its own checks (trial balance balances, assets = liabilities + equity, revenue - expenses = profit). Deadlines as
+  dated items (ref_type `annual_accounts`, kinds `annual-accounts` and `corporate-tax`; CT return due at the end of the 9th month after the
+  year end). CT estimate (`CT` rules in the module: AED 375,000 at 0%, 9% above, Small Business Relief to AED 3m revenue for periods
+  ending by 31 Dec 2026, USD at 3.6725) shown as an estimate only; the owners are to re-check the rules with the FTA. Agent "Annual
+  accounts and tax" adds each new year, tasks 30 / 7 days before accounts or audit are due, and from 60 days before the CT return asks
+  "Has X filed?" (Yes / Not yet: add a task / Not needed / ask again). Chat steps `annual.ct`, `annual.profile`. Share links for bankers
+  and auditors (owners and managers): chosen years, 7 / 30 / 90 days, stop any time, every opening and download logged
+  (`annual_shares`, `annual_share_opens`), page `/s/<token>` with the Shortlist mark (decision: Shortlist logo on the page, the files
+  untouched). Trial balance to Client books: AI job `annual.to-books` maps lines to the book's chart; a draft opening entry dated the day
+  after the year end (balance-sheet heads, the year's results into 3130 retained earnings, USD converted to AED, no VAT) waits in Client
+  books to be checked and posted. Excel is now accepted everywhere files are (uploads, Inbox, email, WhatsApp; `.xls` refused with a
+  hint) and reaches the AI as text. The deploy now lets people with a private link reach `/u/*`, `/s/*` and `/api/public/*` past
+  Cloudflare Access (before this, client upload links could not be opened by people outside). Checked at 1280 and 390 px wide.
+
 - Client books department: built 8 Dec (owners' decisions 124-126; `src/modules/books.js`, `public/views/books.js`, `test/books.test.mjs`).
   Own area `books` (tick "Books" for a person in Admin > Team; the firm's Accounts area does not open it). One book per client from the
   clients register (`book_clients`: Full IFRS / IFRS for SMEs, TRN, VAT registered, financial year start, books start, locked-until).

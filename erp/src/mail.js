@@ -2,10 +2,11 @@
 // as that person, and the Desk replies with what it did. Only Desk users, and only mail whose sender the receiving server
 // verified (DMARC pass for the From domain), are acted on. Nothing outward is sent: the reply goes to the sender alone.
 import PostalMime from "postal-mime";
+import { XLSX_MIME } from "./xlsx.js";
 import { createHash, randomBytes } from "node:crypto";
 
 export const MAX_MAIL = 20 * 1024 * 1024;
-const READABLE = (mime) => mime === "application/pdf" || /^image\/(png|jpe?g|webp)$/.test(mime);
+const READABLE = (mime) => mime === "application/pdf" || mime === XLSX_MIME || /^image\/(png|jpe?g|webp)$/.test(mime);
 
 /** Raw bytes -> the parts the Desk uses. */
 export async function parseMail(raw) {

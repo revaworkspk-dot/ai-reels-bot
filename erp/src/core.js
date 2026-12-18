@@ -5,6 +5,7 @@
 // database (Claude, posting, sending) is a queued job run by src/jobs.js. No addresses, keys or real data here.
 import { createHash, randomBytes, createCipheriv, createDecipheriv } from "node:crypto";
 import { MODULES } from "./modules/index.js";
+import { XLSX_MIME } from "./xlsx.js";
 
 export const ENTITIES = ["shortlist", "atc", "loosegravel360", "brickandmortarglobal"]; // loosegravel360 / brickandmortarglobal: reels channels, Studio only (decisions 239, 244)
 export const ROLES = ["owner", "manager", "staff", "readonly", "agent"];
@@ -481,13 +482,14 @@ function startPlaybook(kit, pb, body = {}) {
 
 // ---------- files stored inside the Desk (1 MB pieces in the database; no outside storage service) ----------
 const CHUNK = 1024 * 1024, MAX_FILE = 15 * CHUNK;
-const MIMES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/gif", "text/plain", "text/csv"];
+const MIMES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/gif", "text/plain", "text/csv", XLSX_MIME]; // Excel: annual accounts (18 Dec 2026)
 function putBlob(kit, bytes, mime, name) {
   const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   mime = String(mime || "").split(";")[0].trim().toLowerCase();
   if (!b.length) fail(400, "The file is empty");
   if (b.length > MAX_FILE) fail(413, "Files can be up to 15 MB");
-  if (!MIMES.includes(mime)) fail(415, "Use a PDF, a photo (JPG, PNG, WebP) or a text file");
+  if (mime === "application/octet-stream" && /\.xlsx$/i.test(String(name || ""))) mime = XLSX_MIME; // some browsers send no type for .xlsx
+  if (!MIMES.includes(mime)) fail(415, /\.xls$/i.test(String(name || "")) ? "Old Excel files (.xls) cannot be read: save it as .xlsx and send it again" : "Use a PDF, a photo (JPG, PNG, WebP), an Excel file (.xlsx) or a text file");
   kit.sql.run("INSERT INTO blobs (sha, size, mime, name, created_by, created_at) VALUES (?,?,?,?,?,?)", createHash("sha256").update(b).digest("hex"), b.length, mime,
     String(name || "file").replace(/[\\/\0-\x1f]/g, "_").slice(0, 200), kit.user.id, nowIso());
   const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;

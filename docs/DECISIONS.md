@@ -1523,3 +1523,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     AI". AI pictures are never handed back to the bot as real photos (no sync; the sync skips any that are flagged), so
     "never present an AI picture as a real photo" stays true. Past pictures: `library-generated.yml` (one run; repeats
     ignored). Channels without a Desk entity (AI) are skipped.
+246. **Annual accounts and corporate tax for each client on the Desk** (owners, 2026-12-18, after Sara's request in WhatsApp: the
+    annual accounts are "one of the VERY IMP documents that needs to be saved for each company", shared "on and off with bankers
+    and auditors", "accounts due for every financial year", "also incorporate CT filing"). The owner chose all four parts: upload
+    and AI reading of the figures with checks, share links, deadlines with the CT tracker, and the trial balance opening the
+    client's book. Branding: the files stay exactly as received (Sara: keep them in the client file); the page the banker opens
+    carries the Shortlist mark (owner's choice). Share links are made by owners and managers only, end after 7 / 30 / 90 days,
+    can be stopped and log every opening. CT figures are estimates for the person filing; the rules in `erp/src/modules/annual.js`
+    (`CT`) are Claude's reading and wait for the owners' check against the FTA. Private link pages (`/u/`, `/s/`, `/api/public/`)
+    are let through Cloudflare Access; each carries a long random token kept only as a hash. Then credit notes in Accounts.

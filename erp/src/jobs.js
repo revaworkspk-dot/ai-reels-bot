@@ -4,6 +4,7 @@ import { REGISTRY, makeKit, houseUser, handle, getBlob, HttpError, chatCatalogue
 import { SENDERS } from "./connectors.js";
 import { parseMail, senderVerified, replyText, mailKey } from "./mail.js";
 import { MODELS, EFFORTS, costOf, addUsage } from "./models.js";
+import { XLSX_MIME, xlsxText } from "./xlsx.js";
 import { userForEmail, setEmailHalt, isEmailKind } from "./core.js";
 
 const now = () => new Date().toISOString();
@@ -24,6 +25,7 @@ function blocks(sql, content) {
     if (b.mime === "application/pdf") return { type: "document", source: { type: "base64", media_type: b.mime, data: b64(b.bytes) } };
     if (b.mime.startsWith("image/") && b.bytes.length > 5_000_000) return { type: "text", text: `(the picture "${b.name}" is too large to read: send a smaller photo)` };
     if (b.mime.startsWith("image/")) return { type: "image", source: { type: "base64", media_type: b.mime, data: b64(b.bytes) } };
+    if (b.mime === XLSX_MIME) { try { return { type: "text", text: xlsxText(b.bytes, b.name).slice(0, 200000) }; } catch (e) { return { type: "text", text: `(the Excel file "${b.name}" could not be opened: ${e.message})` }; } }
     return { type: "text", text: `File "${b.name}":\n${new TextDecoder().decode(b.bytes).slice(0, 200000)}` };
   });
 }

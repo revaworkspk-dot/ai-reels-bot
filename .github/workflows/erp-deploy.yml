@@ -143,6 +143,19 @@ jobs:
                   print(f"{hook_path} is reachable by GitHub (identity token checked by the Desk).")
               except SystemExit as e:
                   print(f"::warning::{hook_path} not opened: {e}")
+          # Private links for people outside (18 Dec 2026, decision 246): a client's upload page (/u/), a banker's or auditor's page of a
+          # client's annual accounts (/s/) and the calls those pages make (/api/public/). They cannot sign in; each address carries a long
+          # random token that the Desk checks (stored only as a hash, with an end date, and switched off from the Desk). Nothing else opens.
+          for pub_path, pub_name in (("/u/*", "Desk - client upload pages"), ("/s/*", "Desk - shared annual accounts"), ("/api/public/*", "Desk - private link calls")):
+              try:
+                  ph = HOST + pub_path
+                  old_ph = next((a for a in cf("GET", base + "/apps") or [] if a.get("domain") == ph), None)
+                  ph_app = {"name": pub_name, "domain": ph, "type": "self_hosted", "session_duration": "24h", "app_launcher_visible": False,
+                            "policies": [{"name": "Private link (token checked by the Desk)", "decision": "bypass", "include": [{"everyone": {}}]}]}
+                  cf("PUT", f"{base}/apps/{old_ph['id']}", ph_app) if old_ph else cf("POST", base + "/apps", ph_app)
+                  print(f"{pub_path} is reachable by people with a private link (token checked by the Desk).")
+              except SystemExit as e:
+                  print(f"::warning::{pub_path} not opened: {e}")
           PY
       - name: Deploy
         working-directory: erp

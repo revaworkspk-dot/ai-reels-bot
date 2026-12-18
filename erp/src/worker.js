@@ -275,6 +275,7 @@ export default {
             "set-cookie": `desk_test=${who}.${testCookie(key, who)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800` } });
         }
         if (url.pathname.startsWith("/u/")) return env.ASSETS.fetch(new Request(new URL("/upload.html", url), { headers: request.headers })); // an outside person's private page
+        if (url.pathname.startsWith("/s/")) return env.ASSETS.fetch(new Request(new URL("/share.html", url), { headers: request.headers })); // a banker's or auditor's page of a client's annual accounts
         return env.ASSETS.fetch(request);
       }
       const local = env.DEV_EMAIL && ["localhost", "127.0.0.1"].includes(url.hostname); // local development only

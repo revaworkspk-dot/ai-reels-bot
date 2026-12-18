@@ -13,7 +13,7 @@ export async function api(method, path, body) {
 /** Adds the entity chosen in the top bar to a list address. */
 export const scoped = (path) => (state.entity ? path + (path.includes("?") ? "&" : "?") + "entity=" + state.entity : path);
 /** The file's type, from its name when the browser left it blank (some computers do for .webp - owner, 15 Dec). */
-const BY_EXT = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", pdf: "application/pdf", txt: "text/plain", csv: "text/csv" };
+const BY_EXT = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", pdf: "application/pdf", txt: "text/plain", csv: "text/csv", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
 export const imageType = (file) => file.type || BY_EXT[String(file.name || "").split(".").pop().toLowerCase()] || "";
 export async function upload(file) {
   state.busy++;

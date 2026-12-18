@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Annual accounts</title>
+<meta name="theme-color" content="#C8001E">
+<style>
+/* A banker's or auditor's page for a client's annual accounts (served at /s/<token>). Self-contained: outside people cannot load other files from the Desk. */
+:root { --red: #C8001E; --ink: #1a1a1a; --mute: #5f6368; --line: #e4e0da; --paper: #fff; --wash: #faf8f5; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.55 "Source Sans 3", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--wash); }
+header { background: var(--paper); border-bottom: 1px solid var(--line); }
+.top { max-width: 720px; margin: 0 auto; padding: 0 16px; display: flex; align-items: flex-start; gap: 14px; }
+.mark { width: 56px; height: 56px; flex: none; display: block; }
+.firm { padding: 14px 0; } .firm b { display: block; font: 600 22px/1.15 "Source Serif 4", Georgia, serif; } .firm small { color: var(--mute); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+h1 { font: 600 26px/1.2 "Source Serif 4", Georgia, serif; margin: 0 0 6px; }
+.note { color: var(--mute); margin: 0 0 18px; } .err { color: var(--red); }
+section { background: var(--paper); border: 1px solid var(--line); padding: 16px; margin: 0 0 14px; }
+h2 { font: 600 19px/1.3 "Source Serif 4", Georgia, serif; margin: 0 0 10px; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--red); margin-left: 8px; }
+ul { list-style: none; padding: 0; margin: 0; } li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+li span { overflow-wrap: anywhere; } li small { color: var(--mute); margin-left: 6px; }
+a.dl { display: inline-block; padding: 8px 14px; background: var(--red); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
+a.dl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+footer { color: var(--mute); font-size: 13px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<header><div class="top"><span id="mark" hidden><svg aria-hidden="true" class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300"><title>Shortlist.</title><defs><clipPath id="c"><rect width="300" height="300"/></clipPath></defs><rect width="300" height="300" fill="#C8001E"/><rect x="22.67" y="22.67" width="254.67" height="254.67" fill="none" stroke="#fff" stroke-width="3.33"/><path transform="translate(75.41 234.00)" d="M27.9 -12.834Q30.132 -10.602 33.666000000000004 -9.021Q37.2 -7.4399999999999995 44.268 -7.4399999999999995Q50.22 -7.4399999999999995 55.428 -9.021Q60.636 -10.602 64.449 -13.671Q68.262 -16.74 70.494 -21.110999999999997Q72.726 -25.482 72.726 -31.062Q72.726 -38.502 68.169 -43.524Q63.612 -48.546 56.823 -52.452Q50.034 -56.358 42.036 -60.078Q34.038 -63.798 27.249 -68.91300000000001Q20.46 -74.028 15.903 -81.189Q11.346 -88.35 11.346 -99.138Q11.346 -106.95 14.136 -113.088Q16.926 -119.226 22.040999999999997 -123.50399999999999Q27.156 -127.782 34.224000000000004 -130.107Q41.292 -132.432 50.034 -132.432Q61.38 -132.432 70.773 -130.665Q80.166 -128.898 85.56 -126.294Q85.56 -123.132 85.095 -118.947Q84.63 -114.762 83.979 -110.298Q83.328 -105.834 82.584 -101.649Q81.84 -97.464 81.096 -94.30199999999999H76.26L68.82 -119.784Q65.472 -121.272 60.357 -122.016Q55.242 -122.76 49.476 -122.76Q39.99 -122.76 34.224000000000004 -117.459Q28.458 -112.158 28.458 -102.672Q28.458 -95.04599999999999 33.015 -89.838Q37.572 -84.63 44.454 -80.538Q51.336 -76.446 59.241 -72.633Q67.146 -68.82 74.02799999999999 -63.797999999999995Q80.91 -58.775999999999996 85.467 -51.894Q90.024 -45.012 90.024 -34.782Q90.024 -26.412 86.955 -19.53Q83.886 -12.648 78.12 -7.811999999999999Q72.354 -2.976 63.983999999999995 -0.3719999999999999Q55.614 2.232 45.012 2.232Q33.294 2.232 23.994 -0.5579999999999998Q14.693999999999999 -3.348 10.788 -6.51Q10.974 -9.672 11.439 -14.136000000000001Q11.904 -18.6 12.555 -23.343Q13.206 -28.086 13.95 -32.55Q14.693999999999999 -37.014 15.438 -40.176H20.274ZM112.902 -10.602Q112.902 -16.182 116.436 -19.53Q119.97 -22.878 125.55 -22.878Q131.316 -22.878 134.85000000000002 -19.53Q138.38400000000001 -16.182 138.38400000000001 -10.602Q138.38400000000001 -5.208 134.85000000000002 -1.86Q131.316 1.488 125.55 1.488Q119.97 1.488 116.436 -1.86Q112.902 -5.208 112.902 -10.602Z" fill="#fff"/></svg></span><div class="firm"><b id="firm">Annual accounts</b><small>Private page</small></div></div></header>
+<main id="main"><p class="note">Loading…</p></main>
+<script type="module">
+const main = document.getElementById("main"), token = location.pathname.split("/").pop();
+const $ = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat().filter((k) => k != null && k !== false)); return e; };
+const day = (iso) => iso ? new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
+const size = (n) => n == null ? "" : n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+try {
+  const r = await fetch(`/api/public/${encodeURIComponent(token)}`), d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "This link is not valid any more. Please ask for a new one.");
+  if (d.kind !== "annual-share") throw new Error("This link is not valid any more. Please ask for a new one.");
+  document.getElementById("firm").textContent = d.firm;
+  if (d.brand === "shortlist") document.getElementById("mark").hidden = false;
+  document.title = `Annual accounts of ${d.client}`;
+  main.replaceChildren($("h1", { textContent: `Annual accounts of ${d.client}` }),
+    $("p", { className: "note", textContent: `Shared with ${d.for} by ${d.firm}. This page works until ${day(d.expires)}; each opening and download is recorded.` }),
+    ...d.years.map((y) => $("section", {}, $("h2", {}, y.label[0].toUpperCase() + y.label.slice(1), y.audited && $("span", { className: "tag", textContent: "Audited" })),
+      y.files.length ? $("ul", {}, ...y.files.map((f) => $("li", {}, $("span", {}, f.name, $("small", { textContent: size(f.size) })),
+        $("a", { className: "dl", href: `/api/public/${encodeURIComponent(token)}?file=${f.id}`, download: f.name, textContent: "Download" })))) : $("p", { className: "note", textContent: "No files for this year." }))),
+    $("footer", { textContent: "Questions about these accounts: please contact the person who sent you this link." }));
+} catch (e) { main.replaceChildren($("h1", { textContent: "Annual accounts" }), $("p", { className: "err", textContent: e.message })); }
+</script>
+</body>
+</html>

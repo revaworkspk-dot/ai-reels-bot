@@ -7,6 +7,7 @@
 // Nothing here messages clients: outward client messages are a later stage, only with the owners' go, always through Approvals.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { makeKit, handle, HttpError } from "./core.js";
+import { XLSX_MIME } from "./xlsx.js";
 import { runAssistant, CONFIRM_FIRST } from "./jobs.js";
 import { takeLeadMsg, leadNextDue, takeOver, staffReply } from "./leads.js";
 
@@ -17,7 +18,7 @@ export const QUIET_MS = 6000;          // photos or files sent one after another
 export const TEXT_QUIET_MS = 2000;     // plain text: 2 seconds (owners, 8 Dec: "why the 20 second wait")
 export const quietFor = (media) => (media ? QUIET_MS : TEXT_QUIET_MS);
 export const LIMITS = { text: 4096, body: 1024, button: 20, buttons: 3, rows: 10, row: 24, rowDesc: 72, listButton: 20 };
-const READABLE = (mime) => mime === "application/pdf" || /^image\/(png|jpe?g|webp)$/.test(mime);
+const READABLE = (mime) => mime === "application/pdf" || mime === XLSX_MIME || /^image\/(png|jpe?g|webp)$/.test(mime);
 const setting = (sql, key, fallback) => parse(sql.all("SELECT value FROM settings WHERE entity = '*' AND key = ?", key)[0]?.value, fallback) ?? fallback;
 const cut = (s, n) => { s = String(s ?? "").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
 

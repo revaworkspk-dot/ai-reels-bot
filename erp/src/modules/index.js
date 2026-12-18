@@ -10,4 +10,5 @@ import reminders from "./reminders.js";
 import subscriptions from "./subscriptions.js";
 import whatsapp from "./whatsapp.js";
 import dataImport from "./import.js";
-export const MODULES = [sales, clients, marketing, accounts, books, hr, vault, reminders, subscriptions, whatsapp, dataImport];
+import annual from "./annual.js";
+export const MODULES = [sales, clients, marketing, accounts, books, hr, vault, reminders, subscriptions, whatsapp, dataImport, annual];
