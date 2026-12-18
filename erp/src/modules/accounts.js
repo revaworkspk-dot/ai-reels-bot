@@ -1,4 +1,6 @@
-// Accounts: services, quotes, tax invoices, payments received, expenses and bills, recurring invoices and the reports.
+// Accounts: services, quotes, tax invoices, credit notes, payments received, expenses and bills, recurring invoices and the reports.
+// Credit notes (decision 247): against one issued invoice, full or part; issuing one lowers the invoice's balance ("applied"), and what is
+// beyond the open balance is owed back to the client until a refund is recorded. They lower revenue, VAT and fees in the period issued.
 // The ledger of record stays in Zoho Books: this module raises the documents, chases the money and exports CSV for import.
 // Money is AED rounded to the fils with kit.round2. VAT is worked out per line (5% unless the line says otherwise);
 // government fees passed through at cost are outside the scope of VAT and shown on their own line of the totals.
@@ -46,7 +48,7 @@ function totals(kit, lines) {
 }
 const clientName = (kit, id, entity) => { try { return kit.sql.all("SELECT name FROM clients WHERE id = ? AND entity = ?", +id, entity)[0]?.name || null; } catch { return null; } }; // the clients module may not be there
 function number(kit, kind, entity, date) {
-  const year = date.slice(0, 4), pre = kit.setting(entity, `accounts.${kind}_prefix`, kind === "invoice" ? "INV" : "QUO");
+  const year = date.slice(0, 4), pre = kit.setting(entity, `accounts.${kind}_prefix`, { invoice: "INV", quote: "QUO", credit: "CN" }[kind]);
   return `${pre}-${PREFIX[entity]}-${year}-${String(kit.nextNumber(`${kind}.${entity}.${year}`)).padStart(4, "0")}`;
 }
 /** Shared by quotes and invoices: number on creation, totals whenever the lines change. Status and money columns are never set by a caller. */
@@ -69,7 +71,7 @@ const prepareDoc = (kind) => (kit, row, before) => {
   if (kind === "invoice") {
     const due = row.due_date ?? before?.due_date, issued = row.issue_date ?? before?.issue_date;
     if (due && issued && due < issued) kit.fail(400, "The due date cannot be before the invoice date");
-    if (row.total !== undefined) row.balance = kit.round2(row.total - (before?.paid || 0));
+    if (row.total !== undefined) row.balance = kit.round2(row.total - (before?.paid || 0) - (before?.credited || 0));
   }
 };
 
@@ -78,16 +80,18 @@ const prepareDoc = (kind) => (kit, row, before) => {
 function settle(kit, id, skip = 0) {
   const inv = kit.sql.all("SELECT * FROM invoices WHERE id = ?", +id)[0];
   if (!inv || inv.status === "void") return inv || null;
-  const paid = kit.round2(kit.sql.all("SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE invoice_id = ? AND id != ?", inv.id, +skip)[0].n), balance = kit.round2(inv.total - paid);
-  const status = paid > 0 && balance <= 0 ? "paid" : paid > 0 ? "part-paid" : inv.status === "draft" ? "draft" : "sent";
-  if (paid === inv.paid && balance === inv.balance && status === inv.status) return inv;
-  kit.sql.run("UPDATE invoices SET paid = ?, balance = ?, status = ?, updated_at = ? WHERE id = ?", paid, balance, status, kit.now(), inv.id);
-  kit.log("settle", "invoices", inv.id, inv.entity, { paid: inv.paid, balance: inv.balance, status: inv.status }, { paid, balance, status }, "accounts");
-  return { ...inv, paid, balance, status };
+  const paid = kit.round2(kit.sql.all("SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE invoice_id = ? AND id != ?", inv.id, +skip)[0].n);
+  const credited = kit.round2(kit.sql.all("SELECT COALESCE(SUM(applied), 0) AS n FROM credit_notes WHERE invoice_id = ? AND status = 'issued'", inv.id)[0].n), balance = kit.round2(inv.total - paid - credited);
+  const status = paid > 0 && balance <= 0 ? "paid" : credited > 0 && balance <= 0 ? "credited" : paid > 0 ? "part-paid" : inv.status === "draft" ? "draft" : "sent";
+  if (paid === inv.paid && credited === (inv.credited || 0) && balance === inv.balance && status === inv.status) return inv;
+  kit.sql.run("UPDATE invoices SET paid = ?, credited = ?, balance = ?, status = ?, updated_at = ? WHERE id = ?", paid, credited, balance, status, kit.now(), inv.id);
+  kit.log("settle", "invoices", inv.id, inv.entity, { paid: inv.paid, credited: inv.credited || 0, balance: inv.balance, status: inv.status }, { paid, credited, balance, status }, "accounts");
+  return { ...inv, paid, credited, balance, status };
 }
 /** Heals invoices whose payments were removed behind the module's back (the kernel's Undo deletes a row directly). */
 function reconcile(kit) {
-  for (const r of kit.sql.all(`SELECT i.id FROM invoices i WHERE i.status != 'void' AND ROUND(i.paid * 100) != ROUND(COALESCE((SELECT SUM(amount) FROM payments p WHERE p.invoice_id = i.id), 0) * 100)`)) settle(kit, r.id);
+  for (const r of kit.sql.all(`SELECT i.id FROM invoices i WHERE i.status != 'void' AND (ROUND(i.paid * 100) != ROUND(COALESCE((SELECT SUM(amount) FROM payments p WHERE p.invoice_id = i.id), 0) * 100)
+      OR ROUND(i.credited * 100) != ROUND(COALESCE((SELECT SUM(applied) FROM credit_notes c WHERE c.invoice_id = i.id AND c.status = 'issued'), 0) * 100))`)) settle(kit, r.id);
 }
 function mark(kit, inv, set, action) {
   kit.sql.run(`UPDATE invoices SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), kit.now(), inv.id);
@@ -114,6 +118,8 @@ function queueMessage(kit, inv, msg, title) {
 }
 const openInvoice = (kit, id, entity) => { const inv = kit.sql.all("SELECT * FROM invoices WHERE id = ?", +id)[0]; if (!inv || inv.entity !== entity) kit.fail(400, "The invoice in this proposal no longer exists"); return inv; };
 
+/** What can still be credited on an invoice: its total less the credit notes already issued (and other drafts are not counted). */
+const creditRoom = (kit, inv, skip = 0) => kit.round2(inv.total - kit.sql.all("SELECT COALESCE(SUM(total), 0) AS n FROM credit_notes WHERE invoice_id = ? AND status = 'issued' AND id != ?", inv.id, +skip)[0].n);
 const DOC = ["entity", "client_id", "deal_id", "bill_to", "bill_address", "bill_trn", "bill_email", "reference", "issue_date", "lines", "notes"];
 const resources = {
   services: { fields: ["entity", "name", "description", "price", "vat_rate", "gov_fee", "active"], required: ["name"], order: "active DESC, name", numbers: ["price", "vat_rate"], bools: ["gov_fee", "active"],
@@ -144,6 +150,7 @@ const resources = {
         const record = inv.status === "draft" ? mark(kit, inv, { status: "sent", sent_at: kit.now() }, "send") : inv; return { record, message: message(kit, record, 0) }; },
       remind: (kit, inv) => { const days = overdueDays(inv, kit.today); if (!days) kit.fail(400, "This invoice is not overdue"); return { stage: Math.max(1, stageOf(days)), message: message(kit, inv, Math.max(1, stageOf(days))) }; },
       void: (kit, inv, body) => { kit.canWrite(["owner", "manager"]); if (inv.paid > 0) kit.fail(400, "Remove its payments first"); if (inv.status === "void") kit.fail(409, "Already void");
+        if (kit.sql.all("SELECT 1 FROM credit_notes WHERE invoice_id = ? AND status != 'void'", inv.id).length) kit.fail(400, "Void or delete its credit notes first");
         const reason = String(body?.reason || "").trim().slice(0, 500) || kit.fail(400, "A reason is needed");
         kit.sql.run("UPDATE expenses SET billed_invoice_id = NULL WHERE billed_invoice_id = ?", inv.id);
         return { record: mark(kit, inv, { status: "void", balance: 0, void_reason: reason }, "void") }; },
@@ -168,10 +175,66 @@ const resources = {
       if (inv.status === "void") kit.fail(400, "This invoice is void");
       row.entity = inv.entity; row.amount = kit.round2(row.amount); row.date ??= kit.today;
       if (!(row.amount > 0)) kit.fail(400, "The amount must be more than zero");
-      if (row.amount > kit.round2(inv.total - inv.paid)) kit.fail(400, `That is more than the balance of ${fmt(kit.round2(inv.total - inv.paid), inv.currency)}`);
+      if (row.amount > kit.round2(inv.total - inv.paid - (inv.credited || 0))) kit.fail(400, `That is more than the balance of ${fmt(kit.round2(inv.total - inv.paid - (inv.credited || 0)), inv.currency)}`);
     },
     after: (kit, rec) => { settle(kit, rec.invoice_id); },
     beforeDelete: (kit, rec) => { settle(kit, rec.invoice_id, rec.id); } },
+  /** Credit notes: drafts change; issuing applies them to the invoice; what is beyond its open balance is owed back until refunded. */
+  "credit-notes": { table: "credit_notes", fields: ["entity", "invoice_id", "issue_date", "reason", "lines", "notes"], required: ["invoice_id"], order: "id DESC", dates: ["issue_date"],
+    numbers: ["invoice_id"], json: ["lines"], filters: ["status", "invoice_id", "client_id"], search: ["number", "bill_to", "reason"],
+    prepare: (kit, row, before) => {
+      if (before && before.status !== "draft") kit.fail(400, "An issued credit note never changes. Void it and raise a new one.");
+      if (before && row.invoice_id !== undefined && +row.invoice_id !== before.invoice_id) kit.fail(400, "A credit note stays with its invoice");
+      const inv = settle(kit, before?.invoice_id ?? row.invoice_id);
+      if (!inv || !kit.mine.includes(inv.entity)) kit.fail(400, "That invoice does not exist");
+      if (["draft", "void"].includes(inv.status)) kit.fail(400, inv.status === "void" ? "This invoice is void" : "Only an invoice that went out can be credited; change the draft instead");
+      if (!before) {
+        Object.assign(row, { entity: inv.entity, client_id: inv.client_id, bill_to: inv.bill_to, bill_address: inv.bill_address, bill_trn: inv.bill_trn, currency: inv.currency, status: "draft", applied: 0, refunded: 0 });
+        row.issue_date ??= kit.today; row.number = number(kit, "credit", inv.entity, row.issue_date);
+        if (row.issue_date < inv.issue_date) kit.fail(400, "A credit note cannot be dated before its invoice");
+        if (row.lines === undefined || (Array.isArray(row.lines) && !row.lines.length)) row.lines = kit.parse(inv.lines, []); // a full credit by default
+      }
+      if (row.reason !== undefined || !before) row.reason = String(row.reason ?? before?.reason ?? "").trim().slice(0, 500) || kit.fail(400, "Say why the invoice is credited");
+      if (row.lines !== undefined) { Object.assign(row, totals(kit, cleanLines(kit, row.lines, inv.entity))); if (!(row.total > 0)) kit.fail(400, "Add at least one line"); }
+      const room = creditRoom(kit, inv, before?.id), total = row.total ?? before?.total;
+      if (total > room) kit.fail(400, `That is more than can still be credited on ${inv.number}: ${fmt(room, inv.currency)}`);
+    },
+    shape: (rec, kit) => ({ ...rec, to_refund: kit.round2((rec.total || 0) - (rec.applied || 0) - (rec.refunded || 0)), invoice_number: kit.sql.all("SELECT number FROM invoices WHERE id = ?", rec.invoice_id)[0]?.number || null }),
+    beforeDelete: (kit, c) => { if (c.status !== "draft") kit.fail(400, "Only a draft credit note can be deleted. Void an issued one instead, so the numbering stays complete."); },
+    actions: {
+      /** Issue it: it is applied to what is still open on the invoice; the rest is owed back to the client. */
+      issue: (kit, c) => kit.atomic(() => {
+        kit.canWrite(); if (c.status !== "draft") kit.fail(409, "Already issued");
+        const inv = settle(kit, c.invoice_id); if (["draft", "void"].includes(inv.status)) kit.fail(400, "This invoice cannot be credited now");
+        if (c.total > creditRoom(kit, inv, c.id)) kit.fail(400, `That is more than can still be credited on ${inv.number}`);
+        const applied = kit.round2(Math.min(c.total, Math.max(0, inv.balance)));
+        kit.sql.run("UPDATE credit_notes SET status = 'issued', applied = ?, issued_at = ?, updated_at = ? WHERE id = ?", applied, kit.now(), kit.now(), c.id);
+        kit.log("issue", "credit-notes", c.id, c.entity, { status: "draft" }, { status: "issued", applied, invoice: inv.number }, "accounts");
+        settle(kit, inv.id);
+        return { record: kit.get("credit-notes", c.id), invoice: kit.get("invoices", inv.id) };
+      }),
+      /** Record the money paid back to the client (up to what is owed back). */
+      refund: (kit, c, body) => {
+        kit.canWrite(["owner", "manager"]); if (c.status !== "issued") kit.fail(400, "Issue the credit note first");
+        const owed = kit.round2(c.total - c.applied - c.refunded), amount = kit.round2(body?.amount ?? owed), date = kit.isDate(body?.date) ? body.date : kit.today;
+        if (!(amount > 0)) kit.fail(400, "Nothing is owed back on this credit note");
+        if (amount > owed) kit.fail(400, `That is more than is owed back: ${fmt(owed, c.currency)}`);
+        if (body?.method && !METHODS.includes(body.method)) kit.fail(400, `How: one of ${METHODS.join(", ")}`);
+        const set = { refunded: kit.round2(c.refunded + amount), refund_date: date, refund_method: body?.method || "bank-transfer", refund_reference: body?.reference ? String(body.reference).slice(0, 200) : c.refund_reference };
+        kit.sql.run("UPDATE credit_notes SET refunded = ?, refund_date = ?, refund_method = ?, refund_reference = ?, updated_at = ? WHERE id = ?", set.refunded, set.refund_date, set.refund_method, set.refund_reference, kit.now(), c.id);
+        kit.log("refund", "credit-notes", c.id, c.entity, { refunded: c.refunded }, { refunded: set.refunded, amount, date }, "accounts");
+        return { record: kit.get("credit-notes", c.id) };
+      },
+      void: (kit, c, body) => kit.atomic(() => {
+        kit.canWrite(["owner", "manager"]); if (c.status !== "issued") kit.fail(400, c.status === "void" ? "Already void" : "A draft is simply deleted");
+        if (c.refunded > 0) kit.fail(400, "Money was already paid back on this credit note");
+        const reason = String(body?.reason || "").trim().slice(0, 500) || kit.fail(400, "A reason is needed");
+        kit.sql.run("UPDATE credit_notes SET status = 'void', applied = 0, void_reason = ?, updated_at = ? WHERE id = ?", reason, kit.now(), c.id);
+        kit.log("void", "credit-notes", c.id, c.entity, { status: "issued", applied: c.applied }, { status: "void", reason }, "accounts");
+        settle(kit, c.invoice_id);
+        return { record: kit.get("credit-notes", c.id) };
+      }),
+    } },
   expenses: { fields: ["entity", "kind", "vendor", "vendor_trn", "reference", "category", "description", "date", "due_date", "amount", "vat", "vat_reclaim", "status", "paid_date", "paid_by", "file_id", "client_id", "deal_id",
       "billable", "notes"], required: ["vendor", "amount"], order: "date DESC, id DESC", enums: { kind: ["expense", "bill"], category: CATEGORIES, status: ["paid", "unpaid"] }, dates: ["date", "due_date", "paid_date"],
     numbers: ["amount", "vat", "file_id", "client_id", "deal_id"], bools: ["billable", "vat_reclaim"], filters: ["status", "kind", "category", "billable", "client_id"], search: ["vendor", "description", "reference"],
@@ -202,15 +265,20 @@ function figures(kit, entities, from, to) {
   const r2 = kit.round2, em = marks(entities);
   const invoices = kit.sql.all(`SELECT * FROM invoices WHERE entity IN (${em}) AND status NOT IN ('draft','void') AND issue_date BETWEEN ? AND ? ORDER BY issue_date`, ...entities, from, to);
   const expenses = kit.sql.all(`SELECT * FROM expenses WHERE entity IN (${em}) AND date BETWEEN ? AND ? ORDER BY date`, ...entities, from, to);
+  const credits = kit.sql.all(`SELECT * FROM credit_notes WHERE entity IN (${em}) AND status = 'issued' AND issue_date BETWEEN ? AND ? ORDER BY issue_date`, ...entities, from, to);
+  const refunds = r2(kit.sql.all(`SELECT COALESCE(SUM(refunded), 0) AS n FROM credit_notes WHERE entity IN (${em}) AND status = 'issued' AND refund_date BETWEEN ? AND ?`, ...entities, from, to)[0].n);
   const sum = (list, f) => r2(list.reduce((n, x) => n + (typeof f === "function" ? f(x) : x[f] || 0), 0));
   const cost = (e) => (e.category === GOV ? 0 : e.amount - (e.vat_reclaim ? e.vat : 0)); // what the expense really costs the firm
-  const split = invoices.map((i) => lineSplit(kit, i)), revenue = sum(invoices, "subtotal"), spend = sum(expenses, cost);
-  const output_vat = sum(invoices, "vat"), input_vat = sum(expenses.filter((e) => e.vat_reclaim), "vat");
+  const split = invoices.map((i) => lineSplit(kit, i)), csplit = credits.map((c) => lineSplit(kit, c)), revenue = r2(sum(invoices, "subtotal") - sum(credits, "subtotal")), spend = sum(expenses, cost);
+  const output_vat = r2(sum(invoices, "vat") - sum(credits, "vat")), input_vat = sum(expenses.filter((e) => e.vat_reclaim), "vat");
   const group = (rows, key, val) => { const m = new Map(); for (const x of rows) m.set(key(x), (m.get(key(x)) || 0) + val(x)); return [...m].map(([label, value]) => ({ label, value: r2(value) })).sort((a, b) => b.value - a.value); };
-  return { from, to, revenue, expenses: spend, profit: r2(revenue - spend), invoices: invoices.length, collected: r2(kit.sql.all(`SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE entity IN (${em}) AND date BETWEEN ? AND ?`, ...entities, from, to)[0].n),
-    gov_fees: { billed: sum(invoices, "gov_fees"), paid: sum(expenses.filter((e) => e.category === GOV), "amount") },
-    vat: { taxable_sales: sum(split, "taxable"), zero_rated_sales: sum(split, "zero"), out_of_scope: sum(invoices, "gov_fees"), output_vat, purchases: sum(expenses.filter((e) => e.vat_reclaim && e.vat > 0), (e) => e.amount - e.vat), input_vat, net: r2(output_vat - input_vat) },
-    by_service: group(invoices.flatMap((i) => kit.parse(i.lines, []).filter((l) => !l.gov_fee)), (l) => l.service || "Other work", (l) => l.net),
+  return { from, to, revenue, expenses: spend, profit: r2(revenue - spend), invoices: invoices.length,
+    collected: r2(kit.sql.all(`SELECT COALESCE(SUM(amount), 0) AS n FROM payments WHERE entity IN (${em}) AND date BETWEEN ? AND ?`, ...entities, from, to)[0].n - refunds),
+    credit_notes: { count: credits.length, total: sum(credits, "total"), vat: sum(credits, "vat"), refunded: refunds },
+    gov_fees: { billed: r2(sum(invoices, "gov_fees") - sum(credits, "gov_fees")), paid: sum(expenses.filter((e) => e.category === GOV), "amount") },
+    vat: { taxable_sales: r2(sum(split, "taxable") - sum(csplit, "taxable")), zero_rated_sales: r2(sum(split, "zero") - sum(csplit, "zero")), out_of_scope: r2(sum(invoices, "gov_fees") - sum(credits, "gov_fees")), output_vat, purchases: sum(expenses.filter((e) => e.vat_reclaim && e.vat > 0), (e) => e.amount - e.vat), input_vat, net: r2(output_vat - input_vat) },
+    by_service: group([...invoices.flatMap((i) => kit.parse(i.lines, []).filter((l) => !l.gov_fee)), ...credits.flatMap((c) => kit.parse(c.lines, []).filter((l) => !l.gov_fee).map((l) => ({ ...l, net: -l.net })))],
+      (l) => l.service || "Other work", (l) => l.net).filter((g) => g.value !== 0),
     by_category: group(expenses, (e) => e.category, (e) => e.amount) };
 }
 const BUCKETS = ["Not yet due", "1-30 days", "31-60 days", "61-90 days", "Over 90 days"];
@@ -234,7 +302,7 @@ function report(kit, q) {
 // ---------- CSV for Zoho Books (Sales > Invoices > Import, Purchases > Expenses > Import) ----------
 const cell = (v) => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s) && Number.isNaN(Number(s))) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const csv = (head, rows) => [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
-const ZOHO_STATUS = { draft: "Draft", sent: "Sent", "part-paid": "PartiallyPaid", paid: "Paid", void: "Void" };
+const ZOHO_STATUS = { draft: "Draft", sent: "Sent", "part-paid": "PartiallyPaid", paid: "Paid", credited: "Closed", void: "Void" };
 function exportCsv(kit, what, q) {
   const sc = kit.scope, from = kit.isDate(q.from) ? q.from : "0000-01-01", to = kit.isDate(q.to) ? q.to : "9999-12-31";
   let text;
@@ -248,7 +316,12 @@ function exportCsv(kit, what, q) {
     text = csv(["Expense Date", "Expense Account", "Paid Through", "Vendor", "Vendor TRN", "Expense Description", "Expense Amount", "Is Inclusive Tax", "Tax Name", "Tax Percentage", "Tax Amount", "Currency Code", "Reference#", "Is Billable", "Customer Name", "Status", "Entity"],
       list.map((e) => [e.date, e.category, e.paid_by || (e.status === "unpaid" ? "Accounts Payable" : "Petty Cash"), e.vendor, e.vendor_trn, e.description, e.amount, "true", e.vat > 0 ? "Standard Rate" : "", e.vat > 0 ? 5 : "", e.vat, e.currency, e.reference,
         e.billable ? "true" : "false", e.client_id ? clientName(kit, e.client_id, e.entity) : "", e.status, NAME[e.entity]]));
-  } else kit.fail(404, "Export invoices or expenses");
+  } else if (what === "credit-notes") { // Zoho Books: Sales > Credit Notes > Import
+    const list = kit.sql.all(`SELECT c.*, i.number AS invoice_number FROM credit_notes c JOIN invoices i ON i.id = c.invoice_id WHERE c.entity IN (${marks(sc)}) AND c.status != 'draft' AND c.issue_date BETWEEN ? AND ? ORDER BY c.issue_date, c.id`, ...sc, from, to);
+    text = csv(["Credit Note Date", "Credit Note Number", "Credit Note Status", "Customer Name", "Tax Registration Number", "Invoice#", "Reason", "Currency Code", "Item Name", "Item Desc", "Quantity", "Item Price", "Item Tax", "Item Tax %", "Item Tax Amount", "Item Total", "Refunded", "Entity"],
+      list.flatMap((c) => kit.parse(c.lines, []).map((l) => [c.issue_date, c.number, c.status === "void" ? "Void" : c.total - c.applied - c.refunded > 0.005 ? "Open" : "Closed", c.bill_to, c.bill_trn, c.invoice_number, c.reason, c.currency,
+        l.service || l.description, l.description, l.qty, l.unit_price, l.gov_fee ? "Out of Scope" : l.vat_rate > 0 ? "Standard Rate" : "Zero Rate", l.vat_rate, l.vat, l.net, c.refunded, NAME[c.entity]])));
+  } else kit.fail(404, "Export invoices, credit notes or expenses");
   kit.log("export", what, null, sc.length === 1 ? sc[0] : null, null, { from: q.from || null, to: q.to || null }, "accounts");
   return { status: 200, data: null, binary: { bytes: new TextEncoder().encode("﻿" + text), mime: "text/csv", name: `desk-${what}-${kit.today}.csv` } };
 }
@@ -404,13 +477,16 @@ function onDeal(kit, deal, before) {
 }
 
 function sheet(kit, req) {
-  const kind = req.id === "quote" ? "quotes" : req.id === "invoice" ? "invoices" : kit.fail(404, "Not found");
+  const kind = req.id === "quote" ? "quotes" : req.id === "invoice" ? "invoices" : req.id === "credit" ? "credit-notes" : kit.fail(404, "Not found");
   if (kind === "invoices") settle(kit, req.sub);
   const doc = kit.get(kind, req.sub), e = doc.entity, set = (k) => kit.setting(e, `company.${k}`, "") || "";
   return kit.ok({ doc, seller: { name: set("legal_name") || NAME[e], trn: set("trn"), address: set("address"), phone: set("phone"), email: set("email"), bank: set("bank") },
     payments: kind === "invoices" ? kit.sql.all("SELECT * FROM payments WHERE invoice_id = ? ORDER BY date, id", doc.id) : [],
     messages: kind === "invoices" ? kit.sql.all("SELECT id, title, status, payload, created_at, sent_at FROM outbox WHERE ref_type = 'invoice' AND ref_id = ? ORDER BY id DESC", doc.id).map((o) => ({ ...o, payload: kit.parse(o.payload, {}) })) : [],
-    billable: kind === "invoices" && doc.status === "draft" ? kit.sql.all("SELECT * FROM expenses WHERE entity = ? AND billable = 1 AND billed_invoice_id IS NULL ORDER BY date", e) : [] });
+    billable: kind === "invoices" && doc.status === "draft" ? kit.sql.all("SELECT * FROM expenses WHERE entity = ? AND billable = 1 AND billed_invoice_id IS NULL ORDER BY date", e) : [],
+    credit_notes: kind === "invoices" ? kit.sql.all("SELECT * FROM credit_notes WHERE invoice_id = ? ORDER BY id", doc.id).map((c) => resources["credit-notes"].shape(c, kit)) : [],
+    credit_room: kind === "invoices" && !["draft", "void"].includes(doc.status) ? creditRoom(kit, doc) : 0,
+    invoice: kind === "credit-notes" ? kit.sql.all("SELECT id, number, issue_date, total FROM invoices WHERE id = ?", doc.invoice_id)[0] || null : null });
 }
 
 export default {
@@ -431,10 +507,15 @@ CREATE TABLE IF NOT EXISTS expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, entit
   file_id INTEGER, client_id INTEGER, deal_id INTEGER, billable INTEGER NOT NULL DEFAULT 0, billed_invoice_id INTEGER, notes TEXT, created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS recurring_invoices (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, name TEXT NOT NULL, client_id INTEGER, bill_to TEXT, bill_address TEXT, bill_trn TEXT, bill_email TEXT, lines TEXT,
   total REAL NOT NULL DEFAULT 0, every TEXT NOT NULL DEFAULT 'month', next_date TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, last_invoice_id INTEGER, notes TEXT, created_at TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS credit_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, number TEXT UNIQUE, status TEXT NOT NULL DEFAULT 'draft', invoice_id INTEGER NOT NULL, client_id INTEGER,
+  bill_to TEXT, bill_address TEXT, bill_trn TEXT, issue_date TEXT, reason TEXT, lines TEXT, subtotal REAL NOT NULL DEFAULT 0, gov_fees REAL NOT NULL DEFAULT 0, vat REAL NOT NULL DEFAULT 0, total REAL NOT NULL DEFAULT 0,
+  applied REAL NOT NULL DEFAULT 0, refunded REAL NOT NULL DEFAULT 0, refund_date TEXT, refund_method TEXT, refund_reference TEXT, currency TEXT, notes TEXT, issued_at TEXT, void_reason TEXT, created_at TEXT, updated_at TEXT);
+CREATE INDEX IF NOT EXISTS credit_notes_invoice ON credit_notes (invoice_id, status);
 CREATE INDEX IF NOT EXISTS invoices_open ON invoices (status, due_date);
 CREATE INDEX IF NOT EXISTS payments_invoice ON payments (invoice_id);
 CREATE INDEX IF NOT EXISTS expenses_date ON expenses (entity, date);
 `,
+  columns: { invoices: { credited: "REAL NOT NULL DEFAULT 0" } },
   resources,
   routes: {
     "accounts-report": (kit, req) => kit.ok({ ...report(kit, req.q), categories: CATEGORIES, methods: METHODS }),
@@ -455,6 +536,7 @@ CREATE INDEX IF NOT EXISTS expenses_date ON expenses (entity, date);
     const out = [], q = (table, where) => kit.sql.all(`SELECT * FROM ${table} WHERE entity IN (${kit.marks}) AND (${where}) ORDER BY id DESC LIMIT 6`, ...kit.mine, ...where.split("?").slice(1).map(() => like));
     for (const i of q("invoices", "number LIKE ? OR bill_to LIKE ? OR reference LIKE ?")) out.push({ type: "Invoice", title: `${i.number} · ${i.bill_to}`, sub: `${i.status} · ${fmt(i.total, i.currency)}`, entity: i.entity, go: `#/accounts/Invoices?id=${i.id}` });
     for (const x of q("quotes", "number LIKE ? OR bill_to LIKE ?")) out.push({ type: "Quote", title: `${x.number} · ${x.bill_to}`, sub: `${x.status} · ${fmt(x.total, x.currency)}`, entity: x.entity, go: `#/accounts/Quotes?id=${x.id}` });
+    for (const c of q("credit_notes", "number LIKE ? OR bill_to LIKE ?")) out.push({ type: "Credit note", title: `${c.number} · ${c.bill_to}`, sub: `${c.status} · ${fmt(c.total, c.currency)}`, entity: c.entity, go: `#/accounts/Credit notes?id=${c.id}` });
     for (const e of q("expenses", "vendor LIKE ? OR description LIKE ? OR reference LIKE ?")) out.push({ type: "Expense", title: `${e.vendor} · ${fmt(e.amount, e.currency)}`, sub: `${e.category} · ${e.date}`, entity: e.entity, go: "#/accounts/Expenses" });
     return out;
   },
@@ -480,5 +562,5 @@ CREATE INDEX IF NOT EXISTS expenses_date ON expenses (entity, date);
     x("shortlist", "Sample Print Shop", "Marketing", 1050, 50, 3, { kind: "bill", due_date: kit.addDays(t, 11), reference: "Sample bill" });
     kit.create("recurring-invoices", { entity: "shortlist", name: "PRO retainer (Sample)", bill_to: "Sample Bakery LLC", lines: [line(pro)], every: "month", next_date: kit.addDays(t, 6) });
   },
-  exportTables: ["services", "quotes", "invoices", "payments", "expenses", "recurring_invoices"],
+  exportTables: ["services", "quotes", "invoices", "credit_notes", "payments", "expenses", "recurring_invoices"],
 };

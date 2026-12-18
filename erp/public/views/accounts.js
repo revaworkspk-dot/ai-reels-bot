@@ -5,7 +5,7 @@ import { $, api, state, scoped, head, tiles, table, list, row, bars, facts, sect
 
 if (!document.querySelector('link[href="/views/accounts.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/accounts.css" }));
 
-const STATUS = { draft: ["Draft", ""], sent: ["Sent", "navy"], "part-paid": ["Part paid", "gold"], paid: ["Paid", "green"], void: ["Void", "late"], accepted: ["Accepted", "green"], declined: ["Declined", "late"], unpaid: ["To pay", "gold"] };
+const STATUS = { draft: ["Draft", ""], sent: ["Sent", "navy"], "part-paid": ["Part paid", "gold"], paid: ["Paid", "green"], credited: ["Credited", ""], issued: ["Issued", "navy"], void: ["Void", "late"], accepted: ["Accepted", "green"], declined: ["Declined", "late"], unpaid: ["To pay", "gold"] };
 const status = (s, overdue) => (overdue > 0 ? tag(`${overdue} days late`, "late") : tag(...(STATUS[s] || [label(s || ""), ""])));
 const METHODS = { "bank-transfer": "Bank transfer", card: "Card", cash: "Cash", cheque: "Cheque", "payment-link": "Payment link", other: "Other" };
 const field = (text, input, hint, cls = "") => $("label", { className: cls }, text, input, hint && $("small", { textContent: hint }));
@@ -79,12 +79,13 @@ function messageDialog(inv, msg, kind, extra = {}) {
 
 // ---------- the printable sheet ----------
 function sheet(data, kind) {
-  const d = data.doc, s = data.seller, isInv = kind === "invoice", cur = d.currency || "AED";
-  const stamp = d.status === "paid" ? $("span", { className: "stamp ok", textContent: "Paid" }) : d.status === "void" ? $("span", { className: "stamp", textContent: "Void" }) : d.overdue_days > 0 ? $("span", { className: "stamp", textContent: `${d.overdue_days} days overdue` }) : null;
-  const pairs = [[isInv ? "Invoice date" : "Quote date", day(d.issue_date)], isInv ? ["Due date", day(d.due_date)] : ["Valid until", day(d.valid_until)], d.reference && ["Your reference", d.reference]].filter(Boolean);
+  const d = data.doc, s = data.seller, isInv = kind === "invoice", isCn = kind === "credit", cur = d.currency || "AED";
+  const stamp = d.status === "paid" ? $("span", { className: "stamp ok", textContent: "Paid" }) : d.status === "credited" ? $("span", { className: "stamp ok", textContent: "Credited" }) : d.status === "void" ? $("span", { className: "stamp", textContent: "Void" }) : d.overdue_days > 0 ? $("span", { className: "stamp", textContent: `${d.overdue_days} days overdue` }) : null;
+  const pairs = isCn ? [["Credit note date", day(d.issue_date)], data.invoice && ["Against invoice", `${data.invoice.number} of ${day(data.invoice.issue_date)}`], ["Reason", d.reason]].filter(Boolean)
+    : [[isInv ? "Invoice date" : "Quote date", day(d.issue_date)], isInv ? ["Due date", day(d.due_date)] : ["Valid until", day(d.valid_until)], d.reference && ["Your reference", d.reference]].filter(Boolean);
   const t = (a, b, cls = "") => [$("span", { className: cls, textContent: a }), $("span", { className: cls, textContent: b })];
   return $("article", { className: "sheet" },
-    $("div", { className: "sheet-top" }, $("div", {}, $("h1", { textContent: isInv ? (d.status === "draft" ? "Draft tax invoice" : "Tax invoice") : "Quotation" }), $("div", { className: "no", textContent: d.number }), stamp),
+    $("div", { className: "sheet-top" }, $("div", {}, $("h1", { textContent: isCn ? (d.status === "draft" ? "Draft tax credit note" : "Tax credit note") : isInv ? (d.status === "draft" ? "Draft tax invoice" : "Tax invoice") : "Quotation" }), $("div", { className: "no", textContent: d.number }), stamp),
       $("div", { className: "who right" }, $("b", { textContent: s.name }), [s.address, s.trn && `TRN ${s.trn}`, s.phone, s.email].filter(Boolean).join("\n"))),
     $("div", { className: "sheet-mid" }, $("div", { className: "who" }, $("span", { className: "k", textContent: "Bill to" }), $("b", { textContent: d.bill_to }), [d.bill_address, d.bill_trn && `TRN ${d.bill_trn}`].filter(Boolean).join("\n")),
       $("dl", {}, ...pairs.flatMap(([k, v]) => [$("dt", { textContent: k }), $("dd", { textContent: v })]))),
@@ -92,9 +93,11 @@ function sheet(data, kind) {
       { label: "Qty", get: (l) => String(l.qty), num: true }, { label: "Price", get: (l) => amt(l.unit_price), num: true }, { label: "VAT", get: (l) => (l.gov_fee ? "n/a" : `${l.vat_rate}%`), num: true },
       { label: "Amount", get: (l) => amt(l.net), num: true }], d.lines || [], { empty: "No lines yet." }),
     $("div", { className: "sheet-totals" }, ...t("Fees before VAT", money(d.subtotal, cur)), ...t("VAT", money(d.vat, cur)), ...(d.gov_fees ? t("Government fees (no VAT)", money(d.gov_fees, cur)) : []),
-      ...t("Total", money(d.total, cur), "big"), ...(isInv && d.paid ? [...t("Paid", money(d.paid, cur)), ...t("Balance due", money(d.balance, cur), "big")] : [])),
+      ...t(isCn ? "Total credited" : "Total", money(d.total, cur), "big"), ...(isInv && d.credited ? t("Credited", money(d.credited, cur)) : []),
+      ...(isInv && (d.paid || d.credited) ? [...(d.paid ? t("Paid", money(d.paid, cur)) : []), ...t("Balance due", money(d.balance, cur), "big")] : []),
+      ...(isCn && d.status === "issued" ? [...t("Set against the invoice", money(d.applied, cur)), ...(d.total > d.applied ? t(d.to_refund > 0 ? "To refund" : "Refunded", money(d.to_refund > 0 ? d.to_refund : d.refunded, cur)) : [])] : [])),
     $("div", { className: "sheet-foot" }, d.notes && $("div", { textContent: d.notes }), isInv && s.bank && $("div", {}, $("span", { className: "k", textContent: "Payment details" }), s.bank),
-      isInv && $("div", { textContent: `Please quote ${d.number} with your payment.` })));
+      isInv && $("div", { textContent: `Please quote ${d.number} with your payment.` }), isCn && $("div", { textContent: "This credit note reduces the invoice named above, including its VAT." })));
 }
 
 async function invoicePage(id) {
@@ -112,13 +115,43 @@ async function invoicePage(id) {
     w && ["sent", "part-paid"].includes(d.status) && btn("Record money received", pay, "gold"),
     w && d.overdue_days > 0 && btn("Reminder", () => api("POST", `invoices/${d.id}/remind`, {}).then((r) => messageDialog(d, r.message, "invoice.reminder", { stage: r.stage })).catch(fail), "ghost"),
     w && d.status === "draft" && data.billable.length && btn(`Add expenses (${data.billable.length})`, addExp, "ghost"),
+    w && data.credit_room > 0 && btn("Credit note", () => creditDialog(d, data.credit_room), "ghost"),
     boss && d.status !== "void" && !d.paid && d.status !== "draft" && btn("Void", () => ask(`Void ${d.number}`, [{ key: "reason", label: "Why", required: true }], (v) => api("POST", `invoices/${d.id}/void`, v), { save: "Void it" }), "no"),
     boss && d.status === "draft" && btn("Delete", act(async () => { if (confirm(`Delete draft ${d.number}?`)) { await api("DELETE", `invoices/${d.id}`); setParams({ id: "" }); } }), "no")];
   return [head(d.number, ...actions.filter(Boolean)), sheet(data, "invoice"),
     split(section("Money received", list(data.payments, (p) => row(money(p.amount, d.currency), [day(p.date), METHODS[p.method] || p.method, p.reference, p.payer].filter(Boolean).join(" · "),
         boss && btn("Remove", act(async () => { if (confirm("Remove this payment? The invoice balance goes back up.")) await api("DELETE", `payments/${p.id}`); }), "ghost small")), "Nothing received yet.")),
+      data.credit_notes.length > 0 && section("Credit notes", list(data.credit_notes, (c) => row(`${c.number} · ${money(c.total, c.currency)}`,
+        [status(c.status), c.reason, c.status === "issued" && c.to_refund > 0 ? tag(`${money(c.to_refund, c.currency)} to refund`, "gold") : null, c.refunded ? `refunded ${money(c.refunded, c.currency)}` : null].filter(Boolean),
+        btn("Open", () => { location.hash = `#/accounts/Credit notes?id=${c.id}`; }, "ghost small")))),
       section("Emails and reminders", list(data.messages, (m) => row(m.title, [tag(label(m.status)), when(m.sent_at || m.created_at)]), "Nothing queued. Approved emails and reminders appear here."),
         facts([["Reminders sent", d.reminders || null], ["Last reminder", d.reminded_at && when(d.reminded_at)], ["Void because", d.void_reason]])))];
+}
+
+/** A credit note against an invoice: the invoice's lines to start with (a full credit); change them for a part credit. */
+async function creditDialog(inv, room) {
+  const reason = input({ required: true, placeholder: "e.g. visa application withdrawn" }), date = input({ type: "date", value: today() });
+  const lines = lineEditor(inv.entity, inv.lines); await lines.ready;
+  dialog(`Credit note against ${inv.number}`, [note(`Up to ${money(room, inv.currency)} can still be credited. ${room < inv.total ? "Part of this invoice is already credited: change the lines to what is credited now." : "Keep the lines for a full credit, or change them for a part."} Issuing it lowers what the client owes; anything already paid beyond that is owed back to them.`),
+    $("div", { className: "two" }, field("Why", reason), field("Credit note date", date)), lines.node],
+  async () => { const { record } = await api("POST", "credit-notes", { invoice_id: inv.id, reason: reason.value, issue_date: date.value || undefined, lines: lines.value() });
+    toast(`Draft ${record.number} made. Check it, then press Issue.`); setTimeout(() => { location.hash = `#/accounts/Credit notes?id=${record.id}`; }); }, { save: "Make the draft", wide: true });
+}
+async function creditPage(id) {
+  const data = await api("GET", `accounts-sheet/credit/${id}`), d = data.doc, w = writer(), boss = can("owner", "manager");
+  const refund = () => ask(`Refund on ${d.number}`, [{ key: "amount", label: `Amount paid back (owed ${money(d.to_refund, d.currency)})`, type: "number", value: d.to_refund, required: true },
+    { key: "date", label: "Date", type: "date", value: today() }, { key: "method", label: "How", options: Object.entries(METHODS).map(([value, l]) => ({ value, label: l })), value: "bank-transfer" }, { key: "reference", label: "Bank reference" }],
+    (v) => api("POST", `credit-notes/${d.id}/refund`, { ...v, amount: +v.amount }));
+  return [head(d.number, btn("All credit notes", () => setParams({ id: "" }), "ghost"), btn("Print or save as PDF", () => print(), "ghost"),
+      data.invoice && btn(`Open ${data.invoice.number}`, () => { location.hash = `#/accounts/Invoices?id=${data.invoice.id}`; }, "ghost"),
+      w && d.status === "draft" && btn("Issue", act(() => api("POST", `credit-notes/${d.id}/issue`, {}).then(() => toast("Issued. The invoice balance is updated."))), "gold"),
+      w && d.status === "draft" && btn("Change the reason", () => ask(`Reason for ${d.number}`, [{ key: "reason", label: "Why", value: d.reason, required: true }], (v) => api("PATCH", `credit-notes/${d.id}`, v)), "ghost"),
+      boss && d.status === "issued" && d.to_refund > 0 && btn("Refund paid", refund, "gold"),
+      boss && d.status === "issued" && !d.refunded && btn("Void", () => ask(`Void ${d.number}`, [{ key: "reason", label: "Why", required: true }], (v) => api("POST", `credit-notes/${d.id}/void`, v), { save: "Void it" }), "no"),
+      boss && d.status === "draft" && btn("Delete", act(async () => { if (confirm(`Delete draft ${d.number}?`)) { await api("DELETE", `credit-notes/${d.id}`); setParams({ id: "" }); } }), "no")),
+    sheet(data, "credit"),
+    d.status === "issued" && facts([["Refund date", d.refund_date && day(d.refund_date)], ["Refunded by", d.refund_method && METHODS[d.refund_method]], ["Refund reference", d.refund_reference]]),
+    d.void_reason && note(`Void because: ${d.void_reason}`)].filter(Boolean);
 }
 
 async function quotePage(id) {
@@ -186,9 +219,18 @@ export default { id: "accounts", label: "Accounts", group: "Departments", area: 
     const s = params.status || "", q = params.q || "";
     const all = (await api("GET", scoped(`invoices${q ? "?q=" + encodeURIComponent(q) : ""}`))).invoices;
     const rows = all.filter((i) => !s || (s === "open" ? ["sent", "part-paid"].includes(i.status) : s === "overdue" ? i.overdue_days > 0 : i.status === s));
-    return [head("Invoices", searchBox(q, "Number or client"), pick("status", [["draft", "Drafts"], ["open", "Unpaid"], ["overdue", "Overdue"], ["paid", "Paid"], ["void", "Void"]], s, "Every invoice"),
+    return [head("Invoices", searchBox(q, "Number or client"), pick("status", [["draft", "Drafts"], ["open", "Unpaid"], ["overdue", "Overdue"], ["paid", "Paid"], ["credited", "Credited"], ["void", "Void"]], s, "Every invoice"),
         writer() && btn("New invoice", () => editDoc("invoices"), "gold")),
       table(docCols("invoices"), rows, { onRow: (i) => setParams({ id: i.id }), empty: s || q ? "Nothing matches." : "No invoices yet. Raise one with New invoice; a won sale raises its draft by itself." })];
+  },
+  "Credit notes": async ({ params }) => {
+    if (params.id) return creditPage(params.id);
+    const s = params.status || "", { "credit-notes": items } = await api("GET", scoped(`credit-notes${s ? "?status=" + s : ""}`));
+    return [head("Credit notes", pick("status", [["draft", "Drafts"], ["issued", "Issued"], ["void", "Void"]], s, "Every credit note")),
+      note("A credit note is raised from its invoice (open the invoice, then Credit note). It lowers what the client owes, and the VAT and revenue of the period it is issued in."),
+      table([{ label: "Number", get: (c) => c.number }, { label: "Invoice", get: (c) => c.invoice_number }, { label: "For", get: (c) => c.bill_to }, { label: "Entity", get: (c) => etag(c.entity) },
+        { label: "Date", get: (c) => day(c.issue_date) }, { label: "Status", get: (c) => (c.status === "issued" && c.to_refund > 0 ? tag("To refund", "gold") : status(c.status)) }, { label: "Total", get: (c) => money(c.total, c.currency), num: true }],
+        items, { onRow: (c) => setParams({ id: c.id }), empty: s ? "Nothing matches." : "No credit notes yet." })];
   },
   Quotes: async ({ params }) => {
     if (params.id) return quotePage(params.id);
@@ -242,9 +284,9 @@ export default { id: "accounts", label: "Accounts", group: "Departments", area: 
     const r = await api("GET", scoped(`accounts-report?from=${from}&to=${to}`)), v = r.vat;
     const date = (k, val) => $("span", { className: "inline" }, input({ type: "date", value: val, ariaLabel: k === "from" ? "From" : "To", onchange: (e) => setParams({ [k]: e.target.value }) }));
     const csv = (what, text) => $("a", { className: "b ghost", href: "/api/" + scoped(`accounts-export/${what}?from=${from}&to=${to}`), download: `desk-${what}.csv`, textContent: text });
-    return [head("Reports", date("from", from), date("to", to), csv("invoices", "Invoices CSV"), csv("expenses", "Expenses CSV")),
+    return [head("Reports", date("from", from), date("to", to), csv("invoices", "Invoices CSV"), csv("credit-notes", "Credit notes CSV"), csv("expenses", "Expenses CSV")),
       note("Figures use the invoice date and the receipt date; drafts and void invoices are left out. The ledger of record is Zoho Books: import the CSV files there."),
-      tiles([{ label: "Invoiced, before VAT", value: money(r.revenue), hint: `${r.invoices} invoices`, tone: "gold" }, { label: "Expenses", value: money(r.expenses), hint: "Real cost, reclaimed VAT and government fees left out" },
+      tiles([{ label: "Invoiced, before VAT", value: money(r.revenue), hint: `${r.invoices} invoices${r.credit_notes?.count ? `, less ${r.credit_notes.count} credit note${r.credit_notes.count === 1 ? "" : "s"}` : ""}`, tone: "gold" }, { label: "Expenses", value: money(r.expenses), hint: "Real cost, reclaimed VAT and government fees left out" },
         { label: "Profit", value: money(r.profit), tone: r.profit < 0 ? "red" : "green" }, { label: "Money received", value: money(r.collected) }]),
       split(section("VAT return", facts([["Standard-rated sales", money(v.taxable_sales)], ["Zero-rated sales", money(v.zero_rated_sales)], ["Government fees (outside scope)", money(v.out_of_scope)],
           ["VAT on sales", money(v.output_vat)], ["Purchases with VAT", money(v.purchases)], ["VAT on purchases", money(v.input_vat)], [v.net >= 0 ? "VAT to pay" : "VAT to reclaim", money(Math.abs(v.net))]]),

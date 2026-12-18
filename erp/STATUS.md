@@ -156,6 +156,12 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
 - Vault department: complete (sealed passwords, reveal log, document library).
 - Accounts department: complete (invoices and quotes with a printable sheet, payments, expenses and bills read from photos,
   recurring invoices, services, VAT / profit / aging reports, Zoho Books CSV; agents Collections, Month close, Recurring).
+  Credit notes (18 Dec, decision 247): Accounts > Credit notes and "Credit note" on an invoice that went out. Numbered CN-SL-YYYY-0001,
+  full (the invoice's lines) or part; a draft changes, issuing applies it to the invoice's open balance (invoice column `credited`;
+  fully credited and unpaid = status "credited"); anything beyond is owed back until "Refund paid" (owners / managers). Void of an
+  unrefunded note (owners / managers, reason) gives the balance back; an invoice with live credit notes cannot be voided. Reports take
+  issued notes off revenue, VAT on sales, standard / zero-rated sales and government fees in the period issued, and refunds off money
+  received; Zoho Books CSV "Credit notes CSV" (Sales > Credit Notes > Import). Printable tax credit note sheet.
 - Sales department: complete (pipeline boards and record sheet, follow-ups with gone-quiet / overdue / no-next-step lists,
   website enquiry intake and a private form address, message writer with WhatsApp / email links and starter templates
   (nothing is sent by the Desk), reports: funnel, win rate, sources, owners, lost reasons; AI lead scoring and follow-up

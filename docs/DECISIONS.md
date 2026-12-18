@@ -1532,3 +1532,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     can be stopped and log every opening. CT figures are estimates for the person filing; the rules in `erp/src/modules/annual.js`
     (`CT`) are Claude's reading and wait for the owners' check against the FTA. Private link pages (`/u/`, `/s/`, `/api/public/`)
     are let through Cloudflare Access; each carries a long random token kept only as a hash. Then credit notes in Accounts.
+247. **Credit notes in the Desk's Accounts** (owner, 2026-12-18: "do both one after the other", after the annual accounts).
+    Against one invoice that went out, full or part; issuing applies it to what is still open and the rest is owed back to the
+    client until a refund is recorded (owners and managers). It lowers revenue, VAT and government fees in the period it is issued
+    (UAE tax credit note), exports to Zoho Books, and an invoice with a live credit note cannot be voided.
