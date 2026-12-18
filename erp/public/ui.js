@@ -34,8 +34,8 @@ export async function shrink(file, max = 2000) {
   } catch { return file; }
 }
 
-export const ENTITY = { shortlist: "Shortlist", atc: "Africa Trade Connect", loosegravel360: "LooseGravel360" };
-const TAG = { green: ["Positive"], atc: ["Set2", "8"], gold: ["Critical"], shortlist: ["Set2", "6"], loosegravel360: ["Set2", "3"], late: ["Negative"], red: ["Negative"], navy: ["Information"] };
+export const ENTITY = { shortlist: "Shortlist", atc: "Africa Trade Connect", loosegravel360: "LooseGravel360", brickandmortarglobal: "Brick & Mortar Global" };
+const TAG = { green: ["Positive"], atc: ["Set2", "8"], gold: ["Critical"], shortlist: ["Set2", "6"], loosegravel360: ["Set2", "3"], brickandmortarglobal: ["Set2", "1"], late: ["Negative"], red: ["Negative"], navy: ["Information"] };
 /** A status tag: cls "green" | "gold" | "red" | "late" | "navy" | "atc" | "shortlist" or "" (neutral). */
 export const tag = (text, cls = "") => { const [design, scheme] = TAG[cls.split(" ")[0]] || ["Neutral"]; const t = $("ui5-tag", { className: "tag " + cls, textContent: text }); t.setAttribute("design", design); if (scheme) t.setAttribute("color-scheme", scheme); t.setAttribute("hide-state-icon", ""); return t; };
 export const etag = (e) => tag(e === "atc" ? "ATC" : "Shortlist", e);

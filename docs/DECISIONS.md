@@ -1511,3 +1511,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     no attacks on other developers; a specific multiple or return figure only with a source, else said in words.
     Length: new engine setting profile `narration_words` [min, max] (Brick & Mortar 80-170 spoken words, 7-14 beats);
     channels without it keep 70-105 (AI and Shortlist unchanged).
+244. **Brick & Mortar Global on the Desk** (owner, 2026-12-18: "Add it to the Desk"). Fourth Desk entity
+    `brickandmortarglobal` ("Brick & Mortar Global"), Marketing > Studio only like LooseGravel360 (decision 239): profile
+    `desk` url, ERP entity lists, Studio defaults (pillars, voice, firm line), Admin > Team "Works on" option, test.
+    The owner ticks it under Admin > Team > Works on (logins made before it existed do not see it).

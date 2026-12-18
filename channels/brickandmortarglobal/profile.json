@@ -17,6 +17,7 @@
       "say": "at the next Pakistan + UAE evening slot"
     }
   },
+  "desk": {"url": "https://desk.shortlist.ae/hooks/reels", "note": "Cards also go to the Desk (Marketing > Studio, entity Brick & Mortar Global, decision 244): pipeline/desk.py"},
   "publish": {
     "platforms": ["instagram", "facebook", "youtube"],
     "youtube_category_id": "22",

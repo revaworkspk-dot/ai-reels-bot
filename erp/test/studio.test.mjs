@@ -155,6 +155,22 @@ test("LooseGravel360 (decision 239): its cards land on the third entity, seen on
   assert.equal(call(lg, "GET", "marketing-settings").settings.find((c) => c.entity === "loosegravel360").posts_per_week, 0); // reels only: no weekly post target
 });
 
+test("Brick & Mortar Global (decision 244): its cards land on the fourth entity, seen only by people who work on it", () => {
+  const { owner, call, hook, outbox, sql } = setup(), BM = "https://media.reva-works.com/reels/brickandmortarglobal/";
+  const out = hook({ channel: "brickandmortarglobal", run_id: "700", inputs: { mode: "script", topic: "Greater Islamabad plan" },
+    events: [{ stage: "script", run_id: "700", base: BM + "700", title: "Greater Islamabad plan aur airport side", narration: "Islamabad ka naya Greater plan." }] });
+  assert.equal(out.taken, 1); assert.equal(out.entity, "brickandmortarglobal");
+  assert.equal(call(owner, "GET", "marketing-studio").reels.length, 0); // made before the entity existed: tick it in Works on
+  call(owner, "PATCH", `users/${owner.id}`, { entities: ["shortlist", "atc", "brickandmortarglobal"] });
+  const me = sql.all("SELECT * FROM users WHERE id = ?", owner.id)[0];
+  const s = call(me, "GET", "marketing-studio");
+  assert.equal(s.reels.length, 1); assert.equal(s.reels[0].entity, "brickandmortarglobal");
+  const card = call(me, "GET", `marketing-studio/${s.reels[0].id}`).cards.at(-1);
+  call(me, "POST", "marketing-studio", { card_id: card.id, action: "approve" });
+  assert.deepEqual(outbox().inputs, { mode: "voice", script_url: BM + "700/script.json", channel: "brickandmortarglobal" });
+  assert.equal(call(me, "GET", "marketing-settings").settings.find((c) => c.entity === "brickandmortarglobal").posts_per_week, 0);
+});
+
 test("GitHub identity tokens: only GitHub's signature, for this host and this repository, unexpired", async () => {
   const { publicKey, privateKey } = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
   const jwk = { ...(await crypto.subtle.exportKey("jwk", publicKey)), kid: "k1" };

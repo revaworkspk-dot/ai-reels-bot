@@ -5,7 +5,7 @@
 const CATEGORIES = ["Government fees", "Rent and office", "Salaries and staff", "Marketing", "Software and subscriptions", "Travel and transport", "Professional fees",
   "Bank charges", "Telecoms and utilities", "Meals and entertainment", "Equipment", "Other"];
 const METHODS = ["bank-transfer", "card", "cash", "cheque", "payment-link", "other"];
-const GOV = "Government fees", PREFIX = { shortlist: "SL", atc: "ATC", loosegravel360: "LG" }, NAME = { shortlist: "Shortlist", atc: "Africa Trade Connect", loosegravel360: "LooseGravel360" };
+const GOV = "Government fees", PREFIX = { shortlist: "SL", atc: "ATC", loosegravel360: "LG", brickandmortarglobal: "BMG" }, NAME = { shortlist: "Shortlist", atc: "Africa Trade Connect", loosegravel360: "LooseGravel360", brickandmortarglobal: "Brick & Mortar Global" };
 const YES = [true, 1, "1", "true", "on", "yes"];
 const str = { type: ["string", "null"] }, numb = { type: ["number", "null"] };
 const daysFrom = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);

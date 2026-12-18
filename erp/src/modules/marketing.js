@@ -20,6 +20,9 @@ const DEFAULTS = {
   // decision 239: LooseGravel360 (northern Pakistan travel reels), reels only for now: Studio cards from the bot channel "loosegravel360"
   loosegravel360: { pillars: ["News", "History", "Roads and weather", "Mountaineering", "Legends", "People"], reel_channel: "loosegravel360", posts_per_week: 0,
     voice: "A well-travelled friend from the north, in casual Roman Urdu with English words. Real places and facts, one thing learnt per reel. Neutral on Gilgit-Baltistan and Kashmir status. No bait." },
+  // decision 244: Brick & Mortar Global (real estate on the map, Roman Urdu), reels only: Studio cards from the bot channel "brickandmortarglobal"
+  brickandmortarglobal: { pillars: ["Plans and news", "Projects", "Infrastructure", "Buyer guide", "Overseas"], reel_channel: "brickandmortarglobal", posts_per_week: 0,
+    voice: "A property friend from Islamabad in casual Roman Urdu with English property words. Shows new projects and roads on the map, bullish about the airport corridor and Mumtaz City (Sophia Sapphire). Real facts only." },
 };
 // Words that must never appear in anything ATC shows the public. Owners can add more per entity (setting marketing.banned_words).
 const BANNED = { atc: ["financ\\w*", "loans?", "lend\\w*", "capital", "credit facilit\\w*"] };
@@ -87,7 +90,8 @@ const decide = (kit, proposal, run) => kit.can("owner", "manager") ? { done: run
 // ---------- AI ----------
 const FIRM = { shortlist: "Shortlist, a business-setup firm in Dubai (company formation, visas, structuring, compliance). Website: shortlist.ae.",
   atc: "Africa Trade Connect (ATC), a desk that introduces verified trade counterparties to each other. It is an introducer only. Website: atc.shortlist.ae.",
-  loosegravel360: "LooseGravel360, a motorcycle and 360-camera travel channel about Pakistan's northern areas (Gilgit-Baltistan, Chitral, Swat, Kaghan-Naran, upper KP, AJK). Handle @loosegravel360." };
+  loosegravel360: "LooseGravel360, a motorcycle and 360-camera travel channel about Pakistan's northern areas (Gilgit-Baltistan, Chitral, Swat, Kaghan-Naran, upper KP, AJK). Handle @loosegravel360.",
+  brickandmortarglobal: "Brick & Mortar Global, a real-estate reels channel that shows new projects, developments and roads on the map - Islamabad, Rawalpindi and the new airport corridor first (Mumtaz City, Sophia Sapphire). Handle @brickandmortarglobal." };
 function brief(kit, entity) {
   const c = conf(kit, entity);
   return `You write social media content for ${FIRM[entity]}\nBrand voice: ${c.voice}\nContent pillars: ${c.pillars.join("; ")}.\n` +

@@ -1,7 +1,7 @@
 # ERP core ("Desk") - phases 0 and 1
 
 One system for both entities (Shortlist Consultancy and Africa Trade Connect) and every department. Plan: `docs/erp-plan.md`.
-A third entity, **LooseGravel360**, uses Marketing > Studio only (its reels bot channel; decision 239).
+A third entity, **LooseGravel360**, uses Marketing > Studio only (its reels bot channel; decision 239); a fourth, **Brick & Mortar Global**, the same (decision 244).
 **This repo is public: no people, clients, leads, partner names, addresses or keys in code, tests, commits or run logs.**
 
 ## What phase 0 contains
