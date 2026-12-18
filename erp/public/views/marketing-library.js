@@ -10,7 +10,7 @@ const boss = () => can("owner", "manager");
 const img = (src, alt = "") => (src ? $("img", { src, alt, loading: "lazy", referrerPolicy: "no-referrer", decoding: "async" }) : $("div", { className: "mk-noimg", textContent: "No preview" }));
 const select = (name, opts, value) => $("select", { name }, ...Object.entries(opts).map(([v, t]) => $("option", { value: v, textContent: t, selected: v === (value ?? "") })));
 const field = (text, input, hint) => $("label", {}, text, input, hint && $("small", { textContent: hint }));
-const state_ = (p) => (p.status === "failed" ? tag("Bot could not use it", "late") : p.kind === "video" ? (p.usable && p.status === "ready" ? tag("Ready for reels", "green") : p.usable ? tag("Being prepared", "gold") : p.people == null ? tag("Waiting for the bot", "gold") : tag("Not usable yet", "gold")) : p.ads_ok ? tag("Ready for ads and reels", "green") : p.usable ? tag("Reels and posts only", "navy") : p.status === "new" && p.people == null ? tag("Waiting for the bot", "gold") : tag("Not for ads yet", "gold"));
+const state_ = (p) => (p.generated ? tag("AI picture: not a real photo", "navy") : p.status === "failed" ? tag("Bot could not use it", "late") : p.kind === "video" ? (p.usable && p.status === "ready" ? tag("Ready for reels", "green") : p.usable ? tag("Being prepared", "gold") : p.people == null ? tag("Waiting for the bot", "gold") : tag("Not usable yet", "gold")) : p.ads_ok ? tag("Ready for ads and reels", "green") : p.usable ? tag("Reels and posts only", "navy") : p.status === "new" && p.people == null ? tag("Waiting for the bot", "gold") : tag("Not for ads yet", "gold"));
 
 /** The rights questions, shared by Add and Change. Returns { nodes, read() }. */
 function rightsForm(p = {}) {
@@ -153,22 +153,24 @@ function wantCard(w) {
 }
 
 export async function libraryTab({ params }) {
-  const qs = new URLSearchParams(Object.entries({ q: params.q, show: params.show, rights: params.rights, kind: params.kind, shape: params.shape }).filter(([, v]) => v)).toString();
+  const qs = new URLSearchParams(Object.entries({ q: params.q, show: params.show, rights: params.rights, kind: params.kind, shape: params.shape, origin: params.origin }).filter(([, v]) => v)).toString();
   const r = await api("GET", scoped("marketing-library" + (qs ? "?" + qs : "")));
   const search = $("input", { type: "search", placeholder: "Words, place, credit", value: params.q || "", onchange: (e) => setParams({ q: e.target.value }) });
   const kind = select("kind", { "": "Photos and videos", photo: "Photos", video: "Videos" }, params.kind || ""); kind.ariaLabel = "Photos or videos"; kind.onchange = () => setParams({ kind: kind.value });
+  // decision 245: real photos and videos by default; the AI pictures the reels bot made are a separate view
+  const origin = select("origin", { "": "Real photos and videos", generated: "AI pictures (generated)", all: "Real and AI" }, params.origin || ""); origin.ariaLabel = "Real or AI"; origin.onchange = () => setParams({ origin: origin.value });
   const shape = select("shape", { "": "Any shape", vertical: "Vertical", landscape: "Landscape" }, params.shape || ""); shape.ariaLabel = "Shape"; shape.onchange = () => setParams({ shape: shape.value });
   const show = select("show", { "": "Any state", ads: "Ready for ads", usable: "Ready for reels and posts", blocked: "Not usable yet" }, params.show || ""); show.ariaLabel = "Show"; show.onchange = () => setParams({ show: show.value });
   const rights = select("rights", { "": "Any rights", ...RIGHTS }, params.rights || ""); rights.ariaLabel = "Rights"; rights.onchange = () => setParams({ rights: rights.value });
   if (params.id) setTimeout(() => openPhoto(params.id).catch(fail));
-  return [head("Library", $("span", { className: "inline" }, search), kind, shape, show, rights, writer() && btn("Envato: AI picks", askPhotos, "ghost"), writer() && btn("Free photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Upload photos or videos", addPhotos, "gold")),
+  return [head("Library", $("span", { className: "inline" }, search), origin, kind, shape, show, rights, writer() && btn("Envato: AI picks", askPhotos, "ghost"), writer() && btn("Free photos", () => findPhotos(params.q || ""), "ghost"), writer() && btn("Upload photos or videos", addPhotos, "gold")),
     note("One library for Shortlist and ATC. Usable photos go to the reels and the static ads by themselves, as often as they fit. Only \"Source unknown\" photos and photos with recognisable people (until someone confirms) stay out. A logo as the main subject is fine in reels and posts, and stays out of ads until someone confirms."),
     r.wants?.length ? $("div", { className: "lib-wants" }, $("h3", { textContent: "Envato: the AI's picks, to download" }),
       note("Open a pick, press Download on Envato (register it to your project), and the Desk Library extension sends it to this library. No extension? Download it and use Upload photos or videos, rights Bought."),
       ...r.wants.map(wantCard)) : null,
     r.waiting ? note(`${r.waiting} photo(s) waiting for the bot (tagging, cut-outs, sharing). It takes a few minutes; open the page again to see them.`) : null,
     r.photos.length ? $("div", { className: "lib-grid" }, ...r.photos.map((p) => { const card = $("button", { type: "button", className: "mk-shot lib-card", onclick: () => openPhoto(p.id).catch(fail) },
-      p.kind === "video" && !p.view ? $("div", { className: "mk-noimg", textContent: "Video" }) : img(p.view, p.title || ""), $("span", { className: "lib-cap" }, $("b", { textContent: `${p.kind === "video" ? "▶ " : ""}${p.title || "Untitled"}` }), $("span", {}, tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights]), " ", state_(p), state.me.entities.length > 1 && !state.entity ? [" ", etag(p.entity)] : null),
+      p.kind === "video" && !p.view ? $("div", { className: "mk-noimg", textContent: "Video" }) : img(p.view, p.title || ""), $("span", { className: "lib-cap" }, $("b", { textContent: `${p.kind === "video" ? "▶ " : ""}${p.title || "Untitled"}` }), $("span", {}, p.generated ? null : tag(RIGHTS[p.rights] || p.rights, RIGHTS_TAG[p.rights]), " ", state_(p), state.me.entities.length > 1 && !state.entity ? [" ", etag(p.entity)] : null),
         p.cut_url ? $("small", { textContent: "Cut-out ready" }) : p.cutout && p.cut_choice === "anyway" ? $("small", { textContent: "Cut-out: used anyway, on the next run" }) : p.cutout && p.error && p.status === "ready" ? $("small", { className: "lib-bad", textContent: "Cut-out not clean: open to use it anyway" }) : p.cutout ? $("small", { textContent: "Cut-out asked for" }) : null)); return card; }))
       : note(qs ? "Nothing matches." : "Nothing here yet. Upload photos or videos, ask Envato: AI picks, or search Free photos (licences that allow ads).")];
 }

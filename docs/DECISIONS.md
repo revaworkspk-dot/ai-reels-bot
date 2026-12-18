@@ -1515,3 +1515,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `brickandmortarglobal` ("Brick & Mortar Global"), Marketing > Studio only like LooseGravel360 (decision 239): profile
     `desk` url, ERP entity lists, Studio defaults (pillars, voice, firm line), Admin > Team "Works on" option, test.
     The owner ticks it under Admin > Team > Works on (logins made before it existed do not see it).
+245. **AI pictures in the Desk Library** (owner, 2026-12-18: "why don't we have all AI generated photos saved in the desk
+    as well under generated vs real photos"). Every AI picture the reels make (already uploaded and indexed by
+    `shared_library.add`, decision 119) is also filed on the Desk (`/hooks/library` op `generated`, `pipeline/generated.py`)
+    under the channel's entity, titled "AI picture: <line>", with the prompt and what it shows; source `generated`.
+    Marketing > Library shows real photos and videos by default, with a switch for "AI pictures (generated)" and "Real and
+    AI". AI pictures are never handed back to the bot as real photos (no sync; the sync skips any that are flagged), so
+    "never present an AI picture as a real photo" stays true. Past pictures: `library-generated.yml` (one run; repeats
+    ignored). Channels without a Desk entity (AI) are skipped.

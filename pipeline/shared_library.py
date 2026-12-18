@@ -205,6 +205,11 @@ def add(kind: str, src: Path, text: str, **meta) -> dict | None:
             d["add"].append(rec)
             _save_pending(d)
         print(f"library: added {kind} {aid} ({text[:60]})")
+        if kind == "image":  # decision 245: also on the Desk, Marketing > Library > AI pictures (channels with a Desk)
+            from pipeline import generated
+            note = generated.file(rec)
+            if note != "skipped":
+                print(f"desk library: AI picture {aid} {note}")
         return rec
     except Exception as e:  # noqa: BLE001
         print(f"library: could not add {kind}: {str(e)[:160]}")

@@ -265,3 +265,31 @@ test("Record a website (decision 232): the reels bot files its recording as a we
   assert.equal(hook({ op: "recorded", channel: "shortlist", url: "https://difc.ae", media_url: "https://evil.example/x.mp4" }).data.error, "bad recording");
   assert.match(hook({ op: "recorded", channel: "nobody", url: "https://difc.ae", media_url: `${M}.mp4` }).data.ignored, /No entity/);
 });
+
+test("AI pictures (decision 245): filed once as 'AI picture', shown only under AI pictures, never synced as a real photo", () => {
+  const { owner, call, hook, runs, sql } = setup();
+  const M = "https://media.reva-works.com/library/shared/image/0123456789ab.jpg";
+  const text = "a crowded Dubai metro platform at rush hour | for: The metro carries a million people a day | shows: commuters on a platform";
+  const out = hook({ op: "generated", channel: "shortlist", media_url: M, text, run: "4242" }).data;
+  assert.ok(out.ok && out.id);
+  const p = sql.all("SELECT * FROM mkt_photos WHERE id = ?", out.id)[0];
+  assert.equal(p.source, "generated"); assert.equal(p.entity, "shortlist"); assert.equal(p.sync, 0); assert.equal(p.status, "ready");
+  assert.equal(p.title, "AI picture: The metro carries a million people a day"); assert.match(p.notes, /Prompt: a crowded Dubai metro/);
+  assert.equal(p.about, "commuters on a platform"); assert.equal(runs().length, 0); // no sync run: nothing for the bot to do
+  assert.equal(hook({ op: "generated", channel: "shortlist", media_url: M, text }).data.again, true); // the same file again: ignored
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM mkt_photos WHERE source = 'generated'")[0].n, 1);
+  // Library: real photos by default, AI pictures on their own view
+  const real = call(owner, "POST", "marketing-library", { entity: "shortlist", file_url: "https://upload.wikimedia.org/a/b/Real.jpg", rights: "own" }).photo;
+  const list = (origin) => call(owner, "GET", "marketing-library", undefined, origin ? { origin } : {}).photos;
+  assert.deepEqual(list().map((x) => x.id), [real.id]);
+  assert.deepEqual(list("generated").map((x) => x.id), [out.id]);
+  assert.deepEqual(list("all").map((x) => x.id).sort(), [real.id, out.id].sort());
+  assert.equal(list("generated")[0].generated, true); assert.equal(list("generated")[0].view, M);
+  // never handed to the bot as a real photo: not pending, and flagged if it ever is
+  assert.ok(!hook({ op: "pending" }).data.photos.some((x) => x.id === out.id));
+  sql.run("UPDATE mkt_photos SET sync = 1 WHERE id = ?", out.id);
+  assert.equal(hook({ op: "pending" }).data.photos.find((x) => x.id === out.id).generated, true);
+  // only the bot's own R2 pictures, only a known channel
+  assert.equal(hook({ op: "generated", channel: "shortlist", media_url: "https://evil.example/x.jpg" }).data.error, "bad picture");
+  assert.match(hook({ op: "generated", channel: "nobody", media_url: M }).data.ignored, /No entity/);
+});

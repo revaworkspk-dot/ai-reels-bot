@@ -1,0 +1,23 @@
+name: AI pictures to the Desk
+
+# Decision 245: files every AI picture already in data/library.json on the Desk (Marketing > Library > AI pictures),
+# under the entity of the channel that made it. New pictures are filed by the reels themselves (shared_library.add).
+# Safe to run again: a picture already on the Desk is ignored. No credits, no Claude.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write  # GitHub's signed identity, like the reels cards (pipeline/library_sync.py desk())
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r pipeline/requirements.txt
+      - run: python pipeline/generated.py backfill

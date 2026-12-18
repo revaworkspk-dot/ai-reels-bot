@@ -338,6 +338,8 @@ def handle(p: dict, changes: dict) -> dict:
     """Returns the 'done' report for the Desk."""
     if p.get("kind") == "video":
         return handle_video(p, changes)
+    if p.get("generated"):  # an AI picture the reels made (decision 245): kept on the Desk only, never a real library photo
+        return {"media_url": p.get("media_url"), "cut_url": None, "in_library": False}
     pid, name = p["id"], f"lib-{p['id']}"
     report = {"media_url": p.get("media_url"), "cut_url": p.get("cut_url"), "in_library": False}
     if p.get("removed"):

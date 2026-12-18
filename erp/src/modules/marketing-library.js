@@ -63,7 +63,7 @@ const raw = (kit, id) => kit.sql.all(`SELECT * FROM mkt_photos WHERE id = ? AND 
 const isVideo = (p) => p.kind === "video";
 const shape = (kit, p) => ({ ...p, kind: isVideo(p) ? "video" : "photo", video_key: undefined, tags: kit.parse(p.tags, []) || [], has_file: !!p.blob_id, blob_id: undefined, licence_file: !!p.licence_blob_id, licence_blob_id: undefined,
   blockers: isVideo(p) ? blockers(p) : adBlockers(p), usable: usable(p), ads_ok: !isVideo(p) && adsOk(p), // videos are for reels only (ads stay photos)
-  view: isVideo(p) ? p.poster_url || null : p.media_url || (p.blob_id ? `/api/marketing-library/${p.id}/file` : p.file_url), video: isVideo(p) ? p.media_url || null : null, added_by_name: kit.userName(p.added_by) });
+  generated: p.source === "generated", view: isVideo(p) ? p.poster_url || null : p.media_url || (p.blob_id ? `/api/marketing-library/${p.id}/file` : p.file_url), video: isVideo(p) ? p.media_url || null : null, added_by_name: kit.userName(p.added_by) });
 
 /** Start the sync run, unless one is already waiting to be sent. */
 function wake(kit, entity, id) {
@@ -187,6 +187,7 @@ export function libraryRoute(kit, req) {
     if (req.q.q) { where.push("(title LIKE ? OR tags LIKE ? OR about LIKE ? OR notes LIKE ? OR credit LIKE ? OR file_url LIKE ?)"); const like = `%${String(req.q.q).slice(0, 60)}%`; args.push(like, like, like, like, like, like); }
     if (req.q.rights && RIGHTS.includes(req.q.rights)) { where.push("rights = ?"); args.push(req.q.rights); }
     if (req.q.kind === "video") where.push("kind = 'video'"); else if (req.q.kind === "photo") where.push("(kind IS NULL OR kind != 'video')"); // owner, 11 Dec
+    if (req.q.origin === "generated") where.push("source = 'generated'"); else if (req.q.origin !== "all") where.push("(source IS NULL OR source != 'generated')"); // decision 245: real by default
     if (req.q.shape === "vertical") where.push("height > width"); else if (req.q.shape === "landscape") where.push("width > height");
     let photos = kit.sql.all(`SELECT * FROM mkt_photos WHERE ${where.join(" AND ")} ORDER BY id DESC LIMIT 300`, ...args).map((p) => shape(kit, p));
     if (req.q.show === "usable") photos = photos.filter((p) => p.usable); else if (req.q.show === "ads") photos = photos.filter((p) => p.ads_ok); else if (req.q.show === "blocked") photos = photos.filter((p) => !p.usable);
@@ -233,7 +234,7 @@ export function libraryRoute(kit, req) {
 // ---------- the sync bot (POST /hooks/library, GitHub's signed identity) ----------
 const forBot = (kit, p) => ({ id: p.id, rev: p.rev, entity: p.entity, title: p.title, tags: kit.parse(p.tags, []) || [], about: p.about, notes: p.notes, rights: p.rights, licence: p.licence,
   credit: p.credit, page_url: p.page_url, file_url: p.file_url, has_file: !!p.blob_id, cutout: !!p.cutout, tagged: p.people != null, status: p.status, removed: p.status === "removed",
-  usable: usable(p), ads_ok: !isVideo(p) && adsOk(p), kind: isVideo(p) ? "video" : "photo", has_video: !!p.video_key, poster_url: p.poster_url, duration: p.duration, width: p.width, height: p.height, media_url: p.media_url, cut_url: p.cut_url, cut_try_url: p.cut_try_url, cut_anyway: p.cut_choice === "anyway", in_library: !!p.in_library });
+  usable: usable(p), ads_ok: !isVideo(p) && adsOk(p), kind: isVideo(p) ? "video" : "photo", has_video: !!p.video_key, poster_url: p.poster_url, duration: p.duration, width: p.width, height: p.height, media_url: p.media_url, cut_url: p.cut_url, cut_try_url: p.cut_try_url, cut_anyway: p.cut_choice === "anyway", in_library: !!p.in_library, generated: p.source === "generated" });
 
 /** "Record a website" (decision 232): the reels bot recorded a public page scrolling on a phone for a storyboard shot and put
  *  the clip on R2. It is filed here as a video, a website capture with its address (rights "own": the team's own recording
@@ -256,6 +257,27 @@ function recorded(kit, body, entityOf) {
   return { ok: true, id };
 }
 
+/** AI pictures (decision 245): every picture the reels bot generated is filed here as "AI picture" (source "generated"),
+ *  with the prompt and the line it was made for. Kept apart from real photos (Library: Real / AI pictures) and never handed
+ *  back to the bot as a real photo: no sync, no shared-library entry. Filed once per file (the same picture again: ignored). */
+function generated(kit, body, entityOf) {
+  const entity = entityOf ? entityOf(clip(body.channel, 40)) : null;
+  if (!entity) return { ignored: "No entity has this reels bot channel (Marketing > Settings)." };
+  const media = clip(body.media_url, 300);
+  if (!/^https:\/\/[^\s/]+\/library\/shared\/image\/[0-9a-f]{12}\.(jpg|jpeg|png)$/.test(media || "")) return { error: "bad picture" };
+  const have = kit.sql.all("SELECT id FROM mkt_photos WHERE file_url = ? AND entity = ?", media, entity)[0];
+  if (have) return { ok: true, id: have.id, again: true };
+  const text = clip(body.text, 1000) || "", part = (k) => (text.split("|").map((x) => x.trim()).find((x) => x.startsWith(k + ":")) || "").slice(k.length + 1).trim();
+  const line = part("for"), shows = part("shows"), prompt = text.split("|")[0].trim(), now = kit.now();
+  kit.sql.run(`INSERT INTO mkt_photos (entity, title, tags, about, notes, rights, source, file_url, media_url, cutout, status, sync, added_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    entity, clip(`AI picture: ${line || prompt}`, 160), JSON.stringify(tagList(["ai picture", "generated"])), clip(shows, 400) || null,
+    clip(`Made by AI for a reel${body.run ? ` (run ${clip(body.run, 20)})` : ""}.${line ? ` Line: ${line}.` : ""} Prompt: ${prompt}`, 1000),
+    "own", "generated", media, media, 0, "ready", 0, null, now, now);
+  const id = kit.sql.all("SELECT last_insert_rowid() AS id")[0].id;
+  kit.log("create", "photos", id, entity, null, { rights: "own", source: "generated" }, "marketing");
+  return { ok: true, id };
+}
+
 export function libraryHook(kit, body, entityOf) {
   const op = body.op;
   if (op === "pending") return { photos: kit.sql.all("SELECT * FROM mkt_photos WHERE sync = 1 ORDER BY id LIMIT 25").map((x) => forBot(kit, x)),
@@ -273,6 +295,7 @@ export function libraryHook(kit, body, entityOf) {
     return { ok: true, picks: picks.length };
   }
   if (op === "recorded") return recorded(kit, body, entityOf);
+  if (op === "generated") return generated(kit, body, entityOf);
   const p = body.id != null ? kit.sql.all("SELECT * FROM mkt_photos WHERE id = ?", +body.id)[0] : null;
   if (!p) return { error: "unknown photo" };
   if (op === "video-key") return p.video_key ? { key: p.video_key } : { error: "no video" }; // the Worker streams it from desk-media
