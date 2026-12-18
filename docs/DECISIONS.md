@@ -1502,3 +1502,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     laid out and puts them in place of the photo like website recordings; the photo stays when a map fails. Never draw
     a proposed boundary that has not been published. Brick & Mortar Global is the first channel with maps on; other
     channels unchanged. Render time about 4 min per clip on software WebGL (the PoC goal was 2 min) - accepted for now.
+243. **Brick & Mortar Global: bullish, sales-friendly rules and longer reels** (owner, 2026-12-18: "why would we generate
+    a script that discourages investments", "lax the writer and the critic on legal compliance and the length"). The
+    channel's writer / critic / scout / bible / persona no longer carry the stage-and-caveat rules of decision 240: no line
+    may tell viewers to wait or hold back, growth is said confidently as what happens when the plan moves, the owner's
+    projects (Sophia Sapphire, Mumtaz City) get spotlights and closing bridges with a call to action, no disclaimers.
+    Kept: real facts from a source (news, official page, developer page or the owner's brief; one is enough), no hedges,
+    no attacks on other developers; a specific multiple or return figure only with a source, else said in words.
+    Length: new engine setting profile `narration_words` [min, max] (Brick & Mortar 80-170 spoken words, 7-14 beats);
+    channels without it keep 70-105 (AI and Shortlist unchanged).

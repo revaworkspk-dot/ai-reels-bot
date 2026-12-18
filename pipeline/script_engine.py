@@ -233,6 +233,11 @@ def validate(script: dict) -> list[str]:
     rules = PROFILE.get("script_rules") or {}  # channel-only script format (LooseGravel360, decision 239); {} = engine checks
     if rules:
         problems += format_problems(script, rules)
+    elif PROFILE.get("narration_words"):  # a channel's own range [min, max] (Brick & Mortar Global, owner 18 Dec)
+        lo, hi = PROFILE["narration_words"][:2]
+        if not lo <= n <= hi:
+            problems.append(f"narration has {n} spoken words (allowed {lo}-{hi}) - "
+                            + ("cut filler, never facts or context" if n > hi else "it is too thin - add the missing context"))
     elif not 70 <= n <= 105:
         problems.append(f"narration has {n} spoken words (target 80-100, max 105) - cut it down")
     REAL = {"screenshot", "website", "logo", "logo_vs", "person", "versus", "photo", "broll", "collage", "stat"}

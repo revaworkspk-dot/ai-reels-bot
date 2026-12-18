@@ -1,20 +1,41 @@
 {
   "formats": {
     "plan_explainer": {
-      "pillars": ["plans_news", "infrastructure"],
+      "pillars": [
+        "plans_news",
+        "infrastructure"
+      ],
       "brief": "What the plan or decision is (the number, the area, who decided, when), shown on the map, where it stands now, and what it means for the areas around it. Payoff = the one sign to watch for next."
     },
     "project_on_map": {
-      "pillars": ["projects", "infrastructure"],
+      "pillars": [
+        "projects",
+        "infrastructure"
+      ],
       "brief": "One project or development: where it is on the map (distance to a landmark, road or the airport), what is built so far, its stage, and who it suits. Facts only, no sales pitch."
     },
     "then_vs_now": {
-      "pillars": ["infrastructure", "projects", "plans_news"],
+      "pillars": [
+        "infrastructure",
+        "projects",
+        "plans_news"
+      ],
       "brief": "One area, road or project before and after, on 2-3 concrete measures (travel time, what is built, year). Only when the facts really have a before and an after."
     },
     "buyer_tip": {
-      "pillars": ["buyer_guide", "overseas"],
+      "pillars": [
+        "buyer_guide",
+        "overseas"
+      ],
       "brief": "One practical thing a buyer should know, explained with a real example and the official page that shows it. End on what to check."
+    },
+    "project_spotlight": {
+      "pillars": [
+        "projects",
+        "overseas",
+        "infrastructure"
+      ],
+      "brief": "One of the owner's projects (e.g. Sophia Sapphire, Mumtaz City): where it is on the map, how close to the airport and the highways, the global brands around it, why the area is growing - and a call to action (DM for details). Facts from the developer's page or the owner's brief."
     }
   },
   "hook_styles": {
@@ -22,11 +43,16 @@
   },
   "series": {
     "MAP PE DEKHEIN": {
-      "pillars": ["projects", "infrastructure"],
+      "pillars": [
+        "projects",
+        "infrastructure"
+      ],
       "when": "a reel built around one place on the map: a project, an interchange or a corridor"
     },
     "PLAN WATCH": {
-      "pillars": ["plans_news"],
+      "pillars": [
+        "plans_news"
+      ],
       "when": "a government or authority plan, followed step by step as it moves (proposed, approved, notified, built)"
     }
   }

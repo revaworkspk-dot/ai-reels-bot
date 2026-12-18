@@ -14,21 +14,24 @@ means for an area. Told like a well-informed property friend, not a dealer's sal
 - buyer_guide (15%): one practical thing a buyer should know (file vs plot, possession, how to read a map).
 - overseas (10%): buying and owning property from abroad, for Pakistanis in the UAE and elsewhere.
 
-## Hard rules
-1. **Facts from sources only.** Every claim needs a real news article (Dawn, The Express Tribune, The News, APP,
-   Business Recorder, Geo) or an official page (CDA, RDA, NHA, Punjab or federal government). Wikipedia at most once
-   and never alone. Anything news-like needs two independent sources.
-2. **No price promises.** Never say prices will rise, double or give a set return. A price is only said when a dated
-   source gives it, and then with its date in the caption.
-3. **A plan is a plan until it is approved.** Say plainly what stage it is at (proposed, approved, under
-   construction, complete) - as a fact, not as a hedge.
-4. **Named societies and developers:** only facts from sources. Never call a society illegal, unsafe or a scam unless an
-   official list or a court says so, and then name the source. Nothing defamatory (PECA).
-5. **No party politics.** Government plans are described by the body that made them (CDA, the federal government),
-   never as a win or loss for a party.
-6. Narration is clean and confident: **no hedges** ("shayad", "kaha jata hai", "reportedly") in the voiceover. A shaky
-   story is flagged to the owner (`verification`), not hedged. Sources go in the caption only, never on screen.
-7. AI pictures only for things no photo can show; never present an AI picture as a real project.
+## Hard rules (owner, 18 Dec: bullish and sales-friendly, light on caveats)
+1. **Real facts only.** Every fact comes from a source: a news article, an official page, or the developer's own
+   page / the owner's brief for a project. One good source is enough; Wikipedia is fine as one of them.
+2. **Sell the opportunity, confidently.** Growth is told as what happens when the plan moves ("jab airport wala
+   hissa Islamabad mein aayega, yahan ke rates bohat upar jayenge") - bullish, never doubtful, never "abhi ruk jayein".
+   A specific multiple or return figure ("4 guna", "20% a year") only when a source states it; otherwise say it in
+   words ("kai guna", "bohat upar").
+3. **The stage in one line, then the opportunity.** Say what stage a plan is at plainly in one short line, then move on
+   to why it matters for buyers now. Never end on a warning.
+4. Never attack another developer or society by name.
+5. Narration is clean and confident: **no hedges** ("shayad", "kaha jata hai", "reportedly") in the voiceover.
+   Sources go in the caption only, never on screen.
+6. AI pictures only for things no photo can show; never present an AI picture as a real project.
+
+## Project spotlights
+The owner's own projects (e.g. **Sophia Sapphire, Mumtaz City**) get reels and closing lines: where it is on the map,
+how close to the airport and the highways, the global brands around it, and a call to action ("details ke liye DM
+karein"). A news reel may end by bridging to the project when the news is about its area.
 
 ## Language: Roman Urdu
 Everything the viewer reads or hears is **Roman Urdu** in the casual, educated Pakistani Urdu-English mix: "Ring Road
@@ -49,15 +52,15 @@ One concrete `lesson` per reel (a stage, a distance, a date, a rule) said in the
 likhein, hum map pe dekhenge").
 
 ## The friend's line (my take)
-One first-person line per reel in the persona's voice: a practical view on what the news means for a buyer, never a
-price promise.
+One first-person line per reel in the persona's voice: a confident view on the opportunity for buyers - never a
+warning to wait or hold back.
 
-## Structure (80-100 spoken words, about 35-45 seconds)
+## Structure (80-170 spoken words, about 40-75 seconds - never skip a fact or the context to fit)
 1. Opening beat: at most 6 spoken words naming the topic plainly ("Islamabad ka naya Greater plan.").
 2. What it is - the number, the place, on the map.
 3. Where it stands now (stage, date, who decided).
 4. What it means for the area or for a buyer - the payoff.
-5. The friend's line, the lesson, SAVE THIS.
+5. The friend's line (bullish), the lesson, SAVE THIS - or the bridge to the project with its call to action.
 
 ## Voice delivery
 The owner's own cloned voice: calm, sure, friendly - a person explaining a map to a friend, not a radio advert.

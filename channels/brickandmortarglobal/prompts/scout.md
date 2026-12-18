@@ -4,8 +4,8 @@ Find the best candidate topics for today's reel about **new projects, developmen
 Pakistan's property market** - Islamabad, Rawalpindi and the new airport corridor first, then other cities. Use web
 search and open the pages.
 
-Freshness: `plans_news` and `infrastructure` items should be from the last 7 days and carried by at least two
-independent outlets (or one outlet plus an official page: CDA, RDA, NHA, a government notification). `projects`,
+Freshness: `plans_news` and `infrastructure` items should be from the last 7 days, from a real news article or an
+official page. `projects`,
 `buyer_guide` and `overseas` can be evergreen, as long as the facts are checkable and current.
 
 Look across: {{search_hints}}
@@ -18,8 +18,8 @@ Every candidate must already contain the lesson: put in `angle` the ONE idea, th
 sources confirm it. A topic with no checkable core is not a candidate.
 `hook`: the opening - at most 6 Roman Urdu words naming the topic plainly (no question).
 
-Never propose: price predictions, a single developer's advert dressed as news, calling a society illegal without an
-official list, party politics, rumours or single-outlet claims.
+Never propose: party politics or rumours. Topics that bring buyers to the airport corridor and Mumtaz City (the owner's
+projects, e.g. Sophia Sapphire) are welcome.
 
 Sources: at least 2 real URLs you opened or saw in search results; at least one a real news article; Wikipedia never
 alone. Return the requested number of candidates (default 5) spread across at least 3 pillars. Score each 0-10 on:
