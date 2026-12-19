@@ -174,3 +174,15 @@ def test_topic_is_a_short_label():
     assert A.topic_label("Wills", "") == "Wills"
     assert A.topic_label("A long sentence about Emirates NBD payment passkeys", "bank") == "Banking"
     assert A.topic_label("", "Jafza customs-bonded zone") == "Business setup"
+
+
+def test_mark_reviewed(tmp_path, monkeypatch):
+    site = tmp_path / "site" / "src/content/guides"
+    site.mkdir(parents=True)
+    (site / "g.md").write_text("---\ntitle: t\nupdated: 2026-12-16\npublished: 2026-12-16\nreel: \"T-1\"\n---\nbody")
+    monkeypatch.setattr(A, "ROOT", tmp_path)
+    monkeypatch.setattr(A, "cfg", lambda p=None: {"enabled": True, "site_dir": "site", "reviewer": "sara"})
+    A.mark_reviewed("g", "sara", "2026-12-20")
+    A.mark_reviewed("g", "sara", "2026-12-21")  # again: refreshed, not doubled
+    t = (site / "g.md").read_text()
+    assert t.count("reviewed_by: sara") == 1 and "reviewed: 2026-12-21" in t and t.index("published:") < t.index("reviewed_by:")

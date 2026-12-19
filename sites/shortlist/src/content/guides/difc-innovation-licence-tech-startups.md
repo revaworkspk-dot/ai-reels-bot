@@ -10,6 +10,8 @@ takeaways:
   - "Regulated financial services need a licence from the Dubai Financial Services Authority (DFSA)."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-204"
 image:
   src: "/guides/difc-innovation-licence-tech-startups/founders-writing-activity-list-dubai-office.webp"

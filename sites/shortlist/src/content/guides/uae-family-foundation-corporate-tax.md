@@ -11,6 +11,8 @@ takeaways:
   - "A company under the foundation qualifies only if it is wholly owned and controlled by the foundation, meets the conditions and applies itself."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-163"
 image:
   src: "/guides/uae-family-foundation-corporate-tax/family-foundation-structure-chart-dubai.webp"

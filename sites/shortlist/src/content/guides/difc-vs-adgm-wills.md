@@ -5,6 +5,8 @@ topic: "Wills"
 lesson: "Two respected routes for UAE residents and investors who want a registered will. How to think about the choice."
 updated: 2026-11-08
 published: 2026-11-08
+reviewed_by: sara
+reviewed: 2026-12-19
 ---
 
 If you live in the UAE or own assets here, a registered will is one of the most useful documents you can have. Two of the best-known routes are the DIFC Courts’ wills service in Dubai and the ADGM Courts in Abu Dhabi. Both let eligible individuals set out their wishes under a clear, English-language process.

@@ -6,3 +6,5 @@ https://:hash.shortlistwebsite.pages.dev/*
   X-Robots-Tag: noindex
 https://www.shortlist.ae/*
   X-Robots-Tag: noindex
+https://shortlist.ae/*
+  Strict-Transport-Security: max-age=31536000

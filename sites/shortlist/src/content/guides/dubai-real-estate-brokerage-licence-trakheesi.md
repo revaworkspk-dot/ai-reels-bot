@@ -11,6 +11,8 @@ takeaways:
   - "The practice card is valid only as long as the company's trade licence."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-247"
 image:
   src: "/guides/dubai-real-estate-brokerage-licence-trakheesi/dubai-marina-apartment-balcony-view.webp"

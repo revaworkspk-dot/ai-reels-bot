@@ -11,6 +11,8 @@ takeaways:
   - Small business relief must be chosen in the return; it is not automatic.
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 faqs:
   - q: Do I need to register for corporate tax if my company makes no profit?
     a: Yes. Registration depends on being a taxable person, not on profit. A company incorporated on or after 1 March 2024 must apply within three months of incorporation, whatever its results.

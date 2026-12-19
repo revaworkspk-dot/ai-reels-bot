@@ -431,9 +431,21 @@ def card(art: dict, base_url: str) -> None:
                           discord._btn("⏭️ Skip", f"artskip|{run}", 2)], files=files)
 
 
+def mark_reviewed(slug: str, who: str, day: str) -> Path:
+    """Adds (or refreshes) reviewed_by / reviewed in a guide after the named person has read it (decision 248)."""
+    page = ROOT / cfg()["site_dir"] / "src" / "content" / "guides" / f"{slug}.md"
+    t = page.read_text()
+    t = re.sub(r"^reviewed_by:.*\n|^reviewed:.*\n", "", t, flags=re.M)
+    t = re.sub(r"^(published: .*)$", rf"\1\nreviewed_by: {who}\nreviewed: {day}", t, count=1, flags=re.M)
+    if f"reviewed_by: {who}" not in t:  # no published line (older page): after updated
+        t = re.sub(r"^(updated: .*)$", rf"\1\nreviewed_by: {who}\nreviewed: {day}", t, count=1, flags=re.M)
+    page.write_text(t)
+    return page
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["draft", "apply", "card"])
+    ap.add_argument("mode", choices=["draft", "apply", "card", "reviewed"])
     ap.add_argument("--run", required=True, help="the reel's run id")
     ap.add_argument("--gen", default=str(ROOT / "render" / "public" / "gen"))
     ap.add_argument("--script", default=str(ROOT / "work" / "script.json"))
@@ -448,6 +460,16 @@ def main() -> int:
         prev = json.loads(requests.get(a.previous, timeout=30).text) if a.previous.startswith("http") else None
         art = draft(a.run, Path(a.gen), Path(a.script), a.feedback, prev)
         print(f"article drafted: /guides/{art['slug']}/ ({len(art['pictures'])} pictures)")
+        return 0
+    if a.mode == "reviewed":
+        art = requests.get(f"{a.base_url}/article.json", timeout=30).json()
+        who = cfg().get("reviewer", "")
+        if not who:
+            print("no reviewer set in the profile (article.reviewer)")
+            return 1
+        page = mark_reviewed(art["slug"], who, dt.date.today().isoformat())
+        (WORK.mkdir(parents=True, exist_ok=True), (WORK / "slug.txt").write_text(art["slug"]))
+        print(f"marked reviewed: {page.relative_to(ROOT)}")
         return 0
     if a.mode == "card":
         card(json.loads((WORK / "article.json").read_text()), a.base_url)

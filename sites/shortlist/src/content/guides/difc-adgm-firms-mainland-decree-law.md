@@ -10,6 +10,8 @@ takeaways:
   - "None of it is automatic: approvals and implementing decisions still decide who can use the new routes."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-101"
 faqs:
   - q: "Can a DIFC or ADGM company now serve mainland clients without a mainland licence?"

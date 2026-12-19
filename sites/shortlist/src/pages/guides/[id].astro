@@ -2,7 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import Enquiry from "../../components/Enquiry.astro";
 import { getCollection, render } from "astro:content";
-import { serviceFor, FIXED_PAGES } from "../../site.js";
+import { serviceFor, FIXED_PAGES, SITE } from "../../site.js";
 export async function getStaticPaths() {
   return (await getCollection("guides")).map((g) => ({ params: { id: g.id }, props: { g } }));
 }
@@ -14,6 +14,8 @@ const helpPage = found ? found.data : FIXED_PAGES[helpPath] || null;
 const fmt = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const iso = (d) => d.toISOString().slice(0, 10);
 const published = g.data.published || g.data.updated;
+const reviewer = g.data.reviewed_by ? SITE.people[g.data.reviewed_by] : null;
+const reviewed = reviewer ? (g.data.reviewed || g.data.updated) : null;
 const dateLine = iso(published) === iso(g.data.updated) ? `Published ${fmt(published)}` : `Published ${fmt(published)} · Updated ${fmt(g.data.updated)}`;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const photoCredit = (c) => (c.toLowerCase().startsWith("photo") ? c : `Photo: ${c}`);
@@ -24,18 +26,20 @@ const schema = [
     author: { "@id": `${site}/#org` }, publisher: { "@id": `${site}/#org` }, mainEntityOfPage: { "@id": `${url}#page` },
     image: g.data.image ? { "@type": "ImageObject", url: new URL(g.data.image.src, Astro.site).href, ...(g.data.image.width ? { width: g.data.image.width, height: g.data.image.height } : {}), caption: g.data.image.alt } : `${site}/brand/og.png`,
     articleSection: g.data.topic, inLanguage: "en" },
+  ...(reviewer ? [{ "@type": "Person", "@id": `${site}/about/#${g.data.reviewed_by}`, name: reviewer.name, jobTitle: reviewer.role,
+    worksFor: { "@id": `${site}/#org` }, sameAs: [reviewer.linkedin], url: `${site}/about/#${g.data.reviewed_by}` }] : []),
   ...(g.data.faqs?.length ? [{ "@type": "FAQPage", "@id": `${url}#faq`, mainEntity: g.data.faqs.map((f) => ({
     "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
 ];
 ---
-<Base title={g.data.seo_title || g.data.title} description={g.data.description} ogType="article" ogImage={g.data.image} schema={schema} crumbs={[{ label: "Guides", href: "/guides/" }, { label: g.data.title }]}>
+<Base pageExtra={reviewer ? { reviewedBy: { "@id": `${site}/about/#${g.data.reviewed_by}` }, lastReviewed: iso(reviewed) } : {}} title={g.data.seo_title || g.data.title} description={g.data.description} ogType="article" ogImage={g.data.image} schema={schema} crumbs={[{ label: "Guides", href: "/guides/" }, { label: g.data.title }]}>
   <section class="hero" style="padding-bottom:40px">
     <div class="wrap">
       <p class="crumbs"><a href="/">Home</a> / <a href="/guides/">Guides</a> / {g.data.topic}</p>
       <p class="eyebrow">{g.data.topic} · Guide</p>
       <h1 style="font-size:clamp(2.3rem,5.6vw,3.7rem);max-width:20ch">{g.data.title}</h1>
       <p class="lede" style="margin-top:24px">{g.data.lesson}</p>
-      <p style="font-size:.85rem;color:var(--muted);margin-top:18px"><time datetime={iso(published)}>{dateLine}</time></p>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:18px"><time datetime={iso(published)}>{dateLine}</time>{reviewer && <> · Reviewed by <a href={`/about/#${g.data.reviewed_by}`}>{reviewer.name}</a>, {reviewer.role}, on <time datetime={iso(reviewed)}>{fmt(reviewed)}</time></>}</p>
     </div>
   </section>
   <section style="padding-top:8px">

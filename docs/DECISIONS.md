@@ -1536,3 +1536,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Against one invoice that went out, full or part; issuing applies it to what is still open and the rest is owed back to the
     client until a refund is recorded (owners and managers). It lowers revenue, VAT and government fees in the period it is issued
     (UAE tax credit note), exports to Zoho Books, and an invoice with a live credit note cannot be voided.
+248. **Sara Fahad as the named reviewer of the guides** (owner, 19 Dec 2026: "go ahead with Sara as reviewer"): a
+    "People" block on About (Sara Fahad, Director, with her LinkedIn) and, on each guide she has read, "Reviewed by Sara
+    Fahad, Director, on <date>" plus Person data (WebPage reviewedBy / lastReviewed). The label is shown only after she
+    has really read the guide, because articles publish without review (decision 224): the owner confirmed she has read
+    the 28 guides live on 15 Dec (marked 19 Dec); every "📰 Article published" notice now carries a ✅ Reviewed by Sara
+    button (article.yml mode reviewed) that adds her name and the date to the live page. Profile article.reviewer =
+    sara; people in SITE.people (sites/shortlist/src/site.js). Also: HSTS (max-age one year, no subdomains) on
+    shortlist.ae via public/_headers.

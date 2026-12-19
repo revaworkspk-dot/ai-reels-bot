@@ -10,6 +10,8 @@ takeaways:
   - "Activities of strategic impact can still carry foreign-ownership limits, so check your exact activity first."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-106"
 faqs:
   - q: "Do I need an Emirati partner to open a mainland company in Dubai?"

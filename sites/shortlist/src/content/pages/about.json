@@ -49,6 +49,12 @@
   },
   {
    "type": "split",
+   "eyebrow": "People",
+   "h2": "Who reviews our guides.",
+   "html": "<p id=\"sara\"><b>Sara Fahad</b>, Director of Shortlist Consultancy FZE, reviews the guides on this site. A guide shows her name and the date she reviewed it.</p><p><a href=\"https://www.linkedin.com/in/sara-fahad-sc\" target=\"_blank\" rel=\"noopener noreferrer\">Sara Fahad on LinkedIn</a></p>"
+  },
+  {
+   "type": "split",
    "eyebrow": "Licensing",
    "h2": "Who we are, formally.",
    "html": "<p>Shortlist Consultancy FZE is a licensed corporate service provider based in Dubai. We are not a law firm: where legal advice or drafting is needed, we work with qualified counsel.</p>"

@@ -11,6 +11,8 @@ takeaways:
   - "Non-members can get an ATA Carnet too, but members pay about half: 900 against 1,800 dirhams for standard processing (December 2026)."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-114"
 faqs:
   - q: "Can a free zone company join Dubai Chambers?"

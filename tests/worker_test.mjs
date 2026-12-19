@@ -269,6 +269,8 @@ const worker2 = (await import(file.replace("index.mjs", "index2.mjs"))).default;
   assert.equal(dispatched(a).length, 0, "Skip starts nothing");
   a = await send(btn("artlive|888", "999"));
   assert.deepEqual(dispatched(a)[0].inputs, { channel: "demo", run_id: "888", mode: "live" });
+  a = await send(btn("artrv|888", "999"));
+  assert.deepEqual(dispatched(a)[0].inputs, { channel: "demo", run_id: "888", mode: "reviewed" });
   a = await send(btn("artok|../x", "999"));
   assert.equal(dispatched(a).length, 0, "bad run id refused");
 }

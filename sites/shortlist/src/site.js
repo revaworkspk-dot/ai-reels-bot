@@ -15,6 +15,11 @@ export const SITE = {
     "https://www.instagram.com/shortlist.consultancy/",
     "https://www.facebook.com/shortlist.consultancyuae/",
   ],  // YouTube joins later (owner, 15 Dec)
+  // Named people (decision 248). A guide shows "Reviewed by" only when its front matter says reviewed_by: <id>,
+  // set when the person has actually read it (Discord: ✅ Reviewed by Sara on the "Article published" notice).
+  people: {
+    sara: { name: "Sara Fahad", role: "Director", linkedin: "https://www.linkedin.com/in/sara-fahad-sc" },
+  },
   // Office address shown on the site, in search engines and on Google Maps (owner, 15 Dec 2026). Use it identically everywhere.
   address: { street: "IH-00-01-03-OF-05, Level 3, Innovation One, Dubai International Financial Centre (DIFC)", locality: "Dubai", country: "AE", short: "Innovation One, DIFC, Dubai", unit: "Level 3, IH-00-01-03-OF-05" },
 };

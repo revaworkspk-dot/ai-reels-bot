@@ -11,6 +11,8 @@ takeaways:
   - "The family needs comprehensive, valid health insurance, and for some categories it must stay valid for the whole residency."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-309"
 image:
   src: "/guides/golden-visa-family-sponsorship-children-parents/dubai-skyline-residential-districts-aerial.webp"

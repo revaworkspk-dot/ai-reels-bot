@@ -415,6 +415,10 @@ async function onButton(i, env, ctx) {
           label: "Your change (the rest is kept)", placeholder: "e.g. lead with the fees table; drop the logo; shorter intro" }] }] } });
     case "artskip":
       return stamp(`⏭️ **${who}** skipped this article. Nothing goes on the website.`);
+    case "artrv":  // ✅ Reviewed by Sara: her name and the date go on the live guide (decision 248)
+      if (!/^\d{1,20}$/.test(rid)) return reply("Unknown article.");
+      ctx.waitUntil(dispatch(env, "article.yml", { channel: ch.id, run_id: rid, mode: "reviewed" }));
+      return stamp(`✅ **${who}** marked the article as reviewed. Updating the live page (~4 min)…`);
     case "artlive":
       if (!/^\d{1,20}$/.test(rid)) return reply("Unknown article.");
       ctx.waitUntil(dispatch(env, "article.yml", { channel: ch.id, run_id: rid, mode: "live" }));

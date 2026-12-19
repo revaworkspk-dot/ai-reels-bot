@@ -10,6 +10,8 @@ takeaways:
   - "The 0% corporate tax rate is not automatic: it depends on meeting the Qualifying Free Zone Person conditions."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-194"
 image:
   src: "/guides/dmcc-holding-company-vs-spv/ownership-chart-whiteboard-dubai-office.webp"

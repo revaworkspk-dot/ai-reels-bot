@@ -10,6 +10,8 @@ takeaways:
   - "Selling into the UAE market is allowed, subject to customs duties, so decide where your customers are before you choose a zone."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-314"
 image:
   src: "/guides/saif-zone-free-zone-licence-mining/sharjah-international-airport-terminal-dome.webp"

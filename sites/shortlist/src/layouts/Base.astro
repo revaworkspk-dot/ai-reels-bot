@@ -3,7 +3,7 @@ import "../styles/global.css";
 import { SITE, NAV, FOOT } from "../site.js";
 const zones = ["DIFC", "ADGM", "Dubai Mainland", "RAKEZ", "SPC Free Zone"];
 // crumbs: [{ label, href? }] after Home, for the BreadcrumbList. schema: extra JSON-LD nodes (Article, FAQPage).
-const { title, description, crumbs = [], schema = [], ogType = "website", preload, ogImage } = Astro.props;
+const { title, description, crumbs = [], schema = [], ogType = "website", preload, ogImage, pageExtra = {} } = Astro.props;
 const og = ogImage ? new URL(ogImage.src, Astro.site).href : new URL("/brand/og.png", Astro.site).href;
 const path = Astro.url.pathname;
 // Search titles stay within ~60 characters: the "| Shortlist" suffix is dropped when it would push past that.
@@ -38,7 +38,7 @@ const trail = [{ label: "Home", href: "/" }, ...crumbs];
 const graph = [
   org,
   { "@type": "WebSite", "@id": `${site}/#website`, url: `${site}/`, name: SITE.name, publisher: { "@id": `${site}/#org` }, inLanguage: "en" },
-  { "@type": "WebPage", "@id": `${pageUrl}#page`, url: pageUrl, name: full, description, isPartOf: { "@id": `${site}/#website` }, about: { "@id": `${site}/#org` }, inLanguage: "en",
+  { "@type": "WebPage", "@id": `${pageUrl}#page`, url: pageUrl, name: full, description, isPartOf: { "@id": `${site}/#website` }, about: { "@id": `${site}/#org` }, inLanguage: "en", ...pageExtra,
     ...(path !== "/" ? { breadcrumb: { "@id": `${pageUrl}#crumbs` } } : {}) },
   ...(path !== "/" ? [{ "@type": "BreadcrumbList", "@id": `${pageUrl}#crumbs`, itemListElement: trail.map((c, i) => ({
     "@type": "ListItem", position: i + 1, name: c.label, ...(c.href || i === trail.length - 1 ? { item: c.href ? new URL(c.href, Astro.site).href : pageUrl } : {}) })) }] : []),

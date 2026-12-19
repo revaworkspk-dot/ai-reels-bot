@@ -7,7 +7,9 @@ const guides = defineCollection({
     title: z.string(), seo_title: z.string().optional(), description: z.string(), topic: z.string(), lesson: z.string(),
     takeaways: z.array(z.string()).optional(), updated: z.coerce.date(),
     // When the page first went up (true date, never moved). `updated` = when its facts were last checked (decision 225).
-    published: z.coerce.date().optional(), reel: z.string().optional(),
+    published: z.coerce.date().optional(),
+    // Who read and checked it, and when (only after they really did): SITE.people id.
+    reviewed_by: z.string().optional(), reviewed: z.coerce.date().optional(), reel: z.string().optional(),
     // Questions answered on the page (shown under "Questions" and sent to search engines as FAQPage). Only real, checked answers.
     faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
     // Lead picture (articles made from reels, decision 222): shown under the title, used as og:image and Article image.

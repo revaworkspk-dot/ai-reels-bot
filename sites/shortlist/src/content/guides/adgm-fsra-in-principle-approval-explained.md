@@ -11,6 +11,8 @@ takeaways:
   - "Bank of Palestine Global took about eleven months to go from IPA (December 2025) to permission (November 2026)."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-115"
 faqs:
   - q: "What is an In-Principle Approval (IPA) in ADGM?"

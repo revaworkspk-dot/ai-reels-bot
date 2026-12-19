@@ -9,7 +9,7 @@ on:
     inputs:
       channel: {description: 'Channel profile', required: false, default: 'shortlist'}
       run_id: {description: 'The reel run id', required: true}
-      mode: {description: 'draft | change | approve | live | auto | quiet', required: false, default: 'draft'}
+      mode: {description: 'draft | change | approve | live | auto | quiet | reviewed | ask_review', required: false, default: 'draft'}
       feedback: {description: 'change: what the owner wants different', required: false, default: ''}
   workflow_call:
     inputs:
@@ -62,7 +62,7 @@ jobs:
       - name: Check inputs and channel
         run: |
           [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "bad run id"; exit 1; }
-          [[ "$MODE" =~ ^(draft|change|approve|live|auto|quiet)$ ]] || { echo "bad mode"; exit 1; }
+          [[ "$MODE" =~ ^(draft|change|approve|live|auto|quiet|reviewed|ask_review)$ ]] || { echo "bad mode"; exit 1; }
           python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
           python3 - <<'PY' >> "$GITHUB_ENV"
           import json, os
@@ -82,7 +82,7 @@ jobs:
 
       # ---- draft / change: write the article from the reel and post the card
       - uses: actions/setup-node@v4
-        if: inputs.mode != 'live'
+        if: inputs.mode != 'live' && inputs.mode != 'ask_review'
         with:
           node-version: 22
       - name: Install Claude Code
@@ -133,7 +133,7 @@ jobs:
           gh workflow run "$ART_PREVIEW_WORKFLOW" -R "$GITHUB_REPOSITORY" --ref main
           if [ "$MODE" = "auto" ]; then
             gh workflow run "$ART_LIVE_WORKFLOW" -R "$GITHUB_REPOSITORY" --ref main
-            python -c "from pipeline import discord; discord.post(content='📰 **Article published** (live in ~3 min): $ART_LIVE_URL/guides/$SLUG/')"
+            python -c "from pipeline import discord; discord.post(content='📰 **Article published** (live in ~3 min): $ART_LIVE_URL/guides/$SLUG/\nWhen Sara has read it, tap the button: her name and the date go on the page.', buttons=[discord._btn('✅ Reviewed by Sara', 'artrv|$RUN', 3)])"
           else
             python - <<PY
           from pipeline import discord
@@ -141,6 +141,25 @@ jobs:
                        buttons=[discord._btn("🌐 Go live", "artlive|$RUN", 3)])
           PY
           fi
+
+      # ---- reviewed: the named reviewer has read the article (decision 248)
+      - name: Mark the article reviewed, publish live
+        if: inputs.mode == 'reviewed'
+        run: |
+          python pipeline/article.py reviewed --run "$RUN" --base-url "$ART_BASE"
+          SLUG=$(cat work/article/slug.txt)
+          (cd "$ART_SITE_DIR" && npm ci --no-audit --no-fund && npx astro build)
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          git add "$ART_SITE_DIR/src/content/guides"
+          git commit -qm "Reviewed: /guides/$SLUG/ ($CHANNEL)" || { echo "already marked"; exit 0; }
+          for i in 1 2 3 4 5 6; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
+          gh workflow run "$ART_LIVE_WORKFLOW" -R "$GITHUB_REPOSITORY" --ref main
+          python -c "from pipeline import discord; discord.post(content='✅ Marked as reviewed (live in ~3 min): $ART_LIVE_URL/guides/$SLUG/')"
+      - name: Ask for the review (a card with the button)
+        if: inputs.mode == 'ask_review'
+        run: |
+          SLUG=$(curl -fsS "$ART_BASE/article.json" | python3 -c "import json,sys;print(json.load(sys.stdin)['slug'])")
+          python -c "from pipeline import discord; discord.post(content='📰 **Article live:** $ART_LIVE_URL/guides/'+'$SLUG'+'/\nWhen Sara has read it, tap the button: her name and the date go on the page.', buttons=[discord._btn('✅ Reviewed by Sara', 'artrv|$RUN', 3)])"
 
       # ---- live: publish the site
       - name: Publish the site live

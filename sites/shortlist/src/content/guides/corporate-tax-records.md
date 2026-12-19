@@ -6,6 +6,8 @@ topic: "Corporate tax"
 lesson: "Corporate tax has turned bookkeeping from a back-office task into a compliance requirement."
 updated: 2026-11-08
 published: 2026-11-08
+reviewed_by: sara
+reviewed: 2026-12-19
 ---
 
 Since corporate tax arrived in the UAE, the quality of a company’s records has become a compliance issue, not just good practice. Tax returns depend on accounts, and accounts depend on records that are complete, organised and kept on time.

@@ -11,6 +11,8 @@ takeaways:
   - "Bonded status matters most to businesses that hold physical stock; it adds little for a services company."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-149"
 image:
   src: "/guides/jafza-customs-bonded-free-zone-dubai/bonded-warehouse-stock-check-dubai.webp"

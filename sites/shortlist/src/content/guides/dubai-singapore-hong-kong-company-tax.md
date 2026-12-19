@@ -11,6 +11,8 @@ takeaways:
   - "In a connected Hong Kong group, only one nominated company gets the lower tier."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-271"
 image:
   src: "/guides/dubai-singapore-hong-kong-company-tax/dubai-marina-towers-company-tax.webp"

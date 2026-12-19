@@ -10,6 +10,8 @@ takeaways:
   - Decide by where your customers are, not by the setup price.
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 faqs:
   - q: Can a foreigner own 100% of a mainland company in the UAE?
     a: For most activities, yes. Since the Commercial Companies Law changes that took effect in early 2021, the 51% Emirati ownership rule no longer applies to most activities. A short list of strategic activities, such as defence, banking and insurance, keeps restrictions.

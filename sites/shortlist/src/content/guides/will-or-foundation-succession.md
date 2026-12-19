@@ -6,6 +6,8 @@ topic: "Succession"
 lesson: "A will says who inherits. A foundation keeps assets together. Many families need both."
 updated: 2026-11-08
 published: 2026-11-08
+reviewed_by: sara
+reviewed: 2026-12-19
 ---
 
 Succession planning in the UAE usually comes down to two tools: a registered will and a foundation in DIFC or ADGM. They are often presented as alternatives. In practice they solve different problems.

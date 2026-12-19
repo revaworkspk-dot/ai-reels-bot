@@ -11,6 +11,8 @@ takeaways:
   - "You can outsource core work inside a free zone, but only with adequate supervision."
 updated: 2026-12-15
 published: 2026-12-15
+reviewed_by: sara
+reviewed: 2026-12-19
 reel: "T-267"
 image:
   src: "/guides/free-zone-adequate-substance-corporate-tax/reviewing-free-zone-company-records-dubai.webp"
