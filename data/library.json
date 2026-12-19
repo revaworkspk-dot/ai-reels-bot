@@ -3836,6 +3836,22 @@
    "desk_id": 185,
    "entity": "brickandmortarglobal",
    "ads_ok": true
+  },
+  {
+   "id": "d0ee113a5b4e",
+   "kind": "music",
+   "path": "library/shared/music/d0ee113a5b4e.mp3",
+   "text": "curious cinematic tension | Greater Islamabad plan aur airport side",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50458930136",
+   "used_in": [
+    "50458930136"
+   ],
+   "energy": "curious",
+   "genre": "cinematic tension",
+   "secs": 78.7
   }
  ],
  "banned": [
