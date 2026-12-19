@@ -3106,6 +3106,178 @@
    "energy": "curious",
    "genre": "cinematic tension",
    "secs": 73.1
+  },
+  {
+   "id": "a88e333765e0",
+   "kind": "photo",
+   "path": "library/shared/photo/a88e333765e0.jpg",
+   "text": "Sector E-12 Islamabad",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/7/79/Islamabad_top_view_from_margala_hills.jpg"
+  },
+  {
+   "id": "26f68e3029e8",
+   "kind": "photo",
+   "path": "library/shared/photo/26f68e3029e8.jpg",
+   "text": "Park Road Islamabad Chak Shahzad",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Walking_road.jpg"
+  },
+  {
+   "id": "fc9a251d214f",
+   "kind": "photo",
+   "path": "library/shared/photo/fc9a251d214f.jpg",
+   "text": "GT Road near Sector I-17 Islamabad",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/6/6b/GT_Road.jpg"
+  },
+  {
+   "id": "9660f60b0c70",
+   "kind": "image",
+   "path": "library/shared/image/9660f60b0c70.png",
+   "text": "Realistic editorial photograph of Ab sarkari idaron mein se JV partners competitive process se chune jayenge., exactly as this real place or thing looks today, shown literally for the narrated line \"Ab sarkari idaron mein se JV partners competitive process se chune jayenge.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: Ab sarkari idaron mein se JV partners competitive process se chune jayenge. | shows: Construction site: half-built towers,",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ]
+  },
+  {
+   "id": "b9a17fc6bb50",
+   "kind": "photo",
+   "path": "library/shared/photo/b9a17fc6bb50.jpg",
+   "text": "GT Road Islamabad Tarnol",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Old_GT_Road_and_railway_bridges,_Attock,_Pakistan.jpg"
+  },
+  {
+   "id": "28d85930e157",
+   "kind": "photo",
+   "path": "library/shared/photo/28d85930e157.jpg",
+   "text": "Park Road Islamabad",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Road_next_to_a_park_in_Islamabad2.jpg"
+  },
+  {
+   "id": "37a90a23aa9e",
+   "kind": "image",
+   "path": "library/shared/image/37a90a23aa9e.png",
+   "text": "Realistic editorial photograph of Jab yeh hubs banenge, E-12, I-17 aur Park Road side par karobar aayega, aur rates bohat upar jayenge., exactly as this real place or thing looks today, shown literally for the narrated line \"Jab yeh hubs banenge, E-12, I-17 aur Park Road side par karobar aayega, aur rates bohat upar jayenge.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: Jab yeh hubs banenge, E-12, I-17 aur Park Road side par karobar aayega",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ]
+  },
+  {
+   "id": "811ba4670323",
+   "kind": "photo",
+   "path": "library/shared/photo/811ba4670323.jpg",
+   "text": "Islamabad skyline Margalla Hills",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Panoramic_view_of_Margalla_Hills.jpg"
+  },
+  {
+   "id": "bce32ad978eb",
+   "kind": "photo",
+   "path": "library/shared/photo/bce32ad978eb.png",
+   "text": "Capital Development Authority CDA headquarters building Islamabad",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ],
+   "source": "cda.gov.pk",
+   "img": "https://www.cda.gov.pk/Assets/new_cda_assets/cda_historical_pic.png"
+  },
+  {
+   "id": "f2e2d4c78942",
+   "kind": "image",
+   "path": "library/shared/image/f2e2d4c78942.png",
+   "text": "Realistic editorial aerial photograph, drone view from about 120 metres up in soft late-afternoon light, looking north along a long, straight, newly built six-lane divided highway on the edge of Islamabad, Pakistan. Running beside the highway on one side is one long, narrow strip of cleared, levelled, empty commercial land: pale beige compacted earth with faint grader tracks, marked out by a low line of white-painted concrete boundary pillars about one metre tall, set at even intervals. The strip goes far into the distance. On the other side are scattered young trees and a few low houses. The asphalt is dark grey with fresh white lane markings and a planted green median. At the far end the forested green ridges of the Margalla Hills rise in a light haze. A few small cars on the road show the scale. No people up close, no billboards, no readable text or signs, not a finished shopping dist",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ]
+  },
+  {
+   "id": "dae4117cde4f",
+   "kind": "photo",
+   "path": "library/shared/photo/dae4117cde4f.jpg",
+   "text": "Sector I-17 Islamabad open land development site",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Land_development_2.webp"
+  },
+  {
+   "id": "f6a00979189c",
+   "kind": "image",
+   "path": "library/shared/image/f6a00979189c.png",
+   "text": "Realistic editorial photograph, low drone view at golden hour over the dry southwestern edge of Islamabad, Pakistan. In the foreground, one rectangular parcel of freshly graded bare earth, about the size of several football fields, is marked out with white lime chalk lines and a row of red-and-white painted steel survey pegs about one metre tall, hammered into the pale brown soil at even intervals along its border. A single compacted gravel access track runs into the parcel. Beyond the chalk boundary the land is completely untouched: rolling khaki scrubland with low acacia and phulai bushes, shallow eroded gullies and scattered dusty footpaths, stretching back toward hazy low hills under a warm, dusty sky. The contrast is clear: one small marked section ready, the larger land around it waiting. No machinery, no buildings, no people, no readable text, no signboards, no green farm fields, ",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446826014",
+   "used_in": [
+    "50446826014"
+   ]
   }
  ],
  "banned": [
