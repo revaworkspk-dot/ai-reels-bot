@@ -246,6 +246,9 @@ COVER_SCHEMA = {"type": "object", "properties": {
     "hero": {"type": "string", "enum": ["keep", "new", "none"], "description": "the cut-out: keep it, a new object, or none"},
     "object": {"type": "string", "description": "hero=new: ONE recognisable physical thing tied to the story, as a photo query - never a sheet of paper, document or letter"},
     "texture": {"type": "string", "description": "a backdrop from the channel list, or empty to keep"},
+    "layout": {"type": "string", "enum": ["keep", "left", "center"],
+               "description": "placement: left = words on the right, cut-out bottom left; center = words centred on top, "
+                              "cut-out centred below (best for a wide object or when words or cut-out sit badly). keep = no change"},
     "note": {"type": "string"}}, "required": ["hero", "note"]}
 
 
@@ -276,10 +279,14 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
         plan = run_agent("checker", (
             f"A reel cover (thumbnail) needs changing. Story: {script.get('title', '')}. Lesson: {script.get('lesson', '')}\n"
             f"Current cover words: {cov.get('text', '')}. Hero cut-out: {(script.get('cover') or {}).get('object', '') or 'none'}. "
-            f"Backdrop textures available: {', '.join(textures)}.\nOwner's comment: \"{feedback}\"\n"
-            "Change only what the comment asks for."), COVER_SCHEMA, tools="Read", timeout=300,
+            f"Backdrop textures available: {', '.join(textures)}. Current layout: {cov.get('layout', 'left')}.\n"
+            f"Owner's comment: \"{feedback}\"\n"
+            "Change only what the comment asks for. A comment about placement, position, size, or words or cut-out "
+            "off screen / cut off / not visible is a layout change: switch to the other layout."), COVER_SCHEMA, tools="Read", timeout=300,
             system="You turn a video owner's comment into a precise cover change.", max_turns=4)
     upd: dict = {}
+    if plan.get("layout") in ("left", "center") and plan["layout"] != cov.get("layout", "left"):
+        upd["layout"] = plan["layout"]
     if plan.get("text"):
         upd["text"] = mr.no_tags(plan["text"])
     if plan.get("texture") in textures:
@@ -300,7 +307,7 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
         else:
             return {"_note": f"no clean cut-out for '{query}' - try ✏️ with another object, or 🖼️ No cut-out."}
     if not upd:
-        return {"_note": "nothing to change on the cover - say which words, cut-out or backdrop to change."}
+        return {"_note": "nothing to change on the cover - say which words, cut-out, backdrop or placement to change."}
     for k, v in upd.items():
         if v is None:
             cov.pop(k, None)

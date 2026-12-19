@@ -30,6 +30,12 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
   const zoom = animated ? interpolate(f, [0, 60], [1.12, 1.02], {extrapolateRight: 'clamp'}) : 1.05;
   const left = layout === 'left';
   const cp = theme.coverPhoto ?? {};
+  // Every word must fit its column (19 Dec): a wide display font (Montserrat) at the old fixed sizes ran off the right
+  // edge. Average capital width per font size: condensed faces ~0.5, wide geometric faces ~0.8.
+  const condensed = /anton|bebas|oswald|league gothic|barlow condensed/i.test(theme.displayFont ?? 'Anton');
+  const capW = condensed ? 0.52 : 0.8;
+  const colW = left ? 1080 - 380 - 60 : 1080 - 100;
+  const fit = (base: number, clean: string, hot: boolean) => Math.min(base, (colW - (hot ? 36 : 20)) / Math.max(1, clean.length * capW));
   if (isLight(theme)) {
     // Swiss editorial cover: a bright real photo (or the texture) in natural colour, words on a white card at the
     // bottom (serif cover words, one amber-highlighted), optional natural-colour cut-out above the card.
@@ -90,7 +96,8 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
       <AbsoluteFill style={{background: `radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,${cp.vignette ?? 0.75}) 100%)`}} />
 
       {person ? (
-        <div style={{position: 'absolute', bottom: left ? 180 : 60, left: left ? -60 : 90, width: left ? 820 : 900, height: left ? 1180 : 1040,
+        // inside the frame (19 Dec): a wide object (a building, a plane) used to lose its left edge at left: -60
+        <div style={{position: 'absolute', bottom: left ? 180 : 60, left: left ? 40 : 90, width: left ? 780 : 900, height: left ? 1180 : 1040,
           transform: `translateY(${(1 - pIn) * 300}px)`, opacity: pIn}}>
           <Img src={asset(person)} style={{width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom',
             filter: `grayscale(1) contrast(1.35) brightness(1.08) ${outline('coverDark', theme.primary).filter}`}} />
@@ -116,7 +123,7 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
           const hot = w.includes('*');
           const clean = w.replace(/\*/g, '');
           return (
-            <span key={i} style={{fontFamily: DISPLAY_FONT, fontSize: (left ? (clean.length > 7 ? 150 : 190) : (clean.length > 7 ? 140 : 170)) * (theme.coverScale ?? theme.displayScale ?? 1), lineHeight: 0.98,
+            <span key={i} style={{fontFamily: DISPLAY_FONT, fontSize: fit((left ? (clean.length > 7 ? 150 : 190) : (clean.length > 7 ? 140 : 170)) * (theme.coverScale ?? theme.displayScale ?? 1), clean, hot), lineHeight: 0.98,
               textAlign: left ? 'right' : 'center',
               ...(hot ? {background: theme.accent, color: theme.emphasisText, padding: '0 18px', boxShadow: `0 0 40px ${theme.accent}99, 8px 10px 0 #000`}
                 : {color: 'white', WebkitTextStroke: '10px #000', paintOrder: 'stroke fill', textShadow: '8px 10px 0 #000'})}}>{clean}</span>
