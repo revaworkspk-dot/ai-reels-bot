@@ -3090,6 +3090,22 @@
    "used_in": [
     "49976533794"
    ]
+  },
+  {
+   "id": "829e77dce1fd",
+   "kind": "music",
+   "path": "library/shared/music/829e77dce1fd.mp3",
+   "text": "curious cinematic tension | CDA ke 4 naye commercial hubs, 2,060 kanal",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50446516593",
+   "used_in": [
+    "50446516593"
+   ],
+   "energy": "curious",
+   "genre": "cinematic tension",
+   "secs": 73.1
   }
  ],
  "banned": [
