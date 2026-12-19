@@ -3162,7 +3162,8 @@
    "added": "2026-12-19",
    "run": "50446826014",
    "used_in": [
-    "50446826014"
+    "50446826014",
+    "50465775937"
    ]
   },
   {
@@ -3218,7 +3219,8 @@
    "added": "2026-12-19",
    "run": "50446826014",
    "used_in": [
-    "50446826014"
+    "50446826014",
+    "50465775937"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Panoramic_view_of_Margalla_Hills.jpg"
@@ -3852,6 +3854,191 @@
    "energy": "curious",
    "genre": "cinematic tension",
    "secs": 78.7
+  },
+  {
+   "id": "34f9c1706cbb",
+   "kind": "image",
+   "path": "library/shared/image/34f9c1706cbb.png",
+   "text": "Islamabad skyline with Faisal Mosque and the Margalla Hills, wide daylight view | for: Islamabad ka naya Greater Islamabad plan. | shows: Islamabad street view, Faisal Mosque before Margalla Hills, daylight",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ]
+  },
+  {
+   "id": "debe63ab4522",
+   "kind": "photo",
+   "path": "library/shared/photo/debe63ab4522.jpg",
+   "text": "Rawalpindi city view",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Rawalpindi_Ariel_view_1.jpg"
+  },
+  {
+   "id": "a341692b58af",
+   "kind": "photo",
+   "path": "library/shared/photo/a341692b58af.jpg",
+   "text": "Murree hill town",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/2/22/Murree_city.jpg"
+  },
+  {
+   "id": "22d11f1f3d0f",
+   "kind": "photo",
+   "path": "library/shared/photo/22d11f1f3d0f.jpg",
+   "text": "Fateh Jang town Attock",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Tomb_of_Fateh_Jung_03.jpg"
+  },
+  {
+   "id": "396c3dc20571",
+   "kind": "photo",
+   "path": "library/shared/photo/396c3dc20571.jpg",
+   "text": "Haripur city Khyber Pakhtunkhwa",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/7/78/Haripur,_Pakistan_-_panoramio.jpg"
+  },
+  {
+   "id": "13000df22571",
+   "kind": "image",
+   "path": "library/shared/image/13000df22571.png",
+   "text": "Realistic editorial photograph of Islamabad International Airport  view, exactly as this real place or thing looks today, shown literally for the narrated line \"Naye airport ka bara hissa aaj Fateh Jang, Attock district mein hai.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: Naye airport ka bara hissa aaj Fateh Jang, Attock district mein hai. | shows: Aerial view of airport terminal, PIA jets, parking, hills behind",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ]
+  },
+  {
+   "id": "5e76ab8ed786",
+   "kind": "photo",
+   "path": "library/shared/photo/5e76ab8ed786.jpg",
+   "text": "Islamabad International Airport terminal building",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/b/bf/New_Islamabad_International_Airport_front_view.jpg"
+  },
+  {
+   "id": "06182f7353c7",
+   "kind": "photo",
+   "path": "library/shared/photo/06182f7353c7.jpg",
+   "text": "Srinagar Highway Islamabad",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Islamabad_Highway_From_the_9th_avenue_bridge.jpg"
+  },
+  {
+   "id": "dac230274b27",
+   "kind": "photo",
+   "path": "library/shared/photo/dac230274b27.jpg",
+   "text": "Islamabad International Airport entrance road",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Islamabad_International_Airport_2022.jpg"
+  },
+  {
+   "id": "3fddc798cc0e",
+   "kind": "photo",
+   "path": "library/shared/photo/3fddc798cc0e.jpg",
+   "text": "Mumtaz City Srinagar Highway Islamabad",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Kashmir_Highway_Islamabad.jpg"
+  },
+  {
+   "id": "3024f51cb77f",
+   "kind": "image",
+   "path": "library/shared/image/3024f51cb77f.png",
+   "text": "Realistic aerial editorial photo in daylight of a modern international airport terminal and runway, with new hotel towers, apartment blocks and office buildings rising along the wide highway beside it, a few construction cranes, no people, no signs, no text, no logos | for: Yeh baat yaad rakhein: airport kay pass ki hui investments poori duniya main sirf profit hi deti hain, | shows: Aerial: airport terminal, runway, highway, towers, cranes; no text",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ]
+  },
+  {
+   "id": "5a24c4fca11b",
+   "kind": "image",
+   "path": "library/shared/image/5a24c4fca11b.png",
+   "text": "Realistic editorial photo, straight top-down view of a large printed city planning map spread flat on a pale concrete floor, filling the whole frame. The map is matte paper, about 120 by 90 centimetres, slightly creased along its folds, printed in muted greens, beige and grey: a grid of rectangular city sectors at the centre, a band of dark green wooded hills along the top edge, a blue lake to the right, thin grey roads running outward. At the centre, the small existing city area is outlined with a thin black printed line and lightly cross-hatched. Around it, a much larger new boundary, about four times the area of the small one, is hand-drawn in thick brick-red marker, a wide irregular loop that takes in open farmland, villages and highways around the city; a few red arrows point outward from the small outline to the big red loop. Two steel drafting weights and a clear plastic ruler hol",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ]
+  },
+  {
+   "id": "96fc19064449",
+   "kind": "image",
+   "path": "library/shared/image/96fc19064449.png",
+   "text": "Realistic editorial aerial photograph, late afternoon golden light, looking down at the open land on the edge of a large modern airport in the Potohar plateau of northern Pakistan. In the upper third, a white twin-engine passenger jet with its landing gear down passes low over the scene on final approach, its wings sharp against a hazy blue sky. Below it, a wide patchwork of empty plots of land is freshly marked out: straight dirt access roads of pale brown earth, small white boundary pegs, a few half-built two-storey concrete house frames with grey block walls and rebar sticking up, and one yellow excavator digging a trench. Beyond the plots, the long grey runway with white centre markings and the low curved roof of the terminal sit in the distance, with the green Margalla-style hills faint on the horizon. Dry olive-green scrub and red-brown soil between the plots. Shot from a drone at ",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-19",
+   "run": "50465775937",
+   "used_in": [
+    "50465775937"
+   ]
   }
  ],
  "banned": [
