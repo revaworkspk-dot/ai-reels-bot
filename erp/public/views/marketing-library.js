@@ -46,18 +46,30 @@ async function sendVideo(f, base) {
 function addPhotos() {
   const files = $("input", { type: "file", multiple: true, accept: "image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" }), link = $("input", { type: "url", placeholder: "https://... a direct link to the photo" });
   const title = $("input", { placeholder: "Optional: the AI names it otherwise" }), tags = $("input", { placeholder: "e.g. difc, gate, skyline (the AI adds more)" }), ent = entityPick(), r = rightsForm(), sent = new Set();
+  // owner, 19 Dec: 26 photos looked like "nothing happening" - show each file as it goes, and never run two rounds at once
+  const progress = $("p", { className: "note", role: "status", ariaLive: "polite" }); let busy = false;
   dialog("Upload photos or videos", [field("Photos or videos from your phone or computer", files, "Photos: JPG, PNG or WebP (large ones are shrunk before sending). Videos: MP4, MOV or WebM up to 95 MB, used in reels."), field("Or a link to a photo", link),
     ent && field("Added for", ent, "One library for both companies: this only says who added it"), field("Title", title), field("Search words", tags), ...r.nodes,
-    note("The bot then names and tags each photo, checks for people and logos, and makes the cut-out. It takes a few minutes.")],
+    note("The bot then names and tags each photo, checks for people and logos, and makes the cut-out. It takes a few minutes."), progress],
   async () => {
+    if (busy) throw new Error("Still sending - wait for it to finish (the line above counts the files).");
     const base = { ...(await r.read()), title: title.value || undefined, tags: tags.value || undefined, entity: ent?.value || state.entity || undefined };
     if (!files.files.length && !link.value) throw new Error("Choose photos, or paste a link");
-    // Photos already added stay added: pressing Add again after a problem sends only the rest (no doubles).
-    for (const f of files.files) { if (sent.has(f)) continue;
-      if (f.type.startsWith("video/")) { toast(`Sending ${f.name}...`); await sendVideo(f, base); }
-      else { const blob = await upload(await shrink(f, 3000)); await api("POST", "marketing-library", { ...base, blob_id: blob.id }); }
-      sent.add(f); }
-    if (link.value && !sent.has(link.value.trim())) { await api("POST", "marketing-library", { ...base, file_url: link.value.trim() }); sent.add(link.value.trim()); }
+    busy = true;
+    const all = [...files.files], bad = [];
+    try {
+      // Photos already added stay added: pressing Add again after a problem sends only the rest (no doubles).
+      for (const [i, f] of all.entries()) { if (sent.has(f)) continue;
+        progress.textContent = `Sending ${i + 1} of ${all.length}: ${f.name} (keep this window open)`;
+        try {
+          if (f.type.startsWith("video/")) await sendVideo(f, base);
+          else { const blob = await upload(await shrink(f, 3000)); await api("POST", "marketing-library", { ...base, blob_id: blob.id }); }
+          sent.add(f);
+        } catch (e) { bad.push(`${f.name}: ${e.message}`); }
+      }
+      if (link.value && !sent.has(link.value.trim())) { await api("POST", "marketing-library", { ...base, file_url: link.value.trim() }); sent.add(link.value.trim()); }
+    } finally { busy = false; }
+    if (bad.length) { progress.textContent = `${sent.size} added, ${bad.length} not added. Press Add again to retry only those.`; throw new Error(bad.slice(0, 5).join(" · ")); }
     toast(`${sent.size} added. The bot tags them in a few minutes.`);
   }, { save: "Add", wide: true });
 }
