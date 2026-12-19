@@ -3800,6 +3800,42 @@
    "desk_id": 181,
    "entity": "brickandmortarglobal",
    "ads_ok": true
+  },
+  {
+   "id": "lib-184",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-184.jpg",
+   "text": "Aerial view of airport runways and terminal | airport aerial view runway terminal aircraft parking lot taxiway infrastructure aviation bird's eye view daytime lake landscape travel | An aerial daytime view of a large airport with parallel runways, taxiways, a terminal building with parked planes, a ",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-19",
+   "run": "50458488467",
+   "used_in": [],
+   "source": "",
+   "rights": "own",
+   "licence": "",
+   "page": "",
+   "desk_id": 184,
+   "entity": "brickandmortarglobal",
+   "ads_ok": true
+  },
+  {
+   "id": "lib-185",
+   "kind": "photo",
+   "path": "library/shared/photo/lib-185.jpg",
+   "text": "Radisson Blu Hotel Islamabad under construction | radisson blu islamabad pakistan hotel construction site tower crane high-rise residences real estate blue sky clouds lawn palm trees daytime promotional poster | A promotional poster of the Radisson Blu Hotel & Residences Islamabad, showing a concret",
+   "channel": "desk",
+   "look": "any",
+   "added": "2026-12-19",
+   "run": "50458488467",
+   "used_in": [],
+   "source": "",
+   "rights": "own",
+   "licence": "",
+   "page": "",
+   "desk_id": 185,
+   "entity": "brickandmortarglobal",
+   "ads_ok": true
   }
  ],
  "banned": [
