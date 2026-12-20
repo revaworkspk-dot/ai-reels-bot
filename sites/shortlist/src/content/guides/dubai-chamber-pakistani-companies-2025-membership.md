@@ -10,6 +10,8 @@ takeaways:
   - "Dubai International Chamber opened a Karachi office in December 2025 for firms looking at Dubai."
 updated: 2026-12-20
 published: 2026-12-20
+reviewed_by: sara
+reviewed: 2026-12-20
 reel: "T-399"
 image:
   src: "/guides/dubai-chamber-pakistani-companies-2025-membership/dubai-chamber-tower-dubai-creek-deira.webp"
