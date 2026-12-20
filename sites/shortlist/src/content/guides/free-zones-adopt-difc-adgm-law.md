@@ -10,6 +10,8 @@ takeaways:
   - "Contracts signed earlier keep their original law and courts unless both parties agree otherwise."
 updated: 2026-12-20
 published: 2026-12-20
+reviewed_by: sara
+reviewed: 2026-12-20
 reel: "T-371"
 image:
   src: "/guides/free-zones-adopt-difc-adgm-law/reviewing-contracts-free-zone-law-change.webp"
