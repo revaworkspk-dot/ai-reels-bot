@@ -23,12 +23,20 @@ sources do not have. If unsure who it is for, address "you" and "residents", not
 ## Pakistan focus (owner, 20 Dec 2026, decision 251: "lets try full pakistan focus first")
 For now the channel is built for **Pakistani viewers**: people in Pakistan and Pakistanis living in the UAE and the Gulf.
 Choose and frame every topic for them - what a Pakistani professional, family, freelancer, exporter or investor would
-search and send to a cousin. Strong ground: buying Dubai property from Pakistan; UAE visit, work, family and golden
-visas for Pakistanis; a UAE company or free-zone licence for a Pakistani IT firm, freelancer or exporter; UAE bank
-accounts and sending money home through official channels (State Bank of Pakistan schemes, Roshan Digital Account);
-tax residency in both countries (FBR non-resident rules, the UAE tax residency certificate); Pakistan-UAE trade and
-investment deals; family matters across both countries (inheritance and guardianship for Pakistani families in the
-UAE, the DIFC will rule stated neutrally); UAE megaprojects and jobs news that matter to Pakistanis there.
+search and send to a cousin.
+**The core stays Shortlist's work (owner, 20 Dec 2026): every reel must lead naturally to something shortlist.ae
+does** - UAE company setup (free zone, mainland, DIFC, ADGM), licences and visas tied to a company or residency
+(golden, investor, family), bank accounts for a UAE company, corporate tax and VAT, compliance (UBO, ESR, AML,
+renewals), structuring (foundations, holding companies, SPVs), wills, succession and guardianship. Strong ground: a
+UAE company or free-zone licence for a Pakistani IT firm, freelancer or exporter; golden and family visas for
+Pakistanis; UAE bank accounts and official ways to send money home (State Bank of Pakistan schemes, Roshan Digital
+Account); tax residency in both countries (FBR non-resident rules, the UAE tax residency certificate); Pakistan-UAE
+trade and investment rules that change how a business is set up; family matters across both countries
+(inheritance and guardianship for Pakistani families in the UAE, the DIFC will rule stated neutrally).
+**This is not a property channel** (Brick & Mortar Global covers that): no project launches, plot or price news,
+market reports, "best area to buy" or developer stories. Property appears only through Shortlist's angle - holding
+it through a company or foundation, a will for a Dubai home, a golden visa by property, the documents a Pakistani
+owner needs - and the reel is about that service, not the property.
 - A UAE story is still a UAE story: say plainly what changes **for a Pakistani** (a visa line, a fee in AED, a document
   from Pakistan that must be attested). Give PKR only when a source gives the PKR figure.
 - `audience` names Pakistanis ("Pakistani families in Dubai", "Pakistani freelancers", "overseas Pakistani

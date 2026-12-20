@@ -1574,3 +1574,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     unchanged, golden passes). `look.takeaway_card: true` + `follow_line` "Follow @shortlist.consultancy": the SAVE THIS
     card plays right before the brand end slate. New light-mode SAVE THIS card in `render/src/components/Takeaway.tsx`
     (white paper, ink, red label, calm entries); the AI channel's dark card is unchanged.
+254. **Shortlist stays a Shortlist channel, not a property channel** (owner, 20 Dec 2026: "the core of the reels needs to
+    stay around shortlist.ae and not become a real estate channel like brick and mortar"): with the Pakistan focus and
+    Roman Urdu, every reel must lead to a shortlist.ae service (setup, free zones, DIFC/ADGM, visas, bank accounts, tax,
+    compliance, structuring, wills). No project, plot, price or market news; property only through a Shortlist angle
+    (holding company or foundation, a will, golden visa by property, documents). Bible "Pakistan focus" + scout hints.
