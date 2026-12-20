@@ -5104,6 +5104,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/0/01/Solitary_Oil_Rig_In_The_Arabian_Sea.jpg"
+  },
+  {
+   "id": "4f4d76046d97",
+   "kind": "music",
+   "path": "library/shared/music/4f4d76046d97.mp3",
+   "text": "curious lo-fi electronic | Pakistani software house ka Dubai arm: pehle State Bank ka raasta",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50626738404",
+   "used_in": [
+    "50626738404"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 64.4
   }
  ],
  "banned": [
