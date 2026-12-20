@@ -4872,6 +4872,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Pakistani_Parliament_House,_Islamabad.jpg"
+  },
+  {
+   "id": "0e5fd394a17c",
+   "kind": "music",
+   "path": "library/shared/music/0e5fd394a17c.mp3",
+   "text": "curious lo-fi electronic | Abu Dhabi's film rebate: 35%, and points lift it to 50%",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50607943461",
+   "used_in": [
+    "50607943461"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 38.0
   }
  ],
  "banned": [
