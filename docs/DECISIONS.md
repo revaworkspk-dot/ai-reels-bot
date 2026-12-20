@@ -1579,3 +1579,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Roman Urdu, every reel must lead to a shortlist.ae service (setup, free zones, DIFC/ADGM, visas, bank accounts, tax,
     compliance, structuring, wills). No project, plot, price or market news; property only through a Shortlist angle
     (holding company or foundation, a will, golden visa by property, documents). Bible "Pakistan focus" + scout hints.
+255. **Pixabay real-place footage for Brick & Mortar Global only** (owner, 2026-12-20, quiz: "Pixabay, Brick & Mortar
+    only", for the Karachi federalisation reel). Exception to decision 178 for this one channel: profile
+    `"stock_video": "pixabay"`; the writer may use 1-3 `broll` beats for a named city or place itself (query starts with
+    the place: "Karachi skyline night"); `pipeline/stock_place.py` takes a Pixabay clip only when its tags name that place
+    and Claude's photo check passes its preview, never twice in a reel, credited in the sources. The owner still sees every
+    shot on the storyboard. AI and Shortlist keep no stock (test `test_pixabay_place_footage_only_on_opted_in_channels`).

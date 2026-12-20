@@ -1224,9 +1224,14 @@ def library_video(query: str, out: Path, used: set | None = None, line: str = ""
 
 
 # ---------------------------------------------------------------- real footage (no stock)
-def broll(query: str, out: Path) -> dict | None:
-    """Real footage from NASA's public library for space stories only. Stock sites are not used in reels (decision
-    178); the team's own Library clips come first in make_reel (decision 165). Landscape clips get a slow pan."""
+def broll(query: str, out: Path, used: set | None = None, line: str = "") -> dict | None:
+    """Real footage: NASA's public library for space stories; Pixabay real-place footage only on channels that allow
+    it (pipeline/stock_place.py, decision 255). Other stock is not used in reels (decision 178); the team's own Library clips come
+    first in make_reel (decision 165). Landscape clips get a slow pan."""
+    if profile.load().get("stock_video"):  # decision 255: real-place footage, opted-in channels only
+        from pipeline.stock_place import place_video
+        if (pv := place_video(query, out, line)):
+            return pv
     picks: list[tuple[str, bool, str]] = []
     if SPACE_RE.search(query):
         picks += [(v["url"], True, v["credit"]) for v in nasa_media(query, "video")[:3]]

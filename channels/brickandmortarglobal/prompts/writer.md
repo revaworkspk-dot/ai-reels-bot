@@ -56,7 +56,11 @@ For each beat choose a `shot`:
   literal scene of the line, ordinary people, no text, no logos, no real identifiable person, no maps.{{logo_overlay_rule}}
 Set `real: true` on every real shot. AT LEAST HALF the beats must be real; at least one `screenshot` or `website`
 (evidence). A named real place, road, project, authority or person always gets a real shot, never `image`.
-No `stickers` on this channel (leave them empty). Do NOT use `broll` or `ai_video`.
+No `stickers` on this channel (leave them empty). Do NOT use `ai_video`.
+- `broll`: real footage of a named city or place (1-3 per reel, for lines about the place itself - skyline, port, sea front,
+  traffic, a market): `query` STARTS with the place name, then what is seen, 2-6 words ("Karachi skyline night",
+  "Karachi port containers", "Lahore Mall Road traffic"). Never for a specific project, office, document or person -
+  those stay `photo` / `screenshot`. It counts as real.
 
 ## Everything else
 - `title`: 3-8 words for the owner's lists.

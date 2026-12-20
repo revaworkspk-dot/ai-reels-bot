@@ -46,6 +46,7 @@
   "narration_words_note": "Owner, 18 Dec: longer reels are fine - never skip words or context to fit (about 40-75 s at this voice's pace, ~2.2 words a second). Engine default is 70-105.",
   "storyboard": true,
   "map_shots": true,
+  "stock_video": "pixabay",
   "map_country": "pk",
   "map_note": "Owner approved the map clips 17 Dec (decision 242): photo beats may carry a `map` (outline / route / pins), rendered with OpenStreetMap in mapshot/.",
   "frame_review": true,

@@ -23,7 +23,7 @@ Nothing runs on the owner's PC. English only for now (multilingual parked for la
 - Remotion 4 template in `render/` (toxic-green neon look), driven by an EDL JSON.
 - Cloudflare: Worker `reelsbot.reva-works.com` (Discord interactions → GitHub dispatch), R2 bucket `ai-reels-media`
   public at `media.reva-works.com` (reels/<run_id>/..., library/, state/).
-- Brave Search (official-site images). **No stock in reels**: Pixabay and Pexels are removed from the reel pipeline on purpose (stock broke the feel; decision 178).
+- Brave Search (official-site images). **No stock in reels**: Pixabay and Pexels are removed from the reel pipeline on purpose (stock broke the feel; decision 178) - except Pixabay real-place footage on Brick & Mortar Global (`stock_video`, decision 255).
 
 ## Channel profiles (one engine, many channels)
 - Everything niche-specific lives in `channels/<id>/`: `profile.json` (identity, schedule, slots, voice, models,

@@ -163,7 +163,24 @@ def test_reels_never_search_stock_sites():
         for word in ("api.pexels.com", "pixabay.com", "pexels_api_key", "pixabay_api_key", "unsplash.com"):
             assert word not in text, f"{f}: {word}"
     reel = (root / ".github/workflows/make-reel.yml").read_text()
-    assert "PEXELS_API_KEY" not in reel and "PIXABAY_API_KEY" not in reel
+    assert "PEXELS_API_KEY" not in reel  # Pixabay's key is passed only for decision 255 (pipeline/stock_place.py)
+
+
+def test_pixabay_place_footage_only_on_opted_in_channels(monkeypatch, tmp_path):
+    """Decision 247: Pixabay real-place footage only where the profile says "stock_video": "pixabay" (Brick & Mortar);
+    every other channel keeps decision 178 even with the key set."""
+    from pipeline import profile, stock_place
+    monkeypatch.setenv("PIXABAY_API_KEY", "x")
+    calls = []
+    monkeypatch.setattr(stock_place.requests, "get", lambda *a, **k: calls.append(a) or (_ for _ in ()).throw(RuntimeError()))
+    monkeypatch.setattr(profile, "load", lambda *a, **k: {"id": "ai"})
+    assert stock_place.place_video("Karachi skyline night", tmp_path / "x") is None and not calls
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    on = [c.name for c in (root / "channels").iterdir() if (c / "profile.json").exists()
+          and json.loads((c / "profile.json").read_text()).get("stock_video")]
+    assert on == ["brickandmortarglobal"]
     assert not hasattr(R, "pexels_photos")
 
 
