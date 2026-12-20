@@ -2804,7 +2804,8 @@
    "added": "2026-12-16",
    "run": "49744073349",
    "used_in": [
-    "50626933744"
+    "50626933744",
+    "50635803838"
    ],
    "source": "",
    "rights": "own",
@@ -4317,7 +4318,8 @@
    "added": "2026-12-20",
    "run": "50595844194",
    "used_in": [
-    "50595844194"
+    "50595844194",
+    "50635803838"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/96/Dubai_-_Business_Bay_-_Swiss_Cheese_tower_-_Al_Sayyah_Bay_Tower_-_The_U-Bora_Towers_-_%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC_%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A_-_%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D8%AC%D8%A8%D9%86_%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3%D8%B1%D9%8A_-_%D8%A2%D9%84_%D8%B5%D9%8A%D8%A7%D8%AD_%D8%A8%D8%B1%D8%AC_%D8%A8%D8%A7%D9%8A_-_%D8%A3%D8%A8%D8%B1%D8%A7%D8%AC_U-%D8%A8%D9%88%D8%B1%D8%A7_-_panoramio.jpg"
@@ -4399,7 +4401,8 @@
    "added": "2026-12-20",
    "run": "50595844194",
    "used_in": [
-    "50595844194"
+    "50595844194",
+    "50635803838"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Downtown_Burj_Dubai_and_Business_Bay,_seen_from_Safa_Park.jpg"
@@ -5335,7 +5338,8 @@
    "added": "2026-12-20",
    "run": "50629397514",
    "used_in": [
-    "50629397514"
+    "50629397514",
+    "50635803838"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/4/4d/PK_Karachi_asv2020-02_img47_container_port.jpg"
@@ -5471,6 +5475,88 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 70.0
+  },
+  {
+   "id": "c8a325a4e372",
+   "kind": "image",
+   "path": "library/shared/image/c8a325a4e372.png",
+   "text": "Close detail shot of a beige office fax machine on a wooden desk in a small export office in Sialkot, Pakistan, slowly drawing in a single blank white sheet of paper through its feed tray. Late morning daylight falls from a window on the right, lighting the paper's edge and a little dust in the air. Vertical frame, the fax machine and the sheet in the upper middle, a calm stretch of plain desk in the lower third for captions. 85mm lens, shallow depth of field, true-to-life restrained colour, fine plastic and paper texture. | for:  US LLC ka Form 5472. | shows: Beige Brother fax machine on wooden desk feeding blank sheet",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50635803838",
+   "used_in": [
+    "50635803838"
+   ]
+  },
+  {
+   "id": "25745034f2ca",
+   "kind": "image",
+   "path": "library/shared/image/25745034f2ca.png",
+   "text": "Medium shot of one Pakistani man in his late thirties, short black hair and a neat beard, wearing a light blue cotton shirt with rolled sleeves, standing in a sports-goods workshop in Sialkot and turning a hand-stitched white leather football in both hands to check its seams. Behind him, softly out of focus, shelves of finished footballs in clear plastic bags and a workbench with spools of waxed thread. Vertical frame, the man and the ball in the upper middle, the clean concrete floor in the lower third. Warm daylight from a high window. 35mm lens, moderate depth of field, true-to-life restrained colour. | for: Maan lein Sialkot ka exporter US LLC ka akela maalik hai. | shows: Bearded man in blue shirt checks white football in workshop",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50635803838",
+   "used_in": [
+    "50635803838"
+   ]
+  },
+  {
+   "id": "f65a23c1d93e",
+   "kind": "image",
+   "path": "library/shared/image/f65a23c1d93e.png",
+   "text": "Medium shot at a courier counter in Karachi: a man's hand in a white shalwar kameez sleeve slides a sealed white A4 airmail envelope with red and blue striped edges across a glossy counter towards a clerk's waiting hand. The envelope is closed and its front faces down. Behind the counter, softly blurred, wooden pigeonhole shelves of parcels and a small parcel weighing machine. Vertical frame, the envelope and hands in the upper middle, the clean counter surface in the lower third. Bright even daylight from the shopfront. 35mm lens, true-to-life restrained colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Yeh form online nahi jaata, sirf fax ya mail se IRS pohnchta hai. | shows: Man in white shalwar kameez hands airmail envelope at parcel counter",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50635803838",
+   "used_in": [
+    "50635803838"
+   ]
+  },
+  {
+   "id": "76f584f203d8",
+   "kind": "photo",
+   "path": "library/shared/photo/76f584f203d8.jpg",
+   "text": "Internal Revenue Service building Washington DC",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50635803838",
+   "used_in": [
+    "50635803838"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/2/2a/The_Internal_Revenue_Service_Building,_located_in_the_center_of_the_Federal_Triangle_complex_in_Washington,_D.C_LCCN2013634106.jpg"
+  },
+  {
+   "id": "8e717e5b6bb8",
+   "kind": "photo",
+   "path": "library/shared/photo/8e717e5b6bb8.jpg",
+   "text": "Internal Revenue Service building Washington DC",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50635803838",
+   "used_in": [
+    "50635803838"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Internal_Revenue_Service_Building.jpg"
+  },
+  {
+   "id": "468a77ca8424",
+   "kind": "image",
+   "path": "library/shared/image/468a77ca8424.png",
+   "text": "Close detail shot of one hand closing a plain buff cardboard document file tied with a thin cotton string, on a light oak desk in a home office in Lahore. Beside it stands a small spiral desk calendar turned away from the camera, its back board plain grey. Soft afternoon daylight from a window on the left, a pale wall blurred behind. Vertical frame, the hand and file in the upper middle, empty desk in the lower third for captions. 85mm lens, shallow depth of field, true-to-life restrained colour, fine cardboard and skin texture. | for: Ek missed Form 5472 ki penalty 92,000 dirham se shuru hoti hai. | shows: Hand tying string on buff file, grey desk calendar, oak desk",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50635803838",
+   "used_in": [
+    "50635803838"
+   ]
   }
  ],
  "banned": [
