@@ -135,6 +135,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/gcc-economy-growth-2025-non-oil/", "words": ["gcc economy", "gulf growth", "non-oil sector", "gcc-stat", "real gdp", "current prices", "oil sector", "gcc employment", "non-oil exports", "gulf economy 2025"]},
         {"path": "/guides/abu-dhabi-film-rebate-points-35-50/", "words": ["abu dhabi film rebate", "film commission", "cashback rebate", "production rebate", "film production abu dhabi", "points system", "creative media authority", "tv production incentive"]},
         {"path": "/guides/abu-dhabi-hotel-smart-check-in-face/", "words": ["smart check-in", "hotel check-in abu dhabi", "dct abu dhabi", "uaekyc", "facial recognition check-in", "icp biometric", "hotel guest registration", "circular 6/2026", "abu dhabi hotels"]},
         {"path": "/guides/abu-dhabi-virtual-licence-non-resident-tamm/", "words": ["virtual licence", "abu dhabi business licence", "tamm", "uae pass", "non-resident company owner", "added", "abu dhabi registration authority", "adra", "start a business from abroad", "100% foreign ownership"]},
