@@ -191,7 +191,8 @@
     "48868249092",
     "48969240165",
     "48988634665",
-    "48998439304"
+    "48998439304",
+    "50586305745"
    ],
    "source": "",
    "rights": "bought",
@@ -1324,7 +1325,8 @@
    "used_in": [
     "48833522583",
     "48969240165",
-    "48988634665"
+    "48988634665",
+    "50586305745"
    ],
    "source": "",
    "rights": "own",
@@ -2254,7 +2256,8 @@
    "added": "2026-12-12",
    "run": "48996890799",
    "used_in": [
-    "48996890799"
+    "48996890799",
+    "50586305745"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Emirates_Towers_in_Dubai_at_dawn.jpg"
@@ -4055,6 +4058,32 @@
    "energy": "curious",
    "genre": "cinematic tension",
    "secs": 39.5
+  },
+  {
+   "id": "0f52d5668451",
+   "kind": "image",
+   "path": "library/shared/image/0f52d5668451.png",
+   "text": "Extreme close shot of one hand signing the last page of a printed commercial contract with a slim black fountain pen: a stack of plain white A4 sheets held by a silver binder clip, the page itself blank apart from faint grey lines, a second signed copy lying slightly behind it out of focus. The papers rest on a pale oak meeting table in a glass-walled meeting room of a Dubai free-zone office, soft daylight coming through the glass from the right. Vertical frame, the pen nib and hand in the upper middle, empty pale wood in the lower third for the captions. 85mm lens, shallow depth of field, true-to-life colour, fine paper grain and skin texture. | for: Older contracts keep their original law, unless both sides agree otherwise. | shows: Hand signing contract with fountain pen, glass-walled Dubai office",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50586305745",
+   "used_in": [
+    "50586305745"
+   ]
+  },
+  {
+   "id": "055bbfb34010",
+   "kind": "image",
+   "path": "library/shared/image/055bbfb34010.png",
+   "text": "Medium shot of a woman in her early forties with dark hair tied back, wearing a light grey blazer, standing three-quarters turned away from the camera at a tall desk beside a floor-to-ceiling window in a small free-zone office unit in Dubai. She leafs slowly through a thick stack of printed contracts, one finger resting on a page marked with a yellow paper tab, the pages blank to the camera. Through the window, a low-rise business park with palms and parked cars in soft focus. Vertical frame, the woman and the papers in the upper half, the plain grey desk surface in the lower third for the captions. Bright natural midday light, 35mm lens feel, moderate depth of field, true-to-life restrained colour. | for:  From our desk: if your zone switches, reread every contract's dispute clause. | shows: Woman in grey blazer reading tabbed contracts by office window, palms outside",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50586305745",
+   "used_in": [
+    "50586305745"
+   ]
   }
  ],
  "banned": [
