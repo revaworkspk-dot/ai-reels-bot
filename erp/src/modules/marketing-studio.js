@@ -61,6 +61,10 @@ export function take(kit, body, conf) {
     const json = JSON.stringify(data);
     if (json.length > 120000) continue;
     const title = clip(ev.title || "", 300) || null;
+    if (data.kind === "closed" && ["script", "voice"].includes(stage)) { // 20 Dec: the voice was approved and the picture run started - its card closes now, not when the storyboard lands
+      kit.sql.run("UPDATE mkt_reel_cards SET state = 'done', updated_at = ? WHERE channel = ? AND thread = ? AND state = 'open' AND stage IN ('script', 'voice')", now, channel, thread);
+      continue;
+    }
     const before = kit.sql.all("SELECT id FROM mkt_reel_cards WHERE run_id = ? AND stage = ? AND seq = ?", run, stage, seq)[0];
     if (before) continue; // the same batch sent twice
     if (SUPERSEDES.includes(stage) || (stage === "storyboard" && data.kind === "post"))

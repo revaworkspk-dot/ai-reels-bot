@@ -75,21 +75,56 @@ def _oidc(audience: str) -> str:
     return r.json()["value"]
 
 
-def send() -> int:
+def send(events: list | None = None) -> int:
     url = target()
-    if not url or not OUT.exists():
-        print("[desk] nothing to send")
+    if events is None:
+        if not url or not OUT.exists():
+            print("[desk] nothing to send")
+            return 0
+        events = [json.loads(line) for line in OUT.read_text().splitlines() if line.strip()]
+    if not url or not events:
+        return 0
+    import requests
+    body = {"channel": profile.load().get("id"), "run_id": run_id(), "inputs": _inputs(),
+            "workflow": os.environ.get("GITHUB_WORKFLOW", ""), "events": events[-40:]}
+    for attempt in range(3):  # a 429 / 5xx / network error tries again: one lost send lost every Studio card of the run
+        try:
+            token = _oidc(urlparse(url).hostname or "")
+            r = requests.post(url, json=body, headers={"Authorization": f"Bearer {token}"}, timeout=30)
+            print(f"[desk] sent {len(events)} card(s): HTTP {r.status_code}")  # never the body: run logs are public
+            if r.status_code != 429 and r.status_code < 500:
+                break
+        except Exception as e:  # noqa: BLE001
+            print(f"[desk] not sent (try {attempt + 1}): {str(e)[:200]}")
+        time.sleep(5 * (attempt + 1))
+    return 0
+
+
+def approved() -> int:
+    """The voice was approved (in Discord or on the Desk) and the picture run has started (20 Dec, owner: "I approved
+    voice but there is still the button"): take the buttons off the Discord voice card and close the Desk's voice card
+    now, instead of ten minutes later when the storyboard lands. Never fails the run."""
+    voice_run = str(_inputs().get("voice_run") or "")
+    if not voice_run.isdigit():
         return 0
     try:
+        from pipeline import discord
         import requests
-        events = [json.loads(line) for line in OUT.read_text().splitlines() if line.strip()]
-        body = {"channel": profile.load().get("id"), "run_id": run_id(), "inputs": _inputs(),
-                "workflow": os.environ.get("GITHUB_WORKFLOW", ""), "events": events[-40:]}
-        token = _oidc(urlparse(url).hostname or "")
-        r = requests.post(url, json=body, headers={"Authorization": f"Bearer {token}"}, timeout=30)
-        print(f"[desk] sent {len(events)} card(s): HTTP {r.status_code}")  # never the body: run logs are public
+        if discord.enabled():
+            h = {"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"}
+            r = requests.get(f"{discord.API}/channels/{discord.channel()}/messages", params={"limit": 50}, headers=h, timeout=20)
+            for m in (r.json() if r.ok else []):
+                ids = [c.get("custom_id", "") for row in m.get("components") or [] for c in row.get("components") or []]
+                if any(i.startswith(f"voiceok|{voice_run}") for i in ids):
+                    content = (m.get("content") or "")[:1800] + "\n✅ Voice approved - making the pictures."
+                    p = requests.patch(f"{discord.API}/channels/{discord.channel()}/messages/{m['id']}",
+                                       json={"content": content, "components": []}, headers=h, timeout=20)
+                    print(f"[desk] Discord voice card buttons removed: HTTP {p.status_code}")
+                    break
     except Exception as e:  # noqa: BLE001
-        print(f"[desk] not sent: {str(e)[:200]}")
+        print(f"[desk] Discord voice card not changed: {str(e)[:160]}")
+    send([{"stage": "voice", "kind": "closed", "run_id": run_id(), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           "base": base()}])
     return 0
 
 
@@ -110,4 +145,4 @@ def replay() -> int:
 
 if __name__ == "__main__":
     cmd = sys.argv[1:2]
-    sys.exit(send() if cmd == ["send"] else replay() if cmd == ["replay"] else 0)
+    sys.exit(send() if cmd == ["send"] else replay() if cmd == ["replay"] else approved() if cmd == ["approved"] else 0)

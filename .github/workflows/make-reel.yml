@@ -186,6 +186,10 @@ jobs:
             echo "waiting for $older earlier change(s) to this storyboard…"; sleep 15
           done
           echo "::warning::waited 30 min for earlier storyboard changes - continuing"
+      - name: Voice approved - take the buttons off the voice card (Discord and Desk)
+        if: inputs.mode == 'full' && inputs.voice_run != '' && inputs.resume_run_id == ''
+        continue-on-error: true
+        run: python pipeline/desk.py approved
       - name: Reuse media from a previous run
         if: inputs.resume_run_id != ''
         env:
