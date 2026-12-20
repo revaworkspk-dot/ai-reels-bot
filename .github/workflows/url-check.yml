@@ -1,0 +1,41 @@
+name: URL check
+# Checks public links from a GitHub runner (Claude's sandbox cannot reach media.reva-works.com) and, optionally,
+# lists what R2 holds under a prefix. Prints status codes and object names only - never secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Space-separated public URLs to check'
+        required: true
+      r2_prefix:
+        description: 'Optional R2 prefix to list (e.g. voice-tests/123/)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check URLs
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          for u in $URLS; do
+            [[ "$u" =~ ^https:// ]] || { echo "skip (not https): $u"; continue; }
+            code=$(curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}B' -A 'Mozilla/5.0' "$u")
+            echo "$code  $u"
+          done
+      - name: List R2 prefix
+        if: inputs.r2_prefix != ''
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          PREFIX: ${{ inputs.r2_prefix }}
+        run: |
+          [[ "$PREFIX" =~ ^[A-Za-z0-9/_.-]+$ ]] || { echo "bad prefix"; exit 1; }
+          aws s3 ls "s3://ai-reels-media/$PREFIX" --recursive --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" | head -50
