@@ -123,6 +123,8 @@ def approved() -> int:
                     break
     except Exception as e:  # noqa: BLE001
         print(f"[desk] Discord voice card not changed: {str(e)[:160]}")
+    if os.environ.get("DESK_CLOSE_NOTE") != "1":  # only once the Desk that understands it is deployed (else it shows as an empty voice card)
+        return 0
     send([{"stage": "voice", "kind": "closed", "run_id": run_id(), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "base": base()}])
     return 0
