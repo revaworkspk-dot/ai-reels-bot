@@ -6021,6 +6021,36 @@
     "50645137099"
    ],
    "name": "dubai-multi-commodities-centre"
+  },
+  {
+   "id": "692b69a7760b",
+   "kind": "photo",
+   "path": "library/shared/photo/692b69a7760b.jpg",
+   "text": "Karachi skyline Clifton Shahrah-e-Faisal daytime",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50646578028",
+   "used_in": [
+    "50646578028"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/6/63/PK_Karachi_asv2020-02_img90_Highway_at_PECHS.jpg"
+  },
+  {
+   "id": "b8468f472aff",
+   "kind": "photo",
+   "path": "library/shared/photo/b8468f472aff.jpg",
+   "text": "Karachi skyline Clifton Shahrah-e-Faisal daytime",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50646578028",
+   "used_in": [
+    "50646578028"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Hill_Park_view_across_Shahrah-e-Faisal_boulevard,_Karachi.jpg"
   }
  ],
  "banned": [
