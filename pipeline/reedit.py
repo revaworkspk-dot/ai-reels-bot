@@ -251,6 +251,8 @@ COVER_SCHEMA = {"type": "object", "properties": {
     "hero": {"type": "string", "enum": ["keep", "new", "none"], "description": "the cut-out: keep it, a new object, or none"},
     "object": {"type": "string", "description": "hero=new: ONE recognisable physical thing tied to the story, as a photo query - never a sheet of paper, document or letter"},
     "texture": {"type": "string", "description": "a backdrop from the channel list, or empty to keep"},
+    "place": {"type": "string", "description": "a REAL photo behind the words instead: photo search words for the real "
+              "place the story is about, with its city (e.g. 'Karachi skyline Clifton daytime'); empty to keep"},
     "layout": {"type": "string", "enum": ["keep", "left", "center"],
                "description": "placement: left = words on the right, cut-out bottom left; center = words centred on top, "
                               "cut-out centred below (best for a wide object or when words or cut-out sit badly). keep = no change"},
@@ -303,7 +305,9 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
             f"Current cover words: {cov.get('text', '')}. Hero cut-out: {(script.get('cover') or {}).get('object', '') or 'none'}. "
             f"Backdrop textures available: {', '.join(textures)}. Current layout: {cov.get('layout', 'left')}.\n"
             f"Owner's comment: \"{feedback}\"\n"
-            "Change only what the comment asks for. A comment about placement, position, size, or words or cut-out "
+            + ("This channel's covers use a real photo of the story's place: when the backdrop is wrong, looks like another "
+               "city, or the checker flags it, give `place`. " if mr.PROFILE["look"].get("cover_style") == "photo" else "")
+            + "Change only what the comment asks for. A comment about placement, position, size, or words or cut-out "
             "off screen / cut off / not visible is a layout change: switch to the other layout."), COVER_SCHEMA, tools="Read", timeout=300,
             system="You turn a video owner's comment into a precise cover change.", max_turns=4)
     upd: dict = {}
@@ -311,7 +315,15 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
         upd["layout"] = plan["layout"]
     if plan.get("text"):
         upd["text"] = mr.no_tags(plan["text"])
-    if plan.get("texture") in textures:
+    if plan.get("place"):  # a real photo of the place behind the words, B gets its own (20 Dec)
+        used = used_photos(edl)
+        r = R.real_photo(plan["place"], "", GEN / f"cover_place_{abs(hash(plan['place'])) % 10000}", cut=False, used=used)
+        if r and r.get("src"):
+            upd["texture"] = f"gen/{r['src']}"
+            b = _second_photo(plan["place"], used)
+            if b:
+                upd["texture_b"] = b
+    elif plan.get("texture") in textures:
         r = R.texture(plan["texture"], GEN / f"cover_texture_{plan['texture']}", el=mr.ElevenLabs())
         if r and r.get("src"):
             upd["texture"] = f"gen/{r['src']}"
@@ -330,7 +342,11 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
             return {"_note": f"no clean cut-out for '{query}' - try ✏️ with another object, or 🖼️ No cut-out."}
     if not upd:
         return {"_note": "nothing to change on the cover - say which words, cut-out, backdrop or placement to change."}
+    edl["theme"] = mr.PROFILE["look"]["theme"]  # a board made before a look change gets the channel's current look
+    upd.setdefault("theme", edl["theme"])
     for k, v in upd.items():
+        if k in ("texture_b", "theme"):  # the cover image files only; the video's opening cover is cover A
+            continue
         if v is None:
             cov.pop(k, None)
         else:
