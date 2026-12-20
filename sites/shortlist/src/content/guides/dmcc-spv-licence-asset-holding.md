@@ -10,6 +10,8 @@ takeaways:
   - "Corporate tax applies to an SPV; the 0% rate depends on conditions."
 updated: 2026-12-20
 published: 2026-12-20
+reviewed_by: sara
+reviewed: 2026-12-20
 reel: "T-375"
 faqs:
   - q: "What is a DMCC SPV?"
