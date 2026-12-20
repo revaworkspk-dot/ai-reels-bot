@@ -4021,7 +4021,8 @@
    "run": "50465775937",
    "used_in": [
     "50465775937",
-    "50657449472"
+    "50657449472",
+    "50660020067"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Islamabad_International_Airport_2022.jpg"
@@ -6415,6 +6416,19 @@
    "run": "50657449472",
    "used_in": [
     "50657449472"
+   ]
+  },
+  {
+   "id": "14799e221e63",
+   "kind": "image",
+   "path": "library/shared/image/14799e221e63.png",
+   "text": "Realistic editorial photo, vertical 9:16, close-up at table height inside a bright hotel meeting room in Milan, Italy, mid-morning. On a pale oak table lies an open, A4-sized glossy investor brochure, printed on heavy satin paper, its two-page spread filled edge to edge with a full-colour aerial photograph of a large modern airport terminal with a curved white roof, long glass facades, aircraft parked at jet bridges and a wide grey apron. Beside it sit a closed matte navy folder, a silver pen and a glass of water. A man's hand, about 50, in a charcoal suit sleeve with a white shirt cuff, rests one finger on the terminal in the photo as if pointing it out. Through the tall window behind, softly out of focus, rise the white marble spires of Milan Cathedral against a clear blue sky. Natural window light, shallow depth of field, calm premium tones. Not a map, not a menu. No readable text or ",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50660020067",
+   "used_in": [
+    "50660020067"
    ]
   }
  ],
