@@ -5018,6 +5018,21 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Liwa_Desert_Dune.jpg"
+  },
+  {
+   "id": "3ffaff686c0b",
+   "kind": "photo",
+   "path": "library/shared/photo/3ffaff686c0b.jpg",
+   "text": "Palm Jumeirah under construction 2003 aerial sand reclamation Dubai",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50609030881",
+   "used_in": [
+    "50609030881"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/0/03/Atlantis_The_Palm_Under_Construction_on_1_May_2007.jpg"
   }
  ],
  "banned": [
