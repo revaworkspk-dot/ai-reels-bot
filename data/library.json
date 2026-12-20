@@ -395,7 +395,8 @@
    "run": "48608174760",
    "used_in": [
     "48608174760",
-    "48722008404"
+    "48722008404",
+    "50589645260"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Jumeirah_Lake_Towers_on_13_June_2007.jpg"
@@ -4198,6 +4199,62 @@
    "used_in": [
     "50589246645"
    ]
+  },
+  {
+   "id": "8e7bf709ce9c",
+   "kind": "image",
+   "path": "library/shared/image/8e7bf709ce9c.png",
+   "text": "Medium-wide shot of an empty, unleased office floor high in a glass tower in Jumeirah Lakes Towers, Dubai, on a bright morning. Bare pale-grey carpet tiles, no desks or chairs, tall floor-to-ceiling windows along the left wall, and the neighbouring towers and a calm lake soft and pale beyond the glass. Vertical frame, the window line leading from the upper left towards the centre, the clean empty floor filling the lower third for the headline and captions. Clear warm morning daylight falling across the floor in long soft stripes. 35mm lens, deep focus, true-to-life restrained colour, crisp architectural detail, calm and quiet mood. | for:  A DMCC SPV needs no office. | shows: Empty office floor, tall windows looking out on towers and a lake",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589645260",
+   "used_in": [
+    "50589645260"
+   ]
+  },
+  {
+   "id": "69419b2b0d96",
+   "kind": "image",
+   "path": "library/shared/image/69419b2b0d96.png",
+   "text": "Medium shot of one woman in her forties, a property investor in a light linen blazer and dark trousers, standing at the front door of an apartment in a modern Dubai Marina residential building, turning a single brass key in the lock with her right hand while a closed slim leather folder rests under her left arm. A clean pale corridor with a soft runner carpet stretches behind her, a tall window at its far end showing a hint of towers and water. Vertical frame, the woman and the door in the upper two thirds, plain corridor floor in the lower third for captions. Soft natural daylight from the far window. 35mm lens, gentle depth of field, true-to-life restrained colour, calm unhurried mood. | for:  From our desk: list what the SPV will hold before picking a licence. | shows: Hard seam cuts off woman's legs; pasted floor strip at bottom",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589645260",
+   "used_in": [
+    "50589645260"
+   ]
+  },
+  {
+   "id": "ab21f9f07292",
+   "kind": "photo",
+   "path": "library/shared/photo/ab21f9f07292.jpg",
+   "text": "Almas Tower Dubai Multi Commodities Centre Jumeirah Lakes Towers Dubai skyline",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589645260",
+   "used_in": [
+    "50589645260"
+   ],
+   "source": "dmcc.ae",
+   "img": "https://dmcc.ae/hs-fs/hubfs/Almas%20Tower.jpg?name=Almas%20Tower.jpg"
+  },
+  {
+   "id": "2bbc8c428dc0",
+   "kind": "photo",
+   "path": "library/shared/photo/2bbc8c428dc0.jpg",
+   "text": "Almas Tower Dubai Multi Commodities Centre headquarters Jumeirah Lakes Towers Dubai",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589645260",
+   "used_in": [
+    "50589645260"
+   ],
+   "source": "dmcc.ae",
+   "img": "https://dmcc.ae/hs-fs/hubfs/DMCC%20News%20-%202024/H1%202024%20-%20Press%20Release/Uptown%20Almas%202.jpeg?name=Uptown%20Almas%202.jpeg"
   }
  ],
  "banned": [
