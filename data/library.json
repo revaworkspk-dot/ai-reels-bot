@@ -4100,6 +4100,22 @@
    "energy": "tense",
    "genre": "cinematic tension",
    "secs": 38.7
+  },
+  {
+   "id": "380ff3c1ea0a",
+   "kind": "music",
+   "path": "library/shared/music/380ff3c1ea0a.mp3",
+   "text": "curious lo-fi electronic | A DMCC SPV holds an asset, not a business",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589485744",
+   "used_in": [
+    "50589485744"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 43.5
   }
  ],
  "banned": [
