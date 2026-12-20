@@ -64,7 +64,8 @@
     "48730191067",
     "48730299882",
     "48856491999",
-    "49488791592"
+    "49488791592",
+    "50606641779"
    ],
    "source": "dubailand.gov.ae",
    "img": "https://dubailand.gov.ae/media/e22hfs34/dld-picture.jpg"
@@ -762,7 +763,8 @@
     "49488791592",
     "49510109035",
     "49510089391",
-    "49745585877"
+    "49745585877",
+    "50606641779"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
@@ -2562,7 +2564,8 @@
    "added": "2026-12-15",
    "run": "49510089391",
    "used_in": [
-    "49510089391"
+    "49510089391",
+    "50606641779"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Palm_Jumeirah_on_1_May_2007_Pict_1.jpg"
@@ -2974,7 +2977,8 @@
    "added": "2026-12-16",
    "run": "49772399071",
    "used_in": [
-    "49772399071"
+    "49772399071",
+    "50606641779"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/7/77/Palm_Jumeirah_from_Dubai_Marina.jpg"
@@ -3232,7 +3236,8 @@
    "run": "50446826014",
    "used_in": [
     "50446826014",
-    "50465775937"
+    "50465775937",
+    "50606641779"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Panoramic_view_of_Margalla_Hills.jpg"
@@ -3963,7 +3968,8 @@
    "added": "2026-12-19",
    "run": "50465775937",
    "used_in": [
-    "50465775937"
+    "50465775937",
+    "50606641779"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/b/bf/New_Islamabad_International_Airport_front_view.jpg"
@@ -4888,6 +4894,75 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 38.0
+  },
+  {
+   "id": "51ec132de256",
+   "kind": "image",
+   "path": "library/shared/image/51ec132de256.png",
+   "text": "Dubai Marina skyline from the water in daylight, residential towers and yachts, realistic editorial photo | for: Dubai mein freehold ki kahani. | shows: Pakistani street, metro flyover, rickshaws, green buses; not Dubai Marina",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50606641779",
+   "used_in": [
+    "50606641779"
+   ]
+  },
+  {
+   "id": "de89970a30c7",
+   "kind": "photo",
+   "path": "library/shared/photo/de89970a30c7.jpg",
+   "text": "Dubai Marina construction cranes towers",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50606641779",
+   "used_in": [
+    "50606641779"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/3/36/Construction_cranes_building_cranes_working_cranes_-_Flickr_-_Joost_J._Bakker_IJmuiden.jpg"
+  },
+  {
+   "id": "ec1ce9b30647",
+   "kind": "photo",
+   "path": "library/shared/photo/ec1ce9b30647.jpg",
+   "text": "Emirates Hills Dubai villas golf course lake Montgomerie",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50606641779",
+   "used_in": [
+    "50606641779"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/9/93/Dubai_%E2%80%93_Marina_-_%D8%AF%D8%A8%D9%8A_%E2%80%93_%D9%85%D8%A7%D8%B1%D9%8A%D9%86%D8%A7_-_Golf_-_Emirates_Hills_2_-_%D8%AC%D9%88%D9%84%D9%81_-_%D8%AA%D9%84%D8%A7%D9%84_%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA_2_-_panoramio_(3).jpg"
+  },
+  {
+   "id": "f742c09eedbb",
+   "kind": "image",
+   "path": "library/shared/image/f742c09eedbb.png",
+   "text": "Realistic editorial photo, vertical 9:16, close-up inside a government print room in Dubai in 2006: a freshly printed stack of an official legal gazette rests on a steel print-shop table, the top issue in sharp focus in the upper half of the frame. Each issue is A4 size, about 40 pages, saddle-stitched, printed on thick cream matte paper, with a plain deep-maroon cover band across the top and dense two-column black printed type below, Arabic on one side and English on the other, blurred so no text is readable. One gloved hand of a print worker in his forties, wearing a navy cotton work shirt with rolled sleeves, squares the edge of the stack; behind him, out of focus, a large offset printing press with green-grey rollers and warm overhead fluorescent light. Shallow depth of field, soft grain, muted warm tones, the lower third of the frame is darker, quiet empty table surface. Not a certi",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50606641779",
+   "used_in": [
+    "50606641779"
+   ]
+  },
+  {
+   "id": "468b7204de17",
+   "kind": "image",
+   "path": "library/shared/image/468b7204de17.png",
+   "text": "Realistic editorial photograph, top-down close-up, soft natural daylight from a window. A single modern Dubai property title deed certificate lies flat on a pale cream marble kitchen counter in a new apartment. The certificate is an A4 sheet of thick security paper, off-white with a fine pale green guilloche pattern, a deep green printed header band, a small round gold embossed seal in the top corner, a black QR code square and a printed barcode near the bottom edge; all lines of print are soft and out of focus, no readable text. Resting across the lower corner of the paper is a new silver apartment key on a plain brass ring with a small white key tag. One adult hand, sleeve of a light grey linen shirt, fingertips gently pressing the deed flat beside the key. Shallow depth of field, calm warm tones, sharp focus on the gold seal and key. Not a bank cheque, not a passport, not a hand-writt",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50606641779",
+   "used_in": [
+    "50606641779"
+   ]
   }
  ],
  "banned": [
