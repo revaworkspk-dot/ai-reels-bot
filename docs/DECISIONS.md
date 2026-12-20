@@ -1544,3 +1544,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     button (article.yml mode reviewed) that adds her name and the date to the live page. Profile article.reviewer =
     sara; people in SITE.people (sites/shortlist/src/site.js). Also: HSTS (max-age one year, no subdomains) on
     shortlist.ae via public/_headers.
+249. **January Meta test on Shortlist's own customer list** (owner, 20 Dec 2026): AED 50 a day, two ads on the same list
+    (Dubai property owners from the owner's own business data; never sorted by religion, never sent to Claude or put in
+    the public repository): Ad A DIFC wills (eligibility stated in the ad, AED 30) and Ad B family foundations (no
+    religion stated or implied, AED 20), both opening WhatsApp. Specs ,
+    ; the full pack (texts, settings, quick replies, rules, checklist) in
+    . Launch after the Media Council point is settled.
