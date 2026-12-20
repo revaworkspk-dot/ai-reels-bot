@@ -3242,7 +3242,8 @@
    "used_in": [
     "50446826014",
     "50465775937",
-    "50606641779"
+    "50606641779",
+    "50629397514"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Panoramic_view_of_Margalla_Hills.jpg"
@@ -5276,6 +5277,111 @@
    "energy": "curious",
    "genre": "cinematic tension",
    "secs": 73.5
+  },
+  {
+   "id": "201c34e5fb42",
+   "kind": "photo",
+   "path": "library/shared/photo/201c34e5fb42.jpg",
+   "text": "Karachi aerial view city",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50629397514",
+   "used_in": [
+    "50629397514"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/7/78/Aerial_view_of_Karachi_Quaid-e-Azam_Int'l.jpg"
+  },
+  {
+   "id": "b3bba7298656",
+   "kind": "photo",
+   "path": "library/shared/photo/b3bba7298656.jpg",
+   "text": "Parliament House Islamabad",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50629397514",
+   "used_in": [
+    "50629397514"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/5/53/Pakistani_Parliament_House,_Islamabad1.jpg"
+  },
+  {
+   "id": "41a69b044f06",
+   "kind": "photo",
+   "path": "library/shared/photo/41a69b044f06.jpg",
+   "text": "Shahrah-e-Faisal Karachi road traffic",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50629397514",
+   "used_in": [
+    "50629397514"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Karachi-Shahrah-e-Faisal_boulevard.jpg"
+  },
+  {
+   "id": "9517a29a0a24",
+   "kind": "photo",
+   "path": "library/shared/photo/9517a29a0a24.jpg",
+   "text": "Port of Karachi container terminal cranes ships",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50629397514",
+   "used_in": [
+    "50629397514"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/4/4d/PK_Karachi_asv2020-02_img47_container_port.jpg"
+  },
+  {
+   "id": "ab264ba83e64",
+   "kind": "photo",
+   "path": "library/shared/photo/ab264ba83e64.jpg",
+   "text": "Karachi Clifton high-rise buildings skyline",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50629397514",
+   "used_in": [
+    "50629397514"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/0/09/Karachi_Clifton_Skyline.JPG"
+  },
+  {
+   "id": "6dd181366013",
+   "kind": "photo",
+   "path": "library/shared/photo/6dd181366013.jpg",
+   "text": "Karachi new high-rise construction towers",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50629397514",
+   "used_in": [
+    "50629397514"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Dolmen_Towers_Karachi.jpg"
+  },
+  {
+   "id": "58affd9cf5de",
+   "kind": "photo",
+   "path": "library/shared/photo/58affd9cf5de.jpg",
+   "text": "Islamabad aerial view planned sectors grid Margalla Hills from Daman-e-Koh",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50629397514",
+   "used_in": [
+    "50629397514"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/1/17/Aerial_View_of_Islamabad_from_Daman-e-Koh_Park.jpg"
   }
  ],
  "banned": [
