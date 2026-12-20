@@ -10,6 +10,8 @@ takeaways:
   - "A free-zone company needs a distributor, a mainland branch or a mainland company to sell to mainland clients."
 updated: 2026-12-20
 published: 2026-12-20
+reviewed_by: sara
+reviewed: 2026-12-20
 reel: "T-392"
 image:
   src: "/guides/pakistani-it-company-uae-subsidiary-sbp/pakistani-software-house-developer-office.webp"
