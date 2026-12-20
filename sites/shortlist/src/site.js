@@ -20,8 +20,8 @@ export const SITE = {
   people: {
     sara: { name: "Sara Fahad", role: "Director", linkedin: "https://www.linkedin.com/in/sara-fahad-sc" },
   },
-  // Office address shown on the site, in search engines and on Google Maps (owner, 15 Dec 2026). Use it identically everywhere.
-  address: { street: "IH-00-01-03-OF-05, Level 3, Innovation One, Dubai International Financial Centre (DIFC)", locality: "Dubai", country: "AE", short: "Innovation One, DIFC, Dubai", unit: "Level 3, IH-00-01-03-OF-05" },
+  // Office address shown on the site, in search engines and on Google Maps (owner, 20 Dec 2026, decision 250). Use it identically everywhere.
+  address: { street: "Office No. 304-17, 3rd Floor, Jumeirah Bay, X2 Tower, Plot No. JLT-PH2-X2A, Jumeirah Lakes Towers (JLT)", locality: "Dubai", country: "AE", short: "X2 Tower, JLT, Dubai", unit: "Office 304-17, 3rd Floor, Jumeirah Bay X2 Tower" },
 };
 // Enquiry link tagged with the page it was clicked on, so the lead's source is recorded.
 export const enquiry = (page) => `${SITE.form}?utm_source=website&utm_content=${encodeURIComponent(page)}`;

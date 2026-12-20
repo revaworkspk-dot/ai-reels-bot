@@ -13,7 +13,7 @@ Never buy or swap reviews.
 | Website | https://shortlist.ae |
 | Phone | +971 50 566 3645 |
 | Email | enquiries@shortlist.ae |
-| Address | IH-00-01-03-OF-05, Level 3, Innovation One, Dubai International Financial Centre (DIFC), Dubai, United Arab Emirates |
+| Address | Office No. 304-17, 3rd Floor, Jumeirah Bay, X2 Tower, Plot No. JLT-PH2-X2A, Jumeirah Lakes Towers (JLT), Dubai, United Arab Emirates |
 | LinkedIn | https://www.linkedin.com/company/shortlist-consultancy-fze/ |
 | Instagram | https://www.instagram.com/shortlist.consultancy/ |
 | Facebook | https://www.facebook.com/shortlist.consultancyuae/ |
@@ -89,7 +89,7 @@ Get listed: https://www.goodfirms.co/get-listed
 - **[you]**: founded year, team size, hourly rate, minimum project size.
 
 ### 5. Already on the plan (owner steps in `docs/channels/shortlist-seo.md`)
-Google Search Console, Bing Webmaster Tools, Google Business Profile (with a Shortlist sign at Innovation One), Bing
+Google Search Console, Bing Webmaster Tools, Google Business Profile (with a Shortlist sign at the X2 Tower office, JLT), Bing
 Places (https://www.bingplaces.com), Apple Business Connect (https://businessconnect.apple.com).
 
 ## After each listing

@@ -1550,3 +1550,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     religion stated or implied, AED 20), both opening WhatsApp. Specs `channels/shortlist/ads/jan-wills.json` and
     `jan-foundations.json`; the full pack (texts, settings, quick replies, rules, checklist) in
     `docs/channels/shortlist-ads-jan-2027.md`. Launch after the Media Council point is settled.
+250. **Shortlist address back to X2 Tower, JLT** (owner, 20 Dec 2026: "use the jlt address for google business profile
+    and update the website"): Office No. 304-17, 3rd Floor, Jumeirah Bay, X2 Tower, Plot No. JLT-PH2-X2A, Jumeirah
+    Lakes Towers (JLT), Dubai replaces Innovation One, DIFC (decision 220) on the footer, contact page, structured data,
+    listing pack and Google Business Profile. Legal name stays Shortlist Consultancy FZE; UAQ licence address stays hidden;
+    no claim of DMCC or DIFC registration. Maps verification needs a Shortlist sign at office 304-17.
