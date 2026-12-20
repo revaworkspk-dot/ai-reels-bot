@@ -186,3 +186,11 @@ def test_mark_reviewed(tmp_path, monkeypatch):
     A.mark_reviewed("g", "sara", "2026-12-21")  # again: refreshed, not doubled
     t = (site / "g.md").read_text()
     assert t.count("reviewed_by: sara") == 1 and "reviewed: 2026-12-21" in t and t.index("published:") < t.index("reviewed_by:")
+
+
+def test_articles_are_english_whatever_the_reel_language():
+    """Owner, 20 Dec: reels in any language become English articles only (a Roman Urdu lesson reached the site)."""
+    from pipeline import article as A
+    assert A.not_english({"lesson": "Dubai mein mainland licence milte hi company member ban jati hai", "title": "Dubai Chamber"}) == ["lesson"]
+    assert A.not_english({"lesson": "A mainland licence makes a company a Dubai Chamber member.", "body": "Free zone firms may join."}) == []
+    assert A.not_english({"title": "دبئی چیمبر"}) == ["title"]

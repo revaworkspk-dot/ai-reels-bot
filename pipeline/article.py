@@ -228,7 +228,9 @@ def task_text(script: dict, cands: list[dict], feedback: str, previous: dict | N
                      f"{'; credit: ' + c['credit'] if c['credit'] else ''}; said on screen: \"{c['said']}\"" for c in cands) or "- none"
     src = "\n".join(f"- {s.get('title', '')}: {s.get('url', '')}" for s in script.get("sources") or [])
     parts = [
-        f"Write the website guide for this reel.\n\nREEL TITLE: {script.get('title', '')}",
+        "Write the website guide for this reel - in ENGLISH, whatever language the reel is in (translate the facts; "
+        "no Roman Urdu or Urdu words anywhere in the article).",
+        f"REEL TITLE: {script.get('title', '')}",
         f"LESSON: {script.get('lesson', '')}",
         f"NARRATION:\n{re.sub(r'\[[^\]]*\]', '', script.get('narration', '')).strip()}",
         f"TAKEAWAYS: {json.dumps(script.get('takeaways') or [], ensure_ascii=False)}",
@@ -245,6 +247,25 @@ def task_text(script: dict, cands: list[dict], feedback: str, previous: dict | N
     return "\n\n".join(parts)
 
 
+ROMAN_URDU = re.compile(r"\b(hai|hain|mein|aur|nahi|nahin|yeh|woh|kya|bhi|karein|kariye|hota|hoti|hotay|wala|wali|liye|"
+                        r"apni|apna|agar|lekin|sirf|abhi|pehle|jabke|ginti|marzi|milte|jati|jata|ki|ke|ka|ko|se)\b", re.I)
+
+
+def not_english(a: dict) -> list[str]:
+    """The fields of a draft that are not English: Urdu/Arabic script, or Roman Urdu (several of its common words in one
+    field - 'ki', 'ke', 'se' alone appear in names, so it takes three)."""
+    out = []
+    fields = {k: a.get(k) for k in ("title", "description", "lesson", "body")}
+    fields["takeaways"] = " ".join(a.get("takeaways") or [])
+    fields["faqs"] = " ".join(f"{f.get('q', '')} {f.get('a', '')}" for f in a.get("faqs") or [])
+    fields["captions"] = " ".join(f"{p.get('caption', '')} {p.get('alt', '')}" for p in a.get("pictures") or [])
+    for k, v in fields.items():
+        v = str(v or "")
+        if re.search(r"[\u0600-\u06FF]", v) or len(ROMAN_URDU.findall(v)) >= 3:
+            out.append(k)
+    return out
+
+
 def draft(run: str, gen: Path, script_file: Path, feedback: str = "", previous: dict | None = None) -> dict:
     from pipeline import claude_cli
     p = profile.load()
@@ -259,8 +280,18 @@ def draft(run: str, gen: Path, script_file: Path, feedback: str = "", previous: 
     if (Path(p["dir"]) / "persona.md").exists():
         system += "\n\n" + (Path(p["dir"]) / "persona.md").read_text()
     pages = site_pages(ROOT / c.get("site_dir", "")) if c.get("site_dir") else []
-    a = claude_cli.run_agent("article", task_text(script, cands, feedback, previous, existing, pages), SCHEMA,
-                             tools="WebSearch,WebFetch,Read", timeout=1500, system=system, add_dirs=(str(gen),), max_turns=60)
+    task = task_text(script, cands, feedback, previous, existing, pages)
+    a = claude_cli.run_agent("article", task, SCHEMA, tools="WebSearch,WebFetch,Read", timeout=1500, system=system,
+                             add_dirs=(str(gen),), max_turns=60)
+    bad = not_english(a)
+    if bad:  # owner, 20 Dec: "reels in any language should be converted into English articles only"
+        print(f"article: not English in {', '.join(bad)} - asking for an English rewrite")
+        a = claude_cli.run_agent("article", task + "\n\nYOUR DRAFT (rewrite ALL of it in English, keep every fact):\n"
+                                 + json.dumps(a, ensure_ascii=False)[:20000] + f"\nNot English: {', '.join(bad)}.",
+                                 SCHEMA, tools="Read", timeout=900, system=system, add_dirs=(str(gen),), max_turns=20)
+        bad = not_english(a)
+        if bad:
+            raise SystemExit(f"article still not in English ({', '.join(bad)}) - not published")
     a["slug"] = slugify(a.get("slug") or a["title"])
     if a["slug"] in existing and not (previous and previous.get("slug") == a["slug"]):
         a["slug"] += "-" + dt.date.today().strftime("%Y%m")

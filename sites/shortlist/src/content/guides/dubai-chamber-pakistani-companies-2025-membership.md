@@ -2,7 +2,7 @@
 title: "9,138 Pakistani firms joined Dubai Chamber: what it counts"
 description: "9,138 new Pakistani companies joined Dubai Chamber in 2025. Which companies must join, why free zone firms can choose, and what the Karachi office does."
 topic: "Business setup"
-lesson: "Dubai mein mainland (DET) licence milte hi company Dubai Chamber ki member ban jati hai, jabke free zone company ke liye membership apni marzi hai - is liye 9,138 Dubai Chamber ki ginti hai, poore UAE ki nahi."
+lesson: "A Dubai mainland (DET) licence makes a company a Dubai Chamber member straight away, while membership is optional for free zone companies - so 9,138 is the Dubai Chamber's count, not the whole UAE's."
 takeaways:
   - "Pakistan was second among new foreign Dubai Chamber members in 2025, with 9,138 companies."
   - "A Dubai mainland company licensed by DET becomes a Chamber member when its licence is issued."
