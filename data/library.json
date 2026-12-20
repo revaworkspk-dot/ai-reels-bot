@@ -5260,6 +5260,22 @@
    "energy": "curious",
    "genre": "cinematic tension",
    "secs": 69.9
+  },
+  {
+   "id": "ac9cc959486c",
+   "kind": "music",
+   "path": "library/shared/music/ac9cc959486c.mp3",
+   "text": "curious cinematic tension | Karachi federal territory: shehar aur Pakistan ko kya faida",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50631129617",
+   "used_in": [
+    "50631129617"
+   ],
+   "energy": "curious",
+   "genre": "cinematic tension",
+   "secs": 73.5
   }
  ],
  "banned": [
