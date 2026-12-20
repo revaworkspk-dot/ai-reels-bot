@@ -262,16 +262,26 @@ def _api(method: str, path: str, body: dict, files: list[Path] = ()) -> dict:
     """One Discord call. A 429 (rate limit) waits the time Discord asks and tries again, up to 6 times (20 Dec: a
     dropped 429 lost the board's 🎬 Render button and the owner was stuck)."""
     import time
+    r = None
     for _ in range(6):
-        r = _api_once(method, path, body, files)
-        if r.status_code != 429:
+        try:
+            r = _api_once(method, path, body, files)
+        except (requests.ConnectionError, requests.Timeout) as e:  # network blip: try again
+            print(f"[storyboard] {method} {path} network error: {type(e).__name__}")
+            r = None
+            time.sleep(3)
+            continue
+        if r.status_code != 429 and r.status_code < 500:
             break
         try:
-            wait = float((r.json() or {}).get("retry_after", 1))
+            wait = float((r.json() or {}).get("retry_after", 2))
         except ValueError:
-            wait = float(r.headers.get("Retry-After", 1) or 1)
-        print(f"[storyboard] {method} {path} rate limited - waiting {wait:.1f}s")
+            wait = float(r.headers.get("Retry-After", 2) or 2)
+        print(f"[storyboard] {method} {path} -> {r.status_code} - waiting {wait:.1f}s")
         time.sleep(min(max(wait, 0.3), 30) + 0.2)
+    if r is None:
+        print(f"[storyboard] {method} {path} -> network error")
+        return {}
     if r.status_code >= 300:
         print(f"[storyboard] {method} {path} -> {r.status_code}: {r.text[:300]}")
         return {}

@@ -45,6 +45,28 @@ async function gh(env, path, method = "POST", body) {
 
 const dispatch = (env, wf, inputs) => gh(env, `/actions/workflows/${wf}/dispatches`, "POST", { ref: "main", inputs });
 
+// 20 Dec (audit): a button's reply removes its buttons before GitHub has said yes. When the job does not start (a GitHub
+// error, an outage, a bad token) the owner is told and, for a button, the card gets its buttons back - never stranded.
+async function told(env, i, ok) {
+  if (ok || !i.token || !i.application_id) return ok;
+  const hook = `https://discord.com/api/v10/webhooks/${i.application_id}/${i.token}`;
+  const warn = "⚠️ That did not start - GitHub refused the job. Tap again in a minute.";
+  try {
+    if (i.message?.components?.length && i.type === 3) {
+      await fetch(`${hook}/messages/@original`, { method: "PATCH", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ content: `${(i.message.content || "").slice(0, 1800)}\n${warn} The buttons are back.`, components: i.message.components }) });
+    } else {
+      await fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ content: warn, allowed_mentions: { parse: [] } }) });
+    }
+  } catch (e) { console.log("restore failed", String(e)); }
+  return ok;
+}
+const dispatchFor = (i) => async (env, wf, inputs) => {
+  let ok = await dispatch(env, wf, inputs);
+  if (!ok) ok = await dispatch(env, wf, inputs); // one more try (a GitHub hiccup)
+  return told(env, i, ok);
+};
+
 // A drafted channel ("enabled": false in its profile) has a Discord channel but must not start any job yet.
 const notLive = (ch) => reply(`⏳ **${ch.name}** is set up but not switched on yet. Ask Claude to take it live (narrator pick first).`);
 
@@ -56,6 +78,7 @@ async function queueOf(env, ch) {
 const bookedWhen = (x, ch) => (x.at ? whenLabel(x.at, clocksOf(ch)) : `at the next ${String((ch.slots || {})[x.slot] || x.slot || "slot").replace(/^at the next /, "")}`);
 
 async function onCommand(i, env, ctx) {
+  const dispatch = dispatchFor(i);
   const ch = channelOf(i);
   if (ch.live === false) return notLive(ch);
   // Every job is started for this Discord channel's profile; files live under reels/<storage><run>/ and state/<storage>.
@@ -274,6 +297,7 @@ const typeModal = (run, h, m, label) => json({ type: MODAL, data: { custom_id: `
     label: `Date and time (${label} time)`.slice(0, 45), placeholder: "e.g. 14 Mar 2027 20:30 · 14/03/2027 8:30 pm · 2 Jan 9am PK" }] }] } });
 
 async function onPicker(i, env, ctx, ch) {
+  const dispatch = dispatchFor(i);
   const [, field, run, day0, h0, m0] = i.data.custom_id.split("|");
   const v = String(i.data.values?.[0] ?? "");
   let day = day0, h = h0, m = m0;
@@ -284,6 +308,7 @@ async function onPicker(i, env, ctx, ch) {
 }
 
 async function onButton(i, env, ctx) {
+  const dispatch = dispatchFor(i);
   const ch = channelOf(i);
   if (ch.live === false) return notLive(ch);
   const run = (env, inputs) => dispatch(env, "make-reel.yml", { ...inputs, channel: ch.id });
@@ -363,7 +388,7 @@ async function onButton(i, env, ctx) {
       return stamp(`🔁 **${who}** is retrying on the latest code…`);
     case "cover":
       ctx.waitUntil(dispatch(env, "set-cover.yml", { run_id: rid, choice: arg, channel: ch.id }));
-      return reply(`🖼️ **${who}** picked **Cover ${String(arg).toUpperCase()}** - it'll be used when this reel is published.`, false);
+      return reply(`🖼️ **${who}** picked **Cover ${String(arg).toUpperCase()}** - it'll be the Instagram and Facebook cover when this reel is published (YouTube picks its own frame).`, false);
     case "edit": {
       // ✍️ Edit words: a text box pre-filled with the script's narration (tags included); the owner's text is used word for word
       const sc = await (await fetch(media(env, rid, "script.json"))).json().catch(() => null);
@@ -447,6 +472,7 @@ export function recordLink(v) {
 }
 
 async function onModal(i, env, ctx) {
+  const dispatch = dispatchFor(i);
   const ch = channelOf(i);
   if (ch.live === false) return notLive(ch);
   const [action, rid, arg] = i.data.custom_id.split("|");

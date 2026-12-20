@@ -62,25 +62,34 @@ def post(content: str = "", embeds: list | None = None, buttons: list[dict] | No
     attach = ([(file, "audio/mpeg")] if file else []) + list(files or [])
     import time
     for _ in range(6):  # a 429 (rate limit) waits what Discord asks and tries again (20 Dec: a lost card stuck the owner)
-        if attach:
-            import json as _json
-            handles = [open(p, "rb") for p, _ in attach]
-            try:
-                r = requests.post(url, headers=headers, timeout=90, data={"payload_json": _json.dumps(body)},
-                                  files={f"files[{i}]": (os.path.basename(str(p)), h, mime)
-                                         for i, ((p, mime), h) in enumerate(zip(attach, handles))})
-            finally:
-                for h in handles:
-                    h.close()
-        else:
-            r = requests.post(url, json=body, timeout=20, headers=headers)
-        if r.status_code != 429:
+        try:
+            if attach:
+                import json as _json
+                handles = [open(p, "rb") for p, _ in attach]
+                try:
+                    r = requests.post(url, headers=headers, timeout=90, data={"payload_json": _json.dumps(body)},
+                                      files={f"files[{i}]": (os.path.basename(str(p)), h, mime)
+                                             for i, ((p, mime), h) in enumerate(zip(attach, handles))})
+                finally:
+                    for h in handles:
+                        h.close()
+            else:
+                r = requests.post(url, json=body, timeout=20, headers=headers)
+        except (requests.ConnectionError, requests.Timeout) as e:  # a network blip: try again, never fail the run on it
+            print(f"[discord] post network error: {type(e).__name__}")
+            r = None
+            time.sleep(3)
+            continue
+        if r.status_code != 429 and r.status_code < 500:
             break
         try:
-            wait = float((r.json() or {}).get("retry_after", 1))
+            wait = float((r.json() or {}).get("retry_after", 2))
         except ValueError:
-            wait = 1.0
+            wait = 2.0
         time.sleep(min(max(wait, 0.3), 30) + 0.2)
+    if r is None:
+        print("[discord] post failed: network")
+        return
     if r.status_code >= 300:
         print(f"[discord] post failed {r.status_code}: {r.text[:300]}")
 

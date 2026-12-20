@@ -258,17 +258,34 @@ COVER_SCHEMA = {"type": "object", "properties": {
 
 
 def _cover_files(update: dict) -> None:
-    """The video's first beat and the A/B cover images share the cover design: change them together."""
+    """The video's first beat and the A/B cover images share the cover design: change them together - but A and B stay
+    two different covers (owner, 20 Dec: "covers A and B have no difference"): a layout change gives B the other layout,
+    and a new backdrop goes to B only as `texture_b` (its own second photo) when there is one."""
+    update = dict(update)
+    tex_b = update.pop("texture_b", None)
     for lay in ("a", "b"):
         f = GEN / f"cover-{lay}.json"
         if f.exists():
             c = json.loads(f.read_text())
             for k, v in update.items():
+                if lay == "b" and k == "layout" and v in ("left", "center"):
+                    v = "center" if v == "left" else "left"
+                if lay == "b" and k == "texture" and tex_b:
+                    v = tex_b
                 if v is None:
                     c.pop(k, None)
                 else:
                     c[k] = v
             f.write_text(json.dumps(c))
+
+
+def _second_photo(query: str, used: set) -> str | None:
+    """Cover B's own photo of the same place: `used` is the set the first search filled (real_photo adds the photo it
+    placed), so B never gets cover A's photo or one the reel shows."""
+    if not query:
+        return None
+    rb = R.real_photo(query, "", GEN / "cover_photo_fix_b", cut=False, used=used)
+    return f"gen/{rb['src']}" if rb and rb.get("src") else None
 
 
 def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> dict:
@@ -396,11 +413,13 @@ def fix_cover_part(edl: dict, kind: str, text: str) -> str:
         _cover_files({"texture": prev or None, "texture_prev": None})
         return "cover: back to the backdrop it had before"
     if kind == "place":
-        r = R.real_photo(text, "", GEN / "cover_photo_fix", cut=False, used=used_photos(edl))
+        used = used_photos(edl)
+        r = R.real_photo(text, "", GEN / "cover_photo_fix", cut=False, used=used)
         if not r or not r.get("src"):
             return f"cover: no usable photo of '{text}' - backdrop kept"
-        _cover_files({"texture": f"gen/{r['src']}"})
-        return f"cover: backdrop is a real photo of '{text}'"
+        b = _second_photo(text, used)
+        _cover_files({"texture": f"gen/{r['src']}", **({"texture_b": b} if b else {})})
+        return f"cover: backdrop is a real photo of '{text}'" + ("" if b else " (one photo found - both covers use it)")
     return f"cover: '{kind}' is not a cover fix (use person or place)"
 
 

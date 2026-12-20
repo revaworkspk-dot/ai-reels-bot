@@ -182,7 +182,7 @@ VOICE_STYLES = {  # eleven_v3 stability: 0.0 Creative (most expressive), 0.5 Nat
     "default": dict(stability=0.5, similarity=0.8, style=0.0, speed=1.0),  # your pick from the voice test
     # Creative (0.0) made takes random/whispery, not energetic: energy now comes from the tags (energize) on Natural.
     "energy": dict(stability=0.5, similarity=0.8, style=0.0, speed=1.08),
-    "calm": dict(stability=0.5, similarity=0.85, style=0.0, speed=1.0),
+    "calm": dict(stability=0.5, similarity=0.85, style=0.0, speed=0.94),  # audit 20 Dec: was speed 1.0 = the same take as Redo
     "same": dict(stability=0.5, similarity=0.8, style=0.0, speed=1.0),
     "calm_robust": dict(stability=1.0, similarity=0.85, style=0.0, speed=1.0),
 }
@@ -196,6 +196,15 @@ if PROFILE.get("voice_settings"):
 CALM_TAGS = {"whispers": "urgent", "whispering": "urgent", "whisper": "urgent", "mysterious": "excited", "calm": "excited",
              "calmly": "excited", "softly": "emphatic", "slowly": "emphatic", "sighs": "emphatic", "sad": "emphatic",
              "thoughtful": "emphatic", "curious": "excited", "quietly": "urgent", "hesitant": "emphatic"}
+
+
+SOFT_TAGS = {"excited": "warm", "urgent": "serious", "shouting": "serious", "emphatic": "serious", "shocked": "serious",
+             "laughs": "warm", "hype": "warm"}  # 😌 Calmer: energetic delivery tags become calm ones (audit 20 Dec)
+
+
+def calm_down(text: str) -> str:
+    """The calmer take: energetic tags softened (the speed comes from VOICE_STYLES["calm"])."""
+    return re.sub(r"\[([a-z ]+)\]", lambda m: f"[{SOFT_TAGS.get(m.group(1).strip().lower(), m.group(1))}]", text, flags=re.I)
 
 
 def energize(text: str) -> str:
@@ -265,6 +274,8 @@ def voice_stage(script: dict, style: str = "default", music_run: str = "", prev_
     text = clean_for_tts(script["narration"])
     if style == "energy":
         text = energize(text)
+    elif style == "calm":
+        text = calm_down(text)
     audio, words = speak(el, text, script["narration"], VOICE_STYLES.get(style, VOICE_STYLES["default"]))
     (GEN / "voice.mp3").write_bytes(audio)
     (GEN / "words.json").write_text(json.dumps([w.__dict__ for w in words]))
