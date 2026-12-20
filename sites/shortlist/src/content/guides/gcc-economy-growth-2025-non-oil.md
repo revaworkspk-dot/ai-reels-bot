@@ -10,6 +10,8 @@ takeaways:
   - "Employment rose 6.3% to 37.9 million; 89.7% work in the private sector."
 updated: 2026-12-20
 published: 2026-12-20
+reviewed_by: sara
+reviewed: 2026-12-20
 reel: "T-389"
 image:
   src: "/guides/gcc-economy-growth-2025-non-oil/jebel-ali-port-dubai-aerial.webp"
