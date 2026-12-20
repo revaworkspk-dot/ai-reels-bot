@@ -401,7 +401,8 @@
    "used_in": [
     "48608174760",
     "48722008404",
-    "50589645260"
+    "50589645260",
+    "50645137099"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Jumeirah_Lake_Towers_on_13_June_2007.jpg"
@@ -4155,7 +4156,8 @@
    "run": "50589246645",
    "used_in": [
     "50589246645",
-    "50598634821"
+    "50598634821",
+    "50645137099"
    ]
   },
   {
@@ -4262,7 +4264,8 @@
    "added": "2026-12-20",
    "run": "50589645260",
    "used_in": [
-    "50589645260"
+    "50589645260",
+    "50645137099"
    ],
    "source": "dmcc.ae",
    "img": "https://dmcc.ae/hs-fs/hubfs/Almas%20Tower.jpg?name=Almas%20Tower.jpg"
@@ -5937,6 +5940,85 @@
    "used_in": [
     "50644589772"
    ]
+  },
+  {
+   "id": "0cacccc382a3",
+   "kind": "image",
+   "path": "library/shared/image/0cacccc382a3.png",
+   "text": "Medium shot of two people seated side by side at a long pale-oak table in a bright, modern office high in a Jumeirah Lakes Towers building in Dubai: a Pakistani man in his early sixties with short grey hair, a neat grey beard and a crisp white shirt under a charcoal blazer, and his daughter in her early thirties in a cream kurta with a light dupatta over her shoulder. He rests one hand on a single closed navy leather folder while she turns towards him, listening. Floor-to-ceiling windows behind them show pale glass towers and a lake, softly out of focus. Vertical frame, the two in the upper middle, the empty table surface in the lower third. Soft daylight from the left, 35mm lens feel, natural true-to-life colour, restrained finish. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's back",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50645137099",
+   "used_in": [
+    "50645137099"
+   ]
+  },
+  {
+   "id": "57d2c7f3f7ed",
+   "kind": "image",
+   "path": "library/shared/image/57d2c7f3f7ed.png",
+   "text": "Close detail shot of a man's hand, white shirt cuff visible, signing the final page of a thick bound legal charter with a black fountain pen. The charter is a stack of heavy cream A4 pages held in a dark blue card cover with a narrow red ribbon binding along the left edge, open flat on a polished walnut desk; the page is angled away from the camera so no writing can be read. Soft morning daylight falls from a window on the right, and a pale blur of a Dubai glass tower sits far behind. Vertical frame, the pen nib and hand in the upper middle, smooth desk wood in the lower third. 85mm lens, shallow depth of field, true-to-life colour, fine paper and skin texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Lekin har aisi power charter ya by-laws mein likhi honi ch",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50645137099",
+   "used_in": [
+    "50645137099"
+   ]
+  },
+  {
+   "id": "0d2f2831232c",
+   "kind": "image",
+   "path": "library/shared/image/0d2f2831232c.png",
+   "text": "Wide shot from behind of a Pakistani father in his mid sixties and his adult son in his thirties walking slowly side by side along the palm-lined lakeside promenade of Jumeirah Lakes Towers in Dubai in soft late-afternoon light. The father is slim, with short white hair, wearing a light grey shalwar kameez and a dark waistcoat, his hands clasped behind his back; the son wears a pale blue shirt and beige trousers and walks a half step behind, head turned slightly towards his father. Calm lake water on the left reflects tall glass towers. The two figures are small, in the upper middle of the vertical frame, the warm paving and long shadows filling the lower third. 35mm lens feel, deep focus, golden daylight, true-to-life restrained colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50645137099",
+   "used_in": [
+    "50645137099"
+   ]
+  },
+  {
+   "id": "ce51f733edcf",
+   "kind": "image",
+   "path": "library/shared/image/ce51f733edcf.png",
+   "text": "Wide shot from behind of a Pakistani father in his mid sixties and his adult son in his thirties walking slowly side by side along the palm-lined lakeside promenade of Jumeirah Lakes Towers in Dubai in soft late-afternoon light. The father is slim, with short white hair, wearing a light grey shalwar kameez and a dark waistcoat, his hands clasped behind his back; the son wears a pale blue shirt and beige trousers and walks a half step behind, head turned slightly towards his father. Calm lake water on the left reflects tall glass towers. The two figures are small, in the upper middle of the vertical frame, the warm paving and long shadows filling the lower third. 35mm lens feel, deep focus, golden daylight, true-to-life restrained colour. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Us",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50645137099",
+   "used_in": [
+    "50645137099"
+   ]
+  },
+  {
+   "id": "d31d8670908a",
+   "kind": "image",
+   "path": "library/shared/image/d31d8670908a.png",
+   "text": "Medium shot of a Pakistani woman in her late fifties standing alone by a tall window in her bright Dubai apartment in Jumeirah Lakes Towers, holding a closed dark-green document folder against her chest with both hands. She has shoulder-length dark hair streaked with grey, wears a soft blue shalwar kameez with a light cotton dupatta, and looks out calmly at the lake and towers below. Sheer white curtains frame the window; the view outside is softly out of focus. Vertical frame, the woman in the upper middle third, the pale floor and curtain hem in the lower third. Warm late-morning daylight from the window, 35mm lens feel, gentle shallow focus, true-to-life restrained colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: guardian ka naam foundation",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50645137099",
+   "used_in": [
+    "50645137099"
+   ]
+  },
+  {
+   "id": "164e3c645aac",
+   "kind": "logo",
+   "path": "library/shared/logo/164e3c645aac.png",
+   "text": "Dubai Multi Commodities Centre",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50645137099",
+   "used_in": [
+    "50645137099"
+   ],
+   "name": "dubai-multi-commodities-centre"
   }
  ],
  "banned": [
