@@ -6051,6 +6051,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Hill_Park_view_across_Shahrah-e-Faisal_boulevard,_Karachi.jpg"
+  },
+  {
+   "id": "72757ccbe4a9",
+   "kind": "music",
+   "path": "library/shared/music/72757ccbe4a9.mp3",
+   "text": "curious lo-fi electronic | 2025 mein 9,138 nayi Pakistani companies Dubai Chamber mein: India ke baad doosra number",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50648802896",
+   "used_in": [
+    "50648802896"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 67.6
   }
  ],
  "banned": [
