@@ -5244,6 +5244,22 @@
    "used_in": [
     "50626933744"
    ]
+  },
+  {
+   "id": "868356520d52",
+   "kind": "music",
+   "path": "library/shared/music/868356520d52.mp3",
+   "text": "curious cinematic tension | Karachi federal plan: Pakistan ko kya faida",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50628499326",
+   "used_in": [
+    "50628499326"
+   ],
+   "energy": "curious",
+   "genre": "cinematic tension",
+   "secs": 69.9
   }
  ],
  "banned": [
