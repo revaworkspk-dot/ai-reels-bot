@@ -597,7 +597,19 @@ ACTIONS += (" Rhythm (20 Dec checker): 'logo' only for a shot under 3.5 seconds 
 if mr.PROFILE.get("map_shots"):
     ACTIONS += (" Or 'map' (an animated OpenStreetMap shot: kind outline = an area's boundary drawn, route = a road "
                 "from a place to a place with its km and minutes, pins = up to 4 named places; text = a short summary). "
-                "When the comment asks for a map, map animation, location or route, the action MUST be 'map'.")
+                "When the comment asks for a map, map animation, location or route, the action MUST be 'map'. A map must "
+        "show the exact place the line names as a pin or a route (the port, the airport) - a plain map of the city is "
+        "wrong; never a map when the reel already has two, or when another map in the reel shows the same area - a "
+        "repeat of the same dark map reads as a replay (Gwadar, 20 Dec): pick a real photo instead.")
+
+
+def map_note(edl: dict, i: int) -> str:
+    """Which other shots of this reel are already maps (the redo and comment planners must not add a third or a repeat)."""
+    shots = edl.get("shots") or []
+    maps = [j + 1 for j, s in enumerate(shots)  # a map split into twin cuts counts once (same clip as the shot before)
+            if j != i and str(s.get("source", "")).startswith("map:") and not (j and shots[j - 1].get("src") == s.get("src"))]
+    seen = sorted(set(maps))
+    return (f"\nMaps already in this reel: shot(s) {', '.join(map(str, seen))} ({len(seen)} of at most 2)." if seen else "")
 
 
 PAST = re.compile(r"\b(\d{1,4}\s?(BC|BCE)|\d{1,2},\d{3} years|\d{3,4} years (old|ago)|AD\s?\d{1,4}|ancient|antiquity|medieval|centuries (old|ago)|"
@@ -671,7 +683,7 @@ def redo_plan(edl: dict, script: dict, i: int, line: str, issue: str = "", faile
             + "Prefer the free options when they show the line well: a real photo of the exact place or thing, the official "
               "page, a logo, or a designed graphic that fills the frame. Choose an AI picture only when it is clearly the best "
               "visual, and then write a completely new prompt: a different subject, setting, moment and framing tied to the "
-              "line's own words (no people at a desk again if a neighbour or an earlier attempt had that).\n\n" + ACTIONS
+              "line's own words (no people at a desk again if a neighbour or an earlier attempt had that).\n\n" + ACTIONS + map_note(edl, i)
             + " In 'note' say in one short line what is new." + period_rules(script))
     others = [t for t in earlier if t] + [a["text"] for _, _, a in near if a["text"]]
     kw = {"add_dirs": tuple(sorted({str(p.parent.resolve()) for _, p in seen}))} if seen else {}
@@ -1146,7 +1158,7 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str, failed: str =
                 + (f"Earlier attempts at this shot (do NOT repeat an approach that the checker flagged; pick a clearly different one):\n{history}\n" if history else "")
                 + (f"The neighbouring shots show this - the new visual must be a clearly different scene, setting or kind of visual from both:\n" + "\n".join(near) + "\n" if near else "")
                 + "A real photo or a clean single picture usually beats a text-heavy graphic; a graphic must fill the frame.\n"
-                f"Owner's comment: \"{feedback}\"\n\n" + ACTIONS + " Follow the comment literally." + period_rules(script))
+                f"Owner's comment: \"{feedback}\"\n\n" + ACTIONS + map_note(edl, i) + " Follow the comment literally." + period_rules(script))
         for _ in (1, 2):
             out = run_agent("checker", task, SHOT_SCHEMA, tools="Read", timeout=300,
                             system="You turn a video owner's comment into one precise visual instruction.", max_turns=6,
