@@ -189,6 +189,8 @@ jobs:
       - name: Voice approved - take the buttons off the voice card (Discord and Desk)
         if: inputs.mode == 'full' && inputs.voice_run != '' && inputs.resume_run_id == ''
         continue-on-error: true
+        env:
+          DESK_CLOSE_NOTE: "1"  # the Desk deployed 20 Dec understands the voice "closed" note
         run: python pipeline/desk.py approved
       - name: Reuse media from a previous run
         if: inputs.resume_run_id != ''

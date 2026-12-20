@@ -255,7 +255,10 @@ def caption(title: str, text: str) -> None:
         return
     body = text.strip()[:1900]
     desk.note("caption", title=title, text=text.strip()[:5000])
-    post(content=f"📋 **Caption · {title[:80]}**\n```\n{body}\n```"[:2000])
+    # Two messages (owner, 20 Dec: a reel went out with "📋 **Caption · ..." at the top - a long-press copies the whole
+    # message): a label, then the caption alone, so Copy Text gives exactly what goes on the post.
+    post(content=f"📋 Caption for **{title[:80]}** - long-press the next message and Copy Text:")
+    post(content=body[:2000])
 
 
 def error(stage: str, msg: str) -> None:
