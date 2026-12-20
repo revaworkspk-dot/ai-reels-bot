@@ -6151,6 +6151,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Water_bus_in_Dubai_Creek.jpg"
+  },
+  {
+   "id": "0785dc0bccbf",
+   "kind": "music",
+   "path": "library/shared/music/0785dc0bccbf.mp3",
+   "text": "triumphant cinematic tension | Gwadar ka naya airport: Pakistan ka sab se bara",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50651228519",
+   "used_in": [
+    "50651228519"
+   ],
+   "energy": "triumphant",
+   "genre": "cinematic tension",
+   "secs": 69.9
   }
  ],
  "banned": [
