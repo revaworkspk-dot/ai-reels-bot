@@ -3970,7 +3970,8 @@
    "added": "2026-12-19",
    "run": "50465775937",
    "used_in": [
-    "50465775937"
+    "50465775937",
+    "50651494207"
    ]
   },
   {
@@ -4813,7 +4814,8 @@
    "added": "2026-12-20",
    "run": "50604687638",
    "used_in": [
-    "50604687638"
+    "50604687638",
+    "50651494207"
    ]
   },
   {
@@ -6183,6 +6185,116 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/4/46/Dubai_Skyline_mit_Burj_Khalifa_(cropped).jpg"
+  },
+  {
+   "id": "c048451173f8",
+   "kind": "image",
+   "path": "library/shared/image/c048451173f8.png",
+   "text": "New Gwadar International Airport terminal building exterior in daylight, Gwadar, Balochistan, wide view with runway apron | for: Gwadar ka naya airport. | shows: Airport terminal with apron, partly under construction, two men walking",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50651494207",
+   "used_in": [
+    "50651494207"
+   ]
+  },
+  {
+   "id": "24cd32e55c7e",
+   "kind": "photo",
+   "path": "library/shared/photo/24cd32e55c7e.png",
+   "text": "New Gwadar International Airport aerial view",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50651494207",
+   "used_in": [
+    "50651494207"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Gwadar_Airport_Underconstruction.png"
+  },
+  {
+   "id": "5220c6c488ea",
+   "kind": "image",
+   "path": "library/shared/image/5220c6c488ea.png",
+   "text": "Realistic editorial photograph of New Gwadar International Airport Gorandani, exactly as this real place or thing looks today, shown literally for the narrated line \"Yeh Gorandani mein hai, Gwadar sheher se 26 kilometre bahar.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: Yeh Gorandani mein hai, Gwadar sheher se 26 kilometre bahar. | shows: Airport terminal; garbled signs, \"GNADAR\" misspelled, airport name scrambled",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50651494207",
+   "used_in": [
+    "50651494207"
+   ]
+  },
+  {
+   "id": "38b4db8ddc8d",
+   "kind": "photo",
+   "path": "library/shared/photo/38b4db8ddc8d.jpg",
+   "text": "Gwadar Port deep-water port cranes",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50651494207",
+   "used_in": [
+    "50651494207"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Gwader_port,_Pakistan.jpg"
+  },
+  {
+   "id": "df9ce86c9119",
+   "kind": "image",
+   "path": "library/shared/image/df9ce86c9119.png",
+   "text": "Realistic editorial photograph of Gwadar city coastline, exactly as this real place or thing looks today, shown literally for the narrated line \"Jab flights aur ships dono barhenge, to Gwadar mein karobar aur zameen ki maang bohat upar jayegi.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: Jab flights aur ships dono barhenge, to Gwadar mein karobar aur zameen ki maang bohat upar jayegi. | shows: Coastal Pakistani port town with container po",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50651494207",
+   "used_in": [
+    "50651494207"
+   ]
+  },
+  {
+   "id": "81c609787d2c",
+   "kind": "photo",
+   "path": "library/shared/photo/81c609787d2c.jpg",
+   "text": "Gwadar Port aerial view",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50651494207",
+   "used_in": [
+    "50651494207"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Gwadar_Port.jpg"
+  },
+  {
+   "id": "6f941a45df62",
+   "kind": "image",
+   "path": "library/shared/image/6f941a45df62.png",
+   "text": "Realistic editorial photograph of Yeh baat yaad rakhein: A380 wala airport aur deep-water port Gwadar ko air aur sea dono routes pe le aate hain., exactly as this real place or thing looks today, shown literally for the narrated line \"Yeh baat yaad rakhein: A380 wala airport aur deep-water port Gwadar ko air aur sea dono routes pe le aate hain.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: Yeh baat yaad rakhein: A380 wala airport aur deep-",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50651494207",
+   "used_in": [
+    "50651494207"
+   ]
+  },
+  {
+   "id": "dcbd2a0078d2",
+   "kind": "image",
+   "path": "library/shared/image/dcbd2a0078d2.png",
+   "text": "Realistic editorial aviation photograph, low angle from the grass-free sandy edge at the very end of a long runway. An Airbus A380 double-deck airliner is on short final approach, landing gear down, about 60 metres above the threshold. Shot on a telephoto lens, the plane fills the upper half of the vertical frame. The aircraft is plain white with no airline livery, logo or lettering. You can see its full-length upper deck window row, four large underwing turbofan engines and its broad 80-metre wings with upturned wingtip fences. Not a Boeing 747: no hump, two full decks the whole length. Below it, a very long, wide grey concrete runway runs straight away into the distance until it fades into heat haze. It has white threshold piano-key stripes, a white centreline and amber-white approach lights on low metal poles in the foreground. On both sides is flat, pale beige Makran coastal desert, ",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50651494207",
+   "used_in": [
+    "50651494207"
+   ]
   }
  ],
  "banned": [
