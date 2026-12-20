@@ -16,5 +16,14 @@
     "hook_style": "plain_topic",
     "caption_style": "lower",
     "series": "PLAN WATCH"
+  },
+  {
+    "title": "M-13: Lahore-Islamabad ka naya motorway",
+    "pillar": "infrastructure",
+    "date": "2026-12-20",
+    "format": "project_on_map",
+    "hook_style": "plain_topic",
+    "caption_style": "lower",
+    "series": "MAP PE DEKHEIN"
   }
 ]
