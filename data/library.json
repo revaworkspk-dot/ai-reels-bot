@@ -1326,7 +1326,8 @@
     "48833522583",
     "48969240165",
     "48988634665",
-    "50586305745"
+    "50586305745",
+    "50589246645"
    ],
    "source": "",
    "rights": "own",
@@ -4116,6 +4117,87 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 43.5
+  },
+  {
+   "id": "0616faa739f7",
+   "kind": "image",
+   "path": "library/shared/image/0616faa739f7.png",
+   "text": "Wide shot of the glass towers of Abu Dhabi Global Market Square on Al Maryah Island, Abu Dhabi, seen from the waterfront promenade across the channel on a clear morning. The tall pale-blue glass facades rise in a tight group, reflected in the calm green water of the creek, with a line of young palm trees along the quay. Vertical frame, the towers filling the upper two thirds, the still water and pale stone promenade in the calm lower third for the captions. Bright soft early daylight from the left, a clean pale sky. 35mm lens, deep focus, true-to-life restrained colour, crisp architectural detail. | for:  ADGM bans an unlicensed accounting firm. | shows: Glass towers over green waterway, palm-lined promenade, Gulf business district",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589246645",
+   "used_in": [
+    "50589246645"
+   ]
+  },
+  {
+   "id": "28ec2209b695",
+   "kind": "photo",
+   "path": "library/shared/photo/28ec2209b695.jpg",
+   "text": "Al Reem Island Abu Dhabi street towers ground floor shops",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589246645",
+   "used_in": [
+    "50589246645"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/6/66/Al_reem_island.jpg"
+  },
+  {
+   "id": "ba746c425fa2",
+   "kind": "image",
+   "path": "library/shared/image/ba746c425fa2.png",
+   "text": "Close detail shot of an inspector's hands resting on a pale grey stone reception counter in a small office in Abu Dhabi: the left hand holds a plain black A4 clipboard with blank white sheets, the right hand holds a slim silver pen above it, and the white shirt cuff shows beneath a navy jacket sleeve. Beside the clipboard lies a neat stack of three sealed plain white A4 envelopes, their visible sides blank. Vertical frame, the hands, clipboard and envelopes in the upper middle, smooth empty stone in the lower third for the captions. Even daylight from a window on the left, soft shadows. 85mm lens, shallow depth of field, true-to-life restrained colour, fine paper, fabric and stone texture. | for: It carried on despite repeated contact and inspections from the Registration Authority. | shows: Suited hands with clipboard, pen, blank envelopes on stone counter",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589246645",
+   "used_in": [
+    "50589246645"
+   ]
+  },
+  {
+   "id": "f6c040bd39f1",
+   "kind": "image",
+   "path": "library/shared/image/f6c040bd39f1.png",
+   "text": "Medium shot of a woman in her thirties in a navy blazer and cream blouse, seen in profile from behind her shoulder, hanging a slim black frame on the plain white wall behind the counter of a small, bright ground-floor office on Al Reem Island, Abu Dhabi. The frame holds a single sheet of paper turned slightly away so nothing on it can be read; both her hands level it on the wall. Through the tall glass shopfront behind her, a soft blur of a waterfront walkway and pale towers in morning sun. Vertical frame, the woman and frame in the upper middle, the clean light wood counter top in the lower third for the captions. Soft daylight from the shopfront on the left. 35mm lens, moderate depth of field, true-to-life restrained colour. | for: On Al Reem Island, doing business needs an ADGM commercial licence. | shows: Woman in navy blazer hangs frame in bright waterfront office",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589246645",
+   "used_in": [
+    "50589246645"
+   ]
+  },
+  {
+   "id": "982c20ad9268",
+   "kind": "logo",
+   "path": "library/shared/logo/982c20ad9268.png",
+   "text": "Abu Dhabi Global Market",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589246645",
+   "used_in": [
+    "50589246645"
+   ],
+   "name": "abu-dhabi-global-market"
+  },
+  {
+   "id": "1e07695ee98b",
+   "kind": "image",
+   "path": "library/shared/image/1e07695ee98b.png",
+   "text": "Realistic editorial photograph, eye-level view down a quiet carpeted corridor on an upper floor of a modern residential-and-office tower on Al Reem Island, Abu Dhabi, early evening. The subject is the frosted glass front door of a small private office, set in a brushed aluminium frame about 2.1 metres tall and 1 metre wide, with a long vertical satin steel pull handle. Warm white light glows through the frosted glass from inside, and the soft, blurred silhouettes of filing shelves and a desk lamp show that the office is open and in use. A plain blank brushed steel name plate beside the door carries no text. On the beige carpet outside sits a small cardboard courier parcel and a pair of folded umbrellas leaning on the wall. Through a tall corridor window at the end, the blue dusk sky and lit towers across the water are visible, slightly out of focus. Cool corridor lighting contrasts with ",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589246645",
+   "used_in": [
+    "50589246645"
+   ]
   }
  ],
  "banned": [
