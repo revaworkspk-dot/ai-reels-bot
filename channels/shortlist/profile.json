@@ -131,7 +131,7 @@
       "📘 Pehli consultation free - shortlist.ae",
       "🏢 Shortlist Consultancy, Dubai - shortlist.ae"
     ],
-    "footer": "📱 WhatsApp / call: +971 50 566 3645",
+    "footer": "📱 WhatsApp: +971 52 845 5919 · Call: +971 50 566 3645",
     "site_links": {
       "notes": "Added by code (pipeline/site_links.py) to reel captions (publish.py) and Studio posts (social_post.py), just above the footer: a guide written from the reel (reel: T-<n>) first, else the page whose phrases appear most in the title, lesson and caption, else default. Facebook and YouTube get a clickable link with utm tags; Instagram gets a short readable address.",
       "base": "https://shortlist.ae",

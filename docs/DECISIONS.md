@@ -1619,3 +1619,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     the ATC checker put it first, then their answers). Unchanged: the published phone +971 50 566 3645 (schema.org, Google
     listing pack, legal pages, reel captions and end slate; shown in the site footer and contact page as "Call"), ads and their
     sign, the Desk (erp/, webhook, erp-deploy.yml, ERP_WHATSAPP_*). Live 20 Dec on the owner's yes.
+    Same day (owner: "change the captions WhatsApp line to 052 845 5919 too"): the Shortlist caption footer reads
+    "📱 WhatsApp: +971 52 845 5919 · Call: +971 50 566 3645" (`channels/shortlist/profile.json` caption.footer); the reel end
+    slate (`look.json` outro contact) is unchanged.
