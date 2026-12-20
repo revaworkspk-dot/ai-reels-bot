@@ -216,7 +216,7 @@ def test_shortlist_profile():
     assert series == {"SETUP IN 60 SECONDS", "DUBAI vs THE WORLD", "MEGA PROJECT WATCH", "TAX TRUTH", "GULF BREAKING", "FOUNDER MISTAKES", "FAMILY & ASSETS", "MONEY, A HISTORY"}
     for f in p["formats"]["formats"].values():
         assert set(f["pillars"]) <= set(p["pillars"])
-    assert 5 <= len(p["voice_test"]["candidates"]) <= 9 and p["voice_id"] == "7fG9SDkQA4X1OmQsITpL"  # owner's own voice
+    assert 5 <= len(p["voice_test"]["candidates"]) <= 9 and p["voice_id"] == "rSAaQhkx92qTjJud85i6" and p["tts_language"] == "ur"  # owner's Urdu voice, Roman Urdu (decision 252)
 
 
 def test_shortlist_pipeline_paths_caption_and_look():
@@ -235,10 +235,11 @@ def test_shortlist_pipeline_paths_caption_and_look():
     assert o["outro"]["bg"] == "gen/beat4.png"  # the reel's last real picture, blurred by the template
     assert o["outro"]["cta"] == "Setting up in the UAE?"  # fixture script has no cta_hook: channel default
     assert abs(o["end"] - o["start"] - 3.8) < 0.01 and out["edl"]["durationSec"] == o["end"] and o["sound"] == "gen/sting.mp3"
-    assert out["tts"]["voice"] == "7fG9SDkQA4X1OmQsITpL"  # owner's own cloned voice
+    assert out["tts"]["voice"] == "rSAaQhkx92qTjJud85i6"  # owner's cloned Urdu voice (decision 252)
     assert all(c["model"] == "claude-opus-5-5" for c in out["claude"])  # Opus 5.5 after the side-by-side (decision 217)
     eff = {"scout": "medium", "writer": "high", "critic": "high", "checker": "medium"}
-    assert all(c.get("effort") in eff.values() for c in out["claude"])
+    # the Urdu-script voice helper (decision 252) runs at the CLI default effort, like Brick & Mortar Global
+    assert all(c.get("effort") in eff.values() for c in out["claude"] if c.get("effort") is not None)
 
 
 def test_shortlist_feed_filters(monkeypatch):

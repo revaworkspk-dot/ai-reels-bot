@@ -34,14 +34,26 @@ UAE, the DIFC will rule stated neutrally); UAE megaprojects and jobs news that m
 - `audience` names Pakistanis ("Pakistani families in Dubai", "Pakistani freelancers", "overseas Pakistani
   investors"); examples and people in the pictures are Pakistani; Pakistani places (Karachi, Lahore, Islamabad)
   appear when the story touches them.
-- Narration stays in clear English (the owner's voice); a well-known Pakistani term is fine when it is the official
-  name (Roshan Digital Account, NICOP, iqama is Saudi - not used for the UAE).
+- Narration is Roman Urdu (see "Language: Roman Urdu"); official names keep their English spelling (Roshan Digital
+  Account, NICOP; iqama is Saudi - never used for the UAE).
 - Pakistan lines (on top of the hard rules below): no Pakistani politics, parties or politicians' quarrels, no army,
   ISPR, courts or judges, no India-Pakistan, Kashmir, Afghanistan or Balochistan, no religious debate, no criticism of
   the Pakistani government or institutions; an official Pakistan-UAE agreement is reported factually. Never explain
   how to get round FBR, State Bank or visa rules, and never mention informal money transfer (hawala/hundi) except as
   "use only official channels".
 - Topics with no Pakistani angle are skipped while this focus is on.
+
+## Language: Roman Urdu (owner, 20 Dec 2026, decision 252)
+Everything the viewer reads or hears in a reel is **Roman Urdu** in the casual, educated Pakistani Urdu-English mix:
+"Dubai mein company kholne ke liye ab sirf passport aur ek photo chahiye." English words people say in English stay
+English (visa, licence, free zone, company, bank account, golden visa, property, tax, will, file, approval,
+overseas). Numbers as digits (2 saal, 10,000 dirham, 2027). Spelling: the common social-media spelling (hai, hain,
+ke, ki, ko, se, mein, nahi, kyun, bohat, zaroor, sirf, abhi). Official names in their English spelling (DIFC, ADGM,
+Dubai Land Department, Roshan Digital Account, FBR). This covers narration, on-screen text, headlines, cover words,
+the SAVE THIS card, `lesson`, `takeaways`, caption, share line and comment prompt. Voice tags stay in English
+(`[confident]`, `[serious]`, `[warm]`). Money is "dirham" in Roman Urdu ("12,500 dirham"). Wherever another
+section of this bible gives an English example, write its Roman Urdu equivalent. Reels run about 40-65 seconds
+(80-150 words at this voice's pace); never drop context to fit.
 
 ## EVERY reel teaches (non-negotiable)
 The viewer must leave knowing something concrete they did not know: a rule, a number, a step, a difference, a mistake

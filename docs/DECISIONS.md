@@ -1563,3 +1563,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     no hawala); two Pakistan scout feeds first, Pakistan keywords and exclusions in `channels/shortlist/scout.json`.
     English narration unchanged. Publish at the India/PK evening slot (8 PM PKT = 7 PM Dubai). Also fixed the bible's
     DIFC will example age to eighteen. Roll back: `git revert` (the site, ads and articles are unchanged).
+252. **Shortlist reels in Roman Urdu with the Brick & Mortar voice** (owner, 20 Dec 2026: "Can we use brick and mortar voice
+    id and change format to roman urdu"): `voice_id` rSAaQhkx92qTjJud85i6 (owner's cloned Urdu voice, shared with Brick &
+    Mortar Global; English voice kept as `voice_id_english`), `tts_language: ur` (Urdu-script voice step, decision 241),
+    `language: ur-Latn`, 80-150 narration words. Bible section "Language: Roman Urdu"; caption CTAs in Roman Urdu, guide
+    link says "(English)". Website articles, the site and Desk posts stay English. Roll back: `git revert`.
