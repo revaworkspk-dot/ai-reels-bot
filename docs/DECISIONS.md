@@ -1606,5 +1606,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     streets) - the place the line is about; (4) maps lose their title strip (plain Arial-like font jammed under the series
     badge); (5) a series that promises a map ("MAP PE DEKHEIN", formats.json needs_map) drops its badge when no map made it;
     (6) storyboard redos: a lone logo only under 3.5 s, never a text graphic next to another; (7) Brick & Mortar writer/critic:
-    no two text graphics back to back, at most two of one layout. Next (not yet built): captions moving up on document shots,
-    a people-specific cut-out model, map labels kept off the edges.
+    no two text graphics back to back, at most two of one layout. Built after the owner's go (same day): captions drop to the
+    bottom band (+200 px) on document / page / screenshot shots, people are cut out with rembg's `u2net_human_seg` and only
+    the largest shape is kept (stray background patches fall away), map place names wrap and fade at the frame edges.

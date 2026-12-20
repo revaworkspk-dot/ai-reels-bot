@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Theme, Word} from '../types';
 import {CAPTION_Y, LOWER_BAND_Y} from '../util';
 import {BODY_FONT} from './Fonts';
@@ -26,8 +26,20 @@ export const chunkWords = (words: Word[], max = 3): Chunk[] => {
   return chunks;
 };
 
-export const Captions: React.FC<{words: Word[]; theme: Theme; hidden: (t: number) => boolean; variant?: 'block' | 'pop' | 'lower'; cuts?: number[]}> =
-  ({words, theme, hidden, variant = 'block', cuts = []}) => {
+type CaptionProps = {words: Word[]; theme: Theme; hidden: (t: number) => boolean; variant?: 'block' | 'pop' | 'lower'; cuts?: number[];
+  shift?: (t: number) => number};
+
+/** shift(t): pixels to move the captions down at time t - on document / page / screenshot shots the strip drops to the
+ *  bottom band so it never sits on the row the voice is reading (20 Dec checker: "caption covers the title deed's
+ *  'Owners and their shares' row", "sits on the certificate's signature"). */
+export const Captions: React.FC<CaptionProps> = (props) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const dy = props.shift ? props.shift(f / fps) : 0;
+  return dy ? <AbsoluteFill style={{transform: `translateY(${dy}px)`}}><CaptionsAt {...props} /></AbsoluteFill> : <CaptionsAt {...props} />;
+};
+
+const CaptionsAt: React.FC<CaptionProps> = ({words, theme, hidden, variant = 'block', cuts = []}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = f / fps;

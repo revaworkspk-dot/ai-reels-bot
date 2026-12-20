@@ -46,7 +46,7 @@ export const styleFor = (b: Brand): StyleSpecification => ({
       filter: ['in', ['get', 'class'], ['literal', b.places ?? ['country', 'city', 'town', 'suburb']]],
       layout: {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': ['Noto Sans Bold'],
         'text-size': ['interpolate', ['linear'], ['zoom'], 3, 22, 10, 30, 14, 34], 'text-transform': 'uppercase',
-        'text-letter-spacing': 0.08},
+        'text-letter-spacing': 0.08, 'text-max-width': 7, 'text-padding': 8},  // long names wrap (20 Dec: labels cut at the edge)
       paint: {'text-color': b.label, 'text-halo-color': b.labelHalo, 'text-halo-width': 2.5}},
   ],
 });

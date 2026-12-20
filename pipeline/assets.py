@@ -238,6 +238,42 @@ def _web_portrait(name: str, role: str, out: Path, line: str = "") -> tuple[byte
     return None, "no clear web photo"
 
 
+def person_photo_cut_model() -> str:
+    return "u2net_human_seg"
+
+
+def person_cut(img: bytes) -> bytes:
+    """A person cut out with rembg's model made for people (20 Dec checker: the general model left "a ragged patch of the
+    old photo background stuck to the top right of his head"), then only the largest connected shape is kept, so loose
+    patches of background, a microphone stand or a neighbour's shoulder fall away. Falls back to the default model."""
+    from rembg import remove
+    from pipeline import real_assets as R
+    try:
+        cut = remove(img, session=R._session(person_photo_cut_model()))
+    except Exception as e:  # noqa: BLE001
+        print(f"  people cut-out model unavailable ({str(e)[:80]}) - default model")
+        cut = remove(img)
+    try:
+        import numpy as np
+        from PIL import Image
+        from scipy import ndimage
+        im = Image.open(io.BytesIO(cut)).convert("RGBA")
+        a = np.array(im)
+        mask = a[..., 3] > 30
+        lab, n = ndimage.label(mask)
+        if n > 1:
+            sizes = ndimage.sum(mask, lab, range(1, n + 1))
+            keep = lab == (int(np.argmax(sizes)) + 1)
+            keep = ndimage.binary_dilation(keep, iterations=2)  # keep the soft edge of hair
+            a[..., 3] = np.where(keep, a[..., 3], 0)
+            buf = io.BytesIO()
+            Image.fromarray(a).save(buf, "PNG")
+            cut = buf.getvalue()
+    except Exception as e:  # noqa: BLE001
+        print(f"  cut-out tidy skipped ({str(e)[:80]})")
+    return cut
+
+
 def person_photo(name: str, out: Path, role: str = "", line: str = "") -> dict | None:
     """A real photo of a real person, cut out: Wikipedia's portrait, then Wikidata's image (both free licences), then
     the open web (news / official pages, never agencies or stock) checked by Claude. The source goes on the shot as a
@@ -273,8 +309,7 @@ def person_photo(name: str, out: Path, role: str = "", line: str = "") -> dict |
         print(f"no real photo of {name} - the shot falls back")
         return None
     try:
-        from rembg import remove  # heavy import, only when needed
-        cut = remove(img)
+        cut = person_cut(img)
         out = out.with_suffix(".png")
         out.write_bytes(cut)
         return {"src": out.name, "source": credit, "credit": credit}

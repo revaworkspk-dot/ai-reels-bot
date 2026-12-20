@@ -137,6 +137,13 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
     <AbsoluteFill style={{background: brand.bg}}>
       <div ref={ref} style={{position: 'absolute', inset: 0, width, height}} />
       <AbsoluteFill style={{background: `radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%)`, pointerEvents: 'none'}} />
+      {/* soft edges (20 Dec checker: "a stray 'B' label is cut off at the left edge"): a place name the map engine puts
+          across the frame edge fades out into the map's own background instead of being sliced in half */}
+      <AbsoluteFill style={{pointerEvents: 'none', background: [
+        `linear-gradient(90deg, ${brand.bg} 0px, ${brand.bg}00 120px)`,
+        `linear-gradient(270deg, ${brand.bg} 0px, ${brand.bg}00 120px)`,
+        `linear-gradient(180deg, ${brand.bg} 0px, ${brand.bg}00 110px)`,
+        `linear-gradient(0deg, ${brand.bg} 0px, ${brand.bg}00 110px)`].join(', ')}} />
       {markers.map((p, i) => {
         const appear = (p.at ?? 0.85) * durationInFrames * 0.78;
         const s = spring({frame: f - appear, fps, config: {damping: 9, stiffness: 220}});

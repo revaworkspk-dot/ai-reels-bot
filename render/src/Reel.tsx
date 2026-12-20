@@ -22,6 +22,9 @@ const SFX_FILE: Record<SfxCue['type'], string> = {
 const SFX_MAX: Record<SfxCue['type'], number> = {whoosh: 0.28, glitch: 0.3, riser: 0.45, hit: 0.7, bass: 0.85, stinger: 0.7};
 const SFX_LEN: Record<SfxCue['type'], number> = {whoosh: 0.9, hit: 1.6, riser: 2.6, bass: 2.6, glitch: 0.7, stinger: 2.5};
 
+// shots that are a paper or a page: the captions move to the bottom band over them (20 Dec checker)
+const PAPER_SHOTS: string[] = ['document', 'screenshot', 'website'];
+
 export const Reel: React.FC<EDL> = (edl) => {
   const f = useCurrentFrame();
   const theme = edl.theme ?? DEFAULT_THEME;
@@ -82,7 +85,9 @@ export const Reel: React.FC<EDL> = (edl) => {
           );
         })}
         {edl.stickers ? <Stickers stickers={edl.stickers} theme={theme} /> : null}
-        <Captions words={edl.words} theme={theme} hidden={hiddenCaptions} variant={edl.captionStyle ?? 'block'} cuts={cuts} />
+        <Captions words={edl.words} theme={theme} hidden={hiddenCaptions} variant={edl.captionStyle ?? 'block'} cuts={cuts}
+          shift={(tt) => (edl.shots.some((s) => PAPER_SHOTS.includes(s.type) && tt >= s.start && tt < s.end)
+            ? ((edl.captionStyle ?? 'block') === 'lower' ? 110 : 200) : 0)} />
       </AbsoluteFill>
       {/* The cover draws its own series badge - don't show a second one on top of it; the end slate has none. */}
       {edl.series && !edl.shots.some((s) => (s.type === 'cover' || s.type === 'outro') && t >= s.start && t < s.end) ? <SeriesBadge text={edl.series} theme={theme}
