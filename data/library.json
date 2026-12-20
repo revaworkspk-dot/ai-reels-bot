@@ -2611,7 +2611,8 @@
    "added": "2026-12-15",
    "run": "49510119934",
    "used_in": [
-    "49510119934"
+    "49510119934",
+    "50610979119"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Sheikh_Zayed_Road_on_28_December_2007.jpg"
@@ -5049,6 +5050,60 @@
    "energy": "curious",
    "genre": "deep house",
    "secs": 39.9
+  },
+  {
+   "id": "b42bbcd9f68e",
+   "kind": "image",
+   "path": "library/shared/image/b42bbcd9f68e.png",
+   "text": "Wide aerial shot of Sheikh Zayed Road in Dubai on a clear weekday morning, the long straight multi-lane highway running from the bottom of the frame towards a long line of tall glass and steel towers, steady traffic flowing in both directions, a metro viaduct running alongside the road. Vertical frame, the road leading the eye up through the centre, the towers filling the upper two thirds, calm pale tarmac and lane markings in the lower third for the headline and captions. Bright early sunlight from the left, a light haze over the far skyline. 35mm lens feel, deep focus, true-to-life restrained colour, crisp editorial finish. | for:  Gulf growth: 4.7 percent. | shows: Aerial Sheikh Zayed Road, metro viaduct, Dubai towers, Burj Khalifa",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50610979119",
+   "used_in": [
+    "50610979119"
+   ]
+  },
+  {
+   "id": "e96d90c7c0fe",
+   "kind": "image",
+   "path": "library/shared/image/e96d90c7c0fe.png",
+   "text": "Medium shot of one young woman in a pale linen blouse and dark trousers sliding open the glass door of a small speciality coffee shop at the start of the working day, one hand on the door handle, the other holding a ring of keys. The shop sits on a shaded pedestrian street in Dubai's Al Seef district, sand-coloured walls and dark wooden shutters around it, an empty pavement in front. Vertical frame, the woman and the door in the upper middle, warm paving stones in the lower third kept calm for captions. Soft early-morning daylight, gentle shadows. 35mm lens, moderate depth of field, true-to-life restrained colour, editorial photo finish; her face turned towards the door, not the camera. | for: Nearly nine in ten work in the private sector. | shows: Woman with keys opening glass door, sand-walled Al Seef lane",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50610979119",
+   "used_in": [
+    "50610979119"
+   ]
+  },
+  {
+   "id": "b401dd488be0",
+   "kind": "image",
+   "path": "library/shared/image/b401dd488be0.png",
+   "text": "Wide shot of a large construction site on the edge of Dubai on a bright weekday morning: the concrete frame of a new mid-rise building rising in the centre, two tall yellow tower cranes lifting steel beams above it, workers in orange vests and white helmets small in the distance on the upper floors, finished glass towers standing pale in the background haze. Vertical frame, the cranes and the rising frame in the upper two thirds, smooth sand-coloured ground of the site in the lower third kept calm for captions. Clear early sunlight from the right, crisp shadows. 35mm lens feel, deep focus, true-to-life restrained colour, documentary editorial finish. | for: So Gulf growth came mainly from outside oil. | shows: Dubai construction site: concrete frame, two yellow cranes, skyline haze",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50610979119",
+   "used_in": [
+    "50610979119"
+   ]
+  },
+  {
+   "id": "4577155edf9c",
+   "kind": "photo",
+   "path": "library/shared/photo/4577155edf9c.jpg",
+   "text": "offshore oil platform Arabian Gulf close-up flare",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50610979119",
+   "used_in": [
+    "50610979119"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/0/01/Solitary_Oil_Rig_In_The_Arabian_Sea.jpg"
   }
  ],
  "banned": [
