@@ -23,7 +23,10 @@ export type CoverProps = {
 export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 'left', person, logo, texture, series, animated, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const a = (d: number) => (animated ? spring({frame: f - d, fps, config: {damping: 11, stiffness: 200}}) : 1);
+  // Frame 0 is the reel's thumbnail on Instagram's grid and in the feed (owner, 20 Dec: "the first frames are the same for
+  // all reels"): words and cut-out were flying in from nothing, so frame 0 showed only the backdrop. They now stand
+  // composed from the first frame and just settle (2% overshoot); the backdrop's slow zoom gives the motion.
+  const a = (d: number) => (animated ? 1 + 0.02 * (1 - spring({frame: f - d, fps, config: {damping: 14, stiffness: 160}})) : 1);
   const words = text.toUpperCase().split(/\s+/).filter(Boolean);
   const pIn = a(0);
   const tIn = a(4);

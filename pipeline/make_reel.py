@@ -786,7 +786,8 @@ def cover_assets(script: dict, used: set | None = None) -> dict | None:
             if past_story(script):  # a story from history never gets a modern skyline behind it (Kublai Khan had DIFC)
                 q = c.get("place") or (script.get("cover") or {}).get("object", "")
             else:
-                q = c.get("place") or (f"{loc.get('city')} skyline daytime" if loc.get("city") else "Dubai skyline daytime")
+                q = c.get("place") or (f"{loc.get('city')} skyline daytime" if loc.get("city")
+                                       else PROFILE["look"].get("cover_photo_default", "Dubai skyline daytime"))
             r = R.real_photo(q, "", GEN / "cover_photo", cut=False, used=used) if q else None  # not a photo this reel also shows (decision 183)
             r = r if r and r.get("src") else None
             if r:  # cover B gets its own photo of the same place (owner, 20 Dec: "covers A and B have no difference")

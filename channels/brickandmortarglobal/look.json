@@ -1,6 +1,7 @@
 {
   "notes": "Brick red on concrete charcoal, white type. Fonts: bundled Montserrat until a brand font is chosen.",
   "theme": {
+    "coverPhoto": {"grayscale": 0.15, "brightness": 0.78, "tintOpacity": 0.28, "vignette": 0.6},
     "primary": "#E2552F",
     "secondary": "#FFFFFF",
     "accent": "#E2552F",
@@ -32,6 +33,8 @@
     "blueprint": "architect's site plan and drawings"
   },
   "default_texture": "skyline",
+  "cover_style": "photo",
+  "cover_photo_default": "Islamabad skyline Margalla Hills daytime",
   "hook_seconds": 2.6,
   "follow_line": "Follow @brickandmortarglobal"
 }
