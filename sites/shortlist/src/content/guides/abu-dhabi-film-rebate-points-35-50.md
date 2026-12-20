@@ -10,6 +10,8 @@ takeaways:
   - "Payment follows within 30 business days of the final certificate."
 updated: 2026-12-20
 published: 2026-12-20
+reviewed_by: sara
+reviewed: 2026-12-20
 reel: "T-390"
 image:
   src: "/guides/abu-dhabi-film-rebate-points-35-50/film-crew-shooting-abu-dhabi-fort.webp"
