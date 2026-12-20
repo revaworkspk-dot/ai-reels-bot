@@ -4084,6 +4084,22 @@
    "used_in": [
     "50586305745"
    ]
+  },
+  {
+   "id": "7f90d173b544",
+   "kind": "music",
+   "path": "library/shared/music/7f90d173b544.mp3",
+   "text": "tense cinematic tension | ADGM bars an unlicensed Al Reem firm",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50589018868",
+   "used_in": [
+    "50589018868"
+   ],
+   "energy": "tense",
+   "genre": "cinematic tension",
+   "secs": 38.7
   }
  ],
  "banned": [
