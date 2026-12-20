@@ -9,7 +9,7 @@ settled. Nothing is spent until you publish it in Ads Manager.
 |---|---|---|
 | Who it fits | Non-Muslim property owners (the ad says so itself) | Every owner, Muslim or not, with property or a business to keep together |
 | Daily budget | AED 30 | AED 20 |
-| Opens | WhatsApp chat with +971 50 566 3645 | WhatsApp chat with +971 50 566 3645 |
+| Opens | WhatsApp chat with +971 52 845 5919 | WhatsApp chat with +971 52 845 5919 |
 | Picture | Dubai Marina towers, headline on the photo | DIFC Gate building, headline on the photo |
 | Landing page (if a link is used) | https://shortlist.ae/guides/difc-wills-steps-documents/ | https://shortlist.ae/structuring/difc-adgm/ |
 
@@ -33,7 +33,7 @@ AED 50 a day (about AED 1,500 a month).
 2. Ad set A `Wills - own list`: daily AED 30, audience = the customer list, performance goal *Maximise conversations*.
 3. Ad set B `Foundations - own list`: daily AED 20, same audience and goal.
 4. Each ad set: the picture below + the three text versions (Meta's "multiple text options" tests them for you).
-5. Identity: Facebook Page *Shortlist Consultancy* + Instagram *shortlist.consultancy*. WhatsApp number +971 50 566 3645.
+5. Identity: Facebook Page *Shortlist Consultancy* + Instagram *shortlist.consultancy*. WhatsApp number +971 52 845 5919 (decision 258: a normal WhatsApp chat, no Desk bot). The ad opens the WhatsApp number linked to the Facebook Page, so link 052 845 5919 (WhatsApp Business app) to the Page first: Meta Business Suite → Settings → Accounts → WhatsApp accounts, https://business.facebook.com/latest/settings.
 6. If Meta asks for a special ad category, choose *none* (wills and company structures are not credit, housing,
    employment or politics). If it later flags *financial products and services*, accept it: it only limits targeting.
 

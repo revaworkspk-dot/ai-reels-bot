@@ -149,7 +149,7 @@ a{color:inherit}
       <h1>Your bank has the LC. We find the partner who’ll accept it.</h1>
       <p>We introduce importers in Kenya, Uganda, Nigeria and Ethiopia to trade finance partners that accept letters of credit running 180 days to 2 years, so your supplier is paid when the goods ship.</p>
       <div class="hero-cta">
-        <a class="btn btn-gold" href="https://wa.me/971505663645" rel="noopener">Message us on WhatsApp</a>
+        <a class="btn btn-gold" href="https://wa.me/971528455919?text=Hey%20Shortlist%2C%20I%20am%20looking%20to%20use%20your%20Dubai%20expertise%2C%20please%20connect%20me%20to%20an%20advisor%20immediately" rel="noopener">Message us on WhatsApp</a>
         <a class="btn btn-line" href="#check">Check your deal</a>
         <button class="btn btn-line" type="button" id="watch"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Watch how it works</button>
       </div>
@@ -301,7 +301,7 @@ a{color:inherit}
           <div class="tl-ends"><div><b>Shipment</b>Supplier is paid</div><div><b id="tl-end">Month 12</b>You settle with your bank</div></div>
         </div>
         <div class="acts">
-          <a class="btn btn-ink" id="v-wa" href="https://wa.me/971505663645" rel="noopener">Send this on WhatsApp</a>
+          <a class="btn btn-ink" id="v-wa" href="https://wa.me/971528455919?text=Hey%20Shortlist%2C%20I%20am%20looking%20to%20use%20your%20Dubai%20expertise%2C%20please%20connect%20me%20to%20an%20advisor%20immediately" rel="noopener">Send this on WhatsApp</a>
           <button class="btn btn-line" id="v-copy" type="button">Copy the message</button>
         </div>
         <p class="fine">This is a quick guide, not an offer. Any terms come from the partner after it reviews your deal.</p>
@@ -416,7 +416,7 @@ a{color:inherit}
     <h2>Tell us about your shipment</h2>
     <p class="lede">A few lines is enough to start: the goods, the amount, the tenor and your bank. We acknowledge within 2 business days.</p>
     <div class="ways">
-      <a class="way" href="https://wa.me/971505663645" rel="noopener"><span>WhatsApp</span><b>+971 50 566 3645</b></a>
+      <a class="way" href="https://wa.me/971528455919?text=Hey%20Shortlist%2C%20I%20am%20looking%20to%20use%20your%20Dubai%20expertise%2C%20please%20connect%20me%20to%20an%20advisor%20immediately" rel="noopener"><span>WhatsApp</span><b>+971 52 845 5919</b></a>
       <a class="way" href="tel:+971505663645"><span>Call</span><b>+971 50 566 3645</b></a>
       <a class="way" href="mailto:enquiries@shortlist.ae"><span>Email</span><b>enquiries@shortlist.ae</b></a>
     </div>
@@ -643,8 +643,8 @@ function check(){
   var v=judge(a);$("v-pill").dataset.s=v[0];$("v-pill").textContent=LAB[v[0]];$("v-head").textContent=v[1];$("v-text").textContent=v[2];
   $("tl-fill").style.width=(a.tenor/30*100)+"%";$("tl-end").textContent="Month "+a.tenor;
   var g=$("c-goods"),b=$("c-bank"),c=$("c-country");
-  msg="Hello Africa Trade Connect. I’d like to ask about an introduction.\nCountry: "+(a.country==="other"?"(please ask me)":c.value)+"\nGoods: "+g.options[g.selectedIndex].text+"\nDeal size: about "+usd(a.size)+"\nLC tenor: "+a.tenor+" months\nBank: "+b.options[b.selectedIndex].text;
-  $("v-wa").href="https://wa.me/971505663645?text="+encodeURIComponent(msg);
+  msg="Hey Shortlist, I am looking to use your Dubai expertise, please connect me to an advisor immediately.\nI’d like to ask about an Africa Trade Connect introduction.\nCountry: "+(a.country==="other"?"(please ask me)":c.value)+"\nGoods: "+g.options[g.selectedIndex].text+"\nDeal size: about "+usd(a.size)+"\nLC tenor: "+a.tenor+" months\nBank: "+b.options[b.selectedIndex].text;
+  $("v-wa").href="https://wa.me/971528455919?text="+encodeURIComponent(msg);
 }
 ["c-country","c-goods","c-size","c-tenor","c-bank"].forEach(function(id){$(id).addEventListener("input",check);});
 $("c-country").addEventListener("change",function(){choose(this.value.toLowerCase(),true);});

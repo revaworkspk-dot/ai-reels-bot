@@ -10,13 +10,13 @@ import { SITE, enquiry } from "../../site.js";
     <p class="lede">Send a one-minute enquiry and an adviser replies the same working day. If you prefer, message us on WhatsApp or write by email.</p>
     <div class="actions">
       <a class="btn" href={enquiry("/contact/")}>Send an enquiry</a>
-      <a class="btn ghost" href={SITE.whatsapp}>WhatsApp {SITE.phone}</a>
+      <a class="btn ghost" href={SITE.whatsapp}>WhatsApp {SITE.waPhone}</a>
     </div>
   </div></section>
   <section class="rule"><div class="wrap">
     <div class="cards" style="margin-top:0">
       <div class="card"><span class="tag">Enquiry form</span><h3>One minute, recorded properly</h3><p>Your enquiry reaches the right adviser with the details already in front of them.</p><a class="go" href={enquiry("/contact/")}>Open the form →</a></div>
-      <div class="card"><span class="tag">WhatsApp or call</span><h3>{SITE.phone}</h3><p>The fastest way to reach us during UAE working hours.</p><a class="go" href={SITE.whatsapp}>Open WhatsApp →</a></div>
+      <div class="card"><span class="tag">WhatsApp</span><h3>{SITE.waPhone}</h3><p>The fastest way to reach us during UAE working hours. To call: <a href={`tel:${SITE.phone.replace(/\s/g, "")}`}>{SITE.phone}</a>.</p><a class="go" href={SITE.whatsapp}>Open WhatsApp →</a></div>
       <div class="card"><span class="tag">Email</span><h3 style="font-size:1.3rem">enquiries@shortlist.ae</h3><p>For longer messages. Please do not attach identity or financial documents.</p><a class="go" href="mailto:enquiries@shortlist.ae">Write to us →</a></div>
       <div class="card"><span class="tag">Office</span><h3 style="font-size:1.3rem">{SITE.address.short}</h3><p>{SITE.address.street}, Dubai, United Arab Emirates. Meetings by appointment.</p></div>
     </div>

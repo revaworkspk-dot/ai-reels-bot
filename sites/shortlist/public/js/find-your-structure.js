@@ -129,9 +129,9 @@ function results(){
  if(picks.length>=2){C.innerHTML='<div class="combo"><p class="eyebrow" style="color:#D9BE8C">Suggested combination</p><h2 class="serif" style="margin:0;font-size:32px">How these could work together</h2><p>Many clients use an operating company to trade, a holding layer to own it, and a will or foundation to decide what happens next.</p><div class="chips"></div></div>';
   const ch=C.querySelector(".chips");picks.forEach(x=>{const c=document.createElement("span");c.className="chip";c.textContent=S[x.k].n;ch.appendChild(c)})}
  const lab=(q,v)=>{if(v==="other")return "Other: "+(T[q]||"");const qq=Q.find(z=>z.id===q);return Object.fromEntries(qq.o)[v]};
- let msg="Hi Shortlist, I used the structure selector on your website.\n\nSuggested options: "+(top.map(x=>S[x.k].n).join("; ")||"none clear")+"\n\nMy answers:\n";
+ let msg="Hey Shortlist, I am looking to use your Dubai expertise, please connect me to an advisor immediately.\n\nI used the structure selector on your website.\n\nSuggested options: "+(top.map(x=>S[x.k].n).join("; ")||"none clear")+"\n\nMy answers:\n";
  visible().forEach(q=>{if(A[q.id])msg+="- "+q.t+" "+lab(q.id,A[q.id])+"\n"});
  msg+="\nI'd like to discuss my options.";
- $("wa").href="https://wa.me/971505663645?text="+encodeURIComponent(msg);
+ $("wa").href="https://wa.me/971528455919?text="+encodeURIComponent(msg);
  $("quiz").hidden=true;$("results").hidden=false;scrollTo(0,0);
 }

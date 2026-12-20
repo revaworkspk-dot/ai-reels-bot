@@ -85,7 +85,7 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
       <div class="wrap">
         <a href={SITE.atc}>Africa Trade Connect <span aria-hidden="true">↗</span><small>our desk for African importers</small></a>
         <span class="tb-right">
-          <a href={SITE.whatsapp}>WhatsApp<span class="tb-num"> {SITE.phone}</span></a>
+          <a href={SITE.whatsapp}>WhatsApp<span class="tb-num"> {SITE.waPhone}</span></a>
           {SITE.deskLive && <a href={SITE.desk}>Team sign-in</a>}
         </span>
       </div>
@@ -123,7 +123,8 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
           <div class="foot-contact">
             <h4>Talk to us</h4>
             <ul>
-              <li><a href={SITE.whatsapp}>{SITE.phone}<small>WhatsApp or call</small></a></li>
+              <li><a href={SITE.whatsapp}>{SITE.waPhone}<small>WhatsApp</small></a></li>
+              <li><a href={`tel:${SITE.phone.replace(/\s/g, "")}`}>{SITE.phone}<small>Call</small></a></li>
               <li><a href="mailto:enquiries@shortlist.ae">enquiries@shortlist.ae<small>Email</small></a></li>
               {SITE.social.length > 0 && (
                 <li class="foot-social">{SITE.social.map((u) => { const n = socialName(u); return (
@@ -154,7 +155,7 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
         <p class="wa-t">Message an adviser. We reply the same working day.</p>
         <a class="btn wa-go" href={SITE.whatsapp} data-wa-link>Start a chat</a>
       </div>
-      <a class="wa-btn" href={SITE.whatsapp} data-wa-link aria-label={`WhatsApp ${SITE.phone}`}>
+      <a class="wa-btn" href={SITE.whatsapp} data-wa-link aria-label={`WhatsApp ${SITE.waPhone}`}>
         <picture><source srcset="/brand/whatsapp.webp" type="image/webp" /><img src="/brand/whatsapp.png" alt="" width="60" height="60" /></picture>
       </a>
     </div>
@@ -170,9 +171,7 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
         // home: the see-through header turns solid white once the film has scrolled away
         const head = document.querySelector(".site-head"), frame = document.querySelector(".film-frame");
         if (head && frame) { const set = () => head.classList.toggle("solid", frame.getBoundingClientRect().bottom < head.offsetHeight + 8); set(); addEventListener("scroll", set, { passive: true }); }
-        // WhatsApp: the link carries a hello that names the page; a small card pops out once per visit
-        const waText = encodeURIComponent(`Hello Shortlist, I am on your website (${location.pathname}) and would like to ask about `);
-        document.querySelectorAll("[data-wa-link]").forEach((a) => a.href = a.href.split("?")[0] + "?text=" + waText);
+        // WhatsApp: the link carries the owner's pre-filled message (SITE.whatsapp); a small card pops out once per visit
         const card = document.getElementById("wa-card");
         const seen = () => { try { return sessionStorage.getItem("wa-seen"); } catch { return 1; } };
         const mark = () => { try { sessionStorage.setItem("wa-seen", "1"); } catch {} };
