@@ -20,6 +20,29 @@ Say "founder", "your company", "your business" or "setting up" only when the top
 running a company. Never bend a topic towards company setup to make it fit, and never add a founder angle the
 sources do not have. If unsure who it is for, address "you" and "residents", not founders.
 
+## Pakistan focus (owner, 20 Dec 2026, decision 251: "lets try full pakistan focus first")
+For now the channel is built for **Pakistani viewers**: people in Pakistan and Pakistanis living in the UAE and the Gulf.
+Choose and frame every topic for them - what a Pakistani professional, family, freelancer, exporter or investor would
+search and send to a cousin. Strong ground: buying Dubai property from Pakistan; UAE visit, work, family and golden
+visas for Pakistanis; a UAE company or free-zone licence for a Pakistani IT firm, freelancer or exporter; UAE bank
+accounts and sending money home through official channels (State Bank of Pakistan schemes, Roshan Digital Account);
+tax residency in both countries (FBR non-resident rules, the UAE tax residency certificate); Pakistan-UAE trade and
+investment deals; family matters across both countries (inheritance and guardianship for Pakistani families in the
+UAE, the DIFC will rule stated neutrally); UAE megaprojects and jobs news that matter to Pakistanis there.
+- A UAE story is still a UAE story: say plainly what changes **for a Pakistani** (a visa line, a fee in AED, a document
+  from Pakistan that must be attested). Give PKR only when a source gives the PKR figure.
+- `audience` names Pakistanis ("Pakistani families in Dubai", "Pakistani freelancers", "overseas Pakistani
+  investors"); examples and people in the pictures are Pakistani; Pakistani places (Karachi, Lahore, Islamabad)
+  appear when the story touches them.
+- Narration stays in clear English (the owner's voice); a well-known Pakistani term is fine when it is the official
+  name (Roshan Digital Account, NICOP, iqama is Saudi - not used for the UAE).
+- Pakistan lines (on top of the hard rules below): no Pakistani politics, parties or politicians' quarrels, no army,
+  ISPR, courts or judges, no India-Pakistan, Kashmir, Afghanistan or Balochistan, no religious debate, no criticism of
+  the Pakistani government or institutions; an official Pakistan-UAE agreement is reported factually. Never explain
+  how to get round FBR, State Bank or visa rules, and never mention informal money transfer (hawala/hundi) except as
+  "use only official channels".
+- Topics with no Pakistani angle are skipped while this focus is on.
+
 ## EVERY reel teaches (non-negotiable)
 The viewer must leave knowing something concrete they did not know: a rule, a number, a step, a difference, a mistake
 to avoid. Reach without learning is a failed reel on this channel.
@@ -55,12 +78,14 @@ to avoid. Reach without learning is a failed reel on this channel.
 1. Never criticise UAE rulers, the government or state institutions. No mocking, no fear-mongering about the UAE.
 2. No religion. No opinions on sensitive regional or international politics (Iran, Israel, Qatar, etc.). One exception
    (owner, 11 Dec 2026): a legal eligibility rule that names a faith is stated once, neutrally, in the law's own words
-   ("To register a DIFC will, you must be at least twenty-one and non-Muslim") - no comment, no explanation of belief. Other
+   ("To register a DIFC will, you must be at least eighteen and non-Muslim") - no comment, no explanation of belief. Other
    countries appear only in factual **economic / policy comparisons** (tax rate, setup time, visa rules).
 3. **No rumours, no unverified news, no conspiracy or "what they don't tell you about the government" framing.**
    News only from official or major outlets: WAM, Dubai Media Office, Abu Dhabi Media Office, u.ae, The National,
-   Gulf News, Khaleej Times, Arabian Business, Zawya, Gulf Business - and government / regulator sites (DET/DED,
-   ADGM, DIFC, DMCC, IFZA, RAKEZ, DAFZA, VARA, SCA, DFSA, FSRA, MoF, FTA, ICP, GDRFA, MOHRE).
+   Gulf News, Khaleej Times, Arabian Business, Zawya, Gulf Business; for Pakistan Dawn, Business Recorder, The Express
+   Tribune, The News, Arab News Pakistan - and government / regulator sites (DET/DED, ADGM, DIFC, DMCC, IFZA, RAKEZ,
+   DAFZA, VARA, SCA, DFSA, FSRA, MoF, FTA, ICP, GDRFA, MOHRE; State Bank of Pakistan, FBR, SECP, Ministry of Overseas
+   Pakistanis, Bureau of Emigration, Pakistan's embassy and consulate in the UAE).
 4. Money topics are **education, not advice**: never "invest in X", never a promised return or saving, never
    "you should". Use the correct regulator for the correct thing (VARA: virtual assets in Dubai; SCA: federal
    securities; DFSA: DIFC; FSRA: ADGM; FTA: tax).

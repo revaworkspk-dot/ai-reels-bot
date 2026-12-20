@@ -1555,3 +1555,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Lakes Towers (JLT), Dubai replaces Innovation One, DIFC (decision 220) on the footer, contact page, structured data,
     listing pack and Google Business Profile. Legal name stays Shortlist Consultancy FZE; UAQ licence address stays hidden;
     no claim of DMCC or DIFC registration. Maps verification needs a Shortlist sign at office 304-17.
+251. **Shortlist: full Pakistan focus, for traction** (owner, 20 Dec 2026, quiz: "Lets try full pakistan focus first lets get
+    some traction from pakistan"): reels are chosen and framed for Pakistanis in Pakistan and in the UAE (property from
+    Pakistan, UAE visas, UAE companies for Pakistani freelancers / IT firms / exporters, official remittance channels,
+    tax residency in both countries, Pakistan-UAE deals, family matters). Bible section "Pakistan focus" with Pakistan
+    lines (no Pakistani politics, army, courts, India-Pakistan, Kashmir, Afghanistan, religion debate; no rule dodging,
+    no hawala); two Pakistan scout feeds first, Pakistan keywords and exclusions in `channels/shortlist/scout.json`.
+    English narration unchanged. Publish at the India/PK evening slot (8 PM PKT = 7 PM Dubai). Also fixed the bible's
+    DIFC will example age to eighteen. Roll back: `git revert` (the site, ads and articles are unchanged).
