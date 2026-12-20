@@ -5033,6 +5033,22 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/0/03/Atlantis_The_Palm_Under_Construction_on_1_May_2007.jpg"
+  },
+  {
+   "id": "a599bf754567",
+   "kind": "music",
+   "path": "library/shared/music/a599bf754567.mp3",
+   "text": "curious deep house | Gulf economy grew 4.7% in 2025, led by non-oil",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50610870806",
+   "used_in": [
+    "50610870806"
+   ],
+   "energy": "curious",
+   "genre": "deep house",
+   "secs": 39.9
   }
  ],
  "banned": [
