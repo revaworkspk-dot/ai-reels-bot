@@ -3227,7 +3227,8 @@
    "run": "50446826014",
    "used_in": [
     "50446826014",
-    "50604687638"
+    "50604687638",
+    "50631312990"
    ]
   },
   {
@@ -3258,7 +3259,8 @@
    "added": "2026-12-19",
    "run": "50446826014",
    "used_in": [
-    "50446826014"
+    "50446826014",
+    "50631312990"
    ],
    "source": "cda.gov.pk",
    "img": "https://www.cda.gov.pk/Assets/new_cda_assets/cda_historical_pic.png"
@@ -5382,6 +5384,77 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/1/17/Aerial_View_of_Islamabad_from_Daman-e-Koh_Park.jpg"
+  },
+  {
+   "id": "436063e37826",
+   "kind": "image",
+   "path": "library/shared/image/436063e37826.png",
+   "text": "Realistic editorial photograph of January 2026 mein federal minister Mustafa Kamal ne Karachi ko federal territory banane ki demand ki., exactly as this real place or thing looks today, shown literally for the narrated line \"January 2026 mein federal minister Mustafa Kamal ne Karachi ko federal territory banane ki demand ki.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: January 2026 mein federal minister Mustafa Kamal ne Karachi ko federal",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50631312990",
+   "used_in": [
+    "50631312990"
+   ]
+  },
+  {
+   "id": "c563ff56f44c",
+   "kind": "photo",
+   "path": "library/shared/photo/c563ff56f44c.jpg",
+   "text": "Karachi 1950s federal capital historic photo",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50631312990",
+   "used_in": [
+    "50631312990"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Karachi_city_street_view_in_1890.jpg"
+  },
+  {
+   "id": "b1921150610e",
+   "kind": "photo",
+   "path": "library/shared/photo/b1921150610e.jpg",
+   "text": "Karachi Port container terminal cranes",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50631312990",
+   "used_in": [
+    "50631312990"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/5/58/Kalmar_Container_Gantry_Crane.jpg"
+  },
+  {
+   "id": "f6f5d0619a99",
+   "kind": "image",
+   "path": "library/shared/image/f6f5d0619a99.png",
+   "text": "Realistic editorial photograph of Parliament House Islamabad building, exactly as this real place or thing looks today, shown literally for the narrated line \"Yeh baat yaad rakhein: agla sign parliament mein amendment ka draft hai.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: Yeh baat yaad rakhein: agla sign parliament mein amendment ka draft hai. | shows: Shows Supreme Court of Pakistan-style domed building, not Parliament House",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50631312990",
+   "used_in": [
+    "50631312990"
+   ]
+  },
+  {
+   "id": "e4565cf483e5",
+   "kind": "photo",
+   "path": "library/shared/photo/e4565cf483e5.jpg",
+   "text": "Mustafa Kamal MQM-P federal minister press conference Karachi",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50631312990",
+   "used_in": [
+    "50631312990"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Mustafa_Kamal_Karachi.jpg"
   }
  ],
  "banned": [
