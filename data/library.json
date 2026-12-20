@@ -4563,6 +4563,22 @@
    "energy": "curious",
    "genre": "deep house",
    "secs": 36.1
+  },
+  {
+   "id": "3d82788c30dc",
+   "kind": "music",
+   "path": "library/shared/music/3d82788c30dc.mp3",
+   "text": "curious lo-fi electronic | Dubai freehold: 2002 elaan, 2006 qanoon",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50606335680",
+   "used_in": [
+    "50606335680"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 71.3
   }
  ],
  "banned": [
