@@ -39,7 +39,7 @@ AED 50 a day (about AED 1,500 a month).
 
 ## Ad A: DIFC wills
 
-**Picture:** `jan-wills` sheet (6 versions, posted in `#shortlist` by the ad maker on 20 Dec; run 50615065905). Best: 3 or 5 (Dubai Marina towers); not 1 (same DIFC Gate photo as Ad B) or 4 (hazy). Files: https://media.reva-works.com/reels/shortlist/ads/jan-wills/50615065905/jan-wills-3.jpg and `-5.jpg`.
+**Picture:** number 3, chosen by the owner on 20 Dec (Dubai Marina towers): https://media.reva-works.com/reels/shortlist/ads/jan-wills/50615065905/jan-wills-3.jpg (sheet of all six in `#shortlist`, run 50615065905).
 Headline on the picture: *Own property in Dubai? Register your DIFC will.*
 
 **Primary text, version 1 (property)**
@@ -120,5 +120,5 @@ families alike, and the Sharia side, where relevant, is handled with qualified c
 - [ ] Media Council: confirm whether Shortlist needs an advertiser permit for paid social ads (the open legal check).
 - [ ] 3-5 posts or reels on the Facebook Page and Instagram, so the profile looks active when people click.
 - [ ] The list CSV ready, opted-out people removed.
-- [ ] Choose the picture you like from the ad maker's sheet in `#shortlist`.
+- [x] Pictures chosen: wills number 3, foundations the DIFC Gate photo.
 - [ ] WhatsApp quick replies saved; someone ready to answer the same working day.
