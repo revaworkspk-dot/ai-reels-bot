@@ -6430,6 +6430,19 @@
    "used_in": [
     "50660020067"
    ]
+  },
+  {
+   "id": "a128db60732c",
+   "kind": "image",
+   "path": "library/shared/image/a128db60732c.png",
+   "text": "Realistic editorial photo, vertical 9:16, seen from inside a passenger jet on final approach, late afternoon golden light. The upper two-thirds of the frame is one large oval aircraft cabin window, about 25 by 35 cm, with a rounded off-white plastic surround and a half-raised grey window blind at the top edge. Through the window, from about 600 metres up, lies the green-brown plain west of Islamabad, Pakistan: a straight, wide divided expressway runs diagonally from lower left to upper right, and along both sides spread freshly laid-out housing and commercial plots - neat grids of new beige concrete villas, bare levelled plots in a reddish soil, a few half-built mid-rise blocks with tower cranes, and long rows of young trees. The Margalla Hills sit hazy blue on the far horizon under a pale sky, and the tip of the aircraft's white wing with its grey winglet cuts in from the right. The low",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50660042034",
+   "used_in": [
+    "50660042034"
+   ]
   }
  ],
  "banned": [
