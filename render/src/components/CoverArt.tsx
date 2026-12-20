@@ -71,7 +71,9 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
             below - a different composition from A (card at the bottom), not the same picture twice */}
         <div style={{position: 'absolute', left: 70, right: 70, ...(left ? {bottom: 230} : {top: theme.tab ? 250 : 200}), background: paper(theme), padding: '54px 58px 50px',
           boxShadow: softShadow, transform: `translateY(${(1 - tIn) * 140}px)`, opacity: tIn, ...(theme.hotText ? {borderTop: `8px solid ${theme.accent}`} : {})}}>
-          {logo ? <Img src={asset(logo)} style={{height: 90, maxWidth: 360, objectFit: 'contain', marginBottom: 26}} /> : null}
+          {/* 20 Dec: a wide logo (Dubai Chamber: emblem + small lettering) was squeezed into 360x90 and unreadable on a phone -
+              the checker flagged it. It may now use the card's full width and up to 150 px of height. */}
+          {logo ? <Img src={asset(logo)} style={{display: 'block', height: 150, maxWidth: '100%', objectFit: 'contain', objectPosition: 'left center', marginBottom: 28}} /> : null}
           {series && theme.tab ? (
             // house brand: the series is a red kicker inside the card, never a badge under the tab (decision 163)
             <div style={{fontFamily: BODY_FONT, fontWeight: 700, fontSize: 34, letterSpacing: 1, color: theme.accent, marginBottom: 22}}>{series.charAt(0).toUpperCase() + series.slice(1).toLowerCase()}</div>

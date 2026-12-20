@@ -572,6 +572,12 @@ def clean_logo(p: Path) -> Path | None:
         if not 0.02 <= f <= 0.8:
             print(f"logo {p.name}: would render as a blank box (fill {f:.2f}) - skipped")
             return None
+        # trim empty margins (20 Dec: a Dubai Chamber logo with wide transparent padding rendered tiny on the cover)
+        ys, xs = np.where(a[..., 3] > 16)
+        pad = 4
+        y0, y1, x0, x1 = max(0, ys.min() - pad), min(a.shape[0], ys.max() + pad + 1), max(0, xs.min() - pad), min(a.shape[1], xs.max() + pad + 1)
+        if (y1 - y0) * (x1 - x0) < 0.9 * a.shape[0] * a.shape[1]:
+            a, changed = a[y0:y1, x0:x1], True
         if not changed:
             return p
         out = p.with_name(p.stem + "_clean.png")
