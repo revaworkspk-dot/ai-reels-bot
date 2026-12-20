@@ -10,6 +10,8 @@ takeaways:
   - "Firms with 20-49 staff in the 14 listed sectors must keep the number of UAE nationals they employ through 2026."
 updated: 2026-12-20
 published: 2026-12-20
+reviewed_by: sara
+reviewed: 2026-12-20
 reel: "T-378"
 image:
   src: "/guides/uae-emiratisation-deadline-31-december-2026/emirati-engineer-construction-site-dubai.webp"
