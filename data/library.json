@@ -1335,7 +1335,8 @@
     "50586305745",
     "50589246645",
     "50598634821",
-    "50606047750"
+    "50606047750",
+    "50608105475"
    ],
    "source": "",
    "rights": "own",
@@ -4963,6 +4964,60 @@
    "used_in": [
     "50606641779"
    ]
+  },
+  {
+   "id": "fbc312315613",
+   "kind": "image",
+   "path": "library/shared/image/fbc312315613.png",
+   "text": "Close detail shot of a professional cinema camera on a tripod standing on the paved promenade of the Abu Dhabi Corniche in early morning. The camera body is matte black with a long lens pointing out over the calm turquoise water. A camera operator's hand rests on the pan handle. The tall towers along the Corniche are a soft pale blur behind, the sea flat and bright. Vertical frame, the camera in the upper middle, empty pale paving in the lower third for captions. Soft low sunlight from the left, warm and clean. 85mm lens feel with shallow depth of field, true-to-life restrained colour, fine metal and texture detail. | for:  Abu Dhabi's film rebate: thirty-five percent. | shows: Cinema camera on Miller tripod, Corniche waterfront, Abu Dhabi skyline",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50608105475",
+   "used_in": [
+    "50608105475"
+   ]
+  },
+  {
+   "id": "d987777d26c1",
+   "kind": "image",
+   "path": "library/shared/image/d987777d26c1.png",
+   "text": "Medium shot of a small feature-film unit at work in the sunlit courtyard of Al Jahili Fort in Al Ain, in the emirate of Abu Dhabi: smooth sand-coloured mud-brick walls with rounded crenellated towers, a cinema camera on a short dolly track in the foreground, a camera operator seen from behind in a light grey shirt and cap, and one actor in a plain white linen shirt standing in a shaded doorway across the courtyard. Vertical frame, the operator and camera in the lower middle, the fort tower rising in the upper two thirds, calm pale sand ground in the lower third for captions. Clear late-morning daylight with soft shadows along the walls. 35mm lens feel, moderate depth of field, true-to-life warm earth tones, restrained colour. | for: So a thirty-day feature shoot showing Abu Dhabi scores fifty points. | shows: Film crew with camera dolly in mud-brick fort courtyard, actor",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50608105475",
+   "used_in": [
+    "50608105475"
+   ]
+  },
+  {
+   "id": "5e6ea6a49d8c",
+   "kind": "image",
+   "path": "library/shared/image/5e6ea6a49d8c.png",
+   "text": "Close detail shot of a producer's hand sliding a thin coloured strip into a wooden production stripboard on a desk inside a location office in Abu Dhabi. The board is a long tray of narrow blank card strips in pale blue, yellow and white, with no writing visible, and a closed laptop and a pencil lie beside it. A window on the left lets in soft morning light, the city a pale blur beyond. Vertical frame, the hand and board in the upper middle, empty desk surface in the lower third for captions. 85mm lens feel, shallow depth of field, true-to-life restrained colour, fine wood and card texture. | for:  From our desk: count the points at budget stage. | shows: Hand placing blue strip in wooden tray, laptop, pencil, window",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50608105475",
+   "used_in": [
+    "50608105475"
+   ]
+  },
+  {
+   "id": "a270d2b31faa",
+   "kind": "photo",
+   "path": "library/shared/photo/a270d2b31faa.jpg",
+   "text": "Liwa Oasis sand dunes Abu Dhabi",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50608105475",
+   "used_in": [
+    "50608105475"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Liwa_Desert_Dune.jpg"
   }
  ],
  "banned": [
