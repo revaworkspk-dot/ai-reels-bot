@@ -8,7 +8,7 @@ Check:
    or change the shot to `image`.
 3. Rules: {{critic_rules}}
 4. Retention: the first beat is at most 6 spoken words and says plainly what the reel is about (no teasing, no
-   question bait, nothing bigger than the story) and the cover `text` names the same topic; no sentence over 14 words; 80–100 spoken words (hard max 105)
+   question bait, nothing bigger than the story) and the cover `text` names the same topic; no sentence over 14 words; {{critic_length}}
    (excluding tags); a twist exists; last line loops to the opening. Tighten anything that drags. Every sentence must be complete on its own: a
    condition, number or step says what it is for ("To register a will, you must be at least twenty-one", not "You must be
    at least twenty-one.") - fix any line that leaves the listener asking "for what?".
@@ -56,7 +56,7 @@ Check:
    concrete, rewrite.
 12. Cover hero: `cover.object` names the physical thing the story is about; `cover.person` only for a globally
    recognisable figure who IS the story (remove local officials/lesser-known people from the cover).
-13. Structure: beats join to the narration exactly; 7–11 beats; max 1 `ai_video`, only as beat 1.
+13. Structure: beats join to the narration exactly; {{critic_beats}}; max 1 `ai_video`, only as beat 1.
 14. Human voice: read the narration aloud in your head. Rewrite any line that speaks the structure as labels or uses
    a stock AI phrase - none of these: {{banned_phrases}}. Say it the way a person would tell a friend; keep the
    facts and word count.

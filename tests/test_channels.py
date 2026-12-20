@@ -229,7 +229,7 @@ def test_shortlist_pipeline_paths_caption_and_look():
     assert out["edl"]["theme"]["displayFont"] == "Source Serif 4" and out["edl"]["cutoutStyle"] == "neon"
     assert all(s.get("transitionIn") != "glitch" for s in out["edl"]["shots"])
     types = [s["type"] for s in out["edl"]["shots"]]
-    assert "takeaway" not in types and types[-1] == "outro"  # ends on the brand end slate, not SAVE THIS
+    assert types[-2:] == ["takeaway", "outro"]  # SAVE THIS right before the brand end slate (decision 253)
     o = out["edl"]["shots"][-1]
     assert o["outro"]["wordmark"] == "brand/shortlist/tab.png" and o["outro"]["keepColour"] is True and o["outro"]["action"] == "Talk to Shortlist"
     assert o["outro"]["bg"] == "gen/beat4.png"  # the reel's last real picture, blurred by the template

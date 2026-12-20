@@ -1568,3 +1568,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Mortar Global; English voice kept as `voice_id_english`), `tts_language: ur` (Urdu-script voice step, decision 241),
     `language: ur-Latn`, 80-150 narration words. Bible section "Language: Roman Urdu"; caption CTAs in Roman Urdu, guide
     link says "(English)". Website articles, the site and Desk posts stay English. Roll back: `git revert`.
+253. **Shortlist: Brick & Mortar length rules and SAVE THIS before the outro** (owner, 20 Dec 2026): `narration_words`
+    [80, 170] with the lax rule (never cut a fact, a step or the context; only filler) - the engine writer/critic prompts
+    now take `{{narration_length}}` / `{{critic_length}}` / `{{critic_beats}}` from `profile.length_rules` (AI wording
+    unchanged, golden passes). `look.takeaway_card: true` + `follow_line` "Follow @shortlist.consultancy": the SAVE THIS
+    card plays right before the brand end slate. New light-mode SAVE THIS card in `render/src/components/Takeaway.tsx`
+    (white paper, ink, red label, calm entries); the AI channel's dark card is unchanged.

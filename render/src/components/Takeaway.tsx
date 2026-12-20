@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Shot, Theme} from '../types';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
+import {ink, isLight, line, paper, softShadow} from '../light';
 
 /** Closing "SAVE THIS" card: the reel's key facts, staggered - built for saves and rewatches. */
 export const TakeawayShot: React.FC<{shot: Shot; theme: Theme}> = ({shot, theme}) => {
@@ -9,6 +10,7 @@ export const TakeawayShot: React.FC<{shot: Shot; theme: Theme}> = ({shot, theme}
   const {fps} = useVideoConfig();
   const head = spring({frame: f, fps, config: {damping: 10, stiffness: 220}});
   const items = shot.takeaways || [];
+  if (isLight(theme)) return <LightTakeaway shot={shot} theme={theme} />;
   return (
     <AbsoluteFill style={{background: `radial-gradient(circle at 50% 40%, ${theme.primary}22, #020703 70%)`, alignItems: 'center'}}>
       <div style={{marginTop: 280, transform: `scale(${0.5 + 0.5 * head}) rotate(${(1 - head) * -6}deg)`, opacity: head,
@@ -30,6 +32,40 @@ export const TakeawayShot: React.FC<{shot: Shot; theme: Theme}> = ({shot, theme}
       </div>
       <div style={{position: 'absolute', bottom: 330, fontFamily: BODY_FONT, fontWeight: 900, fontSize: 38, letterSpacing: 3,
         color: theme.primary, opacity: spring({frame: f - 30, fps})}}>{shot.follow ?? "FOLLOW FOR DAILY AI YOU CAN'T MISS"}</div>
+    </AbsoluteFill>
+  );
+};
+
+/** House-brand version (theme.mode 'light', Shortlist - decision 253): white paper, ink text, one red label, calm
+ *  fade-and-rise entries (no bounce or wobble, decision 191), serif 600 never bold (decision 193). */
+const LightTakeaway: React.FC<{shot: Shot; theme: Theme}> = ({shot, theme}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const calm = (d: number) => spring({frame: f - d, fps, config: {damping: 200, stiffness: 120}});
+  const head = calm(0);
+  const items = shot.takeaways || [];
+  return (
+    <AbsoluteFill style={{background: paper(theme), alignItems: 'center'}}>
+      <div style={{marginTop: 300, opacity: head, transform: `translateY(${(1 - head) * 24}px)`, fontFamily: DISPLAY_FONT,
+        fontWeight: 600, fontSize: 104, color: theme.emphasisText, background: theme.accent, padding: '6px 36px'}}>SAVE THIS</div>
+      <div style={{marginTop: 80, width: 900, display: 'flex', flexDirection: 'column'}}>
+        {items.map((t, i) => {
+          const p = calm(8 + i * 7);
+          return (
+            <div key={i} style={{display: 'flex', alignItems: 'center', gap: 28, padding: '28px 0', opacity: p,
+              transform: `translateY(${(1 - p) * 20}px)`, borderTop: i === 0 ? `3px solid ${ink(theme)}` : `1px solid ${line(theme)}`}}>
+              <div style={{flex: 'none', width: 64, height: 64, borderRadius: 32, background: theme.accent, color: theme.emphasisText,
+                fontFamily: BODY_FONT, fontWeight: 600, fontSize: 40, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                boxShadow: softShadow}}>✓</div>
+              <div style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 52, lineHeight: 1.18, color: ink(theme)}}>{t}</div>
+            </div>
+          );
+        })}
+      </div>
+      {shot.follow ? (
+        <div style={{position: 'absolute', bottom: 330, fontFamily: BODY_FONT, fontWeight: 600, fontSize: 38, letterSpacing: 1,
+          color: theme.accent, opacity: calm(30)}}>{shot.follow}</div>
+      ) : null}
     </AbsoluteFill>
   );
 };

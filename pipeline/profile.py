@@ -154,11 +154,28 @@ LOGO_RULES = {False: {"logo_overlay_rule": "", "critic_logo_rule": ""}, True: {
                          "otherwise remove it;")}}
 
 
+def length_rules(p: dict) -> dict:
+    """Narration length wording for the engine writer/critic prompts. Engine default 80-100 words; a channel's own
+    `narration_words` [min, max] gets the lax Brick & Mortar Global rule (never cut facts or context; decision 253)."""
+    nw = p.get("narration_words")
+    if not nw:
+        return {"narration_length": "Keep the narration to 80–100 spoken words (tags don't count). Split it into 7–10 BEATS.",
+                "critic_length": "80–100 spoken words (hard max 105)", "critic_beats": "7–11 beats"}
+    lo, hi = nw[:2]
+    return {"narration_length": (f"The narration is {lo}-{hi} spoken words (tags don't count) - as long as the story needs: never "
+                                 "drop a fact, a step of the argument or the context to make it shorter; cut only filler and "
+                                 "repeats. Split it into 7-14 BEATS."),
+            "critic_length": (f"{lo}-{hi} spoken words - never cut a fact, a step of the argument or the context to shorten "
+                              "the reel, only filler and repeats"),
+            "critic_beats": "7-14 beats"}
+
+
 def _prompt_vars(p: dict) -> dict:
     if str(ROOT) not in sys.path:  # profile.py also runs as a plain script in workflows
         sys.path.insert(0, str(ROOT))
     from pipeline import voice_rules
-    return {**CLIP_RULES[bool(p.get("website_clips"))], **LOGO_RULES[bool(p.get("logo_overlays"))], **{k: v for k, v in p["scout"].items() if isinstance(v, str)},
+    return {**CLIP_RULES[bool(p.get("website_clips"))], **LOGO_RULES[bool(p.get("logo_overlays"))], **length_rules(p),
+            **{k: v for k, v in p["scout"].items() if isinstance(v, str)},
             **{k: v for k, v in p.items() if isinstance(v, str)}, **(p.get("prompt_vars") or {}),
             "banned_phrases": voice_rules.prompt_text()}  # engine-wide, one list (voice_rules.py)
 

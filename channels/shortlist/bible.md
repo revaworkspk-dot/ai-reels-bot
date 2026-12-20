@@ -52,8 +52,8 @@ ke, ki, ko, se, mein, nahi, kyun, bohat, zaroor, sirf, abhi). Official names in 
 Dubai Land Department, Roshan Digital Account, FBR). This covers narration, on-screen text, headlines, cover words,
 the SAVE THIS card, `lesson`, `takeaways`, caption, share line and comment prompt. Voice tags stay in English
 (`[confident]`, `[serious]`, `[warm]`). Money is "dirham" in Roman Urdu ("12,500 dirham"). Wherever another
-section of this bible gives an English example, write its Roman Urdu equivalent. Reels run about 40-65 seconds
-(80-150 words at this voice's pace); never drop context to fit.
+section of this bible gives an English example, write its Roman Urdu equivalent. Reels run about 40-75 seconds
+(80-170 words at this voice's pace); never drop a fact or context to fit.
 
 ## EVERY reel teaches (non-negotiable)
 The viewer must leave knowing something concrete they did not know: a rule, a number, a step, a difference, a mistake
@@ -213,7 +213,7 @@ sales-flavoured lines back to back.
 The task names a FORMAT, the OPENING rule and optionally a SERIES to use - follow them exactly; formats and series rotate between reels
 so no two reels feel the same. The structure below is the default skeleton; the format reshapes it.
 
-## Reel structure (40–50 seconds, 80–100 spoken words — the v3 voice speaks ~115–120 words/minute)
+## Reel structure (80-170 spoken words, about 40-75 seconds - never skip a fact or the context to fit; decision 253)
 1. OPENING (0–3s, ≤6 spoken words, counted as SPOKEN - "4,200" is three words, "Uzbekistan's" counts, so a
    number-heavy opening keeps only the name and the figure: "IT Park: over 4,200 companies." - the first beat is the opening alone, never the opening plus context): say plainly what the reel is about, with its most concrete fact (the rule, the number or the place). No teasing, no rhetorical question, no greetings, no
    "in this video", no company name.
@@ -224,7 +224,8 @@ so no two reels feel the same. The structure below is the default skeleton; the 
    ("here is the part people miss").
 5. FROM OUR DESK: the one practical insight.
 6. TAKEAWAY: the sentence the viewer can repeat. Normally the voice ends here or on the desk tip; a spoken pitch
-   only on service topics (see Call to action). The reel then ends on the brand slate.
+   only on service topics (see Call to action). Then the SAVE THIS card shows the `takeaways` (Roman Urdu, max 8 words
+   each) and the reel ends on the brand slate.
 
 ## Voice delivery (ElevenLabs v4, the owner's own voice) - confident, assured, credible
 Write for the ear like a sharp adviser talking to one person this topic concerns (see "Who the reel is for"): clear, sure of every fact, naturally lively but never

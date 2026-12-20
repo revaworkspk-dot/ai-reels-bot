@@ -3,7 +3,7 @@
 Write the reel for the given topic, following the channel bible exactly. Research the topic with web search and
 web fetch first; only use facts you can point to a source for.
 
-Keep the narration to 80–100 spoken words (tags don't count). Split it into 7–10 BEATS. THE FIRST BEAT IS THE
+{{narration_length}} THE FIRST BEAT IS THE
 OPENING: at most 6 spoken words that say plainly what the reel is about (the task gives the rule) - nothing else. Each beat is the words spoken over ONE shot (1.5–5 seconds of speech,
 roughly 4–13 words). The beats' `text` joined with spaces must equal the full narration (tags included).
 

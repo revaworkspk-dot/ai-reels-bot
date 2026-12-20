@@ -1,5 +1,5 @@
 {
-  "notes": "House brand 'the leader page' since 10 Dec 2026 (decision 163, from 159): white paper, ink #121212, red #C8001E as the one accent (active caption word, kickers, rules, highlighted cover words in red text, buttons), Source Serif 4 headlines + Source Sans 3 text, the red Shortlist. tab hanging from the cover's top edge and on the end slate. Same as brand/shortlist/brand.json, the website and the carousels. theme goes to the renderer in every EDL and cover; mode 'light' = white paper background, no neon grid, grain or scanlines. transitions / twist_transition: cut styles used (no glitch on this channel). takeaway_card=false: Shortlist ends on the brand end slate (outro) instead of the SAVE THIS card; takeaways stay in the caption. Retired looks (Swiss blue/amber, champagne navy) are archived in docs/channels/shortlist-previous-looks.json; nothing reads them.",
+  "notes": "House brand 'the leader page' since 10 Dec 2026 (decision 163, from 159): white paper, ink #121212, red #C8001E as the one accent (active caption word, kickers, rules, highlighted cover words in red text, buttons), Source Serif 4 headlines + Source Sans 3 text, the red Shortlist. tab hanging from the cover's top edge and on the end slate. Same as brand/shortlist/brand.json, the website and the carousels. theme goes to the renderer in every EDL and cover; mode 'light' = white paper background, no neon grid, grain or scanlines. transitions / twist_transition: cut styles used (no glitch on this channel). takeaway_card=true (owner, 20 Dec 2026, decision 253, as on Brick & Mortar Global): the SAVE THIS card plays right before the brand end slate (outro); takeaways also stay in the caption. Retired looks (Swiss blue/amber, champagne navy) are archived in docs/channels/shortlist-previous-looks.json; nothing reads them.",
   "theme": {
     "primary": "#C8001E",
     "secondary": "#121212",
@@ -62,7 +62,8 @@
     "none"
   ],
   "twist_transition": "zoom",
-  "takeaway_card": false,
+  "takeaway_card": true,
+  "follow_line": "Follow @shortlist.consultancy",
   "outro": {
     "notes": "Brand end slate (like a news channel): the reel's last picture blurs, the red S. icon lands and opens into the red Shortlist. tab (house brand, decision 163; kept in colour), then the reel's cta_hook and the contact button. Sonic logo generated once and cached at library/brand/shortlist/sting.mp3 (delete it there to regenerate).",
     "icon": "brand/shortlist/s-icon.png",
