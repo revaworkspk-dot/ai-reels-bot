@@ -6295,6 +6295,22 @@
    "used_in": [
     "50651494207"
    ]
+  },
+  {
+   "id": "fc8bbf855292",
+   "kind": "music",
+   "path": "library/shared/music/fc8bbf855292.mp3",
+   "text": "curious cinematic tension | Islamabad airport private operator ko, bidding 2027",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50657241548",
+   "used_in": [
+    "50657241548"
+   ],
+   "energy": "curious",
+   "genre": "cinematic tension",
+   "secs": 71.5
   }
  ],
  "banned": [
