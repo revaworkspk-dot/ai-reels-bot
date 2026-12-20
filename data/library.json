@@ -2612,7 +2612,8 @@
    "run": "49510119934",
    "used_in": [
     "49510119934",
-    "50610979119"
+    "50610979119",
+    "50626933744"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Sheikh_Zayed_Road_on_28_December_2007.jpg"
@@ -2802,7 +2803,9 @@
    "look": "any",
    "added": "2026-12-16",
    "run": "49744073349",
-   "used_in": [],
+   "used_in": [
+    "50626933744"
+   ],
    "source": "",
    "rights": "own",
    "licence": "",
@@ -5061,7 +5064,8 @@
    "added": "2026-12-20",
    "run": "50610979119",
    "used_in": [
-    "50610979119"
+    "50610979119",
+    "50626933744"
    ]
   },
   {
@@ -5120,6 +5124,126 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 64.4
+  },
+  {
+   "id": "f438b1862691",
+   "kind": "image",
+   "path": "library/shared/image/f438b1862691.png",
+   "text": "Medium shot inside a bright software house office in Lahore: one young Pakistani developer in a plain grey shirt sits at a long white desk, seen from behind and slightly to the side, typing on a laptop beside a second monitor whose screen is turned away from the camera. Rows of empty desks and green potted plants recede behind him, and a tall window shows a soft blur of Lahore rooftops and trees. Vertical frame, the developer in the upper middle, the clean desk surface filling the calm lower third. 35mm lens, moderate depth of field, soft daylight from the window on the right, true-to-life colour, restrained modern finish. | for:  State Bank ne July 2024 mein IT exporters ke liye alag category banayi. | shows: Developer in grey shirt coding on laptop, bright office, city window",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50626933744",
+   "used_in": [
+    "50626933744"
+   ]
+  },
+  {
+   "id": "edcfd9ae14b2",
+   "kind": "photo",
+   "path": "library/shared/photo/edcfd9ae14b2.jpg",
+   "text": "I. I. Chundrigar Road Karachi",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50626933744",
+   "used_in": [
+    "50626933744"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/4/4f/P&O_Plaza_on_I.I._Chundrigar_Road_in_Karachi.jpg"
+  },
+  {
+   "id": "7a16edb3e66f",
+   "kind": "image",
+   "path": "library/shared/image/7a16edb3e66f.png",
+   "text": "Close shot of a young Pakistani woman's hands on a laptop keyboard in a small software house office in Karachi in the late evening, a pair of headphones resting beside the laptop and a mug of tea on the desk; the laptop screen is turned away from the camera, as she listens to a video call with a client abroad. Behind her, softly out of focus, a window shows the warm lights of Karachi at dusk. Vertical frame, the hands and keyboard in the upper middle, the plain wooden desk in the calm lower third. 85mm lens, shallow depth of field, warm desk-lamp light mixed with blue dusk from the window, true-to-life colour, fine skin and fabric texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Karachi ki ek software house ke saare clients Europe mein hain. Us ke liye free-",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50626933744",
+   "used_in": [
+    "50626933744"
+   ]
+  },
+  {
+   "id": "46443cc3b092",
+   "kind": "image",
+   "path": "library/shared/image/46443cc3b092.png",
+   "text": "Close shot of a young Pakistani woman's hands on a laptop keyboard in a small software house office in Karachi in the late evening, a pair of headphones resting beside the laptop and a mug of tea on the desk; the laptop screen is turned away from the camera, as she listens to a video call with a client abroad. Behind her, softly out of focus, a window shows the warm lights of Karachi at dusk. Vertical frame, the hands and keyboard in the upper middle, the plain wooden desk in the calm lower third. 85mm lens, shallow depth of field, warm desk-lamp light mixed with blue dusk from the window, true-to-life colour, fine skin and fabric texture. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may chan",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50626933744",
+   "used_in": [
+    "50626933744"
+   ]
+  },
+  {
+   "id": "b2d179a6c3e4",
+   "kind": "image",
+   "path": "library/shared/image/b2d179a6c3e4.png",
+   "text": "Wide shot of a modern bank branch on a tree-lined commercial street in Gulberg, Lahore, on a bright late morning: a clean two-storey building with a glass front and a plain stone facade, a short flight of steps leading to its glass doors. One middle-aged Pakistani man in a white shalwar kameez and dark waistcoat walks up the steps holding a closed blue document folder, seen from behind. The signboard above the entrance is plain and blank. Vertical frame, the branch entrance in the upper two thirds, the pavement and steps in the calm lower third. 35mm lens, deep focus, soft warm daylight, true-to-life colour, restrained editorial finish. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: UAE licence se pehle apne bank se remittance documents confirm kar ",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50626933744",
+   "used_in": [
+    "50626933744"
+   ]
+  },
+  {
+   "id": "5ab710a0a750",
+   "kind": "image",
+   "path": "library/shared/image/5ab710a0a750.png",
+   "text": "Wide shot of a modern bank branch on a tree-lined commercial street in Gulberg, Lahore, on a bright late morning: a clean two-storey building with a glass front and a plain stone facade, a short flight of steps leading to its glass doors. One middle-aged Pakistani man in a white shalwar kameez and dark waistcoat walks up the steps holding a closed blue document folder, seen from behind. The signboard above the entrance is plain and blank. Vertical frame, the branch entrance in the upper two thirds, the pavement and steps in the calm lower third. 35mm lens, deep focus, soft warm daylight, true-to-life colour, restrained editorial finish. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change ",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50626933744",
+   "used_in": [
+    "50626933744"
+   ]
+  },
+  {
+   "id": "521d343ab63f",
+   "kind": "logo",
+   "path": "library/shared/logo/521d343ab63f.svg",
+   "text": "State Bank of Pakistan",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50626933744",
+   "used_in": [
+    "50626933744"
+   ],
+   "name": "state-bank-of-pakistan"
+  },
+  {
+   "id": "d9d4a744684a",
+   "kind": "image",
+   "path": "library/shared/image/d9d4a744684a.png",
+   "text": "Realistic editorial photo, close-up at a Pakistani bank branch counter on a weekday morning, no faces in frame. Over a pale grey laminate counter, a customer's hands slide a small stack of A4 bank remittance papers across to a teller. The papers are plain white, printed in fine grey tables with no readable text, held by a silver steel paper clip, and the top sheet carries one round blue ink stamp. The customer's hands belong to a man in his thirties with a plain light-blue shirt cuff and a simple steel watch. On the teller's side, only a woman's hands in a navy uniform sleeve show, one resting on the sheets, the other holding a black ballpoint pen. A small clear acrylic divider and a blurred queue-number display sit soft in the background. Vertical 9:16 frame, the papers and hands in the centre third, calm counter surface in the lower third. 50mm lens, shallow depth of field, soft even i",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50626933744",
+   "used_in": [
+    "50626933744"
+   ]
+  },
+  {
+   "id": "dfdda88eb84c",
+   "kind": "image",
+   "path": "library/shared/image/dfdda88eb84c.png",
+   "text": "Realistic editorial photo, top-down close-up on a plain dark walnut dining table at home in Lahore in soft morning window light. No bank, no counter, no screens, no faces. The hands of a Pakistani man in his early thirties, slim build, rolled-up white cotton kurta sleeve and a plain leather-strap watch, slide a short stack of A4 papers into a clear transparent plastic document sleeve with a white snap-button flap. The papers are plain white office paper printed with faint light-grey ruled tables and thin lines that read as columns of figures, no readable text, no letterhead, no logo, no stamp, no seal, no bank name and no brand marks anywhere. Beside the sleeve sit a small plain beige manila folder with a blank cover, a black ballpoint pen with no branding, and a simple grey desk calculator with blank keys turned away. One yellow sticky note with no writing is stuck on the sleeve's corne",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50626933744",
+   "used_in": [
+    "50626933744"
+   ]
   }
  ],
  "banned": [
