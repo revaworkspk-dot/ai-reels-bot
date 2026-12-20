@@ -592,7 +592,8 @@
    "run": "48630081759",
    "used_in": [
     "48630081759",
-    "49767703752"
+    "49767703752",
+    "50651743226"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/90/Burj_Khalifa_(worlds_tallest_building)_and_the_Dubai_skyline_(25781049892).jpg"
@@ -6167,6 +6168,21 @@
    "energy": "triumphant",
    "genre": "cinematic tension",
    "secs": 69.9
+  },
+  {
+   "id": "ae5ead64f27b",
+   "kind": "photo",
+   "path": "library/shared/photo/ae5ead64f27b.jpg",
+   "text": "Dubai skyline Burj Khalifa Downtown daytime blue sky",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50651743226",
+   "used_in": [
+    "50651743226"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/4/46/Dubai_Skyline_mit_Burj_Khalifa_(cropped).jpg"
   }
  ],
  "banned": [
