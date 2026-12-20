@@ -135,6 +135,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/abu-dhabi-virtual-licence-non-resident-tamm/", "words": ["virtual licence", "abu dhabi business licence", "tamm", "uae pass", "non-resident company owner", "added", "abu dhabi registration authority", "adra", "start a business from abroad", "100% foreign ownership"]},
         {"path": "/guides/uae-emiratisation-deadline-31-december-2026/", "words": ["emiratisation", "emiratisation targets", "emiratisation deadline", "nafis", "mohre", "wages protection system", "skilled jobs", "emirati hires", "private sector 50 employees", "unfilled position contribution"]},
         {"path": "/guides/dmcc-spv-licence-asset-holding/", "words": ["dmcc spv", "special purpose vehicle", "dmcc holding company", "registered agent", "asset holding", "no physical office", "securitisation", "intellectual property holding", "property spv", "qualifying free zone person"]},
         {"path": "/guides/free-zones-adopt-difc-adgm-law/", "words": ["difc law", "adgm law", "non-financial free zone", "financial free zone", "common law free zone", "cabinet resolution", "dispute clause", "difc courts", "adgm courts", "free zone decree-law"]},
