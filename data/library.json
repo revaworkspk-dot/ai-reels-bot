@@ -4039,6 +4039,22 @@
    "used_in": [
     "50465775937"
    ]
+  },
+  {
+   "id": "c7f72f7dbada",
+   "kind": "music",
+   "path": "library/shared/music/c7f72f7dbada.mp3",
+   "text": "curious cinematic tension | Free zones can adopt DIFC or ADGM law, but not the financial-zone perks",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50586145249",
+   "used_in": [
+    "50586145249"
+   ],
+   "energy": "curious",
+   "genre": "cinematic tension",
+   "secs": 39.5
   }
  ],
  "banned": [
