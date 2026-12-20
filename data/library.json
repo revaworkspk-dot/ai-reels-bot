@@ -1031,7 +1031,8 @@
    "added": "2026-12-11",
    "run": "48798208166",
    "used_in": [
-    "48798208166"
+    "48798208166",
+    "50649002859"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Wind_Tower_House,_Al_Seef,_Dubai.jpg"
@@ -5686,7 +5687,8 @@
    "added": "2026-12-20",
    "run": "50640847490",
    "used_in": [
-    "50640847490"
+    "50640847490",
+    "50649002859"
    ],
    "source": "dm.gov.ae",
    "img": "https://dmpmedia.dm.gov.ae/uploads/2020/04/DM-Building-at-Al-Garhoud1.jpg"
@@ -6067,6 +6069,88 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 67.6
+  },
+  {
+   "id": "c59416562bb2",
+   "kind": "image",
+   "path": "library/shared/image/c59416562bb2.png",
+   "text": "Medium editorial shot of a Pakistani trader in his early forties, medium build, neatly trimmed black beard, wearing a crisp white shalwar kameez under a charcoal waistcoat, walking with purpose along a sunlit lane in old Deira, Dubai, near the creek. Cardboard cargo cartons are stacked on handcarts beside him and low sand-coloured shopfronts with closed shutters line the lane. Vertical frame, the man in the upper middle walking towards the camera at a slight angle, his face not the point, calm paved lane in the lower third for captions. Bright mid-morning daylight from the left, soft shadows. 35mm lens, moderate depth of field, true-to-life restrained colour, fine fabric and stone texture. | for:  Dubai: 9,000 nayi Pakistani companies. | shows: Pakistani trader in shalwar kameez walking Deira lane, cartons, wind towers",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50649002859",
+   "used_in": [
+    "50649002859"
+   ]
+  },
+  {
+   "id": "f9d3d3f250ab",
+   "kind": "image",
+   "path": "library/shared/image/f9d3d3f250ab.png",
+   "text": "Close detail shot of two hands at a white business service counter in Dubai: a man's hand in a light blue shirt sleeve slides a closed dark green Pakistani passport and a closed plain white document folder across the smooth counter towards a clerk's hand in a navy sleeve reaching to receive them. A modern government service centre, the waiting area behind is a soft pale blur of chairs and daylight. Vertical frame, the hands and the passport in the upper middle, empty counter surface in the lower third for captions. Soft even daylight from tall windows on the right. 85mm lens, shallow depth of field, true-to-life restrained colour, fine skin, paper and laminate texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Magar yeh ginti Dubai Chamber ki hai… aur har comp",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50649002859",
+   "used_in": [
+    "50649002859"
+   ]
+  },
+  {
+   "id": "a8702effae39",
+   "kind": "image",
+   "path": "library/shared/image/a8702effae39.png",
+   "text": "Medium shot of the glass entrance of a modern four-storey office block in a Dubai free-zone business park on a bright clear afternoon: pale stone cladding and tall glass doors, a row of young date palms in square planters along the front, clipped green hedges and a shaded walkway leading to the doors, no one in sight. Vertical frame, the entrance and the palms in the upper two thirds, wide pale paving in the lower third for captions. Soft afternoon sunlight from the right, gentle long shadows across the paving. 35mm lens, moderate depth of field, calm true-to-life colour, crisp stone and glass detail. | for: Is liye yeh Dubai Chamber ki ginti hai, poore UAE ki nahi. | shows: Stone-and-glass office entrance, date palms in planters, hedges, wide paving",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50649002859",
+   "used_in": [
+    "50649002859"
+   ]
+  },
+  {
+   "id": "e89a00c52b99",
+   "kind": "image",
+   "path": "library/shared/image/e89a00c52b99.png",
+   "text": "Medium shot of one Pakistani woman entrepreneur in her early thirties, slim build, dark hair tied back under a loosely draped cream dupatta, wearing a sage-green kurta, sitting at a light oak desk by the window of a bright Dubai apartment and writing with a pen in an open notebook whose page is angled away from the camera. A laptop sits closed beside her and a glass of water catches the light. Vertical frame, the woman and her writing hand in the upper middle, clear desk surface in the lower third for captions. Soft late-morning daylight from the window on the left, Dubai towers only a pale blur outside. 35mm lens, moderate depth of field, true-to-life restrained colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: zone chunne se pehle tay kijiye,",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50649002859",
+   "used_in": [
+    "50649002859"
+   ]
+  },
+  {
+   "id": "bd8fbfb6d265",
+   "kind": "photo",
+   "path": "library/shared/photo/bd8fbfb6d265.jpg",
+   "text": "Dubai Creek Deira waterfront",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50649002859",
+   "used_in": [
+    "50649002859"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Deira_Creek_Dubai.jpg"
+  },
+  {
+   "id": "9b44165aa255",
+   "kind": "photo",
+   "path": "library/shared/photo/9b44165aa255.jpg",
+   "text": "Dubai Chamber of Commerce building Deira Creek exterior",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50649002859",
+   "used_in": [
+    "50649002859"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Water_bus_in_Dubai_Creek.jpg"
   }
  ],
  "banned": [
