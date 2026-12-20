@@ -4531,6 +4531,22 @@
    "used_in": [
     "50598634821"
    ]
+  },
+  {
+   "id": "1cecee4794be",
+   "kind": "music",
+   "path": "library/shared/music/1cecee4794be.mp3",
+   "text": "triumphant cinematic tension | M-13: Lahore-Islamabad ka naya motorway",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604338619",
+   "used_in": [
+    "50604338619"
+   ],
+   "energy": "triumphant",
+   "genre": "cinematic tension",
+   "secs": 72.8
   }
  ],
  "banned": [
