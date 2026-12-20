@@ -135,6 +135,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/dmcc-spv-licence-asset-holding/", "words": ["dmcc spv", "special purpose vehicle", "dmcc holding company", "registered agent", "asset holding", "no physical office", "securitisation", "intellectual property holding", "property spv", "qualifying free zone person"]},
         {"path": "/guides/free-zones-adopt-difc-adgm-law/", "words": ["difc law", "adgm law", "non-financial free zone", "financial free zone", "common law free zone", "cabinet resolution", "dispute clause", "difc courts", "adgm courts", "free zone decree-law"]},
         {"path": "/guides/dubai-air-taxi-dxb-marina-2027/", "words": ["dubai air taxi", "joby aviation dubai", "vertiport", "dxb to dubai marina", "rta air taxi 2027", "gcaa approval", "skyports vertiport", "evtol dubai", "palm jumeirah vertiport", "downtown dubai vertiport"]},
         {"path": "/guides/uae-no-will-spouse-inheritance-share/", "words": ["uae will", "no will uae", "inheritance without a will", "spouse inheritance share", "civil personal status law", "non-muslim inheritance uae", "children's share of estate", "guardianship will", "frozen bank account after death", "register a will in dubai"]},
