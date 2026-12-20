@@ -5741,6 +5741,22 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 71.3
+  },
+  {
+   "id": "41b96159b280",
+   "kind": "music",
+   "path": "library/shared/music/41b96159b280.mp3",
+   "text": "curious lo-fi electronic | DMCC mein ab family foundation: chauthi jagah, takreeban 367 dirham se",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50644594783",
+   "used_in": [
+    "50644594783"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 68.1
   }
  ],
  "banned": [
