@@ -4547,6 +4547,22 @@
    "energy": "triumphant",
    "genre": "cinematic tension",
    "secs": 72.8
+  },
+  {
+   "id": "21aeb5a6d38c",
+   "kind": "music",
+   "path": "library/shared/music/21aeb5a6d38c.mp3",
+   "text": "curious deep house | Abu Dhabi hotel check-in now takes under two minutes",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50605775230",
+   "used_in": [
+    "50605775230"
+   ],
+   "energy": "curious",
+   "genre": "deep house",
+   "secs": 36.1
   }
  ],
  "banned": [
