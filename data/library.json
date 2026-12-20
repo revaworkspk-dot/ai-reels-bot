@@ -4407,6 +4407,22 @@
    "used_in": [
     "50595844194"
    ]
+  },
+  {
+   "id": "a2e2dc438117",
+   "kind": "music",
+   "path": "library/shared/music/a2e2dc438117.mp3",
+   "text": "curious lo-fi electronic | Starting an Abu Dhabi business from abroad: the Virtual Licence on TAMM",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50598515628",
+   "used_in": [
+    "50598515628"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 39.6
   }
  ],
  "banned": [
