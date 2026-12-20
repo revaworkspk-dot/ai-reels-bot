@@ -4255,6 +4255,22 @@
    ],
    "source": "dmcc.ae",
    "img": "https://dmcc.ae/hs-fs/hubfs/DMCC%20News%20-%202024/H1%202024%20-%20Press%20Release/Uptown%20Almas%202.jpeg?name=Uptown%20Almas%202.jpeg"
+  },
+  {
+   "id": "c468f7fa9556",
+   "kind": "music",
+   "path": "library/shared/music/c468f7fa9556.mp3",
+   "text": "tense cinematic tension | 31 December: the Emiratisation deadline for firms with 50+ staff",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-20",
+   "run": "50594947493",
+   "used_in": [
+    "50594947493"
+   ],
+   "energy": "tense",
+   "genre": "cinematic tension",
+   "secs": 39.5
   }
  ],
  "banned": [
