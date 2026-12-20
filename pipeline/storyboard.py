@@ -259,6 +259,26 @@ def desk_shots(edl: dict, script: dict, idx: list[int], order: list[int], files:
 
 
 def _api(method: str, path: str, body: dict, files: list[Path] = ()) -> dict:
+    """One Discord call. A 429 (rate limit) waits the time Discord asks and tries again, up to 6 times (20 Dec: a
+    dropped 429 lost the board's 🎬 Render button and the owner was stuck)."""
+    import time
+    for _ in range(6):
+        r = _api_once(method, path, body, files)
+        if r.status_code != 429:
+            break
+        try:
+            wait = float((r.json() or {}).get("retry_after", 1))
+        except ValueError:
+            wait = float(r.headers.get("Retry-After", 1) or 1)
+        print(f"[storyboard] {method} {path} rate limited - waiting {wait:.1f}s")
+        time.sleep(min(max(wait, 0.3), 30) + 0.2)
+    if r.status_code >= 300:
+        print(f"[storyboard] {method} {path} -> {r.status_code}: {r.text[:300]}")
+        return {}
+    return r.json() if r.text else {}
+
+
+def _api_once(method: str, path: str, body: dict, files: list[Path] = ()):
     url = f"{discord.API}{path}"
     headers = {"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"}
     if files:
@@ -272,10 +292,7 @@ def _api(method: str, path: str, body: dict, files: list[Path] = ()) -> dict:
                 h.close()
     else:
         r = requests.request(method, url, headers=headers, json=body, timeout=30)
-    if r.status_code >= 300:
-        print(f"[storyboard] {method} {path} -> {r.status_code}: {r.text[:300]}")
-        return {}
-    return r.json() if r.text else {}
+    return r
 
 
 def _msg(content: str, buttons: list) -> dict:

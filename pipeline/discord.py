@@ -60,18 +60,27 @@ def post(content: str = "", embeds: list | None = None, buttons: list[dict] | No
     url = f"{API}/channels/{channel()}/messages"
     headers = {"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"}
     attach = ([(file, "audio/mpeg")] if file else []) + list(files or [])
-    if attach:
-        import json as _json
-        handles = [open(p, "rb") for p, _ in attach]
+    import time
+    for _ in range(6):  # a 429 (rate limit) waits what Discord asks and tries again (20 Dec: a lost card stuck the owner)
+        if attach:
+            import json as _json
+            handles = [open(p, "rb") for p, _ in attach]
+            try:
+                r = requests.post(url, headers=headers, timeout=90, data={"payload_json": _json.dumps(body)},
+                                  files={f"files[{i}]": (os.path.basename(str(p)), h, mime)
+                                         for i, ((p, mime), h) in enumerate(zip(attach, handles))})
+            finally:
+                for h in handles:
+                    h.close()
+        else:
+            r = requests.post(url, json=body, timeout=20, headers=headers)
+        if r.status_code != 429:
+            break
         try:
-            r = requests.post(url, headers=headers, timeout=90, data={"payload_json": _json.dumps(body)},
-                              files={f"files[{i}]": (os.path.basename(str(p)), h, mime)
-                                     for i, ((p, mime), h) in enumerate(zip(attach, handles))})
-        finally:
-            for h in handles:
-                h.close()
-    else:
-        r = requests.post(url, json=body, timeout=20, headers=headers)
+            wait = float((r.json() or {}).get("retry_after", 1))
+        except ValueError:
+            wait = 1.0
+        time.sleep(min(max(wait, 0.3), 30) + 0.2)
     if r.status_code >= 300:
         print(f"[discord] post failed {r.status_code}: {r.text[:300]}")
 
