@@ -563,12 +563,15 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     if cover:
         # covers A/B for Instagram/Facebook + the video's first beat uses the same design (TikTok/YouTube frame)
         for lay in ("a", "b"):
-            (GEN / f"cover-{lay}.json").write_text(json.dumps({**cover, "layout": "left" if lay == "a" else "center",
+            c_lay = {k: v for k, v in cover.items() if k != "texture_b"}
+            if lay == "b" and cover.get("texture_b"):
+                c_lay["texture"] = cover["texture_b"]
+            (GEN / f"cover-{lay}.json").write_text(json.dumps({**c_lay, "layout": "left" if lay == "a" else "center",
                                                                "theme": look["theme"]}))
         if cover.get("person") or cover.get("logo"):
             first = edl["shots"][0]
             edl["shots"][0] = {k: first[k] for k in ("start", "end")} | {"type": "cover", "hideCaptions": True,
-                                                                          "cover": {**cover, "layout": "left"},
+                                                                          "cover": {**{k: v for k, v in cover.items() if k != "texture_b"}, "layout": "left"},
                                                                           # kept so a long opening can cut to it (split_long_shots)
                                                                           **({"beatShot": first} if first.get("src") and look.get("hook_seconds") else {})}
     if PROFILE.get("website_clips") and any(b.get("clip") for b in script.get("beats") or []):  # decision 233
@@ -775,6 +778,10 @@ def cover_assets(script: dict, used: set | None = None) -> dict | None:
                 q = c.get("place") or (f"{loc.get('city')} skyline daytime" if loc.get("city") else "Dubai skyline daytime")
             r = R.real_photo(q, "", GEN / "cover_photo", cut=False, used=used) if q else None  # not a photo this reel also shows (decision 183)
             r = r if r and r.get("src") else None
+            if r:  # cover B gets its own photo of the same place (owner, 20 Dec: "covers A and B have no difference")
+                rb = R.real_photo(q, "", GEN / "cover_photo_b", cut=False, used=used)
+                if rb and rb.get("src") and rb["src"] != r["src"]:
+                    out["texture_b"] = f"gen/{rb['src']}"
         r = r or R.texture(c.get("texture", PROFILE["look"].get("default_texture", "servers")), GEN / "cover_texture", el=ElevenLabs())
         if r:
             out["texture"] = f"gen/{r['src']}"

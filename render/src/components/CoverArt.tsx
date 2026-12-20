@@ -46,9 +46,10 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
             <Img src={asset(texture)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: `brightness(${cp.brightness ?? 1.05}) saturate(1.05)`}} />
           </AbsoluteFill>
         ) : <AbsoluteFill style={{background: `linear-gradient(180deg, ${card(theme)}, ${paper(theme)})`}} />}
-        <AbsoluteFill style={{background: 'linear-gradient(180deg, transparent 50%, rgba(17,20,24,0.28) 100%)'}} />
+        <AbsoluteFill style={{background: left ? 'linear-gradient(180deg, transparent 50%, rgba(17,20,24,0.28) 100%)'
+          : 'linear-gradient(0deg, transparent 55%, rgba(17,20,24,0.22) 100%)'}} />
         {person ? (
-          <div style={{position: 'absolute', bottom: 560, left: 90, right: 90, height: 900, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+          <div style={{position: 'absolute', bottom: left ? 560 : 120, left: 90, right: 90, height: left ? 900 : 860, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
             transform: `translateY(${(1 - pIn) * 200}px)`, opacity: pIn}}>
             <Img src={asset(person)} style={{height: '100%', maxWidth: '100%', objectFit: 'contain', objectPosition: 'bottom',
               filter: outline('print', 10, 0.3).filter}} />
@@ -63,7 +64,9 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
           // the brand tab hangs from the top edge, as on the website's header and the carousel covers
           <Img src={asset(theme.tab)} style={{position: 'absolute', top: 0, left: 70, width: 400, transform: `translateY(${(1 - tIn) * -160}px)`}} />
         ) : null}
-        <div style={{position: 'absolute', left: 70, right: 70, bottom: 230, background: paper(theme), padding: '54px 58px 50px',
+        {/* B (layout center, 20 Dec): the words card sits at the top under the tab and the photo fills the frame
+            below - a different composition from A (card at the bottom), not the same picture twice */}
+        <div style={{position: 'absolute', left: 70, right: 70, ...(left ? {bottom: 230} : {top: theme.tab ? 250 : 200}), background: paper(theme), padding: '54px 58px 50px',
           boxShadow: softShadow, transform: `translateY(${(1 - tIn) * 140}px)`, opacity: tIn, ...(theme.hotText ? {borderTop: `8px solid ${theme.accent}`} : {})}}>
           {logo ? <Img src={asset(logo)} style={{height: 90, maxWidth: 360, objectFit: 'contain', marginBottom: 26}} /> : null}
           {series && theme.tab ? (
