@@ -3173,7 +3173,8 @@
    "run": "50446826014",
    "used_in": [
     "50446826014",
-    "50465775937"
+    "50465775937",
+    "50604687638"
    ]
   },
   {
@@ -3216,7 +3217,8 @@
    "added": "2026-12-19",
    "run": "50446826014",
    "used_in": [
-    "50446826014"
+    "50446826014",
+    "50604687638"
    ]
   },
   {
@@ -4700,6 +4702,176 @@
    "used_in": [
     "50606047750"
    ]
+  },
+  {
+   "id": "104e504fb11f",
+   "kind": "photo",
+   "path": "library/shared/photo/104e504fb11f.jpg",
+   "text": "T-Chowk Rawat Rawalpindi GT Road",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/a/ac/GT_Road_In_Pakistan.jpg"
+  },
+  {
+   "id": "b2a7c791cac4",
+   "kind": "photo",
+   "path": "library/shared/photo/b2a7c791cac4.jpg",
+   "text": "M-2 Lahore Islamabad Motorway",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/8/81/Lahore-Islamabad_M2_motorway_(Pakistan)_11.jpg"
+  },
+  {
+   "id": "1aed71383362",
+   "kind": "photo",
+   "path": "library/shared/photo/1aed71383362.jpg",
+   "text": "Lahore Islamabad Motorway M-2 traffic toll plaza",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/9/96/M2-1.JPG"
+  },
+  {
+   "id": "d71bb9a6007f",
+   "kind": "photo",
+   "path": "library/shared/photo/d71bb9a6007f.jpg",
+   "text": "Gujar Khan GT Road",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/5/52/Gujranwala_GT_Road_Overcast.jpg"
+  },
+  {
+   "id": "f1a0c2990a35",
+   "kind": "photo",
+   "path": "library/shared/photo/f1a0c2990a35.jpg",
+   "text": "Rawat Rawalpindi Gujar Khan",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/8/84/Gujar_khan_railway_station.jpg"
+  },
+  {
+   "id": "d4b4c27b980b",
+   "kind": "image",
+   "path": "library/shared/image/d4b4c27b980b.png",
+   "text": "Realistic editorial photograph of Lahore Sialkot Motorway, exactly as this real place or thing looks today, shown literally for the narrated line \"Yeh baat yaad rakhein: naya raasta 100 kilometre chhota, ek ghante se zyada tez. Lahore wale kisi dost ko zaroor bhejein.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: Yeh baat yaad rakhein: naya raasta 100 kilometre chhota, ek ghante se zyada tez. Lahore wale kisi dost ko zaroor bhejein. | show",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ]
+  },
+  {
+   "id": "032b56bb6b4a",
+   "kind": "image",
+   "path": "library/shared/image/032b56bb6b4a.png",
+   "text": "Realistic editorial aerial drone photograph, high angle looking straight down the road, of a newly built six-lane divided motorway crossing the Potohar plateau in northern Punjab, Pakistan, between Kharian and Rawalpindi. The roadway is fresh dark grey asphalt, three lanes in each direction, each about 3.6 metres wide, with crisp white dashed lane lines, solid yellow edge lines and a narrow concrete median topped with a steel crash barrier and low green shrubs. The motorway runs as one long straight ribbon towards the hazy horizon, then curves gently through eroded tan-brown ravines, low scrub hills, small wheat fields and scattered acacia trees. A few cars and one colourful Pakistani truck travel far apart, small in the frame. Late afternoon golden sunlight, long soft shadows, light dust haze, natural muted colours, vertical 9:16 framing with the road leading from bottom centre to the t",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ]
+  },
+  {
+   "id": "5a7d21440b20",
+   "kind": "photo",
+   "path": "library/shared/photo/5a7d21440b20.jpg",
+   "text": "Rawat Fort Rawalpindi",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Rawat_Fort_-_Exterior_Wall,_North_side.jpg"
+  },
+  {
+   "id": "d78d5d5a2624",
+   "kind": "image",
+   "path": "library/shared/image/d78d5d5a2624.png",
+   "text": "Realistic editorial photograph, vertical 9:16, golden late-afternoon light. Several thick bundles of Pakistani 5000-rupee banknotes sit on the tailgate of a dusty white pickup truck parked at the edge of a freshly graded motorway corridor in the Potohar plateau near Rawalpindi. Each bundle is about 16 cm long, 7 cm wide and 4 cm thick, the notes a mustard-yellow and olive-green paper with fine intaglio printing, held by a narrow brown paper band. Not a sealed envelope or a cheque book. Beside the money lies a rolled blueprint of the road alignment, pale blue paper with faint white lines, its corner lifted by the wind. Behind the truck the wide strip of compacted brown earth runs straight to the horizon between low eroded ridges and scrub acacia trees, with orange traffic cones, a yellow road roller and survey stakes with pink ribbons. Shallow depth of field: the notes sharp, the corridor",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ]
+  },
+  {
+   "id": "a097bce80c61",
+   "kind": "image",
+   "path": "library/shared/image/a097bce80c61.png",
+   "text": "Realistic editorial photo, wide aerial drone view at early morning, of a motorway under construction crossing the flat green wheat fields of northern Punjab, Pakistan, between Sialkot and Kharian. A long, straight, freshly graded earth embankment, pale brown compacted soil about 40 metres wide, cuts diagonally through the frame from bottom left toward a hazy horizon. Halfway along, a half-built concrete overpass: a row of grey reinforced-concrete piers, about 8 metres tall, with rusty steel rebar sticking out of the tops and two precast concrete girders already placed. On the embankment, a yellow vibratory road roller, an orange excavator with its bucket lowered, and two dusty dump trucks unloading gravel; a few small figures of workers in orange safety vests and hard hats stand by the trucks. Light dust hangs in low golden sunlight, long shadows, brick kilns with tall chimneys and a vil",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ]
+  },
+  {
+   "id": "de583093910e",
+   "kind": "image",
+   "path": "library/shared/image/de583093910e.png",
+   "text": "Realistic editorial aerial drone photograph, vertical 9:16, blue hour just after sunset, looking down at a 45-degree angle on a newly built trumpet-shaped motorway interchange where a six-lane motorway ends and joins the old four-lane Grand Trunk Road at a busy junction near Rawat, on the edge of Rawalpindi, Punjab, Pakistan. The interchange has one large curving loop ramp about 150 metres across and two slip roads of fresh dark asphalt with white edge lines, concrete jersey barriers and a low reinforced-concrete flyover bridge with grey pillars. Sodium street lamps glow orange along the ramps. On the GT Road below, colourfully painted Pakistani Bedford trucks with chrome trim, white Suzuki pickups and motorcycles move in streams with red tail-light trails. Around the junction: flat-roofed brick shops, a small roadside petrol station canopy, dusty Potohar fields and low scrubby ridges fa",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ]
+  },
+  {
+   "id": "24fc9860af87",
+   "kind": "photo",
+   "path": "library/shared/photo/24fc9860af87.jpg",
+   "text": "ECNEC meeting Islamabad Executive Committee of the National Economic Council approves projects",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50604687638",
+   "used_in": [
+    "50604687638"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Pakistani_Parliament_House,_Islamabad.jpg"
   }
  ],
  "banned": [
