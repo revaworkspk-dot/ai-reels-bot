@@ -10,6 +10,8 @@ takeaways:
   - "ADGM companies register with ADGM's own Registration Authority, not ADRA."
 updated: 2026-12-20
 published: 2026-12-20
+reviewed_by: sara
+reviewed: 2026-12-20
 reel: "T-382"
 image:
   src: "/guides/abu-dhabi-virtual-licence-non-resident-tamm/applying-abu-dhabi-licence-from-abroad.webp"
