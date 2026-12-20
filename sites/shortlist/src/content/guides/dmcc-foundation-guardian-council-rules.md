@@ -10,6 +10,8 @@ takeaways:
   - "A guardian is mandatory once no founder is alive, and cannot also sit on the council."
 updated: 2026-12-20
 published: 2026-12-20
+reviewed_by: sara
+reviewed: 2026-12-20
 reel: "T-385"
 image:
   src: "/guides/dmcc-foundation-guardian-council-rules/pakistani-father-son-dubai-waterfront.webp"
