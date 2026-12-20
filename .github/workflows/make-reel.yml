@@ -167,7 +167,7 @@ jobs:
             pip install -r pipeline/requirements.txt
           fi
       - name: Map renderer (channels with map shots, decision 242)
-        if: inputs.mode == 'full' && inputs.resume_run_id == ''
+        if: inputs.mode == 'full' && (inputs.resume_run_id == '' || contains(inputs.board, ':comment') || contains(inputs.board, ':redo'))
         run: |
           if python3 -c "import json,sys; sys.exit(0 if json.load(open('channels/$CHANNEL/profile.json')).get('map_shots') else 1)"; then
             (cd mapshot && npm ci --no-audit --no-fund) || echo "::warning::map renderer install failed - map beats keep their photos"

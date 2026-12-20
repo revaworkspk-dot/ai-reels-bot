@@ -186,6 +186,11 @@ SHOT_SCHEMA = {"type": "object", "properties": {
     "required": ["action", "text", "note"]}
 
 
+if mr.PROFILE.get("map_shots"):  # 20 Dec: "do a map animation instead" on a shot comment (decision 242 maps, per shot)
+    from pipeline.schemas import BEAT as _BEAT
+    SHOT_SCHEMA["properties"]["action"]["enum"].append("map")
+    SHOT_SCHEMA["properties"]["map"] = {**_BEAT["properties"]["map"], "description": "map only: the animated OpenStreetMap shot"}
+
 from pipeline.pages import other_page  # noqa: E402,F401  (moved to pipeline/pages.py)
 
 
@@ -551,6 +556,10 @@ ACTIONS = ("Choose ONE action: 'image' (write a full literal AI picture prompt o
            "(a designed graphic: document = a MODERN UAE official paper drawn on a Dubai desk, with doc_title 1-2 words, stamp = the word said when it lands, seal "
            "= issuer; checklist = items 1-3 words each in the order said; steps = 2-3 steps; compare = left/right columns; "
            "always a short headline and kicker; use only facts said in the line).")
+if mr.PROFILE.get("map_shots"):
+    ACTIONS += (" Or 'map' (an animated OpenStreetMap shot: kind outline = an area's boundary drawn, route = a road "
+                "from a place to a place with its km and minutes, pins = up to 4 named places; text = a short summary). "
+                "When the comment asks for a map, map animation, location or route, the action MUST be 'map'.")
 
 
 PAST = re.compile(r"\b(\d{1,4}\s?(BC|BCE)|\d{1,2},\d{3} years|\d{3,4} years (old|ago)|AD\s?\d{1,4}|ancient|antiquity|medieval|centuries (old|ago)|"
@@ -910,6 +919,34 @@ def _remember_room(i: int, room: dict) -> None:
         _undo_file().write_text(json.dumps(stack))
 
 
+def map_shot(edl: dict, i: int, spec: dict) -> dict:
+    """A shot comment asking for a map (20 Dec): the shot (with its twin cuts) becomes an animated OpenStreetMap clip
+    (pipeline/mapshot.py, decision 242), borrowing time from its neighbours when it is shorter than a map needs.
+    Nothing changes when the place is not found or the clip does not render."""
+    from pipeline import mapshot as M
+    from pipeline import webrec as W
+    if not (M.MAPSHOT / "node_modules").exists():
+        return {"_note": "the map renderer is not installed in this run - nothing changed"}
+    room = W.make_room(edl, i, M.MIN_SECONDS)
+    try:
+        props, why = M.build(spec, _span(edl, i) + 0.4 + _absorbed_span(edl, room), mr.PROFILE["look"]["theme"],
+                             mr.PROFILE.get("map_country", ""))
+    except M.MapError as e:
+        W.put_back(edl, room)
+        return {"_note": f"no map ({e}) - nothing changed. Name the place as OpenStreetMap knows it, with its city."}
+    out = GEN / f"beat{i}_fixmap{len(list(GEN.glob(f'beat{i}_fixmap*.mp4'))) + 1}.mp4"
+    err = M.render([(props, out)]).get(out)
+    if err:
+        W.put_back(edl, room)
+        return {"_note": f"the map did not render ({err[:140]}) - nothing changed"}
+    _put_clip(edl, i, out, "map: © OpenStreetMap contributors · OpenFreeMap")
+    if room:
+        _carry_clip(edl, i, room)
+        _remember_room(i, room)
+    _record(i, "video", "map: " + json.dumps(spec, ensure_ascii=False)[:200], "")
+    return {str(i): "animated map" + (f" ({'; '.join(why)})" if why else "")}
+
+
 def record_shot(edl: dict, i: int, spec: str) -> dict:
     """"Record a website" (decision 232): FEEDBACK {"record_url": <link>, "focus": <words>} - the page is opened in a phone
     browser and recorded scrolling like a person for exactly the shot's length (pipeline/webrec.py), then used like an
@@ -1089,6 +1126,11 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str, failed: str =
             b = {**b, "url": feedback, "highlight_text": out.get("highlight", "")}
     else:
         out, note = {}, ""
+    if kind == "map":  # a comment (or a Redo) chose an animated map (20 Dec)
+        if not isinstance(out.get("map"), dict):
+            return {"_note": "the map had no place in it - say which area, route or places to show"}
+        r = map_shot(edl, i, out["map"])
+        return {str(i): f"{note} - {r[str(i)]}"} if str(i) in r else r
     if kind in ("image", "photo", "logo", "page", "graphic"):  # the board keeps every instruction per shot (decision 176)
         _record(i, kind, feedback if kind != "graphic" else _graphic_text(out.get("graphic") or {}),
                 current_ask(edl, script, i)["text"])
