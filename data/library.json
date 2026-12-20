@@ -3412,7 +3412,9 @@
    "look": "any",
    "added": "2026-12-19",
    "run": "50455114582",
-   "used_in": [],
+   "used_in": [
+    "50657449472"
+   ],
    "source": "",
    "rights": "own",
    "licence": "",
@@ -3971,7 +3973,8 @@
    "run": "50465775937",
    "used_in": [
     "50465775937",
-    "50651494207"
+    "50651494207",
+    "50657449472"
    ]
   },
   {
@@ -3985,7 +3988,8 @@
    "run": "50465775937",
    "used_in": [
     "50465775937",
-    "50606641779"
+    "50606641779",
+    "50657449472"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/b/bf/New_Islamabad_International_Airport_front_view.jpg"
@@ -4000,7 +4004,8 @@
    "added": "2026-12-19",
    "run": "50465775937",
    "used_in": [
-    "50465775937"
+    "50465775937",
+    "50657449472"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Islamabad_Highway_From_the_9th_avenue_bridge.jpg"
@@ -4015,7 +4020,8 @@
    "added": "2026-12-19",
    "run": "50465775937",
    "used_in": [
-    "50465775937"
+    "50465775937",
+    "50657449472"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Islamabad_International_Airport_2022.jpg"
@@ -6311,6 +6317,105 @@
    "energy": "curious",
    "genre": "cinematic tension",
    "secs": 71.5
+  },
+  {
+   "id": "cfc811130a75",
+   "kind": "photo",
+   "path": "library/shared/photo/cfc811130a75.jpg",
+   "text": "Islamabad International Airport aerial view runway",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50657449472",
+   "used_in": [
+    "50657449472"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/3/38/Islamabad-Airport-40156.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled&_=20060414045805"
+  },
+  {
+   "id": "d3124f40dbe7",
+   "kind": "photo",
+   "path": "library/shared/photo/d3124f40dbe7.jpg",
+   "text": "Jinnah International Airport Karachi terminal",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50657449472",
+   "used_in": [
+    "50657449472"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Karachi_Jinnah_Airport.jpg"
+  },
+  {
+   "id": "431acfa2ef78",
+   "kind": "photo",
+   "path": "library/shared/photo/431acfa2ef78.jpg",
+   "text": "Islamabad International Airport terminal exterior daytime",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50657449472",
+   "used_in": [
+    "50657449472"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/9/97/Islamabad_International_Airport.jpg"
+  },
+  {
+   "id": "b75e0cfc9ff5",
+   "kind": "photo",
+   "path": "library/shared/photo/b75e0cfc9ff5.jpg",
+   "text": "Asian Development Bank headquarters building Mandaluyong Manila exterior",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50657449472",
+   "used_in": [
+    "50657449472"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Asian_Development_Bank_headquarters.jpg"
+  },
+  {
+   "id": "1f92407a611f",
+   "kind": "image",
+   "path": "library/shared/image/1f92407a611f.png",
+   "text": "Realistic editorial photo, wide shot from the back of a hotel conference hall in Milan, Italy, during an investor roadshow. About forty international aviation executives, mixed ages 35 to 60, in dark business suits, seen from behind and in soft profile, sit in rows of grey upholstered chairs. Some hold printed briefing folders on their laps, one man raises his hand to ask a question. At the front a large projection screen, about 6 metres wide, shows a sunlit aerial photograph of a modern airport terminal with a curved white roof, aprons with parked jets and long taxiways. A slim presenter in a navy suit stands beside the screen at a wooden lectern, gesturing towards the image with an open palm. Tall arched windows on the side wall look out on classic Milanese stone facades and a tram line at dusk. Warm tungsten ceiling lights, cool blue screen glow, shallow depth of field, shot on a 35mm",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50657449472",
+   "used_in": [
+    "50657449472"
+   ]
+  },
+  {
+   "id": "29e98cb75a5e",
+   "kind": "image",
+   "path": "library/shared/image/29e98cb75a5e.png",
+   "text": "Realistic editorial photo, vertical 9:16, inside a bright, spotless modern airport departure hall in Pakistan, early morning. Eye-level view down a long row of check-in counters. The counters are pale grey stone with brushed steel trim, each with a small black conveyor belt. A tall curved white steel-and-glass roof lets in soft daylight. In the foreground, a female ground-staff agent in her late twenties, slim build, dark hair tied in a neat bun, in a fitted navy uniform blazer with a thin silk scarf, smiles as she hands a boarding pass back across the counter with both hands. A traveller in his forties, medium build, short greying hair, in a light grey jacket, reaches for it while his hard-shell silver suitcase rolls onto the belt. Behind them a short, orderly queue with luggage trolleys, a clean polished floor reflecting the light, and through the far glass wall a white wide-body airli",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50657449472",
+   "used_in": [
+    "50657449472"
+   ]
+  },
+  {
+   "id": "87ef16036b9c",
+   "kind": "image",
+   "path": "library/shared/image/87ef16036b9c.png",
+   "text": "Realistic editorial photo, vertical 9:16, blue-hour dusk on the outskirts of Islamabad, Pakistan, seen from a slightly raised roadside viewpoint. A wide, newly paved six-lane divided highway runs from the bottom of the frame toward the horizon, its dark asphalt and deep shadowed verges filling the lower third of the picture with calm, near-black tones. Lining the right side of the road stands a row of freshly finished mid-rise commercial blocks, six to ten storeys, with sand-coloured stone cladding, dark tinted glass and warm amber light glowing from the windows; a few tower cranes stand still behind them against the sky. On the left, open plots with low boundary walls and a distant cluster of new apartment towers with lit balconies. Thin red and white light trails from moving cars streak along the highway. Far on the horizon, faint runway approach lights and the soft silhouette of a pas",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-20",
+   "run": "50657449472",
+   "used_in": [
+    "50657449472"
+   ]
   }
  ],
  "banned": [
