@@ -237,7 +237,7 @@ def split_now(edl: dict, look: dict) -> int:
 def _set_picture(edl: dict, i: int, new: dict) -> None:
     sh, old_src = edl["shots"][i], edl["shots"][i].get("src")
     _keep_beat(sh)
-    for k in ("cut", "elements", "name", "role", "url", "highlight", "captured", "via", "entry", "srcB", "source", "text",
+    for k in ("cut", "elements", "name", "role", "url", "highlight", "captured", "via", "entry", "srcB", "source", "credit", "text",
               "hideCaptions", "cover", "value", "prefix", "suffix", "label", "clipFrom", "badge"):
         sh.pop(k, None)
     sh.update(new)
@@ -708,14 +708,14 @@ def set_shot(edl: dict, i: int, spec: str) -> dict:
         #  portrait (Wikipedia / Commons), cut out, free; same test as the re-edit FIX "<s>=person:<name>" (decision 209)
         from pipeline import assets as A
         name = str(want.get("name", "")).strip()
-        r = A.person_photo(name, GEN / f"beat{i}_setperson") if name else None
+        r = A.person_photo(name, GEN / f"beat{i}_setperson", role=str(want.get("role", ""))[:60]) if name else None
         if not r or not R.single_subject(GEN / r["src"], max_ratio=1.8):
             return {"_note": f"set: no usable portrait of '{name}' - nothing changed"}
         sh = edl["shots"][i]
         for k in ("elements", "url", "highlight", "captured", "via", "motion", "srcB", "cut", "alt", "entry", "quote"):
             sh.pop(k, None)
         sh.update(type="cutout", src=f"gen/{r['src']}", name=name, role=str(want.get("role", ""))[:60],
-                  source=r.get("source"), entry="slideUp")
+                  source=r.get("source"), entry="slideUp", **({"credit": r["credit"]} if r.get("credit") else {}))
         _record(i, "photo", f"set: portrait of {name}", "")
         return {str(i): f"real portrait of {name}"}
     if want.get("type") == "photo" and want.get("url"):  # {"type": "photo", "url": "https://commons.wikimedia.org/wiki/File:..."}
@@ -1372,7 +1372,7 @@ def main() -> int:
             twin_cuts(edl, i, old_src)
         elif kind == "person":  # "36=person:Kublai Khan" - that person's own portrait (Wikipedia / Commons), cut out
             from pipeline import assets as A
-            r = A.person_photo(text, GEN / f"beat{i}_fixperson")
+            r = A.person_photo(text, GEN / f"beat{i}_fixperson", role=_beat_of(sh, script).get("role", ""))
             if not r or not R.single_subject(GEN / r["src"], max_ratio=1.8):
                 notes.append(f"{t:.0f}s: no usable portrait of '{text}' - kept the old shot")
                 continue
@@ -1380,7 +1380,7 @@ def main() -> int:
                 sh.pop(k, None)
             b = _beat_of(sh, script)
             sh.update(type="cutout", src=f"gen/{r['src']}", name=b.get("person_name") or text, role=b.get("role", ""),
-                      source=r.get("source"))
+                      source=r.get("source"), **({"credit": r["credit"]} if r.get("credit") else {}))
             notes.append(f"{t:.0f}s: real portrait of '{text}'")
         elif kind == "photo":
             said = " ".join(w["text"] for w in edl.get("words") or [] if sh["start"] <= w["start"] < sh["end"])

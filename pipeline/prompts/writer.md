@@ -32,6 +32,8 @@ For each beat choose a `shot`:
   (an exact short phrase, 3–12 words, that appears verbatim on that page).
 - `person`: a real public figure the story is about. `person_name` (full name, as on Wikipedia) and `role`
   (e.g. "OpenAI CEO"). Used for a photo cutout.
+  When a line names a real living public figure (a minister, a mayor, a CEO, a founder), that beat is a `person` beat by
+  default; `role` says who they are in a few words ("MQM-P leader, federal minister") so the right photo is found.
 - `versus`: two people/companies in real conflict or rivalry: `person_name`, `person_name_b`, short labels.
   Never for a deal, a partnership, a merger, or two options that both work ("either licence works") - the big VS
   tells the viewer they are fighting. Those use a `collage` of the two (side by side).

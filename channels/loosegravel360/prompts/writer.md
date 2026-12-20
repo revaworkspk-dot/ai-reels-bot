@@ -56,6 +56,8 @@ For each beat choose a `shot`:
   `highlight_text`.
 - `person`: a real public figure the story is about (a mountaineer, a historical ruler with a surviving photo):
   `person_name` (as on Wikipedia), `role`.
+  When a line names a real living public figure (a minister, a mayor, a CEO, a founder), that beat is a `person` beat by
+  default; `role` says who they are in a few words ("MQM-P leader, federal minister") so the right photo is found.
 - `stat`: one striking number (`value`, `prefix`/`suffix`, `label` ≤4 words). At most one.
 - `collage`: 2-4 real elements (person + place + photo). `elements`: [{kind, name, query?, label?}].
 - `image`: AI still, LAST fallback only, for a moment no photo can show (an event long ago with no photograph):

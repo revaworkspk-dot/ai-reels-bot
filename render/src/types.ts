@@ -28,6 +28,7 @@ export type Shot = {
   hideCaptions?: boolean;
   /** Credit shown as a lower-third pill, e.g. "Wikipedia" or "The Verge". */
   source?: string;
+  credit?: string; // a real person's photo credit, shown small on the shot (decision 256)
 
   /** Pipeline-only: prompt used to generate this shot's image / video clip. */
   prompt?: string;

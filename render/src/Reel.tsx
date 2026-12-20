@@ -8,7 +8,8 @@ import {ProgressBar} from './components/ProgressBar';
 import {TransitionIn} from './components/TransitionIn';
 import {ShotView} from './components/Shots';
 import {Captions} from './components/Captions';
-import {themeVars} from './components/Fonts';
+import {BODY_FONT, themeVars} from './components/Fonts';
+import {isLight} from './light';
 import {SeriesBadge} from './components/SeriesBadge';
 import {Stickers} from './components/Stickers';
 import {LogoBadge} from './components/LogoBadge';
@@ -68,7 +69,15 @@ export const Reel: React.FC<EDL> = (edl) => {
                 <ShotView shot={s} dur={dur} theme={theme} style={edl.cutoutStyle ?? 'neon'} />
               </TransitionIn>
               {s.badge ? <LogoBadge badge={s.badge} theme={theme} /> : null}
-              {/* Sources are credited in the caption only - never on screen (owner decision #73). */}
+              {/* Sources are credited in the caption only - never on screen (owner decision #73) - except a real
+                  person's photo, which carries a small, quiet credit (owner, 20 Dec, decision 256). */}
+              {s.credit ? (
+                <div style={{position: 'absolute', top: 250, right: 44, maxWidth: 520, textAlign: 'right', fontFamily: BODY_FONT,
+                  fontSize: 22, fontWeight: 500, letterSpacing: 0.3, color: isLight(theme) ? 'rgba(17,20,24,0.55)' : 'rgba(255,255,255,0.6)',
+                  textShadow: isLight(theme) ? 'none' : '0 1px 3px rgba(0,0,0,0.7)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>
+                  {s.credit}
+                </div>
+              ) : null}
             </Sequence>
           );
         })}

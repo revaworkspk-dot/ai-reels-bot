@@ -171,35 +171,113 @@ def _image_bytes(urls: list, tries: int = 3) -> bytes | None:
     return None
 
 
-def person_photo(name: str, out: Path) -> dict | None:
+def _commons_portrait(fname: str) -> tuple[bytes | None, str]:
+    """A Commons file under a free licence: (image bytes, credit) or (None, why)."""
+    r = requests.get("https://commons.wikimedia.org/w/api.php", headers=UA, timeout=20, params={
+        "action": "query", "format": "json", "titles": f"File:{fname}", "prop": "imageinfo",
+        "iiprop": "url|extmetadata", "iiurlwidth": 900})
+    info = next(iter(r.json()["query"]["pages"].values()))["imageinfo"][0]
+    meta = info.get("extmetadata", {})
+    lic = meta.get("LicenseShortName", {}).get("value", "")
+    if not OK_LICENSES.match(lic):
+        return None, f"licence '{lic}' not reusable"
+    artist = re.sub("<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip()[:40]
+    img = _image_bytes([info.get("thumburl"), info["url"]])
+    if not img:
+        return None, "Commons sent no image (rate limit or thumbnail size refused)"
+    return img, f"Wikimedia Commons · {lic}" + (f" · {artist}" if artist else "")
+
+
+def _wiki_title(name: str, role: str) -> str:
+    """The Wikipedia article for this person: a search with the role finds the right one among namesakes
+    ('Mustafa Kamal' is many people); the title must contain every word of the name, else the name as given."""
+    r = requests.get("https://en.wikipedia.org/w/api.php", headers=UA, timeout=20, params={
+        "action": "query", "format": "json", "list": "search", "srsearch": f"{name} {role}".strip(), "srlimit": 3})
+    hits = [h["title"] for h in r.json().get("query", {}).get("search", [])]
+    words = [w.lower() for w in re.findall(r"[A-Za-z]+", name) if len(w) > 1]
+    return next((t for t in hits if all(w in t.lower() for w in words)), name)
+
+
+# agencies and stock libraries sell their photos: never taken (a takedown would hit the channel)
+PAID_PHOTO = re.compile(r"getty|gettyimages|reuters|apimages|ap\.org|afp\.com|shutterstock|alamy|istock|dreamstime|"
+                        r"depositphotos|123rf|bigstock|adobestock|stock\.adobe|pond5|epa\.eu|newscom", re.I)
+
+
+def _web_portrait(name: str, role: str, out: Path, line: str = "") -> tuple[bytes | None, str]:
+    """A public figure's photo from the open web (owner, 20 Dec: "attempt having their real photo from any source and
+    credit it subtly"): Brave image search for name + role; the result's page or title must carry the name, agency and
+    stock photos are skipped, and Claude checks that it is a clear photo of one real person fitting the name before use."""
+    from pipeline import real_assets as R
+    from pipeline import vision
+    words = [w.lower() for w in re.findall(r"[A-Za-z]+", name) if len(w) > 1]
+    for it in R.brave_images(f"{name} {role}".strip(), 20)[:12]:
+        where = f"{it.get('page', '')} {it.get('title', '')}".lower()
+        if PAID_PHOTO.search(it["img"]) or PAID_PHOTO.search(it.get("page", "")) or not all(w in where for w in words):
+            continue
+        img = _image_bytes([it["img"]], tries=1)
+        if not img or len(img) < 15_000:
+            continue
+        tmp = out.with_name(out.name + "_face.jpg")
+        ok, what = False, ""
+        try:
+            from PIL import Image
+            im = Image.open(io.BytesIO(img)).convert("RGB")
+            if min(im.size) < 300:
+                continue
+            im.thumbnail((1280, 1280))
+            im.save(tmp, "JPEG", quality=88)
+            ok, what = vision.check_person(tmp, name, role, it.get("title", ""), line)
+        except Exception as e:  # noqa: BLE001
+            print(f"  person check unavailable ({str(e)[:80]}) - skipped")
+        finally:
+            tmp.unlink(missing_ok=True)
+        print(f"  web photo of {name}: {'OK' if ok else 'REJECTED'} - {what}")
+        if ok:
+            host = urlparse(it.get("page") or it["img"]).hostname or ""
+            return img, f"Photo: {host.removeprefix('www.')}"
+    return None, "no clear web photo"
+
+
+def person_photo(name: str, out: Path, role: str = "", line: str = "") -> dict | None:
+    """A real photo of a real person, cut out: Wikipedia's portrait, then Wikidata's image (both free licences), then
+    the open web (news / official pages, never agencies or stock) checked by Claude. The source goes on the shot as a
+    small credit (decision 256). None when nothing fits: the caller falls back to its other options without stopping."""
+    img, credit = None, ""
     try:
+        title = _wiki_title(name, role)
         r = requests.get("https://en.wikipedia.org/w/api.php", headers=UA, timeout=20, params={
-            "action": "query", "format": "json", "prop": "pageimages", "piprop": "name",
-            "titles": name, "redirects": 1})
-        pages = r.json()["query"]["pages"]
-        fname = next(iter(pages.values())).get("pageimage")
-        if not fname:
-            return None
-        r = requests.get("https://commons.wikimedia.org/w/api.php", headers=UA, timeout=20, params={
-            "action": "query", "format": "json", "titles": f"File:{fname}", "prop": "imageinfo",
-            "iiprop": "url|extmetadata", "iiurlwidth": 900})
-        info = next(iter(r.json()["query"]["pages"].values()))["imageinfo"][0]
-        meta = info.get("extmetadata", {})
-        lic = meta.get("LicenseShortName", {}).get("value", "")
-        if not OK_LICENSES.match(lic):
-            print(f"{name}: image license '{lic}' not reusable, skipping")
-            return None
-        artist = re.sub("<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip()[:40]
-        img = _image_bytes([info.get("thumburl"), info["url"]])
-        if not img:
-            print(f"person photo failed for {name}: Commons sent no image (rate limit or thumbnail size refused)")
-            return None
+            "action": "query", "format": "json", "prop": "pageimages|pageprops", "piprop": "name",
+            "titles": title, "redirects": 1})
+        page = next(iter(r.json()["query"]["pages"].values()))
+        if page.get("pageimage"):
+            img, credit = _commons_portrait(page["pageimage"])
+            if not img:
+                print(f"{name}: Wikipedia portrait {credit}")
+        qid = (page.get("pageprops") or {}).get("wikibase_item")
+        if not img and qid:
+            w = requests.get("https://www.wikidata.org/w/api.php", headers=UA, timeout=20, params={
+                "action": "wbgetclaims", "format": "json", "entity": qid, "property": "P18"}).json()
+            p18 = [c["mainsnak"]["datavalue"]["value"] for c in w.get("claims", {}).get("P18", []) if c["mainsnak"].get("datavalue")]
+            if p18:
+                img, credit = _commons_portrait(p18[0])
+    except Exception as e:  # noqa: BLE001
+        print(f"person photo (Wikipedia) failed for {name}: {e}")
+        img = None
+    if not img:
+        try:
+            img, credit = _web_portrait(name, role, out, line)
+        except Exception as e:  # noqa: BLE001
+            print(f"person photo (web) failed for {name}: {e}")
+            img = None
+    if not img:
+        print(f"no real photo of {name} - the shot falls back")
+        return None
+    try:
         from rembg import remove  # heavy import, only when needed
         cut = remove(img)
         out = out.with_suffix(".png")
         out.write_bytes(cut)
-        credit = f"Wikimedia Commons · {lic}" + (f" · {artist}" if artist else "")
-        return {"src": out.name, "source": credit}
+        return {"src": out.name, "source": credit, "credit": credit}
     except Exception as e:  # noqa: BLE001
         print(f"person photo failed for {name}: {e}")
         return None

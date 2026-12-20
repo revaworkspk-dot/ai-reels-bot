@@ -295,12 +295,12 @@ def test_set_shot_person_puts_the_real_portrait_on_a_board_shot(tmp_path, monkey
     monkeypatch.setattr(reedit, "GEN", tmp_path)
     monkeypatch.setattr(reedit, "_record", lambda *a: None)
     monkeypatch.setattr(R, "single_subject", lambda p, max_ratio=1.15: True)
-    monkeypatch.setattr(A, "person_photo", lambda name, out: {"src": "beat3_setperson.png", "source": "Wikimedia Commons · PD"})
+    monkeypatch.setattr(A, "person_photo", lambda name, out, **k: {"src": "beat3_setperson.png", "source": "Wikimedia Commons · PD"})
     edl = {"shots": [{"start": 0, "end": 3, "type": "image", "src": "gen/beat3.png", "motion": "kenBurns"}]}
     out = reedit.set_shot(edl, 0, json.dumps({"type": "person", "name": "Giovanni di Bicci de' Medici", "role": "Founder"}))
     sh = edl["shots"][0]
     assert sh["type"] == "cutout" and sh["src"] == "gen/beat3_setperson.png" and "motion" not in sh and "0" in out
-    monkeypatch.setattr(A, "person_photo", lambda name, out: None)
+    monkeypatch.setattr(A, "person_photo", lambda name, out, **k: None)
     assert "_note" in reedit.set_shot(edl, 0, json.dumps({"type": "person", "name": "Nobody"}))
 
 

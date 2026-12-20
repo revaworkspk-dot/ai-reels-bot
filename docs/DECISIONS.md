@@ -1585,3 +1585,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     the place: "Karachi skyline night"); `pipeline/stock_place.py` takes a Pixabay clip only when its tags name that place
     and Claude's photo check passes its preview, never twice in a reel, credited in the sources. The owner still sees every
     shot on the storyboard. AI and Shortlist keep no stock (test `test_pixabay_place_footage_only_on_opted_in_channels`).
+256. **Real people get their real photo, with a small credit on the shot** (owner, 2026-12-20: "when any of our channels
+    speaks of a real person like Mustafa Kamal ... attempt having their real photo from any source and quote photo credit
+    very subtly on that shot; if no real picture, fall back without asking me or stopping"). All channels:
+    `assets.person_photo` tries Wikipedia's portrait (namesakes resolved with the `role`), Wikidata's image (both free
+    licences), then the open web through Brave image search (the page must carry the name; agency and stock photos -
+    Getty, Reuters, AP, AFP, Shutterstock, Alamy and similar - are never taken), and Claude checks it is a clear photo of
+    one real person fitting the name and role (`vision.check_person`). The source shows as a quiet credit at the top right
+    of that shot ("Photo: dawn.com" / "Wikimedia Commons · CC BY-SA 4.0 · author", 22 px, 60% white or 55% ink) - an
+    exception to decision 73 for person photos only. No usable photo: the beat falls back as before, nothing stops.
+    Writers make a line that names a living public figure a `person` beat by default (engine, Brick & Mortar,
+    LooseGravel360 prompts; AI golden re-captured for that one prompt line).

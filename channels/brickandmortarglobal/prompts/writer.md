@@ -50,6 +50,8 @@ For each beat choose a `shot`:
   `url`, optional `highlight_text`.{{website_clip_rule}}
 - `logo`: an authority or developer named in the line (`brand` exactly as named: "Capital Development Authority").
 - `person`: a real public figure the story is about (a minister who announced it): `person_name` (as on Wikipedia), `role`.
+  When a line names a real living public figure (a minister, a mayor, a CEO, a founder), that beat is a `person` beat by
+  default; `role` says who they are in a few words ("MQM-P leader, federal minister") so the right photo is found.
 - `stat`: one striking number (`value`, `prefix`/`suffix`, `label` ≤4 words) - "3,600 sq km". At most one.
 - `collage`: 2-4 real elements (logo + place + photo). `elements`: [{kind, name, query?, label?}].
 - `image`: AI still, LAST fallback only, for a moment no photo can show: `visual_prompt` = {{image_prompt_look}};

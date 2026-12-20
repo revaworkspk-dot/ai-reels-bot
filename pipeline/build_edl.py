@@ -343,7 +343,8 @@ def build(script: dict, words: list[TimedWord], assets: dict[int, dict], voice_s
         elif kind in ("screenshot", "website") and a.get("statement"):  # the page could not be shown: its line as a card
             shot.update(type="screenshot", quote=a["statement"], statement=True)
         elif kind == "person" and a.get("src"):
-            shot.update(type="cutout", src=a["src"], name=b.get("person_name", ""), role=b.get("role", ""), source=a.get("source"))
+            shot.update(type="cutout", src=a["src"], name=b.get("person_name", ""), role=b.get("role", ""), source=a.get("source"),
+                        **({"credit": a["credit"]} if a.get("credit") else {}))  # small photo credit on screen (decision 256)
         elif kind == "versus" and a.get("src") and a.get("srcB"):
             shot.update(type="vs", src=a["src"], srcB=a["srcB"], name=b.get("label_a") or b.get("person_name", ""),
                         nameB=b.get("label_b") or b.get("person_name_b", ""))

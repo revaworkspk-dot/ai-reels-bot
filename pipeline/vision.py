@@ -111,6 +111,27 @@ def check_photo(path: Path, query: str, line: str = "") -> tuple[bool, str]:
     return bool(out.get("ok")), str(out.get("what", ""))[:100]
 
 
+def check_person(path: Path, name: str, role: str = "", title: str = "", line: str = "") -> tuple[bool, str]:
+    """(ok, what): is this web photo a clear, real photo of ONE person who can be `name` (decision 256)? Claude cannot
+    recognise faces with certainty, so it judges the page title, the setting and the person against the name and role,
+    and rejects anything that is not a clean single-person photo. Raises if the checker is unavailable."""
+    path = Path(path).resolve()
+    task = (f"Image file: {path}\n\nThis photo was found on a web page titled \"{title[:200]}\" by searching for "
+            f"'{name}'{f' ({role})' if role else ''}. It will be shown as a cut-out of that person"
+            f"{f' while the narrator says: \"{line[:240]}\"' if line else ''}.\n"
+            "Answer ok=false if ANY of these is true:\n"
+            "- more than one person is prominent, or the main person is small, turned away, blurred or cut off;\n"
+            "- it is not a real photo: a drawing, cartoon, AI-looking face, poster, collage, meme, screenshot, video "
+            "thumbnail with text, or a picture with a watermark or a big logo over it;\n"
+            "- nothing fits the name and role: the page title is about someone else, the clothing/setting clearly belongs "
+            "to a different kind of person (a footballer for a politician), or the gender or age clearly differs;\n"
+            "- it is a crowd, an event banner or a group stage photo.\n"
+            "Otherwise ok=true. In 'what', say who and what is visible and anything that names the person.")
+    out = run_agent("checker", task, PHOTO_SCHEMA, tools="Read", timeout=240, system=SYSTEM,
+                    add_dirs=(str(path.parent),), max_turns=4)
+    return bool(out.get("ok")), str(out.get("what", ""))[:100]
+
+
 CUTOUT_SCHEMA = {
     "type": "object",
     "properties": {
