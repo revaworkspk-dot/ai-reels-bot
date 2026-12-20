@@ -10,6 +10,8 @@ takeaways:
   - "DCT Circular 6/2026 makes it mandatory for every licensed hotel in Abu Dhabi: 173 hotels by the end of 2026."
 updated: 2026-12-20
 published: 2026-12-20
+reviewed_by: sara
+reviewed: 2026-12-20
 reel: "T-388"
 image:
   src: "/guides/abu-dhabi-hotel-smart-check-in-face/abu-dhabi-hotel-face-check-in-tablet.webp"
