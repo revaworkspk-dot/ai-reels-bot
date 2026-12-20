@@ -29,7 +29,7 @@ def test_outline_with_pins_and_stat():
     props, notes = M.build({"kind": "outline", "area": "Islamabad Capital Territory", "stat": "906 km²", "title": "Greater Islamabad?",
                             "pins": [{"place": "Mumtaz City, Islamabad", "label": "Mumtaz City"}, {"place": "Nowhere", "label": "X"}]},
                            6.0, {"primary": "#E2552F", "bgBottom": "#141312"})
-    assert props["outline"]["coords"] == RING and props["title"] == "GREATER ISLAMABAD?"
+    assert props["outline"]["coords"] == RING and "title" not in props  # no title strip on maps (20 Dec)
     assert [p["label"] for p in props["pins"]] == ["MUMTAZ CITY"] and notes == ["place not found: 'Nowhere'"]
     assert props["badges"][0]["text"] == "906 km²" and props["seconds"] == 6.0
     assert props["from"]["zoom"] < props["to"]["zoom"] and props["brand"]["accent"] == "#E2552F"

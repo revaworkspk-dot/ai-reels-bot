@@ -77,7 +77,7 @@
     "music_profiles_override": {}
   },
   "prompt_vars": {
-    "image_prompt_look": "a realistic editorial photo of the real place in Pakistan (named sector, road, interchange or town), daylight, true-to-life colour, construction and city detail",
+    "image_prompt_look": "a realistic editorial photo of the place the line is about - in Pakistan, the UAE or wherever the story is (a Dubai law gets a Dubai setting, never a Pakistani street) - daylight, true-to-life colour, real city detail",
     "audio_genre_palette": "modern cinematic with a steady pulse for plans, projects and infrastructure; warm lo-fi electronic for buyer guides and overseas explainers; restrained tension for illegal-society or demolition news; never phonk, trap or dance",
     "prompt_grade_note": "The template applies the channel grade - don't ask for colour tints, neon or glow."
   },

@@ -85,3 +85,24 @@ def test_banned_picture_is_never_used_again(lib, monkeypatch):
     assert not SL.is_banned(good)
     assert SL.merge() == 1
     assert json.loads((lib / "library.json").read_text())["banned"][0]["why"] == "shows a mall"
+
+
+def test_generic_words_never_pull_another_place(tmp_path, monkeypatch):
+    """20 Dec: Mumtaz City promos and a Sofia Sapphire price list matched 'Parliament House Islamabad building' and
+    'Karachi new high-rise construction towers' on generic words and used up the photo checks."""
+    import json
+    from pipeline import shared_library as SL
+    assets = [
+        {"id": "mz", "kind": "photo", "text": "Mumtaz City road with buildings under construction | mumtaz city islamabad pakistan "
+         "housing society real estate construction site tower crane high-rise building", "path": "x"},
+        {"id": "pl", "kind": "photo", "text": "Sofia Sapphire Mumtaz City price list | price list real estate apartments islamabad", "path": "x"},
+        {"id": "ph", "kind": "photo", "text": "Parliament House Islamabad", "path": "x"},
+        {"id": "kc", "kind": "photo", "text": "Karachi Clifton high-rise buildings skyline", "path": "x"}]
+    (tmp_path / "library.json").write_text(json.dumps({"assets": assets}))
+    monkeypatch.setattr(SL, "INDEX", tmp_path / "library.json")
+    monkeypatch.setattr(SL, "NEW", tmp_path / "new.json")
+    ids = lambda q: [a["id"] for a in SL.find("photo", q)]
+    assert ids("Parliament House Islamabad building") == ["ph"]
+    assert ids("Karachi new high-rise construction towers") == ["kc"] or ids("Karachi new high-rise construction towers") == []
+    assert "mz" not in ids("Karachi new high-rise construction towers") and "pl" not in ids("Islamabad apartments real estate")
+    assert ids("Sofia Sapphire price list") == ["pl"]

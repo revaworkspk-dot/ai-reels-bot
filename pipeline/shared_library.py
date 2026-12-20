@@ -41,6 +41,11 @@ STOP = set("a an the of in on at to for and or with without from by into over un
            "cinematic shot close up closeup daytime view style detail".split())
 
 
+CITIES = {"karachi", "lahore", "islamabad", "rawalpindi", "peshawar", "quetta", "multan", "faisalabad", "sialkot",
+          "gujranwala", "hyderabad", "dubai", "sharjah", "ajman", "fujairah", "riyadh", "jeddah", "doha", "muscat", "london"}
+COUNTRIES = {"pakistan", "uae", "emirates", "saudi", "arabia", "qatar", "oman", "india", "abu", "dhabi"}
+
+
 def words(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9]+", (text or "").lower()) if len(w) > 2 and w not in STOP}
 
@@ -121,6 +126,13 @@ def find(kind: str, text: str, limit: int = 5, **meta) -> list[dict]:
     q = words(text)
     if not q:
         return []
+    # every proper noun of the search (Karachi, Clifton, Parliament) must be in the asset's words (20 Dec: Mumtaz City
+    # promos and Sofia Sapphire price lists - long tag lists - matched "Parliament House Islamabad building" and
+    # "Karachi high-rise towers" on generic words, used up the photo checks and pushed real photos out)
+    names = {w.lower() for w in re.findall(r"\b[A-Z][A-Za-z0-9-]+", text or "")} - {"the", "and", "new", "old"}
+    names = {w for w in names if len(w) > 2 and w not in STOP} & q
+    q_cities = names & CITIES
+    names -= CITIES | COUNTRIES  # a city must not contradict (below); a country is never required
     ch, look = channel_look()
     hits = []
     for a in load():
@@ -130,7 +142,15 @@ def find(kind: str, text: str, limit: int = 5, **meta) -> list[dict]:
             continue
         if any(a.get(k) != v for k, v in meta.items()):
             continue
-        n = len(q & words(a.get("text", "")))
+        aw = words(a.get("text", ""))
+        if not names <= aw:
+            continue
+        a_cities = aw & CITIES
+        if q_cities and a_cities and not (q_cities & a_cities):
+            continue  # a Karachi search never takes an Islamabad photo
+        if re.search(r"\b(price list|advert|flyer|poster)\b", a.get("text", ""), re.I) and not names:
+            continue  # an advert / price list only when the search names its project, never for a city in general
+        n = len(q & aw)
         if n >= min(2, len(q)) and n / len(q) >= 0.5:
             hits.append((n / len(q), len(a.get("used_in", [])), a))
     hits.sort(key=lambda h: (h[0], h[1]), reverse=True)

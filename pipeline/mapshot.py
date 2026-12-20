@@ -181,8 +181,8 @@ def build(spec: dict, seconds: float, theme: dict, country: str = "") -> tuple[d
         raise MapError("; ".join(notes) or "nothing to show on the map")
     if spec.get("stat"):
         props["badges"] = [{"text": str(spec["stat"])[:28], "at": 0.74, "y": 330}]
-    if spec.get("title"):
-        props["title"] = str(spec["title"]).upper()[:28]
+    # no title strip on the map (20 Dec checker: a plain Arial-like title jammed under the series badge on every map);
+    # the captions and the badge card carry the words
     end = fit(pts)
     props["to"] = end
     props["from"] = {"lng": end["lng"], "lat": end["lat"], "zoom": round(max(end["zoom"] - 3.2, 3.5), 2)}  # fly in to the place

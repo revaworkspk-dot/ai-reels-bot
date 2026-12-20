@@ -957,7 +957,7 @@ def same_photo(h: int | None, used: set) -> bool:
     return h is not None and any(bin(h ^ u).count("1") <= 8 for u in used if u is not None)
 
 
-PHOTO_CHECKS = 4  # Claude looks at up to this many candidates per search (~4s each, Max subscription - no credits)
+PHOTO_CHECKS = 6  # Claude looks at up to this many candidates per search (~4s each, Max subscription - no credits; 4 ran out on noisy Pakistan results, 20 Dec)
 
 
 def _photo_ok(data: bytes, out: Path, query: str, line: str) -> bool:

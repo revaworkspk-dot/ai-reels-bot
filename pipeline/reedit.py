@@ -591,6 +591,9 @@ ACTIONS = ("Choose ONE action: 'image' (write a full literal AI picture prompt o
            "(a designed graphic: document = a MODERN UAE official paper drawn on a Dubai desk, with doc_title 1-2 words, stamp = the word said when it lands, seal "
            "= issuer; checklist = items 1-3 words each in the order said; steps = 2-3 steps; compare = left/right columns; "
            "always a short headline and kicker; use only facts said in the line).")
+ACTIONS += (" Rhythm (20 Dec checker): 'logo' only for a shot under 3.5 seconds - a lone logo on empty paper for longer looks "
+            "unfinished, so a longer shot about an organisation gets its building, its page or a photo of what it does; never "
+            "a text 'graphic' when a neighbouring shot is already a text graphic - pick a photo, a page or an AI picture instead.")
 if mr.PROFILE.get("map_shots"):
     ACTIONS += (" Or 'map' (an animated OpenStreetMap shot: kind outline = an area's boundary drawn, route = a road "
                 "from a place to a place with its km and minutes, pins = up to 4 named places; text = a short summary). "
@@ -1225,7 +1228,7 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str, failed: str =
         if r:
             _set_picture(edl, i, {"type": "photo", "src": f"gen/{r['src']}", "cut": r.get("cut", False), "source": r.get("source")})
             return {str(i): note or f"real photo of '{feedback}'"}
-        lg = R.logo(feedback, GEN / f"beat{i}_fixlogo")
+        lg = R.logo(feedback, GEN / f"beat{i}_fixlogo") if _span(edl, i) < 3.5 else None  # a long lone logo looks empty (20 Dec)
         if lg:
             _set_picture(edl, i, {"type": "logo", "src": f"gen/{lg['src']}", "name": lg.get("name") or ""})
             return {str(i): note or f"no photo found - the '{feedback}' logo"}

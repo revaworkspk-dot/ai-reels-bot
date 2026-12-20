@@ -1596,3 +1596,15 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     exception to decision 73 for person photos only. No usable photo: the beat falls back as before, nothing stops.
     Writers make a line that names a living public figure a `person` beat by default (engine, Brick & Mortar,
     LooseGravel360 prompts; AI golden re-captured for that one prompt line).
+257. **Checker-led fixes: rules that forced bad pictures loosened** (owner, 2026-12-20: "see the checker comments, propose and
+    conduct long term fixes, loosen formatting rules that force the algorithm into these issues"). From the checker notes of
+    8 boards (Brick & Mortar, Shortlist): (1) the shared photo library matched on generic words, so Mumtaz City promos and a
+    Sofia Sapphire price list were offered for "Parliament House Islamabad" and "Karachi towers" and used up the photo checks -
+    now every name in the search (Parliament, Clifton, Almas) must be in the photo's words, a city must not contradict, and
+    adverts / price lists come only when the search names their project; (2) photo checks per search 4 -> 6 (no credits);
+    (3) Brick & Mortar's AI-picture look no longer forces "a place in Pakistan" (Dubai law lines came out as Pakistani
+    streets) - the place the line is about; (4) maps lose their title strip (plain Arial-like font jammed under the series
+    badge); (5) a series that promises a map ("MAP PE DEKHEIN", formats.json needs_map) drops its badge when no map made it;
+    (6) storyboard redos: a lone logo only under 3.5 s, never a text graphic next to another; (7) Brick & Mortar writer/critic:
+    no two text graphics back to back, at most two of one layout. Next (not yet built): captions moving up on document shots,
+    a people-specific cut-out model, map labels kept off the edges.

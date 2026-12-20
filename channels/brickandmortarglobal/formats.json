@@ -43,6 +43,7 @@
   },
   "series": {
     "MAP PE DEKHEIN": {
+      "needs_map": true,
       "pillars": [
         "projects",
         "infrastructure"

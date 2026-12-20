@@ -22,7 +22,7 @@ Check:
    road, project, authority or person uses a real shot; `screenshot` `highlight_text` appears verbatim on its `url` and
    contains the same number, date or name as the line; `logo` `brand` is exactly the body named; AI `image` prompts are
    literal, realistic scenes with no readable writing, no logos, no maps, never a named person; no `stickers`, no
-   `ai_video`; `broll` (at most 3) only for a named city or place itself, its `query` starting with that place name. Every `query` and collage element names exactly what that beat says.
+   `ai_video`; no two text graphics back to back, at most two of one graphic layout; `broll` (at most 3) only for a named city or place itself, its `query` starting with that place name. Every `query` and collage element names exactly what that beat says.
 8. Maps: at most 2 beats with `map`, only on `photo` beats, only where the line is about where. `area` is a real
    administrative area as OpenStreetMap names it - never a proposed boundary that has not been published; `from`/`to`
    and every pin `place` are real, searchable places with their city, matching what the line says; labels 1-3 words.

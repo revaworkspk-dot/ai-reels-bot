@@ -58,6 +58,7 @@ For each beat choose a `shot`:
   literal scene of the line, ordinary people, no text, no logos, no real identifiable person, no maps.{{logo_overlay_rule}}
 Set `real: true` on every real shot. AT LEAST HALF the beats must be real; at least one `screenshot` or `website`
 (evidence). A named real place, road, project, authority or person always gets a real shot, never `image`.
+Picture rhythm: never two text graphics (`checklist`, `steps`, `compare`, `document`, `stat`) back to back, and at most two of the same graphic layout in a reel - a run of text cards reads as a slideshow; put a real photo, page, map or person between them. A line that names places or brands shows them (photo, map, logo), not a list of their names.
 No `stickers` on this channel (leave them empty). Do NOT use `ai_video`.
 - `broll`: real footage of a named city or place (1-3 per reel, for lines about the place itself - skyline, port, sea front,
   traffic, a market): `query` STARTS with the place name, then what is seen, 2-6 words ("Karachi skyline night",
