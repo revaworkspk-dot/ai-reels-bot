@@ -1609,17 +1609,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     no two text graphics back to back, at most two of one layout. Built after the owner's go (same day): captions drop to the
     bottom band (+200 px) on document / page / screenshot shots, people are cut out with rembg's `u2net_human_seg` and only
     the largest shape is kept (stray background patches fall away), map place names wrap and fade at the frame edges.
-258. **Lead WhatsApp goes to a normal WhatsApp on +971 52 845 5919, no bot** (owner, 2026-12-20: "change the whats app number
+258. **Website lead WhatsApp goes to a normal WhatsApp on +971 52 845 5919** (owner, 2026-12-20: "change the whats app number
     setup to open into a normal whats app and we need to take bot away from. just the leads that come in should open directly to
-    00971528455919"; quiz: lead buttons only, leads off / staff keep the Desk, put live). Every lead WhatsApp link now opens
-    wa.me/971528455919: shortlist.ae (`SITE.whatsapp`, new `SITE.waPhone` shown beside WhatsApp links: top strip, footer,
-    floating button and pop-up, enquiry block, contact page, Find your structure, the ATC page), atc.shortlist.ae (all four
-    WhatsApp buttons and the WhatsApp card), the ad sign in `pipeline/ad_layouts.py` and the January ads plan. The published
-    phone number stays +971 50 566 3645 (`SITE.phone`, schema.org, Google listing pack, legal pages, reel captions and end
-    slate); the site footer and contact page show it as "Call". Click-to-WhatsApp ads open the WhatsApp number linked to the
-    Facebook Page, so 052 845 5919 must be linked there (WhatsApp Business app). The Desk's AI sales agent is switched off with
-    the Desk's own switch (Sales > WhatsApp > Switch leads off, setting `whatsapp.leads` = off; no redeploy); staff keep the
-    Desk on WhatsApp. A number on the WhatsApp Cloud API can't be used in the WhatsApp app until removed in WhatsApp Manager.
-    Same day (owner): every lead link carries the pre-filled message "Hey Shortlist, I am looking to use your Dubai expertise,
-    please connect me to an advisor immediately" (`SITE.waText`; the page-naming hello is gone; Find your structure and the ATC
-    checker put it first, then their answers). Ad greetings in the January plan keep their own per-ad wording.
+    00971528455919"; clarified the same day: only the websites' lead links change, the Desk WhatsApp bot stays exactly as it is).
+    Every WhatsApp lead link on shortlist.ae (`SITE.whatsapp`, new `SITE.waPhone` shown beside WhatsApp links: top strip, footer,
+    floating button and pop-up, enquiry block, contact page, Find your structure, the ATC page) and atc.shortlist.ae (four
+    WhatsApp buttons and the WhatsApp card) opens wa.me/971528455919 with the owner's pre-filled message "Hey Shortlist, I am
+    looking to use your Dubai expertise, please connect me to an advisor immediately" (`SITE.waText`; Find your structure and
+    the ATC checker put it first, then their answers). Unchanged: the published phone +971 50 566 3645 (schema.org, Google
+    listing pack, legal pages, reel captions and end slate; shown in the site footer and contact page as "Call"), ads and their
+    sign, the Desk (erp/, webhook, erp-deploy.yml, ERP_WHATSAPP_*). Live 20 Dec on the owner's yes.

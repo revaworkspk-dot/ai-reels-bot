@@ -290,7 +290,7 @@ def left(photo, idea: dict):
 
 
 # ---------- classical (magazine / print) ----------
-SIGN = "shortlist.ae  ·  WhatsApp +971 52 845 5919"  # lead WhatsApp, normal chat, no bot (decision 258)
+SIGN = "shortlist.ae  ·  WhatsApp +971 50 566 3645"
 
 
 def film(photo, strength: float = 1.0):
