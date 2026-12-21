@@ -96,11 +96,12 @@ Clients are not messaged (that is a later step, only with your go). Screen names
     `https://desk.shortlist.ae/hooks/whatsapp`, Verify token = the text from step 7 → Verify and save → Webhook fields → **messages** → Subscribe.
 11. **Publish the app**: the app's dashboard → Publish / App mode **Live** (it asks for a privacy policy address: https://shortlist.ae/privacy).
 12. **Two message templates** (WhatsApp Manager → Message templates → Create, category **Utility**, language **English**):
-    - `desk_reminder`, body: `Reminder from the Desk: {{1}}` (sample: "File VAT for Q4").
-    - `desk_question`, body: `The Desk has a question for you: {{1}}` (sample: "Is the licence being renewed?"), button **Quick reply** "Answer now".
-    - `desk_handoff`, body: `A WhatsApp lead needs a person: {{1}}` (sample: "Sample Founder (+44...) - asked for a person"), button **Quick reply** "I'll take it".
-    - `desk_document`, header **Document** (upload any sample PDF), body: `Shortlist Desk sent you: {{1}}` (sample: "Sample trade licence"). Lets the Desk send a file to someone
+    - `desk_reminder`, body: `Reminder from the Desk: {{1}}. Open the Desk for details.` (sample: "File VAT for Q4").
+    - `desk_question`, body: `The Desk has a question for you: {{1}}. Tap below to answer.` (sample: "Is the licence being renewed?"), button **Quick reply** "Answer now".
+    - `desk_handoff`, body: `A WhatsApp lead needs a person: {{1}}. Tap below to take the chat.` (sample: "Sample Founder (+44...) - asked for a person"), button **Quick reply** "I'll take it".
+    - `desk_document`, header **Document** (upload any sample PDF), body: `Shortlist Desk sent you: {{1}}. The file is attached above.` (sample: "Sample trade licence"). Lets the Desk send a file to someone
       who has not written in the last 24 hours (a reminder with a licence attached, later documents to clients through Approvals).
+    Or let the bot create them: Actions → Desk WhatsApp check → fix = templates (Meta does not allow a variable at the very end).
     Meta reviews them (minutes to a day). Until they are approved, reminders, questions and lead alerts reach only people who wrote to the Desk in the last 24 hours.
 13. **Payment**: WhatsApp Manager → Payment settings → add a card. Replies within 24 hours of a person's message are free; templates
     (reminders and questions outside that window) are charged per message by Meta.

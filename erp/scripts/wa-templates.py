@@ -33,9 +33,9 @@ def pdf_handle():
 def body(text, sample): return {"type": "BODY", "text": text, "example": {"body_text": [[sample]]}}
 def quick(title): return {"type": "BUTTONS", "buttons": [{"type": "QUICK_REPLY", "text": title}]}
 TEMPLATES = [
-    ("desk_reminder", [body("Reminder from the Desk: {{1}}", "File VAT for Q4")]),
-    ("desk_question", [body("The Desk has a question for you: {{1}}", "Is the licence being renewed?"), quick("Answer now")]),
-    ("desk_handoff", [body("A WhatsApp lead needs a person: {{1}}", "Sample Founder - asked for a person"), quick("I'll take it")]),
+    ("desk_reminder", [body("Reminder from the Desk: {{1}}. Open the Desk for details.", "File VAT for Q4")]),
+    ("desk_question", [body("The Desk has a question for you: {{1}}. Tap below to answer.", "Is the licence being renewed?"), quick("Answer now")]),
+    ("desk_handoff", [body("A WhatsApp lead needs a person: {{1}}. Tap below to take the chat.", "Sample Founder - asked for a person"), quick("I'll take it")]),
     ("desk_document", None),
 ]
 have = {x.get("name"): x.get("status") for x in call(f"{W}/message_templates?fields=name,status&limit=200").get("data", [])}
@@ -45,7 +45,7 @@ for name, comps in TEMPLATES:
     if name == "desk_document":
         h, why = pdf_handle()
         if not h: out.append(f"desk_document: NOT created ({why})"); continue
-        comps = [{"type": "HEADER", "format": "DOCUMENT", "example": {"header_handle": [h]}}, body("Shortlist Desk sent you: {{1}}", "Sample trade licence")]
+        comps = [{"type": "HEADER", "format": "DOCUMENT", "example": {"header_handle": [h]}}, body("Shortlist Desk sent you: {{1}}. The file is attached above.", "Sample trade licence")]
     r = call(f"{W}/message_templates", "POST", {"name": name, "language": "en", "category": "UTILITY", "components": comps})
     out.append(f"{name}: {'created, ' + str(r.get('status')) if 'id' in r else 'NOT created - ' + err(r)}")
 print("\n".join(out))
