@@ -288,4 +288,59 @@ const worker2 = (await import(file.replace("index.mjs", "index2.mjs"))).default;
   a = await send(btn("blskip", "999"));
   assert.match(a.json.data.content, /skipped/); assert.equal(dispatched(a).length, 0);
 }
+// --- audit 21 Dec: functional fixes
+{
+  const SL = "1576571926720159924";
+  const card = { content: "🎬 Reel", components: [{ type: 1, components: [{ type: 2, custom_id: "cover|888|a" }, { type: 2, custom_id: "publish|888|now" }, { type: 2, custom_id: "publish|888|uk_evening" }] },
+    { type: 1, components: [{ type: 2, custom_id: "redo|888" }, { type: 2, custom_id: "kill|888" }] }] };
+  // a publish tap takes the publish buttons off the card (no second job from a double tap); other buttons stay
+  let a = await send({ ...btn("publish|888|now", SL), message: card });
+  assert.equal(a.json.type, 7);
+  assert.deepEqual(a.json.data.components.flatMap((r) => r.components.map((c) => c.custom_id)), ["cover|888|a", "redo|888", "kill|888"]);
+  assert.match(a.json.data.content, /is publishing this reel now/);
+  a = await send(btn("publish|../x|now", SL));
+  assert.equal(dispatched(a).length, 0, "bad run id refused");
+  // Kill takes a booked reel off the schedule; an unbooked one starts nothing
+  queue = [{ run: "888", at: 1893456000 }];
+  a = await send(btn("kill|888", SL));
+  assert.deepEqual(dispatched(a), [{ wf: "publish.yml", ref: "main", inputs: { run_id: "888", when: "cancel", channel: "shortlist" } }]);
+  queue = [];
+  a = await send(btn("kill|888", SL));
+  assert.equal(dispatched(a).length, 0);
+  // Redo visuals on a storyboard channel goes through the storyboard again; the AI channel is unchanged
+  a = await send(btn("redo|888", SL));
+  assert.deepEqual(dispatched(a)[0].inputs, { mode: "full", script_url: "https://m/reels/shortlist/888/script.json", voice_run: "888", board: "make", channel: "shortlist" });
+  assert.match(a.json.data.content, /storyboard/);
+  // a typed date with a PK clock word and no time stays that day on a Dubai-first channel
+  const far = new Date(Date.now() + 100 * 86400e3), [fy, fm, fd] = [far.getUTCFullYear(), far.getUTCMonth() + 1, far.getUTCDate()];
+  const farIso = `${fy}-${String(fm).padStart(2, "0")}-${String(fd).padStart(2, "0")}`;
+  const typed = (v, id = "spt|888||") => ({ type: 5, channel_id: SL, member: { user: { username: "fahad" } }, data: { custom_id: id, components: [{ type: 1, components: [{ custom_id: "text", value: v }] }] } });
+  a = await send(typed(`${fd}/${fm}/${fy} PK`));
+  assert.equal(a.json.data.components[0].components[0].options.find((o) => o.default).value, farIso);
+  // a typing error keeps the day picked before
+  a = await send(sel2(SL, "sp|d|888|2027-01-05|20|30", "other"));
+  assert.equal(a.json.data.custom_id, "spt|888|20|30|2027-01-05");
+  a = await send(typed("soon-ish", "spt|888|20|30|2027-01-05"));
+  assert.match(a.json.data.content, /couldn't find a date/);
+  assert.equal(a.json.data.components[0].components[0].options.find((o) => o.default)?.value, "2027-01-05");
+  // a long /make topic does not break the reply (Discord's limit is 2000 characters)
+  a = await send(cmd("make", [{ name: "topic", value: "x".repeat(2500) }]));
+  assert.ok(a.json.data.content.length < 2000);
+  assert.equal(dispatched(a)[0].inputs.topic.length, 2500);
+  // /pause says it is every channel
+  a = await send(cmd("pause", [], SL));
+  assert.match(a.json.data.content, /every channel/);
+  // GitHub refused: a reply posted as a new message does not get the card's buttons (no duplicate buttons)
+  const ok = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => (String(url).includes("/dispatches") ? (calls.push({ url: String(url), body: JSON.parse(init.body) }), new Response("no", { status: 500 }))
+    : (calls.push({ url: String(url), method: init.method, body: init.body ? JSON.parse(init.body) : null }), new Response("{}")));
+  a = await send({ ...btn("rescout|0", SL), token: "tok", application_id: "app", message: card });
+  let hooks = a.calls.filter((c) => c.url.includes("/webhooks/"));
+  assert.equal(hooks.length, 1); assert.equal(hooks[0].method, "POST"); assert.equal(hooks[0].body.components, undefined);
+  a = await send({ ...btn("approve|888", SL), token: "tok", application_id: "app", message: card });
+  hooks = a.calls.filter((c) => c.url.includes("/webhooks/"));
+  assert.equal(hooks.length, 1); assert.equal(hooks[0].method, "PATCH"); assert.equal(hooks[0].body.components.length, 2, "a stamped card gets its buttons back");
+  globalThis.fetch = ok;
+}
+function sel2(channel_id, custom_id, v) { return { type: 3, channel_id, member: { user: { username: "fahad" } }, data: { custom_id, values: [v] } }; }
 console.log("worker ok");

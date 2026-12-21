@@ -24,7 +24,7 @@ async function verify(req, body, env) {
   return crypto.subtle.verify("Ed25519", key, hex(sig), new TextEncoder().encode(ts + body));
 }
 
-const json = (obj) => new Response(JSON.stringify(obj), { headers: { "content-type": "application/json" } });
+const json = (obj) => { const r = new Response(JSON.stringify(obj), { headers: { "content-type": "application/json" } }); r.obj = obj; return r; };
 const reply = (content, ephemeral = true) => json({ type: MSG, data: { content, flags: ephemeral ? EPHEMERAL : 0, allowed_mentions: { parse: [] } } });
 const stamp = (content) => json({ type: UPDATE, data: { content, components: [] } }); // keeps the embed, removes buttons
 
@@ -47,12 +47,15 @@ const dispatch = (env, wf, inputs) => gh(env, `/actions/workflows/${wf}/dispatch
 
 // 20 Dec (audit): a button's reply removes its buttons before GitHub has said yes. When the job does not start (a GitHub
 // error, an outage, a bad token) the owner is told and, for a button, the card gets its buttons back - never stranded.
+// Only a reply that UPDATEd the card (stamp) is the card itself: a reply posted as a new message must not get the
+// card's buttons too (that left two sets of buttons, audit 21 Dec) - it gets the warning as a follow-up instead.
 async function told(env, i, ok) {
   if (ok || !i.token || !i.application_id) return ok;
   const hook = `https://discord.com/api/v10/webhooks/${i.application_id}/${i.token}`;
   const warn = "⚠️ That did not start - GitHub refused the job. Tap again in a minute.";
+  await new Promise((r) => setTimeout(r, 0)); // the interaction's own reply is decided first (i.replyType)
   try {
-    if (i.message?.components?.length && i.type === 3) {
+    if (i.message?.components?.length && i.type === 3 && i.replyType === UPDATE) {
       await fetch(`${hook}/messages/@original`, { method: "PATCH", headers: { "content-type": "application/json" },
         body: JSON.stringify({ content: `${(i.message.content || "").slice(0, 1800)}\n${warn} The buttons are back.`, components: i.message.components }) });
     } else {
@@ -95,13 +98,14 @@ async function onCommand(i, env, ctx) {
     }
     case "make":
       ctx.waitUntil(run(env, { mode: "script", topic: opts.topic }));
-      return reply(`📝 Writing a script on **${opts.topic}**… it lands here for approval in ~5 min.`, false);
+      return reply(`📝 Writing a script on **${String(opts.topic || "").slice(0, 300)}${String(opts.topic || "").length > 300 ? "…" : ""}**… it lands here for approval in ~5 min.`, false);
+    // /pause and /resume switch the shared schedules (daily.yml, breaking.yml) off and on: every channel at once.
     case "pause":
-      ctx.waitUntil(Promise.all(["daily.yml", "breaking.yml"].map((w) => gh(env, `/actions/workflows/${w}/disable`, "PUT"))));
-      return reply("⏸️ Daily scouting and breaking-news alerts paused. Use /resume to turn them back on.", false);
+      ctx.waitUntil(Promise.all(["daily.yml", "breaking.yml"].map((w) => gh(env, `/actions/workflows/${w}/disable`, "PUT"))).then((oks) => told(env, i, oks.every(Boolean))));
+      return reply("⏸️ Daily scouting and breaking-news alerts paused for **every channel** (the schedule is shared). Use /resume to turn them back on.", false);
     case "resume":
-      ctx.waitUntil(Promise.all(["daily.yml", "breaking.yml"].map((w) => gh(env, `/actions/workflows/${w}/enable`, "PUT"))));
-      return reply("▶️ Daily scouting and breaking-news alerts resumed.", false);
+      ctx.waitUntil(Promise.all(["daily.yml", "breaking.yml"].map((w) => gh(env, `/actions/workflows/${w}/enable`, "PUT"))).then((oks) => told(env, i, oks.every(Boolean))));
+      return reply("▶️ Daily scouting and breaking-news alerts resumed for **every channel**.", false);
     case "status":
       return reply(`Runs: https://github.com/${env.GH_REPO}/actions`);
     case "topics": {
@@ -264,7 +268,7 @@ export function parseTyped(text, clocks, now = Date.now() / 1000) {
   if (y === null) { y = today.y; if (toUtc(y, m, d, 23, 59, zone) < now) y += 1; }
   const back = new Date(Date.UTC(y, m - 1, d));
   if (back.getUTCDate() !== d) return { error: "That date does not exist." };
-  return { ts: toUtc(y, m, d, h ?? 0, mi, zone), timed: h !== null };
+  return { ts: toUtc(y, m, d, h ?? 0, mi, zone), timed: h !== null, day: `${y}-${pad(m)}-${pad(d)}` };
 }
 
 function pickerData(ch, run, day, h, m, note = "") {
@@ -292,7 +296,7 @@ function pickerData(ch, run, day, h, m, note = "") {
       sel("m", "Minutes", mins.map((x) => ({ value: x, label: `:${pad(x)}` })), m),
       { type: 1, components: [{ type: 2, style: 3, label: "✅ Book this time", custom_id: ok ? `schok|${run}|${ts}` : `schok|${run}|0`, disabled: !ok }] }] };
 }
-const typeModal = (run, h, m, label) => json({ type: MODAL, data: { custom_id: `spt|${run}|${h}|${m}`, title: "Type the date and time",
+const typeModal = (run, h, m, label, day = "") => json({ type: MODAL, data: { custom_id: `spt|${run}|${h}|${m}${day ? `|${day}` : ""}`, title: "Type the date and time",
   components: [{ type: 1, components: [{ type: 4, custom_id: "text", style: 1, required: true, max_length: 60,
     label: `Date and time (${label} time)`.slice(0, 45), placeholder: "e.g. 14 Mar 2027 20:30 · 14/03/2027 8:30 pm · 2 Jan 9am PK" }] }] } });
 
@@ -301,7 +305,7 @@ async function onPicker(i, env, ctx, ch) {
   const [, field, run, day0, h0, m0] = i.data.custom_id.split("|");
   const v = String(i.data.values?.[0] ?? "");
   let day = day0, h = h0, m = m0;
-  if (field === "d") { if (v === "other") return typeModal(run, h, m, clocksOf(ch)[0].label); day = v; }
+  if (field === "d") { if (v === "other") return typeModal(run, h, m, clocksOf(ch)[0].label, day0); day = v; }
   if (field === "h") h = v;
   if (field === "m") m = v;
   return json({ type: UPDATE, data: pickerData(ch, run, day, h, m) });
@@ -372,7 +376,8 @@ async function onButton(i, env, ctx) {
       return stamp(`✏️ **${who}** requested changes (${arg}). Rewriting…`);
     case "redo":
       // keep the approved voice + music (saved with this reel) - only the pictures, stickers and covers are redone
-      ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json"), voice_run: rid }));
+      ctx.waitUntil(run(env, { mode: "full", script_url: media(env, rid, "script.json"), voice_run: rid, ...(ch.storyboard ? { board: "make" } : {}) }));
+      if (ch.storyboard) return stamp(`🎨 **${who}** asked for new visuals. Same voice and music; the new pictures land in a storyboard thread for you to check before the video is made (~10 min)…`);
       return stamp(`🎨 **${who}** asked for new visuals. Same voice and music, new pictures (~25 min, uses image credits)…`);
     case "retry":
       // Start a fresh run on the latest code with the failed run's original inputs (a plain re-run reuses old code).
@@ -461,13 +466,23 @@ async function onButton(i, env, ctx) {
       return stamp(`✅ **${who}** posted this by hand.`); // backlink drafts and LinkedIn packs
     case "blskip":
       return stamp(`⏭️ **${who}** skipped this one.`);
-    case "kill":
+    case "kill": {
+      if (/^\d{1,20}$/.test(rid)) {  // a booked reel is taken off the schedule too (nothing is posted)
+        ctx.waitUntil((async () => {
+          if ((await queueOf(env, ch)).some((x) => String(x.run) === rid)) await dispatch(env, "publish.yml", { run_id: rid, when: "cancel", channel: ch.id });
+        })());
+      }
       return stamp(`❌ **${who}** killed this reel.`);
+    }
     case "publish": {
+      if (!/^\d{1,20}$/.test(rid)) return reply("Unknown reel.");
       const when = arg || "now";
       ctx.waitUntil(dispatch(env, "publish.yml", { run_id: rid, when, channel: ch.id }));
       const label = { now: "now", ...ch.slots }[when] || when;
-      return reply(`🚀 **${who}** is publishing this reel ${label} to YouTube, Instagram and Facebook. Links will be posted here.`, false);
+      // the publish buttons go (a second tap would start a second job); the card's other buttons stay
+      const rows = (i.message?.components || []).map((row) => ({ ...row, components: (row.components || []).filter((c) => !String(c.custom_id || "").startsWith("publish|")) }))
+        .filter((row) => row.components.length);
+      return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n🚀 **${who}** is publishing this reel ${label} to YouTube, Instagram and Facebook. Links will be posted here.`.trim().slice(0, 2000), components: rows } });
     }
   }
   return reply("Unknown button.");
@@ -493,10 +508,12 @@ async function onModal(i, env, ctx) {
   const raw = String(i.data.components?.[0]?.components?.[0]?.value || "");
   if (action === "spt") {  // 🗓️ typed date (and maybe time) -> back to the picker with it filled in
     const clocks = clocksOf(ch), got = parseTyped(raw, clocks);
-    if (got.error) return json({ type: UPDATE, data: pickerData(ch, rid, "", arg, i.data.custom_id.split("|")[3] || "", `⚠️ ${got.error}`) });
-    const w = wall(got.ts, clocks[0].zone);
-    const [, , h0, m0] = i.data.custom_id.split("|");
-    return json({ type: UPDATE, data: pickerData(ch, rid, iso(w), got.timed ? String(w.h) : h0, got.timed ? String(w.mi) : m0) });
+    const [, , h0, m0, day0] = i.data.custom_id.split("|");
+    const keepDay = /^\d{4}-\d{2}-\d{2}$/.test(day0 || "") ? day0 : "";
+    if (got.error) return json({ type: UPDATE, data: pickerData(ch, rid, keepDay, h0 || "", m0 || "", `⚠️ ${got.error}`) });
+    if (!got.timed) return json({ type: UPDATE, data: pickerData(ch, rid, got.day, h0 || "", m0 || "") });  // the day as typed
+    const w = wall(got.ts, clocks[0].zone);  // a typed time on another clock: the first clock's day and hour
+    return json({ type: UPDATE, data: pickerData(ch, rid, iso(w), String(w.h), String(w.mi)) });
   }
   if (action === "editm") {  // exact words: one line, nothing else rewritten
     const narration = raw.replace(/\s+/g, " ").trim().slice(0, 4000);
@@ -526,6 +543,8 @@ async function onModal(i, env, ctx) {
   return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who}: “${text}” - queued; this card updates in ~3 min (changes run one after another, none is dropped).`.slice(0, 2000) } });
 }
 
+const remember = (i, res) => { i.replyType = res?.obj?.type; return res; };
+
 export default {
   async fetch(req, env, ctx) {
     if (req.method !== "POST") return new Response("reels-bot ok");
@@ -534,8 +553,8 @@ export default {
     const i = JSON.parse(body);
     if (i.type === PING) return json({ type: 1 });
     if (i.type === COMMAND) return onCommand(i, env, ctx);
-    if (i.type === COMPONENT) return onButton(i, env, ctx);
-    if (i.type === MODAL_SUBMIT) return onModal(i, env, ctx);
+    if (i.type === COMPONENT) return remember(i, await onButton(i, env, ctx));
+    if (i.type === MODAL_SUBMIT) return remember(i, await onModal(i, env, ctx));
     return json({ type: DEFER_UPDATE });
   },
 };
