@@ -18,7 +18,8 @@ Versions (1080x1350, run 50892182390; sheet also posted in `#shortlist`):
 4. https://media.reva-works.com/reels/shortlist/ads/free-consultation/50892182390/free-consultation-4.jpg
 5. https://media.reva-works.com/reels/shortlist/ads/free-consultation/50892182390/free-consultation-5.jpg
 
-Contact sheet: https://media.reva-works.com/reels/shortlist/ads/free-consultation/50892182390/sheet.jpg. Tell Claude the number you like. Each picture carries the credit its Commons licence
+Contact sheet: https://media.reva-works.com/reels/shortlist/ads/free-consultation/50892182390/sheet.jpg.
+**Chosen by the owner on 22 Dec: number 2** (Ads Manager, Shortlist – Ads, Engagement → WhatsApp). Each picture carries the credit its Commons licence
 asks for. (First overlay versions, run 50883507522, replaced: hard to read.)
 
 ## Primary text (English; Meta's "multiple text options" tests all three)
