@@ -75,7 +75,7 @@ jobs:
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN_SHORTLIST is not set in this repo's Secrets"; exit 1; }
           npm ci --no-audit --no-fund
           npm run build
-          ! grep -rl 'name="robots" content="noindex' dist || { echo "::error::build is marked noindex"; exit 1; }
+          ! grep -rl --exclude=404.html 'name="robots" content="noindex' dist || { echo "::error::build is marked noindex"; exit 1; }   # the 404 page is noindex on purpose
       - name: Publish
         run: |
           set -o pipefail
