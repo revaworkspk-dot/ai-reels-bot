@@ -1341,7 +1341,8 @@
     "50598634821",
     "50606047750",
     "50608105475",
-    "50734478501"
+    "50734478501",
+    "50817801441"
    ],
    "source": "",
    "rights": "own",
@@ -2619,7 +2620,8 @@
    "used_in": [
     "49510119934",
     "50610979119",
-    "50626933744"
+    "50626933744",
+    "50817801441"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Sheikh_Zayed_Road_on_28_December_2007.jpg"
@@ -2699,7 +2701,8 @@
    "added": "2026-12-15",
    "run": "49510119934",
    "used_in": [
-    "49510119934"
+    "49510119934",
+    "50817801441"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Sheikh_Zayed_Road_9.jpg"
@@ -7464,6 +7467,195 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 58.4
+  },
+  {
+   "id": "a34955a450f4",
+   "kind": "image",
+   "path": "library/shared/image/a34955a450f4.png",
+   "text": "Wide shot of the Sheikh Zayed Road towers in Dubai on a clear morning, seen from a raised walkway, the glass and steel office towers rising in a long line with the road below carrying light traffic. Vertical frame, the towers fill the upper two thirds, the pale walkway and soft sky leave calm empty space in the lower third for the headline. 35mm lens, deep focus, bright early sunlight from the left, true-to-life restrained colour, crisp architectural detail. | for:  Codebase: 18 million dirham ki financing. | shows: Sheikh Zayed Road towers, raised walkway with people, light traffic",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ]
+  },
+  {
+   "id": "fbe72f321a6c",
+   "kind": "photo",
+   "path": "library/shared/photo/fbe72f321a6c.jpg",
+   "text": "Codebase Technologies",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ],
+   "source": "codebtech.com",
+   "img": "https://www.codebtech.com/wp-content/uploads/2023/03/RegTech_Main-1024x955.jpg"
+  },
+  {
+   "id": "c1b5da2f52d6",
+   "kind": "photo",
+   "path": "library/shared/photo/c1b5da2f52d6.jpg",
+   "text": "Yeh Pakistani-founded fintech company Dubai se banks ko Digibanc platform deti hai.",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ],
+   "source": "codebtech.com",
+   "img": "https://www.codebtech.com/wp-content/uploads/2025/11/CommercialBank_Li_Article_2-1024x536.jpg"
+  },
+  {
+   "id": "7057b0236ee9",
+   "kind": "image",
+   "path": "library/shared/image/7057b0236ee9.png",
+   "text": "Close shot of one hand signing the last page of a thick financing agreement with a dark fountain pen on a pale oak desk, the pages bound with a black clip and turned so no writing can be read. Softly behind it, out of focus, a closed navy share-certificate folder lies untouched with its ribbon still tied, showing the shares stay where they are. A quiet office high in a Dubai tower, soft daylight from a window on the right, the city a pale blur. Vertical frame, the hand and pen in the upper middle, clean empty desk in the lower third for captions. 85mm lens, shallow depth of field, true-to-life restrained colour, fine paper and wood texture. | for:  Isay non-dilutive financing kehte hain: company ko paisa milta hai, equity nahi deni padti. | shows: Hand with fountain pen on clipped papers, navy ribboned folder, Dubai view",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ]
+  },
+  {
+   "id": "e9d88c3b8194",
+   "kind": "image",
+   "path": "library/shared/image/e9d88c3b8194.png",
+   "text": "Close shot of one hand signing the last page of a thick financing agreement with a dark fountain pen on a pale oak desk, the pages bound with a black clip and turned so no writing can be read. Softly behind it, out of focus, a closed navy share-certificate folder lies untouched with its ribbon still tied, showing the shares stay where they are. A quiet office high in a Dubai tower, soft daylight from a window on the right, the city a pale blur. Vertical frame, the hand and pen in the upper middle, clean empty desk in the lower third for captions. 85mm lens, shallow depth of field, true-to-life restrained colour, fine paper and wood texture. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. | for:  Isay non-dilutive financing kehte hain: company ko paisa milta hai, equity nahi deni padti. |",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ]
+  },
+  {
+   "id": "23881bb4c5c2",
+   "kind": "image",
+   "path": "library/shared/image/23881bb4c5c2.png",
+   "text": "Medium shot from behind of one young Pakistani software engineer, late twenties, short dark hair, light blue open-collar shirt, standing at a white standing desk and typing on a slim silver laptop, two large monitors beside him angled away so their screens cannot be seen. An open-plan tech office in Dubai with white walls, potted green plants and tall floor-to-ceiling windows, the city's towers soft and pale in the distance. Vertical frame, the engineer's back and shoulders in the upper middle, his face not visible, the open light floor in the lower third for captions. 35mm lens, moderate depth of field, bright natural daylight from the windows, true-to-life restrained colour. | for: Naya paisa naye markets, engineering aur AI par lagega. | shows: Engineer from behind at standing desk, bright Dubai office",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ]
+  },
+  {
+   "id": "93b81481ee5c",
+   "kind": "image",
+   "path": "library/shared/image/93b81481ee5c.png",
+   "text": "Close shot of a man's hand holding a smartphone in portrait position, his thumb resting on the glass, the screen glowing a plain soft white with nothing readable on it. Behind the phone, softly out of focus, a printed term sheet lies face down on a light marble table beside a small glass cup of milky karak tea. A bright apartment in Dubai with a tall window on the left letting in morning light. Vertical frame, the phone and hand in the upper middle, the calm table surface in the lower third for captions. 85mm lens, shallow depth of field, warm true-to-life colour, fine skin and marble texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: fund se paisa lene se pehle, uska naam regulator ke register par dekhein. | shows: Man holds blank white phone;",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ]
+  },
+  {
+   "id": "aa194e75ef75",
+   "kind": "image",
+   "path": "library/shared/image/aa194e75ef75.png",
+   "text": "Close shot of a man's hand holding a smartphone in portrait position, his thumb resting on the glass, the screen glowing a plain soft white with nothing readable on it. Behind the phone, softly out of focus, a printed term sheet lies face down on a light marble table beside a small glass cup of milky karak tea. A bright apartment in Dubai with a tall window on the left letting in morning light. Vertical frame, the phone and hand in the upper middle, the calm table surface in the lower third for captions. 85mm lens, shallow depth of field, warm true-to-life colour, fine skin and marble texture. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the referenc",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ]
+  },
+  {
+   "id": "a15381a9bd82",
+   "kind": "image",
+   "path": "library/shared/image/a15381a9bd82.png",
+   "text": "Wide shot of Abu Dhabi Global Market Square on Al Maryah Island on a clear morning: four tall glass office towers with slim vertical fins standing around a broad pale stone plaza, the low ADGM headquarters building between them, a line of young palms and one small figure in a light suit walking across the paving. Vertical frame, the towers rising through the upper two thirds against a soft blue sky, the empty pale plaza in the lower third for captions. 35mm lens, deep focus, soft early sunlight, calm true-to-life colour. | for: Codebase ne dikhaya: growth ke liye shares bechna hi akela raasta nahi. | shows: Glass towers around pale plaza, palms, lone man in light suit",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ]
+  },
+  {
+   "id": "1732e51f1406",
+   "kind": "logo",
+   "path": "library/shared/logo/1732e51f1406.png",
+   "text": "Codebase Technologies",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ],
+   "name": "codebase-technologies"
+  },
+  {
+   "id": "b1087dfe7930",
+   "kind": "image",
+   "path": "library/shared/image/b1087dfe7930.png",
+   "text": "Realistic editorial photo, close vertical framing, of a single modern smartphone held upright in one hand above a pale marble café counter in Dubai at late afternoon, soft golden window light, the blurred glass towers of Business Bay visible far behind. The phone is a slim black glass-and-aluminium handset about 15 cm tall, its bright screen showing a clean software platform interface: a row of rounded app tiles, a simple green-and-white line chart and stacked card panels, all drawn as abstract shapes and bars with no readable text or numbers. The hand belongs to an adult in their thirties, only the hand and wrist in frame, a plain navy shirt cuff and a simple steel watch, thumb resting on the lower edge of the screen as if about to tap. A small white espresso cup sits out of focus at the edge of the counter. Shallow depth of field, sharp focus on the screen, natural colours, no people's",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ]
+  },
+  {
+   "id": "0b255ba936da",
+   "kind": "photo",
+   "path": "library/shared/photo/0b255ba936da.jpg",
+   "text": "Codebase Technologies Digibanc digital banking platform screen",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ],
+   "source": "codebtech.com",
+   "img": "https://www.codebtech.com/wp-content/uploads/2025/04/Blogpost_Banner_BankingTech-1024x512.jpg"
+  },
+  {
+   "id": "7c64958c3151",
+   "kind": "image",
+   "path": "library/shared/image/7c64958c3151.png",
+   "text": "Realistic editorial photo, extreme close-up of a laptop screen at night in a dim room, shot at a low angle so the screen fills the vertical frame. On the screen is an online public company register: a clean white web page with a grey search bar at the top and a long table of many thin rows beneath it, every word and number blurred and unreadable, one single row lit in a pale red highlight band with a small black arrow cursor resting on it. The laptop is a thin silver aluminium model, its keyboard edge just visible at the very bottom, keys glowing faintly. The only light comes from the screen, casting a cool white glow; the background is deep shadow with one soft out-of-focus warm lamp far behind. No people, no hands, no paper, no plants, no desk surface visible, no readable text, not a spreadsheet app or a bank statement. Shallow depth of field, sharp focus on the highlighted row, vertic",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ]
+  },
+  {
+   "id": "4ea91b01d886",
+   "kind": "image",
+   "path": "library/shared/image/4ea91b01d886.png",
+   "text": "Realistic editorial photo, no people. A close three-quarter view of a slim silver laptop, about 34 cm wide, aluminium body, standing open on a pale oak table by a floor-to-ceiling window at blue hour. The screen shows an official online public register: a clean white web page with a thin dark-blue header band, then a long table of fine grey rows and columns. One row in the middle is highlighted in soft pale yellow, and a small grey mouse cursor rests on it. All the text is tiny grey lines too small to read, not a spreadsheet full of numbers and not a chat window. Through the window behind the laptop, softly out of focus, the glass towers of Al Maryah Island, Abu Dhabi, sit across calm water, their office lights coming on against a deep blue evening sky. A closed black notebook and a silver pen lie beside the laptop. Cool natural light from the window, a warm glow from the screen, shallow",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50817801441",
+   "used_in": [
+    "50817801441"
+   ]
   }
  ],
  "banned": [
