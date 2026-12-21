@@ -294,7 +294,6 @@ SCHEMA = {
             "deadline": {"type": "string"},
             "outlet": {"type": "string"},
         }, "required": ["id", "use", "why"]}},
-    },
         "extra": {"type": "array", "items": {"type": "object", "properties": {
             "url": {"type": "string"},
             "posted": {"type": "string"},
