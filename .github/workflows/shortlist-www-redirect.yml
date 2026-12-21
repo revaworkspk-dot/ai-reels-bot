@@ -1,0 +1,78 @@
+name: shortlist.ae www redirect
+# Permanent redirect www.shortlist.ae/* -> https://shortlist.ae/* (path and query kept) as a Cloudflare Single
+# Redirect rule on the shortlist.ae zone (owner, 21 Dec 2026: "you can manage cloudflare as well"). Google was
+# indexing www copies next to shortlist.ae. Uses CLOUDFLARE_API_TOKEN_SHORTLIST; the key needs
+# Zone -> Single Redirect -> Edit (and Zone -> Zone -> Read) on shortlist.ae. remove = take the rule out again.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "apply = add or update the redirect; remove = delete it"
+        type: choice
+        options: [apply, remove]
+        default: apply
+
+concurrency: shortlist-www-redirect
+permissions:
+  contents: read
+
+jobs:
+  redirect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_SHORTLIST }}
+      ACTION: ${{ inputs.action }}
+    steps:
+      - name: Set the redirect rule
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.error
+          T, ACTION, ZONE = os.environ["CLOUDFLARE_API_TOKEN"], os.environ["ACTION"], "shortlist.ae"
+          REF = "shortlist-www-to-apex"
+          PHASE = "http_request_dynamic_redirect"
+          if not T: sys.exit("CLOUDFLARE_API_TOKEN_SHORTLIST is not set")
+          def cf(method, path, body=None, ok404=False):  # prints no request or response bodies: public logs
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path, method=method,
+                                           data=json.dumps(body).encode() if body is not None else None,
+                                           headers={"Authorization": f"Bearer {T}", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=40) as r: return json.load(r)["result"]
+              except urllib.error.HTTPError as e:
+                  if ok404 and e.code == 404: return None
+                  codes = []
+                  try: codes = [f"{x.get('code')}: {x.get('message')}" for x in json.load(e).get("errors", [])]
+                  except Exception: pass
+                  print(f"::error::Cloudflare refused {method} {path.split('?')[0].rsplit('/', 1)[-1]} (HTTP {e.code}; {'; '.join(codes) or '-'})")
+                  if e.code in (401, 403):
+                      print("::error::The key needs 'Zone - Single Redirect - Edit' on shortlist.ae (Cloudflare > My Profile > API Tokens > edit the Shortlist key).")
+                  sys.exit(1)
+          zones = cf("GET", f"/zones?name={ZONE}")
+          if not zones: sys.exit(f"Zone {ZONE} is not visible to the key")
+          z = zones[0]["id"]
+          rule = {"ref": REF, "description": "www.shortlist.ae -> shortlist.ae (301, path and query kept)", "enabled": True,
+                  "expression": '(http.host eq "www.shortlist.ae")', "action": "redirect",
+                  "action_parameters": {"from_value": {"status_code": 301, "preserve_query_string": True,
+                                        "target_url": {"expression": 'concat("https://shortlist.ae", http.request.uri.path)'}}}}
+          rs = cf("GET", f"/zones/{z}/rulesets/phases/{PHASE}/entrypoint", ok404=True)
+          if rs is None:
+              if ACTION == "remove": print("No redirect rules on the zone - nothing to remove."); sys.exit(0)
+              cf("PUT", f"/zones/{z}/rulesets/phases/{PHASE}/entrypoint", {"rules": [rule]})
+              print("Created the redirect rule set with the www rule.")
+          else:
+              rules = rs.get("rules") or []
+              mine = next((r for r in rules if r.get("ref") == REF), None)
+              if ACTION == "remove":
+                  if mine: cf("DELETE", f"/zones/{z}/rulesets/{rs['id']}/rules/{mine['id']}"); print("Removed the www rule.")
+                  else: print("The www rule is not there - nothing to remove.")
+              elif mine:
+                  cf("PATCH", f"/zones/{z}/rulesets/{rs['id']}/rules/{mine['id']}", rule); print("Updated the www rule.")
+              else:
+                  cf("POST", f"/zones/{z}/rulesets/{rs['id']}/rules", rule); print(f"Added the www rule ({len(rules)} other redirect rule(s) kept).")
+          PY
+      - name: Check
+        run: |
+          sleep 20
+          for u in "https://www.shortlist.ae/" "https://www.shortlist.ae/guides/difc-vs-adgm-wills/?x=1" "https://shortlist.ae/"; do
+            echo "$(curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}' "$u")  $u"
+          done | tee -a "$GITHUB_STEP_SUMMARY"
