@@ -7268,6 +7268,22 @@
    "used_in": [
     "50742215881"
    ]
+  },
+  {
+   "id": "9f8650970428",
+   "kind": "music",
+   "path": "library/shared/music/9f8650970428.mp3",
+   "text": "curious lo-fi electronic | UAE ki chauthi Antarctica expedition",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50813069688",
+   "used_in": [
+    "50813069688"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 67.5
   }
  ],
  "banned": [
