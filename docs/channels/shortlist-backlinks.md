@@ -95,7 +95,7 @@ When a listing is **live**, paste its link in the row and send it to Claude: it 
 | Legal name (where asked) | Shortlist Consultancy FZE |
 | Website | https://shortlist.ae |
 | Phone | +971 50 566 3645 |
-| WhatsApp (website leads, decision 258) | +971 52 845 5919 |
+| WhatsApp (website leads, decision 266) | +971 50 566 3645 |
 | Email | enquiries@shortlist.ae |
 | Address (decision 250) | Office No. 304-17, 3rd Floor, Jumeirah Bay, X2 Tower, Plot No. JLT-PH2-X2A, Jumeirah Lakes Towers (JLT), Dubai, United Arab Emirates |
 | Logo | https://shortlist.ae/brand/icon-512.png (square) · https://shortlist.ae/brand/og.png (wide) |

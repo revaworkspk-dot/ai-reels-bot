@@ -1716,3 +1716,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     from the Desk or as "#id text"); a chat handed over that nobody took keeps the AI helping (no second handoff, the advisors stay
     alerted and are chased every 15 minutes) and starts as a new conversation after a day's silence. Each new conversation also puts a
     task "Reply on WhatsApp to ..." on the deal (the Desk's own to-do list). The check lists the number's message templates.
+266. **Website WhatsApp back to the Meta number +971 50 566 3645** (owner, 2026-12-21: "messages through WhatsApp are going to 919
+    from the website instead of our Meta number"). Undoes the website part of decision 258: every WhatsApp lead link and shown number
+    on shortlist.ae (`SITE.whatsapp`, `SITE.waPhone`, Find your structure, the ATC page) and on atc.shortlist.ae opens
+    wa.me/971505663645 with the same pre-filled message, so website chats reach the Desk bot (greeting, advisors alerted, AI, decision 265).
+    052 845 5919 stays an owner's number on the Desk (internal, never a lead). The reel caption footer is unchanged for now.

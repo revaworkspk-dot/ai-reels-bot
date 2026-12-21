@@ -3,9 +3,9 @@ export const SITE = {
   name: "Shortlist",
   legal: "Shortlist Consultancy FZE",
   phone: "+971 50 566 3645",          // the published phone number (Google listing, schema, legal pages)
-  waPhone: "+971 52 845 5919",        // lead WhatsApp: a normal WhatsApp chat, no bot (owner, 20 Dec 2026, decision 258)
+  waPhone: "+971 50 566 3645",        // lead WhatsApp = the Meta number with the Desk bot (owner, 21 Dec 2026, decision 266; was 052 845 5919, decision 258)
   waText: "Hey Shortlist, I am looking to use your Dubai expertise, please connect me to an advisor immediately", // the pre-filled message on every lead WhatsApp link (owner, 20 Dec 2026)
-  whatsapp: "https://wa.me/971528455919?text=Hey%20Shortlist%2C%20I%20am%20looking%20to%20use%20your%20Dubai%20expertise%2C%20please%20connect%20me%20to%20an%20advisor%20immediately",
+  whatsapp: "https://wa.me/971505663645?text=Hey%20Shortlist%2C%20I%20am%20looking%20to%20use%20your%20Dubai%20expertise%2C%20please%20connect%20me%20to%20an%20advisor%20immediately",
   form: "https://form.jotform.com/263401134378049",
   atc: "https://atc.shortlist.ae/",
   desk: "https://desk.shortlist.ae/", // team sign-in (the ERP). Shown in the top strip only when deskLive is true.

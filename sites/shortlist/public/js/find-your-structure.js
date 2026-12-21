@@ -132,6 +132,6 @@ function results(){
  let msg="Hey Shortlist, I am looking to use your Dubai expertise, please connect me to an advisor immediately.\n\nI used the structure selector on your website.\n\nSuggested options: "+(top.map(x=>S[x.k].n).join("; ")||"none clear")+"\n\nMy answers:\n";
  visible().forEach(q=>{if(A[q.id])msg+="- "+q.t+" "+lab(q.id,A[q.id])+"\n"});
  msg+="\nI'd like to discuss my options.";
- $("wa").href="https://wa.me/971528455919?text="+encodeURIComponent(msg);
+ $("wa").href="https://wa.me/971505663645?text="+encodeURIComponent(msg);
  $("quiz").hidden=true;$("results").hidden=false;scrollTo(0,0);
 }
