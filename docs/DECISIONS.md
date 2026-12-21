@@ -1644,3 +1644,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 - 21 Dec 2026 (owner: "you can manage cloudflare"): the shortlistedit key got Single Redirect, Zone Settings, Page Rules,
   Cache Purge and R2 permissions (Workers AI still missing). www.shortlist.ae now 301s to shortlist.ae (path and query
   kept); www had to be detached from the Pages project, which answered it before zone rules. Undo: shortlist-www-redirect.yml remove.
+    Dry runs 21 Dec (7, nothing posted) found no genuine question: open sources gave firms' own ads, Reddit refuses cloud
+    servers (403). Owner (quiz, same day): add Reddit's official read-only API keys (`REDDIT_CLIENT_ID` / `_SECRET`, already
+    supported), and keep the schedule off until sample drafts have been seen. Steps in `shortlist-backlinks.md`.

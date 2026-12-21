@@ -42,6 +42,20 @@ Everything works end to end (search, filters, Claude's choices with reasons in t
 - Bluesky's public search works (no sign-in) but carries only about 25 #journorequest posts a week, mostly UK.
 Sample runs: Actions > Backlink drafts > dry_run on, `max_age` up to 99 days (dry runs only).
 
+### Owner's choice, 21 Dec: Reddit API keys, schedule waits
+
+Steps for the owner (about 5 minutes):
+1. Signed in to Reddit, open https://www.reddit.com/prefs/apps , scroll down, **create another app...**
+2. Name `shortlist-backlink-finder`, choose **script**, description "Read-only: finds public questions about UAE
+   company setup in r/dubai, r/UAE, r/expats, r/pakistan so we can answer them by hand", redirect uri
+   `http://localhost:8080` (not used), **create app**. If Reddit asks you to register for Data API access first, follow
+   its link and describe the use the same honest way.
+3. Copy the id under the app's name (14+ characters) and the **secret**.
+4. Open https://github.com/revaworkspk-dot/ai-reels-bot/settings/secrets/actions/new and add `REDDIT_CLIENT_ID`, then
+   again for `REDDIT_CLIENT_SECRET`. Never paste either in chat.
+5. Tell Claude: a dry run then shows 2-3 sample drafts; the daily schedule (`backlinks.schedule_on`) is switched on only
+   after you have seen them.
+
 ## 3. Listings and partner pages (tracked)
 
 Statuses: **todo** · **check** (eligibility to confirm) · **in progress** · **live** (paste the link) · **n/a**.
