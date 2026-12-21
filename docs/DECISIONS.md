@@ -1641,3 +1641,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     nothing posts anywhere by itself, no paid links, link swaps, fake accounts or invented credentials. Daily schedule only once
     the profile's `backlinks.schedule_on` is true (after the owner has seen sample drafts). (3) Listings tracker with statuses and
     submission text (published NAP, decisions 250/258): `docs/channels/shortlist-backlinks.md`.
+- 21 Dec 2026 (owner: "you can manage cloudflare"): the shortlistedit key got Single Redirect, Zone Settings, Page Rules,
+  Cache Purge and R2 permissions (Workers AI still missing). www.shortlist.ae now 301s to shortlist.ae (path and query
+  kept); www had to be detached from the Pages project, which answered it before zone rules. Undo: shortlist-www-redirect.yml remove.
