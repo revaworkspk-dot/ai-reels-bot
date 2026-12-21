@@ -6,7 +6,7 @@ type MLMap = maplibregl.Map;
 maplibregl.setWorkerUrl(staticFile('maplibre-gl-worker.mjs'));
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {interpolateZoom} from 'd3-interpolate';
-import {Brand, styleFor} from './styles';
+import {Brand, SAT_CREDIT, satelliteStyle, styleFor} from './styles';
 
 export type Cam = {lng: number; lat: number; zoom: number; pitch?: number; bearing?: number};
 export type Pin = {lng: number; lat: number; label: string; at?: number; below?: boolean}; // at = 0..1 of the flight when it pops in; below = label hangs under the point
@@ -16,12 +16,19 @@ export type Outline = {coords: LL[]; draw: [number, number]; fill?: [number, num
 export type Path = {coords: LL[]; draw: [number, number]};                                // a real road route that draws from A to B
 export type Reveal = {segments: [number, number, number][][]; draw: [number, number]};   // many road pieces, each point with its 0..1 order
 export type Badge = {text: string; at: number; y?: number};                               // a stat card that pops in (at = 0..1 of the clip)
+export type Ring = {lng: number; lat: number; km: number; draw: [number, number]};          // a glowing circle drawn around the spot
 export type FlightProps = {brand: Brand; from: Cam; to: Cam; pins?: Pin[]; route?: {a: [number, number]; b: [number, number]};
-  globe?: boolean; title?: string; subtitle?: string; outline?: Outline; path?: Path; reveal?: Reveal; badges?: Badge[]};
+  globe?: boolean; title?: string; subtitle?: string; outline?: Outline; path?: Path; reveal?: Reveal; badges?: Badge[];
+  satellite?: boolean; ring?: Ring; orbit?: number; pullout?: number};  // Earth Studio look: satellite + terrain, slow orbit, zoom back out
 
 const labelW = (t: string) => t.length * 25 + 36 + 2 * Math.max(0, t.length - 1);  // ~ width of a pin label at 34 px, 900 weight, spacing 2
 const win = (f: number, n: number, w: [number, number]) =>
   interpolate(f, [w[0] * n, w[1] * n], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.quad)});
+// a circle of radius km around a point, as a closed ring of coordinates (drawn like a pen going round)
+const circle = (lng: number, lat: number, km: number, n = 180): LL[] => Array.from({length: n + 1}, (_, i) => {
+  const a = (i / n) * 2 * Math.PI - Math.PI / 2;
+  return [lng + (km / (111.32 * Math.cos((lat * Math.PI) / 180))) * Math.cos(a), lat + (km / 110.57) * Math.sin(a)] as LL;
+});
 const line = (coordinates: LL[]) => ({type: 'Feature' as const, properties: {}, geometry: {type: 'LineString' as const, coordinates}});
 
 // Web-mercator helpers so the camera follows a smooth zoom-out-pan-zoom-in arc (van Wijk & Nuij, d3.interpolateZoom).
@@ -42,7 +49,8 @@ const greatCircle = (a: [number, number], b: [number, number], n = 128): [number
   });
 };
 
-export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], route, globe, title, subtitle, outline, path, reveal, badges = []}) => {
+export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], route, globe, title, subtitle, outline, path, reveal, badges = [],
+  satellite, ring, orbit = 0, pullout = 0}) => {
   const f = useCurrentFrame();
   const {fps, durationInFrames, width, height} = useVideoConfig();
   const ref = useRef<HTMLDivElement>(null);
@@ -51,11 +59,16 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
   const [, force] = useState(0);
 
   // flight progress: hold 8% at start, eased flight, hold 22% at the end for pins/labels to read
-  const t = interpolate(f, [durationInFrames * 0.08, durationInFrames * 0.78], [0, 1],
+  // with a pull-out the landing comes sooner (62%), the ring draws, then the camera rises again over the last 18%
+  const landAt = pullout ? 0.62 : 0.78;
+  const t = interpolate(f, [durationInFrames * 0.08, durationInFrames * landAt], [0, 1],
     {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic)});
+  const hold = interpolate(f, [durationInFrames * landAt * 0.8, durationInFrames], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const rise = pullout ? interpolate(f, [durationInFrames * 0.82, durationInFrames], [0, 1],
+    {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.quad)}) : 0;
 
   useEffect(() => {
-    const style = styleFor(brand);
+    const style = satellite ? satelliteStyle(brand) : styleFor(brand);
     if (globe) (style as unknown as {projection: unknown}).projection = {type: 'globe'};
     const m = new maplibregl.Map({container: ref.current!, style, center: [from.lng, from.lat], zoom: from.zoom,
       pitch: from.pitch ?? 0, bearing: from.bearing ?? 0, interactive: false, attributionControl: false, fadeDuration: 0,
@@ -77,6 +90,11 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
         glowLine('outline');
       }
       if (path) glowLine('path');
+      if (ring) {
+        m.addSource('ring-area', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'Polygon', coordinates: [circle(ring.lng, ring.lat, ring.km)]}}});
+        m.addLayer({id: 'ring-fill', type: 'fill', source: 'ring-area', paint: {'fill-color': brand.accent, 'fill-opacity': 0}});
+        glowLine('ring');
+      }
       if (reveal) {
         m.addSource('reveal', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
         m.addLayer({id: 'reveal-glow', type: 'line', source: 'reveal', paint: {'line-color': brand.glow, 'line-width': 18, 'line-blur': 12, 'line-opacity': 0.5}});
@@ -96,8 +114,9 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
     const iz = interpolateZoom([x0, y0, 2 ** -from.zoom], [x1, y1, 2 ** -to.zoom]);
     const [x, y, w] = iz(t);
     const [lng, lat] = unmerc(x, y);
-    map.jumpTo({center: [lng, lat], zoom: -Math.log2(w), pitch: (from.pitch ?? 0) + ((to.pitch ?? 0) - (from.pitch ?? 0)) * t,
-      bearing: (from.bearing ?? 0) + ((to.bearing ?? 0) - (from.bearing ?? 0)) * t});
+    map.jumpTo({center: [lng, lat], zoom: -Math.log2(w) - pullout * rise,
+      pitch: (from.pitch ?? 0) + ((to.pitch ?? 0) - (from.pitch ?? 0)) * t * (1 - 0.6 * rise),
+      bearing: (from.bearing ?? 0) + ((to.bearing ?? 0) - (from.bearing ?? 0)) * t + orbit * hold});
     if (route) {
       const pts = greatCircle(route.a, route.b);
       const k = Math.max(2, Math.round(pts.length * interpolate(t, [0.25, 0.95], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})));
@@ -110,6 +129,15 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
       map.setPaintProperty('outline', 'line-opacity', k < 2 ? 0 : 1);
       map.setPaintProperty('outline-glow', 'line-opacity', k < 2 ? 0 : 0.5);
       map.setPaintProperty('area-fill', 'fill-opacity', outline.fill ? 0.22 * win(f, n, outline.fill) : 0);
+    }
+    if (ring) {
+      const pts = circle(ring.lng, ring.lat, ring.km);
+      const k = Math.round(pts.length * win(f, n, ring.draw));
+      (map.getSource('ring') as maplibregl.GeoJSONSource).setData(line(pts.slice(0, Math.max(k, 2))));
+      map.setPaintProperty('ring', 'line-opacity', k < 2 ? 0 : 1);
+      map.setPaintProperty('ring-glow', 'line-opacity', k < 2 ? 0 : 0.55);
+      const pulse = win(f, n, [ring.draw[1], Math.min(1, ring.draw[1] + 0.08)]);  // the inside lights up once the ring closes
+      map.setPaintProperty('ring-fill', 'fill-opacity', 0.18 * pulse * (0.75 + 0.25 * Math.sin(f / 5)));
     }
     if (path) {
       const k = Math.round(path.coords.length * win(f, n, path.draw));
@@ -172,8 +200,8 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
         fontWeight: 700, fontSize: 38, color: brand.label, opacity: 0.9, textShadow: '0 3px 0 #000'}}>{subtitle}</div> : null}
       {title ? <div style={{position: 'absolute', top: 120, left: 0, right: 0, textAlign: 'center', fontFamily: 'Inter, Arial, sans-serif',
         fontWeight: 900, fontSize: 64, color: brand.label, textShadow: `0 4px 0 #000, 0 0 30px ${brand.glow}`}}>{title}</div> : null}
-      <div style={{position: 'absolute', bottom: 40, right: 40, fontFamily: 'Inter, Arial, sans-serif', fontSize: 22, color: '#ffffffaa'}}>
-        © OpenStreetMap contributors · OpenFreeMap{globe ? ' · Sentinel-2 cloudless 2016 by EOX' : ''}
+      <div style={{position: 'absolute', bottom: 40, left: 40, right: 40, textAlign: 'right', fontFamily: 'Inter, Arial, sans-serif', fontSize: 22, color: '#ffffffaa', textShadow: '0 1px 3px #000'}}>
+        {satellite ? SAT_CREDIT : <>© OpenStreetMap contributors · OpenFreeMap{globe ? ' · Sentinel-2 cloudless 2016 by EOX' : ''}</>}
       </div>
     </AbsoluteFill>
   );

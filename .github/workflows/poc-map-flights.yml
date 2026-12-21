@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       set:
-        description: 'Which flights: bmg (Brick & Mortar Global, posted to #brickandmortarglobal) or dubai (the first 3, posted to #reels)'
+        description: 'Which flights: bmg (Brick & Mortar Global, posted to #brickandmortarglobal), sat (Earth Studio look: satellite + terrain, ring, orbit; #brickandmortarglobal) or dubai (the first 3, posted to #reels)'
         default: bmg
 
 jobs:
@@ -25,7 +25,9 @@ jobs:
       - name: Render 3 flights (software WebGL, timed)
         run: |
           mkdir -p out; : > times.txt
-          if [ "${{ inputs.set }}" = "dubai" ]; then list="GlobeToMarina DubaiSingapore AbuDhabiZones"; else list="BmgIslamabadOutline BmgAirportCorridor BmgRingRoad"; fi
+          if [ "${{ inputs.set }}" = "dubai" ]; then list="GlobeToMarina DubaiSingapore AbuDhabiZones"
+          elif [ "${{ inputs.set }}" = "sat" ]; then list="SatIslamabadAirport SatGwadarPort SatIslamabadOutline"
+          else list="BmgIslamabadOutline BmgAirportCorridor BmgRingRoad"; fi
           for c in $list; do
             s=$(date +%s)
             npx remotion render src/index.ts $c out/$c.mp4 --gl=swangle --concurrency=$(nproc) --timeout=90000 --log=error \
@@ -64,9 +66,14 @@ jobs:
               names = {"BmgIslamabadOutline": "1️⃣ Pakistan → Islamabad: today's boundary draws itself, then the areas in the Greater Islamabad proposal",
                        "BmgAirportCorridor": "2️⃣ Zero Point → airport by road, then Mumtaz City",
                        "BmgRingRoad": "3️⃣ Rawalpindi Ring Road draws from Thalian (next to the airport)"}
+              if os.environ.get("SET") == "sat":
+                  names = {"SatIslamabadAirport": "1️⃣ Satellite: Pakistan from space → Islamabad Airport, ring around it, slow orbit, pull back out",
+                           "SatGwadarPort": "2️⃣ Satellite: fly in to Gwadar Port, ring, slow orbit",
+                           "SatIslamabadOutline": "3️⃣ Satellite + terrain: Islamabad's boundary draws itself and fills"}
               channel = json.load(open("channels/brickandmortarglobal/profile.json"))["discord_channel_id"]
           lines = [f"{v}\n{base}/{k}.mp4" for k, v in names.items() if pathlib.Path(f"mapshot/out/{k}.mp4").exists()]
-          msg = ("🗺️ **Map flights - proof of concept** (OpenStreetMap, no paid keys)\n"
+          msg = (("🛰️ **Earth Studio look - test** (free satellite EOxCloudless 2016 + terrain, no paid keys)\n" if os.environ.get("SET") == "sat"
+                  else "🗺️ **Map flights - proof of concept** (OpenStreetMap, no paid keys)\n") +
                  "Judge: smooth? no blank/popping tiles? sharp labels? on-brand?\n\n" + "\n\n".join(lines) +
                  f"\n\n⏱️ Render times:\n```\n{times}\n```\nReply in chat with approve / changes / drop.")
           r = requests.post(f"https://discord.com/api/v10/channels/{channel}/messages",

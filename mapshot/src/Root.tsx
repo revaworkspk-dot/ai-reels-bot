@@ -53,5 +53,15 @@ export const Root: React.FC = () => (
       title: 'RAWALPINDI RING ROAD',
       reveal: {segments: bmg.ring_road as [number, number, number][][], draw: [0.3, 0.8]},
       pins: [at('mumtaz_city', 'MUMTAZ CITY', 0.25), at('thalian', 'THALIAN (M-2)', 1.0, true)]}, 7)}
+    {/* Earth Studio look (owner, 21 Dec): satellite + terrain, fly in from space, glowing ring, slow orbit, pull back out */}
+    {C('SatIslamabadAirport', {brand: BMG, satellite: true, from: {lng: 69.5, lat: 30.0, zoom: 4.2}, to: {lng: 72.8256, lat: 33.549, zoom: 12.6, pitch: 58, bearing: -30},
+      orbit: 25, pullout: 3, ring: {lng: 72.8256, lat: 33.549, km: 3, draw: [0.55, 0.72]},
+      pins: [{lng: 72.8256, lat: 33.549, label: 'ISLAMABAD AIRPORT', at: 0.74, below: true}]}, 9)}
+    {C('SatGwadarPort', {brand: BMG, satellite: true, from: {lng: 66.0, lat: 27.5, zoom: 4.5}, to: {lng: 62.338, lat: 25.112, zoom: 12.8, pitch: 55, bearing: 20},
+      orbit: 20, ring: {lng: 62.338, lat: 25.112, km: 1.6, draw: [0.66, 0.84]},
+      pins: [{lng: 62.338, lat: 25.112, label: 'GWADAR PORT', at: 0.86}]}, 8)}
+    {C('SatIslamabadOutline', {brand: BMG, satellite: true, from: {lng: 70.5, lat: 30.2, zoom: 4.6}, to: {lng: 73.02, lat: 33.72, zoom: 9.4, pitch: 45, bearing: -10},
+      orbit: 10, outline: {coords: bmg.ict_outline as LL[], draw: [0.5, 0.75], fill: [0.72, 0.84]},
+      pins: [at('rawalpindi', 'RAWALPINDI', 0.92, true)]}, 8)}
   </>
 );

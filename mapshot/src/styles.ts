@@ -50,3 +50,35 @@ export const styleFor = (b: Brand): StyleSpecification => ({
       paint: {'text-color': b.label, 'text-halo-color': b.labelHalo, 'text-halo-width': 2.5}},
   ],
 });
+
+
+// "Earth Studio" look (owner, 21 Dec): real-colour satellite all the way down (EOxCloudless 2016, CC BY 4.0 - credit on
+// screen), 3D terrain from the free Terrarium elevation tiles (AWS open data), only the main roads and place names on top.
+export const SAT_CREDIT = 'Imagery: EOxCloudless 2016 by EOX (contains modified Copernicus Sentinel data 2016) · © OpenStreetMap';
+export const satelliteStyle = (b: Brand): StyleSpecification => ({
+  version: 8,
+  glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  sources: {
+    omt: {type: 'vector', url: 'https://tiles.openfreemap.org/planet'},
+    sat: {type: 'raster', tileSize: 256, maxzoom: 14,
+      tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg']},
+    dem: {type: 'raster-dem', tileSize: 256, maxzoom: 12, encoding: 'terrarium',
+      tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png']},
+  },
+  terrain: {source: 'dem', exaggeration: 1.35},
+  sky: {'sky-color': '#7fa6d6', 'horizon-color': '#d9e4f0', 'sky-horizon-blend': 0.6, 'fog-color': '#c9d6e3', 'fog-ground-blend': 0.4},
+  layers: [
+    {id: 'bg', type: 'background', paint: {'background-color': '#0b1a2a'}},
+    {id: 'sat', type: 'raster', source: 'sat', paint: {'raster-saturation': 0.05, 'raster-contrast': 0.12, 'raster-brightness-max': 0.97,
+      'raster-fade-duration': 0, 'raster-resampling': 'linear'}},
+    {id: 'roads', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 9,
+      filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]],
+      paint: {'line-color': '#ffffff', 'line-opacity': 0.35, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 9, 0.5, 14, 2.5]}},
+    {id: 'places', type: 'symbol', source: 'omt', 'source-layer': 'place',
+      filter: ['in', ['get', 'class'], ['literal', b.places ?? ['country', 'city', 'town', 'suburb']]],
+      layout: {'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': ['Noto Sans Bold'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 3, 22, 10, 28, 14, 32], 'text-transform': 'uppercase',
+        'text-letter-spacing': 0.08, 'text-max-width': 7, 'text-padding': 8},
+      paint: {'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 2.5}},
+  ],
+} as unknown as StyleSpecification);
