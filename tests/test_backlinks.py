@@ -42,6 +42,7 @@ def test_ages_and_urls():
     assert bl.norm_url("https://ae.linkedin.com/posts/abc") == "https://linkedin.com/posts/abc"
     assert bl.norm_url("https://old.reddit.com/r/dubai/comments/1/x/") == "https://reddit.com/r/dubai/comments/1/x"
     assert bl.platform_of("https://www.quora.com/How") == "Quora"
+    assert bl.platform_of("https://www.reddit.com/r/dubai/comments/1/x/") == "Reddit r/dubai"
 
 
 def test_candidates_fresh_relevant_unseen(conf):

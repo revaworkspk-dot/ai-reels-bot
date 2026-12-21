@@ -78,6 +78,9 @@ def norm_url(u: str) -> str:
 
 def platform_of(u: str) -> str:
     h = urlparse(u).hostname or ""
+    m = re.match(r"/r/([A-Za-z0-9_]+)", urlparse(u).path or "")
+    if "reddit." in h and m:
+        return f"Reddit r/{m.group(1)}"
     for k, name in (("linkedin.", "LinkedIn"), ("reddit.", "Reddit"), ("quora.", "Quora"), ("x.com", "X"), ("twitter.", "X"),
                     ("qwoted.", "Qwoted"), ("featured.", "Featured")):
         if k in h:
@@ -114,14 +117,14 @@ def parse_age(page_age: str | None, age: str | None, now: datetime) -> datetime 
 
 
 # ---------------------------------------------------------------- sources
-def brave_web(q: str, count: int = 20) -> list[dict]:
+def brave_web(q: str, count: int = 20, freshness: str = "pw") -> list[dict]:
     key = os.environ.get("BRAVE_API_KEY")
     if not key:
         print("[backlinks] BRAVE_API_KEY is not set: Brave sources skipped")
         return []
     for attempt in range(3):
         try:
-            r = requests.get(BRAVE, params={"q": q, "count": count, "freshness": "pw", "safesearch": "moderate"},
+            r = requests.get(BRAVE, params={"q": q, "count": count, "freshness": freshness, "safesearch": "moderate"},
                              headers={"X-Subscription-Token": key, "Accept": "application/json"}, timeout=25)
         except requests.RequestException as e:
             print(f"[backlinks] brave network error: {type(e).__name__}")
@@ -140,15 +143,21 @@ def brave_web(q: str, count: int = 20) -> list[dict]:
 def from_brave(queries: list[str], kind: str, now: datetime) -> list[dict]:
     out = []
     for q in queries:
-        res = brave_web(q)
-        print(f"[backlinks] brave {len(res):>2} results: {q[:70]}")
+        res, fresh = brave_web(q), "pw"
+        if not res:  # Brave dates few LinkedIn / Quora pages; the past month, then only results with a date this week
+            time.sleep(1.1)
+            res, fresh = brave_web(q, freshness="pm"), "pm"
+        print(f"[backlinks] brave {len(res):>2} results ({fresh}): {q[:70]}")
         for it in res:
             url = it.get("url") or ""
             if not url.startswith("http"):
                 continue
+            date = parse_age(it.get("page_age"), it.get("age"), now)
+            if fresh == "pm" and not date:
+                continue
             out.append({"kind": kind, "url": url, "platform": platform_of(url), "title": _clean(it.get("title")),
                         "text": _clean(" ".join([it.get("description") or ""] + list(it.get("extra_snippets") or []))),
-                        "date": parse_age(it.get("page_age"), it.get("age"), now), "via": "brave"})
+                        "date": date, "via": "brave"})
         time.sleep(1.1)
     return out
 
@@ -186,10 +195,11 @@ def _clean(t) -> str:
 
 # ---------------------------------------------------------------- filter and rank
 QUESTION = re.compile(r"\?|\b(how|what|which|anyone|any advice|advice|recommend|should i|can i|is it|looking for|help|need)\b", re.I)
-JOURNO = re.compile(r"journo ?request|prrequest|looking for (an? )?(expert|comment|source)|seeking (an? )?(expert|comment)|deadline|"
+JOURNO = re.compile(r"journo ?request|pr ?request|looking for (an? )?(expert|comment|source)|seeking (an? )?(expert|comment)|deadline|"
                     r"(writing|working on) (a|an) (piece|story|article|feature)", re.I)
 
 
+JOURNO_SUBJECT = re.compile(r"\b(business|founder|entrepreneur|startup|wealth|inheritance|succession|will|tax|expat|family office|investor|relocat\w*|visa)\b", re.I)
 UAE_SUBS = ("Reddit r/dubai", "Reddit r/UAE")
 
 
@@ -200,14 +210,16 @@ def _has(words: list[str], low: str) -> list[str]:
 def score(c: dict, conf: dict, now: datetime) -> float:
     low = f" {c['title']} {c['text']} ".lower()
     topics, places = _has(conf.get("topics") or [], low), _has(conf.get("places") or [], low)
+    if c["kind"] == "journo":  # a request needs only to be a request and touch the UAE or our subjects; Claude judges the fit
+        if not JOURNO.search(low) or not (topics or places or JOURNO_SUBJECT.search(low)):
+            return 0
+        return 4 + len(topics) * 2 + min(len(places), 2) + (max(0, 3 - (now - c["date"]).days / 2) if c.get("date") else 0)
     if not topics:
         return 0
     if not places and c["platform"] not in UAE_SUBS:  # r/expats, r/pakistan, LinkedIn...: the post itself must name the UAE
         return 0
     s = len(topics) * 2 + min(len(places), 2)
-    if c["kind"] == "journo":
-        s += 4 if JOURNO.search(low) else -10
-    elif QUESTION.search(f" {c['title']} "):
+    if QUESTION.search(f" {c['title']} "):
         s += 3
     elif QUESTION.search(low):
         s += 1
@@ -333,6 +345,10 @@ def draft(cands: list[dict], pages: list[dict], kind: str, cap: int, p: dict) ->
     base = ((p.get("caption") or {}).get("site_links") or {}).get("base", "")
     out = claude_cli.run_agent("backlinks", task_text(cands, pages, kind, cap, base, quote_by), SCHEMA, tools="WebSearch,WebFetch",
                                system=system_text(p), timeout=900, max_turns=30)
+    for it in out.get("items") or []:  # public posts only; shows why each was taken or left
+        i = it.get("id")
+        if isinstance(i, int) and 0 <= i < len(cands):
+            print(f"[backlinks] {kind} [{i}] {'USE ' if it.get('use') else 'skip'} {cands[i]['platform']}: {cands[i]['title'][:80]} - {str(it.get('why'))[:140]}")
     return finish(out.get("items") or [], cands, pages, kind, cap, base, quote_by)
 
 
