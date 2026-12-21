@@ -108,6 +108,8 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
         settings: Object.fromEntries(["whatsapp.leads", "whatsapp.greeting", "whatsapp.lead_model", "whatsapp.lead_effort", "ai.model", "ai.effort", "whatsapp.questions"].map((k) => [k, kit.setting("*", k, null)])),
         support_list: (kit.setting("*", "whatsapp.support", []) || []).length,
         staff_with_number: one("SELECT COUNT(*) AS n FROM users WHERE active = 1 AND phone IS NOT NULL AND agent_key IS NULL AND role <> 'agent'").n,
+        staff_numbers: kit.sql.all("SELECT role, phone FROM users WHERE active = 1 AND phone IS NOT NULL AND agent_key IS NULL AND role <> 'agent' ORDER BY id").map((u) => `${u.role} ...${String(u.phone).slice(-4)}`), // last 4 digits only
+        leads_on_staff_numbers: one("SELECT COUNT(*) AS n FROM wa_leads l JOIN users u ON u.phone = l.phone AND u.active = 1").n,
         staff_in_7d: group("SELECT status AS k, COUNT(*) AS n FROM wa_in WHERE created_at > ? GROUP BY status", since), staff_last: one("SELECT MAX(created_at) AS t FROM wa_in").t || null,
         leads_by_mode: group("SELECT kind || ':' || mode AS k, COUNT(*) AS n FROM wa_leads GROUP BY kind, mode"),
         lead_msgs_7d: group("SELECT dir || ':' || status AS k, COUNT(*) AS n FROM wa_lead_msgs WHERE at > ? GROUP BY dir, status", since),
