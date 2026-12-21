@@ -100,6 +100,8 @@ export function migrate(sql) {
   try { sql.all("SELECT via FROM chat_steps LIMIT 0"); } catch { sql.run("ALTER TABLE chat_steps ADD COLUMN via TEXT"); } // 8 Dec: steps asked for by email
   try { sql.all("SELECT phone FROM users LIMIT 0"); } catch { sql.run("ALTER TABLE users ADD COLUMN phone TEXT"); } // 8 Dec: WhatsApp number (WhatsApp to the Desk)
   try { sql.all("SELECT ask_again FROM questions LIMIT 0"); } catch { sql.run("ALTER TABLE questions ADD COLUMN ask_again TEXT"); } // 8 Dec: "ask me again in a week"
+  try { sql.all("SELECT claimed_at FROM outbox LIMIT 0"); } catch { sql.run("ALTER TABLE outbox ADD COLUMN claimed_at TEXT"); } // 21 Dec: when a send started (stuck sends are swept)
+  try { sql.all("SELECT started_at FROM ai_jobs LIMIT 0"); } catch { sql.run("ALTER TABLE ai_jobs ADD COLUMN started_at TEXT"); } // 21 Dec: when a job started (stuck jobs are swept)
   for (const mod of MODULES) for (const [table, cols] of Object.entries(mod.columns || {})) for (const [col, type] of Object.entries(cols)) { // a module's columns added after its table existed
     if (!/^\w+$/.test(table + col) || !/^(TEXT|INTEGER|REAL)( NOT NULL DEFAULT ('[^']*'|-?\d+(\.\d+)?))?$/.test(type)) throw new Error(`Bad column ${table}.${col}`);
     try { sql.all(`SELECT ${col} FROM ${table} LIMIT 0`); } catch { sql.run(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`); }
@@ -118,7 +120,8 @@ const RESOURCES = {
   tasks: { fields: ["entity", "title", "due", "owner_id", "status", "ref_type", "ref_id", "role", "notes"], required: ["title"], order: "status DESC, due IS NULL, due, position",
     enums: { status: ["open", "done", "dropped"] }, dates: ["due"], filters: ["status", "owner_id", "ref_type", "ref_id", "run_id"] },
   "dated-items": { table: "dated_items", fields: ["entity", "kind", "title", "expires", "authority", "reference", "ref_type", "ref_id", "status", "notes"],
-    required: ["kind", "title", "expires"], order: "expires", dates: ["expires"], enums: { status: ["active", "renewed", "lapsed", "closed"] }, filters: ["status", "kind", "ref_type", "ref_id"] },
+    required: ["kind", "title", "expires"], order: "expires", dates: ["expires"], enums: { status: ["active", "renewed", "lapsed", "closed"] }, filters: ["status", "kind", "ref_type", "ref_id"],
+    after: (kit, rec, before) => { if (before) for (const m of MODULES) m.onDated?.(kit, rec, before); } }, // e.g. "Renewed" on a staff document writes the employee record (hr.js)
   templates: { fields: ["entity", "channel", "name", "subject", "body"], required: ["channel", "name", "body"], order: "name", write: ["owner", "manager"], filters: ["channel"] },
   files: { fields: ["entity", "name", "kind", "location", "blob_id", "area", "status", "source", "ref_type", "ref_id", "expires", "data", "summary", "notes"], required: ["name"], order: "id DESC",
     enums: { area: ["core", ...AREAS], status: ["reading", "filed", "needs-review", "failed"] }, dates: ["expires"], json: ["data"], filters: ["kind", "status", "ref_type", "ref_id", "area", "source"],
@@ -428,8 +431,9 @@ function autoPlaybooks(kit, deal) {
 function createDeal(kit, body) {
   const p = pipelineFor(kit, body.pipeline), row = dealRow(body, true);
   if (!String(row.title ?? "").trim()) fail(400, "title is needed");
-  const stage = body.stage || p.stages[0];
-  if (!allStages(p).includes(stage)) fail(400, "Unknown stage for this pipeline");
+  const asked = body.stage || p.stages[0];
+  if (!allStages(p).includes(asked)) fail(400, "Unknown stage for this pipeline");
+  const stage = p.closed.includes(asked) ? p.stages[0] : asked; // a deal added as won or lost is opened, then moved, so closing does its work (closed date, delivery job, onboarding)
   const t = nowIso(), cols = [...Object.keys(row), "entity", "pipeline", "stage", "parent_id", "data", "created_at", "updated_at"];
   kit.sql.run(`INSERT INTO deals (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`, ...Object.values(row), p.entity, body.pipeline, stage,
     body.parent_id ?? null, JSON.stringify(dealData(p, body.data)), t, t);
@@ -440,6 +444,7 @@ function createDeal(kit, body) {
   addActivity(kit, rec, "created", `Opened at "${stage}"`);
   autoPlaybooks(kit, rec);
   for (const m of MODULES) m.onDeal?.(kit, rec, null);
+  if (stage !== asked) return moveDeal(kit, rec, { stage: asked, lost_reason: body.lost_reason || ((p.reason_for || []).includes(asked) ? "Recorded as closed when it was added" : "") }).deal;
   return rec;
 }
 function moveDeal(kit, deal, body) {

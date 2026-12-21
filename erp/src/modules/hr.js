@@ -150,7 +150,8 @@ function saveRun(kit, id, lines, extra = {}) {
   kit.sql.run(`UPDATE payroll_runs SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")} WHERE id = ?`, ...Object.values(set), id);
   return shapeRun(kit.sql.all("SELECT * FROM payroll_runs WHERE id = ?", id)[0]);
 }
-/** A draft month for one entity: basic + allowances − deductions = net, one line per person with pay on record. */
+/** A draft month for one entity: basic + allowances − deductions = net, one line per person with pay on record.
+ *  Someone who joined or left during the month is paid for the days employed (calendar days of the month); one currency per run. */
 function buildRun(kit, entity, month) {
   ownerOnly(kit); entity = kit.entityOf(entity);
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(month || ""))) kit.fail(400, "Month must look like 2027-01");
@@ -159,16 +160,22 @@ function buildRun(kit, entity, month) {
   const staff = kit.sql.all(`SELECT e.*, p.basic, p.allowances, p.currency FROM employees e JOIN employee_pay p ON p.employee_id = e.id
     WHERE e.entity = ? AND (e.start_date IS NULL OR e.start_date <= ?) AND (e.end_date IS NULL OR e.end_date >= ?) AND (e.status != 'left' OR e.end_date >= ?) ORDER BY e.name`, entity, last, first, first);
   if (!staff.length) kit.fail(400, "Nobody in this entity has pay on record for that month. Add pay on each person's sheet first.");
+  const home = kit.setting(entity, "company.currency", "AED") || "AED", curs = [...new Set(staff.map((e) => String(e.currency || home).toUpperCase()))];
+  if (curs.length > 1) kit.fail(400, `Pay on record is in ${curs.join(" and ")} (${curs.map((c) => `${c}: ${staff.filter((e) => String(e.currency || home).toUpperCase() === c).map((e) => e.name).join(", ")}`).join("; ")}). A payroll run is in one currency: put everyone's pay in the same currency first.`);
+  const monthDays = daysBetween(first, last) + 1;
   const lines = staff.map((e) => {
+    const from = e.start_date && e.start_date > first ? e.start_date : first, to = e.end_date && e.end_date < last ? e.end_date : last, worked = Math.max(0, daysBetween(from, to) + 1), part = worked < monthDays;
+    const basic = part ? r2(e.basic * worked / monthDays) : r2(e.basic), allowances = part ? r2(e.allowances * worked / monthDays) : r2(e.allowances);
     const unpaid = kit.sql.all("SELECT start_date, end_date FROM leave_requests WHERE employee_id = ? AND type = 'unpaid' AND status = 'approved' AND start_date <= ? AND end_date >= ?", e.id, last, first)
       .reduce((n, l) => n + daysBetween(l.start_date > first ? l.start_date : first, l.end_date < last ? l.end_date : last) + 1, 0);
-    const deductions = r2((e.basic / 30) * Math.min(unpaid, 30));
-    return { employee_id: e.id, name: e.name, role_title: e.role_title || "", basic: r2(e.basic), allowances: r2(e.allowances), unpaid_days: unpaid, deductions,
-      note: unpaid ? `${unpaid} unpaid leave day${unpaid > 1 ? "s" : ""}` : "", net: r2(e.basic + e.allowances - deductions) };
+    const owed = r2((e.basic / 30) * Math.min(unpaid, 30)), deductions = Math.min(owed, r2(basic + allowances));
+    const note = [part && `${worked} of ${monthDays} days (${from > first ? `joined ${from}` : ""}${from > first && to < last ? ", " : ""}${to < last ? `last day ${to}` : ""})`,
+      unpaid && `${unpaid} unpaid leave day${unpaid > 1 ? "s" : ""}`, deductions < owed && `deduction capped at the month's pay (${r2(owed)} worked out)`].filter(Boolean).join("; ");
+    return { employee_id: e.id, name: e.name, role_title: e.role_title || "", basic, allowances, days: worked, unpaid_days: unpaid, deductions, note, net: r2(basic + allowances - deductions) };
   });
   const t = kit.now(), tt = totals(lines);
   kit.sql.run("INSERT INTO payroll_runs (entity, month, status, lines, total_basic, total_allowances, total_deductions, total_net, currency, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-    entity, month, "draft", JSON.stringify(lines), tt.total_basic, tt.total_allowances, tt.total_deductions, tt.total_net, staff[0].currency || "AED", kit.user.id, t, t);
+    entity, month, "draft", JSON.stringify(lines), tt.total_basic, tt.total_allowances, tt.total_deductions, tt.total_net, curs[0], kit.user.id, t, t);
   const run = shapeRun(kit.sql.all("SELECT * FROM payroll_runs WHERE id = last_insert_rowid()")[0]);
   kit.log("create", "payroll", run.id, entity, null, { month, status: "draft", people: lines.length }, "hr");
   return run;
@@ -191,7 +198,8 @@ function payrollRoute(kit, { m, id, sub, body }) {
     const run = one(); if (run.status !== "draft") kit.fail(409, "Only a draft can be changed");
     for (const ch of Array.isArray(body.lines) ? body.lines : []) {
       const l = run.lines.find((x) => x.employee_id === +ch.employee_id); if (!l) continue;
-      if (ch.deductions !== undefined) { const d = Number(ch.deductions); if (!Number.isFinite(d) || d < 0) kit.fail(400, "Deductions must be a number, zero or more"); l.deductions = r2(d); }
+      if (ch.deductions !== undefined) { const d = Number(ch.deductions); if (!Number.isFinite(d) || d < 0) kit.fail(400, "Deductions must be a number, zero or more");
+        if (r2(d) > r2(l.basic + l.allowances)) kit.fail(400, `Deductions for ${l.name} (${r2(d)}) are more than the month's pay (${r2(l.basic + l.allowances)}): net pay cannot go below zero. Record the rest as owed separately.`); l.deductions = r2(d); }
       if (ch.note !== undefined) l.note = String(ch.note || "").slice(0, 300);
       l.net = r2(l.basic + l.allowances - l.deductions);
     }
@@ -207,6 +215,26 @@ function payrollRoute(kit, { m, id, sub, body }) {
 const isDateStr = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 
 // ---------- the People agent's daily round ----------
+/** Staff marked "leaving" become "left" once their last day has passed (their document dates then leave Expiries). */
+export function settleLeavers(kit, today = kit.today) {
+  for (const e of kit.sql.all("SELECT * FROM employees WHERE status = 'leaving' AND end_date IS NOT NULL AND end_date < ?", today)) {
+    kit.sql.run("UPDATE employees SET status = 'left', updated_at = ? WHERE id = ?", kit.now(), e.id);
+    kit.log("update", "employees", e.id, e.entity, { status: "leaving" }, { status: "left", why: `last day ${e.end_date} has passed` }, "hr");
+    syncDates(kit, { ...e, status: "left" });
+  }
+}
+/** "Renewed" (or a new date) on a staff document's Expiries line writes the employee record, so the People agent stops chasing it. */
+function onDated(kit, item, before) {
+  const d = item.ref_type === "employee" && DOCS[item.kind]; if (!d) return;
+  const emp = kit.sql.all("SELECT * FROM employees WHERE id = ?", +item.ref_id)[0]; if (!emp) return;
+  let want;
+  if (item.expires !== before.expires && item.expires !== emp[d.exp]) want = item.expires; // a new date typed on the line
+  else if (item.status === "renewed" && before.status !== "renewed" && emp[d.exp] === item.expires) want = null; // renewed, new date not known yet
+  else return;
+  const notes = want === null ? [emp.notes, `${d.label} renewed (marked ${kit.today}): add the new expiry date.`].filter(Boolean).join("\n") : emp.notes;
+  kit.sql.run(`UPDATE employees SET ${d.exp} = ?, notes = ?, updated_at = ? WHERE id = ?`, want, notes, kit.now(), emp.id);
+  kit.log("update", "employees", emp.id, emp.entity, { [d.exp]: emp[d.exp] }, { [d.exp]: want, from: "Expiries" }, "hr");
+}
 function nextDay(date, today) { // the next time this month-and-day comes round, today included
   const on = (y) => { const d = `${y}-${date.slice(5)}`; return iso(Date.UTC(y, +date.slice(5, 7) - 1, +date.slice(8))) === d ? d : `${y}-02-28`; };
   const y = +today.slice(0, 4), d = on(y);
@@ -214,6 +242,7 @@ function nextDay(date, today) { // the next time this month-and-day comes round,
 }
 /** What the People agent would raise on a given day. Kept as a plain function so the calendar rules can be tested. */
 export function peopleRound(kit, today = kit.today) {
+  settleLeavers(kit, today);
   const out = [], left = (d) => daysBetween(today, d);
   const task = (emp, title, due, dedupe, notes, quiet_days = 400) => out.push({ entity: emp.entity, kind: "task.create", title, body: notes,
     payload: { title, due, ref_type: "employee", ref_id: emp.id, owner_id: managerUser(kit, emp) || undefined, notes }, dedupe, quiet_days });
@@ -360,6 +389,7 @@ CREATE INDEX IF NOT EXISTS employees_status ON employees (entity, status);`,
     } },
   },
 
+  onDated,
   agents: [{ id: "people", name: "People agent", about: "Staff documents running out (60, 30 and 7 days), probation ends, anniversaries and birthdays, leave waiting more than two days, and the payroll reminder on the 25th.", run: (kit) => peopleRound(kit) }],
 
   ai: {

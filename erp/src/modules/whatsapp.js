@@ -97,6 +97,7 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
         return { resource: "individuals", id: setClientAccess(kit, p.individual_id, p).individual_id }; } },
   },
   // 9 Dec: clients on WhatsApp (src/clientwa.js) - the approved number and level on the person; a chat is a lead or a client
-  columns: { wa_leads: { kind: "TEXT NOT NULL DEFAULT 'lead'", choices: "TEXT" }, individuals: { wa_phone: "TEXT", wa_access: "TEXT NOT NULL DEFAULT 'off'", wa_consent_at: "TEXT", wa_approved_by: "INTEGER", wa_approved_at: "TEXT" } },
+  columns: { wa_lead_msgs: { claimed_at: "TEXT", tries: "INTEGER NOT NULL DEFAULT 0" }, // 21 Dec: a reply cut off by a restart is taken up again
+    wa_leads: { kind: "TEXT NOT NULL DEFAULT 'lead'", choices: "TEXT" }, individuals: { wa_phone: "TEXT", wa_access: "TEXT NOT NULL DEFAULT 'off'", wa_consent_at: "TEXT", wa_approved_by: "INTEGER", wa_approved_at: "TEXT" } },
   exportTables: ["wa_in", "wa_out", "wa_question_sends", "wa_leads", "wa_lead_msgs"],
 };

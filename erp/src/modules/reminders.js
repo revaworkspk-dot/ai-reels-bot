@@ -89,7 +89,9 @@ const resources = {
     shape: (rec, kit) => ({ ...rec, recipients: rec.recipients ? rec.recipients.split(",") : [],
       attachments: rec.files ? kit.sql.all(`SELECT id, name, blob_id FROM files WHERE id IN (${rec.files.split(",").map(() => "?").join(",")})`, ...rec.files.split(",").map(Number)) : [] }),
     actions: {
-      "send-now": (kit, r) => { kit.sql.run("UPDATE reminders SET next_at = ?, status = 'active', updated_at = ? WHERE id = ?", new Date().toISOString(), kit.now(), r.id); kit.log("send-now", "reminders", r.id, r.entity, null, null, "core"); return { record: kit.get("reminders", r.id), wake: true }; },
+      "send-now": (kit, r) => { // goes out now; a repeating reminder then carries on at its usual time (resume_at), not at "now" plus a day
+        const keep = r.repeat !== "none" && r.status === "active" && r.next_at && Date.parse(r.next_at) > Date.now() ? r.resume_at || r.next_at : r.resume_at || null;
+        kit.sql.run("UPDATE reminders SET next_at = ?, resume_at = ?, status = 'active', updated_at = ? WHERE id = ?", new Date().toISOString(), keep, kit.now(), r.id); kit.log("send-now", "reminders", r.id, r.entity, null, null, "core"); return { record: kit.get("reminders", r.id), wake: true }; },
     } },
 };
 
@@ -120,7 +122,7 @@ export default {
   created_by INTEGER, sent_count INTEGER NOT NULL DEFAULT 0, last_sent_at TEXT, last_error TEXT, created_at TEXT, updated_at TEXT);
 CREATE INDEX IF NOT EXISTS reminders_due ON reminders (status, next_at);
 CREATE TABLE IF NOT EXISTS reminder_sends (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, reminder_id INTEGER NOT NULL, at TEXT NOT NULL, recipient TEXT NOT NULL, ok INTEGER NOT NULL, error TEXT, created_at TEXT, updated_at TEXT)`,
-  columns: { reminders: { files: "TEXT", channel: "TEXT NOT NULL DEFAULT 'email'" } }, // 8 Dec: attachments; email / WhatsApp
+  columns: { reminders: { files: "TEXT", channel: "TEXT NOT NULL DEFAULT 'email'", resume_at: "TEXT" } }, // 8 Dec: attachments; email / WhatsApp; 21 Dec: the usual time after "Send now"
   resources, executable,
   links: { reminders: { table: "reminders", go: () => "#/reminders/Reminders", name: (r) => r.title } },
   routes: { "reminder-status": (kit) => { const v = kit.setting("*", "reminders.sending", "off") || "off"; return kit.ok({ sending: v.startsWith("on"), halted: v === "halted", from: v.startsWith("on:") ? v.slice(3) : null }); },
@@ -141,11 +143,14 @@ export function dueReminders(sql, now = new Date().toISOString(), limit = 25) {
 /** After sending: log each address, then move the reminder to its next time (or finish it). results = [{ to, ok, error }]. */
 export function sentReminder(sql, r, results, now = new Date().toISOString()) {
   for (const x of results) sql.run("INSERT INTO reminder_sends (entity, reminder_id, at, recipient, ok, error, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)", r.entity, r.id, now, x.to, x.ok ? 1 : 0, x.error ? String(x.error).slice(0, 300) : null, now, now);
-  let next = nextTime(r.next_at, r.repeat, r.tz, +String(r.at).slice(8, 10));
+  const cur = sql.all("SELECT status, resume_at FROM reminders WHERE id = ?", r.id)[0] || {}, resume = cur.resume_at ?? r.resume_at;
+  let next = r.repeat !== "none" && resume ? resume : nextTime(r.next_at, r.repeat, r.tz, +String(r.at).slice(8, 10)); // after "Send now": back to the usual time
+  if (next && Date.parse(next) <= Date.parse(now) && r.repeat !== "none") next = nextTime(next, r.repeat, r.tz, +String(r.at).slice(8, 10));
   while (next && Date.parse(next) <= Date.parse(now)) next = nextTime(next, r.repeat, r.tz, +String(r.at).slice(8, 10)); // skip times missed while switched off
   if (next && r.until && toLocal(next, r.tz).slice(0, 10) > r.until) next = null;
   const errs = results.filter((x) => !x.ok);
-  sql.run("UPDATE reminders SET next_at = ?, status = ?, sent_count = sent_count + ?, last_sent_at = ?, last_error = ?, updated_at = ? WHERE id = ?", next, next ? "active" : "done",
+  // a person who paused or cancelled it while it was being sent wins: their status is kept
+  sql.run("UPDATE reminders SET next_at = ?, resume_at = NULL, status = CASE WHEN status IN ('paused', 'cancelled') THEN status ELSE ? END, sent_count = sent_count + ?, last_sent_at = ?, last_error = ?, updated_at = ? WHERE id = ?", next, next ? "active" : "done",
     results.filter((x) => x.ok).length ? 1 : 0, now, errs.length ? errs.map((x) => `${x.to}: ${x.error}`).join("; ").slice(0, 500) : null, now, r.id);
 }
 export function reminderText(r) {

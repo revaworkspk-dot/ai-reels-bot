@@ -190,12 +190,16 @@ const TOOLS = [
 export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "https://desk.shortlist.ae", at = Date.now(), quiet = null }) {
   const done = [];
   if (!wa) return done;
+  let claimed = [];
+  const finish = () => { if (!claimed.length) return; const ids = claimed; claimed = []; tx((sql) => sql.run(`UPDATE wa_lead_msgs SET status = 'seen' WHERE status = 'working' AND id IN (${ids.map(() => "?").join(",")})`, ...ids)); };
   for (let round = 0; round < 10; round++) {
+    finish();
     const job = tx((sql) => {
       const who = sql.all("SELECT lead_id, MAX(at) AS last, MAX(media IS NOT NULL) AS m FROM wa_lead_msgs WHERE status = 'queued' AND dir = 'in' GROUP BY lead_id ORDER BY MIN(id)").find((r) => Date.parse(r.last) <= at - (quiet ?? quietFor(r.m)));
       if (!who) return null;
       const rows = sql.all("SELECT * FROM wa_lead_msgs WHERE lead_id = ? AND status = 'queued' AND dir = 'in' ORDER BY id LIMIT 30", who.lead_id);
-      sql.run(`UPDATE wa_lead_msgs SET status = 'seen' WHERE id IN (${rows.map(() => "?").join(",")})`, ...rows.map((r) => r.id));
+      sql.run(`UPDATE wa_lead_msgs SET status = 'working', claimed_at = ?, tries = tries + 1 WHERE id IN (${rows.map(() => "?").join(",")})`, now(), ...rows.map((r) => r.id)); // 'seen' once the turn ends; a turn a restart cut off is swept back (jobs.js)
+      claimed = rows.map((r) => r.id);
       let lead = sql.all("SELECT * FROM wa_leads WHERE id = ?", who.lead_id)[0];
       const people = lead.kind === "client" ? clientPeopleFor(sql, lead.phone) : [];
       if (lead.kind === "client" && !people.length) { sql.run("UPDATE wa_leads SET kind = 'lead' WHERE id = ?", lead.id); lead.kind = "lead"; } // access was taken away since
@@ -298,6 +302,7 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
       await say(msg, "lead-reply", [last, ...(options || []).map((o) => `[${o}]`)].join("\n"));
     }
   }
+  finish();
   return done;
 
   async function handOff(lead, why, summary, aiText = "") {
@@ -320,7 +325,7 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
 export async function sendStaffReplies({ tx, wa }) {
   if (!wa) return 0;
   const list = tx((sql) => { const rows = sql.all("SELECT m.*, l.phone FROM wa_lead_msgs m JOIN wa_leads l ON l.id = m.lead_id WHERE m.status = 'queued' AND m.dir = 'out' ORDER BY m.id LIMIT 30");
-    for (const r of rows) sql.run("UPDATE wa_lead_msgs SET status = 'sending' WHERE id = ?", r.id); return rows; });
+    for (const r of rows) sql.run("UPDATE wa_lead_msgs SET status = 'sending', claimed_at = ? WHERE id = ?", now(), r.id); return rows; });
   for (const r of list) {
     let wamid = null, error = null;
     try { wamid = await wa.send({ to: r.phone, type: "text", text: { body: r.text, preview_url: false } }); } catch (e) { error = String(e?.message || e).slice(0, 300); }

@@ -30,14 +30,29 @@ function blocks(sql, content) {
   });
 }
 
+/** Each round: work a restart cut off half way is not left stuck for good (15 minutes on). AI jobs go back to the queue (up to 3 tries);
+ *  a send that may or may not have gone out is marked failed with a note (never sent twice by itself); lead messages are read again. */
+export const STUCK_MINUTES = 15;
+export function sweepStuck(sql, at = Date.now()) {
+  const old = new Date(at - STUCK_MINUTES * 6e4).toISOString(), t = new Date(at).toISOString(), note = "Interrupted (the Desk restarted while it ran)";
+  sql.run("UPDATE ai_jobs SET status = CASE WHEN attempts < 3 THEN 'queued' ELSE 'failed' END, error = ? WHERE status = 'running' AND (started_at IS NULL OR started_at < ?)", note, old);
+  sql.run("UPDATE files SET status = 'failed', notes = ? WHERE status = 'reading' AND id IN (SELECT ref_id FROM ai_jobs WHERE ref_type = 'file' AND status = 'failed' AND error = ?)", note, note);
+  sql.run("UPDATE outbox SET status = 'failed', error = ?, sent_at = ? WHERE status = 'sending' AND (claimed_at IS NULL OR claimed_at < ?)", `${note}: check whether it went out before sending it again`, t, old);
+  try {
+    sql.run("UPDATE wa_lead_msgs SET status = CASE WHEN tries < 2 THEN 'queued' ELSE 'seen' END, error = CASE WHEN tries < 2 THEN error ELSE ? END WHERE status = 'working' AND dir = 'in' AND (claimed_at IS NULL OR claimed_at < ?)", note, old);
+    sql.run("UPDATE wa_lead_msgs SET status = 'failed', error = ? WHERE status = 'sending' AND dir = 'out' AND (claimed_at IS NULL OR claimed_at < ?)", note, old);
+  } catch { /* the WhatsApp module is not there */ }
+}
+
 export async function runJobs({ tx, ai, opts = {}, limit = 6 }) {
   const done = [];
+  tx((sql) => sweepStuck(sql));
   if (!ai) return done; // no key yet: jobs wait in the queue
   for (let i = 0; i < limit; i++) {
     const job = tx((sql) => {
       const j = sql.all("SELECT * FROM ai_jobs WHERE status = 'queued' AND attempts < 3 ORDER BY id LIMIT 1")[0];
       if (!j) return null;
-      sql.run("UPDATE ai_jobs SET status = 'running', attempts = attempts + 1 WHERE id = ?", j.id);
+      sql.run("UPDATE ai_jobs SET status = 'running', attempts = attempts + 1, started_at = ? WHERE id = ?", now(), j.id);
       const shaped = { ...j, input: parse(j.input, {}), blobs: parse(j.blobs, []) };
       try { const k = aiKit(sql, opts), req = REGISTRY.AI[j.kind].build(k, shaped), m = k.setting("*", "ai.model", null);
         return { ...shaped, req: { ...req, ...(MODELS[m] ? { model: m } : {}), content: blocks(sql, req.content) } }; }
@@ -68,6 +83,7 @@ export async function runJobs({ tx, ai, opts = {}, limit = 6 }) {
 
 export async function runOutbox({ tx, env, limit = 10 }) {
   const halt = setEmailHalt(env);
+  tx((sql) => sweepStuck(sql));
   tx((sql) => { // email kill switch: queued email waits as "halted"; when the switch is off it goes back to the queue
     const em = Object.keys(REGISTRY.CONNECTORS).filter(isEmailKind);
     if (em.length) sql.run(`UPDATE outbox SET status = ? WHERE status = ? AND kind IN (${em.map(() => "?").join(",")})`, ...(halt ? ["halted", "queued"] : ["queued", "halted"]), ...em);
@@ -77,7 +93,7 @@ export async function runOutbox({ tx, env, limit = 10 }) {
       const kinds = Object.entries(REGISTRY.CONNECTORS).filter(([k, c]) => SENDERS[k] && (c.needs || []).every((n) => env[n]) && !(halt && isEmailKind(k))).map(([k]) => k);
       if (!kinds.length) return null;
       const o = sql.all(`SELECT * FROM outbox WHERE status = 'queued' AND attempts < 3 AND kind IN (${kinds.map(() => "?").join(",")}) ORDER BY id LIMIT 1`, ...kinds)[0];
-      if (o) sql.run("UPDATE outbox SET status = 'sending', attempts = attempts + 1 WHERE id = ?", o.id);
+      if (o) sql.run("UPDATE outbox SET status = 'sending', attempts = attempts + 1, claimed_at = ? WHERE id = ?", now(), o.id);
       return o && { ...o, payload: parse(o.payload, {}) };
     });
     if (!item) break;

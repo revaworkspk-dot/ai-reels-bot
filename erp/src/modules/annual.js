@@ -16,6 +16,7 @@ export const CT = {
   sbr_revenue: 3000000,        // Small Business Relief: revenue up to AED 3m in the period ...
   sbr_last_period: "2026-12-31", // ... for periods ending on or before this date
   months_to_file: 9,           // the return and the tax are due within 9 months of the period's end
+  first_start: "2023-06-01",   // CT applies to financial years starting on or after this date (earlier periods: not required)
 };
 /** AED per unit of currency. The dirham is pegged to the US dollar; other currencies get no estimate until a rate is set here. */
 const AED_PER = { AED: 1, USD: 3.6725 };
@@ -32,11 +33,17 @@ const daysLeft = (kit, date) => (date ? Math.round((Date.parse(date) - Date.pars
 const fmt = (n, cur = "AED") => `${cur} ${Number(n || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const num = (v) => (v == null || v === "" || !Number.isFinite(+v) ? null : +v);
 const lastDay = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate(); // m is 1-12
-/** The last day of the month `n` months after `date` (a period ending 31 Dec has its CT return due 30 Sep). */
-function monthEndAfter(date, n) {
-  const [y, m] = date.split("-").map(Number), t = new Date(Date.UTC(y, m - 1 + n, 1)), yy = t.getUTCFullYear(), mm = t.getUTCMonth() + 1;
-  return `${yy}-${String(mm).padStart(2, "0")}-${String(lastDay(yy, mm)).padStart(2, "0")}`;
+/** Exactly `n` months after `date` (same day of the month, or the month's last day when it is shorter): 30 Jun + 9 = 30 Mar. */
+function monthsAfter(date, n) {
+  const [y, m, d] = date.split("-").map(Number), t = new Date(Date.UTC(y, m - 1 + n, 1)), yy = t.getUTCFullYear(), mm = t.getUTCMonth() + 1;
+  return `${yy}-${String(mm).padStart(2, "0")}-${String(Math.min(d, lastDay(yy, mm))).padStart(2, "0")}`;
 }
+/** The CT return of a period ending `fy` is due exactly 9 months later (not at the month's end). */
+export const ctDue = (fy) => monthsAfter(fy, CT.months_to_file);
+/** The first day of the 12-month period ending `fy`. */
+export const periodStart = (fy) => { const prev = fyEndIn(+fy.slice(0, 4) - 1, fy.slice(5)); return new Date(Date.parse(prev + "T00:00:00Z") + 864e5).toISOString().slice(0, 10); };
+/** Whether corporate tax applies to the period ending `fy` (periods starting before 1 June 2023 are outside it). */
+export const ctApplies = (fy) => periodStart(fy) >= CT.first_start;
 /** The financial year end in year `y` for "MM-DD" (29 Feb becomes 28 Feb in other years). */
 function fyEndIn(y, mmdd) {
   const [m, d] = mmdd.split("-").map(Number);
@@ -101,7 +108,7 @@ function ensureYears(kit, c, p) {
 function addYear(kit, c, p, fy, extra = {}) {
   const t = kit.now();
   kit.sql.run("INSERT INTO annual_accounts (entity, client_id, fy_end, status, accounts_due, audit_required, ct_status, ct_due, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-    c.entity, c.id, fy, extra.status || "expected", kit.addDays(fy, p.accounts_days), p.audit_required, p.ct_registered ? "not-started" : "not-required", monthEndAfter(fy, CT.months_to_file), t, t);
+    c.entity, c.id, fy, extra.status || "expected", kit.addDays(fy, p.accounts_days), p.audit_required, p.ct_registered && ctApplies(fy) ? "not-started" : "not-required", ctDue(fy), t, t);
   const r = kit.sql.all("SELECT * FROM annual_accounts WHERE id = last_insert_rowid()")[0];
   kit.log("create", "annual-accounts", r.id, c.entity, null, { client_id: c.id, fy_end: fy }, "clients");
   return r;
@@ -115,19 +122,29 @@ function track(kit, r, kind, title, expires, open) {
 }
 function syncDates(kit, r, c, p) {
   c ||= clientOf(kit, r.client_id, { system: true }); p ||= profileOf(kit, r.client_id);
+  const due = ctDue(r.fy_end), status = !ctApplies(r.fy_end) && r.ct_status === "not-started" ? "not-required" : r.ct_status; // rows made before the 21 Dec fix
+  if (due !== r.ct_due || status !== r.ct_status) { kit.sql.run("UPDATE annual_accounts SET ct_due = ?, ct_status = ?, updated_at = ? WHERE id = ?", due, status, kit.now(), r.id); r = { ...r, ct_due: due, ct_status: status }; }
   const live = c.status !== "closed" && (p ? !!p.active : true);
   track(kit, r, "annual-accounts", `${r.audit_required ? "Audited annual accounts" : "Annual accounts"} due: ${c.name} (${label(r.fy_end)})`, r.accounts_due,
     live && (r.status === "expected" || (!!r.audit_required && !r.audited)));
   track(kit, r, "corporate-tax", `Corporate tax return due: ${c.name} (${label(r.fy_end)})`, r.ct_due, live && !CT_DONE.includes(r.ct_status));
 }
 
-/** The corporate tax estimate for one year (never a filing): AED figures, whether Small Business Relief could apply, tax above the band. */
-export function ctEstimate(r) {
+/** AED revenue of one year's figures, or null when unknown. */
+const revenueAed = (r) => { const f = r.figures || {}, rate = AED_PER[String(r.currency || "AED").toUpperCase()]; return f.revenue == null || !rate ? null : Math.round(f.revenue * rate * 100) / 100; };
+/** The corporate tax estimate for one year (never a filing): AED figures, whether Small Business Relief could apply, tax above the band.
+ *  `earlier` = the client's earlier years (figures, currency, fy_end): Small Business Relief needs every earlier CT period within AED 3m too. */
+export function ctEstimate(r, earlier = []) {
   const f = r.figures || {}, rate = AED_PER[String(r.currency || "AED").toUpperCase()], notes = [];
   if (f.profit == null && f.revenue == null) return null;
+  if (r.fy_end && !ctApplies(r.fy_end)) return { aed_rate: rate || null, sbr_possible: false, tax_estimate: 0, tax_without_relief: 0, not_required: true,
+    notes: [`This period started on ${periodStart(r.fy_end)}, before corporate tax began (periods starting on or after 1 June 2023): no return or tax for it.`] };
   if (!rate) return { notes: [`No AED rate for ${r.currency}: add the AED figures by hand to see an estimate.`] };
   const revenue = f.revenue == null ? null : Math.round(f.revenue * rate * 100) / 100, profit = f.profit == null ? null : Math.round(f.profit * rate * 100) / 100;
-  const sbr = revenue != null && revenue <= CT.sbr_revenue && r.fy_end <= CT.sbr_last_period;
+  const prior = earlier.filter((e) => e.fy_end < r.fy_end && ctApplies(e.fy_end)), over = prior.filter((e) => (revenueAed(e) ?? 0) > CT.sbr_revenue), unknown = prior.filter((e) => revenueAed(e) == null);
+  const sbr = revenue != null && revenue <= CT.sbr_revenue && r.fy_end <= CT.sbr_last_period && !over.length;
+  if (over.length) notes.push(`Small Business Relief is not open: revenue was over AED ${CT.sbr_revenue.toLocaleString("en-GB")} in an earlier period (${over.map((e) => e.fy_end).join(", ")}).`);
+  else if (sbr && unknown.length) notes.push(`Check the revenue of the earlier period${unknown.length === 1 ? "" : "s"} ending ${unknown.map((e) => e.fy_end).join(", ")}: relief needs every earlier period within AED ${CT.sbr_revenue.toLocaleString("en-GB")}.`);
   const taxable = profit == null ? null : Math.max(0, profit), tax = taxable == null ? null : Math.round(Math.max(0, taxable - CT.free_band) * CT.rate) / 100;
   if (rate !== 1) notes.push(`Converted at ${rate} AED per ${String(r.currency).toUpperCase()}.`);
   if (profit != null && profit < 0) notes.push("A loss: no tax for the year; the loss may be carried forward against later profits.");
@@ -139,9 +156,13 @@ function shapeYear(kit, r) {
   const parse = (v, d) => (typeof v === "string" ? kit.parse(v, d) : v ?? d);
   const y = { ...r, figures: parse(r.figures, null), prior: parse(r.prior, null), tb: parse(r.tb, []), flags: parse(r.flags, []), label: label(r.fy_end),
     accounts_days_left: daysLeft(kit, r.accounts_due), ct_days_left: daysLeft(kit, r.ct_due) };
-  y.ct_estimate = ctEstimate(y);
+  y.ct_estimate = ctEstimate(y, earlierYears(kit, r));
   y.tb_totals = y.tb.length ? { debit: kit.round2(y.tb.reduce((n, l) => n + (l.debit || 0), 0)), credit: kit.round2(y.tb.reduce((n, l) => n + (l.credit || 0), 0)) } : null;
   return y;
+}
+/** The client's earlier years, for the Small Business Relief check. */
+function earlierYears(kit, r) {
+  return kit.sql.all("SELECT fy_end, figures, currency FROM annual_accounts WHERE client_id = ? AND fy_end < ?", r.client_id, r.fy_end).map((e) => ({ ...e, figures: kit.parse(e.figures, null) }));
 }
 /** Checks the Desk itself makes on the figures (the AI adds its own on how things are classified). */
 function ownChecks(kit, cur, tb, cy) {
@@ -397,7 +418,7 @@ const resources = {
         if (row.fy_end > kit.today) kit.fail(400, "That financial year has not ended yet");
         if (kit.sql.all("SELECT 1 FROM annual_accounts WHERE client_id = ? AND fy_end = ?", c.id, row.fy_end).length) kit.fail(409, "That year is already on file");
         const p = profileOf(kit, c.id) || saveProfile(kit, c, { fy_end: row.fy_end, first_year: row.fy_end });
-        Object.assign(row, { status: "expected", accounts_due: kit.addDays(row.fy_end, p.accounts_days), audit_required: p.audit_required, ct_due: monthEndAfter(row.fy_end, CT.months_to_file), ct_status: row.ct_status || (p.ct_registered ? "not-started" : "not-required") });
+        Object.assign(row, { status: "expected", accounts_due: kit.addDays(row.fy_end, p.accounts_days), audit_required: p.audit_required, ct_due: ctDue(row.fy_end), ct_status: row.ct_status || (p.ct_registered && ctApplies(row.fy_end) ? "not-started" : "not-required") });
         return;
       }
       if (row.client_id !== undefined && +row.client_id !== before.client_id) kit.fail(400, "A year stays with its client");
@@ -451,7 +472,7 @@ const agents = [{ id: "annual-tax", name: "Annual accounts and tax", area: "clie
         }
         const cb = band(cDays);
         if (p.ct_registered && !CT_DONE.includes(r.ct_status) && cb) {
-          const est = ctEstimate({ ...r, figures: kit.parse(r.figures, null) }), estText = est?.tax_estimate != null ? ` Estimate from the accounts: ${fmt(est.tax_estimate)}${est.sbr_possible ? " (Small Business Relief possible)" : ""}.` : r.status === "expected" ? " The accounts are not in yet." : "";
+          const est = ctEstimate({ ...r, figures: kit.parse(r.figures, null) }, earlierYears(kit, r)), estText = est?.tax_estimate != null ? ` Estimate from the accounts: ${fmt(est.tax_estimate)}${est.sbr_possible ? " (Small Business Relief possible)" : ""}.` : r.status === "expected" ? " The accounts are not in yet." : "";
           out.push({ entity: r.entity, kind: "question", dedupe: `annual-ct:${r.id}:${cb}`, quiet_days: 800,
             title: `Has ${c.name} filed its corporate tax return for the ${label(r.fy_end)}? It is due ${r.ct_due}${cDays < 0 ? " (late)" : ""}.`,
             body: `Your answer updates the client's tax record.${estText}`,

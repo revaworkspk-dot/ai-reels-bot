@@ -104,11 +104,16 @@ function cleanLines(kit, b, input) {
     const acc = (l?.account_id && byId.get(+l.account_id)) || (l?.account_code != null && byCode.get(String(l.account_code))) || kit.fail(400, `Line ${i + 1}: pick a head from this book's chart`);
     if (acc.is_group) kit.fail(400, `Line ${i + 1}: ${acc.code} ${acc.name} is a group; pick a head under it`);
     if (!acc.active) kit.fail(400, `Line ${i + 1}: ${acc.code} ${acc.name} is switched off`);
-    const debit = kit.round2(l.debit || 0), credit = kit.round2(l.credit || 0);
+    let debit = kit.round2(l.debit || 0), credit = kit.round2(l.credit || 0);
     if (!Number.isFinite(debit) || !Number.isFinite(credit) || debit < 0 || credit < 0) kit.fail(400, `Line ${i + 1}: amounts must be positive numbers`);
     if ((debit > 0) === (credit > 0)) kit.fail(400, `Line ${i + 1}: put the amount in either debit or credit`);
     const isVatHead = acc.system === "vat_in" || acc.system === "vat_out";
-    const code = isVatHead ? "OS" : VAT[l.vat_code] !== undefined ? l.vat_code : acc.vat_default || "OS";
+    let code = isVatHead ? "OS" : VAT[l.vat_code] !== undefined ? l.vat_code : acc.vat_default || "OS";
+    if (!b.vat_registered && VAT[code]) { // not VAT registered: no VAT lines; VAT paid is part of the cost (reverse charge adds nothing)
+      const fold = code === "RC" ? 0 : kit.round2((debit || credit) * VAT[code] / 100);
+      if (debit) debit = kit.round2(debit + fold); else credit = kit.round2(credit + fold);
+      code = "OS";
+    }
     const amount = debit || credit, vat_amount = VAT[code] ? kit.round2(amount * VAT[code] / 100) : 0;
     const line = { account_id: acc.id, code: acc.code, name: acc.name, debit, credit, vat_code: code, vat_rate: VAT[code], vat_amount, vat_for: null,
       description: l.description ? String(l.description).slice(0, 300) : null, party: l.party ? String(l.party).slice(0, 200) : null };

@@ -16,10 +16,15 @@ const norm = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const words = (s) => String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !["llc", "fze", "fzco", "ltd", "the", "and", "trading", "general"].includes(w));
 const currency = (kit, entity) => kit.setting(entity, "company.currency", "AED") || "AED";
 const marks = (list) => list.map(() => "?").join(",") || "''";
-function addMonths(date, n) {
+/** `n` months on, on the anchor day (default: the date's own day), or the month's last day when it is shorter: a retainer on the 31st stays at month end. */
+function addMonths(date, n, anchor) {
   const [y, m, d] = date.split("-").map(Number), first = new Date(Date.UTC(y, m - 1 + n, 1)), last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
-  return `${first.getUTCFullYear()}-${String(first.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+  return `${first.getUTCFullYear()}-${String(first.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(+anchor || d, last)).padStart(2, "0")}`;
 }
+const EVERY = { month: 1, quarter: 3, year: 12 };
+/** A three-letter currency code, or null. */
+const curCode = (v) => { const c = String(v ?? "").trim().toUpperCase(); return /^[A-Z]{3}$/.test(c) ? c : null; };
+const RECENT_DAYS = 7; // a reminder sent within this many days is not sent again
 const monthName = (ym) => new Date(ym + "-01T00:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
 // ---------- lines and totals ----------
@@ -55,6 +60,10 @@ function number(kit, kind, entity, date) {
 const prepareDoc = (kind) => (kit, row, before) => {
   const entity = before?.entity || row.entity;
   if (before?.status === "void") kit.fail(400, "A void invoice cannot be changed");
+  if (before && kind === "invoice" && before.status !== "draft") { // a tax invoice that went out keeps its date, buyer and currency (void it and raise a new one)
+    for (const f of ["issue_date", "bill_to", "bill_trn", "bill_address", "currency"]) if (row[f] !== undefined && (row[f] ?? null) !== (before[f] ?? null)) kit.fail(400, `The ${f.replace(/_/g, " ")} of an invoice that went out cannot change. Void it and raise a new one.`);
+  }
+  if (row.currency !== undefined) { if (before && before.status !== "draft") delete row.currency; else row.currency = curCode(row.currency) || (row.currency == null ? currency(kit, entity) : kit.fail(400, "The currency is a three-letter code, e.g. AED or USD")); }
   if (row.lines !== undefined || !before) {
     if (before && kind === "invoice" && before.status !== "draft") kit.fail(400, "Only a draft can have its lines changed. Void this invoice and raise a new one.");
     Object.assign(row, totals(kit, cleanLines(kit, row.lines, entity)));
@@ -62,7 +71,7 @@ const prepareDoc = (kind) => (kit, row, before) => {
   if (!before) {
     row.issue_date ??= kit.today;
     row.number = number(kit, kind, entity, row.issue_date);
-    row.currency = currency(kit, entity); row.status = "draft";
+    row.currency = row.currency || currency(kit, entity); row.status = "draft";
     if (row.client_id && !row.bill_to) row.bill_to = clientName(kit, row.client_id, entity);
     if (!row.bill_to) kit.fail(400, "Say who this is for (bill to)");
     if (kind === "invoice") row.due_date ??= kit.addDays(row.issue_date, +kit.setting(entity, "accounts.terms_days", 14) || 0);
@@ -120,7 +129,7 @@ const openInvoice = (kit, id, entity) => { const inv = kit.sql.all("SELECT * FRO
 
 /** What can still be credited on an invoice: its total less the credit notes already issued (and other drafts are not counted). */
 const creditRoom = (kit, inv, skip = 0) => kit.round2(inv.total - kit.sql.all("SELECT COALESCE(SUM(total), 0) AS n FROM credit_notes WHERE invoice_id = ? AND status = 'issued' AND id != ?", inv.id, +skip)[0].n);
-const DOC = ["entity", "client_id", "deal_id", "bill_to", "bill_address", "bill_trn", "bill_email", "reference", "issue_date", "lines", "notes"];
+const DOC = ["entity", "client_id", "deal_id", "bill_to", "bill_address", "bill_trn", "bill_email", "reference", "issue_date", "lines", "notes", "currency"];
 const resources = {
   services: { fields: ["entity", "name", "description", "price", "vat_rate", "gov_fee", "active"], required: ["name"], order: "active DESC, name", numbers: ["price", "vat_rate"], bools: ["gov_fee", "active"],
     filters: ["active", "gov_fee"], search: ["name", "description"], write: ["owner", "manager"],
@@ -255,7 +264,8 @@ const resources = {
     beforeDelete: (kit, rec) => { if (rec.billed_invoice_id) kit.fail(400, "This expense is on an invoice"); kit.sql.run("DELETE FROM dated_items WHERE ref_type = 'expense' AND ref_id = ?", rec.id); } },
   "recurring-invoices": { table: "recurring_invoices", fields: ["entity", "name", "client_id", "bill_to", "bill_address", "bill_trn", "bill_email", "lines", "every", "next_date", "active", "notes"], required: ["name", "bill_to", "next_date"],
     order: "active DESC, next_date", enums: { every: ["month", "quarter", "year"] }, dates: ["next_date"], numbers: ["client_id"], bools: ["active"], json: ["lines"], filters: ["active"], defaults: { every: "month", active: 1 },
-    prepare: (kit, row, before) => { if (row.lines !== undefined || !before) { const t = totals(kit, cleanLines(kit, row.lines, before?.entity || row.entity)); row.lines = t.lines; row.total = t.total; } } },
+    prepare: (kit, row, before) => { if (row.lines !== undefined || !before) { const t = totals(kit, cleanLines(kit, row.lines, before?.entity || row.entity)); row.lines = t.lines; row.total = t.total; }
+      if (row.next_date && row.next_date !== before?.next_date) row.anchor_day = +row.next_date.slice(8); } }, // the day it repeats on, kept when a short month pulls the date back
 };
 
 // ---------- reports ----------
@@ -383,27 +393,45 @@ const intake = {
     } },
 };
 
+/** Earlier-stage (and same-stage) reminder proposals still waiting for this invoice are closed: one reminder goes out, not two. */
+function closeOlderReminders(kit, inv, stage, keep) {
+  const old = kit.sql.all("SELECT id, status FROM proposals WHERE kind = 'invoice.reminder' AND status = 'pending' AND entity = ? AND id != ? AND CAST(json_extract(payload, '$.invoice_id') AS INTEGER) = ? AND COALESCE(CAST(json_extract(payload, '$.stage') AS INTEGER), 1) <= ?",
+    inv.entity, +keep || 0, inv.id, stage);
+  for (const o of old) {
+    kit.sql.run("UPDATE proposals SET status = 'rejected', decided_at = ?, decision_note = ?, updated_at = ? WHERE id = ?", kit.now(), `Closed: reminder ${stage} for ${inv.number} was handled`, kit.now(), o.id);
+    kit.log("reject", "proposals", o.id, inv.entity, { status: "pending" }, { status: "rejected", note: "a later reminder was handled" }, "accounts");
+  }
+}
+
 // ---------- what agents, the AI reader and approvals may do ----------
 const executable = {
   "invoice.create": { auto: false, chat: true, label: "Raise a draft invoice", payload: "{ client_id?, deal_id?, bill_to, bill_address?, bill_trn?, bill_email?, reference?, issue_date?, due_date?, notes?, lines: [{ service_id? (from GET /api/services), description, qty, unit_price (before VAT), vat_rate (5 or 0), gov_fee (true for government fees at cost) }] }", run(kit, p) {
     if (p.deal_id && kit.sql.all("SELECT 1 FROM invoices WHERE deal_id = ? AND entity = ? AND status != 'void'", +p.deal_id, p.entity).length) kit.fail(400, "This deal already has an invoice");
     const rec = p.recurring_id ? kit.sql.all("SELECT * FROM recurring_invoices WHERE id = ? AND entity = ?", +p.recurring_id, p.entity)[0] || kit.fail(400, "That recurring invoice no longer exists") : null;
     const inv = kit.create("invoices", p);
-    if (rec) kit.sql.run("UPDATE recurring_invoices SET next_date = ?, last_invoice_id = ?, updated_at = ? WHERE id = ?", addMonths(rec.next_date, { month: 1, quarter: 3, year: 12 }[rec.every] || 1), inv.id, kit.now(), rec.id);
+    if (rec) kit.sql.run("UPDATE recurring_invoices SET next_date = ?, last_invoice_id = ?, updated_at = ? WHERE id = ?", addMonths(rec.next_date, EVERY[rec.every] || 1, rec.anchor_day), inv.id, kit.now(), rec.id);
     return { resource: "invoices", id: inv.id, number: inv.number };
   } },
   "invoice.send": { auto: false, outward: true, label: "Send an invoice to the client", payload: "{ invoice_id, message? }", run(kit, p) {
     const inv = openInvoice(kit, p.invoice_id, p.entity);
     if (inv.status === "void" || !(inv.total > 0)) kit.fail(400, "This invoice cannot be sent");
+    if (inv.status !== "draft" && !p.again) { // approving a second "send it?" must not email the client twice
+      const last = kit.sql.all("SELECT id FROM outbox WHERE ref_type = 'invoice' AND ref_id = ? AND kind = 'accounts.message' AND title LIKE 'Send invoice %' AND status IN ('queued','sending','sent','halted','held') AND created_at > ? ORDER BY id DESC LIMIT 1",
+        inv.id, new Date(Date.now() - RECENT_DAYS * 864e5).toISOString())[0];
+      if (last) return { resource: "invoices", id: inv.id, skipped: `Invoice ${inv.number} was already sent to the client (message ${last.id}); not sent again.`, outbox: last.id };
+    }
     const sent = inv.status === "draft" ? mark(kit, inv, { status: "sent", sent_at: kit.now() }, "send") : inv;
     return { resource: "invoices", id: inv.id, outbox: queueMessage(kit, sent, { ...message(kit, sent, 0), ...(p.message ? { body: String(p.message).slice(0, 4000) } : {}) }, `Send invoice ${inv.number} to ${inv.bill_to}`) };
   } },
-  "invoice.reminder": { auto: false, outward: true, label: "Remind a client about an overdue invoice", payload: "{ invoice_id, stage? (1-3), message? }", run(kit, p) {
+  "invoice.reminder": { auto: false, outward: true, label: "Remind a client about an overdue invoice", payload: "{ invoice_id, stage? (1-3), message? }", run(kit, p, proposal) {
     const inv = settle(kit, openInvoice(kit, p.invoice_id, p.entity).id);
     if (!overdueDays(inv, kit.today)) kit.fail(400, "This invoice is no longer overdue");
     const stage = Math.max(1, Math.min(3, +p.stage || 1)), msg = { ...message(kit, inv, stage), ...(p.message ? { body: String(p.message).slice(0, 4000) } : {}) };
-    const outbox = queueMessage(kit, inv, msg, `Reminder ${stage} for ${inv.number} to ${inv.bill_to}`);
-    mark(kit, inv, { reminded_at: kit.now(), reminders: (inv.reminders || 0) + 1 }, "remind");
+    const last = inv.reminder_stage || 0, recent = inv.reminded_at && Date.parse(inv.reminded_at) > Date.now() - RECENT_DAYS * 864e5, lately = inv.reminded_at && Date.parse(inv.reminded_at) > Date.now() - 30 * 864e5;
+    closeOlderReminders(kit, inv, stage, proposal?.id);
+    if ((recent && last <= stage) || (lately && last > stage)) return { resource: "invoices", id: inv.id, skipped: `Reminder ${last} for ${inv.number} went out on ${inv.reminded_at.slice(0, 10)}; this one was not sent.` };
+    const outbox = queueMessage(kit, inv, { ...msg, stage }, `Reminder ${stage} for ${inv.number} to ${inv.bill_to}`);
+    mark(kit, inv, { reminded_at: kit.now(), reminders: (inv.reminders || 0) + 1, reminder_stage: stage }, "remind");
     return { resource: "invoices", id: inv.id, outbox };
   } },
   "payment.record": { auto: true, chat: true, label: "Record a payment received", payload: "{ invoice_id, amount, date?, method?, reference?, payer? }", run(kit, p) { openInvoice(kit, p.invoice_id, p.entity); return { resource: "payments", id: kit.create("payments", p).id, invoice_id: +p.invoice_id }; } },
@@ -454,10 +482,27 @@ const agents = [
       return out;
     } },
   { id: "recurring", name: "Recurring invoices", about: "Raises the next draft of each recurring invoice (retainers, renewals) on its date, for approval.",
-    run: (kit) => kit.sql.all("SELECT * FROM recurring_invoices WHERE active = 1 AND next_date <= ? ORDER BY next_date", kit.today).map((r) => ({ entity: r.entity, kind: "invoice.create", dedupe: `recurring.${r.id}.${r.next_date}`, quiet_days: 400,
+    run: (kit) => skipRejected(kit).map((r) => ({ entity: r.entity, kind: "invoice.create", dedupe: `recurring.${r.id}.${r.next_date}`, quiet_days: 400,
       title: `Recurring invoice: ${r.name} for ${r.bill_to} (${fmt(r.total)})`, body: `Due to be raised on ${r.next_date}; repeats every ${r.every}.`,
       payload: { recurring_id: r.id, client_id: r.client_id, bill_to: r.bill_to, bill_address: r.bill_address, bill_trn: r.bill_trn, bill_email: r.bill_email, lines: kit.parse(r.lines, []), notes: r.notes } })) },
 ];
+
+/** The recurring invoices due today; one whose draft was rejected moves on to its next date (that cycle is skipped), so it is raised again next time. */
+function skipRejected(kit) {
+  const out = [];
+  for (let r of kit.sql.all("SELECT * FROM recurring_invoices WHERE active = 1 AND next_date <= ? ORDER BY next_date", kit.today)) {
+    for (let n = 0; n < 60; n++) {
+      const p = kit.sql.all("SELECT status FROM proposals WHERE dedupe = ? ORDER BY id DESC LIMIT 1", `recurring.${r.id}.${r.next_date}`)[0];
+      if (p?.status !== "rejected") break;
+      const next = addMonths(r.next_date, EVERY[r.every] || 1, r.anchor_day);
+      kit.sql.run("UPDATE recurring_invoices SET next_date = ?, updated_at = ? WHERE id = ?", next, kit.now(), r.id);
+      kit.log("skip", "recurring-invoices", r.id, r.entity, { next_date: r.next_date }, { next_date: next, why: "the draft was rejected" }, "accounts");
+      r = { ...r, next_date: next };
+    }
+    if (r.next_date <= kit.today) out.push(r);
+  }
+  return out;
+}
 
 /** A sale that is signed (Shortlist) or completed (ATC) should be invoiced: raise the draft, or ask Accounts to. */
 const INVOICE_AT = ["Engagement signed", "Funded"];
@@ -467,7 +512,7 @@ function onDeal(kit, deal, before) {
   if (kit.sql.all("SELECT 1 FROM invoices WHERE deal_id = ? AND status != 'void'", deal.id).length) return;
   const company = deal.company_id && kit.sql.all("SELECT name FROM companies WHERE id = ?", deal.company_id)[0], contact = deal.contact_id && kit.sql.all("SELECT name, email FROM contacts WHERE id = ?", deal.contact_id)[0];
   const what = deal.entity === "atc" ? "Introduction fee" : deal.data?.service_line || "Professional services";
-  const payload = { deal_id: deal.id, client_id: deal.client_id || undefined, bill_to: company?.name || contact?.name || deal.title, bill_email: contact?.email || undefined, reference: deal.ref,
+  const payload = { deal_id: deal.id, client_id: deal.client_id || undefined, bill_to: company?.name || contact?.name || deal.title, bill_email: contact?.email || undefined, reference: deal.ref, currency: curCode(deal.currency) || undefined,
     lines: [{ description: `${what}: ${deal.title}`, qty: 1, unit_price: deal.value, vat_rate: 5 }] };
   try { // someone who already works in Accounts gets the draft at once; anyone else asks Accounts through Approvals
     if (kit.has("accounts") && (kit.system || kit.can("owner", "manager", "staff"))) kit.create("invoices", { ...payload, entity: deal.entity });
@@ -515,7 +560,8 @@ CREATE INDEX IF NOT EXISTS invoices_open ON invoices (status, due_date);
 CREATE INDEX IF NOT EXISTS payments_invoice ON payments (invoice_id);
 CREATE INDEX IF NOT EXISTS expenses_date ON expenses (entity, date);
 `,
-  columns: { invoices: { credited: "REAL NOT NULL DEFAULT 0" } },
+  columns: { invoices: { credited: "REAL NOT NULL DEFAULT 0", reminder_stage: "INTEGER NOT NULL DEFAULT 0" }, recurring_invoices: { anchor_day: "INTEGER" } },
+  backfill(sql) { sql.run("UPDATE recurring_invoices SET anchor_day = CAST(substr(next_date, 9, 2) AS INTEGER) WHERE anchor_day IS NULL"); },
   resources,
   routes: {
     "accounts-report": (kit, req) => kit.ok({ ...report(kit, req.q), categories: CATEGORIES, methods: METHODS }),

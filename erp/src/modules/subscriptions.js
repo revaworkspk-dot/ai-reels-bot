@@ -10,9 +10,19 @@ const LOGIN_TYPES = ["email", "business_app", "government", "bank", "social", "d
 const KINDS = ["email", "office-suite", "domain", "hosting", "software", "phone", "government", "other"];
 const fmt = (n, cur = "AED") => `${cur} ${Number(n || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const byShortlist = (p) => String(p || "").startsWith("shortlist-");
-function addMonths(date, n) {
+/** `n` months on, on the anchor day (default: the date's own day) or the month's last day when shorter: a renewal on the 31st stays at month end. */
+function addMonths(date, n, anchor) {
   const [y, m, d] = date.split("-").map(Number), first = new Date(Date.UTC(y, m - 1 + n, 1)), last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
-  return `${first.getUTCFullYear()}-${String(first.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+  return `${first.getUTCFullYear()}-${String(first.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(+anchor || d, last)).padStart(2, "0")}`;
+}
+/** AED per unit of a currency (the dirham is pegged to the US dollar). Owners can add or change rates in the setting "fx.aed_per", e.g. {"EUR": 4.0}. */
+const AED_PER = { AED: 1, USD: 3.6725 };
+const rateFor = (kit, cur) => { const set = kit.setting("*", "fx.aed_per", null) || {}, r = +(set[cur] ?? AED_PER[cur]); return r > 0 ? r : null; };
+/** VAT 5% lines that balance to the fils: the largest net whose net + VAT (as the books work it out) is not over the amount, and what is left over. */
+function vatSplit(kit, amount) {
+  let net = kit.round2(amount / 1.05) + 0.02;
+  for (let i = 0; i < 6; i++, net = kit.round2(net - 0.01)) { const vat = kit.round2(net * 5 / 100); if (kit.round2(net + vat) <= amount) return { net: kit.round2(net), vat, rest: kit.round2(amount - net - vat) }; }
+  return { net: kit.round2(amount / 1.05), vat: kit.round2(amount - kit.round2(amount / 1.05)), rest: 0 };
 }
 const client = (kit, id) => { try { return kit.sql.all(`SELECT * FROM clients WHERE id = ? AND entity IN (${kit.marks})`, +id, ...kit.mine)[0] || null; } catch { return null; } };
 /** Our own company in the clients register (its subscriptions are not recharged): the client whose name is the entity's legal name. */
@@ -33,14 +43,19 @@ function syncDate(kit, s) {
 
 /** Records one charge: Shortlist's billable expense when we paid, and the entry in the client's books when it has books. */
 function charge(kit, s, body = {}) {
-  const amount = kit.round2(body.amount ?? s.amount), date = kit.isDate(body.date) ? body.date : kit.today, paid_by = body.paid_by || s.paid_by;
-  if (!(amount > 0)) kit.fail(400, "Give the amount charged (VAT included)");
+  const given = kit.round2(body.amount ?? s.amount), date = kit.isDate(body.date) ? body.date : kit.today, paid_by = body.paid_by || s.paid_by;
+  if (!(given > 0)) kit.fail(400, "Give the amount charged (VAT included)");
   if (!PAYERS[paid_by]) kit.fail(400, `Paid by is one of: ${Object.keys(PAYERS).join(", ")}`);
-  const vat = kit.round2(body.vat ?? (s.vat_rate ? amount * s.vat_rate / (100 + s.vat_rate) : 0));
+  // a charge in another currency is converted to the firm's currency (AED) at the stored rate, or refused: never booked as if it were dirhams
+  const cur = String(s.currency || "AED").toUpperCase(), home = String(kit.setting(s.entity, "company.currency", "AED") || "AED").toUpperCase();
+  const rate = cur === home ? 1 : home === "AED" ? rateFor(kit, cur) : null;
+  if (!rate) kit.fail(400, `This subscription is priced in ${cur} and there is no rate to turn it into ${home}. Add the rate in the setting "fx.aed_per" (e.g. {"${cur}": 4.1}), or record the charge in ${home} by changing the subscription's currency.`);
+  const amount = kit.round2(given * rate), gross = s.vat_rate ? amount * s.vat_rate / (100 + s.vat_rate) : 0;
+  const vat = kit.round2(body.vat != null ? body.vat * rate : gross);
   if (vat < 0 || vat > amount) kit.fail(400, "The VAT cannot be more than the amount");
   if (kit.sql.all("SELECT 1 FROM subscription_charges WHERE subscription_id = ? AND date = ? AND amount = ?", s.id, date, amount).length) kit.fail(409, "This charge is already recorded");
   const c = s.client_id ? client(kit, s.client_id) : null, recharge = byShortlist(paid_by) && c && !isSelf(kit, c) && s.recharge !== 0;
-  const notes = [];
+  const notes = rate !== 1 ? [`${fmt(given, cur)} converted at ${rate} ${home} per ${cur}`] : [];
   let expense_id = null, journal_id = null;
   if (byShortlist(paid_by)) { // Shortlist's side: an expense; billable to the client unless it is our own
     try {
@@ -50,10 +65,15 @@ function charge(kit, s, body = {}) {
   }
   const book = c ? kit.sql.all("SELECT * FROM book_clients WHERE client_id = ? AND status = 'active'", c.id)[0] : null;
   if (book && !isSelf(kit, c)) { // the client's books: the cost, against what they owe Shortlist or what they paid themselves
-    const counter = byShortlist(paid_by) ? "2175" : "1220", net = kit.round2(amount - vat);
+    const counter = byShortlist(paid_by) ? "2175" : "1220", head = s.book_head || "6350";
+    // a VAT-registered book reclaims 5% VAT: the cost and its VAT line add up to the amount to the fils (a fils left over is booked as cost);
+    // a book that is not VAT registered (or VAT at another rate, e.g. abroad) carries the whole amount as the cost, with no VAT line
+    const split = vat && book.vat_registered && +s.vat_rate === 5 ? vatSplit(kit, amount) : null;
+    const costLines = split ? [{ account_code: head, debit: split.net, vat_code: "SR", description: s.name }, ...(split.rest > 0 ? [{ account_code: head, debit: split.rest, vat_code: "OS", description: `${s.name} (rounding)` }] : [])]
+      : [{ account_code: head, debit: amount, vat_code: "OS", description: s.name }];
     try {
       const r = kit.REGISTRY.EXEC["books.post"].run(kit, { entity: book.entity, book_id: book.id, date, memo: `${s.name}${s.plan ? ` (${s.plan})` : ""}: ${PAYERS[paid_by].toLowerCase()}`, reference: `SUB-${s.id}`, party: s.provider || null, source: "subscription",
-        lines: [{ account_code: s.book_head || "6350", debit: vat ? net : amount, vat_code: vat ? "SR" : "OS", description: s.name }, { account_code: counter, credit: amount, description: byShortlist(paid_by) ? "Paid by Shortlist for you" : PAYERS[paid_by] }] });
+        lines: [...costLines, { account_code: counter, credit: amount, description: byShortlist(paid_by) ? "Paid by Shortlist for you" : PAYERS[paid_by] }] });
       journal_id = r.id;
     } catch (e) { if (e?.status) notes.push(`not posted to the client's books (${e.message})`); else throw e; }
   }
@@ -61,7 +81,7 @@ function charge(kit, s, body = {}) {
   kit.sql.run("INSERT INTO subscription_charges (entity, subscription_id, client_id, date, amount, vat, paid_by, recharge, expense_id, journal_id, notes, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
     s.entity, s.id, c?.id ?? null, date, amount, vat, paid_by, recharge ? 1 : 0, expense_id, journal_id, notes.join("; ") || null, kit.user.id, t, t);
   const ch = kit.sql.all("SELECT * FROM subscription_charges WHERE id = last_insert_rowid()")[0];
-  const next = CYCLES[s.cycle] && s.renews_on && date >= kit.addDays(s.renews_on, -20) ? addMonths(s.renews_on, CYCLES[s.cycle]) : s.renews_on; // paid around the renewal date: it moves on one cycle
+  const next = CYCLES[s.cycle] && s.renews_on && date >= kit.addDays(s.renews_on, -20) ? addMonths(s.renews_on, CYCLES[s.cycle], s.anchor_day) : s.renews_on; // paid around the renewal date: it moves on one cycle
   if (next !== s.renews_on) kit.sql.run("UPDATE subscriptions SET renews_on = ?, updated_at = ? WHERE id = ?", next, t, s.id);
   kit.log("charge", "subscriptions", s.id, s.entity, null, { charge: ch.id, amount, paid_by, recharge: !!recharge, expense_id, journal_id, renews_on: next }, "clients");
   syncDate(kit, kit.sql.all("SELECT s.*, c.name AS client_name FROM subscriptions s LEFT JOIN clients c ON c.id = s.client_id WHERE s.id = ?", s.id)[0]);
@@ -95,7 +115,8 @@ const resources = {
       if (row.vat_rate != null && !(row.vat_rate >= 0 && row.vat_rate <= 100)) kit.fail(400, "The VAT rate is between 0 and 100");
       if (row.currency) row.currency = String(row.currency).toUpperCase().slice(0, 3);
       if (row.vault_item_id) { let ok = false; try { ok = !!kit.sql.all("SELECT 1 FROM vault_items WHERE id = ?", +row.vault_item_id).length; } catch { /* no vault */ } if (!ok) kit.fail(400, "That vault login was not found"); }
-      if (!before) { row.created_by = kit.user.id; if (!row.renews_on && row.start_date && CYCLES[row.cycle ?? "monthly"]) { let d = row.start_date; while (d < kit.today) d = addMonths(d, CYCLES[row.cycle ?? "monthly"]); row.renews_on = d; } }
+      if (!before) { row.created_by = kit.user.id; if (!row.renews_on && row.start_date && CYCLES[row.cycle ?? "monthly"]) { let d = row.start_date; while (d < kit.today) d = addMonths(d, CYCLES[row.cycle ?? "monthly"], +row.start_date.slice(8)); row.renews_on = d; row.anchor_day = +row.start_date.slice(8); } }
+      if (row.renews_on && row.renews_on !== before?.renews_on && !row.anchor_day) row.anchor_day = +row.renews_on.slice(8); // the day it renews on, kept through short months
     },
     after: (kit, rec) => syncDate(kit, { ...rec, client_name: client(kit, rec.client_id)?.name }),
     beforeDelete: (kit, rec) => { if (kit.sql.all("SELECT 1 FROM subscription_charges WHERE subscription_id = ?", rec.id).length) kit.fail(400, "It has charges recorded: set it to cancelled instead"); kit.sql.run("DELETE FROM dated_items WHERE ref_type = 'subscription' AND ref_id = ?", rec.id); },
@@ -136,6 +157,8 @@ export default {
 CREATE INDEX IF NOT EXISTS subscriptions_client ON subscriptions (client_id);
 CREATE TABLE IF NOT EXISTS subscription_charges (id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, subscription_id INTEGER NOT NULL, client_id INTEGER, date TEXT NOT NULL, amount REAL NOT NULL, vat REAL NOT NULL DEFAULT 0,
   paid_by TEXT NOT NULL, recharge INTEGER NOT NULL DEFAULT 0, expense_id INTEGER, journal_id INTEGER, notes TEXT, created_by INTEGER, created_at TEXT, updated_at TEXT)`,
+  columns: { subscriptions: { anchor_day: "INTEGER" } },
+  backfill(sql) { sql.run("UPDATE subscriptions SET anchor_day = CAST(substr(renews_on, 9, 2) AS INTEGER) WHERE anchor_day IS NULL AND renews_on IS NOT NULL"); },
   resources, executable, agents,
   links: { subscriptions: { table: "subscriptions", go: (r) => `#/clients/Subscriptions?id=${r.id}`, name: (r) => r.name } },
   routes: { "owed-to-us": (kit, req) => { kit.need("clients"); return kit.ok({ clients: owed(kit, req.id) }); } },
