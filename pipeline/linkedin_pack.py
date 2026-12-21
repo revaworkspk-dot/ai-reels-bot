@@ -6,7 +6,7 @@ log). Posted from Sara's own profile first, then reshared by the Shortlist page.
 Settings: channel profile `linkedin_pack` ({enabled, ...}); role `linkedin` in claude_models / claude_effort;
 prompt channels/<id>/prompts/linkedin.md. Once per reel: the pack is saved at <reels>/<run>/linkedin/pack.json.
 
-  python -m pipeline.linkedin_pack --run <reel run id> [--force]
+  python -m pipeline.linkedin_pack --run <reel run id> [--force] [--english-only]
 """
 from __future__ import annotations
 
@@ -116,8 +116,8 @@ def card(run: str, title: str, pack: dict) -> None:
     fields = []
     if pack["comment"]:
         fields.append({"name": "First comment", "value": pack["comment"][:1000], "inline": False})
-    fields.append({"name": "How", "value": "1. Download the video. 2. On LinkedIn, Sara posts from her own profile: upload the "
-                   "video, paste the post. 3. Add the first comment. 4. Reshare from the Shortlist page.", "inline": False})
+    fields.append({"name": "How", "value": "1. Download the video. 2. On the Shortlist LinkedIn page: upload the video, paste the "
+                   "post. 3. Add the first comment. 4. Share the page's post on your own profile.", "inline": False})
     embed = {"title": f"💼 LinkedIn pack: {title}"[:256], "description": pack["post"][:4000], "fields": fields,
              "footer": {"text": "Post by hand. Native video, never an Instagram link."}}
     buttons = [discord._btn("📋 Copy post", "blcopy", 1)]
@@ -135,7 +135,17 @@ def already(run: str, p: dict) -> bool:
         return False
 
 
-def make(run: str, force: bool = False) -> int:
+URDU = set("hai hain ka ki ke ko mein aur se nahi nahin kya yeh ye woh wo aap hum par bhi tha thi karna karein liye agar lekin sirf abhi"
+           " apni apna apne hota hoti hote raha rahi".split())
+
+
+def is_english(text: str) -> bool:
+    """Roman Urdu narration (decision 252, Shortlist since 20 Dec) is full of these little words; English has almost none."""
+    words = re.findall(r"[a-z]+", re.sub(r"\[[^\]]*\]", " ", str(text or "").lower()))
+    return bool(words) and sum(w in URDU for w in words) / len(words) < 0.06
+
+
+def make(run: str, force: bool = False, english_only: bool = False) -> int:
     from pipeline import claude_cli
     p = profile.load()
     if not cfg(p).get("enabled"):
@@ -146,6 +156,9 @@ def make(run: str, force: bool = False) -> int:
         return 0
     base = reel_base(run, p)
     script = requests.get(f"{base}/script.json", timeout=30).json()
+    if english_only and not is_english(script.get("narration")):
+        print(f"[linkedin] reel {run}: Roman Urdu narration - skipped (English reels only)")
+        return 0
     guide = guide_url(p, script)
     out = claude_cli.run_agent("linkedin", task_text(script, guide), SCHEMA, tools="WebFetch",
                                system=profile.role_prompt("linkedin", p), timeout=600, max_turns=8)
@@ -166,10 +179,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--english-only", action="store_true")
     a = ap.parse_args()
     if not re.fullmatch(r"\d{1,20}", a.run):
         raise SystemExit("bad run id")
-    return make(a.run, a.force)
+    return make(a.run, a.force, a.english_only)
 
 
 if __name__ == "__main__":

@@ -79,3 +79,9 @@ def test_workflows_wired():
     pub = (root / ".github/workflows/publish.yml").read_text()
     assert "linkedin-pack.yml" in pub and "linkedin_runs.txt" in pub
     assert "linkedin_runs.txt" in (root / "pipeline/publish.py").read_text()
+
+
+def test_english_or_roman_urdu():
+    assert lp.is_english("[serious] A US LLC with one foreign owner must file Form 5472 every year, even with zero income.")
+    assert not lp.is_english("[serious] Dubai mein company banane ke liye aap ko pehle licence lena hota hai, aur yeh sirf ek din ka kaam nahi.")
+    assert not lp.is_english("")
