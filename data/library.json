@@ -6574,6 +6574,22 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 69.2
+  },
+  {
+   "id": "8149fae1d426",
+   "kind": "music",
+   "path": "library/shared/music/8149fae1d426.mp3",
+   "text": "curious deep house | Emirates SkyCargo 68 destinations tak - Pakistani exporters ke liye free zone rule",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50734492711",
+   "used_in": [
+    "50734492711"
+   ],
+   "energy": "curious",
+   "genre": "deep house",
+   "secs": 63.9
   }
  ],
  "banned": [
