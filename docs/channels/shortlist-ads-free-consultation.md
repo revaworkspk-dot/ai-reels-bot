@@ -7,16 +7,19 @@ Ads Manager.
 
 ## Picture
 
-Words on the picture: **Free UAE business setup consultation for Pakistani founders.** / Book your free consultation
-call today. / button *Message us on WhatsApp*.
+Layout `clear` (owner, 22 Dec: text flush left and clearly readable): photo on top, white panel below with
+**FOR PAKISTANI FOUNDERS** / **Free UAE business setup consultation.** / Book your free consultation call today. /
+red button *Message us on WhatsApp* / shortlist.ae · WhatsApp +971 50 566 3645.
 
-Versions (1080x1350, run 50883507522; sheet of all three also posted in `#shortlist`):
-1. https://media.reva-works.com/reels/shortlist/ads/free-consultation/50883507522/free-consultation-1.jpg
-2. https://media.reva-works.com/reels/shortlist/ads/free-consultation/50883507522/free-consultation-2.jpg
-3. https://media.reva-works.com/reels/shortlist/ads/free-consultation/50883507522/free-consultation-3.jpg
+Versions (1080x1350, run 50892182390; sheet also posted in `#shortlist`):
+1. https://media.reva-works.com/reels/shortlist/ads/free-consultation/50892182390/free-consultation-1.jpg
+2. https://media.reva-works.com/reels/shortlist/ads/free-consultation/50892182390/free-consultation-2.jpg
+3. https://media.reva-works.com/reels/shortlist/ads/free-consultation/50892182390/free-consultation-3.jpg
+4. https://media.reva-works.com/reels/shortlist/ads/free-consultation/50892182390/free-consultation-4.jpg
+5. https://media.reva-works.com/reels/shortlist/ads/free-consultation/50892182390/free-consultation-5.jpg
 
-Contact sheet: https://media.reva-works.com/reels/shortlist/ads/free-consultation/50883507522/sheet.jpg. Tell Claude the number you like. Each picture carries the photo credit its
-Commons licence asks for.
+Contact sheet: https://media.reva-works.com/reels/shortlist/ads/free-consultation/50892182390/sheet.jpg. Tell Claude the number you like. Each picture carries the credit its Commons licence
+asks for. (First overlay versions, run 50883507522, replaced: hard to read.)
 
 ## Primary text (English; Meta's "multiple text options" tests all three)
 
