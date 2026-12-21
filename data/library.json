@@ -6558,6 +6558,22 @@
    "used_in": [
     "50662739889"
    ]
+  },
+  {
+   "id": "24f36f5ed995",
+   "kind": "music",
+   "path": "library/shared/music/24f36f5ed995.mp3",
+   "text": "curious lo-fi electronic | Doston ke saath warehouse: ADGM SPV ya fund?",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-21",
+   "run": "50734109172",
+   "used_in": [
+    "50734109172"
+   ],
+   "energy": "curious",
+   "genre": "lo-fi electronic",
+   "secs": 69.2
   }
  ],
  "banned": [
