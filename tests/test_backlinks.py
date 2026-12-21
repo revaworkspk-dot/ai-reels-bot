@@ -123,6 +123,7 @@ def test_dry_run_posts_nothing_and_keeps_seen(monkeypatch, tmp_path):
     monkeypatch.setattr(bl, "seen_file", lambda p=None: seen)
     monkeypatch.setattr(bl, "from_brave", lambda qs, kind, now: [cand("https://www.linkedin.com/posts/a", "Free zone or mainland for a Dubai company?", kind=kind)] if kind == "question" else [])
     monkeypatch.setattr(bl, "from_reddit", lambda subs, now: [])
+    monkeypatch.setattr(bl, "from_bluesky", lambda qs, kind, now, age=7: [])
     monkeypatch.setattr(bl, "draft", lambda cands, pages, kind, cap, p, *a: [] if kind == "journo" else [
         {"kind": "question", "url": c["url"], "key": c["key"], "platform": "LinkedIn", "title": c["title"], "date": "2026-12-20",
          "question": c["title"], "why": "x", "draft": "answer", "guide": "", "deadline": "", "outlet": ""} for c in cands])
@@ -176,3 +177,26 @@ def test_reddit_rss_fallback(monkeypatch):
     monkeypatch.setattr(bl.time, "sleep", lambda s: None)
     got = bl.from_reddit(["dubai"], NOW)
     assert got[0]["url"] == "https://www.reddit.com/r/dubai/comments/1/fz/" and got[0]["date"].day == 20
+
+
+def test_bluesky_posts(monkeypatch):
+    body = {"posts": [{"uri": "at://did:plc:x/app.bsky.feed.post/3abc", "author": {"handle": "jo.bsky.social"},
+                       "record": {"text": "#journorequest Looking for UAE experts on family succession, deadline Tuesday", "createdAt": "2026-12-20T09:00:00Z"}}]}
+
+    class R:
+        status_code = 200
+
+        def json(self):
+            return body
+    seen = {}
+    monkeypatch.setattr(bl.requests, "get", lambda url, params=None, **kw: (seen.update(params), R())[1])
+    monkeypatch.setattr(bl.time, "sleep", lambda s: None)
+    got = bl.from_bluesky(["#journorequest"], "journo", NOW)
+    assert got[0]["url"] == "https://bsky.app/profile/jo.bsky.social/post/3abc" and got[0]["platform"] == "Bluesky"
+    assert seen["since"] == "2026-12-14T05:00:00Z" and seen["sort"] == "latest"
+    assert bl.candidates(got, bl.cfg(profile.load("shortlist")), {}, NOW)[0]["kind"] == "journo"
+
+
+def test_reddit_keys_optional(monkeypatch):
+    monkeypatch.delenv("REDDIT_CLIENT_ID", raising=False)
+    assert bl.reddit_token() == ""

@@ -165,11 +165,16 @@ def from_brave(queries: list[str], kind: str, now: datetime) -> list[dict]:
 
 
 def from_reddit(subs: list[str], now: datetime) -> list[dict]:
-    out = []
+    out, token = [], reddit_token()
+    print(f"[backlinks] reddit: {'official API' if token else 'public JSON (no Reddit keys set)'}")
     for sub in subs:
         try:
-            r = requests.get(f"https://www.reddit.com/r/{sub}/new.json", params={"limit": 100, "raw_json": 1},
-                             headers={"User-Agent": UA, "Accept": "application/json"}, timeout=25)
+            if token:
+                r = requests.get(f"https://oauth.reddit.com/r/{sub}/new", params={"limit": 100, "raw_json": 1},
+                                 headers={"User-Agent": UA, "Authorization": f"Bearer {token}"}, timeout=25)
+            else:
+                r = requests.get(f"https://www.reddit.com/r/{sub}/new.json", params={"limit": 100, "raw_json": 1},
+                                 headers={"User-Agent": UA, "Accept": "application/json"}, timeout=25)
         except requests.RequestException as e:
             print(f"[backlinks] reddit r/{sub}: network error {type(e).__name__}")
             continue
@@ -190,6 +195,52 @@ def from_reddit(subs: list[str], now: datetime) -> list[dict]:
                         "comments": d.get("num_comments")})
         time.sleep(2)
     return out
+
+
+BSKY = "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts"
+
+
+def from_bluesky(queries: list[str], kind: str, now: datetime, max_age: int = 7) -> list[dict]:
+    """Bluesky's public post search (no sign-in): many #journorequest posts are there now."""
+    out = []
+    since = (now - timedelta(days=max_age)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for q in queries:
+        try:
+            r = requests.get(BSKY, params={"q": q, "sort": "latest", "since": since, "limit": 50, "lang": "en"},
+                             headers={"User-Agent": UA, "Accept": "application/json"}, timeout=25)
+        except requests.RequestException as e:
+            print(f"[backlinks] bluesky network error: {type(e).__name__}")
+            continue
+        if r.status_code != 200:
+            print(f"[backlinks] bluesky answered {r.status_code} for: {q[:60]}")
+            continue
+        posts = r.json().get("posts") or []
+        print(f"[backlinks] bluesky {len(posts):>2} posts: {q[:70]}")
+        for pst in posts:
+            rec, who = pst.get("record") or {}, (pst.get("author") or {}).get("handle", "")
+            rkey = str(pst.get("uri", "")).rsplit("/", 1)[-1]
+            when = parse_age(rec.get("createdAt") or pst.get("indexedAt"), None, now)
+            if not (who and rkey and when):
+                continue
+            text = _clean(rec.get("text"))
+            out.append({"kind": kind, "url": f"https://bsky.app/profile/{who}/post/{rkey}", "platform": "Bluesky", "title": text[:200],
+                        "text": text, "date": when, "via": "bluesky"})
+        time.sleep(0.5)
+    return out
+
+
+def reddit_token() -> str:
+    """Reddit's official API (read-only, app-only), used when REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET are set: Reddit
+    refuses its public JSON and RSS from cloud servers."""
+    cid, sec = os.environ.get("REDDIT_CLIENT_ID", ""), os.environ.get("REDDIT_CLIENT_SECRET", "")
+    if not (cid and sec):
+        return ""
+    try:
+        r = requests.post("https://www.reddit.com/api/v1/access_token", data={"grant_type": "client_credentials"},
+                          auth=(cid, sec), headers={"User-Agent": UA}, timeout=25)
+        return r.json().get("access_token", "") if r.status_code == 200 else ""
+    except (requests.RequestException, ValueError):
+        return ""
 
 
 def reddit_rss(sub: str, now: datetime) -> list[dict]:
@@ -510,9 +561,11 @@ def run(dry: bool = False, count: int | None = None) -> int:
     cap = int(count or conf.get("daily_cap", 5))
     jcap = min(int(conf.get("journo_cap", 2)), cap)
 
-    raw = from_brave(conf.get("question_queries") or [], "question", now) + from_reddit(conf.get("reddit") or [], now)
+    age = int(conf.get("max_age_days", 7))
+    raw = (from_brave(conf.get("question_queries") or [], "question", now) + from_reddit(conf.get("reddit") or [], now)
+           + from_bluesky(conf.get("bluesky_questions") or [], "question", now, age))
     qc = candidates(raw, conf, seen, now, keep=15)
-    jraw = from_brave(conf.get("journo_queries") or [], "journo", now)
+    jraw = from_brave(conf.get("journo_queries") or [], "journo", now) + from_bluesky(conf.get("bluesky_journo") or [], "journo", now, age)
     jc = candidates(jraw, conf, seen, now, keep=8)
     print(f"[backlinks] {len(raw)} question results -> {len(qc)} candidates; {len(jraw)} request results -> {len(jc)} candidates")
 

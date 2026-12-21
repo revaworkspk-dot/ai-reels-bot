@@ -28,6 +28,8 @@ env:
   BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
   DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
   CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+  REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}          # optional: Reddit official API (read-only)
+  REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
 
 jobs:
   drafts:
