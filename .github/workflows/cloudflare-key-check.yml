@@ -1,0 +1,49 @@
+name: Cloudflare key check (Shortlist)
+# Read-only check of what CLOUDFLARE_API_TOKEN_SHORTLIST may do (one harmless cache purge of robots.txt).
+# Prints only OK / missing per permission - never the key or response bodies.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_SHORTLIST }}
+    steps:
+      - name: Check permissions
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          T = os.environ["CLOUDFLARE_API_TOKEN"]
+          def cf(method, path, body=None):
+              req = urllib.request.Request("https://api.cloudflare.com/client/v4" + path, method=method,
+                                           data=json.dumps(body).encode() if body is not None else None,
+                                           headers={"Authorization": f"Bearer {T}", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r: return r.status, json.load(r).get("result")
+              except urllib.error.HTTPError as e: return e.code, None
+          st, zones = cf("GET", "/zones?name=shortlist.ae")
+          if not zones: print(f"Zone read: MISSING (HTTP {st})"); raise SystemExit(1)
+          z, acc = zones[0]["id"], zones[0]["account"]["id"]
+          checks = [
+            ("Zone read", "GET", f"/zones/{z}"),
+            ("DNS", "GET", f"/zones/{z}/dns_records?per_page=1"),
+            ("Single Redirect", "GET", f"/zones/{z}/rulesets/phases/http_request_dynamic_redirect/entrypoint"),
+            ("Zone Settings", "GET", f"/zones/{z}/settings/ssl"),
+            ("Page Rules", "GET", f"/zones/{z}/pagerules"),
+            ("Cache Purge", "POST", f"/zones/{z}/purge_cache"),
+            ("Pages", "GET", f"/accounts/{acc}/pages/projects"),
+            ("Workers AI", "GET", f"/accounts/{acc}/ai/models/search?per_page=1"),
+            ("R2 Storage", "GET", f"/accounts/{acc}/r2/buckets"),
+            ("Access", "GET", f"/accounts/{acc}/access/apps"),
+          ]
+          for name, m, p in checks:
+              body = {"files": ["https://shortlist.ae/robots.txt"]} if name == "Cache Purge" else None
+              st, _ = cf(m, p, body)
+              ok = st == 200 or (name == "Single Redirect" and st == 404)  # 404 = allowed, no rules yet
+              print(f"{'OK     ' if ok else 'MISSING'} {name} (HTTP {st})")
+          PY
