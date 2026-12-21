@@ -286,9 +286,16 @@ test("asking for a person stops the AI and alerts the support list; one takes it
   const alerts = wa.sent.filter((m) => [SAM, OWNER].includes(m.to));
   assert.equal(alerts.length, 2); // owner and Sam are on the support list; both outside their window: the handoff template
   assert.ok(alerts.every((m) => m.type === "template" && m.template.name === "desk_handoff" && m.template.components[1].parameters[0].payload === `take:${lead.id}`));
-  // more from the lead: the AI stays quiet
+  // more from the lead while nobody has taken the chat yet (decision 265): the AI keeps them company, without a second handoff
   takeHook(sql, leadHook(text(LEAD, "Are you there?")));
+  const seenW = [];
+  await s.runL(talk([[{ type: "text", text: "Yes - the advisors have your message. Meanwhile, what would you like to know?" }, use("hand_to_human", { reason: "asked for a person", summary: "again" })], [{ type: "text", text: "Yes - the advisors have your message. Meanwhile, what would you like to know?" }]], seenW));
+  assert.match(seenW[0].messages.at(-1).content, /already alerted/);
+  assert.match(wa.sent.filter((m) => m.to === LEAD).at(-1).text.body, /advisors have your message/);
+  assert.equal(call(owner, "GET", "wa-leads").leads[0].alerts, 1);
+  takeHook(sql, leadHook(text(LEAD, "I want a real person")));
   await s.runL(never);
+  assert.match(wa.sent.filter((m) => m.to === LEAD).at(-1).text.body, /^The advisors team has your message/);
   // Sam taps "I'll take it", then replies by WhatsApp with "#id text"
   takeHook(sql, hook({ from: SAM, type: "button", button: { payload: `take:${lead.id}`, text: "I'll take it" } }));
   await s.run(null);
@@ -297,10 +304,13 @@ test("asking for a person stops the AI and alerts the support list; one takes it
   await s.run(null);
   assert.equal(await sendStaffReplies({ tx, wa }), 1);
   assert.equal(wa.sent.at(-1).to, LEAD); assert.match(wa.sent.at(-1).text.body, /this is Sam/);
+  takeHook(sql, leadHook(text(LEAD, "Thanks Sam")));
+  await s.runL(never); // Sam has the chat: the AI stays quiet
+  assert.match(wa.sent.filter((m) => m.to === LEAD).at(-1).text.body, /this is Sam/);
   // the owner cannot take it from Sam; Sam's chat shows his reply
   s.refuses(409, () => call(owner, "POST", `wa-leads/${lead.id}/take`, {}));
   const chat = call(owner, "GET", `wa-leads/${lead.id}`);
-  assert.equal(chat.lead.owner_name, "Sam"); assert.equal(chat.messages.at(-1).by_name, "Sam");
+  assert.equal(chat.lead.owner_name, "Sam"); assert.equal(chat.messages.filter((x) => x.dir === "out").at(-1).by_name, "Sam");
   // the owner replies from the Desk too (queued, then sent), and can give the chat back to the AI
   assert.equal(call(owner, "POST", `wa-leads/${lead.id}/reply`, { text: "Sample follow-up from the owner." }).queued, true);
   await sendStaffReplies({ tx, wa }); assert.match(wa.sent.at(-1).text.body, /follow-up from the owner/);
@@ -654,4 +664,24 @@ test("the owner's own number still reaches the Desk assistant (no greeting); sta
   const st = handleHook(sql, "wa-status", {}, s.opts).data;
   assert.equal(st.keys.WHATSAPP_STAFF, false); assert.ok(st.staff_with_number >= 3); assert.equal(st.staff_in_7d.done, 2);
   assert.doesNotMatch(JSON.stringify(st), /9715000000|Fahad|Sam|owner@/i);
+});
+
+test("a chat handed to the team that nobody took gets the greeting and the AI again after a day's silence; an owned chat stays with its person", async () => {
+  const s = leadSetup(true), { sql, wa, call, owner } = s;
+  takeHook(sql, leadHook(text(LEAD, "talk to a person please")));
+  await s.runL(talk([]));
+  assert.equal(call(owner, "GET", "wa-leads").leads[0].mode, "human");
+  sql.run("UPDATE wa_lead_msgs SET at = ?", new Date(Date.now() - NEW_CHAT_MS - 6e4).toISOString());
+  takeHook(sql, leadHook(text(LEAD, "Hi, me again about a golden visa")));
+  await s.runL({ model: "x", turn: async () => { throw new Error("greeting first"); } });
+  const l = call(owner, "GET", "wa-leads").leads[0];
+  assert.equal(l.mode, "ai"); assert.equal(wa.sent.filter((m) => m.to === LEAD).at(-1).text.body, GREETING);
+  assert.ok(sql.all("SELECT title FROM tasks WHERE ref_type = 'deal' AND ref_id = ?", l.deal_id).some((t) => /Reply on WhatsApp/.test(t.title)));
+  // the owner takes it; a day later the person writes again: still the owner's chat, AI quiet
+  call(owner, "POST", `wa-leads/${l.id}/take`, {});
+  sql.run("UPDATE wa_lead_msgs SET at = ?", new Date(Date.now() - NEW_CHAT_MS - 6e4).toISOString());
+  const before = wa.sent.filter((m) => m.to === LEAD).length;
+  takeHook(sql, leadHook(text(LEAD, "Hello?")));
+  await s.runL({ model: "x", turn: async () => { throw new Error("owned chat: no AI"); } });
+  assert.equal(wa.sent.filter((m) => m.to === LEAD).length, before);
 });

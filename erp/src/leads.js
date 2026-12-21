@@ -253,29 +253,39 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
       await say({ type: "text", text: { body: "Understood: we will not message you again. Write here any time if you need us." } }); continue; }
     if (lead.opted_out) tx((sql) => sql.run("UPDATE wa_leads SET opted_out = 0, mode = 'ai', updated_at = ? WHERE id = ?", now(), lead.id)); // they wrote again
     const wantsHuman = rows.some((r) => r.reply?.id === HUMAN_ID) || (!client && HUMAN_WORDS.test(text)); // a client asking about "the manager" of a company is not asking for a person
-    if (lead.mode === "human") { // a person has (or is being found for) this chat: the AI stays quiet; the owner hears about new messages
+    // A new conversation: this number's first message, or the first after a day's silence (decision 265).
+    const prevIn = tx((sql) => sql.all("SELECT MAX(at) AS t FROM wa_lead_msgs WHERE lead_id = ? AND dir = 'in' AND id < ?", lead.id, rows[0].id)[0]?.t);
+    const newChat = !prevIn || Date.parse(prevIn) < Date.parse(rows[0].at) - NEW_CHAT_MS;
+    // Decision 265: the AI pauses only once a person has the chat (took it, or replied from the Desk or as "#id text"). A chat handed to the
+    // team that nobody has taken yet keeps the AI answering (the advisors stay alerted); after a day's silence it starts as a new conversation.
+    const waiting = lead.mode === "human" && !lead.owner_id;
+    if (waiting && newChat) { tx((sql) => sql.run("UPDATE wa_leads SET mode = 'ai', handoff_at = NULL, alerts = 0, updated_at = ? WHERE id = ?", now(), lead.id)); lead.mode = "ai"; }
+    if (lead.mode === "human" && lead.owner_id) { // a person has this chat: the AI stays quiet; that person hears about new messages
       const owner = lead.owner_id && tx((sql) => sql.all("SELECT * FROM users WHERE id = ? AND active = 1 AND phone IS NOT NULL", lead.owner_id)[0]);
       if (owner) await notify({ tx, wa, user: owner, kind: "lead-message", ref_type: "wa_lead", ref_id: lead.id, text: `💬 #${lead.id} ${leadName(lead)}: ${cut(text || notes.join(", "), 900)}\nReply here as "#${lead.id} your message".`, template: "handoff", values: [`${leadName(lead)} wrote again`], button: `take:${lead.id}` });
       continue;
     }
     // A new conversation (decision 265): the first reply is the greeting, word for word, and the advisors are told at once (WhatsApp alert
     // to the support list; the lead and its deal are already in Sales). The AI answers from the next message on.
-    const prevIn = tx((sql) => sql.all("SELECT MAX(at) AS t FROM wa_lead_msgs WHERE lead_id = ? AND dir = 'in' AND id < ?", lead.id, rows[0].id)[0]?.t);
-    const fresh = !client && !wantsHuman && tx((sql) => setting(sql, "whatsapp.greeting", "on")) !== "off" && (!prevIn || Date.parse(prevIn) < Date.parse(rows[0].at) - NEW_CHAT_MS);
+    const fresh = !client && !wantsHuman && lead.mode !== "human" && newChat && tx((sql) => setting(sql, "whatsapp.greeting", "on")) !== "off";
     if (fresh) {
       await say({ type: "text", text: { body: GREETING, preview_url: false } }, "lead-reply", GREETING);
       tx((sql) => { sql.run("UPDATE wa_leads SET history = ?, choices = NULL, updated_at = ? WHERE id = ?", JSON.stringify([...parse(lead.history, []), { role: "user", content: cut(text || "(no text)", 6000) }, { role: "assistant", content: GREETING }].slice(-30)), now(), lead.id);
-        if (lead.deal_id) { const d = sql.all("SELECT * FROM deals WHERE id = ?", lead.deal_id)[0]; if (d) makeKit(sql, agentUser(sql), { ...opts, system: true }).addActivity(d, "note", `WhatsApp: new conversation, advisors alerted.\n${cut(text || notes.join(", "), 500)}`); } });
+        if (lead.deal_id) { const d = sql.all("SELECT * FROM deals WHERE id = ?", lead.deal_id)[0], k = makeKit(sql, agentUser(sql), { ...opts, system: true });
+          if (d) { k.addActivity(d, "note", `WhatsApp: new conversation, advisors alerted.\n${cut(text || notes.join(", "), 500)}`);
+            k.create("tasks", { entity: d.entity, title: cut(`Reply on WhatsApp to ${leadName(lead)} (chat #${lead.id})`, 200), due: k.today, owner_id: d.owner_id ?? undefined, ref_type: "deal", ref_id: d.id,
+              notes: `New WhatsApp conversation. The AI assistant answers until someone replies: Sales > WhatsApp, chat #${lead.id}.` }); } } });
       await alertSupport({ tx, wa, lead: tx((sql) => sql.all("SELECT * FROM wa_leads WHERE id = ?", lead.id)[0]), why: `new chat - ${cut(text || notes.join(", ") || "(no text)", 300)}`, base });
       continue;
     }
+    if (wantsHuman && waiting) { await say({ type: "text", text: { body: "The advisors team has your message and will be with you shortly." } }); continue; } // already alerted (and chased every 15 minutes)
     if (wantsHuman && !ai) { await handOff(lead, "asked for a person", text); continue; }
     if (!ai) { await handOff(lead, "the AI is not connected", text); continue; }
     // The AI turn: the lead's history, these messages, two tools that touch only this lead.
     const history = parse(lead.history, []), model0 = tx((sql) => setting(sql, "whatsapp.lead_model", LEAD_MODEL)), effort1 = tx((sql) => setting(sql, "whatsapp.lead_effort", "medium"));
     const model = MODELS[model0] ? model0 : LEAD_MODEL, effort = EFFORTS.includes(effort1) ? effort1 : "medium", sys = tx((sql) => (client ? clientSystem(sql, lead, people) : system(sql, lead)));
     const tools = client ? clientTools(levelOf(people)) : TOOLS;
-    const messages = [...history.slice(-20), { role: "user", content: cut([text || "(no text)", notes.length ? `(also sent: ${notes.join(", ")})` : ""].filter(Boolean).join("\n"), 6000) }];
+    const messages = [...history.slice(-20), { role: "user", content: cut([text || "(no text)", notes.length ? `(also sent: ${notes.join(", ")})` : "", waiting ? "(Note from the system: the advisors team is already alerted and will reply here; keep helping meanwhile, do not hand over again.)" : ""].filter(Boolean).join("\n"), 6000) }];
     const usage = {}; let reply = "", handed = null, choices = null;
     try {
       for (let turn = 0; turn < 6; turn++) {
@@ -302,6 +312,7 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
       usage.input_tokens || 0, usage.output_tokens || 0, usage.cache_read_input_tokens || 0, usage.cache_creation_input_tokens || 0, costOf(model || ai.model, usage)));
     if (reply && wordingFlags(lead.entity, reply).length) { reply = ""; handed ??= { reason: "the AI's answer broke the ATC wording rules", summary: cut(text, 300) }; }
     if (wantsHuman && !handed) handed = { reason: "asked for a person", summary: cut(text, 300) };
+    if (handed && waiting && handed.reason !== "qualified") handed = null; // the team is already alerted for this chat: just answer
     if (handed) { await handOff(lead, handed.reason, handed.summary, reply); }
     else if (reply) await answer(reply, choices && choices.length >= 2 ? choices : null);
     tx((sql) => sql.run("UPDATE wa_leads SET choices = ? WHERE id = ?", !handed && choices?.length >= 2 ? JSON.stringify(choices) : null, lead.id));

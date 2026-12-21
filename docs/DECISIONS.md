@@ -1710,3 +1710,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Model: the outside-facing WhatsApp AI (leads and client contacts) runs on `claude-opus-5-5` at effort `medium` (settings
     `whatsapp.lead_model`, `whatsapp.lead_effort`); staff WhatsApp and the rest of the Desk keep their own model. Switch the greeting off
     with setting `whatsapp.greeting` = "off".
+    Found after the deploy (the new status): all 5 lead chats were stuck in "person" mode - after any handoff the AI stayed silent on that
+    number for good, even when nobody took the chat - and Meta refused the advisors' alert template `desk_handoff` 28 times ("does not
+    exist"), so alerts outside the 24-hour window never arrived. Now the AI pauses only once a person has the chat (took it, or replied
+    from the Desk or as "#id text"); a chat handed over that nobody took keeps the AI helping (no second handoff, the advisors stay
+    alerted and are chased every 15 minutes) and starts as a new conversation after a day's silence. Each new conversation also puts a
+    task "Reply on WhatsApp to ..." on the deal (the Desk's own to-do list). The check lists the number's message templates.
