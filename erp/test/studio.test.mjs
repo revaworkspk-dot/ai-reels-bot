@@ -399,3 +399,18 @@ test("backlink drafts (decision 260): one Studio item per day, Posted / Skip onl
   assert.equal(r.reel.status, "done"); assert.ok(r.cards.every((c) => c.state === "done"));
   assert.equal(call(owner, "GET", "marketing-studio").working?.length || 0, before);
 });
+
+test("LinkedIn pack (decision 262) lands on the reel's own page, keeps its stage, and Posted is a Desk-only mark", () => {
+  const { owner, call, hook } = setup();
+  hook({ channel: "shortlist", run_id: "400", inputs: { mode: "full" }, events: [ev("reel", 400, { title: "Corporate tax deadline", video: "reel.mp4" })] });
+  const reel = call(owner, "GET", "marketing-studio").reels[0];
+  hook({ channel: "shortlist", run_id: "401", inputs: { run_id: "400" }, events: [ev("linkedin", 401, { reel: "400", title: "Corporate tax deadline", post: "UAE corporate tax: the date that matters.", comment: "Full guide: https://shortlist.ae/guides/x/", video: B + "400/reel.mp4" })] });
+  const s = call(owner, "GET", "marketing-studio");
+  assert.equal(s.reels.length, 1, "no new Studio item");
+  const r = call(owner, "GET", `marketing-studio/${reel.id}`);
+  assert.equal(r.reel.stage, "reel");
+  const pack = r.cards.find((c) => c.stage === "linkedin");
+  assert.ok(pack); assert.equal(pack.data.comment, "Full guide: https://shortlist.ae/guides/x/");
+  assert.equal(call(owner, "POST", "marketing-studio", { card_id: pack.id, action: "posted" }).done.outbox, null);
+  assert.equal(call(owner, "GET", `marketing-studio/${reel.id}`).cards.find((c) => c.stage === "linkedin").state, "done");
+});

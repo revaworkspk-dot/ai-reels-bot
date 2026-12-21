@@ -1655,3 +1655,16 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     specific question about the viewer's own situation in this story, naming the reel's places as choices, ending
     "comment kar ke batayein" (Ring Road: "Aap Ring Road ke kis taraf rehte hain - Rawat, Chakri ya airport side?");
     `comment_prompt` repeats it in the caption and the SAVE THIS card shows it (look `takeaway_comment`, card 3.8 s).
+262. **LinkedIn: native video packs, posted by hand; backlinks parked** (owner, 21 Dec 2026, quiz). Reddit refused API keys
+    ("Max clients have been reached": self-service apps ended Nov 2025), so the backlink finder (decision 260) is parked
+    (`backlinks.enabled: false`; code, Worker buttons and Desk cards stay). Owner asked whether to post the Instagram reels
+    on the Shortlist LinkedIn page as Instagram links: no - links to Instagram get little reach on LinkedIn, hit a login
+    wall on phones and send no one to shortlist.ae. Instead (owner: "Yes, build it"): after each reel goes through publishing
+    (posted, or no keys yet), `publish.yml` starts `linkedin-pack.yml` once per reel (`pipeline/linkedin_pack.py`, role
+    `linkedin`, prompt `channels/shortlist/prompts/linkedin.md`). Claude decides if it is a business topic (reason in the
+    log); if so a card in Discord #shortlist and on the reel's page in the Desk Studio carries the MP4 to download, an
+    English post (takeaway first, facts only from the script and sources, one closing question, no links, 3 hashtags) and
+    the matching guide with utm_source=linkedin for the first comment (none while the site is halted). Sara posts from her
+    own profile as native video, then the Shortlist page reshares; 2-3 a week. Nothing logs in to LinkedIn or posts by itself.
+    Saved at `<reels>/<run>/linkedin/pack.json`; any past reel by hand: `linkedin-pack.yml` run_id.
+

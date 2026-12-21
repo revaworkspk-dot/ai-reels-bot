@@ -25,7 +25,7 @@ def cand(url, title, text="", days=1, kind="question", platform=None, via="brave
 
 def test_profile_settings(conf):
     p = profile.load("shortlist")
-    assert conf["enabled"] is True and conf["schedule_on"] in (True, False)
+    assert conf["enabled"] in (True, False) and conf["schedule_on"] in (True, False)
     assert conf["daily_cap"] <= 5 and conf["max_age_days"] <= 7
     assert p["claude_models"]["backlinks"] and p["claude_effort"]["backlinks"]
     assert all("linkedin" not in q or q.startswith("site:linkedin.com/posts") for q in conf["question_queries"])
@@ -121,6 +121,8 @@ def test_dry_run_posts_nothing_and_keeps_seen(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     seen = tmp_path / "seen.json"
     monkeypatch.setattr(bl, "seen_file", lambda p=None: seen)
+    real_cfg = bl.cfg
+    monkeypatch.setattr(bl, "cfg", lambda p=None: {**real_cfg(p), "enabled": True})  # parked since decision 262; the code still works
     monkeypatch.setattr(bl, "from_brave", lambda qs, kind, now: [cand("https://www.linkedin.com/posts/a", "Free zone or mainland for a Dubai company?", kind=kind)] if kind == "question" else [])
     monkeypatch.setattr(bl, "from_reddit", lambda subs, now: [])
     monkeypatch.setattr(bl, "from_bluesky", lambda qs, kind, now, age=7: [])

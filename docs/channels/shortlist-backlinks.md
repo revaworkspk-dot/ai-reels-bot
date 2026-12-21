@@ -1,5 +1,8 @@
 # Shortlist backlinks: daily drafts + listings tracker (decision 260)
 
+> **Parked 21 Dec 2026 (decision 262):** Reddit refused API keys, so the daily drafts are off (`backlinks.enabled: false`).
+> The listings tracker below still applies.
+
 Owner's request, 21 Dec 2026. Three parts: (1) a daily question finder with drafted answers, (2) journalist requests
 with a drafted quote from Sara, (3) the listings and partner pages below, each with a status.
 

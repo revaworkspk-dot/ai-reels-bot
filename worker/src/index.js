@@ -453,8 +453,12 @@ async function onButton(i, env, ctx) {
       const text = String(i.message?.embeds?.[0]?.description || "").trim();
       return reply(text ? text.slice(0, 2000) : "This card has no draft text.");
     }
+    case "licom": {  // 📋 Copy comment on a LinkedIn pack (decision 262): the first-comment text alone, privately
+      const field = (i.message?.embeds?.[0]?.fields || []).find((f) => f.name === "First comment");
+      return reply(field?.value ? String(field.value).slice(0, 2000) : "This card has no comment text.");
+    }
     case "blok":
-      return stamp(`✅ **${who}** posted this by hand.`);
+      return stamp(`✅ **${who}** posted this by hand.`); // backlink drafts and LinkedIn packs
     case "blskip":
       return stamp(`⏭️ **${who}** skipped this one.`);
     case "kill":

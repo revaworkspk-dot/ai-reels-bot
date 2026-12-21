@@ -273,6 +273,9 @@ def publish_now(run: str) -> list[dict]:
     failed = [r for r in results if r.get("error")]
     if ok:
         T.set_status(meta.get("topic_id"), "published", run, links=[r["url"] for r in ok])
+    if ok or not failed:  # posted, or no keys yet (posted by hand): publish.yml then starts the LinkedIn pack (decision 262)
+        with (OUT / "linkedin_runs.txt").open("a") as f:
+            f.write(f"{run}\n")
     if failed and ok:
         title, color = f"⚠️ Partly published: {meta['title'][:180]}", discord.AMBER
     elif failed:

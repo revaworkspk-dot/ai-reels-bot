@@ -76,6 +76,18 @@ jobs:
           [ "$(python3 -c "import json,os;print('true' if json.load(open('channels/'+os.environ.get('CHANNEL','shortlist')+'/profile.json')).get('site_halted') else 'false')")" = "true" ] && { echo "website halted (site_halted): no article"; exit 0; }
           if curl -fsI "https://media.reva-works.com/$R2_REELS/$RUN/article/article.json" >/dev/null 2>&1; then echo "article already drafted"; exit 0; fi
           gh workflow run article.yml -R "$GITHUB_REPOSITORY" --ref main -f channel="$CHANNEL" -f run_id="$RUN" -f mode="$mode"
+      - name: LinkedIn pack (channels with "linkedin_pack" switched on; once per reel, decision 262)
+        if: success() && hashFiles('publish-out/linkedin_runs.txt') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(python3 -c "import json,os;print('true' if (json.load(open('channels/'+os.environ.get('CHANNEL','shortlist')+'/profile.json')).get('linkedin_pack') or {}).get('enabled') else 'false')")" = "true" ] || exit 0
+          for r in $(sort -u publish-out/linkedin_runs.txt); do
+            [[ "$r" =~ ^[0-9]{1,20}$ ]] || continue
+            if curl -fsI "https://media.reva-works.com/$R2_REELS/$r/linkedin/pack.json" >/dev/null 2>&1; then echo "reel $r already has a LinkedIn pack"; continue; fi
+            gh workflow run linkedin-pack.yml -R "$GITHUB_REPOSITORY" --ref main -f channel="$CHANNEL" -f run_id="$r"
+          done
       - name: Tell Discord if the job itself broke (platform failures are already posted with ❌)
         if: failure() && hashFiles('publish-out/reported') == ''
         run: |

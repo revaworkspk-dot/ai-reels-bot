@@ -214,6 +214,17 @@ function backlinkCard(c) {
       c.state === "open" && b("Posted", c, "posted"), c.state === "open" && b("Skip", c, "skip", {}, "no small")),
     note(journo ? "Reply by hand before the deadline, from Sara's own account. Check every fact first." : "Post by hand from your own account and change anything you like. Never paste the same text twice.")];
 }
+/** LinkedIn pack (decision 262): the reel as native video on LinkedIn, posted by hand from Sara's profile, then reshared by the page. */
+function linkedinCard(c) {
+  const d = c.data, video = /^https:\/\/media\.reva-works\.com\/.+\.mp4$/.test(d.video || "") ? d.video : "";
+  const copy = (t) => async () => { try { await navigator.clipboard.writeText(t || ""); toast("Copied."); } catch { toast("Select the text and copy it by hand.", "bad"); } };
+  return [$("pre", { textContent: d.post || "" }),
+    $("div", { className: "a" }, btn("Copy post", copy(d.post), "gold small"), video && btn("Download video", () => window.open(video, "_blank", "noopener"), "ghost small")),
+    d.comment && facts([["First comment", d.comment]]),
+    d.comment && $("div", { className: "a" }, btn("Copy comment", copy(d.comment), "ghost small"), c.state === "open" && b("Posted", c, "posted")),
+    !d.comment && c.state === "open" && $("div", { className: "a" }, b("Posted", c, "posted")),
+    note("Sara posts from her own LinkedIn profile: upload the video, paste the post, add the first comment, then reshare from the Shortlist page. Never post the Instagram link.")];
+}
 function cardBody(c, reel) {
   const d = c.data;
   if (c.stage === "script") return scriptCard(c);
@@ -222,6 +233,7 @@ function cardBody(c, reel) {
   if (c.stage === "reel") return reelCard(c, reel);
   if (c.stage === "caption") return [$("pre", { textContent: d.text || "" }), writer() && $("div", { className: "a" }, btn("Copy the caption", async () => { try { await navigator.clipboard.writeText(d.text || ""); toast("Copied."); } catch { toast("Select the text and copy it by hand.", "bad"); } }, "ghost small"))];
   if (c.stage === "backlink") return backlinkCard(c);
+  if (c.stage === "linkedin") return linkedinCard(c);
   if (c.stage === "error") return [$("p", { className: "mk-flag", textContent: `${clean(d.what)}: ${clean(d.message)}` }), c.state === "open" && $("div", { className: "a" }, b("Retry on the latest code", c, "retry", {}, "gold"))];
   if (c.stage === "published") { const failed = (d.results || []).some((r) => r.error);
     return [list(d.results || [], (r) => row(r.platform, [r.url ? $("a", { href: r.url, target: "_blank", rel: "noopener", textContent: r.url }) : r.skipped ? `Not posted: ${r.skipped}` : tag(`Failed: ${clean(r.error)}`, "late"), r.earlier ? "posted earlier" : ""]), "No results."),
@@ -231,7 +243,7 @@ function cardBody(c, reel) {
       c.state === "open" && $("div", { className: "a" }, pickTime(c, "Move"), b("Cancel", c, "unschedule", {}, "no small"))];
   return [];
 }
-const TITLE = { backlink: "Backlink draft", script: "Script", voice: "Voice preview", storyboard: "Pictures", reel: "The video", caption: "Caption", error: "Something failed", published: "Publishing", scheduled: "Scheduled" };
+const TITLE = { linkedin: "LinkedIn pack", backlink: "Backlink draft", script: "Script", voice: "Voice preview", storyboard: "Pictures", reel: "The video", caption: "Caption", error: "Something failed", published: "Publishing", scheduled: "Scheduled" };
 
 async function reelPage(id) {
   const r = await api("GET", `marketing-studio/${id}`), reel = r.reel;

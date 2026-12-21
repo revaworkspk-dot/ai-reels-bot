@@ -282,6 +282,9 @@ const worker2 = (await import(file.replace("index.mjs", "index2.mjs"))).default;
   a = await send(btn("blok", "999"));
   assert.equal(a.json.type, 7); assert.deepEqual(a.json.data.components, []); assert.match(a.json.data.content, /posted this by hand/);
   assert.equal(dispatched(a).length, 0, "Posted starts nothing");
+  a = await send({ ...btn("licom", "999"), message: { content: "", embeds: [{ description: "post", fields: [{ name: "How", value: "x" }, { name: "First comment", value: "Full guide with the official sources: https://shortlist.ae/guides/x/" }] }] } });
+  assert.equal(a.json.data.flags, 64); assert.equal(a.json.data.content, "Full guide with the official sources: https://shortlist.ae/guides/x/");
+  assert.equal(dispatched(a).length, 0, "Copy comment starts nothing");
   a = await send(btn("blskip", "999"));
   assert.match(a.json.data.content, /skipped/); assert.equal(dispatched(a).length, 0);
 }

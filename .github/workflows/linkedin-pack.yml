@@ -1,0 +1,67 @@
+name: LinkedIn pack
+
+# LinkedIn pack (decision 262): started by publish.yml after a reel goes through publishing (once per reel), or by hand
+# for any past reel. Claude decides if the reel is a business topic and writes the English post; the card (Discord +
+# the reel's page in the Desk) has the MP4 to download, the post and the first-comment guide link. Sara posts by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel profile', required: false, default: 'shortlist'}
+      run_id: {description: 'The reel run id', required: true}
+      force: {description: 'Make it again even if the reel already has a pack', type: boolean, default: false}
+
+permissions:
+  contents: read
+  id-token: write  # signs the card sent to the Desk (pipeline/desk.py)
+
+concurrency:
+  group: linkedin-${{ inputs.channel }}-${{ inputs.run_id }}
+  cancel-in-progress: false
+
+env:
+  CHANNEL: ${{ inputs.channel }}
+  RUN: ${{ inputs.run_id }}
+  FORCE: ${{ inputs.force }}
+  R2_NO_STAMP: '1'
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+  CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check inputs
+        run: |
+          [[ "$RUN" =~ ^[0-9]{1,20}$ ]] || { echo "bad run id"; exit 1; }
+          [[ "$CHANNEL" =~ ^[a-z0-9_-]{1,40}$ ]] || { echo "bad channel"; exit 1; }
+          python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          pip install -q -r pipeline/requirements.txt
+          npm install -g @anthropic-ai/claude-code
+      - name: Write the pack and post the card
+        run: |
+          args=(--run "$RUN"); [ "$FORCE" = "true" ] && args+=(--force)
+          python -m pipeline.linkedin_pack "${args[@]}"
+      - name: Save the pack (once per reel)
+        if: hashFiles('work/linkedin/pack.json') != ''
+        run: scripts/publish-to-r2.sh "$R2_REELS/$RUN/linkedin" work/linkedin/pack.json
+      - name: Tell the Desk
+        if: always()
+        continue-on-error: true
+        run: python pipeline/desk.py send
+      - name: Tell Discord if it broke
+        if: failure()
+        run: |
+          python -c "from pipeline import discord; discord.post(embeds=[{'title': '⚠️ LinkedIn pack failed', 'color': discord.RED, 'description': 'Reel $RUN. Nothing was posted anywhere. [Open run](' + discord.run_url() + ')'}])" || true

@@ -6,7 +6,7 @@
 // Discord); anyone else's tap waits in Approvals as a "reel.step".
 
 export const MEDIA = "https://media.reva-works.com/";
-const STAGES = ["topics", "script", "voice", "storyboard", "reel", "caption", "error", "published", "scheduled", "backlink"]; // backlink: drafts to post by hand (decision 260)
+const STAGES = ["topics", "script", "voice", "storyboard", "reel", "caption", "error", "published", "scheduled", "backlink", "linkedin"]; // backlink: drafts to post by hand (decision 260); linkedin: a reel's LinkedIn pack (decision 262)
 const SUPERSEDES = ["script", "voice", "reel"]; // a new card of these closes the thread's earlier open cards
 const okBase = (b) => typeof b === "string" && /^https:\/\/media\.reva-works\.com\/reels\/(?:[a-z0-9_-]+\/)?\d{1,20}$/.test(b);
 const okFile = (f) => typeof f === "string" && /^[\w-]+(?:\/[\w-]+)*\.(?:mp3|mp4|png|jpg|json)$/.test(f);
@@ -41,7 +41,7 @@ const entityFor = (kit, channel, conf) => kit.mine.find((e) => conf(kit, e).reel
 function threadFor(kit, channel, run, inputs, ev) {
   const find = (r) => r && kit.sql.all("SELECT thread FROM mkt_reel_cards WHERE channel = ? AND run_id = ? AND thread NOT LIKE 'topics:%' LIMIT 1", channel, r)[0]?.thread;
   if (ev.stage === "topics") return `topics:${run}`;
-  if (["published", "scheduled"].includes(ev.stage)) { const r = runOf(ev.reel); return find(r) || r || run; }
+  if (["published", "scheduled", "linkedin"].includes(ev.stage)) { const r = runOf(ev.reel); return find(r) || r || run; }
   if (inputs.scout_url && inputs.pick !== undefined) return find(run) || run; // a picked topic starts a new reel
   for (const k of ["resume_run_id", "voice_run", "script_url", "revise_url", "prev_voice_run"]) { const r = runOf(inputs[k]); if (r && r !== run) return find(r) || r; }
   return find(run) || run;
@@ -78,7 +78,7 @@ export function take(kit, body, conf) {
     const brief = fromBrief(inputs) ? clip(inputs.topic, 500) : null; // decision 169: a reel written straight from the team's own subject
     const reel = kit.sql.all("SELECT * FROM mkt_reels WHERE channel = ? AND thread = ?", channel, thread)[0];
     const status = stage === "published" && (data.results || []).some((r) => r && r.url) ? "published" : stage === "error" ? "error" : reel?.status === "killed" ? "killed" : reel?.status === "published" ? "published" : "open";
-    const show = ["caption", "published", "scheduled"].includes(stage) && reel?.stage ? reel.stage : stage;
+    const show = ["caption", "published", "scheduled", "linkedin"].includes(stage) && reel?.stage ? reel.stage : stage;
     if (reel) kit.sql.run("UPDATE mkt_reels SET title = COALESCE(?, title), stage = ?, run_id = ?, reel_run = COALESCE(?, reel_run), status = ?, brief = COALESCE(brief, ?), updated_at = ? WHERE id = ?",
       title, show, ["published", "scheduled"].includes(stage) ? reel.run_id : run, stage === "reel" ? run : null, status, brief, now, reel.id);
     else kit.sql.run("INSERT INTO mkt_reels (entity, channel, thread, title, stage, run_id, reel_run, status, brief, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
@@ -281,7 +281,7 @@ export function plan(kit, card, action, args, channel) {
     case "cover-undo": want(["reel"]); if (!d.cover_upload) kit.fail(400, "These covers have no photo of yours to take off");
       return { ...mk({ mode: "full", resume_run_id: rid, fix: "cover=undo:" }), label: "Covers: back to the backdrop before your photo", note: "No credits. The video and both covers are made again (about 10 minutes)." };
     case "redo": want(["reel"]); return { ...mk({ mode: "full", script_url: media("script.json"), voice_run: rid }), label: "New pictures (same voice and music)", note: "Uses image credits.", close: true };
-    case "posted": want(["backlink"]); return { local: true, label: "Posted by hand", close: true }; // decision 260: the bot never posts these
+    case "posted": want(["backlink", "linkedin"]); return { local: true, label: "Posted by hand", close: true }; // decision 260: the bot never posts these
     case "skip": want(["backlink"]); return { local: true, label: "Skipped", close: true };
     case "kill": want(["reel", "voice", "script", "storyboard"]); return { local: true, label: "Killed", kill: true, close: true };
     case "retry": { want(["error"]); const saved = kit.parse(card.inputs, {}) || {},
