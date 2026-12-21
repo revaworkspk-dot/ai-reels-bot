@@ -602,6 +602,16 @@ function act(kit, p) {
   return shapeProposal(row);
 }
 
+/** Backups (worker.js hourly): when the newest good backup is older than this, the owners get a task (one open at a time) and Admin > Backups a warning. */
+export const STALE_BACKUP_HOURS = 30;
+export function staleBackupAlert(sql, { hours, last } = {}) {
+  if (sql.all("SELECT 1 FROM tasks WHERE ref_type = 'backup' AND status = 'open' LIMIT 1").length) return null;
+  const kit = makeKit(sql, houseUser(sql, "agent:backups", "Backups"), { system: true }), owner = sql.all("SELECT id FROM users WHERE role = 'owner' AND active = 1 ORDER BY id LIMIT 1")[0]?.id;
+  const age = Number.isFinite(hours) ? `${Math.round(hours)} hours old` : "missing";
+  return createRecord(kit, "tasks", { entity: ENTITIES[0], title: `Backups: the newest good backup is ${age}`, due: kit.today, owner_id: owner, ref_type: "backup",
+    notes: `${last ? `Last good backup ${last.ref} at ${last.at}.` : "No good backup is on record."} Open Admin > Backups: try "Back up now" and read the log for the error (often the size of stored files, or the bucket or key).` });
+}
+
 // ---------- house agents: rule-based helpers that run on a schedule and act through act() ----------
 export function runAgents(sql, { only, env, test } = {}) {
   const report = [];
@@ -869,7 +879,9 @@ export function undoStep(kit, id) {
         if (back.length < changed.length) kept.push(`${recName(e.resource, rec)}: ${changed.filter((k) => !back.includes(k)).map(label).join(", ")} could not be put back (kept out of the history). Check it by hand.`);
         if (!back.length) continue;
         sql.run(`UPDATE ${table} SET ${back.map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...back.map((k) => before[k] ?? null), nowIso(), rec.id); touched.add(`${table}:${rec.id}`);
-        kit.log("update", e.resource, rec.id, rec.entity, rec, sql.all(`SELECT * FROM ${table} WHERE id = ?`, rec.id)[0], def.area);
+        const now = sql.all(`SELECT * FROM ${table} WHERE id = ?`, rec.id)[0];
+        kit.log("update", e.resource, rec.id, rec.entity, rec, now, def.area);
+        try { def.after?.(sys, now, rec); } catch (err) { if (!(err instanceof HttpError)) throw err; kept.push(`${recName(e.resource, rec)}: ${err.message}`); } // its own follow-up (e.g. an invoice's paid and balance)
       }
     }
     sql.run("UPDATE chat_steps SET status = 'undone', undone_at = ?, undone_by = ? WHERE id = ?", nowIso(), kit.user.id, s.id);
@@ -1066,7 +1078,8 @@ export function handle(sql, user, req, opts = {}) {
     }
     if (name === "questions") { // what the Desk asks people, and their answers
       const am = kit.areas.map(() => "?").join(","), one = () => { const q = sql.all("SELECT * FROM questions WHERE id = ?", +id)[0]; if (!q || !mine.includes(q.entity) || !kit.has(q.area)) fail(404, "No such question"); return q; };
-      if (m === "GET" && !id) return ok({ questions: sql.all(`SELECT * FROM questions WHERE status = ? AND entity IN (${marks}) AND area IN (${am}) ORDER BY id DESC LIMIT 200`, q.status || "open", ...mine, ...kit.areas).map(shapeQuestion) });
+      if (m === "GET" && !id) { const args = [q.status || "open", ...mine, ...kit.areas], where = `status = ? AND entity IN (${marks}) AND area IN (${am})`; // total: how many there are, the list shows the newest 200
+        return ok({ questions: sql.all(`SELECT * FROM questions WHERE ${where} ORDER BY id DESC LIMIT 200`, ...args).map(shapeQuestion), total: sql.all(`SELECT COUNT(*) AS n FROM questions WHERE ${where}`, ...args)[0].n }); }
       if (m === "POST" && (sub === "answer" || sub === "dismiss")) {
         canWrite(); const qn = one(); if (qn.status !== "open") fail(409, "This was already answered");
         let result = { summary: "Dismissed." }, answer = null;
@@ -1097,6 +1110,15 @@ export function handle(sql, user, req, opts = {}) {
         by: sql.all("SELECT via, model, COUNT(*) AS n, ROUND(SUM(cost), 4) AS cost FROM ai_usage WHERE at >= ? GROUP BY via, model ORDER BY cost DESC", monthStart) });
     }
 
+    if (name === "jobs" && m === "POST" && id === "release") { // after a restore: owners let held items go (all, or the ids given)
+      canWrite(["owner"]);
+      const pick = (list) => (Array.isArray(list) ? list.map(Number).filter(Boolean) : null), ob = pick(body.outbox), aj = pick(body.jobs);
+      const where = (ids) => (ids ? ` AND id IN (${ids.map(() => "?").join(",") || "0"})` : "");
+      sql.run(`UPDATE outbox SET status = 'queued', error = NULL WHERE status = 'held' AND entity IN (${marks})${where(ob)}`, ...mine, ...(ob || []));
+      sql.run(`UPDATE ai_jobs SET status = 'queued', error = NULL, attempts = 0 WHERE status = 'held' AND entity IN (${marks})${where(aj)}`, ...mine, ...(aj || []));
+      kit.log("release", "jobs", null, null, null, { outbox: ob || "all", jobs: aj || "all" }); kit.wake = true;
+      return ok({ released: true });
+    }
     if (name === "jobs" && m === "GET") {
       return ok({ ai: kit.ai.on, jobs: sql.all(`SELECT id, kind, entity, status, ref_type, ref_id, error, attempts, tokens_in, tokens_out, created_at, done_at FROM ai_jobs WHERE entity IN (${marks}) ORDER BY id DESC LIMIT 200`, ...mine),
         outbox: sql.all(`SELECT * FROM outbox WHERE entity IN (${marks}) AND area IN (${kit.areas.map(() => "?").join(",")}) ORDER BY id DESC LIMIT 200`, ...mine, ...kit.areas).map((o) => ({ ...o, payload: parse(o.payload), result: parse(o.result) })),
@@ -1125,7 +1147,8 @@ export function handle(sql, user, req, opts = {}) {
       if (m === "GET" && !id) {
         const status = q.status || "pending", am = kit.areas.map(() => "?").join(",");
         return ok({ proposals: sql.all(`SELECT p.*, u.name AS proposed_by_name, u.role AS proposed_by_role FROM proposals p JOIN users u ON u.id = p.proposed_by
-          WHERE p.status = ? AND p.entity IN (${marks}) AND p.area IN (${am}) ORDER BY p.id DESC LIMIT 200`, status, ...mine, ...kit.areas).map(shapeProposal) });
+          WHERE p.status = ? AND p.entity IN (${marks}) AND p.area IN (${am}) ORDER BY p.id DESC LIMIT 200`, status, ...mine, ...kit.areas).map(shapeProposal),
+          total: sql.all(`SELECT COUNT(*) AS n FROM proposals p WHERE p.status = ? AND p.entity IN (${marks}) AND p.area IN (${am})`, status, ...mine, ...kit.areas)[0].n }); // the list shows the newest 200
       }
       if (m === "GET") return ok({ proposal: shapeProposal(get()) });
       if (m === "POST" && !id) { // agents and staff propose; with auto: true the owners' autonomy rules decide whether it runs at once
@@ -1160,9 +1183,11 @@ export function handle(sql, user, req, opts = {}) {
         const p = get(), res = parse(p.result);
         if (p.status !== "auto" || !res?.resource || !RESOURCES[res.resource]) fail(409, "This cannot be undone here");
         const def = RESOURCES[res.resource], rec = sql.all(`SELECT * FROM ${def.table || res.resource} WHERE id = ?`, +res.id)[0];
-        if (rec) { sql.run(`DELETE FROM ${def.table || res.resource} WHERE id = ?`, rec.id); kit.log("delete", res.resource, rec.id, rec.entity, rec, null, def.area); }
-        sql.run("UPDATE proposals SET status = 'undone', decided_by = ?, decision_note = ?, updated_at = ? WHERE id = ?", user.id, body.note || null, nowIso(), p.id);
-        kit.log("undo", "proposals", p.id, p.entity, { status: "auto" }, { status: "undone" }, p.area);
+        kit.atomic(() => { // as the Delete button: the record's own checks and clean-up run first (an undone payment puts its invoice back to unpaid)
+          if (rec) { def.beforeDelete?.(makeKit(sql, user, { ...opts, system: true }), rec); sql.run(`DELETE FROM ${def.table || res.resource} WHERE id = ?`, rec.id); kit.log("delete", res.resource, rec.id, rec.entity, rec, null, def.area); }
+          sql.run("UPDATE proposals SET status = 'undone', decided_by = ?, decision_note = ?, updated_at = ? WHERE id = ?", user.id, body.note || null, nowIso(), p.id);
+          kit.log("undo", "proposals", p.id, p.entity, { status: "auto" }, { status: "undone" }, p.area);
+        });
         return ok({ proposal: shapeProposal(sql.all("SELECT * FROM proposals WHERE id = ?", p.id)[0]) });
       }
       fail(405, "Not supported");

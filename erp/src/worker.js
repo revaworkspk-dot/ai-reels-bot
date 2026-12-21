@@ -6,8 +6,8 @@
 import { findPhotos } from "./photofind.js";
 import { DurableObject } from "cloudflare:workers";
 import { accessEmail } from "./access.js";
-import { migrate, handle, handlePublic, handleHook, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError, makeKit, getBlob, setEmailHalt } from "./core.js";
-import { snapshot, makeBackup, prune, listBackups, readManifest, readBackup, restoreRows, checkCounts, backupKeys, tablesOf, logBackup, lastLog, LOG_SCHEMA } from "./backup.js";
+import { migrate, handle, handlePublic, handleHook, runAgents, userForEmail, userForTokenHash, testUser, sha256, HttpError, makeKit, getBlob, setEmailHalt, staleBackupAlert, STALE_BACKUP_HOURS } from "./core.js";
+import { snapshot, makeBackup, prune, listBackups, readManifest, readBackup, restoreRows, checkCounts, backupKeys, tablesOf, logBackup, lastLog, LOG_SCHEMA, ID_RE, afterRestore } from "./backup.js";
 import { runJobs, runOutbox, runAssistant, runEmail } from "./jobs.js";
 import { replyMime, newMime, MAX_MAIL } from "./mail.js";
 import { dueReminders, sentReminder, reminderText, reminderFiles } from "./modules/reminders.js";
@@ -132,6 +132,7 @@ export class ErpStore extends DurableObject {
     const age = (row) => (row ? (Date.now() - Date.parse(row.at)) / 36e5 : Infinity);
     if (age(lastLog(this.sql, "backup")) > 22 && age(lastLog(this.sql, "backup", false)) > 0.9) await this.backup("daily");
     const last = lastLog(this.sql, "backup");
+    if (age(last) > STALE_BACKUP_HOURS) this.tx((sql) => staleBackupAlert(sql, { hours: age(last), last })); // a task for the owners (Admin > Backups shows a warning too)
     if (last && age(lastLog(this.sql, "drill", false)) > 7 * 24) await this.drill(last.ref);
   }
   /** Restore drill: a separate empty copy of the Desk ("drill") takes the backup, every table's rows are counted, then it is emptied. */
@@ -169,14 +170,15 @@ export class ErpStore extends DurableObject {
           try { const m = await readManifest(this.env.BACKUPS, "live", id); list.push({ id, at: m.at, kind: m.kind, rows: m.rows, bytes: m.bytes, parts: m.parts.length }); }
           catch { list.push({ id, error: "unreadable manifest" }); }
         }
-        return { status: 200, data: { off, last: lastLog(this.sql, "backup"), last_drill: lastLog(this.sql, "drill", false), log, list } };
+        const last = lastLog(this.sql, "backup"), hours = last ? (Date.now() - Date.parse(last.at)) / 36e5 : null;
+        return { status: 200, data: { off, last, last_drill: lastLog(this.sql, "drill", false), log, list, stale: !off && (hours == null ? list.length > 0 : hours > STALE_BACKUP_HOURS), stale_hours: hours == null ? null : Math.round(hours) } };
       }
       const body = req.body || {};
       if (req.action === "now") { const r = await this.backup("manual", user.id); return { status: r.ok ? 200 : 500, data: r.ok ? r : { error: r.error } }; }
       if (req.action === "drill") { const r = await this.drill(String(body.id || lastLog(this.sql, "backup")?.ref || "")); return { status: r.ok ? 200 : 500, data: r.ok ? r : { error: r.note } }; }
       if (req.action === "restore") {
         const id = String(body.id || "");
-        if (!/^\d{8}T\d{6}Z$/.test(id)) throw new HttpError(400, "Pick a backup");
+        if (!ID_RE.test(id)) throw new HttpError(400, "Pick a backup");
         if (body.confirm !== id) throw new HttpError(400, `To restore, type the backup's name exactly: ${id}`);
         const off = this.backupState(); if (off) throw new HttpError(503, off);
         const { manifest, texts } = await readBackup(this.env.BACKUPS, "live", id, backupKeys(this.env)); // opened and checked before anything changes
@@ -184,6 +186,7 @@ export class ErpStore extends DurableObject {
         if (!safety.ok) throw new HttpError(500, `Nothing was changed: the safety backup of today's data failed (${safety.error})`);
         const r = this.tx((sql) => {
           const out = restoreRows({ all: sql.all, run: sql.run }, manifest, texts);
+          afterRestore(sql); // what was waiting in the backup does not go out again by itself
           makeKit(sql, user, this.opts()).log("restore", "backup", null, null, null, { backup: id, safety_backup: safety.id, rows: manifest.rows });
           return out;
         });

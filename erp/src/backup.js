@@ -94,7 +94,10 @@ export function restoreRows(sql, manifest, texts) {
 // ---------- the bucket ----------
 const pad = (n) => String(n).padStart(4, "0");
 export const prefixOf = (db) => `desk/${db}/`;
-export const newId = (now = new Date()) => now.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z"); // 20261208T030000Z
+/** 20261208T030000Z-3fa91c: the time plus random characters, so two backups in the same second never share a folder. */
+export const newId = (now = new Date()) => now.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z") + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
+/** A backup id as listed (older ones have no random part). */
+export const ID_RE = /^\d{8}T\d{6}Z(?:-[0-9a-f]{6})?$/;
 
 /** Take a backup and store it. Returns the manifest. */
 export async function makeBackup({ sql, bucket, keys, db = "live", kind = "daily", now = new Date(), snap }) {
@@ -116,7 +119,7 @@ export async function listBackups(bucket, db = "live") {
   const ids = new Set(); let cursor;
   do {
     const page = await bucket.list({ prefix: prefixOf(db), cursor });
-    for (const o of page.objects) { const m = /\/([0-9TZ]+)\/manifest\.json$/.exec(o.key); if (m) ids.add(m[1]); }
+    for (const o of page.objects) { const m = /\/(\d{8}T\d{6}Z(?:-[0-9a-f]{6})?)\/manifest\.json$/.exec(o.key); if (m) ids.add(m[1]); }
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
   return [...ids].sort().reverse();
@@ -146,13 +149,14 @@ export async function readBackup(bucket, db, id, keys) {
 }
 
 /** Which backups to keep: the newest 7, every one from the last 35 days, the newest of each of the last 12 months,
- *  and any "before-restore" or "before-import" one for 90 days. ids are newest first. */
+ *  any "before-restore" or "before-import" one for 90 days, and any whose kind is not known (an unreadable manifest is never pruned). ids are newest first. */
+export const PRUNABLE = ["daily", "manual", "before-restore", "before-import"];
 export function toPrune(ids, kinds = {}, now = new Date()) {
   const day = (id) => `${id.slice(0, 4)}-${id.slice(4, 6)}-${id.slice(6, 8)}`, age = (id) => (now - Date.parse(day(id) + "T00:00:00Z")) / 864e5;
   const months = new Set(), keep = new Set();
   ids.forEach((id, i) => {
     const mon = id.slice(0, 6);
-    if (i < 7 || age(id) <= 35 || (["before-restore", "before-import"].includes(kinds[id]) && age(id) <= 90)) keep.add(id);
+    if (i < 7 || age(id) <= 35 || (["before-restore", "before-import"].includes(kinds[id]) && age(id) <= 90) || (kinds[id] !== undefined && !PRUNABLE.includes(kinds[id]))) keep.add(id);
     if (!months.has(mon) && age(id) <= 366) { months.add(mon); keep.add(id); }
   });
   return ids.filter((id) => !keep.has(id));
@@ -178,6 +182,13 @@ export function checkCounts(manifest, counts) {
   const wrong = Object.entries(manifest.tables).filter(([t, n]) => counts[t] !== undefined && counts[t] !== n).map(([t, n]) => `${t}: ${counts[t]} of ${n}`);
   const missing = Object.keys(manifest.tables).filter((t) => counts[t] === undefined && manifest.tables[t] > 0);
   return { ok: !wrong.length && !missing.length, wrong, missing };
+}
+
+/** After a restore nothing old goes out by itself: emails, posts and AI jobs that were waiting in the backup are held until an owner releases them (Automation > Queue). */
+export function afterRestore(sql) {
+  const t = new Date().toISOString();
+  try { sql.run("UPDATE outbox SET status = 'held', error = ? WHERE status IN ('queued', 'sending', 'halted')", `Held after the restore of ${t.slice(0, 10)}: release it if it should still go out`); } catch { /* no outbox */ }
+  try { sql.run("UPDATE ai_jobs SET status = 'held', error = ? WHERE status IN ('queued', 'running')", `Held after the restore of ${t.slice(0, 10)}`); } catch { /* no jobs */ }
 }
 
 // ---------- the log kept beside the data (never wiped by a restore) ----------

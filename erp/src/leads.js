@@ -186,6 +186,9 @@ const TOOLS = [
     input_schema: { type: "object", additionalProperties: false, required: ["reason", "summary"], properties: { reason: { type: "string", description: "asked for a person | quote | advice | upset | cannot help" }, summary: { type: "string", description: "Two lines for the team: who, what they want, what is known" } } } },
 ];
 
+/** Files one WhatsApp chat may leave in the Desk, all together (stored files are inside every backup, held in memory). */
+export const LEAD_FILES_MB = 40;
+const leadFilesMb = (sql, id) => sql.all("SELECT COALESCE(SUM(b.size), 0) AS n FROM files f JOIN blobs b ON b.id = f.blob_id WHERE f.location = ?", `wa-lead:${id}`)[0].n / 1048576;
 /** Answer waiting leads, one at a time (a burst of messages is one turn). wa = Meta or a stand-in; ai = claude() or a stand-in. */
 export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "https://desk.shortlist.ae", at = Date.now(), quiet = null }) {
   const done = [];
@@ -226,10 +229,11 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
         try {
           const got = await wa.media(r.media.id), mime = got.mime || r.media.mime;
           if (r.media.voice || mime.startsWith("audio/")) { const heard = hear ? await hear(got.bytes, mime) : null; if (heard) said.push(`(voice note) ${heard}`); else notes.push("voice note (not readable yet)"); }
+          else if ((mime === "application/pdf" || /^image\/(png|jpe?g|webp)$/.test(mime)) && tx((sql) => leadFilesMb(sql, lead.id)) + got.bytes.length / 1048576 > LEAD_FILES_MB) notes.push(`a file not kept: this chat has sent ${LEAD_FILES_MB} MB of files already`);
           else if (mime === "application/pdf" || /^image\/(png|jpe?g|webp)$/.test(mime)) {
             tx((sql) => { const k = makeKit(sql, agentUser(sql), { ...opts, system: true }), b = k.blob.put(got.bytes, { mime, name: r.media.name || `WhatsApp from +${lead.phone}.${mime.split("/")[1].replace("jpeg", "jpg")}` });
               const ref = client ? { ref_type: "individual", ref_id: people[0].id } : { ref_type: lead.contact_id ? "contact" : null, ref_id: lead.contact_id || null }; // a client's file: on the person, for the team to file
-              const f = k.create("files", { entity: lead.entity, name: b.name, blob_id: b.id, source: "whatsapp", status: client ? "needs-review" : "filed", ...ref, notes: `Sent by ${leadName(lead)} on WhatsApp` });
+              const f = k.create("files", { entity: lead.entity, name: b.name, blob_id: b.id, source: "whatsapp", location: `wa-lead:${lead.id}`, status: client ? "needs-review" : "filed", ...ref, notes: `Sent by ${leadName(lead)} on WhatsApp` });
               if (client) k.create("tasks", { entity: lead.entity, title: cut(`File the document ${people[0].name} sent on WhatsApp: ${b.name}`, 200), due: k.today, ref_type: "individual", ref_id: people[0].id, notes: `Desk file ${f.id}` }); });
             said.push(`(sent a file: ${r.media.name || r.kind || "a picture"}; it is kept for the ${client ? "team" : "consultant"})`);
           } else notes.push(`a file that cannot be kept (${mime})`);

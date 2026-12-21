@@ -28,8 +28,8 @@ export default { id: "home", label: "Home", tabs: {
           "Nothing yet. Drop a document in the Inbox, or wait for the daily round.")))];
   },
   Questions: async () => {
-    const [{ questions }, done] = await Promise.all([api("GET", scoped("questions")), api("GET", scoped("questions?status=answered"))]);
-    return [head("Questions for you"), note("When the Desk is not sure (whose passport, which client, which invoice), it asks here instead of guessing. One tap answers it and finishes the filing."),
+    const [{ questions, total }, done] = await Promise.all([api("GET", scoped("questions")), api("GET", scoped("questions?status=answered"))]);
+    return [head("Questions for you"), total > questions.length && note(`Showing the newest ${questions.length} of ${total} open questions.`), note("When the Desk is not sure (whose passport, which client, which invoice), it asks here instead of guessing. One tap answers it and finishes the filing."),
       questions.length ? $("div", {}, ...questions.map((q) => questionCard(q))) : note("Nothing to answer. Questions appear here when a document matches more than one person, client or invoice."),
       done.questions.length > 0 && section("Answered lately", list(done.questions.slice(0, 15), (q) => row(q.title, [`${q.answer?.label || ""} · ${when(q.answered_at)}`, q.result?.summary || ""].filter(Boolean)), ""))];
   },

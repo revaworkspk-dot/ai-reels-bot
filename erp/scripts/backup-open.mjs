@@ -1,6 +1,7 @@
 // Open a Desk backup outside the Desk, on any computer with Node 22+.
 //   1. Download the backup's folder from Cloudflare (R2 -> bucket desk-backups -> desk/live/<id>/: manifest.json and every part-*.bin).
 //   2. BACKUP_KEY='<the owners' backup key>' node scripts/backup-open.mjs <that folder> desk.sqlite
+//      (or BACKUP_KEY_DESK='<the key the deploy made>' for backups made with that one; BACKUP_KEY_OLD for retired keys, comma separated)
 // It checks every part's checksum, decrypts them and writes a complete Desk database (all tables, stored files included)
 // to desk.sqlite, which any SQLite tool opens. Nothing is sent anywhere and nothing is printed except counts.
 // Keep the output file as carefully as the Desk itself: it is all the data, unencrypted.
@@ -8,13 +9,13 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { migrate } from "../src/core.js";
-import { readBackup, restoreRows, checkCounts, tablesOf } from "../src/backup.js";
+import { readBackup, restoreRows, checkCounts, tablesOf, backupKeys } from "../src/backup.js";
 
 const [dir, out] = process.argv.slice(2);
 if (!dir || !out) { console.error("Usage: BACKUP_KEY=... node scripts/backup-open.mjs <backup folder> <out.sqlite>"); process.exit(2); }
 if (existsSync(out)) { console.error(`${out} already exists: pick a new file name.`); process.exit(2); }
-const keys = [process.env.BACKUP_KEY, ...String(process.env.BACKUP_KEY_OLD || "").split(",")].map((k) => String(k || "").trim()).filter((k) => k.length >= 32);
-if (!keys.length) { console.error("Set BACKUP_KEY (at least 32 characters)."); process.exit(2); }
+const keys = backupKeys(process.env); // BACKUP_KEY, BACKUP_KEY_DESK, BACKUP_KEY_OLD: the one that made the backup is picked by its fingerprint
+if (!keys.length) { console.error("Set BACKUP_KEY or BACKUP_KEY_DESK (at least 32 characters)."); process.exit(2); }
 
 const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
 const files = new Set(readdirSync(dir));

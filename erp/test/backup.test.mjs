@@ -31,11 +31,11 @@ function filled() {
 test("a backup opens and restores into an empty Desk exactly", async () => {
   const a = filled(), bucket = fakeBucket();
   const m = await makeBackup({ sql: a.sql, bucket, keys: [KEY], now: new Date("2026-12-08T03:17:00Z") });
-  assert.equal(m.id, "20261208T031700Z");
+  assert.match(m.id, /^20261208T031700Z-[0-9a-f]{6}$/); // the time plus random characters (two backups in one second never collide)
   assert.ok(m.rows > 20 && m.tables.blob_chunks === 4);
   // nothing readable in the stored parts: no names, no file bytes
   for (const [k, v] of bucket.m) if (k.endsWith(".bin")) assert.ok(!new TextDecoder().decode(v).includes("Sample Trading"));
-  assert.ok(!new TextDecoder().decode(bucket.m.get("desk/live/20261208T031700Z/manifest.json")).includes("Sample Trading"));
+  assert.ok(!new TextDecoder().decode(bucket.m.get(`desk/live/${m.id}/manifest.json`)).includes("Sample Trading"));
 
   const b = world(); b.call(b.owner, "POST", "companies", { entity: "atc", name: "Sample row that must disappear" });
   const { manifest, texts } = await readBackup(bucket, "live", m.id, [KEY]);
@@ -54,7 +54,7 @@ test("wrong key, changed file or swapped part is refused", async () => {
   await assert.rejects(readBackup(bucket, "live", m.id, ["x".repeat(40)]), /another key/);
   // an old key still opens it (key list, newest first)
   assert.equal((await readBackup(bucket, "live", m.id, ["n".repeat(40), KEY])).manifest.id, m.id);
-  const part = "desk/live/20261208T031700Z/part-0001.bin", b = bucket.m.get(part);
+  const part = `desk/live/${m.id}/part-0001.bin`, b = bucket.m.get(part);
   b[b.length - 1] ^= 1;
   await assert.rejects(readBackup(bucket, "live", m.id, [KEY]), /checksum/);
   // a part sealed for another backup or position does not open
@@ -103,7 +103,7 @@ test("prune deletes whole folders and listing pages through the bucket", async (
     await makeBackup({ sql: a.sql, bucket, keys: [KEY], now: new Date(d + "T03:17:00Z") });
   assert.equal((await listBackups(bucket)).length, 11);
   const gone = await prune(bucket, "live", new Date("2026-12-08T12:00:00Z"));
-  assert.deepEqual(gone.sort(), ["20250105T031700Z", "20250106T031700Z"]);
+  assert.deepEqual(gone.map((id) => id.slice(0, 16)).sort(), ["20250105T031700Z", "20250106T031700Z"]);
   assert.ok(![...bucket.m.keys()].some((k) => k.includes("2025010")));
 });
 

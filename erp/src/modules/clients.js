@@ -320,6 +320,8 @@ const INTAKE = {
 };
 
 // ---------- the client's own upload page ----------
+/** All files sent through one upload link together (stored files are inside every backup, which is held in memory). */
+export const LINK_MAX_MB = 60;
 function publicUpload(kit, link, req) {
   const gone = () => kit.fail(404, "This link is not valid any more. Please ask for a new one.");
   const c = (link.ref_type === "client" && kit.sql.all("SELECT * FROM clients WHERE id = ? AND entity = ?", link.ref_id, link.entity)[0]) || gone();
@@ -335,6 +337,8 @@ function publicUpload(kit, link, req) {
     bytes = new Uint8Array(Buffer.from(String(req.body.data), "base64")); mime = req.body.mime; name = req.body.name; doc = req.body.doc ?? doc;
   }
   if (!keys.includes(doc)) doc = "other";
+  const used = kit.sql.all("SELECT COALESCE(SUM(b.size), 0) AS n FROM client_uploads u JOIN files f ON f.id = u.file_id JOIN blobs b ON b.id = f.blob_id WHERE u.link_id = ?", link.id)[0].n;
+  if (used + (bytes?.length || 0) > LINK_MAX_MB * 1024 * 1024) kit.fail(413, `This link has taken ${LINK_MAX_MB} MB of files already. Please ask us for a new link for the rest, or send smaller scans.`);
   const blob = kit.blob.put(bytes, { mime, name }), said = DOCS[doc].label, t = kit.now();
   const file = kit.create("files", { entity: c.entity, name: blob.name, blob_id: blob.id, area: "clients", status: "reading", source: "upload-link", ref_type: "client", ref_id: c.id, notes: `Sent by the client through their upload page as: ${said}` });
   kit.sql.run("INSERT INTO client_uploads (entity, client_id, link_id, file_id, doc, name, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)", c.entity, c.id, link.id, file.id, doc, blob.name, t, t);

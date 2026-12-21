@@ -274,9 +274,14 @@ async function sendQuestion({ tx, wa, user, q, force = false }) {
 }
 /** Open questions this person can answer that were not yet shown to them with buttons. force: they asked for them (window just opened). */
 async function sendOpenQuestions({ tx, wa, user, force = false, max = 5 }) {
-  const list = tx((sql) => { const who = setting(sql, "whatsapp.questions", "managers");
-    return sql.all("SELECT q.* FROM questions q LEFT JOIN wa_question_sends s ON s.question_id = q.id AND s.user_id = ? WHERE q.status = 'open' AND (s.question_id IS NULL OR (s.interactive = 0 AND ?)) ORDER BY q.id LIMIT 50", user.id, force ? 1 : 0)
-      .filter((q) => questionPeople(sql, q, force && who === "off" ? "managers" : who).some((u) => u.id === user.id)).slice(0, max); });
+  const list = tx((sql) => { const set = setting(sql, "whatsapp.questions", "managers"), who = force && set === "off" ? "managers" : set;
+    if (who === "off") return [];
+    // who may answer is worked out in the query itself, so older questions for other people never crowd this person's out (was: first 50, then filtered)
+    const ents = String(user.entities || "").split(",").filter(Boolean), areas = String(user.areas || "").split(",").filter(Boolean), m = (l) => l.map(() => "?").join(",") || "''";
+    const fence = user.role === "owner" ? "" : who === "owners" ? " AND 0" : ` AND (q.area = 'core' OR q.area IN (${m(areas)}))`;
+    return sql.all(`SELECT q.* FROM questions q LEFT JOIN wa_question_sends s ON s.question_id = q.id AND s.user_id = ? WHERE q.status = 'open' AND (s.question_id IS NULL OR (s.interactive = 0 AND ?))
+      AND q.entity IN (${m(ents)})${fence} ORDER BY q.id LIMIT ?`, user.id, force ? 1 : 0, ...ents, ...(user.role === "owner" || who === "owners" ? [] : areas), max * 4)
+      .filter((q) => questionPeople(sql, q, who).some((u) => u.id === user.id)).slice(0, max); });
   let n = 0;
   for (const q of list) if (await sendQuestion({ tx, wa, user, q, force })) n++;
   return n;
@@ -287,7 +292,7 @@ export async function sendQuestions({ tx, wa, at = Date.now() }) {
   const h = new Date(at + 4 * 36e5).getUTCHours();
   if (h < 8 || h >= 20) return 0;
   const people = tx((sql) => { const who = setting(sql, "whatsapp.questions", "managers");
-    const seen = new Map(); for (const q of sql.all("SELECT * FROM questions WHERE status = 'open' ORDER BY id LIMIT 200")) for (const u of questionPeople(sql, q, who)) seen.set(u.id, u); return [...seen.values()]; });
+    const seen = new Map(); for (const q of sql.all("SELECT DISTINCT entity, area FROM questions WHERE status = 'open'")) for (const u of questionPeople(sql, q, who)) seen.set(u.id, u); return [...seen.values()]; });
   let n = 0;
   for (const u of people) n += await sendOpenQuestions({ tx, wa, user: u });
   return n;

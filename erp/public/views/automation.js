@@ -8,9 +8,10 @@ const flags = (p) => (p.flags || []).map((f) => tag(f, "late"));
 
 export default { id: "automation", label: "Automation", group: "System", tabs: {
   Approvals: async () => {
-    const { proposals } = await api("GET", scoped("proposals?status=pending"));
+    const { proposals, total } = await api("GET", scoped("proposals?status=pending"));
     const decide = can("owner", "manager");
     return [head("Waiting for a decision", decide && proposals.length > 1 && btn("Approve all without warnings", act(async () => { for (const p of proposals) if (!p.flags.length && p.proposed_by !== state.me.user.id) await api("POST", `proposals/${p.id}/approve`, {}).catch(() => {}); }), "ghost")),
+      total > proposals.length && note(`Showing the newest ${proposals.length} of ${total} waiting. Decide these and the rest appear.`),
       list(proposals, (p) => row(p.title, [etag(p.entity), ...flags(p), `${label(p.kind)} · from ${p.proposed_by_name} · ${when(p.created_at)}${p.confidence != null ? ` · ${Math.round(p.confidence * 100)}% sure` : ""}`],
         decide && p.proposed_by !== state.me.user.id && [btn("Approve", act(() => api("POST", `proposals/${p.id}/approve`, {}))),
           btn("Reject", () => ask("Reject: why?", [{ key: "note", label: "Reason", type: "textarea" }], (v) => api("POST", `proposals/${p.id}/reject`, v)), "no")],
@@ -89,7 +90,9 @@ export default { id: "automation", label: "Automation", group: "System", tabs: {
   Queue: async () => {
     const [{ jobs, outbox, connections, ai }, spend] = await Promise.all([api("GET", "jobs"), api("GET", "ai-spend")]);
     const usd = (n) => `US$${(+n || 0).toFixed(2)}`;
-    return [head("Queue and connections"),
+    const held = outbox.filter((o) => o.status === "held").length + jobs.filter((j) => j.status === "held").length;
+    return [head("Queue and connections", held > 0 && can("owner") && btn(`Release ${held} held`, act(() => api("POST", "jobs/release", {})))),
+      held ? note(`${held} item${held > 1 ? "s were" : " was"} waiting when a backup was restored and ${held > 1 ? "are" : "is"} held so nothing old goes out by itself. Check them, then release.`) : null,
       section("AI spend (list prices)", tiles([{ label: "Today", value: usd(spend.today.c), hint: `${spend.today.n} requests` }, { label: "This month", value: usd(spend.month.c), hint: `${spend.month.n} requests` }]),
         table([{ label: "Used for", get: (b) => b.via === "chat" ? "Ask the Desk" : b.via === "email" ? "Email requests" : label(b.via.replace("job:", "Reading: ")) }, { label: "Model", get: (b) => MODEL_NAMES[b.model] || b.model || "" },
           { label: "Requests", num: true, get: (b) => b.n }, { label: "Cost", num: true, get: (b) => usd(b.cost) }], spend.by, { empty: "Nothing used yet this month." })),
