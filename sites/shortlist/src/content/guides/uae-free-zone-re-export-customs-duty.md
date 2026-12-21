@@ -10,6 +10,8 @@ takeaways:
   - "A free-zone company usually needs a mainland distributor, branch or company to sell inside the UAE."
 updated: 2026-12-21
 published: 2026-12-21
+reviewed_by: sara
+reviewed: 2026-12-21
 reel: "T-402"
 image:
   src: "/guides/uae-free-zone-re-export-customs-duty/free-zone-warehouse-re-export-goods.webp"
