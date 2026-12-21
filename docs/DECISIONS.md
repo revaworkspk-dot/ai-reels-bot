@@ -1720,4 +1720,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     from the website instead of our Meta number"). Undoes the website part of decision 258: every WhatsApp lead link and shown number
     on shortlist.ae (`SITE.whatsapp`, `SITE.waPhone`, Find your structure, the ATC page) and on atc.shortlist.ae opens
     wa.me/971505663645 with the same pre-filled message, so website chats reach the Desk bot (greeting, advisors alerted, AI, decision 265).
-    052 845 5919 stays an owner's number on the Desk (internal, never a lead). The reel caption footer is unchanged for now.
+    052 845 5919 stays an owner's number on the Desk (internal, never a lead). Same day (owner, quiz): the Shortlist reel caption footer
+    reads "📱 WhatsApp / Call: +971 50 566 3645" (`channels/shortlist/profile.json` caption.footer).
