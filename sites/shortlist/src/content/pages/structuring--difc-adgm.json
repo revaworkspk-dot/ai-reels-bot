@@ -1,7 +1,7 @@
 {
  "path": "structuring/difc-adgm",
  "title": "DIFC and ADGM structures",
- "seo_title": "DIFC and ADGM foundations, SPVs and trusts",
+ "seo_title": "DIFC and ADGM foundations, SPVs and prescribed companies",
  "description": "DIFC and ADGM foundations, prescribed companies, SPVs and trusts, with official fees: DIFC foundation USD 350 to set up and USD 650 a year; ADGM foundation USD 1,000 and USD 500 a year.",
  "blocks": [
   {
@@ -61,6 +61,10 @@
   },
   {
    "type": "prose",
+   "html": "<p class=\"eyebrow\">Holding vehicles</p><h2>ADGM SPV or DIFC prescribed company?</h2><p>Both are light holding vehicles for shares, property, investments or a financing, kept apart from trading risk. The choice usually follows where the family or group already is, which court system it prefers, and the running costs.</p><table><thead><tr><th></th><th>ADGM SPV</th><th>DIFC prescribed company</th></tr></thead><tbody><tr><td>Centre and courts</td><td>Abu Dhabi Global Market, ADGM Courts</td><td>Dubai International Financial Centre, DIFC Courts</td></tr><tr><td>What it may do</td><td>Passive holding only: it cannot run an operating business or hire staff</td><td>Holding, not trading (the light alternative to a full DIFC operating company)</td></tr><tr><td>Service provider</td><td>A non-exempt SPV formed since 12 July 2021 must appoint an ADGM-registered Company Service Provider</td><td>Set up under the DIFC Registrar's rules; we confirm the current requirements before we start</td></tr><tr><td>Government fees</td><td>USD 1,900 to set up (name USD 200, registration USD 700 incl. USD 300 data protection, licence USD 1,000); USD 1,400 a year</td><td>USD 1,100 to set up; USD 1,300 a year</td></tr><tr><td>Privacy option</td><td>Restricted Scope Company status for eligible clients limits what is shown on the public register (USD 3,100 extra)</td><td>&ndash;</td></tr><tr><td>Tax residency</td><td colspan=\"2\">Entities in either centre can apply to the Federal Tax Authority for a UAE Tax Residency Certificate if they meet its criteria</td></tr></tbody></table><h3>DIFC and ADGM fund and SPV setup</h3><p>A fund itself is a regulated product: its manager needs a licence from the DFSA in DIFC or the FSRA in ADGM. We set up and run the SPVs and holding companies around a fund or a deal, and work with the licensed manager and counsel on the regulated part.</p><p class=\"note\">ADGM facts from the ADGM Registration Authority's SPV page, checked 21 December 2026; fees from the table below. Sources: <a href=\"https://www.adgm.com/setting-up/special-purpose-vehicles\">ADGM, Special Purpose Vehicles</a> &middot; <a href=\"https://www.difc.com/business/registrar-of-companies/fees\">DIFC Registrar of Companies, table of fees</a></p>"
+  },
+  {
+   "type": "prose",
    "html": "<p class=\"eyebrow\">Government fees</p>\n<h2>What the authorities charge.</h2>\n<p>These are the fees the registries and courts publish. Registered agent, office, drafting and legal costs are separate.</p>\n<table>\n<thead><tr><th>Item</th><th>Authority</th><th>To set up</th><th>Each year</th></tr></thead>\n<tbody>\n<tr><td>Foundation</td><td>DIFC Registrar of Companies</td><td>USD 350 (registration nil, licence USD 350)</td><td>USD 650 (licence USD 350 + confirmation statement USD 300)</td></tr>\n<tr><td>Prescribed company</td><td>DIFC Registrar of Companies</td><td>USD 1,100 (registration USD 100 + licence USD 1,000)</td><td>USD 1,300 (licence USD 1,000 + confirmation statement USD 300)</td></tr>\n<tr><td>Foundation</td><td>ADGM Registration Authority</td><td>USD 1,000</td><td>USD 500</td></tr>\n<tr><td>Special purpose vehicle (SPV)</td><td>ADGM Registration Authority</td><td>USD 1,900</td><td>USD 1,400</td></tr>\n<tr><td>Restricted Scope Company status</td><td>ADGM Registration Authority</td><td>USD 3,100 extra</td><td>&ndash;</td></tr>\n<tr><td>Full Will, single / mirror</td><td>DIFC Courts</td><td>AED 10,000 / AED 15,000, including the later probate order</td><td>&ndash;</td></tr>\n<tr><td>Non-Muslim will notarisation</td><td>ADGM Courts</td><td>AED 950 + USD 100</td><td>&ndash;</td></tr>\n</tbody>\n</table>\n<h3>If your ADGM entity needs visas</h3>\n<p>An entity that sponsors staff or family needs an establishment card first. ADGM Government Services publishes these fees, VAT included:</p>\n<table>\n<thead><tr><th>Service</th><th>Fee (AED, incl. VAT)</th></tr></thead>\n<tbody>\n<tr><td>Establishment card, new or renewal</td><td>1,127.27</td></tr>\n<tr><td>Employment visa, 2 years, applicant outside the UAE</td><td>3,237.39</td></tr>\n<tr><td>Employment visa, 2 years, applicant inside the UAE</td><td>4,149.66</td></tr>\n<tr><td>Employment visa renewal, 2 years</td><td>2,310.12</td></tr>\n<tr><td>Dependent residence visa, over 18 / under 18 (applicant outside the UAE)</td><td>2,607.39 / 2,094.89</td></tr>\n</tbody>\n</table>\n<p class=\"note\">Indicative, based on the authorities' published fees as checked in December 2026 (DIFC Registrar of Companies table of fees, DIFC-CS-GL-03 Rev. 16, 30 July 2026; ADGM Registration Authority overview of fees, January 2025; ADGM Government Services fee schedule, 26 June 2026; ADGM Courts notary fees, May 2023; DIFC Courts Wills Service). Government fees change from time to time, so we confirm each one against the current tariff before we start, and your quote lists every fee separately.</p>\n<p><b>Our own fee</b> is agreed case by case, in writing, before any work starts: boutique fees for the work your structure actually needs.</p>\n<p class=\"note\">Sources: <a href=\"https://www.difc.com/business/registrar-of-companies/fees\">DIFC Registrar of Companies, table of fees</a> &middot; <a href=\"https://assets.adgm.com/download/assets/ADGM-Schedule-of-Fees.pdf/6c5c6ff4b0a911ef9bb96218d165befe\">ADGM Registration Authority, overview of fees</a> &middot; ADGM Government Services fee schedule (26 June 2026) &middot; <a href=\"https://assets.adgm.com/download/assets/ADGM-Courts-Notary-Public-Fees-12-May-2023.pdf/aa19fba2b09c11ef81a9b61d8e723263\">ADGM Courts, notary public fees</a> &middot; <a href=\"https://www.difccourts.ae/services/wills-service/full-will/\">DIFC Courts, Full Will</a></p>"
   },
   {
@@ -90,11 +94,29 @@
    "type": "split",
    "eyebrow": "Our role",
    "h2": "Clear about who does what.",
-   "html": "<p>Shortlist is a licensed corporate service provider, not a law firm and not a trustee. Where a structure needs legal drafting, a licensed trustee or a registered DIFC or ADGM service provider, we bring them in and coordinate the work, so you deal with one firm throughout.</p>"
+   "html": "<p>Shortlist is a licensed corporate service provider, not a law firm and not a trustee. Where a structure needs legal drafting, a licensed trustee or a registered DIFC or ADGM service provider, we bring them in and coordinate the work, so you deal with one firm throughout.</p><p>Related: <a href=\"/structuring/private-client/\">family wealth structuring</a>, <a href=\"/wills-succession/difc-wills/\">DIFC wills</a>, and the guides <a href=\"/guides/will-or-foundation-succession/\">Will or foundation?</a> and <a href=\"/guides/uae-family-foundation-corporate-tax/\">family foundations and corporate tax</a>.</p>"
   },
   {
    "type": "cta",
    "title": "Discuss a DIFC or ADGM structure"
+  }
+ ],
+ "faqs": [
+  {
+   "q": "Which firms help set up a foundation in ADGM or DIFC?",
+   "a": "Corporate service providers prepare the charter and by-laws, register the foundation and keep it in order; lawyers draft where legal advice is needed. Shortlist is a licensed corporate service provider: we coordinate the whole set-up and work with registered DIFC or ADGM providers and qualified counsel where the rules require them."
+  },
+  {
+   "q": "What is the difference between an ADGM SPV and a DIFC prescribed company?",
+   "a": "Both are holding vehicles. An ADGM SPV is passive (no operating business, no staff), needs an ADGM-registered Company Service Provider if non-exempt, and costs USD 1,900 to set up and USD 1,400 a year in government fees. A DIFC prescribed company costs USD 1,100 to set up and USD 1,300 a year and sits under DIFC law and courts."
+  },
+  {
+   "q": "Can you set up a fund in DIFC or ADGM?",
+   "a": "A fund manager needs a licence from the DFSA (DIFC) or the FSRA (ADGM). We set up and administer the SPVs and holding companies around a fund and coordinate with the licensed manager and counsel; we do not manage funds."
+  },
+  {
+   "q": "Do DIFC and ADGM entities get UAE tax residency?",
+   "a": "They can apply to the Federal Tax Authority for a Tax Residency Certificate if they meet its criteria, which gives access to the UAE's double tax treaties."
   }
  ]
 }

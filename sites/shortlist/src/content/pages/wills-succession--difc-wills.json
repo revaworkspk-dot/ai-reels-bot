@@ -1,8 +1,8 @@
 {
  "path": "wills-succession/difc-wills",
  "title": "DIFC Wills",
- "seo_title": "DIFC wills: registration and guardianship",
- "description": "DIFC Courts’ wills service lets eligible individuals record who inherits their UAE assets and who becomes guardian of their children.",
+ "seo_title": "DIFC wills: registration, types and fees",
+ "description": "DIFC will registration for non-Muslims aged 18 or over: the six will types, official DIFC Courts fees from AED 5,000, the documents, and how registration works by video call.",
  "blocks": [
   {
    "type": "hero",
@@ -14,17 +14,44 @@
    "type": "split",
    "eyebrow": "Overview",
    "h2": "What a DIFC will can cover",
-   "html": "<p>A DIFC will can typically cover your UAE assets, such as property, bank accounts and company shares, and appoint guardians for minor children.</p><p>Eligibility, the types of will available and current fees are set by the DIFC Courts and change from time to time. We confirm what applies to you on our first call.</p><ul><li>UAE property and bank accounts</li><li>Shares in UAE companies</li><li>Guardianship of children</li><li>Executors to manage the estate</li></ul>"
+   "html": "<p>A DIFC will is registered with the DIFC Courts Wills Service and kept on its register. It can cover UAE property, bank and brokerage accounts, company shares and digital assets, and appoint guardians for minor children who live in Dubai or Ras Al Khaimah.</p><p><b>Who can register:</b> non-Muslims aged 18 or over. There is no UAE residency requirement.</p><ul><li>UAE property and bank accounts</li><li>Shares in UAE companies</li><li>Guardianship of children</li><li>Executors to manage the estate</li></ul>"
+  },
+  {
+   "type": "prose",
+   "html": "<p class=\"eyebrow\">Will types and fees</p><h2>Which DIFC will do you need?</h2><p>The DIFC Courts offer six types of will. A mirror will lets a couple register two wills of the same type together at a reduced combined fee.</p><table><thead><tr><th>Will</th><th>What it covers</th><th>Single</th><th>Mirror</th></tr></thead><tbody><tr><td>Full Will</td><td>All UAE assets in one document; the only type that can also include guardianship. The fee includes validating the will and issuing the probate order.</td><td>AED 10,000</td><td>AED 15,000</td></tr><tr><td>Property Will</td><td>Up to five UAE properties, or shares in them</td><td>AED 7,500</td><td>AED 10,000</td></tr><tr><td>Financial Assets Will</td><td>Up to ten accounts with UAE-regulated banks or brokers</td><td>AED 5,000</td><td>AED 7,500</td></tr><tr><td>Business Owners Will</td><td>Shares in up to five free zone, DIFC or onshore UAE companies</td><td>AED 5,000</td><td>AED 7,500</td></tr><tr><td>Digital Assets Will</td><td>Crypto held in the DIFC Courts' own wallet</td><td>AED 5,000</td><td>AED 7,500</td></tr><tr><td>Guardianship Will</td><td>Guardians for minor children living in Dubai or Ras Al Khaimah; no assets</td><td>AED 5,000</td><td>AED 7,500</td></tr></tbody></table><p class=\"note\">DIFC Courts fees as published on the Wills Service pages, checked 21 December 2026. DIFC Courts fees are exempt from VAT; an AED 20 Knowledge &amp; Innovation fee applies to every invoice. Drafting and our own fee are separate and agreed before any work starts. Sources: <a href=\"https://www.difccourts.ae/services/wills-service/\">DIFC Courts Wills Service</a> &middot; <a href=\"https://www.difccourts.ae/services/wills-service/full-will/\">Full Will</a> &middot; <a href=\"https://www.difccourts.ae/services/wills-service/property-will/\">Property Will</a> &middot; <a href=\"https://www.difccourts.ae/services/wills-service/financial-assets-will/\">Financial Assets Will</a> &middot; <a href=\"https://www.difccourts.ae/services/wills-service/business-owners-will/\">Business Owners Will</a> &middot; <a href=\"https://www.difccourts.ae/services/wills-service/digital-assets-will/\">Digital Assets Will</a> &middot; <a href=\"https://www.difccourts.ae/services/wills-service/guardianship-will/\">Guardianship Will</a></p>"
+  },
+  {
+   "type": "steps",
+   "eyebrow": "DIFC will registration",
+   "h2": "How DIFC will registration works.",
+   "steps": [
+    {
+     "h3": "Check eligibility",
+     "p": "Non-Muslim, aged 18 or over. You do not need to live in the UAE."
+    },
+    {
+     "h3": "Choose the will",
+     "p": "Full Will for everything plus guardianship, or a narrower will for property, accounts, company shares, digital assets or guardianship alone."
+    },
+    {
+     "h3": "Prepare",
+     "p": "Your passport (Emirates ID if you live in the UAE), two witnesses with valid ID, a phone or tablet with a touch screen, and proof of payment."
+    },
+    {
+     "h3": "Register",
+     "p": "Through the DIFC Courts Wills Portal: the appointment is a video call and you sign on screen. The will is then held on the DIFC Courts' register."
+    },
+    {
+     "h3": "Keep it current",
+     "p": "Update it after a marriage, a birth or a major purchase; a Full Will can add guardianship later."
+    }
+   ]
   },
   {
    "type": "split",
    "eyebrow": "Our role",
    "h2": "What we handle",
-   "html": "<p>We gather your information, coordinate drafting and review by qualified counsel where required, book the registration appointment and keep a copy on file for future updates.</p>"
-  },
-  {
-   "type": "prose",
-   "html": "<h2>The process</h2>01<h3>Call</h3><p>We confirm eligibility and what the will should cover.</p>02<h3>Draft</h3><p>Your will is prepared and reviewed with you.</p>03<h3>Register</h3><p>You sign and register it with the DIFC Courts.</p>04<h3>Update</h3><p>We remind you to review it after major life changes.</p>"
+   "html": "<p>We confirm eligibility and the right will type, gather your information, coordinate drafting and review by qualified counsel where required, book the registration appointment and keep a copy on file for future updates.</p><p>Comparing courts? See <a href=\"/guides/difc-vs-adgm-wills/\">DIFC or ADGM wills</a>, the step-by-step guide <a href=\"/guides/difc-wills-steps-documents/\">DIFC wills: steps and documents</a>, and <a href=\"/guides/uae-no-will-spouse-inheritance-share/\">what happens without a will</a>. For larger estates, <a href=\"/structuring/private-client/\">family wealth structuring</a> may sit alongside the will.</p>"
   },
   {
    "type": "prose",
@@ -33,6 +60,28 @@
   {
    "type": "cta",
    "title": "Talk to us directly."
+  }
+ ],
+ "faqs": [
+  {
+   "q": "Who can register a DIFC will?",
+   "a": "Non-Muslims aged 18 or over. There is no UAE residency requirement, according to the DIFC Courts Wills Service."
+  },
+  {
+   "q": "How much does a DIFC will cost?",
+   "a": "DIFC Courts fees, checked December 2026: Full Will AED 10,000 (AED 15,000 for a mirror will for a couple); Property Will AED 7,500; Financial Assets, Business Owners, Digital Assets and Guardianship Wills AED 5,000 each. An AED 20 Knowledge & Innovation fee applies to each invoice."
+  },
+  {
+   "q": "How do I register a DIFC will?",
+   "a": "Through the DIFC Courts Wills Portal. The appointment is a video call, you sign on a touch-screen phone or tablet, and you need your passport (Emirates ID if resident), two witnesses with valid ID and proof of payment."
+  },
+  {
+   "q": "Where is a DIFC will kept?",
+   "a": "It is registered with the DIFC Courts Wills Service and held on its register; the Full Will fee also covers validating the will and issuing the probate order later."
+  },
+  {
+   "q": "Can a DIFC will appoint guardians for my children?",
+   "a": "Yes, for minor children who live, or will live, in Dubai or Ras Al Khaimah: inside a Full Will, or in a Guardianship Will on its own."
   }
  ]
 }

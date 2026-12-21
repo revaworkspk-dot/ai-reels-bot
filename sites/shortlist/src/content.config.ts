@@ -31,6 +31,8 @@ const block = z.discriminatedUnion("type", [
 ]);
 const pages = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/pages" }),
-  schema: z.object({ path: z.string(), title: z.string(), seo_title: z.string().optional(), description: z.string().optional().default(""), blocks: z.array(block) }),
+  schema: z.object({ path: z.string(), title: z.string(), seo_title: z.string().optional(), description: z.string().optional().default(""), blocks: z.array(block),
+    // Questions answered on the page (shown under "Questions", sent as FAQPage). Only real, checked answers (21 Dec 2026).
+    faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional() }),
 });
 export const collections = { guides, pages };

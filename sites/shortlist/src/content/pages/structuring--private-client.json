@@ -1,8 +1,8 @@
 {
  "path": "structuring/private-client",
  "title": "Private Client & Family Advisory",
- "seo_title": "Private client and family wealth structuring, UAE",
- "description": "DIFC and ADGM foundations, holding structures, trust arrangements and succession planning, so family wealth stays organised, controlled and ready to pass on.",
+ "seo_title": "Family wealth structuring and private client services, UAE",
+ "description": "Family wealth structuring in the UAE: DIFC and ADGM foundations, holding companies, wills and governance, set up and kept in order. Private client services from a corporate service provider, with licensed trustees where needed.",
  "blocks": [
   {
    "type": "hero",
@@ -31,37 +31,37 @@
      "tag": "",
      "h3": "Trust arrangements",
      "p": "Working with licensed trust companies and counsel under DIFC and ADGM trust law, and keeping the companies around the trust in order.",
-     "href": ""
+     "href": "/structuring/difc-adgm/"
     },
     {
      "tag": "",
      "h3": "Private wealth structuring",
      "p": "Holding structures for property, shares and investments, coordinated with your other advisers.",
-     "href": ""
+     "href": "/structuring/corporate-structuring/"
     },
     {
      "tag": "",
      "h3": "Succession planning",
      "p": "Wills, foundations and governance working together. See Wills & Succession.",
-     "href": ""
+     "href": "/wills-succession/"
     },
     {
      "tag": "",
      "h3": "Family governance",
      "p": "Charters, councils and decision-making frameworks.",
-     "href": ""
+     "href": "/wills-succession/family-governance/"
     },
     {
      "tag": "",
      "h3": "Accounts for private structures",
      "p": "Records, accounts and reporting for holding entities and foundations.",
-     "href": ""
+     "href": "/compliance/accounting/"
     },
     {
      "tag": "",
      "h3": "Ongoing administration",
      "p": "Resolutions, renewals, correspondence and annual obligations.",
-     "href": ""
+     "href": "/compliance/governance/"
     }
    ]
   },
@@ -72,8 +72,61 @@
    "html": "<ul><li>Setting up a UAE or international holding structure</li><li>Planning succession across family and business assets</li><li>Reviewing control of an existing structure</li><li>Setting up or maintaining a foundation</li><li>Preparing for a generational transition</li></ul>"
   },
   {
+   "type": "split",
+   "eyebrow": "Family wealth structuring",
+   "h2": "Family wealth structuring in the UAE: the usual building blocks.",
+   "html": "<p>Most family structures we see are built from four pieces, chosen for what the family owns and who should control it:</p><ul><li><b>A holding company</b> for shares, property and investments, often in DIFC or ADGM, so assets sit in one place with clear owners and directors. See <a href=\"/structuring/difc-adgm/\">DIFC and ADGM structures</a>.</li><li><b>A foundation</b> that owns the holding company and keeps it together across generations, run by a council under a charter and by-laws. Government fees are published: a DIFC foundation costs USD 350 to set up and USD 650 a year, an ADGM foundation USD 1,000 and USD 500 a year (<a href=\"/structuring/difc-adgm/\">full fee table</a>).</li><li><b>Wills</b> for what stays in personal names, and guardianship for young children. See <a href=\"/wills-succession/difc-wills/\">DIFC wills</a>.</li><li><b>Governance</b>: who decides, how, and what is written down. See <a href=\"/wills-succession/family-governance/\">family governance</a>.</li></ul><p>Not every family needs all four. Our guide <a href=\"/guides/will-or-foundation-succession/\">Will or foundation?</a> explains when a will is enough.</p>"
+  },
+  {
+   "type": "steps",
+   "eyebrow": "How a review works",
+   "h2": "Wealth structuring, step by step.",
+   "steps": [
+    {
+     "h3": "Map",
+     "p": "What the family owns, in which country and in whose name, and what should happen to it."
+    },
+    {
+     "h3": "Design",
+     "p": "Holding company, foundation, wills or a mix, with the reasons and the yearly running costs written down."
+    },
+    {
+     "h3": "Set up",
+     "p": "Registration with the DIFC or ADGM registrar, bank accounts and transfers of assets, with qualified counsel where legal drafting is needed."
+    },
+    {
+     "h3": "Run",
+     "p": "Registers, resolutions, renewals, accounts and beneficial-ownership filings every year, so the structure still works when it is needed."
+    }
+   ]
+  },
+  {
+   "type": "split",
+   "eyebrow": "Private client services",
+   "h2": "Fiduciary services: who does what.",
+   "html": "<p>Shortlist is a licensed corporate service provider, not a law firm and not a trustee. We set up and administer companies and foundations and keep their records. Where a structure needs a professional trustee or another regulated fiduciary role, a licensed trust company takes it on and we coordinate with them, so the family deals with one firm day to day.</p><p>Already have a structure? Our checklist <a href=\"/guides/review-your-structure/\">Review your structure</a> shows what to look at first.</p>"
+  },
+  {
    "type": "cta",
    "title": "Start a private conversation"
+  }
+ ],
+ "faqs": [
+  {
+   "q": "What is family wealth structuring?",
+   "a": "Organising what a family owns, usually through a holding company, a foundation, wills and written governance, so assets are controlled clearly during life and pass as intended later."
+  },
+  {
+   "q": "Do you act as trustee or provide fiduciary services yourselves?",
+   "a": "No. Shortlist is a licensed corporate service provider, not a law firm and not a trustee. We set up and administer companies and foundations; a licensed trust company takes any trustee role, and we coordinate with them."
+  },
+  {
+   "q": "What does a DIFC or ADGM foundation cost in government fees?",
+   "a": "As published by the registrars and checked in December 2026: a DIFC foundation is USD 350 to set up and USD 650 a year; an ADGM foundation is USD 1,000 to set up and USD 500 a year. Registered agent, drafting and legal costs are separate."
+  },
+  {
+   "q": "Do I need a foundation, or is a will enough?",
+   "a": "A will is often enough for a few personal assets. A foundation helps when there are several assets, a family business or more than one generation to plan for. Our guide 'Will or foundation?' sets out the difference."
   }
  ]
 }

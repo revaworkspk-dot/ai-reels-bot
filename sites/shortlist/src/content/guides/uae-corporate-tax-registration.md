@@ -9,7 +9,7 @@ takeaways:
   - Missing the deadline costs AED 10,000.
   - 0% up to AED 375,000 of taxable income, 9% above it.
   - Small business relief must be chosen in the return; it is not automatic.
-updated: 2026-12-15
+updated: 2026-12-21
 published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
@@ -22,6 +22,10 @@ faqs:
     a: 0% on taxable income up to AED 375,000 and 9% on taxable income above that, for businesses that do not use small business relief or a free-zone regime.
   - q: What is small business relief?
     a: Resident businesses whose revenue is AED 3 million or less in the tax period and every earlier period can elect to be treated as having no taxable income. The Ministry of Finance has extended it to tax periods ending on or before 31 December 2029. It must be elected in the return.
+  - q: What is the UAE corporate tax registration deadline?
+    a: For a company incorporated on or after 1 March 2024, three months from incorporation. A foreign company managed and controlled in the UAE has three months from the end of its financial year; a non-resident with a permanent establishment set up on or after 1 March 2024 has six months.
+  - q: Is corporate tax registration different in Abu Dhabi?
+    a: No. Corporate tax is federal. A company licensed in Abu Dhabi, whether on the mainland, in ADGM or in an Abu Dhabi free zone, registers with the Federal Tax Authority through EmaraTax on the same deadlines as a company in Dubai or any other emirate.
   - q: Do individuals have to register?
     a: A resident individual doing business must register once turnover from that business exceeds AED 1 million in a calendar year, by 31 March of the following year.
 ---
@@ -41,11 +45,24 @@ The Federal Tax Authority set the timelines in FTA Decision No. 3 of 2024, effec
 | Company incorporated on or after 1 March 2024 | Within 3 months of incorporation, establishment or recognition |
 | Company formed before 1 March 2024 | By a date set by the month its licence was issued (those dates have passed) |
 | Resident individual, business turnover over AED 1 million | By 31 March of the following calendar year |
-| Non-resident with a permanent establishment | Within 6 months of it starting |
+| Foreign company managed and controlled in the UAE | Within 3 months of the end of its financial year |
+| Non-resident with a permanent establishment (from 1 March 2024) | Within 6 months of it starting |
 
 What counts is submitting the application on time. Do it through EmaraTax, the FTA's online portal.
 
 > Registration depends on being a company, not on making money.
+
+## Corporate tax registration in Abu Dhabi and the other emirates
+
+Corporate tax is a federal tax, run by the Federal Tax Authority for the whole country. A company licensed in Abu Dhabi, on the mainland, in ADGM or in an Abu Dhabi free zone, registers the same way as one in Dubai: online through EmaraTax, on the deadlines above. There is no separate emirate-level registration.
+
+## How to register, step by step
+
+1. Create an EmaraTax account with the FTA.
+2. Add the company as a taxable person and choose corporate tax registration.
+3. Enter the company's licence details and choose its financial year.
+4. Attach the documents EmaraTax lists on screen for your type of company, then submit before the deadline.
+5. Keep the tax registration number (TRN) the FTA issues: the return and every later filing use it.
 
 ## The penalty
 
@@ -68,6 +85,8 @@ The return is due within nine months of the end of the tax period. For a company
 2. Choose the financial year when you register; it sets every later deadline.
 3. Keep books from day one. The return needs them, and small business relief does not remove that.
 4. Diary the return date nine months after each year end.
+
+Choosing where to set up first? See [mainland or free zone](/guides/mainland-or-free-zone/), and for the records the return needs, [corporate tax records](/guides/corporate-tax-records/). Our [tax and regulatory compliance](/compliance/tax-regulatory/) team can handle registration and filings for you.
 
 ## Sources
 
