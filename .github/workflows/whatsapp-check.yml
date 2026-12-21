@@ -6,7 +6,7 @@ name: Desk WhatsApp check
 on:
   workflow_dispatch:
     inputs:
-      fix: {description: 'none | subscribe | reset', required: false, default: 'subscribe'}
+      fix: {description: 'none | subscribe | reset | templates (creates the 4 Desk message templates)', required: false, default: 'subscribe'}
 
 permissions:
   contents: read
@@ -26,6 +26,7 @@ jobs:
           WA_FIX: ${{ inputs.fix || 'subscribe' }}
         run: |
           export WA_WABA=$(python3 -c "import json;print(json.load(open('channels/shortlist/profile.json'))['meta_ads'].get('waba',''))")
+          if [ "$WA_FIX" = "templates" ]; then python3 erp/scripts/wa-templates.py; export WA_FIX=none; fi
           python3 erp/scripts/wa-check.py
       - name: What the Desk saw (counts and times only)
         if: ${{ always() }}
