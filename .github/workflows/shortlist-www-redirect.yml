@@ -78,6 +78,17 @@ jobs:
                   cf("PATCH", f"/zones/{z}/rulesets/{rs['id']}/rules/{mine['id']}", rule); print("Updated the www rule.")
               else:
                   cf("POST", f"/zones/{z}/rulesets/{rs['id']}/rules", rule); print(f"Added the www rule ({len(rules)} other redirect rule(s) kept).")
+          # www attached to the Pages project as a custom domain is answered by Pages before zone redirect rules
+          # (21 Dec: connect.shortlist.ae redirected, www did not). On apply, detach www from Pages; its proxied DNS
+          # record stays, so the rule above answers it. remove = attach it back.
+          acc = zones[0]["account"]["id"]
+          doms = cf("GET", f"/accounts/{acc}/pages/projects/shortlistwebsite/domains") or []
+          names = [d.get("name") for d in doms]
+          print("Pages custom domains: " + ", ".join(names))
+          if ACTION == "apply" and "www.shortlist.ae" in names:
+              cf("DELETE", f"/accounts/{acc}/pages/projects/shortlistwebsite/domains/www.shortlist.ae"); print("Detached www.shortlist.ae from Pages.")
+          if ACTION == "remove" and "www.shortlist.ae" not in names:
+              cf("POST", f"/accounts/{acc}/pages/projects/shortlistwebsite/domains", {"name": "www.shortlist.ae"}); print("Attached www.shortlist.ae to Pages again.")
           PY
       - name: Check
         run: |
