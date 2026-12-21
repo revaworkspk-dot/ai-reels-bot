@@ -10,6 +10,8 @@ takeaways:
   - "Check a fund and its manager on the regulator's public register before you sign."
 updated: 2026-12-21
 published: 2026-12-21
+reviewed_by: sara
+reviewed: 2026-12-21
 reel: "T-416"
 image:
   src: "/guides/non-dilutive-financing-codebase-shorooq-adgm/laptop-register-check-office-desk.webp"
