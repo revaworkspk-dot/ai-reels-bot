@@ -25,7 +25,9 @@ def test_topics_land_on_the_right_page():
     cases = {
         "Why Gulf families are moving wealth into a DIFC foundation": "/structuring/difc-adgm/",
         "Your DIFC will can name a guardian for your children": "/guides/difc-wills-steps-documents/",
-        "The golden visa now lets founders sponsor parents": "/guides/uae-golden-visa-founders-investors/",
+        "The golden visa now lets founders sponsor parents": "/guides/golden-visa-family-sponsorship-children-parents/",
+        "The golden visa route for founders and investors": "/guides/uae-golden-visa-founders-investors/",
+        "New rules added for traders": "/guides/",  # "added" alone no longer means the Abu Dhabi virtual licence guide
         "Banks keep closing expat business accounts: the source of funds problem": "/guides/uae-business-bank-account-documents/",
         "Dubai's cheapest free zone is not the cheapest: setup cost explained": "/guides/uae-free-zone-company-cost/",
         "A story about nothing in particular": "/guides/",
