@@ -180,6 +180,7 @@
       "line": "📖 Poori guide (English): {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/dubai-e-trader-licence-expats-home-business/", "words": ["e-trader licence", "home-based business dubai", "professional e-trader", "commercial e-trader", "invest in dubai portal", "advertiser permit", "sell from home dubai", "expat home business"]},
         {"path": "/guides/uae-free-zone-re-export-customs-duty/", "words": ["emirates skycargo", "free zone customs duty", "re-export", "pakistani exporters", "mainland distributor", "karachi and lahore", "freighter network", "gcc common customs law"]},
         {"path": "/guides/dubai-chamber-pakistani-companies-2025-membership/", "words": ["dubai chamber membership", "dubai chamber of commerce", "pakistani companies dubai", "dubai international chamber karachi", "det licence", "mainland licence", "free zone membership", "certificate of origin"]},
         {"path": "/guides/dmcc-foundation-guardian-council-rules/", "words": ["dmcc foundation", "family foundation", "foundation guardian", "foundation council", "reserved powers", "foundation charter", "dmcc foundations regulations", "succession planning"]},
