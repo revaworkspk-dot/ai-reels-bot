@@ -10,6 +10,8 @@ takeaways:
   - "Selling goods or home-cooked food needs a separate commercial licence."
 updated: 2026-12-21
 published: 2026-12-21
+reviewed_by: sara
+reviewed: 2026-12-21
 reel: "T-409"
 image:
   src: "/guides/dubai-e-trader-licence-expats-home-business/textile-shop-windows-souk-mannequins.webp"
