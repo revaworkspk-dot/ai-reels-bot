@@ -1628,3 +1628,16 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     DIFC prescribed company), DIFC wills (six will types and fees) and the CT registration guide; FAQ blocks on service
     pages; 4 new guides (foundation setup, foundation administration takeover, structure assessment, investor readiness).
     Live 21 Dec, IndexNow 76 URLs. www redirect: `shortlist-www-redirect.yml` waits for the key's Single Redirect permission.
+260. **Shortlist backlink system: find and draft only, people post by hand** (owner, 21 Dec 2026, quiz: all three parts; then
+    quiz: cards at 10 AM PKT, to Discord and the Desk). (1) `backlinks.yml` + `pipeline/backlinks.py`: fresh public questions
+    on UAE setup, free zones, DIFC/ADGM, foundations, wills/succession, corporate tax and golden visas (LinkedIn posts only as
+    Brave Search results with site:linkedin.com/posts, Reddit public JSON for r/dubai, r/UAE, r/expats, r/pakistan, Quora and
+    forums via Brave), last 7 days, not seen before (`data/shortlist/backlinks_seen.json`), Claude role `backlinks` (Opus 5.5,
+    high) drafts a helpful answer with at most one existing shortlist.ae page added by code (none on Reddit, none while the site
+    is halted); (2) the same run drafts short quotes from Sara Fahad, Director, for public journalist requests (#journorequest,
+    #prrequest, public Qwoted / Featured pages) - card says reply by hand before the deadline; at most 5 cards a day. Cards in
+    Discord #shortlist (Copy text = the draft privately, Open post, Posted, Skip; Worker `blcopy|blok|blskip`) and the Desk Studio
+    (stage `backlink`, one item a day, Posted / Skip are Desk-only marks). Hard limits: nothing logs in to or scrapes LinkedIn,
+    nothing posts anywhere by itself, no paid links, link swaps, fake accounts or invented credentials. Daily schedule only once
+    the profile's `backlinks.schedule_on` is true (after the owner has seen sample drafts). (3) Listings tracker with statuses and
+    submission text (published NAP, decisions 250/258): `docs/channels/shortlist-backlinks.md`.

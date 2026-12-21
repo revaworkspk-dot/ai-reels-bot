@@ -6,7 +6,7 @@
 // Discord); anyone else's tap waits in Approvals as a "reel.step".
 
 export const MEDIA = "https://media.reva-works.com/";
-const STAGES = ["topics", "script", "voice", "storyboard", "reel", "caption", "error", "published", "scheduled"];
+const STAGES = ["topics", "script", "voice", "storyboard", "reel", "caption", "error", "published", "scheduled", "backlink"]; // backlink: drafts to post by hand (decision 260)
 const SUPERSEDES = ["script", "voice", "reel"]; // a new card of these closes the thread's earlier open cards
 const okBase = (b) => typeof b === "string" && /^https:\/\/media\.reva-works\.com\/reels\/(?:[a-z0-9_-]+\/)?\d{1,20}$/.test(b);
 const okFile = (f) => typeof f === "string" && /^[\w-]+(?:\/[\w-]+)*\.(?:mp3|mp4|png|jpg|json)$/.test(f);
@@ -281,6 +281,8 @@ export function plan(kit, card, action, args, channel) {
     case "cover-undo": want(["reel"]); if (!d.cover_upload) kit.fail(400, "These covers have no photo of yours to take off");
       return { ...mk({ mode: "full", resume_run_id: rid, fix: "cover=undo:" }), label: "Covers: back to the backdrop before your photo", note: "No credits. The video and both covers are made again (about 10 minutes)." };
     case "redo": want(["reel"]); return { ...mk({ mode: "full", script_url: media("script.json"), voice_run: rid }), label: "New pictures (same voice and music)", note: "Uses image credits.", close: true };
+    case "posted": want(["backlink"]); return { local: true, label: "Posted by hand", close: true }; // decision 260: the bot never posts these
+    case "skip": want(["backlink"]); return { local: true, label: "Skipped", close: true };
     case "kill": want(["reel", "voice", "script", "storyboard"]); return { local: true, label: "Killed", kill: true, close: true };
     case "retry": { want(["error"]); const saved = kit.parse(card.inputs, {}) || {},
         // older cards saved booleans as "True"/"False", which GitHub refuses (422): send "true"/"false"
@@ -305,6 +307,8 @@ export function perform(kit, cardId, action, args) {
   const acted = kit.parse(card.acted, []) || []; acted.push({ what: p.mark || action, label: p.label, by: kit.user.id, at: now, outbox });
   kit.sql.run("UPDATE mkt_reel_cards SET acted = ?, state = ?, updated_at = ? WHERE id = ?", JSON.stringify(acted), p.close ? "done" : card.state, now, card.id);
   if (p.close && card.stage === "storyboard") kit.sql.run("UPDATE mkt_reel_cards SET state = 'done', updated_at = ? WHERE channel = ? AND thread = ? AND stage = 'storyboard'", now, card.channel, card.thread);
+  if (card.stage === "backlink" && p.close && !kit.sql.all("SELECT 1 FROM mkt_reel_cards WHERE channel = ? AND thread = ? AND stage = 'backlink' AND state = 'open' LIMIT 1", card.channel, card.thread).length)
+    kit.sql.run("UPDATE mkt_reels SET status = 'done', updated_at = ? WHERE channel = ? AND thread = ?", now, card.channel, card.thread); // every draft of the day handled
   if (p.kill) kit.sql.run("UPDATE mkt_reels SET status = 'killed', updated_at = ? WHERE channel = ? AND thread = ?", now, card.channel, card.thread);
   kit.log("reel-step", "reel-cards", card.id, card.entity, null, { action, label: p.label, outbox }, "marketing");
   return { card_id: card.id, label: p.label, outbox, note: p.note || null };

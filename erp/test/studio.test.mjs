@@ -380,3 +380,22 @@ test("Upload my photo for the covers: both covers get it behind the words (the v
   call(owner, "POST", "marketing-studio", { card_id: next.id, action: "cover-undo" });
   assert.deepEqual(outbox().inputs, { mode: "full", resume_run_id: "701", fix: "cover=undo:", channel: "shortlist" });
 });
+
+test("backlink drafts (decision 260): one Studio item per day, Posted / Skip only mark the card, then the day is done", () => {
+  const { owner, call, hook } = setup();
+  const d = (n) => ev("backlink", 300, { title: "Backlink drafts · 21 Dec", kind: n ? "journo" : "question", url: `https://www.linkedin.com/posts/x-${n}`, platform: "LinkedIn", question: "Free zone or mainland?", draft: "The answer first. ".repeat(10) });
+  assert.equal(hook({ channel: "shortlist", run_id: "300", inputs: {}, events: [d(0), d(1)] }).taken, 2);
+  let s = call(owner, "GET", "marketing-studio");
+  const item = s.reels.find((r) => r.stage === "backlink");
+  assert.ok(item); assert.equal(item.title, "Backlink drafts · 21 Dec"); assert.equal(item.status, "open");
+  let r = call(owner, "GET", `marketing-studio/${item.id}`);
+  assert.equal(r.cards.length, 2); assert.ok(r.cards.every((c) => c.state === "open"));
+  const before = call(owner, "GET", "marketing-studio").working?.length || 0;
+  assert.equal(call(owner, "POST", "marketing-studio", { card_id: r.cards[0].id, action: "posted" }).done.outbox, null, "Posted starts no bot run");
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: r.cards[1].id, action: "approve" }), /does not belong/);
+  assert.equal(call(owner, "GET", `marketing-studio/${item.id}`).reel.status, "open");
+  call(owner, "POST", "marketing-studio", { card_id: r.cards[1].id, action: "skip" });
+  r = call(owner, "GET", `marketing-studio/${item.id}`);
+  assert.equal(r.reel.status, "done"); assert.ok(r.cards.every((c) => c.state === "done"));
+  assert.equal(call(owner, "GET", "marketing-studio").working?.length || 0, before);
+});

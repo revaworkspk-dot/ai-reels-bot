@@ -6,8 +6,8 @@ import { $, api, state, scoped, head, table, list, row, facts, section, tag, eta
 const MEDIA = "https://media.reva-works.com/";
 export const clean = (t) => String(t ?? "").replace(/\p{Extended_Pictographic}️?/gu, "").replace(/\*\*|__|`/g, "").replace(/[ \t]{2,}/g, " ").trim();
 const file = (base, f) => (typeof f === "string" && /^[\w-]+(?:\/[\w-]+)*\.(?:mp3|mp4|png|jpg)$/.test(f) && String(base).startsWith(MEDIA) ? `${base}/${f}` : "");
-const STAGE = { script: ["Script", "gold"], voice: ["Voice preview", "gold"], storyboard: ["Pictures", "gold"], reel: ["Video ready", "navy"], error: ["Failed", "late"] };
-const STATUS = { published: ["Published", "green"], killed: ["Stopped", "late"], error: ["Failed", "late"] };
+const STAGE = { script: ["Script", "gold"], voice: ["Voice preview", "gold"], storyboard: ["Pictures", "gold"], reel: ["Video ready", "navy"], error: ["Failed", "late"], backlink: ["Backlink drafts", "gold"] };
+const STATUS = { published: ["Published", "green"], killed: ["Stopped", "late"], error: ["Failed", "late"], done: ["All handled", "green"] };
 export const stageTag = (r) => (STATUS[r.status] ? tag(...STATUS[r.status]) : tag(...(STAGE[r.stage] || [label(r.stage || ""), ""])));
 const fail = (e) => toast(e.message, "bad");
 let poll = null, watch = null;
@@ -202,6 +202,18 @@ function reelCard(c, reel) {
       c.state === "open" && b("New pictures", c, "redo"), writer() && btn("Put on the calendar", toCalendar, "ghost small"), src && waBtn(src, reel._caption), c.state === "open" && b("Stop this reel", c, "kill", {}, "no small")),
     live && note("Publishing posts the reel to the accounts the bot is connected to (Instagram, Facebook, YouTube). New pictures keep the voice and music and use image credits.")];
 }
+/** Backlink draft (decision 260): a fresh public question or journalist request with a drafted answer. The bot never posts it:
+ *  copy, change and post by hand from your own account, then mark it. */
+function backlinkCard(c) {
+  const d = c.data, journo = d.kind === "journo", url = /^https:\/\//.test(d.url || "") ? d.url : "";
+  const copy = async () => { try { await navigator.clipboard.writeText(d.draft || ""); toast("Copied."); } catch { toast("Select the text and copy it by hand.", "bad"); } };
+  return [facts([[journo ? "Request" : "They asked", clean(d.question)], ["Where", url ? $("a", { href: url, target: "_blank", rel: "noopener", textContent: `${clean(d.platform)}${d.date ? ` · ${d.date}` : ""}` }) : clean(d.platform)],
+      journo ? ["Deadline", clean(d.deadline) || "not stated"] : null, journo && d.outlet ? ["Outlet", clean(d.outlet)] : null, d.guide ? ["Guide linked", d.guide] : null].filter(Boolean)),
+    $("pre", { textContent: d.draft || "" }),
+    $("div", { className: "a" }, btn("Copy text", copy, "gold small"), url && btn("Open post", () => window.open(url, "_blank", "noopener"), "ghost small"),
+      c.state === "open" && b("Posted", c, "posted"), c.state === "open" && b("Skip", c, "skip", {}, "no small")),
+    note(journo ? "Reply by hand before the deadline, from Sara's own account. Check every fact first." : "Post by hand from your own account and change anything you like. Never paste the same text twice.")];
+}
 function cardBody(c, reel) {
   const d = c.data;
   if (c.stage === "script") return scriptCard(c);
@@ -209,6 +221,7 @@ function cardBody(c, reel) {
   if (c.stage === "storyboard") return [note(d.kind === "post" ? `${(d.shots || []).length} pictures gathered.` : `${(d.shots || []).length} picture(s) changed.`)];
   if (c.stage === "reel") return reelCard(c, reel);
   if (c.stage === "caption") return [$("pre", { textContent: d.text || "" }), writer() && $("div", { className: "a" }, btn("Copy the caption", async () => { try { await navigator.clipboard.writeText(d.text || ""); toast("Copied."); } catch { toast("Select the text and copy it by hand.", "bad"); } }, "ghost small"))];
+  if (c.stage === "backlink") return backlinkCard(c);
   if (c.stage === "error") return [$("p", { className: "mk-flag", textContent: `${clean(d.what)}: ${clean(d.message)}` }), c.state === "open" && $("div", { className: "a" }, b("Retry on the latest code", c, "retry", {}, "gold"))];
   if (c.stage === "published") { const failed = (d.results || []).some((r) => r.error);
     return [list(d.results || [], (r) => row(r.platform, [r.url ? $("a", { href: r.url, target: "_blank", rel: "noopener", textContent: r.url }) : r.skipped ? `Not posted: ${r.skipped}` : tag(`Failed: ${clean(r.error)}`, "late"), r.earlier ? "posted earlier" : ""]), "No results."),
@@ -218,7 +231,7 @@ function cardBody(c, reel) {
       c.state === "open" && $("div", { className: "a" }, pickTime(c, "Move"), b("Cancel", c, "unschedule", {}, "no small"))];
   return [];
 }
-const TITLE = { script: "Script", voice: "Voice preview", storyboard: "Pictures", reel: "The video", caption: "Caption", error: "Something failed", published: "Publishing", scheduled: "Scheduled" };
+const TITLE = { backlink: "Backlink draft", script: "Script", voice: "Voice preview", storyboard: "Pictures", reel: "The video", caption: "Caption", error: "Something failed", published: "Publishing", scheduled: "Scheduled" };
 
 async function reelPage(id) {
   const r = await api("GET", `marketing-studio/${id}`), reel = r.reel;

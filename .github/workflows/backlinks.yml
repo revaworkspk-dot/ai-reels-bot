@@ -1,0 +1,85 @@
+name: Backlink drafts
+
+# Backlink finder (decision 260): fresh public questions (LinkedIn posts via Brave Search, Reddit, Quora, forums) and
+# journalist requests -> Claude drafts helpful answers -> cards in Discord #shortlist and the Desk Studio.
+# The bot only FINDS and DRAFTS: nothing logs in to LinkedIn or posts anywhere; the owner or Sara posts by hand.
+# Daily at 10 AM PKT (05:07 UTC) once the profile's backlinks.schedule_on is true; dry_run prints drafts in this log only.
+on:
+  schedule:
+    - cron: '7 5 * * *'
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel profile', required: false, default: 'shortlist'}
+      dry_run: {description: 'Dry run: print the drafts in the log, post nothing, keep the seen list', type: boolean, default: true}
+      count: {description: 'Most drafts (empty = profile daily_cap)', required: false, default: ''}
+
+permissions:
+  contents: write  # commits data/<channel>/backlinks_seen.json
+  id-token: write  # signs the cards sent to the Desk (pipeline/desk.py)
+
+concurrency:
+  group: backlinks-${{ inputs.channel || 'shortlist' }}
+  cancel-in-progress: false
+
+env:
+  CHANNEL: ${{ inputs.channel || 'shortlist' }}
+  DRY: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
+  COUNT: ${{ inputs.count }}
+  BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+  DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+  CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+jobs:
+  drafts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Switched on?
+        id: gate
+        run: |
+          [[ "$CHANNEL" =~ ^[a-z0-9_-]{1,40}$ ]] || { echo "bad channel"; exit 1; }
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          b = json.load(open(f"channels/{os.environ['CHANNEL']}/profile.json")).get("backlinks") or {}
+          sched = os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+          go = bool(b.get("enabled")) and (not sched or bool(b.get("schedule_on")))
+          print(f"go={'true' if go else 'false'}")
+          PY
+      - name: Not switched on
+        if: steps.gate.outputs.go != 'true'
+        run: echo "::notice::Backlink drafts are off for $CHANNEL (profile backlinks.enabled / schedule_on). Nothing done."
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == 'true'
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.go == 'true'
+        with:
+          node-version: 22
+      - name: Install
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          pip install -q -r pipeline/requirements.txt
+          npm install -g @anthropic-ai/claude-code
+      - name: Find and draft
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          args=(run); [ "$DRY" = "true" ] && args+=(--dry-run)
+          [[ "$COUNT" =~ ^[0-9]+$ ]] && args+=(--count "$COUNT")
+          python -m pipeline.backlinks "${args[@]}"
+      - name: Save the seen list
+        if: steps.gate.outputs.go == 'true' && env.DRY != 'true'
+        run: |
+          git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          git add data/ && git diff --cached --quiet && { echo "seen list unchanged"; exit 0; }
+          git commit -qm "Backlinks: seen list ($CHANNEL)"
+          for i in 1 2 3 4 5 6; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
+      - name: Tell the Desk
+        if: always() && steps.gate.outputs.go == 'true' && env.DRY != 'true'
+        continue-on-error: true
+        run: python pipeline/desk.py send
+      - name: Tell Discord if it broke
+        if: failure() && env.DRY != 'true'
+        run: |
+          python -c "from pipeline import discord; discord.post(embeds=[{'title': '⚠️ Backlink drafts failed', 'color': discord.RED, 'description': 'Nothing was posted anywhere. [Open run](' + discord.run_url() + ')'}])" || true

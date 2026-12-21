@@ -345,10 +345,10 @@ function getIdeas() {
 /** Where each piece of work is, and who acts next: "need" (a person), "busy" (the bot or the AI), "done", or "idea". */
 const recent = (t) => t && Date.now() - new Date(t).getTime() < 30 * 864e5;
 function reelItem(r, busy) {
-  const go = `#/marketing/Studio?id=${r.id}`, base = { key: `r${r.id}`, title: clean(r.title) || clean(r.brief) || "Reel", kind: "reel", entity: r.entity, at: r.updated_at, go };
-  if (["published", "killed"].includes(r.status)) return recent(r.updated_at) && { ...base, group: "done", stage: stageTag(r) };
+  const go = `#/marketing/Studio?id=${r.id}`, base = { key: `r${r.id}`, title: clean(r.title) || clean(r.brief) || "Reel", kind: r.stage === "backlink" ? "backlink" : "reel", entity: r.entity, at: r.updated_at, go };
+  if (["published", "killed", "done"].includes(r.status)) return recent(r.updated_at) && { ...base, group: "done", stage: stageTag(r) };
   if (busy) return { ...base, group: "busy", stage: tag(busy, "gold") };
-  const next = r.status === "error" ? ["Failed: retry or stop", "late"] : { script: ["Script to approve", "gold"], voice: ["Voice to check", "gold"], storyboard: ["Pictures to check", "gold"], reel: ["Video ready: publish", "navy"] }[r.stage];
+  const next = r.status === "error" ? ["Failed: retry or stop", "late"] : { script: ["Script to approve", "gold"], voice: ["Voice to check", "gold"], storyboard: ["Pictures to check", "gold"], reel: ["Video ready: publish", "navy"], backlink: ["Drafts to post by hand", "gold"] }[r.stage];
   return { ...base, group: "need", stage: next ? tag(...next) : stageTag(r) };
 }
 function postItem(p, writing) {

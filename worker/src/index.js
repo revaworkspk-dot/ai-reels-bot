@@ -448,6 +448,15 @@ async function onButton(i, env, ctx) {
       if (!/^\d{1,20}$/.test(rid)) return reply("Unknown article.");
       ctx.waitUntil(dispatch(env, "article.yml", { channel: ch.id, run_id: rid, mode: "live" }));
       return stamp(`🌐 **${who}** is publishing the website live (~3 min).`);
+    // ---- backlink drafts (backlinks.yml, decision 260): the bot only drafts; a person posts by hand
+    case "blcopy": {  // 📋 Copy text: the draft alone, privately, so a long-press / select-all copies exactly it
+      const text = String(i.message?.embeds?.[0]?.description || "").trim();
+      return reply(text ? text.slice(0, 2000) : "This card has no draft text.");
+    }
+    case "blok":
+      return stamp(`✅ **${who}** posted this by hand.`);
+    case "blskip":
+      return stamp(`⏭️ **${who}** skipped this one.`);
     case "kill":
       return stamp(`❌ **${who}** killed this reel.`);
     case "publish": {
