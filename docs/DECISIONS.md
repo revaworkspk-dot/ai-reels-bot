@@ -1668,3 +1668,15 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     own profile as native video, then the Shortlist page reshares; 2-3 a week. Nothing logs in to LinkedIn or posts by itself.
     Saved at `<reels>/<run>/linkedin/pack.json`; any past reel by hand: `linkedin-pack.yml` run_id.
 
+263. **Shortlist corridors: one channel, many languages** (owner, 21 Dec 2026, quiz, after the corridor plan). Phase 1
+    corridors next to Pakistan-UAE: **India-UAE** (Hindustani in the owner's Urdu clone `rSAaQhkx92qTjJud85i6`, India-safe
+    rules, never a Pakistan mention), **UK-UAE** (English, the owner's English clone `7fG9SDkQA4X1OmQsITpL`), **Russian**
+    (CIS + Central Asia; sanctions-safe rules) and a **Mandarin test** (no Taiwan-accent voices; no Taiwan, Hong Kong,
+    Tibet, Xinjiang; nothing on capital controls). Skipped for now: Malayalam, Indonesian, Japanese; Arabic (GCC) and
+    Africa (English) later. Everything stays the one Shortlist channel, and all languages post on the **one Shortlist
+    account for a 30-day test** (reach and follow rate per language tracked; a language is split onto its own account
+    only if its numbers lag). Reels are in the corridor's language; website articles stay English, one per topic.
+    Voice test for Russian + Mandarin run straight away (owner: "prepare and run it now"): `voice-test.yml`
+    mode=languages, profile `voice_test.languages` (Pavel Vershinin, Olga Orlova; Lan Chen, Ladaisy), links in #shortlist.
+    Still to build after the owner picks voices: profile `corridors`, corridor badge on scout/topic cards, writer/critic
+    language rules, CJK font and character captions, Desk Studio filter.

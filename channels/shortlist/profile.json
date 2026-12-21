@@ -128,6 +128,17 @@
       "6_Charlotte_Australian": "aRlmTYIQo6Tlg5SlulGC",
       "7_Riya_K_Rao": "vYENaCJHl4vFKNDYPr8y"
     },
+    "languages": {
+      "notes": "Corridor voice test (owner, 21 Dec 2026, quiz: Russian + Mandarin, 4 voices, run now). Actions -> Voice test, channel=shortlist, mode=languages. The Shortlist line in each language, read by each candidate on the channel's tts_model; links posted to #shortlist. About 150-330 credits per voice.",
+      "ru": {
+        "line": "[curious] Фризона или мейнленд? [confident] В Дубае этот выбор решает, кому вы сможете продавать. Компания во фризоне на сто процентов принадлежит вам… но напрямую торговать на мейнленде она не может. [serious] Корпоративный налог — девять процентов. Не ноль. [warm] Совет от нас: сначала выберите банк, потом зону.",
+        "candidates": {"ru1_Pavel_Vershinin": "YILdspG9O4oyV8PkWY3x", "ru2_Olga_Orlova": "d60rsXo2p0OwikDR5bS7"}
+      },
+      "zh": {
+        "line": "[curious] 自由区，还是本土？[confident] 在迪拜，这一个选择决定了你能把生意做给谁。自由区公司可以百分之百外资持股……但不能直接在本土市场经营。[serious] 企业所得税是百分之九。不是零。[warm] 我们的建议：先选银行，再选园区。",
+        "candidates": {"zh1_Lan_Chen": "bZtjnyJAFD0Cp3lfNG5g", "zh2_Ladaisy": "8RCmdqih4CKjJ7Bd3ZxT"}
+      }
+    },
     "tones": {
       "notes": "Short tone test in the channel's own voice (Actions -> Voice test, channel=shortlist, mode=tones). ~250 credits each. Round 2 (E/F): eleven_v4 = what the owner's other bot uses (ElevenLabs history: eleven_v4, stability 0.5, voice defaults).",
       "H_acronyms_spaced": {

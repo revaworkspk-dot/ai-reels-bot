@@ -100,6 +100,41 @@ def urdu_test(el, voice: str, out: Path) -> int:
     return 0
 
 
+def languages_test(el, out: Path) -> int:
+    """Corridor voices (owner, 21 Dec 2026): each language's line read by its candidates (profile voice_test.languages),
+    on the channel's tts_model with that language code; a table in the run summary and the links in the channel's Discord."""
+    c = profile.load()
+    langs = {k: v for k, v in (_VT.get("languages") or {}).items() if k != "notes"}
+    rows, links = [], []
+    base = f"https://media.reva-works.com/voice-tests/{os.environ.get('RUN', '')}"
+    for lang, spec in langs.items():
+        line = clean_for_tts(spec["line"])
+        for name, vid in spec["candidates"].items():
+            try:
+                ensure_voice(el, vid, name.split("_", 1)[-1].replace("_", " "))
+                audio, words = el.tts_with_timestamps(line, vid, stability=STABILITY or 0.5, language=lang)
+                (out / f"{name}.mp3").write_bytes(audio)
+                rows.append(f"| {name}.mp3 | `{vid}` | {lang} | ✅ {words[-1].end:.1f}s · ~{len(line)} credits |")
+                links.append(f"**{name}** ({words[-1].end:.1f}s): {base}/{name}.mp3")
+            except Exception as e:  # noqa: BLE001 - report every voice
+                rows.append(f"| {name}.mp3 | `{vid}` | {lang} | ❌ {str(e)[:120]} |")
+    report = "\n".join([f"## Corridor voice test - {c['name']} (model {c.get('tts_model')})", "",
+                        *[f"- {k}: _{v['line']}_" for k, v in langs.items()], "",
+                        "| File | Voice ID | Language | Result |", "|---|---|---|---|", *rows]) + "\n"
+    print(report)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(report)
+    if links and os.environ.get("DISCORD_BOT_TOKEN") and c.get("discord_channel_id"):
+        import requests
+        msg = ("🎙️ **Corridor voice test** - the Shortlist line in Russian and Mandarin. Pick one per language by ear:\n"
+               + "\n".join(links))
+        r = requests.post(f"https://discord.com/api/v10/channels/{c['discord_channel_id']}/messages",
+                          headers={"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN']}"},
+                          json={"content": msg[:2000], "allowed_mentions": {"parse": []}}, timeout=20)
+        print("discord", r.status_code)
+    return 0 if links else 1
+
+
 def main() -> int:
     el = ElevenLabs()
     voice = os.environ.get("ELEVENLABS_VOICE_ID", "")
@@ -131,6 +166,8 @@ def main() -> int:
         return 0
     if os.environ.get("VOICE_TEST_MODE") == "urdu":  # decision 241: a Roman Urdu line through the Urdu-script voice step
         return urdu_test(el, voice, out)
+    if os.environ.get("VOICE_TEST_MODE") == "languages":  # corridor voices: each language's line by its candidates
+        return languages_test(el, out)
     if os.environ.get("VOICE_TEST_MODE") == "tones":  # same voice, different delivery (tags, speed, stability)
         tones = {k: v for k, v in (_VT.get("tones") or {}).items() if k != "notes"}
         rows = []

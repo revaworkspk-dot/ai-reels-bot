@@ -8,9 +8,9 @@ on:
         required: false
         default: ''
       mode:
-        description: 'voices = compare the channel''s shortlisted library voices; settings = compare settings on your current voice'
+        description: 'voices = compare the channel''s shortlisted library voices; languages = corridor voices (voice_test.languages); settings = compare settings on your current voice'
         type: choice
-        options: [voices, settings, tones, history, reel, urdu]
+        options: [voices, settings, tones, history, reel, urdu, languages]
         default: voices
       run_id:
         description: 'mode=reel: the make-reel run whose script to re-voice (voice only, ~1 credit/character)'
@@ -37,7 +37,7 @@ jobs:
       VOICE_TEST_MODE: ${{ inputs.mode }}
       CHANNEL: ${{ inputs.channel || 'ai' }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.mode == 'urdu' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}  # urdu: Roman Urdu -> Urdu script
-      DISCORD_BOT_TOKEN: ${{ inputs.mode == 'urdu' && secrets.DISCORD_BOT_TOKEN || '' }}
+      DISCORD_BOT_TOKEN: ${{ (inputs.mode == 'urdu' || inputs.mode == 'languages') && secrets.DISCORD_BOT_TOKEN || '' }}
       RUN: ${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
