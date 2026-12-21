@@ -1,6 +1,7 @@
 ---
 title: Can a free-zone company trade on the UAE mainland?
-description: A free-zone licence does not let you sell directly into the UAE mainland. Here are the routes that do, and how to choose before you set up.
+seo_title: "Can a free zone company trade in mainland UAE? 3 routes"
+description: "No - a free-zone licence covers the zone and abroad. To sell to mainland UAE customers you need a distributor, a mainland branch or a mainland licence."
 topic: Business setup
 lesson: A free-zone company cannot sell goods directly to mainland customers without a distributor, a mainland branch or a mainland licence.
 takeaways:

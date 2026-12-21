@@ -1,6 +1,7 @@
 ---
 title: "No will in the UAE? Why your spouse gets half, not all"
-description: "Under the UAE's civil personal status law, a non-Muslim's spouse gets half the estate without a will. See who gets the rest and how a will changes it."
+seo_title: "Spouse inheritance rights in the UAE without a will"
+description: "What happens if you die without a will in Dubai: a non-Muslim's spouse gets half the estate under the civil personal status law. Who gets the rest, and how a will changes it."
 topic: "Wills"
 lesson: "Under the UAE's civil personal status law for non-Muslim residents, if there is no will, half the estate goes to the spouse and the other half is shared equally by the children, so the spouse does not inherit everything."
 takeaways:

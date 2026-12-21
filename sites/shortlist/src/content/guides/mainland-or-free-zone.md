@@ -1,6 +1,7 @@
 ---
 title: "Mainland or free zone: which UAE company fits your business?"
-description: Where your customers are decides more than the price list. How a Dubai mainland company and a free-zone company differ on ownership, trading, offices and tax, and how to choose.
+seo_title: "UAE mainland vs free zone company: which one fits you?"
+description: "UAE mainland or free zone? Where your customers are decides more than price. How the two differ on ownership, trading, offices and tax, and how to choose."
 topic: Business setup
 lesson: Choose a mainland company if most of your customers are UAE businesses or consumers, and a free-zone company if most are overseas or inside free zones.
 takeaways:
