@@ -1,0 +1,28 @@
+name: Desk WhatsApp check
+
+# Decision 265: where Meta sends messages for the Desk WhatsApp number, which apps are subscribed to its account, and
+# (fix = subscribe, the default) subscribes the Desk's app to the account in channels/shortlist/profile.json meta_ads.waba.
+# fix = reset also points that account's webhook at the Desk (override callback). Prints no key; numbers as last 4 digits only.
+on:
+  workflow_dispatch:
+    inputs:
+      fix: {description: 'none | subscribe | reset', required: false, default: 'subscribe'}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the number
+        env:
+          WA_TOKEN: ${{ secrets.ERP_WHATSAPP_TOKEN }}
+          WA_PHONE_ID: ${{ secrets.ERP_WHATSAPP_PHONE_ID }}
+          WA_VERIFY: ${{ secrets.ERP_WHATSAPP_VERIFY_TOKEN }}
+          WA_FIX: ${{ inputs.fix || 'subscribe' }}
+        run: |
+          export WA_WABA=$(python3 -c "import json;print(json.load(open('channels/shortlist/profile.json'))['meta_ads'].get('waba',''))")
+          python3 erp/scripts/wa-check.py
