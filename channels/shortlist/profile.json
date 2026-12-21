@@ -187,7 +187,11 @@
         {"path": "/setup/offshore/", "words": ["offshore"]},
         {"path": "/setup/", "words": ["licence", "license", "trade licence", "business setup", "company setup", "set up a company", "trakheesi", "brokerage"]},
         {"path": "/structuring/venture-readiness/", "words": ["investor", "fundraising", "raise capital", "venture capital", "due diligence", "term sheet"]},
-        {"path": "/guides/review-your-structure/", "words": ["restructure", "restructuring", "review your structure", "shareholder agreement"]}
+        {"path": "/guides/review-your-structure/", "words": ["restructure", "restructuring", "review your structure", "shareholder agreement"]},
+        {"path": "/guides/difc-adgm-foundation-setup-steps/", "words": ["foundation setup", "set up a foundation", "setting up a foundation", "foundation registration", "company service provider", "registered agent", "foundations handbook"]},
+        {"path": "/guides/take-over-family-foundation-administration/", "words": ["foundation administration", "change registered agent", "change company service provider", "existing foundation", "replace council members", "new foundation administrator", "family foundation provider"]},
+        {"path": "/guides/uae-business-structure-assessment/", "words": ["structure assessment", "structure review", "business structure uae", "licence activities", "holding layer", "restructure company", "economic substance", "beneficial ownership"]},
+        {"path": "/guides/uae-investor-readiness-checklist/", "words": ["investor readiness", "due diligence", "cap table", "share register", "raise funding", "listing readiness", "ipo uae", "audited accounts", "data room"]}
       ]
     },
     "enquiry": {
