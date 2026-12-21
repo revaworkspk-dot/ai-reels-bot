@@ -307,7 +307,7 @@ def score(c: dict, conf: dict, now: datetime) -> float:
     elif QUESTION.search(low):
         s += 1
     else:
-        s -= 3
+        return 0  # not asking anything (firms promoting their own articles, ads, news)
     if c.get("date"):
         s += max(0, 3 - (now - c["date"]).days / 2)
     return s
@@ -451,7 +451,7 @@ def draft(cands: list[dict], pages: list[dict], kind: str, cap: int, p: dict, se
     now = now or datetime.now(timezone.utc)
     seen = seen or {}
     max_age = int(cfg(p).get("max_age_days", 7))
-    want_more = len(cands) < cap * 3
+    want_more = True  # the APIs miss most fresh posts (21 Dec dry runs): Claude always looks for more, dates checked here
     people = {"sara": {"name": "Sara Fahad", "role": "Director"}}
     quote_by = people.get(cfg(p).get("quote_by", "sara"), people["sara"])
     base = ((p.get("caption") or {}).get("site_links") or {}).get("base", "")

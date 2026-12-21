@@ -83,8 +83,8 @@
                   "site:expat.com Dubai business"
                 ],
                 "reddit": ["dubai", "UAE", "expats", "pakistan"],
-                "bluesky_journo": ["#journorequest", "journorequest UAE", "journorequest Dubai", "#prrequest", "journorequest expat", "journorequest inheritance", "journorequest wealth", "journorequest business owners"],
-                "bluesky_questions": ["Dubai free zone", "UAE company setup", "Dubai business license", "UAE golden visa", "DIFC will", "UAE corporate tax", "moving business to Dubai"],
+                "bluesky_journo": ["journorequest", "prrequest", "journo request", "media request expert"],
+                "bluesky_questions": ["Dubai free zone", "UAE company setup", "Dubai business license", "UAE golden visa", "DIFC will", "UAE corporate tax", "moving business to Dubai", "Dubai company advice", "UAE bank account business"],
                 "journo_queries": [
                   "#journorequest UAE",
                   "#journorequest Dubai",
