@@ -156,7 +156,8 @@ def make(run: str, force: bool = False) -> int:
     if done:
         pack.update(post=done["post"], comment=comment_text(guide))
     (OUT / "pack.json").write_text(json.dumps(pack, indent=1, ensure_ascii=False))
-    if done:
+    if done:  # the reel is public already, so its post can go in the (public) log for checking
+        print(f"[linkedin] post:\n{pack['post']}\n[linkedin] first comment: {pack['comment'] or '-'}")
         card(run, script.get("title", ""), pack)
     return 0
 
