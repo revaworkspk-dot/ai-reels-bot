@@ -120,10 +120,20 @@ const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8,
 export function toDate(v) {
   const s = String(v ?? "").trim(); if (!s) return null;
   const ok = (y, m, d) => { const t = new Date(Date.UTC(+y, +m - 1, +d)); return t.getUTCFullYear() === +y && t.getUTCMonth() === +m - 1 && t.getUTCDate() === +d ? t.toISOString().slice(0, 10) : undefined; };
-  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ][\d:.]+(?:Z|[+-]\d{2}(?::?\d{2})?)?)?$/.exec(s); if (m) return ok(m[1], m[2], m[3]);
-  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s); if (m) return ok(m[3], m[2], m[1]);
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ][\d:.]+(Z|[+-]\d{2}(?::?\d{2})?)?)?$/.exec(s);
+  if (m && m[4]) { const ms = Date.parse(s.replace(" ", "T").replace(/([+-]\d{2})(\d{2})$/, "$1:$2")); if (!Number.isNaN(ms)) return new Date(ms + 4 * 36e5).toISOString().slice(0, 10); } // a timestamp with a zone: its Dubai date
+  if (m) return ok(m[1], m[2], m[3]);
+  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s); if (m) return +m[2] > 12 && +m[1] <= 12 ? ok(m[3], m[1], m[2]) : ok(m[3], m[2], m[1]); // day first (UAE), unless only month first makes sense
   m = /^(\d{1,2})[ -]([A-Za-z]{3})[a-z]*[ -,]*(\d{4})$/.exec(s); if (m && MONTHS[m[2].toLowerCase()]) return ok(m[3], MONTHS[m[2].toLowerCase()], m[1]);
   return undefined; // not understood
+}
+/** Why a date cell needs a look: 03/04/2025 could be 3 April or 4 March (read day first), 04/25/2025 was read month first. */
+export function dateDoubt(v) {
+  const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(String(v ?? "").trim()); if (!m) return null;
+  const a = +m[1], b = +m[2], name = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  if (b > 12 && a <= 12) return `read month first as ${name(toDate(v))}`;
+  if (a <= 12 && b <= 12 && a !== b) return `could be ${name(toDate(v))} or the other way round (read day first)`;
+  return null;
 }
 /** A JSON cell (Supabase jsonb / arrays) becomes readable lines; anything else stays as it is. */
 function readable(v) {
@@ -216,7 +226,9 @@ export function plan(kit, { kind, text, mapping, entity, options = {}, label }) 
     r.problems.push(`company "${name}" is not on the register: import the clients file first, or tick "Add companies that are missing"`); return undefined;
   };
   const dates = (cells, r, fields) => { for (const [h, n] of csv.headers.map((h, n) => [h, n])) if (TARGETS[kind][map[h]]?.date && cells[n] !== "") {
-    const d = toDate(cells[n]); if (d) fields[map[h]] = d; else { r.notes.push(`${h} not understood as a date: kept in notes`); r.extra.push(`${h}: ${cells[n]}`); } } };
+    const d = toDate(cells[n]), doubt = d && dateDoubt(cells[n]);
+    if (d) { fields[map[h]] = d; if (doubt) { r.notes.push(`${h} "${cells[n]}" ${doubt}: check it`); r.date_doubt = true; } }
+    else { r.notes.push(`${h} not understood as a date: kept in notes`); r.extra.push(`${h}: ${cells[n]}`); } } };
   const rows = csv.rows.map((cells, i) => {
     const r = { n: i + 2, status: "new", label: "", problems: [], notes: [], extra: extras(csv.headers, map, cells), fields: {}, source_id: col(cells, "source_id") || null };
     if (kind === "clients") {
@@ -318,8 +330,8 @@ function previewOut(p, cells0) {
   return { kind: p.kind, headers: p.headers, mapping: p.mapping, guessed: p.guessed,
     targets: Object.entries(TARGETS[p.kind]).map(([value, t]) => ({ value, label: t.label, secret: !!t.secret, need: !!t.need })),
     columns: p.headers.map((h, n) => ({ header: h, secret_looking: looksSecret(h), example: TARGETS[p.kind][p.mapping[h]]?.secret || looksSecret(h) ? (cells0.some((c) => c[n]) ? "(hidden)" : "") : (cells0.map((c) => c[n]).find((v) => v) || "").slice(0, 80) })),
-    counts: { rows: p.rows.length, new: count("new"), match: count("match"), duplicate: count("duplicate"), problem: count("problem"), sealed: p.rows.filter((r) => r.status !== "problem" && r.status !== "duplicate").reduce((s, r) => s + (r.sealed || 0), 0), new_companies: p.newCompanies.length },
-    rows: p.rows.slice(0, SHOW_ROWS).map((r) => ({ n: r.n, status: r.status, label: r.label, match: r.match || null, company: r.company?.name || null, problems: r.problems, notes: r.notes, sealed: r.sealed || 0, extra: r.extra.length })),
+    counts: { rows: p.rows.length, new: count("new"), match: count("match"), duplicate: count("duplicate"), problem: count("problem"), sealed: p.rows.filter((r) => r.status !== "problem" && r.status !== "duplicate").reduce((s, r) => s + (r.sealed || 0), 0), new_companies: p.newCompanies.length, date_doubts: p.rows.filter((r) => r.date_doubt).length },
+    rows: p.rows.slice(0, SHOW_ROWS).map((r) => ({ n: r.n, status: r.status, label: r.label, match: r.match || null, company: r.company?.name || null, problems: r.problems, notes: r.notes, sealed: r.sealed || 0, extra: r.extra.length, date_doubt: !!r.date_doubt })),
     more: Math.max(0, p.rows.length - SHOW_ROWS) };
 }
 

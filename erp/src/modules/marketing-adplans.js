@@ -62,7 +62,7 @@ const campaignSpend = (kit, metaId) => (metaId ? money(kit.sql.all("SELECT spend
 /** This month for one company: the cap, what Meta says was spent, and what live campaigns are still set to spend. */
 export function room(kit, entity, except = null) {
   const c = cap(kit, entity), spent = monthSpend(kit, entity);
-  const live = kit.sql.all("SELECT * FROM mkt_ad_plans WHERE entity = ? AND status IN ('live', 'going_live') AND id != ?", entity, except ?? 0);
+  const live = kit.sql.all("SELECT * FROM mkt_ad_plans WHERE entity = ? AND status IN ('live', 'going_live', 'pausing') AND id != ?", entity, except ?? 0); // pausing: still spending until Meta confirms
   const committed = kit.round2(live.reduce((n, p) => n + p.daily_budget * daysLeft(kit, p), 0));
   return { cap: c, spent, committed, left: c == null ? null : kit.round2(Math.max(0, c - spent - committed)) };
 }
@@ -70,6 +70,8 @@ export function room(kit, entity, except = null) {
 // ---------- orders for the GitHub workflow ----------
 function order(kit, plan, action, payload) {
   const t = kit.now();
+  if (["live", "pause"].includes(action)) // the newest order wins: an older "go live" (or "pause") still waiting is never sent again after it
+    kit.sql.run("UPDATE mkt_ad_jobs SET status = 'superseded', updated_at = ? WHERE plan_id = ? AND action IN ('live', 'pause') AND status IN ('queued', 'sent')", t, plan.id);
   kit.sql.run("INSERT INTO mkt_ad_jobs (entity, plan_id, action, payload, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?)", plan.entity, plan.id, action, JSON.stringify(payload), kit.user.id, t, t);
   const channel = kit.setting(plan.entity, "marketing.reel_channel", "") || plan.entity;
   // start the workflow now (it also runs every 3 hours, so nothing is lost when GitHub cannot be reached)
@@ -254,9 +256,10 @@ export function adOps(kit, entity, body) {
     for (const r of (Array.isArray(body.results) ? body.results : []).slice(0, 50)) {
       const j = kit.sql.all("SELECT * FROM mkt_ad_jobs WHERE id = ? AND entity = ?", +r.id, entity)[0]; if (!j) continue;
       const plan = kit.sql.all("SELECT * FROM mkt_ad_plans WHERE id = ?", j.plan_id)[0], ok = r.ok === true, err = ok ? null : clip(r.error, 300) || "Meta did not say why";
-      kit.sql.run("UPDATE mkt_ad_jobs SET status = ?, result = ?, updated_at = ? WHERE id = ?", ok ? "done" : "failed", JSON.stringify({ ok, error: err, ids: r.ids || null }), t, j.id); n++;
+      kit.sql.run("UPDATE mkt_ad_jobs SET status = ?, result = ?, updated_at = ? WHERE id = ?", j.status === "superseded" ? "superseded" : ok ? "done" : "failed", JSON.stringify({ ok, error: err, ids: r.ids || null }), t, j.id); n++;
       if (!plan) continue;
       const ids = r.ids || {}, keep = { meta_campaign_id: id(ids.campaign) || plan.meta_campaign_id, meta_adset_id: id(ids.adset) || plan.meta_adset_id, meta_ad_id: id(ids.ad) || plan.meta_ad_id };
+      if (j.status === "superseded") { setPlan(kit, plan, keep); continue; } // a later order (e.g. pause) decides the plan's state, not this late answer
       const next = j.action === "create" ? (ok ? "paused" : "failed") : j.action === "live" ? (ok ? "live" : "paused") : ok ? "paused" : plan.status === "pausing" ? "live" : plan.status;
       setPlan(kit, plan, { ...keep, status: next, error: err });
       kit.log(`ad-${j.action}-${ok ? "done" : "failed"}`, "marketing", plan.id, entity, { status: plan.status }, { status: next, error: err, ...keep }, "marketing");

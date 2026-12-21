@@ -6,7 +6,8 @@
 // Discord); anyone else's tap waits in Approvals as a "reel.step".
 
 export const MEDIA = "https://media.reva-works.com/";
-const STAGES = ["topics", "script", "voice", "storyboard", "reel", "caption", "error", "published", "scheduled", "backlink", "linkedin"]; // backlink: drafts to post by hand (decision 260); linkedin: a reel's LinkedIn pack (decision 262)
+const STAGES = ["topics", "script", "voice", "storyboard", "reel", "caption", "error", "published", "scheduled", "backlink", "linkedin", "article"]; // backlink: drafts to post by hand (decision 260); linkedin: a reel's LinkedIn pack (decision 262); article: the guide made from a reel (decision 223)
+const FOLLOW = ["published", "scheduled", "linkedin", "article"]; // cards about a finished reel: they join its thread (ev.reel) and leave its stage as it is
 const SUPERSEDES = ["script", "voice", "reel"]; // a new card of these closes the thread's earlier open cards
 const okBase = (b) => typeof b === "string" && /^https:\/\/media\.reva-works\.com\/reels\/(?:[a-z0-9_-]+\/)?\d{1,20}$/.test(b);
 const okFile = (f) => typeof f === "string" && /^[\w-]+(?:\/[\w-]+)*\.(?:mp3|mp4|png|jpg|json)$/.test(f);
@@ -33,7 +34,7 @@ export function atLabel(ts) {
   return `${day(dxb)} ${dxb.getUTCFullYear()}, ${t(dxb)} Dubai / ${t(pk)} PK${day(pk) !== day(dxb) ? ` (${day(pk)})` : ""}`;
 }
 /** mkt_reels.brief (decision 169): the subject the team typed in Create, when the reel started from it. */
-export const STUDIO_COLUMNS = { mkt_reels: { brief: "TEXT" } };
+export const STUDIO_COLUMNS = { mkt_reels: { brief: "TEXT" }, mkt_reel_cards: { event_id: "TEXT" } }; // event_id (21 Dec): the bot's stable id for one card, so a resent or split batch is never lost or doubled
 
 /** Which entity a bot channel belongs to: the entity whose Marketing setting "reels bot channel" names it. */
 const entityFor = (kit, channel, conf) => kit.mine.find((e) => conf(kit, e).reel_channel === channel) || null;
@@ -41,7 +42,8 @@ const entityFor = (kit, channel, conf) => kit.mine.find((e) => conf(kit, e).reel
 function threadFor(kit, channel, run, inputs, ev) {
   const find = (r) => r && kit.sql.all("SELECT thread FROM mkt_reel_cards WHERE channel = ? AND run_id = ? AND thread NOT LIKE 'topics:%' LIMIT 1", channel, r)[0]?.thread;
   if (ev.stage === "topics") return `topics:${run}`;
-  if (["published", "scheduled", "linkedin"].includes(ev.stage)) { const r = runOf(ev.reel); return find(r) || r || run; }
+  if (FOLLOW.includes(ev.stage) && ev.reel) { const r = runOf(ev.reel); return find(r) || r || run; }
+  if (FOLLOW.includes(ev.stage)) return find(run) || run;
   if (inputs.scout_url && inputs.pick !== undefined) return find(run) || run; // a picked topic starts a new reel
   for (const k of ["resume_run_id", "voice_run", "script_url", "revise_url", "prev_voice_run"]) { const r = runOf(inputs[k]); if (r && r !== run) return find(r) || r; }
   return find(run) || run;
@@ -55,8 +57,11 @@ export function take(kit, body, conf) {
   const seen = {}, now = kit.now(); let n = 0;
   for (const ev of (Array.isArray(body.events) ? body.events : []).slice(0, 40)) {
     if (!ev || !STAGES.includes(ev.stage) || !/^\d{1,20}$/.test(String(ev.run_id)) || !okBase(ev.base)) continue;
-    const run = String(ev.run_id), seq = (seen[ev.stage] = (seen[ev.stage] ?? -1) + 1), thread = threadFor(kit, channel, run, inputs, ev);
-    const { stage, run_id, base, at, ...data } = ev;
+    const run = String(ev.run_id), eid = typeof ev.id === "string" && /^[\w-]{1,64}$/.test(ev.id) ? ev.id : null, thread = threadFor(kit, channel, run, inputs, ev);
+    if (eid && kit.sql.all("SELECT 1 FROM mkt_reel_cards WHERE run_id = ? AND event_id = ? LIMIT 1", run, eid).length) continue; // already filed (a resend, or a resumed run)
+    // with an id the position is the next free one for this run and stage (batches of 40 no longer restart at 0 and drop the early cards)
+    const seq = eid ? kit.sql.all("SELECT COALESCE(MAX(seq), -1) + 1 AS n FROM mkt_reel_cards WHERE run_id = ? AND stage = ?", run, ev.stage)[0].n : (seen[ev.stage] = (seen[ev.stage] ?? -1) + 1);
+    const { stage, run_id, base, at, id: _id, ...data } = ev;
     if (stage === "reel" && /(?:^|;)\s*cover=upload:/.test(inputs.fix || "")) data.cover_upload = true; // its covers carry the owner's photo: Undo is offered
     const json = JSON.stringify(data);
     if (json.length > 120000) continue;
@@ -71,14 +76,14 @@ export function take(kit, body, conf) {
       kit.sql.run("UPDATE mkt_reel_cards SET state = 'done', updated_at = ? WHERE channel = ? AND thread = ? AND state = 'open' AND stage NOT IN ('caption', 'published', 'scheduled')", now, channel, thread);
     if (["scheduled", "published"].includes(stage)) // decision 210: only the newest booking keeps Move / Cancel
       kit.sql.run("UPDATE mkt_reel_cards SET state = 'done', updated_at = ? WHERE channel = ? AND thread = ? AND state = 'open' AND stage = 'scheduled'", now, channel, thread);
-    kit.sql.run("INSERT INTO mkt_reel_cards (entity, channel, thread, run_id, stage, seq, title, base, data, inputs, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-      entity, channel, thread, run, stage, seq, title, base, json, stage === "error" ? JSON.stringify({ workflow: clip(body.workflow, 80), inputs }) : null, now, now);
+    kit.sql.run("INSERT INTO mkt_reel_cards (entity, channel, thread, run_id, stage, seq, title, base, data, inputs, event_id, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      entity, channel, thread, run, stage, seq, title, base, json, stage === "error" ? JSON.stringify({ workflow: clip(body.workflow, 80), inputs }) : null, eid, now, now);
     n++;
     if (stage === "topics") continue;
     const brief = fromBrief(inputs) ? clip(inputs.topic, 500) : null; // decision 169: a reel written straight from the team's own subject
     const reel = kit.sql.all("SELECT * FROM mkt_reels WHERE channel = ? AND thread = ?", channel, thread)[0];
     const status = stage === "published" && (data.results || []).some((r) => r && r.url) ? "published" : stage === "error" ? "error" : reel?.status === "killed" ? "killed" : reel?.status === "published" ? "published" : "open";
-    const show = ["caption", "published", "scheduled", "linkedin"].includes(stage) && reel?.stage ? reel.stage : stage;
+    const show = ["caption", ...FOLLOW].includes(stage) && reel?.stage ? reel.stage : stage;
     if (reel) kit.sql.run("UPDATE mkt_reels SET title = COALESCE(?, title), stage = ?, run_id = ?, reel_run = COALESCE(?, reel_run), status = ?, brief = COALESCE(brief, ?), updated_at = ? WHERE id = ?",
       title, show, ["published", "scheduled"].includes(stage) ? reel.run_id : run, stage === "reel" ? run : null, status, brief, now, reel.id);
     else kit.sql.run("INSERT INTO mkt_reels (entity, channel, thread, title, stage, run_id, reel_run, status, brief, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
@@ -298,6 +303,8 @@ export function plan(kit, card, action, args, channel) {
 export function perform(kit, cardId, action, args) {
   const card = kit.sql.all(`SELECT * FROM mkt_reel_cards WHERE id = ? AND entity IN (${marks(kit.mine)})`, +cardId, ...kit.mine)[0] || kit.fail(404, "That card is gone");
   if (card.state !== "open" && action !== "scout" && !["cover", "publish", "unschedule"].includes(action)) kit.fail(409, "This card has moved on: use the newest card of the reel");
+  if (action !== "scout" && action !== "unschedule" && kit.sql.all("SELECT 1 FROM mkt_reels WHERE channel = ? AND thread = ? AND status = 'killed'", card.channel, card.thread).length)
+    kit.fail(409, "This reel was killed: it cannot be published or remade from here. Start a new reel instead."); // (taking a booking off the schedule is still allowed)
   const p = plan(kit, card, action, args || {}, card.channel), now = kit.now();
   let outbox = null;
   if (p.upload?.video) p.inputs.feedback = JSON.stringify({ desk_video: libraryVideo(kit, card, p.upload.video, p.upload.line) });

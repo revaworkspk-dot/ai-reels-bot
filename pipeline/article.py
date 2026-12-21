@@ -478,7 +478,7 @@ def card(art: dict, base_url: str) -> None:
     run = art["run"]
     lead = next((x for x in art["pictures"] if x["role"] == "lead"), None)
     words = len(re.findall(r"\w+", art.get("body", "")))
-    desk.note("article", title=art["title"], slug=art["slug"], description=art["description"], words=words,
+    desk.note("article", reel=str(run), title=art["title"], slug=art["slug"], description=art["description"], words=words,
               md=f"{base_url}/{art['md_file']}", lead=f"{base_url}/img/{lead['out']}" if lead else "")
     pics = ", ".join(f"{x['role']}: {x['alt'][:50]}" for x in art["pictures"]) or "no pictures"
     files = [(WORK / art["md_file"], "text/markdown")]

@@ -44,7 +44,8 @@ function draw(box) {
   box.replaceChildren(
     tiles([{ label: "Rows", value: String(c.rows) }, { label: "New", value: String(c.new), tone: "green" }, { label: "Match existing", value: String(c.match), hint: "blanks are filled, nothing is overwritten", tone: "gold" },
       { label: "Already there", value: String(c.duplicate), hint: "left out" }, { label: "Problems", value: String(c.problem), hint: "left out", tone: c.problem ? "late" : "" },
-      ...(c.sealed ? [{ label: "Secrets to seal", value: String(c.sealed) }] : []), ...(c.new_companies ? [{ label: "Companies to add", value: String(c.new_companies) }] : [])]),
+      ...(c.sealed ? [{ label: "Secrets to seal", value: String(c.sealed) }] : []), ...(c.new_companies ? [{ label: "Companies to add", value: String(c.new_companies) }] : []),
+      ...(c.date_doubts ? [{ label: "Dates to check", value: String(c.date_doubts), hint: "day and month could be either way round", tone: "late" }] : [])]),
     section("1. Columns", note("Each column gets a place in the Desk. The first guess is shown; change any. Columns kept as extra details go into the record's notes. Columns that look secret can only be sealed or left out."), map),
     ["people", "logins", "other"].includes(cur.kind) ? add : null,
     section("2. Check the rows", note(p.more ? `The first ${p.rows.length} rows are shown (${p.more} more are checked the same way).` : "Nothing is saved yet."), rows),

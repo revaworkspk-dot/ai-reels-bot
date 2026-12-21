@@ -303,7 +303,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS mkt_campaigns_code ON mkt_campaigns (entity, c
         if (row.status && row.status !== from && from === "scheduled") { // pulling it back is fine while nothing has been handed to a connection
           if ((kit.parse(before.delivery, []) || []).some((d) => d.done || d.via === "meta")) kit.fail(409, "This post is already on its way out");
           row.delivery = null; }
-        if (edited && from === "approved" && row.status === undefined) row.status = m.status = "draft"; // changed wording needs a fresh approval
+        if (edited && ["approved", "failed"].includes(from) && row.status === undefined) row.status = m.status = "draft"; // changed wording needs a fresh approval (a failed post too: no retry of new words without one)
         const flags = wording(kit, m.entity, m);
         row.flags = flags.length ? JSON.stringify(flags) : null;
         if (m.status === "approved" && from !== "approved") {

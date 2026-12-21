@@ -234,6 +234,8 @@ function cardBody(c, reel) {
   if (c.stage === "caption") return [$("pre", { textContent: d.text || "" }), writer() && $("div", { className: "a" }, btn("Copy the caption", async () => { try { await navigator.clipboard.writeText(d.text || ""); toast("Copied."); } catch { toast("Select the text and copy it by hand.", "bad"); } }, "ghost small"))];
   if (c.stage === "backlink") return backlinkCard(c);
   if (c.stage === "linkedin") return linkedinCard(c);
+  if (c.stage === "article") return [d.description && $("p", { textContent: clean(d.description) }), note(`${+d.words || 0} words${d.slug ? ` · /${clean(d.slug)}/` : ""}`),
+    /^https:\/\/media\.reva-works\.com\//.test(String(d.md || "")) && $("div", { className: "a" }, $("a", { href: d.md, target: "_blank", rel: "noopener", textContent: "Read the page" }))];
   if (c.stage === "error") return [$("p", { className: "mk-flag", textContent: `${clean(d.what)}: ${clean(d.message)}` }), c.state === "open" && $("div", { className: "a" }, b("Retry on the latest code", c, "retry", {}, "gold"))];
   if (c.stage === "published") { const failed = (d.results || []).some((r) => r.error);
     return [list(d.results || [], (r) => row(r.platform, [r.url ? $("a", { href: r.url, target: "_blank", rel: "noopener", textContent: r.url }) : r.skipped ? `Not posted: ${r.skipped}` : tag(`Failed: ${clean(r.error)}`, "late"), r.earlier ? "posted earlier" : ""]), "No results."),
@@ -243,7 +245,7 @@ function cardBody(c, reel) {
       c.state === "open" && $("div", { className: "a" }, pickTime(c, "Move"), b("Cancel", c, "unschedule", {}, "no small"))];
   return [];
 }
-const TITLE = { linkedin: "LinkedIn pack", backlink: "Backlink draft", script: "Script", voice: "Voice preview", storyboard: "Pictures", reel: "The video", caption: "Caption", error: "Something failed", published: "Publishing", scheduled: "Scheduled" };
+const TITLE = { article: "Guide on the website", linkedin: "LinkedIn pack", backlink: "Backlink draft", script: "Script", voice: "Voice preview", storyboard: "Pictures", reel: "The video", caption: "Caption", error: "Something failed", published: "Publishing", scheduled: "Scheduled" };
 
 async function reelPage(id) {
   const r = await api("GET", `marketing-studio/${id}`), reel = r.reel;

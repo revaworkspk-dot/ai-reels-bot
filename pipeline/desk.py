@@ -10,6 +10,7 @@ Only channels whose profile has `"desk": {"url": "https://<desk>/hooks/reels"}` 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -49,10 +50,20 @@ def note(stage: str, **data) -> None:
     try:
         OUT.parent.mkdir(parents=True, exist_ok=True)
         ev = {"stage": stage, "run_id": run_id(), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "base": base(), **data}
+        ev["id"] = event_id(ev)
         with OUT.open("a") as f:
             f.write(json.dumps(ev, default=str) + "\n")
     except Exception as e:  # noqa: BLE001
         print(f"[desk] note skipped: {str(e)[:200]}")
+
+
+def event_id(ev: dict) -> str:
+    """A stable id for one card (its content hashed): the Desk files each card once, however often a batch is sent or a run resumed."""
+    body = {k: v for k, v in ev.items() if k != "id"}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()[:24]
+
+
+BATCH = 40  # the Desk takes up to 40 cards per call
 
 
 def _inputs() -> dict:
@@ -85,18 +96,24 @@ def send(events: list | None = None) -> int:
     if not url or not events:
         return 0
     import requests
-    body = {"channel": profile.load().get("id"), "run_id": run_id(), "inputs": _inputs(),
-            "workflow": os.environ.get("GITHUB_WORKFLOW", ""), "events": events[-40:]}
-    for attempt in range(3):  # a 429 / 5xx / network error tries again: one lost send lost every Studio card of the run
-        try:
-            token = _oidc(urlparse(url).hostname or "")
-            r = requests.post(url, json=body, headers={"Authorization": f"Bearer {token}"}, timeout=30)
-            print(f"[desk] sent {len(events)} card(s): HTTP {r.status_code}")  # never the body: run logs are public
-            if r.status_code != 429 and r.status_code < 500:
-                break
-        except Exception as e:  # noqa: BLE001
-            print(f"[desk] not sent (try {attempt + 1}): {str(e)[:200]}")
-        time.sleep(5 * (attempt + 1))
+    for ev in events:  # cards noted before ids existed get one now
+        if isinstance(ev, dict) and not ev.get("id"):
+            ev["id"] = event_id(ev)
+    # every card, in batches of 40 (was: only the last 40, so a long run lost its early cards); the ids keep resends from doubling
+    for start in range(0, len(events), BATCH):
+        chunk = events[start:start + BATCH]
+        body = {"channel": profile.load().get("id"), "run_id": run_id(), "inputs": _inputs(),
+                "workflow": os.environ.get("GITHUB_WORKFLOW", ""), "events": chunk}
+        for attempt in range(3):  # a 429 / 5xx / network error tries again: one lost send lost every Studio card of the run
+            try:
+                token = _oidc(urlparse(url).hostname or "")
+                r = requests.post(url, json=body, headers={"Authorization": f"Bearer {token}"}, timeout=30)
+                print(f"[desk] sent {len(chunk)} card(s): HTTP {r.status_code}")  # never the body: run logs are public
+                if r.status_code != 429 and r.status_code < 500:
+                    break
+            except Exception as e:  # noqa: BLE001
+                print(f"[desk] not sent (try {attempt + 1}): {str(e)[:200]}")
+            time.sleep(5 * (attempt + 1))
     return 0
 
 

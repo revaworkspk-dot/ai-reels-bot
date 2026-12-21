@@ -95,7 +95,8 @@ export function postsHook(kit, body, h) {
     const report = slidesReport(body.report, urls.length), slides = parseSlides(p.slides);
     for (const r of report) if (r.source === "ai" && r.id && slides[r.n - 1]) slides[r.n - 1].photo = `ai:${r.id}`; // a remake reuses the paid picture
     h.setPost(kit, p, { assets: urls.join("\n"), slides_state: "ready", slides_error: null, slides_report: JSON.stringify(report), slides_ai: null,
-      ...(report.some((r) => r.source === "ai" && r.id) ? { slides: JSON.stringify(slides) } : {}) }, "slides");
+      ...(report.some((r) => r.source === "ai" && r.id) ? { slides: JSON.stringify(slides) } : {}),
+      ...(["approved", "failed"].includes(p.status) ? { status: "draft", approved_by: null } : {}) }, "slides"); // new pictures need a fresh look: an approved carousel goes back to draft
     return { post_id: p.id, slides: urls.length };
   }
   if (op === "slides_failed") { h.setPost(kit, p, { slides_state: "failed", slides_error: clip(body.error || "unknown error", 300), slides_ai: null }, "slides_failed"); return { post_id: p.id }; } // never re-spent by itself
