@@ -31,6 +31,17 @@ with a drafted quote from Sara, (3) the listings and partner pages below, each w
   and the Desk, Marketing > Studio (one "Backlink drafts" item a day: Copy text, Open post, Posted, Skip). Journalist
   cards say **reply by hand before the deadline**, signed Sara Fahad, Director, Shortlist Consultancy (Dubai).
 
+### Dry runs, 21 Dec 2026 (7 runs, nothing posted)
+
+Everything works end to end (search, filters, Claude's choices with reasons in the log, the one-link check, cards), but
+**no genuine question or UAE journalist request was found**, even looking back 30 days:
+- Brave Search indexes very few fresh LinkedIn posts and gives Quora pages no date; most hits were firms promoting
+  their own articles, ads or news. Claude rejected all of them (correctly) and found nothing usable by its own searching.
+- Reddit refuses its public JSON and RSS from GitHub's servers and from Claude's fetcher (HTTP 403). The code uses
+  Reddit's official read-only API as soon as `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` are in GitHub Secrets.
+- Bluesky's public search works (no sign-in) but carries only about 25 #journorequest posts a week, mostly UK.
+Sample runs: Actions > Backlink drafts > dry_run on, `max_age` up to 99 days (dry runs only).
+
 ## 3. Listings and partner pages (tracked)
 
 Statuses: **todo** · **check** (eligibility to confirm) · **in progress** · **live** (paste the link) · **n/a**.
