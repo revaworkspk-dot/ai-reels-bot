@@ -1622,3 +1622,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Same day (owner: "change the captions WhatsApp line to 052 845 5919 too"): the Shortlist caption footer reads
     "📱 WhatsApp: +971 52 845 5919 · Call: +971 50 566 3645" (`channels/shortlist/profile.json` caption.footer); the reel end
     slate (`look.json` outro contact) is unchanged.
+259. **Shortlist SEO from the first Search Console data** (owner, 21 Dec 2026, quiz: all three, then "Yes, put it live"): Google
+    titles/descriptions matched to real queries (free-zone mainland trade, spouse inheritance, mainland vs free zone,
+    mainland setup); deeper sourced content + FAQs on private client (family wealth structuring), DIFC/ADGM (ADGM SPV vs
+    DIFC prescribed company), DIFC wills (six will types and fees) and the CT registration guide; FAQ blocks on service
+    pages; 4 new guides (foundation setup, foundation administration takeover, structure assessment, investor readiness).
+    Live 21 Dec, IndexNow 76 URLs. www redirect: `shortlist-www-redirect.yml` waits for the key's Single Redirect permission.
