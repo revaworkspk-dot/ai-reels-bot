@@ -174,7 +174,10 @@ def from_reddit(subs: list[str], now: datetime) -> list[dict]:
             print(f"[backlinks] reddit r/{sub}: network error {type(e).__name__}")
             continue
         if r.status_code != 200:
-            print(f"[backlinks] reddit r/{sub} answered {r.status_code} (Brave's site:reddit.com query still runs)")
+            got = reddit_rss(sub, now)
+            print(f"[backlinks] reddit r/{sub} JSON answered {r.status_code}; RSS gave {len(got)} posts")
+            out += got
+            time.sleep(2)
             continue
         posts = [c.get("data") or {} for c in (r.json().get("data") or {}).get("children", [])]
         print(f"[backlinks] reddit r/{sub}: {len(posts)} new posts")
@@ -187,6 +190,33 @@ def from_reddit(subs: list[str], now: datetime) -> list[dict]:
                         "comments": d.get("num_comments")})
         time.sleep(2)
     return out
+
+
+def reddit_rss(sub: str, now: datetime) -> list[dict]:
+    """Reddit's public RSS feed of new posts (Atom), tried when the JSON is refused."""
+    import xml.etree.ElementTree as ET
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    for host in ("www.reddit.com", "old.reddit.com"):
+        try:
+            r = requests.get(f"https://{host}/r/{sub}/new/.rss", params={"limit": 50},
+                             headers={"User-Agent": UA, "Accept": "application/atom+xml"}, timeout=25)
+        except requests.RequestException:
+            continue
+        if r.status_code != 200:
+            continue
+        try:
+            root = ET.fromstring(r.content)
+        except ET.ParseError:
+            continue
+        out = []
+        for e in root.findall("a:entry", ns):
+            link = (e.find("a:link", ns).attrib.get("href", "") if e.find("a:link", ns) is not None else "")
+            when = parse_age((e.findtext("a:published", "", ns) or e.findtext("a:updated", "", ns)), None, now)
+            if link and when:
+                out.append({"kind": "question", "url": link, "platform": f"Reddit r/{sub}", "title": _clean(e.findtext("a:title", "", ns)),
+                            "text": _clean(e.findtext("a:content", "", ns))[:1500], "date": when, "via": "reddit"})
+        return out
+    return []
 
 
 def _clean(t) -> str:
@@ -305,6 +335,7 @@ SCHEMA = {
             "deadline": {"type": "string"},
             "outlet": {"type": "string"},
         }, "required": ["url", "posted", "question", "draft"]}},
+        "note": {"type": "string"},
     },
     "required": ["items"],
 }
@@ -333,12 +364,14 @@ FINDING MORE: the candidate list below is short. Use WebSearch to find more post
 {max_age} days (today is {today}): public LinkedIn posts (only from search results - never open linkedin.com), Reddit
 threads in r/dubai, r/UAE, r/expats or r/pakistan, Quora questions, expat forums""" + (", or journalist requests (#journorequest, "
               "#prrequest on X/Bluesky/LinkedIn, public Qwoted or Featured pages)" if kind == "journo" else "") + f""". You may open
-Reddit, Quora and forum pages to read the question and check the date. Add each in `extra` with its exact `url`, the date it
+Reddit, Quora and forum pages to read the question and check the date. For Reddit, WebFetch the public listing
+https://www.reddit.com/r/<sub>/new.json?limit=50 (or https://old.reddit.com/r/<sub>/new/): `created_utc` is the date. Add each in `extra` with its exact `url`, the date it
 was `posted` (YYYY-MM-DD, as shown on the page or the search result; skip it if you cannot see a date) and the same fields
 as a chosen item. Never invent a post, a URL or a date. Do not re-list these already seen: {seen_hint}
 """ if want_more else "")
     return f"""{what}
 {search}
+In `note`, say in one or two lines what you searched and why nothing (or little) was usable, if so.
 Return every candidate in `items` with its `id` and `use` (true for the chosen ones, false for the rest) and a short `why`.
 For chosen ones also fill `question` (one line: what they asked) and `draft` (the text to post, no greeting like "Great question").
 
@@ -367,13 +400,14 @@ def draft(cands: list[dict], pages: list[dict], kind: str, cap: int, p: dict, se
     now = now or datetime.now(timezone.utc)
     seen = seen or {}
     max_age = int(cfg(p).get("max_age_days", 7))
-    want_more = len(cands) < cap * 2
+    want_more = len(cands) < cap * 3
     people = {"sara": {"name": "Sara Fahad", "role": "Director"}}
     quote_by = people.get(cfg(p).get("quote_by", "sara"), people["sara"])
     base = ((p.get("caption") or {}).get("site_links") or {}).get("base", "")
     hint = ", ".join(sorted(seen)[-40:]) or "none"
     out = claude_cli.run_agent("backlinks", task_text(cands, pages, kind, cap, base, quote_by, want_more, max_age, now.date().isoformat(), hint),
                                SCHEMA, tools="WebSearch,WebFetch", system=system_text(p), timeout=1200, max_turns=40 if want_more else 20)
+    print(f"[backlinks] {kind}: {len(out.get('items') or [])} judged, {len(out.get('extra') or [])} found by Claude. Note: {str(out.get('note') or '-')[:400]}")
     cands, items = list(cands), list(out.get("items") or [])
     for x in out.get("extra") or []:  # posts Claude found itself: checked here like the search API's (date, seen, not ours)
         url = str(x.get("url") or "").strip()

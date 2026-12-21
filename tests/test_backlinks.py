@@ -162,3 +162,17 @@ def test_posts_claude_finds_are_checked(monkeypatch):
     assert [d["url"] for d in out] == ["https://www.reddit.com/r/UAE/comments/9/ct/"]
     assert out[0]["platform"] == "Reddit r/UAE" and "http" not in out[0]["draft"]
     assert "FINDING MORE" in asked["task"] and "never open linkedin.com" in asked["task"]
+
+
+def test_reddit_rss_fallback(monkeypatch):
+    atom = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Free zone or mainland?</title>
+    <link href="https://www.reddit.com/r/dubai/comments/1/fz/"/><published>2026-12-20T10:00:00+00:00</published>
+    <content>Starting a small trading company in Dubai</content></entry></feed>"""
+
+    class R:
+        def __init__(self, code, content=b""):
+            self.status_code, self.content = code, content
+    monkeypatch.setattr(bl.requests, "get", lambda url, **kw: R(403) if url.endswith("new.json") else R(200, atom))
+    monkeypatch.setattr(bl.time, "sleep", lambda s: None)
+    got = bl.from_reddit(["dubai"], NOW)
+    assert got[0]["url"] == "https://www.reddit.com/r/dubai/comments/1/fz/" and got[0]["date"].day == 20
