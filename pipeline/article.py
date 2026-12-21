@@ -62,6 +62,31 @@ def slugify(s: str, words: int = 7) -> str:
     return "-".join(re.findall(r"[a-z0-9]+", s.lower())[:words]) or "picture"
 
 
+def local_today(p: dict | None = None) -> dt.date:
+    """Today on the channel's first clock (Shortlist: Dubai), not the runner's UTC: an early-morning article in the
+    Gulf or Pakistan gets today's date, not yesterday's (audit 21 Dec)."""
+    from zoneinfo import ZoneInfo
+    p = profile.load() if p is None else p
+    zone = ((p.get("clocks") or [{}])[0] or {}).get("zone") or "Asia/Karachi"
+    return dt.datetime.now(ZoneInfo(zone)).date()
+
+
+def free_slug(slug: str, taken) -> str:
+    """slug, or slug-2, slug-3... - the first one no other page uses (a clash never overwrites another guide)."""
+    taken = set(taken)
+    if slug not in taken:
+        return slug
+    n = 2
+    while f"{slug}-{n}" in taken:
+        n += 1
+    return f"{slug}-{n}"
+
+
+def _reel_of(text: str) -> str | None:
+    m = re.search(r'^reel:\s*"?T-(\d+)"?\s*$', text, re.M)
+    return m.group(1) if m else None
+
+
 # ---------------------------------------------------------------- pictures
 def credit_note(gen: Path, name: str) -> dict:
     """The full credit the reel saved beside a real photo (real_assets.credit_note): {img, credit, page}, or {}."""
@@ -294,7 +319,7 @@ def draft(run: str, gen: Path, script_file: Path, feedback: str = "", previous: 
             raise SystemExit(f"article still not in English ({', '.join(bad)}) - not published")
     a["slug"] = slugify(a.get("slug") or a["title"])
     if a["slug"] in existing and not (previous and previous.get("slug") == a["slug"]):
-        a["slug"] += "-" + dt.date.today().strftime("%Y%m")
+        a["slug"] = free_slug(a["slug"] + "-" + local_today(p).strftime("%Y%m"), existing)
     return finish(a, cands, script, run)
 
 
@@ -363,7 +388,7 @@ def finish(a: dict, cands: list[dict], script: dict, run: str) -> dict:
         used.add(pic["id"])
         lead = lead or role == "lead"
     img_base = f"/guides/{a['slug']}"
-    today = dt.date.today().isoformat()
+    today = local_today().isoformat()
     md = render_md(a, script.get("topic_id"), pics, img_base, today)
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK / f"{a['slug']}.md").write_text(md)
@@ -383,6 +408,13 @@ def apply(art: dict, img_dir: Path) -> list[str]:
     guides = site / "src" / "content" / "guides"
     changed = []
     md = art["markdown"]
+    clash = guides / f"{slug}.md"
+    mine = str(art["topic_id"]) if art.get("topic_id") else None
+    if clash.exists() and _reel_of(clash.read_text()) != mine:  # another guide has this address: never overwrite it
+        new = free_slug(slug, (f.stem for f in guides.glob("*.md")))
+        print(f"/guides/{slug}/ belongs to another guide - this one goes to /guides/{new}/")
+        md = md.replace(f"/guides/{slug}/", f"/guides/{new}/")
+        slug = art["slug"] = new
     first = None  # the article's true first date: kept when a page is replaced (decision 225)
     for old in guides.glob("*.md"):
         t = old.read_text()
@@ -498,7 +530,7 @@ def main() -> int:
         if not who:
             print("no reviewer set in the profile (article.reviewer)")
             return 1
-        page = mark_reviewed(art["slug"], who, dt.date.today().isoformat())
+        page = mark_reviewed(art["slug"], who, local_today().isoformat())
         (WORK.mkdir(parents=True, exist_ok=True), (WORK / "slug.txt").write_text(art["slug"]))
         print(f"marked reviewed: {page.relative_to(ROOT)}")
         return 0

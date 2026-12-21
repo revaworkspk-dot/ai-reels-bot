@@ -127,9 +127,13 @@ jobs:
         run: |
           SLUG=$(cat work/article/slug.txt)
           git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
-          git add "$ART_SITE_DIR/src/content/guides" "$ART_SITE_DIR/public/guides" "channels/$CHANNEL/profile.json"
-          git commit -qm "Article from reel run $RUN: /guides/$SLUG/ ($CHANNEL)"
-          for i in 1 2 3 4 5 6; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
+          PATHS=("$ART_SITE_DIR/src/content/guides" "$ART_SITE_DIR/public/guides" "channels/$CHANNEL/profile.json")
+          MSG="Article from reel run $RUN: /guides/$SLUG/ ($CHANNEL)"
+          git add -- "${PATHS[@]}"
+          git commit -qm "$MSG"
+          # a failed rebase is aborted and the article applied again on the newest main; exits 1 if it never got there
+          scripts/push-main.sh "$MSG" 'python pipeline/article.py apply --run "$RUN" --base-url "$ART_BASE"' "${PATHS[@]}"
+          SLUG=$(cat work/article/slug.txt)   # applied again: a page that took this address meanwhile moves it on
           gh workflow run "$ART_PREVIEW_WORKFLOW" -R "$GITHUB_REPOSITORY" --ref main
           if [ "$MODE" = "auto" ]; then
             gh workflow run "$ART_LIVE_WORKFLOW" -R "$GITHUB_REPOSITORY" --ref main
@@ -152,7 +156,7 @@ jobs:
           git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
           git add "$ART_SITE_DIR/src/content/guides"
           git commit -qm "Reviewed: /guides/$SLUG/ ($CHANNEL)" || { echo "already marked"; exit 0; }
-          for i in 1 2 3 4 5 6; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && break; sleep $((i * 5)); done
+          scripts/push-main.sh "Reviewed: /guides/$SLUG/ ($CHANNEL)" 'python pipeline/article.py reviewed --run "$RUN" --base-url "$ART_BASE"' "$ART_SITE_DIR/src/content/guides"
           gh workflow run "$ART_LIVE_WORKFLOW" -R "$GITHUB_REPOSITORY" --ref main
           python -c "from pipeline import discord; discord.post(content='✅ Marked as reviewed (live in ~3 min): $ART_LIVE_URL/guides/$SLUG/')"
       - name: Ask for the review (a card with the button)
