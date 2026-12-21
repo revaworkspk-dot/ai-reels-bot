@@ -11,6 +11,7 @@ entity's logo - decision 136).
   magazine - classical print ad: film-graded full photo, red hairline frame, spaced-capitals kicker, headline with
              one accented word, a short paragraph and a signature block (S. icon, site, WhatsApp) instead of a button
   print    - classical print page: the photo framed on white paper, kicker, headline and copy set below it
+  clear    - photo on top, solid white panel below: red kicker, big flush-left ink headline, sub, red WhatsApp button
 Classical ideas also carry: kicker, body, and *word* in the headline for the accent - red on paper, a red rule under
 the word on a photo (owner, 9 Dec: "like an ad someone made in Photoshop, classical, real and grounded").
 
@@ -25,7 +26,7 @@ FONTS = ROOT / "render" / "public" / "fonts"
 LOGOS = ROOT / "brand" / "shortlist" / "logo"
 W, H = 1080, 1350  # 4:5 feed ad
 PAD = 76
-LAYOUTS = ("overlay", "split", "band", "left", "magazine", "print")  # + "cutout" (needs a cut-out building, ad_make.py)
+LAYOUTS = ("overlay", "split", "band", "left", "magazine", "print", "clear")  # + "cutout" (needs a cut-out building, ad_make.py)
 
 INK, RED, PAPER, MUTED, LINE, WHITE = (18, 18, 18), (200, 0, 30), (255, 255, 255), (92, 100, 112), (227, 227, 227), (255, 255, 255)
 FAINT = (240, 240, 240)  # the backdrop word on paper
@@ -496,6 +497,54 @@ def cutout_page(cut, idea: dict):
     return img
 
 
+def clear(photo, idea: dict):
+    """Readable panel (owner, 22 Dec: "text left aligned and clearly readable"): the photo fills the top, a solid white
+    panel below holds a red kicker, a large ink headline, a dark sub line and a red WhatsApp button, all set flush left
+    on one column. No text ever sits on the photo, so nothing fights the picture for contrast."""
+    from PIL import Image, ImageDraw
+    img = paper(W, H)
+    m = PAD
+    probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    width = W - 2 * m
+    hf, lines = fit_head(probe, idea["headline"], width, start=88, low=64, max_lines=3)
+    asc, desc = hf.getmetrics()
+    head_h = int((asc + desc) * 0.92) * (len(lines) - 1) + asc + desc
+    sf = font("text", 44)
+    sub = wrap(probe, idea.get("sub", ""), sf, width) if idea.get("sub") else []
+    kick = idea.get("kicker", "")
+    panel = 64 + (52 if kick else 0) + head_h + (24 + 58 * len(sub) if sub else 0) + 48 + 96 + 70 + 56
+    ph = max(520, H - panel)
+    pic = film(cover(photo, W, ph, bias=0.35), 0.6).convert("RGBA")
+    img.alpha_composite(pic, (0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, ph, W, ph + 8), fill=RED)  # red rule where the photo meets the page
+    tab(img, m)
+    d = ImageDraw.Draw(img)
+    if idea.get("credit"):
+        cf = font("text", 17)
+        cw = d.textlength(idea["credit"], font=cf)
+        d.rectangle((W - m - cw - 12, ph - 34, W - m + 6, ph - 8), fill=(0, 0, 0, 120))
+        d.text((W - m, ph - 30), idea["credit"], font=cf, fill=(235, 235, 235), anchor="ra")
+    y = ph + 64
+    if kick:
+        tracked(d, (m, y), kick.upper(), font("kick", 26), RED, track=0.16)
+        y += 52
+    for k, ln in enumerate(lines):
+        d.text((m, y), ln, font=hf, fill=INK)
+        y += int((asc + desc) * 0.92) if k < len(lines) - 1 else asc + desc
+    if sub:
+        y += 24
+        for ln in sub:
+            d.text((m, y), ln, font=sf, fill=(40, 40, 40))
+            y += 58
+    y = max(y + 48, H - 96 - 56 - 70)
+    bw = button(d, m, y, idea.get("cta", ""), RED, WHITE, h=96)
+    text_at((m, ph, W - m, H - 40))
+    sf2 = font("kick", 24)
+    d.text((m, y + 96 + 28), SIGN, font=sf2, fill=MUTED)
+    return img
+
+
 def compose(photo_path: Path, idea: dict, layout: str, out: Path) -> Path | None:
     """Render one ad. If text would still cover a face (the photo has no free side for it), no ad is made (owner,
     9 Dec: no substitute ads) and None is returned. AUDIT[out.name] records faces, any text on a face, and skips."""
@@ -505,7 +554,7 @@ def compose(photo_path: Path, idea: dict, layout: str, out: Path) -> Path | None
         AUDIT[out.name] = {"faces": 0, "text_on_face": 0, "skipped": False}
         return out
     photo = Image.open(photo_path).convert("RGB")
-    draw = {"overlay": overlay, "split": split, "band": band, "left": left, "magazine": magazine, "print": print_page}
+    draw = {"overlay": overlay, "split": split, "band": band, "left": left, "magazine": magazine, "print": print_page, "clear": clear}
 
     def render(lay: str):
         _CTX.clear()

@@ -1722,3 +1722,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     wa.me/971505663645 with the same pre-filled message, so website chats reach the Desk bot (greeting, advisors alerted, AI, decision 265).
     052 845 5919 stays an owner's number on the Desk (internal, never a lead). Same day (owner, quiz): the Shortlist reel caption footer
     reads "📱 WhatsApp / Call: +971 50 566 3645" (`channels/shortlist/profile.json` caption.footer).
+267. **Static ads: the readable "clear" layout** (owner, 2026-12-22: "text to be left aligned and clearly readable on the static adverts").
+    New ad layout `clear` (`pipeline/ad_layouts.py`): photo across the top, a solid white panel with the text flush left - red spaced
+    kicker, Source Serif 4 headline in ink, Source Sans 3 sub line, red button, `SIGN` (site + published WhatsApp) underneath. First used
+    by `channels/shortlist/ads/free-consultation.json` (kicker "For Pakistani founders"). Same night the owner boosted a reel from
+    Instagram for profile visits, charged to the Shortlist – Ads ad account (AED), after linking @shortlist.consultancy to it.
