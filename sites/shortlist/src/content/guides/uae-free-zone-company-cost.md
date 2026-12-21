@@ -1,6 +1,6 @@
 ---
 title: "What does a UAE free-zone company really cost?"
-description: The headline licence price is only part of it. The parts that make up a free-zone company's cost - licence, registration, office, visas, bank and yearly renewals - and how to compare zones.
+description: The licence price is only part of it. What makes up a free-zone company's cost (licence, registration, office, visas, bank, renewals) and how to compare zones.
 topic: Business setup
 lesson: Compare free zones on the three-year cost of the licence, the office, every visa and the yearly renewals, not on the first-year package price.
 takeaways:

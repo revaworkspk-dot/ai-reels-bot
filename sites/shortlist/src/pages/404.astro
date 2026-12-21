@@ -1,7 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
+import { enquiry } from "../site.js";
 ---
-<Base title="Page not found" description="This page does not exist.">
+<Base title="Page not found" description="This page does not exist." noindex enquire={enquiry("/404/")}>
   <section class="hero" style="min-height:60vh"><div class="wrap">
     <p class="eyebrow">Page not found</p>
     <h1 class="page-h1">That page is not here.</h1>

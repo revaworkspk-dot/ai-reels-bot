@@ -2,9 +2,9 @@
 // The structure selector, carried over from the current site: same questions and scoring (public/js/find-your-structure.js),
 // restyled. Results are sent to WhatsApp with the answers included.
 import Base from "../../layouts/Base.astro";
-import { SITE } from "../../site.js";
+import { SITE, enquiry } from "../../site.js";
 ---
-<Base title="Find your structure" description="Answer a few questions about your goals, assets and family, and see which UAE structures fit. About three minutes." crumbs={[{ label: "Find your structure" }]}>
+<Base title="Find your structure" enquire={enquiry("/find-your-structure/")} description="Answer a few questions about your goals, assets and family, and see which UAE structures fit. About three minutes." crumbs={[{ label: "Find your structure" }]}>
   <section class="hero fys"><div class="wrap" style="max-width:860px">
     <div id="intro">
       <p class="eyebrow">Structure selector</p>

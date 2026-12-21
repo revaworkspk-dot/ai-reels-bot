@@ -59,10 +59,10 @@ export const SERVICE_TOPICS = [
   ["/setup/mainland/", ["mainland", "foreign ownership", "local partner"]],
   ["/wills-succession/", ["will", "wills", "succession", "inheritance", "estate"]],
   ["/structuring/private-client/", ["family", "wealth", "family office"]],
-  ["/structuring/corporate-structuring/", ["holding", "restructur", "redomicil", "own property", "property spv"]],
-  ["/structuring/venture-readiness/", ["investor", "raise", "venture", "startup", "start-up"]],
+  ["/structuring/corporate-structuring/", ["holding", "restructur*", "redomicil*", "own property", "property spv"]],
+  ["/structuring/venture-readiness/", ["investor", "raise capital", "raise funding", "venture", "startup", "start-up"]],
   ["/compliance/tax-regulatory/", ["corporate tax", "vat", "substance", "aml", "e-invoicing", "tax", "central bank"]],
-  ["/compliance/accounting/", ["records", "bookkeeping", "accounts", "audit"]],
+  ["/compliance/accounting/", ["accounting records", "bookkeeping", "accounts", "audit"]],
   ["/setup/free-zone/", ["free zone", "free-zone", "jafza", "saif", "rakez", "dmcc", "ifza", "chamber", "exporters"]],
   ["/setup/", ["licence", "license", "brokerage", "setup", "set up", "company"]],
 ];
@@ -71,7 +71,11 @@ export const FIXED_PAGES = {
   "/setup/": { title: "UAE business setup: mainland and free zone", description: "How to set up a company in the UAE: mainland or free zone, what each allows, the steps, the documents and what happens after the licence." },
 };
 const words = (g) => `${g.data.title} ${g.data.description} ${g.data.topic} ${g.data.lesson}`.toLowerCase();
-const hit = (text, w) => new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(text);
+// Whole words only (a plural "s" allowed), so "tax" does not match "taxi"; a word ending in * is a stem ("restructur*").
+const hit = (text, w) => {
+  const stem = w.endsWith("*"), core = (stem ? w.slice(0, -1) : w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^a-z])${core}${stem ? "" : "s?([^a-z]|$)"}`).test(text);
+};
 // Guides that belong on a service page: they link to it (or to a page under it), or their subject matches it.
 export const guidesFor = (path, guides, limit = 6) => {
   const own = SERVICE_TOPICS.find(([p]) => p === path);

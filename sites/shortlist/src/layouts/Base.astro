@@ -3,7 +3,9 @@ import "../styles/global.css";
 import { SITE, NAV, FOOT } from "../site.js";
 const zones = ["DIFC", "ADGM", "Dubai Mainland", "RAKEZ", "SPC Free Zone"];
 // crumbs: [{ label, href? }] after Home, for the BreadcrumbList. schema: extra JSON-LD nodes (Article, FAQPage).
-const { title, description, crumbs = [], schema = [], ogType = "website", preload, ogImage, pageExtra = {} } = Astro.props;
+// enquire: where the Enquire buttons go. Pages without the enquiry section (id="enquire") pass the form link instead.
+// noindex: keep the page out of search (no canonical either), e.g. the 404 page.
+const { title, description, crumbs = [], schema = [], ogType = "website", preload, ogImage, pageExtra = {}, enquire = "#enquire", noindex = false } = Astro.props;
 const og = ogImage ? new URL(ogImage.src, Astro.site).href : new URL("/brand/og.png", Astro.site).href;
 const path = Astro.url.pathname;
 // Search titles stay within ~60 characters: the "| Shortlist" suffix is dropped when it would push past that.
@@ -53,7 +55,7 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(path, Astro.site)} />
+    {!noindex && <link rel="canonical" href={new URL(path, Astro.site)} />}
     <link rel="icon" href="/brand/favicon.svg?v=2" type="image/svg+xml" />
     <link rel="icon" href="/brand/favicon-32.png?v=2" type="image/png" sizes="32x32" />
     <link rel="icon" href="/brand/favicon-16.png?v=2" type="image/png" sizes="16x16" />
@@ -78,7 +80,7 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
     <link rel="alternate" type="text/plain" href="/llms.txt" title="Shortlist for AI assistants" />
     <script type="application/ld+json" set:html={ld} />
     <script is:inline>document.documentElement.classList.add("js")</script>
-    {import.meta.env.PUBLIC_NOINDEX && <meta name="robots" content="noindex, nofollow" />}
+    {(import.meta.env.PUBLIC_NOINDEX || noindex) && <meta name="robots" content={import.meta.env.PUBLIC_NOINDEX ? "noindex, nofollow" : "noindex"} />}
   </head>
   <body id="top">
     <div class="topbar">
@@ -95,13 +97,13 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
         <a class="logo" href="/" aria-label="Shortlist home"><img src="/brand/shortlist-tab.svg" alt="Shortlist." width="215" height="70" /></a>
         <nav class="nav" aria-label="Main">
           {NAV.map((n) => <a href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}>{n.label}</a>)}
-          <a class="btn" href="#enquire">Enquire</a>
+          <a class="btn" href={enquire}>Enquire</a>
         </nav>
         <details class="menu">
           <summary>Menu</summary>
           <div class="sheet">
             {NAV.map((n) => <a href={n.href}>{n.label}</a>)}
-            <a href="#enquire">Enquire</a>
+            <a href={enquire}>Enquire</a>
           </div>
         </details>
       </div>
@@ -115,7 +117,7 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
           <div class="foot-now">
             <p><span class="dot"></span><span data-dubai>Dubai, United Arab Emirates</span></p>
             <p class="foot-reply" data-reply>We reply the same working day.</p>
-            <div class="actions"><a class="btn" href={SITE.whatsapp}>Message us on WhatsApp</a><a class="btn ghost" href="#enquire">Send an enquiry</a></div>
+            <div class="actions"><a class="btn" href={SITE.whatsapp}>Message us on WhatsApp</a><a class="btn ghost" href={enquire}>Send an enquiry</a></div>
           </div>
         </div>
         <nav class="foot-grid" aria-label="Footer">
@@ -168,6 +170,9 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
           const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
           items.forEach((el, i) => { el.classList.add("rv"); el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el); });
         }
+        // the phone menu closes once a link in it is tapped (an in-page link like Enquire would otherwise leave it open)
+        const menu = document.querySelector("details.menu");
+        if (menu) menu.querySelectorAll(".sheet a").forEach((a) => a.addEventListener("click", () => { menu.open = false; }));
         // home: the see-through header turns solid white once the film has scrolled away
         const head = document.querySelector(".site-head"), frame = document.querySelector(".film-frame");
         if (head && frame) { const set = () => head.classList.toggle("solid", frame.getBoundingClientRect().bottom < head.offsetHeight + 8); set(); addEventListener("scroll", set, { passive: true }); }

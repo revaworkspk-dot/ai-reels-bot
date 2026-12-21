@@ -1,7 +1,7 @@
 ---
 title: "Business structure assessment in the UAE: what a proper review checks"
 seo_title: "Business structure assessment in the UAE: what is checked"
-description: "What a UAE business structure assessment covers: licence and activity fit, mainland or free zone, ownership, the holding layer, tax position and registers, checked against the official rules."
+description: "What a UAE business structure assessment covers: licence and activity fit, mainland or free zone, ownership, the holding layer, tax and registers."
 topic: "Structuring"
 lesson: "A structure assessment tests six things against the official rules (licence, location, ownership, holding layer, tax and registers) and ends with a written list of what to keep, fix or change."
 takeaways:

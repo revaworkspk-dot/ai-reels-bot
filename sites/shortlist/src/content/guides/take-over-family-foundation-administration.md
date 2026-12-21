@@ -1,7 +1,7 @@
 ---
 title: "Taking over the administration of an existing family foundation in DIFC or ADGM"
 seo_title: "Taking over a DIFC or ADGM foundation's administration"
-description: "How to move an existing DIFC or ADGM family foundation to a new administrator: changing the registered agent or Company Service Provider, council members and records, with the official deadlines."
+description: "Moving a DIFC or ADGM family foundation to a new administrator: changing the registered agent or service provider, council members, records and the deadlines."
 topic: "DIFC and ADGM"
 lesson: "Changing who administers a foundation is done by a council resolution under its charter and by-laws, then reported to the Registrar: within 14 days in ADGM, within 30 days in DIFC."
 takeaways:

@@ -1,7 +1,7 @@
 ---
 title: "UAE corporate tax registration: who must register, and by when"
 seo_title: "UAE corporate tax registration: who and by when"
-description: Every UAE company must register for corporate tax, even with no profit. The deadlines, the AED 10,000 penalty, the 9% rate and small business relief, in plain terms.
+description: "Every UAE company must register for corporate tax, even with no profit: the deadlines, the AED 10,000 penalty, the 9% rate and small business relief."
 topic: "Corporate tax"
 lesson: A new UAE company must apply for corporate tax registration within three months of incorporation, or face an AED 10,000 penalty, even if it never makes a profit.
 takeaways:

@@ -1,6 +1,6 @@
 ---
 title: "Do you need a local partner for a Dubai mainland company?"
-description: "Since 2021, foreigners can fully own a UAE mainland company with no Emirati partner. See what changed, which activities still have limits and how to check yours."
+description: "Since 2021, foreigners can fully own a UAE mainland company with no Emirati partner. What changed, which activities still have limits and how to check yours."
 topic: "Business setup"
 lesson: "Since early 2021, foreign investors can fully own a UAE mainland company with no Emirati partner, but activities of strategic impact can still carry ownership limits."
 takeaways:

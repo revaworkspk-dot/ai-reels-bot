@@ -1,7 +1,7 @@
 ---
 title: "Setting up a foundation in DIFC or ADGM: who does it and the steps"
 seo_title: "Foundation setup in DIFC or ADGM: steps and who helps"
-description: "How a foundation is set up in DIFC or ADGM: who must be involved, the officials you need, the documents, the steps and the government fees, from the official handbooks and regulations."
+description: "How a DIFC or ADGM foundation is set up: who must be involved, the officials, the documents, the steps and the government fees, from the official rules."
 topic: "DIFC and ADGM"
 lesson: "An ADGM foundation must have a licensed Company Service Provider from registration, while a DIFC foundation may use a qualified Registered Agent but does not have to."
 takeaways:

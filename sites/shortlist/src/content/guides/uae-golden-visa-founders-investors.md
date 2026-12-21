@@ -1,7 +1,7 @@
 ---
 title: "The UAE golden visa for founders and investors: routes and documents"
 seo_title: "UAE golden visa for founders and investors"
-description: The golden visa gives 5 or 10 years of residence with no sponsor. The investor and entrepreneur routes, the AED 2 million threshold, family sponsorship and how to apply.
+description: "The golden visa gives 5 or 10 years of residence with no sponsor: the investor and entrepreneur routes, the AED 2 million threshold, family and how to apply."
 topic: "Residence visas"
 lesson: The UAE golden visa is a 5 or 10-year renewable residence visa with no sponsor; investors usually qualify through AED 2 million of capital or property, entrepreneurs through an approved project.
 takeaways:

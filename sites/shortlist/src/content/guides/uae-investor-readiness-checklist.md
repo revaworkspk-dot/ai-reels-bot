@@ -1,7 +1,7 @@
 ---
 title: "Investor readiness in the UAE: what investors check before they fund you"
 seo_title: "Investor readiness in the UAE: what investors check"
-description: "What investors and buyers check in a UAE company before they fund or list it: the cap table and share register, the holding structure, audited accounts, filings, tax and beneficial ownership."
+description: "What investors and buyers check in a UAE company before funding it: cap table, share register, holding structure, audited accounts, filings, tax and ownership."
 topic: "Structuring"
 lesson: "Investors fund a company whose records prove the story: a clean share register, a sensible holding company, accounts that meet the audit rules and filings with no gaps."
 takeaways:
