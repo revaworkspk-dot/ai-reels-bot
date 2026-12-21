@@ -107,6 +107,21 @@ export const hearer = (env) => (env.AI ? async (bytes) => String((await env.AI.r
 
 // ---------- the people, their 24-hour windows, and every message sent ----------
 export const userForPhone = (sql, phone) => sql.all("SELECT * FROM users WHERE phone = ? AND active = 1 AND agent_key IS NULL AND role <> 'agent'", phone)[0] || null;
+/** Decision 265: Desk people may also be matched from the Worker secret WHATSAPP_STAFF ("email=+971..., email2=+92...", never in the repo).
+ *  A match fills that person's empty Desk number, so replies, reminders and alerts reach them too. Returns digits -> email. */
+export function staffMap(raw) {
+  const out = {};
+  for (const part of String(raw || "").split(/[,;\n]+/)) { const m = /^\s*([^=:\s]+@[^=:\s]+)\s*[=:]\s*(\+?[\d\s()-]{8,20})\s*$/.exec(part); if (m) out[m[2].replace(/\D/g, "").replace(/^00/, "")] = m[1].toLowerCase(); }
+  return out;
+}
+function staffFor(sql, phone, staff) {
+  const u = userForPhone(sql, phone);
+  if (u || !staff?.[phone]) return u;
+  const v = sql.all("SELECT * FROM users WHERE lower(email) = ? AND active = 1 AND agent_key IS NULL AND role <> 'agent'", staff[phone])[0];
+  if (!v) return null;
+  if (!v.phone && !sql.all("SELECT 1 FROM users WHERE phone = ?", phone).length) { sql.run("UPDATE users SET phone = ? WHERE id = ?", phone, v.id); v.phone = phone; }
+  return { ...v, phone }; // a different number on the record stays there; replies go to the number that wrote (runWhatsApp)
+}
 const thread = (sql, user) => sql.all("SELECT * FROM wa_threads WHERE user_id = ?", user.id)[0] || null;
 export const windowOpen = (sql, user, at = Date.now()) => { const t = thread(sql, user); return !!t?.last_in_at && Date.parse(t.last_in_at) > at - WINDOW_MS; };
 function saveThread(sql, user, set) {
@@ -131,12 +146,12 @@ export async function notify({ tx, wa, user, text, template, values, button, kin
 
 // ---------- in: store each message at once (Meta wants a quick 200), work on it a few seconds later ----------
 /** Keeps the messages of one webhook call; updates delivery states. Strangers are logged by number only, nothing they sent is kept. */
-export function takeHook(sql, body, seen = []) { // seen: ids of messages from staff and leads, to show blue ticks and "typing…" at once
+export function takeHook(sql, body, seen = [], staff = null) { // seen: ids of messages from staff and leads, to show blue ticks and "typing…" at once
   const { messages, statuses } = readHook(body), t = now();
   let fresh = 0;
   for (const m of messages) {
     if (sql.all("SELECT 1 FROM wa_in WHERE msg_id = ?", m.id).length || sql.all("SELECT 1 FROM wa_lead_msgs WHERE wamid = ? AND dir = 'in'", m.id).length) continue; // Meta repeats calls it thinks were missed
-    const u = userForPhone(sql, m.from);
+    const u = staffFor(sql, m.from, staff);
     if (!u && takeLeadMsg(sql, m)) { fresh++; seen.push(m.id); continue; } // not staff: a lead (src/leads.js), unless the owners switched leads off
     const status = u ? "queued" : "unknown-sender"; // read-only people are answered (nothing done) when their turn comes
     sql.run("INSERT INTO wa_in (msg_id, from_phone, user_id, kind, text, reply, media, status, note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)", m.id, m.from, u?.id ?? null, m.type,
@@ -173,7 +188,8 @@ export async function runWhatsApp({ tx, ai, wa, hear = null, opts = {}, base = "
       if (!who) return null;
       const rows = sql.all("SELECT * FROM wa_in WHERE user_id = ? AND status = 'queued' ORDER BY id LIMIT 20", who.user_id);
       sql.run(`UPDATE wa_in SET status = 'working' WHERE id IN (${rows.map(() => "?").join(",")})`, ...rows.map((r) => r.id));
-      return { user: sql.all("SELECT * FROM users WHERE id = ?", who.user_id)[0], rows: rows.map((r) => ({ ...r, reply: parse(r.reply, null), media: parse(r.media, null) })) };
+      const u0 = sql.all("SELECT * FROM users WHERE id = ?", who.user_id)[0];
+      return { user: { ...u0, phone: rows.at(-1).from_phone || u0.phone }, rows: rows.map((r) => ({ ...r, reply: parse(r.reply, null), media: parse(r.media, null) })) };
     });
     if (!batch) break;
     const { user, rows } = batch, ids = rows.map((r) => r.id), finish = (status, extra = {}) => tx((sql) => sql.run(`UPDATE wa_in SET status = ?, note = COALESCE(?, note), reply = ?, steps = ?, done_at = ? WHERE id IN (${ids.map(() => "?").join(",")})`,

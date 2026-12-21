@@ -13,7 +13,7 @@ import { replyMime, newMime, MAX_MAIL } from "./mail.js";
 import { dueReminders, sentReminder, reminderText, reminderFiles } from "./modules/reminders.js";
 import { EmailMessage } from "cloudflare:email";
 import { claude } from "./ai.js";
-import { metaClient, hearer, signatureOk, challenge, takeHook, nextDue, runWhatsApp, sendQuestions, sendReminderWa } from "./whatsapp.js";
+import { metaClient, hearer, signatureOk, challenge, takeHook, staffMap, nextDue, runWhatsApp, sendQuestions, sendReminderWa } from "./whatsapp.js";
 import { runLeads, sendStaffReplies, chaseHandoffs } from "./leads.js";
 import { verifyGithubToken } from "./oidc.js";
 import { VIDEO, MAX_VIDEO } from "./modules/marketing-library.js";
@@ -27,6 +27,9 @@ function testPerson(request, env) {
   return testCookie(key, m[1]) === m[2] ? m[1] : null;
 }
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+/** Counts a webhook call and keeps its time (settings key -> { n, last }); read by the wa-status hook. */
+const markHook = (sql, key) => { const v = (() => { try { return JSON.parse(sql.all("SELECT value FROM settings WHERE entity = '*' AND key = ?", key)[0]?.value || "{}"); } catch { return {}; } })(), t = new Date().toISOString();
+  sql.run("INSERT INTO settings (entity, key, value, updated_at) VALUES ('*', ?, ?, ?) ON CONFLICT (entity, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", key, JSON.stringify({ n: (+v.n || 0) + 1, last: t }), t); };
 const storeOf = (env) => env.ERP.get(env.ERP.idFromName(testKey(env) ? "test" : "live"));
 const MAX_UPLOAD = 15 * 1024 * 1024;
 
@@ -84,12 +87,14 @@ export class ErpStore extends DurableObject {
     try { await chaseHandoffs({ tx: this.tx, wa, base: this.env.DESK_URL || "https://desk.shortlist.ae" }); } catch (e) { console.error(e); } } // leads still waiting for a person
   /** A WhatsApp webhook call, already checked against Meta's signature: keep it, then work on it a few seconds later (photos in a burst go together). */
   async whatsappIn(body) {
-    const seen = []; this.tx((sql) => takeHook(sql, body, seen));
+    const seen = []; this.tx((sql) => { takeHook(sql, body, seen, staffMap(this.env.WHATSAPP_STAFF)); markHook(sql, "whatsapp.hook_ok"); });
     const wa = metaClient(this.env); // blue ticks and "typing…" straight away, while the Desk works
     if (wa) await Promise.all(seen.map((id) => wa.read(id).catch(() => {})));
     const due = this.tx((sql) => nextDue(sql)), cur = await this.ctx.storage.getAlarm();
     if (due && (!cur || cur > due)) await this.ctx.storage.setAlarm(due);
   }
+  /** A webhook call whose signature did not match (decision 265: counted, so the WhatsApp check can tell a wrong app secret). */
+  whatsappRejected() { this.tx((sql) => markHook(sql, "whatsapp.hook_rejected")); }
   async alarm() {
     const w = { tx: this.tx, ai: claude(this.env), wa: metaClient(this.env), hear: hearer(this.env), opts: this.opts(), base: this.env.DESK_URL || "https://desk.shortlist.ae" };
     try { await runWhatsApp(w); } catch (e) { console.error(e); }
@@ -243,7 +248,8 @@ export default {
         if (request.method !== "POST") return new Response("Not supported", { status: 405 });
         if (+request.headers.get("content-length") > 1024 * 1024) return new Response("Too large", { status: 413 });
         const raw = new Uint8Array(await request.arrayBuffer());
-        if (raw.length > 1024 * 1024 || !signatureOk(raw, request.headers.get("x-hub-signature-256"), env.WHATSAPP_APP_SECRET)) return new Response("Forbidden", { status: 401 });
+        if (raw.length > 1024 * 1024) return new Response("Too large", { status: 413 });
+        if (!signatureOk(raw, request.headers.get("x-hub-signature-256"), env.WHATSAPP_APP_SECRET)) { if (request.headers.get("x-hub-signature-256")) ctx.waitUntil(store().whatsappRejected()); return new Response("Forbidden", { status: 401 }); }
         let body; try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { return new Response("Bad request", { status: 400 }); }
         await store().whatsappIn(body);
         return new Response("ok");
@@ -260,7 +266,7 @@ export default {
         if (!obj) return json({ error: "The video file is missing" }, 404);
         return new Response(obj.body, { headers: { "content-type": obj.httpMetadata?.contentType || "video/mp4", "cache-control": "no-store" } });
       }
-      if (path === "/hooks/reels" || path === "/hooks/ads" || path === "/hooks/library" || path === "/hooks/posts") { // our GitHub bots: the reels bot's cards (pipeline/desk.py), the Meta ads sync
+      if (path === "/hooks/reels" || path === "/hooks/ads" || path === "/hooks/library" || path === "/hooks/posts" || path === "/hooks/wa-status") { // wa-status: decision 265, counts only // our GitHub bots: the reels bot's cards (pipeline/desk.py), the Meta ads sync
         // (pipeline/meta_ads.py), the photo library sync (pipeline/library_sync.py) and Studio's posts (pipeline/social_post.py).
         // Open in Access (erp-deploy.yml); every call carries GitHub's signed identity token.
         if (request.method !== "POST") return new Response("Not supported", { status: 405 });

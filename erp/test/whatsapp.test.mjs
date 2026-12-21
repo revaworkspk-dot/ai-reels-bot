@@ -240,9 +240,10 @@ test("talking to Meta: the right address and body, errors without the key", asyn
 import { runLeads, sendStaffReplies, chaseHandoffs, HUMAN_ID } from "../src/leads.js";
 const LEAD = "447700900001"; // a sample number
 const leadHook = (...msgs) => { const h = hook(...msgs); h.entry[0].changes[0].value.contacts = [{ wa_id: LEAD, profile: { name: "Sample Founder" } }]; return h; };
-function leadSetup() {
+function leadSetup(greet = false) {
   const s = setup();
   s.call(s.owner, "PUT", "settings", { entity: "*", key: "whatsapp.support", value: [s.owner.id, s.sam.id] });
+  if (!greet) s.call(s.owner, "PUT", "settings", { entity: "*", key: "whatsapp.greeting", value: "off" }); // these tests look at the AI's own answers; the greeting has its own tests
   s.runL = (ai, extra = {}) => runLeads({ tx: s.tx, ai, wa: s.wa, opts: s.opts, base: "https://desk.example.com", at: Date.now() + 60000, ...extra });
   return s;
 }
@@ -257,7 +258,7 @@ test("a lead from the website: the AI answers at once, with a 'Talk to a person'
     [{ type: "text", text: "What will the business do, and how many visas do you need?" }]], seen));
   // the AI got only the lead's words and its own two tools: never the Desk's tools
   assert.deepEqual(seen[0].tools.map((t) => t.name), ["save_lead", "offer_choices", "mark_qualified", "hand_to_human"]);
-  assert.match(seen[0].system, /You are an AI/); assert.doesNotMatch(seen[0].messages.at(-1).content, /ref:/);
+  assert.match(seen[0].system, /already been told/); assert.equal(seen[0].model, "claude-opus-5-5"); assert.equal(seen[0].effort, "medium"); assert.doesNotMatch(seen[0].messages.at(-1).content, /ref:/);
   const m = wa.sent.at(-1);
   assert.equal(m.to, LEAD); assert.equal(m.type, "interactive");
   assert.equal(m.interactive.action.buttons[0].reply.id, HUMAN_ID); assert.equal(m.interactive.action.buttons[0].reply.title, "Talk to a person");
@@ -579,4 +580,78 @@ test("a lead gets answers to tap; a tap reaches the AI as the full answer; once 
   assert.match(wa.sent.filter((x) => x.to === LEAD).at(-1).text.body, /consultant will message you/);
   const alerts = wa.sent.filter((x) => [SAM, OWNER].includes(x.to));
   assert.equal(alerts.length, 2); assert.match(alerts[0].template.components[0].parameters[0].text, /qualified/);
+});
+
+// ---------- decision 265: greeting for anyone outside the Desk, the AI on Opus, staff from the secret ----------
+import { GREETING, NEW_CHAT_MS } from "../src/leads.js";
+import { staffMap } from "../src/whatsapp.js";
+import { handleHook } from "../src/core.js";
+
+test("an outsider's first message gets the greeting word for word, the advisors are alerted, then the AI (Opus, medium) answers safely; a Desk reply pauses it", async () => {
+  const s = leadSetup(true), { sql, wa, call, owner, tx } = s, seen = [];
+  const never = { model: "x", turn: async () => { throw new Error("the first reply is the greeting, not the AI"); } };
+  takeHook(sql, leadHook(text(LEAD, "Hi, how do I open a company in Dubai?")));
+  await s.runL(never);
+  const toLead = () => wa.sent.filter((m) => m.to === LEAD);
+  assert.equal(toLead().length, 1); assert.equal(toLead()[0].type, "text"); assert.equal(toLead()[0].text.body, GREETING);
+  assert.equal(GREETING, "I am Shortlist AI assistant. Your message has been sent to the advisors team and they will be with you shortly.");
+  const alerts = wa.sent.filter((m) => [SAM, OWNER].includes(m.to)); // the support list (owner and Sam), by the handoff template outside their window
+  assert.equal(alerts.length, 2); assert.match(alerts[0].template.components[0].parameters[0].text, /new chat - Hi, how do I open a company/);
+  let lead = call(owner, "GET", "wa-leads").leads[0];
+  assert.equal(lead.mode, "ai"); assert.ok(lead.deal_id); // in Sales as a lead, AI still on
+  assert.match(sql.all("SELECT text FROM activities WHERE deal_id = ? ORDER BY id DESC", lead.deal_id).map((a) => a.text).join("\n"), /new conversation, advisors alerted/);
+  // they write again: the AI answers, on Opus at medium effort, with only the lead's own tools and the never-reveal rules
+  takeHook(sql, leadHook(text(LEAD, "Free zone or mainland? I sell online to the UK.")));
+  await s.runL(talk([[{ type: "text", text: "With customers outside the UAE, a free zone company usually fits: full foreign ownership and a simple setup. How many visas do you need?" }]], seen));
+  assert.equal(seen[0].model, "claude-opus-5-5"); assert.equal(seen[0].effort, "medium");
+  assert.deepEqual(seen[0].tools.map((t) => t.name), ["save_lead", "offer_choices", "mark_qualified", "hand_to_human"]);
+  assert.match(seen[0].system, /never do: reveal anything about any client/); assert.match(seen[0].system, /promise an outcome/); assert.match(seen[0].system, /not published/);
+  assert.deepEqual(seen[0].messages.map((m) => m.role), ["user", "assistant", "user"]); assert.equal(seen[0].messages[1].content, GREETING); // the whole thread stays on the lead
+  assert.match(toLead().at(-1).text.body, /free zone company usually fits/); assert.equal(toLead().length, 2);
+  assert.equal(sql.all("SELECT model FROM ai_usage WHERE via = 'whatsapp-lead'")[0].model, "claude-opus-5-5");
+  // an advisor replies from the Desk: the AI pauses on this thread
+  call(owner, "POST", `wa-leads/${lead.id}/reply`, { text: "Hello, this is the owner. Happy to help with the free zone." });
+  await sendStaffReplies({ tx, wa });
+  lead = call(owner, "GET", "wa-leads").leads[0]; assert.equal(lead.mode, "human"); assert.equal(lead.owner_id, owner.id);
+  takeHook(sql, leadHook(text(LEAD, "Great, thanks!")));
+  await s.runL(never);
+  assert.equal(toLead().at(-1).text.body.startsWith("Hello, this is the owner"), true); // nothing from the AI after the person took over
+  const chat = call(owner, "GET", `wa-leads/${lead.id}`).messages;
+  assert.deepEqual(chat.map((m) => m.dir), ["in", "out", "in", "out", "out", "in"]);
+});
+
+test("a conversation after a day's silence is new again: greeting and alert; 'agent' on a first message goes to a person without the greeting", async () => {
+  const s = leadSetup(true), { sql, wa } = s;
+  takeHook(sql, leadHook(text(LEAD, "Hello")));
+  await s.runL(talk([]));
+  sql.run("UPDATE wa_lead_msgs SET at = ?", new Date(Date.now() - NEW_CHAT_MS - 6e4).toISOString()); // a day and a minute ago
+  takeHook(sql, leadHook(text(LEAD, "Hello again, about wills")));
+  await s.runL({ model: "x", turn: async () => { throw new Error("greeting first"); } });
+  assert.deepEqual(wa.sent.filter((m) => m.to === LEAD).map((m) => m.text?.body), [GREETING, GREETING]);
+  const P = "447700900002";
+  takeHook(sql, hook(text(P, "I want to talk to a real person")));
+  await s.runL(talk([]));
+  const l = sql.all("SELECT * FROM wa_leads WHERE phone = ?", P)[0];
+  assert.equal(l.mode, "human"); assert.ok(!wa.sent.some((m) => m.to === P && m.text?.body === GREETING));
+});
+
+test("the owner's own number still reaches the Desk assistant (no greeting); staff numbers can come from the WHATSAPP_STAFF secret", async () => {
+  const s = leadSetup(true), { sql, wa, call, owner, run } = s, seen = [];
+  call(owner, "PUT", "settings", { entity: "*", key: "whatsapp.confirm", value: "off" });
+  takeHook(sql, hook(text(OWNER, "How many open deals do we have?")));
+  await run(claude([], seen));
+  assert.equal(seen.length, 1); assert.match(JSON.stringify(seen[0]), /open deals/);
+  assert.equal(wa.sent.at(-1).to, OWNER); assert.notEqual(wa.sent.at(-1).text.body, GREETING);
+  assert.equal(sql.all("SELECT COUNT(*) AS n FROM wa_leads")[0].n, 0);
+  // Fahad has no number on his Desk record; the secret maps his email to his number (sample values)
+  const fahad = s.person("Fahad"), FAHAD = "971500000044";
+  assert.deepEqual(staffMap("fahad@example.org=+971 50 000 0044; bad entry, sara@example.org: 00971500000055"), { [FAHAD]: "fahad@example.org", "971500000055": "sara@example.org" });
+  takeHook(sql, hook(text(FAHAD, "List my tasks")), [], staffMap("Fahad@Example.com=+971500000044"));
+  assert.equal(sql.all("SELECT phone FROM users WHERE id = ?", fahad.id)[0].phone, FAHAD); // the empty number is filled
+  await run(claude([], seen));
+  assert.equal(wa.sent.at(-1).to, FAHAD); assert.equal(sql.all("SELECT COUNT(*) AS n FROM wa_leads")[0].n, 0);
+  // the WhatsApp check reads counts only - no numbers or names
+  const st = handleHook(sql, "wa-status", {}, s.opts).data;
+  assert.equal(st.keys.WHATSAPP_STAFF, false); assert.ok(st.staff_with_number >= 3); assert.equal(st.staff_in_7d.done, 2);
+  assert.doesNotMatch(JSON.stringify(st), /9715000000|Fahad|Sam|owner@/i);
 });

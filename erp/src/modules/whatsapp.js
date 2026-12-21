@@ -96,6 +96,29 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
         if (p._asked_by) { const who = kit.sql.all("SELECT role FROM users WHERE id = ? AND active = 1", +p._asked_by)[0]; if (!who || !["owner", "manager"].includes(who.role)) kit.fail(403, "Only an owner or manager can give a client WhatsApp access"); }
         return { resource: "individuals", id: setClientAccess(kit, p.individual_id, p).individual_id }; } },
   },
+  // Decision 265: what the WhatsApp check workflow may read (GitHub's signed identity, /hooks/wa-status). Counts, states and times
+  // only - never a number, a name or a message - because the workflow's log is public.
+  hooks: {
+    "wa-status": (kit) => {
+      const one = (q, ...a) => kit.sql.all(q, ...a)[0] || {}, since = new Date(Date.now() - 7 * 864e5).toISOString(), have = new Set(kit.envNames || []);
+      const group = (q, ...a) => Object.fromEntries(kit.sql.all(q, ...a).map((r) => [r.k ?? "-", r.n]));
+      return {
+        keys: Object.fromEntries([...WA_ENV, "WHATSAPP_STAFF", "ANTHROPIC_API_KEY"].map((k) => [k, have.has(k)])),
+        hooks: { ok: kit.setting("*", "whatsapp.hook_ok", null), rejected: kit.setting("*", "whatsapp.hook_rejected", null) },
+        settings: Object.fromEntries(["whatsapp.leads", "whatsapp.greeting", "whatsapp.lead_model", "whatsapp.lead_effort", "ai.model", "ai.effort", "whatsapp.questions"].map((k) => [k, kit.setting("*", k, null)])),
+        support_list: (kit.setting("*", "whatsapp.support", []) || []).length,
+        staff_with_number: one("SELECT COUNT(*) AS n FROM users WHERE active = 1 AND phone IS NOT NULL AND agent_key IS NULL AND role <> 'agent'").n,
+        staff_in_7d: group("SELECT status AS k, COUNT(*) AS n FROM wa_in WHERE created_at > ? GROUP BY status", since), staff_last: one("SELECT MAX(created_at) AS t FROM wa_in").t || null,
+        leads_by_mode: group("SELECT kind || ':' || mode AS k, COUNT(*) AS n FROM wa_leads GROUP BY kind, mode"),
+        lead_msgs_7d: group("SELECT dir || ':' || status AS k, COUNT(*) AS n FROM wa_lead_msgs WHERE at > ? GROUP BY dir, status", since),
+        lead_last_in: one("SELECT MAX(at) AS t FROM wa_lead_msgs WHERE dir = 'in'").t || null, lead_last_out: one("SELECT MAX(at) AS t FROM wa_lead_msgs WHERE dir = 'out' AND status = 'sent'").t || null,
+        handoffs_7d: group("SELECT COALESCE(handoff_reason, '-') AS k, COUNT(*) AS n FROM wa_leads WHERE handoff_at > ? GROUP BY handoff_reason", since),
+        ai_7d: group("SELECT via || ' ' || COALESCE(model, '-') AS k, COUNT(*) AS n FROM ai_usage WHERE via LIKE 'whatsapp%' AND at > ? GROUP BY via, model", since),
+        send_errors_7d: kit.sql.all("SELECT substr(error, 1, 120) AS error, COUNT(*) AS n FROM (SELECT error FROM wa_lead_msgs WHERE error IS NOT NULL AND at > ? UNION ALL SELECT error FROM wa_out WHERE error IS NOT NULL AND created_at > ?) GROUP BY 1 ORDER BY n DESC LIMIT 5", since, since)
+          .map((r) => ({ n: r.n, error: String(r.error).replace(/\+?\d[\d\s-]{7,}\d/g, "[number]") })),
+      };
+    },
+  },
   // 9 Dec: clients on WhatsApp (src/clientwa.js) - the approved number and level on the person; a chat is a lead or a client
   columns: { wa_lead_msgs: { claimed_at: "TEXT", tries: "INTEGER NOT NULL DEFAULT 0" }, // 21 Dec: a reply cut off by a restart is taken up again
     wa_leads: { kind: "TEXT NOT NULL DEFAULT 'lead'", choices: "TEXT" }, individuals: { wa_phone: "TEXT", wa_access: "TEXT NOT NULL DEFAULT 'off'", wa_consent_at: "TEXT", wa_approved_by: "INTEGER", wa_approved_at: "TEXT" } },

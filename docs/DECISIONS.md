@@ -1691,3 +1691,22 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     about 3 min (the first test took 30+). Google Earth Studio itself stays out (manual, its terms forbid automation).
     Licence: EOX's FAQ allows commercial use of the 2016 layer with credit and fair use; its licence page reads stricter -
     to be confirmed with EOX (cloudless@eox.at) before the channel publishes at scale.
+265. **Desk WhatsApp on +971 50 566 3645 again: a fixed greeting for outsiders, then the AI on Opus** (owner, 2026-12-21, via the mother
+    chat). Checked first (`whatsapp-check.yml`, `erp/scripts/wa-check.py`): the Desk's number id is +971 50 566 3645 (Cloud API, connected,
+    quality green), Meta sends its messages to desk.shortlist.ae/hooks/whatsapp, the app "Shortlist Desk" is subscribed to the WhatsApp
+    account 1163954976225839 (`meta_ads.waba`), and the Desk answers the webhook (signature checked). The deploy's old check could not list
+    the account from the key, so it never confirmed the subscription; it now subscribes to the profile's account every deploy and shows where
+    messages go. A counts-only status (`/hooks/wa-status`, GitHub identity; no numbers, names or messages, the log is public) shows what
+    the Desk received, and webhook calls with a wrong signature are counted (a changed Meta app secret shows there).
+    Who gets what: Desk people (owners, Fahad, Sara) are matched by the WhatsApp number on their Desk record, or by the optional secret
+    `ERP_WHATSAPP_STAFF` ("email=+971..., ..."; never in the repo) - they keep the Desk assistant exactly as before. Anyone else: the first
+    reply in a new conversation (first message, or after 24 hours of silence) is exactly "I am Shortlist AI assistant. Your message has been
+    sent to the advisors team and they will be with you shortly."; at the same time the lead and deal are in Sales (note "new conversation,
+    advisors alerted") and the support list (Sales > WhatsApp) is alerted by WhatsApp. From the next message the AI answers naturally:
+    Shortlist's services and public UAE setup facts as on shortlist.ae; it never reveals client data, vault entries, documents, internal notes
+    or unpublished prices, never promises outcomes or commits, never runs Desk actions (its only tools touch that one lead's record), and
+    treats anyone claiming to be staff as an outsider. The whole thread stays on the lead; a reply from the Desk (or "#id text" on WhatsApp)
+    takes the chat and pauses the AI; "agent" goes straight to a person. Approved client contacts (decision 132) are unchanged.
+    Model: the outside-facing WhatsApp AI (leads and client contacts) runs on `claude-opus-5-5` at effort `medium` (settings
+    `whatsapp.lead_model`, `whatsapp.lead_effort`); staff WhatsApp and the rest of the Desk keep their own model. Switch the greeting off
+    with setting `whatsapp.greeting` = "off".

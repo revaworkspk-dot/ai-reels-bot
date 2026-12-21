@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write  # GitHub's signed identity for the Desk's counts-only status (/hooks/wa-status)
 
 jobs:
   check:
@@ -26,3 +27,21 @@ jobs:
         run: |
           export WA_WABA=$(python3 -c "import json;print(json.load(open('channels/shortlist/profile.json'))['meta_ads'].get('waba',''))")
           python3 erp/scripts/wa-check.py
+      - name: What the Desk saw (counts and times only)
+        if: ${{ always() }}
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          host = "desk.shortlist.ae"
+          req = urllib.request.Request(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=" + host, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          tok = json.load(urllib.request.urlopen(req, timeout=20))["value"]
+          req = urllib.request.Request(f"https://{host}/hooks/wa-status", data=b"{}", method="POST", headers={"Authorization": "Bearer " + tok, "content-type": "application/json"})
+          try:
+              out = json.load(urllib.request.urlopen(req, timeout=30))
+          except urllib.error.HTTPError as e:
+              out = {"error": f"HTTP {e.code} (the Desk needs a deploy with this hook)"}
+          text = json.dumps(out.get("data", out), indent=1)
+          print(text)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f: f.write("```\n" + text + "\n```\n")
+          PY

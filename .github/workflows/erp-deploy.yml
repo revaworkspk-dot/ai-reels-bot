@@ -133,7 +133,7 @@ jobs:
           # Our GitHub bots report to the Desk: the reels bot's cards (Marketing > Studio), the read-only Meta ads sync and the photo library sync
           # (Marketing > Ads, Library). They cannot sign in either; the Desk checks GitHub's signed identity token on every call
           # (issued to this repository, for this host).
-          for hook_path, hook_name in (("/hooks/reels", "Desk - reels bot"), ("/hooks/ads", "Desk - Meta ads sync"), ("/hooks/library", "Desk - photo library sync"), ("/hooks/library-video", "Desk - library video download"), ("/hooks/posts", "Desk - Studio posts")):
+          for hook_path, hook_name in (("/hooks/reels", "Desk - reels bot"), ("/hooks/ads", "Desk - Meta ads sync"), ("/hooks/library", "Desk - photo library sync"), ("/hooks/library-video", "Desk - library video download"), ("/hooks/posts", "Desk - Studio posts"), ("/hooks/wa-status", "Desk - WhatsApp check (counts only)")):
               try:
                   rh = HOST + hook_path
                   old_rh = next((a for a in cf("GET", base + "/apps") or [] if a.get("domain") == rh), None)
@@ -167,6 +167,7 @@ jobs:
           WA_TOKEN: ${{ secrets.ERP_WHATSAPP_TOKEN }}
           WA_PHONE_ID: ${{ secrets.ERP_WHATSAPP_PHONE_ID }}
           WA_VERIFY: ${{ secrets.ERP_WHATSAPP_VERIFY_TOKEN }}
+          WA_STAFF: ${{ secrets.ERP_WHATSAPP_STAFF }}
         run: |
           set -o pipefail
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN_SHORTLIST is not set"; exit 1; }
@@ -213,6 +214,8 @@ jobs:
           if [ -n "$WA_TOKEN" ] && [ -n "$WA_PHONE_ID" ] && [ -n "$WA_APP_SECRET" ] && [ -n "$WA_VERIFY" ]; then
             put WHATSAPP_TOKEN "$WA_TOKEN"; put WHATSAPP_PHONE_ID "$WA_PHONE_ID"; put WHATSAPP_APP_SECRET "$WA_APP_SECRET"; put WHATSAPP_VERIFY_TOKEN "$WA_VERIFY"
             echo "WhatsApp: keys connected. Webhook address: https://$DESK_HOST/hooks/whatsapp" >> "$GITHUB_STEP_SUMMARY"
+            # Decision 265 (optional): Desk people's WhatsApp numbers as "email=+971..., ..." when they are not on their Desk records.
+            if [ -n "$WA_STAFF" ]; then put WHATSAPP_STAFF "$WA_STAFF"; echo "WhatsApp: staff numbers from ERP_WHATSAPP_STAFF connected." >> "$GITHUB_STEP_SUMMARY"; fi
           elif [ -n "$WA_TOKEN$WA_PHONE_ID$WA_APP_SECRET$WA_VERIFY" ]; then
             echo "::warning::WhatsApp needs all four secrets (ERP_WHATSAPP_TOKEN, ERP_WHATSAPP_PHONE_ID, ERP_WHATSAPP_APP_SECRET, ERP_WHATSAPP_VERIFY_TOKEN): not connected."
           fi
@@ -232,46 +235,7 @@ jobs:
           WA_PHONE_ID: ${{ secrets.ERP_WHATSAPP_PHONE_ID }}
           WA_VERSION: v23.0
         run: |
-          # Shows the number's state (name, verified, status) and subscribes the app to every WhatsApp account the key reaches:
-          # a number added in WhatsApp Manager is often on an account the app is not subscribed to, and then no message reaches the Desk.
-          # Prints no key and only the last 4 digits of the number.
-          [ -n "$WA_TOKEN" ] && [ -n "$WA_PHONE_ID" ] || { echo "WhatsApp not set up: nothing to check."; exit 0; }
-          python3 - <<'PY'
-          import json, os, urllib.request, urllib.error
-          T, PID, V = os.environ["WA_TOKEN"], os.environ["WA_PHONE_ID"], os.environ["WA_VERSION"]
-          def g(path, method="GET"):
-              req = urllib.request.Request(f"https://graph.facebook.com/{V}/{path}", method=method, headers={"Authorization": f"Bearer {T}"})
-              try:
-                  with urllib.request.urlopen(req, timeout=30) as r: return json.load(r)
-              except urllib.error.HTTPError as e:
-                  try: return {"error": json.load(e).get("error", {})}
-                  except Exception: return {"error": {"message": f"HTTP {e.code}"}}
-          out = []
-          n = g(f"{PID}?fields=display_phone_number,verified_name,code_verification_status,name_status,status,quality_rating,platform_type")
-          if "error" in n:
-              out.append(f"Number: Meta refused ({n['error'].get('message','')[:160]}). Is the system user 'Desk' given this WhatsApp account?")
-          else:
-              num = "".join(c for c in n.get("display_phone_number", "") if c.isdigit())
-              out.append(f"Number ...{num[-4:]}: name '{n.get('verified_name','')}' ({n.get('name_status','?')}), code {n.get('code_verification_status','?')}, "
-                         f"status {n.get('status','?')}, platform {n.get('platform_type','?')}, quality {n.get('quality_rating','?')}")
-          d = g(f"debug_token?input_token={T}")
-          wabas = set()
-          for s in (d.get("data") or {}).get("granular_scopes", []):
-              if s.get("scope") in ("whatsapp_business_messaging", "whatsapp_business_management"):
-                  wabas.update(s.get("target_ids") or [])
-          if not wabas:  # second way: the businesses the key belongs to, and their WhatsApp accounts
-              for b in g("me/businesses?fields=id").get("data", []):
-                  for edge in ("owned_whatsapp_business_accounts", "client_whatsapp_business_accounts"):
-                      wabas.update(x["id"] for x in g(f"{b['id']}/{edge}?fields=id").get("data", []))
-          if not wabas:
-              err = (d.get("error") or {}).get("message", "")[:120]
-              out.append(f"No WhatsApp account found on the key{' (' + err + ')' if err else ''}: give the system user 'Desk' the account, then re-deploy.")
-          for i, w in enumerate(sorted(wabas), 1):
-              phones = g(f"{w}/phone_numbers?fields=id")
-              has = any(p.get("id") == PID for p in phones.get("data", []))
-              r = g(f"{w}/subscribed_apps", "POST")
-              ok = r.get("success") is True
-              out.append(f"WhatsApp account {i}{' (has the Desk number)' if has else ''}: app subscribed {'yes' if ok else 'NO - ' + r.get('error',{}).get('message','')[:120]}")
-          print("\n".join(out))
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f: f.write("\n".join(out) + "\n")
-          PY
+          # The number's state, where Meta sends its messages, and the Desk app subscribed to its WhatsApp account (decision 265:
+          # the account id comes from channels/shortlist/profile.json meta_ads.waba). Prints no key, numbers as last 4 digits only.
+          export WA_WABA=$(python3 -c "import json;print(json.load(open('channels/shortlist/profile.json'))['meta_ads'].get('waba',''))")
+          python3 erp/scripts/wa-check.py

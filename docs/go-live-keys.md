@@ -108,4 +108,7 @@ Clients are not messaged (that is a later step, only with your go). Screen names
 15. **Leads**: Desk → Sales → WhatsApp → **Support list** (who is alerted when a lead asks for a person; each needs a WhatsApp number in
     Admin > Team) and **What the AI says** (your services, office hours, prices only if the AI may quote them).
     Any number that is not a Desk person is treated as a lead and answered by the AI. Test as a lead from a phone that is NOT in Admin > Team.
+15b. Optional (decision 265): instead of step 14, save the secret `ERP_WHATSAPP_STAFF` = `email=+971..., email2=+92...` (each Desk
+   person's sign-in email and WhatsApp number), then re-deploy. A number from it fills that person's empty Desk number. Never put numbers in the repo.
+   Check what Meta and the Desk see any time: Actions → **Desk WhatsApp check** → Run (https://github.com/revaworkspk-dot/ai-reels-bot/actions/workflows/whatsapp-check.yml).
 16. Test: send "hello" from your own number. Automation → Requests → "WhatsApp to the Desk" shows it; any error from Meta shows under "Sent by WhatsApp".
