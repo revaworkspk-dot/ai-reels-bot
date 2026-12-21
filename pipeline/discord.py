@@ -158,7 +158,11 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
             + (f"📍 **Location tag:** {s['location']['city']}, {s['location'].get('region') or s['location']['country']}\n"
                if s.get("location") else "📍 No location tag\n")
             + f"**Shots:** {shots}\n**Words:** {words} (~{round(words / 2)}s) · **Critic:** {critic.get('verdict')}"
-            f"\n\n**Sources**\n{srcs}" + (f"\n\n⚠️ {'; '.join(problems)}" if problems else ""))
+            f"\n\n**Sources**\n{srcs}")
+    warn = f"\n\n⚠️ {'; '.join(problems)}"[:1000] if problems else ""
+    if len(desc) + len(warn) > 4000:  # a long card is cut in the middle, never the warning line at the end (audit 21 Dec)
+        desc = desc[:4000 - len(warn) - 2] + " …"
+    desc += warn
     rid = run_id()
     desk.note("script", **desk_script(s, critic, problems, style=style, take=take, words=words))
     post(embeds=[{"title": f"📝 {('#T-' + str(s['topic_id']) + ' ') if s.get('topic_id') else ''}{s['title']}", "description": desc[:4000], "color": GREEN, "url": run_url()}],
@@ -168,7 +172,9 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
                   _btn("✍️ Edit words", f"edit|{rid}", 1),
                   _btn("🔄 Different topic", "rescout|0", 4)]
          # the owner picks another hook option: applied word for word in code (make-reel edits {"hook": i}, decision 239)
-         + [_btn(f"🪝 Use hook {i + 1}", f"hookp|{rid}|{i}") for i in range(1, len(s.get("hook_options") or []))][:4])
+         # every option but the one spoken now, so the first one can be picked again after another (audit 21 Dec)
+         + [_btn(f"🪝 Use hook {i + 1}", f"hookp|{rid}|{i}") for i, o in enumerate(s.get("hook_options") or [])
+            if o.strip() != (s.get("hook") or "").strip()][:4])
 
 
 def format_lines(s: dict) -> str:

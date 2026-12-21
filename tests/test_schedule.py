@@ -31,8 +31,11 @@ def test_parse_when_limits():
 
 def test_due_takes_the_next_five_minutes_and_respects_claims():
     q = [{"run": "1", "at": T0}, {"run": "2", "at": T0 + 240}, {"run": "3", "at": T0 + 600}, {"run": "4", "slot": "uae_lunch"},
-         {"run": "5", "at": T0 - 60, "fired": T0 - 300}, {"run": "6", "at": T0 - 3600, "fired": T0 - 2000}]
-    assert [i["run"] for i in S.due(q, now=T0)] == ["1", "2", "6"]  # 5 claimed 5 min ago; 6's claim ran out (job died)
+         {"run": "5", "at": T0 - 60, "fired": T0 - 300}, {"run": "6", "at": T0 - 4 * 3600, "fired": T0 - S.CLAIM - 60},
+         {"run": "7", "at": T0 - 3600, "fired": T0 - 2000}]
+    # 5 claimed 5 min ago; 7 claimed 33 min ago (a queued "Publish reel" job may still be waiting); 6's claim ran out (job died)
+    assert [i["run"] for i in S.due(q, now=T0)] == ["1", "2", "6"]
+    assert S.CLAIM > 45 * 60 + 30 * 60  # longer than the timer's limit plus a publish job's limit
 
 
 def test_reminder_only_for_reels_booked_well_ahead():

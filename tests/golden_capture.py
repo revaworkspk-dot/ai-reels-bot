@@ -110,6 +110,9 @@ def fake_run(cmd, **kw):
 subprocess.run = fake_run
 _GEN, _WORK = ROOT / "render" / "public" / "gen", ROOT / "work"
 _GEN_EXISTED, work_existed = _GEN.exists(), _WORK.exists()
+# A job's own work/topics.json is preferred over R2 (topics.py): a leftover one from another test must not leak in.
+_TOPICS_LEFT = (_WORK / "topics.json").read_bytes() if (_WORK / "topics.json").exists() else None
+(_WORK / "topics.json").unlink(missing_ok=True)
 
 from pipeline import claude_cli, discord, script_engine as se, sound, trends  # noqa: E402
 from pipeline import topics as T  # noqa: E402
@@ -251,6 +254,8 @@ finally:
     shutil.rmtree(mr.GEN, ignore_errors=True)
     if not work_existed:
         shutil.rmtree(mr.WORK, ignore_errors=True)
+    elif _TOPICS_LEFT is not None:
+        (_WORK / "topics.json").write_bytes(_TOPICS_LEFT)
     shutil.rmtree(ROOT / "publish-out", ignore_errors=True)
 
 json.dump(OUT, _REAL_STDOUT, indent=1, ensure_ascii=False, sort_keys=True, default=str)

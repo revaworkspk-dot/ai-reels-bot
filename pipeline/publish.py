@@ -293,12 +293,31 @@ def publish_now(run: str) -> list[dict]:
     return results
 
 
+class QueueError(RuntimeError):
+    pass
+
+
 def load_queue() -> list[dict]:
-    try:
-        q = requests.get(QUEUE_URL, timeout=15).json()
-        return q if isinstance(q, list) else []
-    except Exception:  # noqa: BLE001
-        return []
+    """The publishing queue. Empty only when there is none yet (404); any other failed read stops the job, so a
+    hiccup never saves an empty queue over every booking (audit 21 Dec)."""
+    err = ""
+    for k in range(3):
+        try:
+            r = requests.get(QUEUE_URL, timeout=15, params={"t": int(time.time())})
+            if r.status_code == 404:
+                return []
+            if r.status_code == 200:
+                q = r.json()
+                if isinstance(q, list):
+                    return q
+                err = "not a list"
+            else:
+                err = f"HTTP {r.status_code}"
+        except Exception as e:  # noqa: BLE001
+            err = str(e)[:200]
+        if k < 2:
+            time.sleep(2 * (k + 1))
+    raise QueueError(f"publishing queue unreadable ({err}) - nothing changed")
 
 
 def save_queue(q: list[dict]) -> None:
@@ -326,6 +345,20 @@ def when_label(item: dict) -> str:
 
 def manage_buttons(run: str) -> list[dict]:
     return [discord._btn("↔️ Move", f"sched|{run}", 1), discord._btn("❌ Cancel", f"unsched|{run}", 4)]
+
+
+def unqueue_published(run: str, results: list[dict]) -> None:
+    """🚀 Publish now on a reel that is also booked: it is out, so the booking goes (it would post again at its slot).
+    A reel that failed everywhere keeps its booking."""
+    if not any(r.get("url") for r in results) and any(r.get("error") for r in results):
+        return
+    try:
+        if not any(i.get("run") == run for i in load_queue()):
+            return
+        update_queue(lambda q: [i for i in q if i.get("run") != run])
+        print(f"reel {run} taken off the publishing queue (published now)")
+    except QueueError as e:
+        print(f"::warning::{e} - reel {run} may still be booked; cancel it with /scheduled")
 
 
 def publish_items(items: list[dict]) -> int:
@@ -433,7 +466,9 @@ def main() -> int:
         print(f"{len(due)} queued reel(s) for {a.due}, {failed} with a failed platform")
         return 1 if failed else 0  # the job shows red (❌) in GitHub too, not a false green
     if a.when == "now":
-        return 1 if any(r.get("error") for r in publish_now(a.run)) else 0
+        res = publish_now(a.run)
+        unqueue_published(a.run, res)
+        return 1 if any(r.get("error") for r in res) else 0
     return book(a.run, a.when)
 
 

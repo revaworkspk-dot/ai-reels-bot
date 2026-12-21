@@ -13,6 +13,12 @@ on:
       channel: {description: 'Channel profile', required: false, default: 'ai'}
       due: {description: 'Scheduler: publish everything queued for this slot (at = exact-time reels due now)', required: false, default: ''}
 
+# One job at a time per reel (or per slot batch) and channel: a double tap, Discord + Desk, or the timer + a tap never
+# post the same reel twice - the second job waits, then finds the platforms in published.json and skips them.
+concurrency:
+  group: publish-${{ inputs.channel || 'ai' }}-${{ inputs.due != '' && format('due-{0}', inputs.due) || format('run-{0}', inputs.run_id) }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
   actions: write   # starts article.yml (reels become articles, decision 218)
@@ -42,6 +48,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r pipeline/requirements.txt
       - name: Publish / schedule
+        id: pub
         env:
           RUN: ${{ inputs.run_id }}
           WHEN: ${{ inputs.when }}
@@ -65,19 +72,25 @@ jobs:
             python pipeline/publish.py --run "$RUN" --when "$WHEN"
           fi
       - name: Draft the website article (channels with "article" switched on; once per reel)
-        if: success() && inputs.run_id != '' && inputs.due == '' && inputs.when != 'cancel'
+        # also when one platform failed but another posted (partly published): the reel is out, so is its article
+        if: always() && steps.pub.outcome != 'skipped' && steps.pub.outcome != 'cancelled' && inputs.run_id != '' && inputs.due == '' && inputs.when != 'cancel'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run_id }}
+          PUB: ${{ steps.pub.outcome }}
         run: |
+          if [ "$PUB" != "success" ]; then
+            python3 -c "import json,sys;d=json.load(open('publish-out/published.json'));sys.exit(0 if any(r.get('url') for r in d.get('results',[])) else 1)" 2>/dev/null \
+              || { echo "nothing was posted: no article"; exit 0; }
+          fi
           mode=$(python3 -c "import json;a=json.load(open('channels/$CHANNEL/profile.json')).get('article') or {};print(('auto' if a.get('auto_publish') else 'draft') if a.get('enabled') else '')")
           [ -n "$mode" ] || exit 0
           [ "$(python3 -c "import json,os;print('true' if json.load(open('channels/'+os.environ.get('CHANNEL','shortlist')+'/profile.json')).get('site_halted') else 'false')")" = "true" ] && { echo "website halted (site_halted): no article"; exit 0; }
           if curl -fsI "https://media.reva-works.com/$R2_REELS/$RUN/article/article.json" >/dev/null 2>&1; then echo "article already drafted"; exit 0; fi
           gh workflow run article.yml -R "$GITHUB_REPOSITORY" --ref main -f channel="$CHANNEL" -f run_id="$RUN" -f mode="$mode"
       - name: LinkedIn pack (channels with "linkedin_pack" switched on; once per reel, decision 262)
-        if: success() && hashFiles('publish-out/linkedin_runs.txt') != ''
+        if: always() && steps.pub.outcome != 'skipped' && steps.pub.outcome != 'cancelled' && hashFiles('publish-out/linkedin_runs.txt') != ''  # written per reel that went out (partly published too)
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -101,8 +114,8 @@ jobs:
         env:
           R2_NO_STAMP: '1'
         run: scripts/publish-to-r2.sh "$R2_REELS/${{ inputs.run_id }}" publish-out/published.json
-      - name: Save topic log
+      - name: Save topic log (merged with what other jobs saved meanwhile; never after a failed read)
         if: always() && hashFiles('work/topics.json') != ''
         env:
           R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh "$R2_STATE" work/topics.json > /dev/null
+        run: python pipeline/topics.py upload

@@ -1106,6 +1106,7 @@
   "https://media.reva-works.com/reels/555/script.json",
   "HEAD https://media.reva-works.com/reels/555/cover.png",
   "https://media.reva-works.com/reels/555/published.json",
+  "https://media.reva-works.com/state/publish_queue.json",
   "https://media.reva-works.com/state/breaking_seen.json",
   "https://media.reva-works.com/state/topics.json",
   "https://media.reva-works.com/reels/444/voice.mp3",
@@ -1113,9 +1114,7 @@
   "https://media.reva-works.com/reels/444/words.json",
   "https://media.reva-works.com/library/manifest.json",
   "https://media.reva-works.com/library/manifest.json",
-  "https://media.reva-works.com/state/topics.json",
-  "https://media.reva-works.com/library/manifest.json",
-  "https://media.reva-works.com/state/topics.json"
+  "https://media.reva-works.com/library/manifest.json"
  ],
  "image_prompts": [
   "a lab, realistic editorial photograph, low-key dramatic lighting, sharp detail, vertical 9:16 composition, no text, no logos, no watermark, not horror, no abandoned buildings",
@@ -1376,8 +1375,21 @@
   ]
  ],
  "topics_json": {
-  "next": 101,
-  "topics": []
+  "next": 102,
+  "state": "state",
+  "topics": [
+   {
+    "hook": "Spike",
+    "id": 101,
+    "idx": 0,
+    "pillar": "news",
+    "runs": {},
+    "scout_run": "777",
+    "signal": "HN front page #1 · 500 pts",
+    "status": "suggested",
+    "title": "Spike"
+   }
+  ]
  },
  "tts": {
   "kw": {

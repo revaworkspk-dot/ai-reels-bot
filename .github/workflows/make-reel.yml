@@ -211,7 +211,7 @@ jobs:
           cp -r resume/work/. work/ 2>/dev/null || true
           mv resume-inputs.json work/inputs.json   # Retry on this run must repeat THIS run, not the old one
           [ -f work-board.json ] && mv work-board.json work/board_prev.json || true
-          rm -f work/topics.json work/suggested.json work/scout.json work/lessons.jsonl  # old state must not overwrite newer
+          rm -f work/topics.json work/suggested.json work/scout.json work/lessons.jsonl work/desk_events.jsonl  # old state must not overwrite newer; old Desk cards are not sent again
           echo "Reusing media from run ${{ inputs.resume_run_id }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Re-edit with the channel's current rules (ending, logos, caption)
         if: inputs.resume_run_id != ''
@@ -308,14 +308,18 @@ jobs:
         run: |
           jq -n --arg id "${{ github.run_id }}" --arg t "$(jq -r '.title // ""' work/script.json)" '{run_id: $id, title: $t}' > work/last_reel.json
           scripts/publish-to-r2.sh "$R2_STATE" work/last_reel.json > /dev/null
-      - name: Save topic log
+      - name: Mark the topic as made (this run's video - storyboard reels render in a later run than the pictures)
+        if: success() && hashFiles('render/out/reel.mp4') != '' && hashFiles('work/script.json') != ''
+        continue-on-error: true
+        run: python pipeline/topics.py made
+      - name: Save topic log (merged with what other jobs saved meanwhile; never after a failed read)
         if: always() && hashFiles('work/topics.json') != ''
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_NO_STAMP: '1'
-        run: scripts/publish-to-r2.sh "$R2_STATE" work/topics.json > /dev/null
+        run: python pipeline/topics.py upload
       - name: Save lessons log (QA + frame-review notes, per channel)
         if: always() && hashFiles('work/lessons.jsonl') != ''
         env:
@@ -346,38 +350,44 @@ jobs:
         run: |
           git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
           cp work/library_new.json /tmp/library_new.json
+          ok=0
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
             mkdir -p work && cp /tmp/library_new.json work/library_new.json
             python pipeline/shared_library.py merge
-            git add data/library.json && git commit -qm "Library: $CHANNEL run ${{ github.run_id }}" || break
-            git push -q origin HEAD:main && break
+            git add data/library.json && git commit -qm "Library: $CHANNEL run ${{ github.run_id }}" || { ok=1; break; }  # nothing new
+            git push -q origin HEAD:main && { ok=1; break; }
             sleep 5
           done
+          [ "$ok" = 1 ] || { echo "::error::library items NOT saved to main after 3 tries"; exit 1; }
       - name: Remember covered topic
         if: success() && inputs.mode == 'full' && inputs.resume_run_id == ''
         run: |
           git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          ok=0
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
             git checkout -q origin/main -- "$COVERED_FILE" 2>/dev/null || rm -f "$COVERED_FILE"
             python pipeline/make_reel.py --remember
-            git add "$COVERED_FILE" && git commit -qm "Covered: $(jq -r .title work/script.json)"
-            git push -q origin HEAD:main && break
+            git add "$COVERED_FILE" && git commit -qm "Covered: $(jq -r .title work/script.json)" || { ok=1; break; }  # already there
+            git push -q origin HEAD:main && { ok=1; break; }
             sleep 5
           done
+          [ "$ok" = 1 ] || { echo "::error::covered topic NOT saved to main after 3 tries (the Scout may suggest it again)"; exit 1; }
       - name: Use up one focus scout (/dial focus)
         # Only does anything while the owner has a focus dial running; a scout with a typed focus doesn't count.
         if: success() && inputs.mode == 'scout' && inputs.focus == ''
         run: |
           git config user.name "reels-bot" && git config user.email "reels-bot@users.noreply.github.com"
+          ok=0
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
-            [ "$(python pipeline/dials.py tick-focus)" = "changed" ] || break
+            [ "$(python pipeline/dials.py tick-focus)" = "changed" ] || { ok=1; break; }
             git add "channels/$CHANNEL" && git commit -qm "Dial ($CHANNEL): one focus scout used"
-            git push -q origin HEAD:main && break
+            git push -q origin HEAD:main && { ok=1; break; }
             sleep 5
           done
+          [ "$ok" = 1 ] || { echo "::error::focus dial NOT updated on main after 3 tries"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

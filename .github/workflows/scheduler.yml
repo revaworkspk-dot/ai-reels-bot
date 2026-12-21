@@ -63,8 +63,8 @@ jobs:
             export CHANNEL="$ch"
             if [ -z "$sfx" ]; then   # this job's keys belong to this channel: publish here
               python pipeline/publish.py --due "$slot" || rc=1
-              if [ -f work/topics.json ]; then
-                scripts/publish-to-r2.sh "$(python3 pipeline/profile.py env | sed -n 's/^R2_STATE=//p')" work/topics.json > /dev/null
+              if [ -f work/topics.json ]; then  # merged with what other jobs saved meanwhile; never after a failed read
+                python pipeline/topics.py upload || rc=1
                 rm -f work/topics.json
               fi
             elif [ "$(python pipeline/publish.py --count-due "$slot")" != "0" ]; then

@@ -25,7 +25,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import profile  # noqa: E402
 
 LOOKAHEAD = 300          # a timer run also publishes what is due in the next 5 minutes
-CLAIM = 1800             # a claimed item is not fired again for 30 minutes (a slow upload is not posted twice)
+CLAIM = 3 * 3600         # a claimed item is not fired again for 3 hours: longer than a queued "Publish reel" job can wait
+                         # (GitHub queue + one job per reel) plus its 30-min / the timer's 45-min limit, so it is never posted twice
 MIN_AHEAD = 300          # publish.py takes a time at least 5 minutes ahead (Discord and the Desk ask for 10)
 MAX_AHEAD = 366 * 86400  # and at most a year ahead (the pickers say 365 days)
 REMIND = 86400           # the day-before note, for reels booked more than a day ahead

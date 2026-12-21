@@ -621,7 +621,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
         edl["music"].update(volume=0.3, duckVolume=0.18)  # audible under the voice, not buried
     (GEN / "edl.json").write_text(json.dumps(edl, indent=2))
     summary(f"## 🎬 Media\n\n{len(assets)} visuals · {edl['durationSec']}s · **ElevenLabs credits spent: {spent:,}**\n")
-    T.set_status(script.get("topic_id"), "made", discord.run_id(), reel=discord.media_url("reel.mp4"))
+    # "made" (with the video link) is set by make-reel.yml after the render (`topics.py made`): storyboard reels render later
     from pipeline import qa
     notes = qa.check(script, edl)  # free pre-publish checks; shown on the video card
     if notes:
