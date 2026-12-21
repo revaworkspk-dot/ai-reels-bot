@@ -74,6 +74,7 @@ export type Shot = {
   // takeaway: closing SAVE THIS card (+ the channel's follow line under it)
   takeaways?: string[];
   follow?: string;
+  ask?: string; // SAVE THIS card: the reel's closing comment question (look.takeaway_comment)
   // collage: up to 4 real elements
   elements?: CollageElement[];
   // stat

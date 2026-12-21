@@ -81,7 +81,7 @@ if _P.get("website_clips"):  # decision 233: a recorded phone scroll of a page i
         "tap": {"type": "string", "description": "clip only, optional: exact words of the link/button to tap (e.g. 'Apply now') when the line says to apply there"}})
 if _P.get("map_shots"):  # decision 242: a photo beat shown as an animated OpenStreetMap shot (pipeline/mapshot.py)
     _place = {"type": "object", "properties": {"place": {"type": "string", "description": "the real place, searchable on "
-              "OpenStreetMap, with its city (e.g. 'Mumtaz City, Islamabad')"}, "label": {"type": "string", "description": "pin "
+              "OpenStreetMap, with its city (e.g. 'Chakri Interchange, Rawalpindi')"}, "label": {"type": "string", "description": "pin "
               "label, 1-3 words, UPPERCASE"}, "below": {"type": "boolean", "description": "label hangs under the point"}},
               "required": ["place", "label"]}
     BEAT["properties"]["map"] = {"type": "object", "description": "photo beats only, at most 2 per reel: show the line on an "

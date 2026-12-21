@@ -30,6 +30,14 @@ export const TakeawayShot: React.FC<{shot: Shot; theme: Theme}> = ({shot, theme}
           );
         })}
       </div>
+      {shot.ask ? (
+        // the reel's closing comment question, on screen as well as spoken (owner, 21 Dec: get people commenting)
+        <div style={{position: 'absolute', bottom: 420, left: 80, right: 80, display: 'flex', gap: 18, alignItems: 'flex-start',
+          padding: '22px 28px', borderRadius: 22, background: 'rgba(255,255,255,0.08)', border: `3px solid ${theme.primary}`,
+          opacity: spring({frame: f - 20, fps}), fontFamily: BODY_FONT, fontWeight: 800, fontSize: 42, lineHeight: 1.2, color: 'white'}}>
+          <span style={{flex: 'none'}}>💬</span><span>{shot.ask}</span>
+        </div>
+      ) : null}
       <div style={{position: 'absolute', bottom: 330, fontFamily: BODY_FONT, fontWeight: 900, fontSize: 38, letterSpacing: 3,
         color: theme.primary, opacity: spring({frame: f - 30, fps})}}>{shot.follow ?? "FOLLOW FOR DAILY AI YOU CAN'T MISS"}</div>
     </AbsoluteFill>
@@ -62,6 +70,13 @@ const LightTakeaway: React.FC<{shot: Shot; theme: Theme}> = ({shot, theme}) => {
           );
         })}
       </div>
+      {shot.ask ? (
+        <div style={{position: 'absolute', bottom: 420, left: 80, right: 80, display: 'flex', gap: 18, alignItems: 'flex-start',
+          padding: '22px 28px', background: paper(theme), borderLeft: `8px solid ${theme.accent}`, boxShadow: softShadow,
+          opacity: calm(20), fontFamily: BODY_FONT, fontWeight: 600, fontSize: 40, lineHeight: 1.22, color: ink(theme)}}>
+          <span style={{flex: 'none'}}>💬</span><span>{shot.ask}</span>
+        </div>
+      ) : null}
       {shot.follow ? (
         <div style={{position: 'absolute', bottom: 330, fontFamily: BODY_FONT, fontWeight: 600, fontSize: 38, letterSpacing: 1,
           color: theme.accent, opacity: calm(30)}}>{shot.follow}</div>

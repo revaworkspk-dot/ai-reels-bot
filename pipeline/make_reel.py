@@ -563,10 +563,13 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     edl["captionStyle"] = script.get("caption_style") or "block"
     if script.get("takeaways") and look.get("takeaway_card", True):  # closing "SAVE THIS" card (saves + rewatch)
         end = edl["durationSec"]
-        edl["shots"].append({"type": "takeaway", "start": end, "end": round(end + 2.8, 3), "hideCaptions": True,
+        ask = no_tags(script.get("comment_prompt", "")) if look.get("takeaway_comment") else ""
+        card = 3.8 if ask else 2.8  # a second more to read the comment question (owner, 21 Dec)
+        edl["shots"].append({"type": "takeaway", "start": end, "end": round(end + card, 3), "hideCaptions": True,
                              "takeaways": [no_tags(t) for t in script["takeaways"][:4]], "text": no_tags(script.get("lesson", "")),
-                             **({"follow": look["follow_line"]} if look.get("follow_line") else {})})
-        edl["durationSec"] = round(end + 2.8, 3)
+                             **({"follow": look["follow_line"]} if look.get("follow_line") else {}),
+                             **({"ask": ask[:160]} if ask else {})})
+        edl["durationSec"] = round(end + card, 3)
     if look.get("outro"):  # brand end slate: blurred last picture + logo animation + call to action + sonic logo
         add_outro(edl, script, look["outro"], el)
     if script.get("series"):

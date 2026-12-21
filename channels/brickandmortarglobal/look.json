@@ -34,6 +34,7 @@
   },
   "default_texture": "skyline",
   "cover_style": "photo",
+  "takeaway_comment": true,
   "cover_photo_default": "Islamabad skyline Margalla Hills daytime",
   "hook_seconds": 2.6,
   "follow_line": "Follow @brickandmortarglobal"

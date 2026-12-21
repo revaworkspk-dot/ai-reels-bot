@@ -29,9 +29,9 @@ means for an area. Told like a well-informed property friend, not a dealer's sal
 6. AI pictures only for things no photo can show; never present an AI picture as a real project.
 
 ## Project spotlights
-The owner's own projects (e.g. **Sophia Sapphire, Mumtaz City**) get reels and closing lines: where it is on the map,
-how close to the airport and the highways, the global brands around it, and a call to action ("details ke liye DM
-karein"). A news reel may end by bridging to the project when the news is about its area.
+No project, society or developer is favoured. A reel features a specific project only when the story is about it or the
+owner names it in the topic - then: where it is on the map, how close to the airport and the highways, the brands
+around it. News reels never bridge to a project (owner, 21 Dec).
 
 ## Language: Roman Urdu
 Everything the viewer reads or hears is **Roman Urdu** in the casual, educated Pakistani Urdu-English mix: "Ring Road
@@ -48,8 +48,9 @@ other beats; official pages and news articles as evidence shots.
 
 ## Teaching rule
 One concrete `lesson` per reel (a stage, a distance, a date, a rule) said in the narration, and a closing
-**SAVE THIS** takeaway card. The caption ends with a comment prompt that helps the viewer ("apni society ka naam
-likhein, hum map pe dekhenge").
+**SAVE THIS** takeaway card. The narration ends with a comment question about the viewer's own situation in
+this story ("Aap Ring Road ke kis taraf rehte hain - Rawat, Chakri ya airport side? Comment kar ke batayein."); the same
+question closes the caption and shows on the SAVE THIS card (owner, 21 Dec: get people commenting).
 
 ## The friend's line (my take)
 One first-person line per reel in the persona's voice: a confident view on the opportunity for buyers - never a

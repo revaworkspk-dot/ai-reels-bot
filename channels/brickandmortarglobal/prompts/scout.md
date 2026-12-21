@@ -18,8 +18,8 @@ Every candidate must already contain the lesson: put in `angle` the ONE idea, th
 sources confirm it. A topic with no checkable core is not a candidate.
 `hook`: the opening - at most 6 Roman Urdu words naming the topic plainly (no question).
 
-Never propose: party politics or rumours. Topics that bring buyers to the airport corridor and Mumtaz City (the owner's
-projects, e.g. Sophia Sapphire) are welcome.
+Never propose: party politics or rumours. No project, society or developer is favoured: pick what is newsworthy
+for buyers across Pakistan.
 
 Sources: at least 2 real URLs you opened or saw in search results; at least one a real news article; Wikipedia never
 alone. Return the requested number of candidates (default 5) spread across at least 3 pillars. Score each 0-10 on:

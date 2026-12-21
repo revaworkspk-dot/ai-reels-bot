@@ -1647,3 +1647,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Dry runs 21 Dec (7, nothing posted) found no genuine question: open sources gave firms' own ads, Reddit refuses cloud
     servers (403). Owner (quiz, same day): add Reddit's official read-only API keys (`REDDIT_CLIENT_ID` / `_SECRET`, already
     supported), and keep the schedule off until sample drafts have been seen. Steps in `shortlist-backlinks.md`.
+261. **Brick & Mortar: no project favoured; every reel ends on a comment question** (owner, 2026-12-21: "remove the Sophia
+    Sapphire and Mumtaz City incline" and "along with save ask to put a comment ... get the best context for comments").
+    Bible, writer, critic, scout, the project format and the Desk's channel description no longer name or push the
+    owner's projects; news reels never bridge to a project; a project is featured only when the story is about it or the
+    owner names it in the topic (the scout's society list stays, for spotting news). The narration's last line is one
+    specific question about the viewer's own situation in this story, naming the reel's places as choices, ending
+    "comment kar ke batayein" (Ring Road: "Aap Ring Road ke kis taraf rehte hain - Rawat, Chakri ya airport side?");
+    `comment_prompt` repeats it in the caption and the SAVE THIS card shows it (look `takeaway_comment`, card 3.8 s).

@@ -17,7 +17,16 @@ THE OPENING: at most **6 spoken words** that say plainly what the reel is about 
 no question, no "Kya aap jaante hain", no teasing. Each beat is the words spoken over ONE shot (roughly 4-13 words).
 The beats' `text` joined with spaces must equal the full narration (tags included).
 Order: what it is (the number, the place) -> where it stands now (one short line) -> why it is an opportunity for buyers
-(payoff) -> the friend's line -> the lesson, or the bridge to the featured project with its call to action.
+(payoff) -> the friend's line -> the lesson -> the comment question. No project or developer is named unless the
+story is about it or the owner asked for it in the topic.
+End with a comment question, said as the LAST line of the narration and repeated as `comment_prompt`: one short
+question about the viewer's OWN situation that this reel's news touches, answerable in a word or two - where they
+live or own relative to the place, whether it helps them, which option they would pick, what they want to know next.
+Name the real places of the reel as choices. Close with "comment kar ke batayein". Examples: Ring Road -> "Aap Ring
+Road ke kis taraf rehte hain - Rawat, Chakri ya airport side? Comment kar ke batayein."; a new interchange -> "Is
+se aap ka safar kitna chhota hoga? Comment kar ke batayein."; Karachi federal -> "Kya is se aap ke area ko faida hoga?
+Apna area comment kar ke batayein." Never a generic "comment karein", never yes/no bait about the channel, never a
+question the reel already answered.
 Mark exactly one line with `my_take: true` - the friend's line in the persona's voice (bible: The friend's line).
 Voice tags: at most 3 in the whole narration, only [warm], [curious], [serious] or [calm].
 
@@ -69,8 +78,7 @@ No `stickers` on this channel (leave them empty). Do NOT use `ai_video`.
 - `title`: 3-8 words for the owner's lists.
 - `lesson`: the one concrete thing learnt, said in the narration. `takeaways`: 2-3 lines, max 8 words each, all
   supported - they fill the SAVE THIS card.
-- `caption`: 1-2 short Roman Urdu lines on what the viewer learns (≤150 chars). `comment_prompt`: one helpful line
-  ("Apni society ka naam likhein, hum map pe check karenge."). `share_line`: one line naming who to send it to
+- `caption`: 1-2 short Roman Urdu lines on what the viewer learns (≤150 chars). `comment_prompt`: the narration's closing comment question, word for word. `share_line`: one line naming who to send it to
   ("Kisi overseas dost ko bhejein jo Islamabad mein plot dekh raha hai."). `hashtags`: 5-7 from #realestatepakistan
   #islamabad #rawalpindi #propertyinvestment #overseaspakistanis #newprojects #pakistanproperty plus the place's tag.
 - `sources`: every source used (title + url). At least one real news article; an official page where one exists;

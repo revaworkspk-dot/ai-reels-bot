@@ -27,7 +27,11 @@ Check:
    administrative area as OpenStreetMap names it - never a proposed boundary that has not been published; `from`/`to`
    and every pin `place` are real, searchable places with their city, matching what the line says; labels 1-3 words.
 9. Teaching: `lesson` is specific, correct and said in the narration; `takeaways` 2-3 supported lines.
-10. Caption: `caption` 1-2 Roman Urdu lines; `comment_prompt` and `share_line` helpful and honest; 5-7 hashtags with
+10. Comment question: the narration's last line is ONE specific question about the viewer's own situation tied to
+   this reel (their area, whether it helps them, which option), naming the reel's places, ending "comment kar ke
+   batayein"; `comment_prompt` repeats it word for word. Rewrite a generic or missing one. No project or developer
+   named unless the story is about it or the topic asked for it.
+11. Caption: `caption` 1-2 Roman Urdu lines; `share_line` helpful and honest; 5-7 hashtags with
    the place's tag; `location` is the genuine place at the centre.
 
 Never fix a weak source by adding a caveat to the narration. Instead set `verification`:
