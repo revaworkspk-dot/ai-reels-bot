@@ -9,7 +9,7 @@ on:
       action:
         description: "apply = add or update the redirect; remove = delete it"
         type: choice
-        options: [apply, remove]
+        options: [apply, remove, list]
         default: apply
 
 concurrency: shortlist-www-redirect
@@ -55,6 +55,16 @@ jobs:
                   "action_parameters": {"from_value": {"status_code": 301, "preserve_query_string": True,
                                         "target_url": {"expression": 'concat("https://shortlist.ae", http.request.uri.path)'}}}}
           rs = cf("GET", f"/zones/{z}/rulesets/phases/{PHASE}/entrypoint", ok404=True)
+          if ACTION == "list":  # rule descriptions and expressions only (no secrets)
+              for r in (rs or {}).get("rules") or []:
+                  ap = r.get("action_parameters", {}).get("from_value", {})
+                  print(f"- {r.get('ref')} enabled={r.get('enabled')} expr={r.get('expression')} -> {json.dumps(ap.get('target_url'))} {ap.get('status_code')}")
+              for name, ph in (("list redirects", None),):
+                  pass
+              lists = cf("GET", f"/accounts/{zones[0]['account']['id']}/rulesets", ok404=True) or []
+              for l in lists:
+                  if l.get("phase") == "http_request_redirect": print(f"account bulk redirect ruleset: {l.get('name')}")
+              sys.exit(0)
           if rs is None:
               if ACTION == "remove": print("No redirect rules on the zone - nothing to remove."); sys.exit(0)
               cf("PUT", f"/zones/{z}/rulesets/phases/{PHASE}/entrypoint", {"rules": [rule]})
