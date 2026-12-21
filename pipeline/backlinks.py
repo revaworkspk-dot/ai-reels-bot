@@ -136,7 +136,9 @@ def brave_web(q: str, count: int = 20, freshness: str = "pw") -> list[dict]:
         if r.status_code != 200:
             print(f"[backlinks] brave answered {r.status_code} for: {q[:60]}")
             return []
-        return (r.json().get("web") or {}).get("results", [])
+        data = r.json()  # forum threads (Reddit, Quora, expat forums) also come as "discussions", usually with a date
+        return (data.get("web") or {}).get("results", []) + [{**d, "description": " ".join(filter(None, [d.get("description"),
+                (d.get("data") or {}).get("question"), (d.get("data") or {}).get("top_comment")]))} for d in (data.get("discussions") or {}).get("results", [])]
     return []
 
 
@@ -293,11 +295,24 @@ SCHEMA = {
             "outlet": {"type": "string"},
         }, "required": ["id", "use", "why"]}},
     },
+        "extra": {"type": "array", "items": {"type": "object", "properties": {
+            "url": {"type": "string"},
+            "posted": {"type": "string"},
+            "title": {"type": "string"},
+            "why": {"type": "string"},
+            "question": {"type": "string"},
+            "draft": {"type": "string"},
+            "guide": {"type": "string"},
+            "deadline": {"type": "string"},
+            "outlet": {"type": "string"},
+        }, "required": ["url", "posted", "question", "draft"]}},
+    },
     "required": ["items"],
 }
 
 
-def task_text(cands: list[dict], pages: list[dict], kind: str, cap: int, base: str, quote_by: dict) -> str:
+def task_text(cands: list[dict], pages: list[dict], kind: str, cap: int, base: str, quote_by: dict, want_more: bool = False,
+              max_age: int = 7, today: str = "", seen_hint: str = "none") -> str:
     rows = []
     for i, c in enumerate(cands):
         when = c["date"].strftime("%d %b %Y") if c.get("date") else "this week"
@@ -314,8 +329,17 @@ def task_text(cands: list[dict], pages: list[dict], kind: str, cap: int, base: s
                 f"setup, free zones, mainland, DIFC/ADGM, foundations, wills and succession, corporate tax, VAT, golden visas, bank "
                 f"accounts) and that are still open. For each, write the reply a knowledgeable person at Shortlist would post by hand: "
                 f"60-170 words, plain English, the answer first.")
+    search = (f"""
+FINDING MORE: the candidate list below is short. Use WebSearch to find more posts of the same kind published in the last
+{max_age} days (today is {today}): public LinkedIn posts (only from search results - never open linkedin.com), Reddit
+threads in r/dubai, r/UAE, r/expats or r/pakistan, Quora questions, expat forums""" + (", or journalist requests (#journorequest, "
+              "#prrequest on X/Bluesky/LinkedIn, public Qwoted or Featured pages)" if kind == "journo" else "") + f""". You may open
+Reddit, Quora and forum pages to read the question and check the date. Add each in `extra` with its exact `url`, the date it
+was `posted` (YYYY-MM-DD, as shown on the page or the search result; skip it if you cannot see a date) and the same fields
+as a chosen item. Never invent a post, a URL or a date. Do not re-list these already seen: {seen_hint}
+""" if want_more else "")
     return f"""{what}
-
+{search}
 Return every candidate in `items` with its `id` and `use` (true for the chosen ones, false for the rest) and a short `why`.
 For chosen ones also fill `question` (one line: what they asked) and `draft` (the text to post, no greeting like "Great question").
 
@@ -326,7 +350,7 @@ link is added by code as the last line. Base: {base}
 {guides}
 
 Candidates:
-""" + "\n\n".join(rows)
+""" + ("\n\n".join(rows) or "(none found by the search API today)")
 
 
 def system_text(p: dict) -> str:
@@ -336,15 +360,34 @@ def system_text(p: dict) -> str:
         return ""
 
 
-def draft(cands: list[dict], pages: list[dict], kind: str, cap: int, p: dict) -> list[dict]:
+def draft(cands: list[dict], pages: list[dict], kind: str, cap: int, p: dict, seen: dict | None = None,
+          now: datetime | None = None) -> list[dict]:
     from pipeline import claude_cli
-    if not cands or cap <= 0:
+    if cap <= 0:
         return []
+    now = now or datetime.now(timezone.utc)
+    seen = seen or {}
+    max_age = int(cfg(p).get("max_age_days", 7))
+    want_more = len(cands) < cap * 2
     people = {"sara": {"name": "Sara Fahad", "role": "Director"}}
     quote_by = people.get(cfg(p).get("quote_by", "sara"), people["sara"])
     base = ((p.get("caption") or {}).get("site_links") or {}).get("base", "")
-    out = claude_cli.run_agent("backlinks", task_text(cands, pages, kind, cap, base, quote_by), SCHEMA, tools="WebSearch,WebFetch",
-                               system=system_text(p), timeout=900, max_turns=30)
+    hint = ", ".join(sorted(seen)[-40:]) or "none"
+    out = claude_cli.run_agent("backlinks", task_text(cands, pages, kind, cap, base, quote_by, want_more, max_age, now.date().isoformat(), hint),
+                               SCHEMA, tools="WebSearch,WebFetch", system=system_text(p), timeout=1200, max_turns=40 if want_more else 20)
+    cands, items = list(cands), list(out.get("items") or [])
+    for x in out.get("extra") or []:  # posts Claude found itself: checked here like the search API's (date, seen, not ours)
+        url = str(x.get("url") or "").strip()
+        key, posted = norm_url(url), parse_age(str(x.get("posted") or ""), None, now)
+        if not url.startswith("https://") or "shortlist.ae" in key or key in seen or any(c["key"] == key for c in cands):
+            continue
+        if not posted or now - posted > timedelta(days=max_age) or posted > now + timedelta(days=1):
+            print(f"[backlinks] {kind} extra dropped (date {x.get('posted')!r}): {url[:100]}")
+            continue
+        cands.append({"kind": kind, "url": url, "key": key, "platform": platform_of(url), "title": _clean(x.get("title") or x.get("question"))[:300],
+                      "text": "", "date": posted, "via": "claude"})
+        items.append({**x, "id": len(cands) - 1, "use": True})
+    out = {"items": items}
     for it in out.get("items") or []:  # public posts only; shows why each was taken or left
         i = it.get("id")
         if isinstance(i, int) and 0 <= i < len(cands):
@@ -441,11 +484,11 @@ def run(dry: bool = False, count: int | None = None) -> int:
     print(f"[backlinks] {len(raw)} question results -> {len(qc)} candidates; {len(jraw)} request results -> {len(jc)} candidates")
 
     pages = site_pages(p)
-    journos = draft(jc, pages, "journo", jcap, p)
-    questions = draft(qc, pages, "question", cap - len(journos), p)
+    journos = draft(jc, pages, "journo", jcap, p, seen, now)
+    questions = draft(qc, pages, "question", cap - len(journos), p, seen, now)
     drafts = journos + questions
 
-    for c in qc + jc:  # every post Claude looked at is not offered again
+    for c in qc + jc + drafts:  # every post Claude looked at, or found and drafted, is not offered again
         seen[c["key"]] = now.date().isoformat()
     Path("work").mkdir(exist_ok=True)
     Path("work/backlinks.json").write_text(json.dumps(drafts, indent=1, ensure_ascii=False))

@@ -123,7 +123,7 @@ def test_dry_run_posts_nothing_and_keeps_seen(monkeypatch, tmp_path):
     monkeypatch.setattr(bl, "seen_file", lambda p=None: seen)
     monkeypatch.setattr(bl, "from_brave", lambda qs, kind, now: [cand("https://www.linkedin.com/posts/a", "Free zone or mainland for a Dubai company?", kind=kind)] if kind == "question" else [])
     monkeypatch.setattr(bl, "from_reddit", lambda subs, now: [])
-    monkeypatch.setattr(bl, "draft", lambda cands, pages, kind, cap, p: [] if kind == "journo" else [
+    monkeypatch.setattr(bl, "draft", lambda cands, pages, kind, cap, p, *a: [] if kind == "journo" else [
         {"kind": "question", "url": c["url"], "key": c["key"], "platform": "LinkedIn", "title": c["title"], "date": "2026-12-20",
          "question": c["title"], "why": "x", "draft": "answer", "guide": "", "deadline": "", "outlet": ""} for c in cands])
     posted = []
@@ -141,3 +141,24 @@ def test_seen_file_path_and_pruning(tmp_path):
     bl.save_seen(f, {"https://a": "2026-01-01", "https://b": "2026-12-20"}, NOW)
     assert json.loads(f.read_text()) == {"https://b": "2026-12-20"}
     assert os.path.exists(f)
+
+
+def test_posts_claude_finds_are_checked(monkeypatch):
+    monkeypatch.setenv("CHANNEL", "shortlist")
+    from pipeline import claude_cli
+    words = "Register on EmaraTax within the deadline your licence date sets, then keep the TRN on every invoice. " * 2
+    asked = {}
+
+    def fake(role, task, schema, **kw):
+        asked["task"] = task
+        return {"items": [], "extra": [
+            {"url": "https://www.reddit.com/r/UAE/comments/9/ct/", "posted": "2026-12-19", "title": "Corporate tax registration?", "question": "q", "draft": words},
+            {"url": "https://www.quora.com/old", "posted": "2026-11-01", "question": "q", "draft": words},       # too old
+            {"url": "https://www.quora.com/nodate", "posted": "", "question": "q", "draft": words},              # no date
+            {"url": "https://www.linkedin.com/posts/seen/", "posted": "2026-12-20", "question": "q", "draft": words},  # seen
+            {"url": "https://shortlist.ae/guides/x/", "posted": "2026-12-20", "question": "q", "draft": words}]}
+    monkeypatch.setattr(claude_cli, "run_agent", fake)
+    out = bl.draft([], [], "question", 5, profile.load("shortlist"), {"https://linkedin.com/posts/seen": "2026-12-01"}, NOW)
+    assert [d["url"] for d in out] == ["https://www.reddit.com/r/UAE/comments/9/ct/"]
+    assert out[0]["platform"] == "Reddit r/UAE" and "http" not in out[0]["draft"]
+    assert "FINDING MORE" in asked["task"] and "never open linkedin.com" in asked["task"]
