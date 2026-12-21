@@ -36,11 +36,11 @@ jobs:
           host = "desk.shortlist.ae"
           req = urllib.request.Request(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=" + host, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
           tok = json.load(urllib.request.urlopen(req, timeout=20))["value"]
-          req = urllib.request.Request(f"https://{host}/hooks/wa-status", data=b"{}", method="POST", headers={"Authorization": "Bearer " + tok, "content-type": "application/json"})
+          req = urllib.request.Request(f"https://{host}/hooks/wa-status", data=b"{}", method="POST", headers={"Authorization": "Bearer " + tok, "content-type": "application/json", "user-agent": "shortlist-desk-check/1"})
           try:
               out = json.load(urllib.request.urlopen(req, timeout=30))
           except urllib.error.HTTPError as e:
-              out = {"error": f"HTTP {e.code} (the Desk needs a deploy with this hook)"}
+              out = {"error": f"HTTP {e.code}"}
           text = json.dumps(out.get("data", out), indent=1)
           print(text)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f: f.write("```\n" + text + "\n```\n")
