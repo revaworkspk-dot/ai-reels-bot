@@ -19,7 +19,7 @@ export type Badge = {text: string; at: number; y?: number};                     
 export type Ring = {lng: number; lat: number; km: number; draw: [number, number]};          // a glowing circle drawn around the spot
 export type FlightProps = {brand: Brand; from: Cam; to: Cam; pins?: Pin[]; route?: {a: [number, number]; b: [number, number]};
   globe?: boolean; title?: string; subtitle?: string; outline?: Outline; path?: Path; reveal?: Reveal; badges?: Badge[];
-  satellite?: boolean; ring?: Ring; orbit?: number; pullout?: number};  // Earth Studio look: satellite + terrain, slow orbit, zoom back out
+  satellite?: boolean; ring?: Ring; orbit?: number; pullout?: number; tileBase?: string; terrain?: boolean; pixelRatio?: number; vectors?: boolean};  // Earth Studio look: satellite + terrain, slow orbit, zoom back out
 
 const labelW = (t: string) => t.length * 25 + 36 + 2 * Math.max(0, t.length - 1);  // ~ width of a pin label at 34 px, 900 weight, spacing 2
 const win = (f: number, n: number, w: [number, number]) =>
@@ -50,7 +50,7 @@ const greatCircle = (a: [number, number], b: [number, number], n = 128): [number
 };
 
 export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], route, globe, title, subtitle, outline, path, reveal, badges = [],
-  satellite, ring, orbit = 0, pullout = 0}) => {
+  satellite, ring, orbit = 0, pullout = 0, tileBase, terrain = false, pixelRatio, vectors = true}) => {
   const f = useCurrentFrame();
   const {fps, durationInFrames, width, height} = useVideoConfig();
   const ref = useRef<HTMLDivElement>(null);
@@ -68,11 +68,26 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
     {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.quad)}) : 0;
 
   useEffect(() => {
-    const style = satellite ? satelliteStyle(brand) : styleFor(brand);
+    const style = satellite ? satelliteStyle(brand, tileBase) : styleFor(brand);
+    // flat by default (21 Dec timings, 30 frames on 4 cores: 3D terrain 121 s, flat 21 s; flat hill shading was as slow
+    // as terrain) - the satellite photo carries its own light and shadow; terrain: true only where relief is the story
+    if (satellite && !terrain) {
+      const st = style as unknown as {terrain?: unknown; sources: Record<string, unknown>};
+      delete st.terrain;
+      delete st.sources.dem;
+    }
+    if (satellite && !vectors) {  // satellite only: no road / place-name layer (the pins label what matters) - speed
+      const st = style as unknown as {layers: {id: string}[]; sources: Record<string, unknown>};
+      st.layers = st.layers.filter((l) => !['roads', 'places'].includes(l.id));
+      delete st.sources.omt;
+    }
     if (globe) (style as unknown as {projection: unknown}).projection = {type: 'globe'};
     const m = new maplibregl.Map({container: ref.current!, style, center: [from.lng, from.lat], zoom: from.zoom,
       pitch: from.pitch ?? 0, bearing: from.bearing ?? 0, interactive: false, attributionControl: false, fadeDuration: 0,
-      canvasContextAttributes: {preserveDrawingBuffer: true, antialias: true}, maxPitch: 75} as maplibregl.MapOptions);
+      canvasContextAttributes: {preserveDrawingBuffer: true, antialias: true}, maxPitch: 75,
+      // the map drawn at a fraction of the frame's pixels and scaled up (software WebGL is the bottleneck; satellite is
+      // 10 m imagery, so 0.5 looks nearly the same - pins and labels are HTML on top and stay sharp)
+      ...(pixelRatio ? {pixelRatio} : {})} as maplibregl.MapOptions);
     m.on('load', () => {
       if (route) {
         m.addSource('route', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: []}}});
@@ -153,9 +168,12 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
     let done = false;
     const finish = () => { if (!done) { done = true; force((n) => n + 1); continueRender(h); } };
     map.once('idle', finish);
+    // terrain keeps 'idle' from firing on some frames: once every tile on screen is in, the frame is done (speed, 21 Dec)
+    const onRender = () => { if (map.areTilesLoaded()) finish(); };
+    map.on('render', onRender);
     map.triggerRepaint();
-    const safety = setTimeout(finish, 20000); // never hang the render on one slow tile
-    return () => clearTimeout(safety);
+    const safety = setTimeout(finish, satellite ? 8000 : 20000); // never hang the render on one slow tile
+    return () => { clearTimeout(safety); map.off('render', onRender); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, f]);
 
@@ -167,11 +185,11 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
       <AbsoluteFill style={{background: `radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%)`, pointerEvents: 'none'}} />
       {/* soft edges (20 Dec checker: "a stray 'B' label is cut off at the left edge"): a place name the map engine puts
           across the frame edge fades out into the map's own background instead of being sliced in half */}
-      <AbsoluteFill style={{pointerEvents: 'none', background: [
+      {satellite ? null : <AbsoluteFill style={{pointerEvents: 'none', background: [
         `linear-gradient(90deg, ${brand.bg} 0px, ${brand.bg}00 120px)`,
         `linear-gradient(270deg, ${brand.bg} 0px, ${brand.bg}00 120px)`,
         `linear-gradient(180deg, ${brand.bg} 0px, ${brand.bg}00 110px)`,
-        `linear-gradient(0deg, ${brand.bg} 0px, ${brand.bg}00 110px)`].join(', ')}} />
+        `linear-gradient(0deg, ${brand.bg} 0px, ${brand.bg}00 110px)`].join(', ')}} />}
       {markers.map((p, i) => {
         const appear = (p.at ?? 0.85) * durationInFrames * 0.78;
         const s = spring({frame: f - appear, fps, config: {damping: 9, stiffness: 220}});

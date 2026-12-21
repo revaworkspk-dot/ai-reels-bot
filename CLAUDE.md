@@ -112,6 +112,9 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
 - **Map shots** (decision 242, owner approved 17 Dec): `mapshot/` + `pipeline/mapshot.py`; channels opt in with profile
   `map_shots` (Brick & Mortar Global on); a photo beat's `map` (outline / route / pins) becomes an OpenStreetMap clip.
   OpenStreetMap only (no Earth Studio, no Google 3D tiles). Test renders: `poc-map-flights.yml`.
+  **Earth Studio look** (decision 264, 21 Dec): profile `"map_style": "satellite"` (Brick & Mortar on) - satellite fly-in from high up,
+  tilt + slow orbit, glowing ring round the place, flat + half resolution + local tile cache (`mapshot/tile-cache.mjs`), ~3 min a clip;
+  test set `sat` in `poc-map-flights.yml`. EOX licence for commercial use still to confirm.
 - Parked: multilingual channels (Hindi/Urdu + Spanish first), public "engine" repo, analytics loop, TikTok.
 
 ## Conventions

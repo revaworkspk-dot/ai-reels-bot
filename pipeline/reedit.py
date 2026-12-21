@@ -980,7 +980,7 @@ def map_shot(edl: dict, i: int, spec: dict) -> dict:
     room = W.make_room(edl, i, M.MIN_SECONDS)
     try:
         props, why = M.build(spec, _span(edl, i) + 0.4 + _absorbed_span(edl, room), mr.PROFILE["look"]["theme"],
-                             mr.PROFILE.get("map_country", ""))
+                             mr.PROFILE.get("map_country", ""), satellite=M.satellite_on())
     except M.MapError as e:
         W.put_back(edl, room)
         return {"_note": f"no map ({e}) - nothing changed. Name the place as OpenStreetMap knows it, with its city."}
@@ -989,7 +989,8 @@ def map_shot(edl: dict, i: int, spec: dict) -> dict:
     if err:
         W.put_back(edl, room)
         return {"_note": f"the map did not render ({err[:140]}) - nothing changed"}
-    _put_clip(edl, i, out, "map: © OpenStreetMap contributors · OpenFreeMap")
+    _put_clip(edl, i, out, "map: Imagery EOxCloudless 2016 by EOX (contains modified Copernicus Sentinel data 2016) · © OpenStreetMap"
+              if props.get("satellite") else "map: © OpenStreetMap contributors · OpenFreeMap")
     if room:
         _carry_clip(edl, i, room)
         _remember_room(i, room)

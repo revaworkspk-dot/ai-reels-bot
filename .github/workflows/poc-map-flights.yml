@@ -25,12 +25,15 @@ jobs:
       - name: Render 3 flights (software WebGL, timed)
         run: |
           mkdir -p out; : > times.txt
+          node tile-cache.mjs > tilecache.log 2>&1 &  # one shared download of every satellite tile (21 Dec)
+          sleep 2
+          extra=""; [ "${{ inputs.set }}" = "sat" ] && extra='--props={"tileBase":"http://127.0.0.1:8735","pixelRatio":0.5}'
           if [ "${{ inputs.set }}" = "dubai" ]; then list="GlobeToMarina DubaiSingapore AbuDhabiZones"
           elif [ "${{ inputs.set }}" = "sat" ]; then list="SatIslamabadAirport SatGwadarPort SatIslamabadOutline"
           else list="BmgIslamabadOutline BmgAirportCorridor BmgRingRoad"; fi
           for c in $list; do
             s=$(date +%s)
-            npx remotion render src/index.ts $c out/$c.mp4 --gl=swangle --concurrency=$(nproc) --timeout=90000 --log=error \
+            npx remotion render src/index.ts $c out/$c.mp4 $extra --gl=swangle --concurrency=$(nproc) --timeout=90000 --log=error \
               && echo "$c $(( $(date +%s) - s ))s" >> times.txt || echo "$c FAILED after $(( $(date +%s) - s ))s" >> times.txt
           done
           cat times.txt

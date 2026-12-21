@@ -144,7 +144,7 @@ def _mix(a: str, b: str, k: float) -> str:
     return "#" + "".join(f"{round(x * k + y * (1 - k)):02x}" for x, y in zip(pa, pb))
 
 
-def build(spec: dict, seconds: float, theme: dict, country: str = "") -> tuple[dict, list[str]]:
+def build(spec: dict, seconds: float, theme: dict, country: str = "", satellite: bool = False) -> tuple[dict, list[str]]:
     """Props for the MapShot composition + notes (what was left out). Raises MapError when nothing was found."""
     notes, pts, props = [], [], {"seconds": round(max(seconds, MIN_SECONDS), 2), "brand": brand(theme)}
     kind = spec.get("kind") or "pins"
@@ -186,7 +186,53 @@ def build(spec: dict, seconds: float, theme: dict, country: str = "") -> tuple[d
     end = fit(pts)
     props["to"] = end
     props["from"] = {"lng": end["lng"], "lat": end["lat"], "zoom": round(max(end["zoom"] - 3.2, 3.5), 2)}  # fly in to the place
+    if satellite:
+        _earth_studio(props, pins, kind)
     return props, notes
+
+
+def _earth_studio(props: dict, pins: list[dict], kind: str) -> None:
+    """Satellite look (owner, 21 Dec: "good clip"): from high up (8 zoom levels out, straight down) the camera flies in,
+    tilts to 55 degrees and turns slowly; a glowing ring draws round the main place (one pin, or a route's end); for an
+    outline the boundary itself is the highlight. Flat (no 3D terrain) and the map drawn at half resolution: about 3 min
+    per clip on 4 cores instead of 30+. Imagery: EOxCloudless 2016 (CC BY 4.0), credited on the clip."""
+    end = props["to"]
+    props.update(satellite=True, pixelRatio=0.5, orbit=18)
+    props["to"] = {**end, "zoom": round(min(end["zoom"] + 0.3, 14.2), 2), "pitch": 55, "bearing": -20}
+    props["from"] = {"lng": end["lng"], "lat": end["lat"], "zoom": round(max(end["zoom"] - 8, 3.2), 2), "pitch": 0, "bearing": 0}
+    focus = pins[-1] if kind == "route" and pins else (pins[0] if len(pins) == 1 else None)
+    if focus:
+        km = round(max(0.4, min(6.0, 40000 / (2 ** end["zoom"]) / 2.2)), 2)  # about a fifth of the frame width
+        props["ring"] = {"lng": focus["lng"], "lat": focus["lat"], "km": km, "draw": [0.62, 0.8]}
+
+
+def satellite_on() -> bool:
+    """Channels with profile "map_style": "satellite" get the Earth Studio look (decision 264)."""
+    from pipeline import profile
+    return profile.load().get("map_style") == "satellite"
+
+
+TILE_PORT = 8735
+
+
+def _tile_cache():
+    """The local tile cache (mapshot/tile-cache.mjs): every render worker shares one download of each satellite tile."""
+    import urllib.request
+    try:
+        urllib.request.urlopen(f"http://127.0.0.1:{TILE_PORT}/stats", timeout=2)
+        return None  # already running
+    except Exception:  # noqa: BLE001
+        pass
+    p = subprocess.Popen(["node", "tile-cache.mjs"], cwd=MAPSHOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         env={**os.environ, "TILE_PORT": str(TILE_PORT)})
+    for _ in range(20):
+        time.sleep(0.25)
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{TILE_PORT}/stats", timeout=2)
+            return p
+        except Exception:  # noqa: BLE001
+            continue
+    return p
 
 
 # ---------------------------------------------------------------- render
@@ -196,6 +242,20 @@ def render(jobs: list[tuple[dict, Path]], timeout: int = 1500) -> dict[Path, str
         return {}
     if not (MAPSHOT / "node_modules").exists():
         return {out: "map renderer not installed (cd mapshot && npm ci)" for _, out in jobs}
+    cache = None
+    if any(props.get("satellite") for props, _ in jobs):
+        cache = _tile_cache()
+        for props, _ in jobs:
+            if props.get("satellite"):
+                props["tileBase"] = f"http://127.0.0.1:{TILE_PORT}"
+    try:
+        return _render(jobs, timeout)
+    finally:
+        if cache:
+            cache.terminate()
+
+
+def _render(jobs: list[tuple[dict, Path]], timeout: int) -> dict[Path, str]:
     each = max(1, (os.cpu_count() or 2) // len(jobs))
     procs = []
     for props, out in jobs:
@@ -235,7 +295,7 @@ def auto_maps(edl: dict, script: dict, gen: Path, theme: dict, country: str = ""
                        [int(j) for j in (room.get("absorbed") or {})]))
         span = max(edl["shots"][j]["end"] for j in g) - min(edl["shots"][j]["start"] for j in g)
         try:
-            props, why = build(b["map"], span + 0.4, theme, country)
+            props, why = build(b["map"], span + 0.4, theme, country, satellite=satellite_on())
         except MapError as e:
             webrec.put_back(edl, room)
             notes.append(f"shot {i}: no map ({e}) - the photo stays")
@@ -248,7 +308,7 @@ def auto_maps(edl: dict, script: dict, gen: Path, theme: dict, country: str = ""
             webrec.put_back(edl, room)
             notes.append(f"shot {i}: map not rendered ({errors[out][:160]}) - the photo stays")
             continue
-        pic = {"type": "video", "src": f"gen/{out.name}", "source": "map: © OpenStreetMap contributors · OpenFreeMap",
+        pic = {"type": "video", "src": f"gen/{out.name}", "source": "map: Imagery EOxCloudless 2016 by EOX (contains modified Copernicus Sentinel data 2016) · © OpenStreetMap" if props.get("satellite") else "map: © OpenStreetMap contributors · OpenFreeMap",
                "landscape": False, "beat": beat_index(edl["shots"][g[0]])}
         first = min(edl["shots"][j]["start"] for j in g)
         for j in g:

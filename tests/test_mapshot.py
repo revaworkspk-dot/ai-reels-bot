@@ -74,3 +74,15 @@ def test_auto_maps_keeps_the_photo_when_render_fails(monkeypatch, tmp_path: Path
     notes = M.auto_maps(edl, script3({"kind": "pins", "pins": [{"place": "Mumtaz City, Islamabad", "label": "MC"}]}),
                         tmp_path, {})
     assert edl["shots"][1]["src"] == "gen/beat1.jpg" and any("photo stays" in n for n in notes)
+
+
+def test_satellite_look_flies_in_and_rings_the_place():
+    """Decision 261: the Earth Studio look - from high up straight down, tilted landing, slow orbit, a ring round the one
+    pinned place, half-resolution flat render (speed)."""
+    first = next(iter(PLACES))
+    props, _ = M.build({"kind": "pins", "pins": [{"place": first, "label": "X"}]}, 6, {"primary": "#E2552F"}, satellite=True)
+    assert props["satellite"] and props["pixelRatio"] == 0.5 and props["orbit"] > 0
+    assert props["from"]["zoom"] <= props["to"]["zoom"] - 7 and props["to"]["pitch"] == 55
+    assert props["ring"]["lng"] == props["pins"][0]["lng"] and 0.4 <= props["ring"]["km"] <= 6
+    plain, _ = M.build({"kind": "pins", "pins": [{"place": first, "label": "X"}]}, 6, {"primary": "#E2552F"})
+    assert "satellite" not in plain and "ring" not in plain

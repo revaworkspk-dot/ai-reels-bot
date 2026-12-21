@@ -1680,3 +1680,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     mode=languages, profile `voice_test.languages` (Pavel Vershinin, Olga Orlova; Lan Chen, Ladaisy), links in #shortlist.
     Still to build after the owner picks voices: profile `corridors`, corridor badge on scout/topic cards, writer/critic
     language rules, CJK font and character captions, Desk Studio filter.
+264. **Earth Studio look for map shots: satellite fly-in, ring, orbit** (owner, 2026-12-21: chose the free test, then "good
+    clip"). Channels with profile `"map_style": "satellite"` (Brick & Mortar Global on) get map shots in real-colour
+    satellite (EOxCloudless 2016, CC BY 4.0, credited on the clip and in the caption sources): from 8 zoom levels out,
+    straight down, the camera flies in, tilts to 55 degrees and turns slowly (orbit); a glowing ring draws round the one
+    pinned place (or a route's end) and its inside lights up; outlines draw on satellite. Speed (timed 30 frames on 4
+    cores): 3D terrain 121 s vs flat 21 s, so flat by default (`terrain: true` is available where relief is the story,
+    ~6x slower); the map is drawn at half resolution (pixelRatio 0.5, pins and labels stay sharp); a local tile cache
+    (`mapshot/tile-cache.mjs`) downloads each satellite / OpenFreeMap tile once for all render workers. A clip now takes
+    about 3 min (the first test took 30+). Google Earth Studio itself stays out (manual, its terms forbid automation).
+    Licence: EOX's FAQ allows commercial use of the 2016 layer with credit and fair use; its licence page reads stricter -
+    to be confirmed with EOX (cloudless@eox.at) before the channel publishes at scale.

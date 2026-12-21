@@ -55,15 +55,17 @@ export const styleFor = (b: Brand): StyleSpecification => ({
 // "Earth Studio" look (owner, 21 Dec): real-colour satellite all the way down (EOxCloudless 2016, CC BY 4.0 - credit on
 // screen), 3D terrain from the free Terrarium elevation tiles (AWS open data), only the main roads and place names on top.
 export const SAT_CREDIT = 'Imagery: EOxCloudless 2016 by EOX (contains modified Copernicus Sentinel data 2016) · © OpenStreetMap';
-export const satelliteStyle = (b: Brand): StyleSpecification => ({
+// tileBase: the local tile cache (mapshot/tile-cache.mjs) when one runs - every render worker then shares one download
+export const satelliteStyle = (b: Brand, tileBase?: string): StyleSpecification => ({
   version: 8,
-  glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  glyphs: tileBase ? `${tileBase}/ofm/fonts/{fontstack}/{range}.pbf` : 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources: {
-    omt: {type: 'vector', url: 'https://tiles.openfreemap.org/planet'},
+    omt: {type: 'vector', url: tileBase ? `${tileBase}/ofm/planet` : 'https://tiles.openfreemap.org/planet'},
     sat: {type: 'raster', tileSize: 256, maxzoom: 14,
-      tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg']},
-    dem: {type: 'raster-dem', tileSize: 256, maxzoom: 12, encoding: 'terrarium',
-      tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png']},
+      tiles: [tileBase ? `${tileBase}/sat/{z}/{y}/{x}.jpg` : 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg']},
+    // terrain at zoom 10 at most: the hills read the same in a reel, at a fraction of the tiles (speed, 21 Dec)
+    dem: {type: 'raster-dem', tileSize: 256, maxzoom: 10, encoding: 'terrarium',
+      tiles: [tileBase ? `${tileBase}/dem/{z}/{x}/{y}.png` : 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png']},
   },
   terrain: {source: 'dem', exaggeration: 1.35},
   sky: {'sky-color': '#7fa6d6', 'horizon-color': '#d9e4f0', 'sky-horizon-blend': 0.6, 'fog-color': '#c9d6e3', 'fog-ground-blend': 0.4},
