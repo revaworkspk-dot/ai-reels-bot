@@ -298,6 +298,22 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   security questions (`secret_questions`) becomes sealed security-question steps. Passwords that look scrambled by the old app
   (key "encrypted…", "hash", or ciphertext-like values) make the row a problem, so nothing useless is sealed.
   Limits: 4 MB and 5,000 rows per file.
+- **Functional bug fixes (21 Dec 2026, owners' go; access/permission items skipped on the owners' word)**: deal currency on the invoice;
+  subscription charges in another currency converted at a stored rate (`fx.aed_per` setting, USD built in) or refused; reminder / invoice
+  emails never queued twice (older-stage reminder proposals close); sent invoices keep date, buyer, TRN, address, currency; recurring
+  invoices keep an anchor day (31st stays month end) and a rejected draft moves the date on (subscriptions anchor too); subscription
+  journals balance to the fils; books not VAT registered get no VAT lines; corporate tax: periods starting before 1 Jun 2023 not
+  required, Small Business Relief checks earlier periods, return due exactly 9 months after period end; stuck outbox / AI jobs / lead
+  messages swept after 15 minutes (`sweepStuck` in jobs.js; a send that may have gone out is marked failed, never resent by itself);
+  reminders: Send now keeps the usual time, a cancel made mid-send is kept; HR: leaving becomes left after the last day, payroll
+  pro-rated by days employed, one currency per run, net never below zero; "Renewed" on a staff document writes the employee record;
+  a deal added at a closed stage goes through moveDeal; undo of an automatic payment runs the delete checks; after a restore queued
+  outbox items and AI jobs are "held" (Automation > Queue: Release); backup ids get random characters, unknown kinds never pruned;
+  `backup-open.mjs` takes BACKUP_KEY_DESK; a task + Admin warning when the newest good backup is over 30 hours old; 60 MB per upload
+  link, 40 MB per WhatsApp lead chat; WhatsApp question filter in SQL; Studio article cards and stable event ids (pipeline/desk.py
+  sends every card in batches of 40); approvals / questions totals; import flags unclear day/month, Dubai dates for timestamps, xlsx
+  inflate cap; marketing: failed-post edits and new slides on an approved carousel go back to draft, a killed reel cannot publish, a
+  later pause supersedes an older go-live order, the ad cap counts "pausing". Tests: `test/fixes.test.mjs`.
 
 ## Next (do not start without the owners' go, in this order)
 1. Bank statement upload and matching (per client book).
