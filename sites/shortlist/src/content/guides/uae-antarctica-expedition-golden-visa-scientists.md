@@ -10,6 +10,8 @@ takeaways:
   - "The golden visa's talent category lasts 10 years, needs no sponsor and lists scientists and PhD holders."
 updated: 2026-12-21
 published: 2026-12-21
+reviewed_by: sara
+reviewed: 2026-12-21
 reel: "T-418"
 image:
   src: "/guides/uae-antarctica-expedition-golden-visa-scientists/st-kliment-ohridski-base-livingston-island.webp"
