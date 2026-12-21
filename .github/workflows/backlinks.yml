@@ -12,6 +12,7 @@ on:
       channel: {description: 'Channel profile', required: false, default: 'shortlist'}
       dry_run: {description: 'Dry run: print the drafts in the log, post nothing, keep the seen list', type: boolean, default: true}
       count: {description: 'Most drafts (empty = profile daily_cap)', required: false, default: ''}
+      max_age: {description: 'Dry runs only: look back this many days (empty = profile max_age_days, 7)', required: false, default: ''}
 
 permissions:
   contents: write  # commits data/<channel>/backlinks_seen.json
@@ -25,6 +26,7 @@ env:
   CHANNEL: ${{ inputs.channel || 'shortlist' }}
   DRY: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
   COUNT: ${{ inputs.count }}
+  MAX_AGE: ${{ inputs.max_age }}
   BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
   DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
   CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -69,6 +71,7 @@ jobs:
         run: |
           args=(run); [ "$DRY" = "true" ] && args+=(--dry-run)
           [[ "$COUNT" =~ ^[0-9]+$ ]] && args+=(--count "$COUNT")
+          [ "$DRY" = "true" ] && [[ "$MAX_AGE" =~ ^[0-9]{1,2}$ ]] && args+=(--max-age "$MAX_AGE")
           python -m pipeline.backlinks "${args[@]}"
       - name: Save the seen list
         if: steps.gate.outputs.go == 'true' && env.DRY != 'true'

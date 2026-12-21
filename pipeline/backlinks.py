@@ -549,9 +549,12 @@ def post_cards(drafts: list[dict], counts: dict) -> None:
 
 
 # ---------------------------------------------------------------- run
-def run(dry: bool = False, count: int | None = None) -> int:
+def run(dry: bool = False, count: int | None = None, max_age: int | None = None) -> int:
     p = profile.load()
     conf = cfg(p)
+    if max_age:  # sample runs only (the workflow allows it on dry runs): look further back than the daily 7 days
+        conf = {**conf, "max_age_days": max_age}
+        p = {**p, "backlinks": conf}
     if not conf.get("enabled"):
         print(f"[backlinks] not switched on for {p['id']} (profile backlinks.enabled)")
         return 0
@@ -601,8 +604,9 @@ def main() -> int:
     ap.add_argument("cmd", choices=["run"])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--count", type=int, default=None)
+    ap.add_argument("--max-age", type=int, default=None)
     a = ap.parse_args()
-    return run(dry=a.dry_run, count=a.count)
+    return run(dry=a.dry_run, count=a.count, max_age=a.max_age if a.dry_run else None)
 
 
 if __name__ == "__main__":
