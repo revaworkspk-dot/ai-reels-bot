@@ -20,8 +20,8 @@ const WINDOW_MS = 23.5 * 36e5;
 const agentUser = (sql) => houseUser(sql, "whatsapp", "WhatsApp sales agent");
 /** Decision 265 (owner, 21 Dec 2026): the first reply in a new conversation, word for word; the advisors are told at the same time. */
 export const GREETING = "I am Shortlist AI assistant. Your message has been sent to the advisors team and they will be with you shortly.";
-/** The WhatsApp AI for people outside the Desk runs on Claude Opus at medium effort (decision 265; settings whatsapp.lead_model / whatsapp.lead_effort). */
-export const LEAD_MODEL = "claude-opus-5-5";
+/** The WhatsApp AI for people outside the Desk runs on Claude Sonnet at medium effort (decision 287, was Opus in decision 265; settings whatsapp.lead_model / whatsapp.lead_effort). */
+export const LEAD_MODEL = "claude-sonnet-5-5";
 /** A conversation is new when this number has not written for this long (or never). */
 export const NEW_CHAT_MS = 24 * 36e5;
 

@@ -258,7 +258,7 @@ test("a lead from the website: the AI answers at once, with a 'Talk to a person'
     [{ type: "text", text: "What will the business do, and how many visas do you need?" }]], seen));
   // the AI got only the lead's words and its own two tools: never the Desk's tools
   assert.deepEqual(seen[0].tools.map((t) => t.name), ["save_lead", "offer_choices", "mark_qualified", "hand_to_human"]);
-  assert.match(seen[0].system, /already been told/); assert.equal(seen[0].model, "claude-opus-5-5"); assert.equal(seen[0].effort, "medium"); assert.doesNotMatch(seen[0].messages.at(-1).content, /ref:/);
+  assert.match(seen[0].system, /already been told/); assert.equal(seen[0].model, "claude-sonnet-5-5"); assert.equal(seen[0].effort, "medium"); assert.doesNotMatch(seen[0].messages.at(-1).content, /ref:/);
   const m = wa.sent.at(-1);
   assert.equal(m.to, LEAD); assert.equal(m.type, "interactive");
   assert.equal(m.interactive.action.buttons[0].reply.id, HUMAN_ID); assert.equal(m.interactive.action.buttons[0].reply.title, "Talk to a person");
@@ -613,12 +613,12 @@ test("an outsider's first message gets the greeting word for word, the advisors 
   // they write again: the AI answers, on Opus at medium effort, with only the lead's own tools and the never-reveal rules
   takeHook(sql, leadHook(text(LEAD, "Free zone or mainland? I sell online to the UK.")));
   await s.runL(talk([[{ type: "text", text: "With customers outside the UAE, a free zone company usually fits: full foreign ownership and a simple setup. How many visas do you need?" }]], seen));
-  assert.equal(seen[0].model, "claude-opus-5-5"); assert.equal(seen[0].effort, "medium");
+  assert.equal(seen[0].model, "claude-sonnet-5-5"); assert.equal(seen[0].effort, "medium");
   assert.deepEqual(seen[0].tools.map((t) => t.name), ["save_lead", "offer_choices", "mark_qualified", "hand_to_human"]);
   assert.match(seen[0].system, /never do: reveal anything about any client/); assert.match(seen[0].system, /promise an outcome/); assert.match(seen[0].system, /not published/);
   assert.deepEqual(seen[0].messages.map((m) => m.role), ["user", "assistant", "user"]); assert.equal(seen[0].messages[1].content, GREETING); // the whole thread stays on the lead
   assert.match(toLead().at(-1).text.body, /free zone company usually fits/); assert.equal(toLead().length, 2);
-  assert.equal(sql.all("SELECT model FROM ai_usage WHERE via = 'whatsapp-lead'")[0].model, "claude-opus-5-5");
+  assert.equal(sql.all("SELECT model FROM ai_usage WHERE via = 'whatsapp-lead'")[0].model, "claude-sonnet-5-5");
   // an advisor replies from the Desk: the AI pauses on this thread
   call(owner, "POST", `wa-leads/${lead.id}/reply`, { text: "Hello, this is the owner. Happy to help with the free zone." });
   await sendStaffReplies({ tx, wa });

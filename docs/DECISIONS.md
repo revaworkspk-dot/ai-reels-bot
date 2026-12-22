@@ -1934,3 +1934,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     model still never draws a logo. Illustrations show invented people from the front, side or back as the shot needs. A big-words
     screen opens with its first word (never an empty dark screen), every place photo has fallbacks, a fallback never wears the first
     choice's name strip, shots last at least 1.6 s, card text and the chapter chip are larger, page zoom is capped at 1.6x.
+287. **Outside WhatsApp AI on Sonnet 5.5** (owner, 2026-12-22: outside chats now mostly hand leads over to the advisors, so a lower
+    model is enough). `LEAD_MODEL` in `erp/src/leads.js` is `claude-sonnet-5-5` (was `claude-opus-5-5`, decision 265), effort stays
+    `medium`; it serves new leads and approved client contacts. About half the price per token. The Desk setting `whatsapp.lead_model`
+    still overrides it if set. Chosen over Haiku for mixed English / Urdu / Arabic, the wording rules and outsiders trying to trick it.
+    The same audit found the Desk AI must stay on the API key: a subscription may not answer outsiders, and a Worker cannot run the CLI.
