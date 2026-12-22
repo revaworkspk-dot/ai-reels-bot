@@ -10,6 +10,8 @@ takeaways:
   - "Each class's rights must be written into the constitutional documents and the Commercial Register."
 updated: 2026-12-22
 published: 2026-12-22
+reviewed_by: sara
+reviewed: 2026-12-22
 reel: "T-426"
 image:
   src: "/guides/uae-llc-share-classes-75-percent-approval/uae-llc-share-classes-profit-voting.webp"
