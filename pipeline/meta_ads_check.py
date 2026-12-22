@@ -305,6 +305,16 @@ def main() -> int:
         p(f"\nActive ad sets' daily budgets in total: {'set' if total_daily else 'none at ad set level'}"
           + (f"; equals AED 50: {'yes' if total_daily == 5000 and acc.get('currency') == 'AED' else 'no'}" if total_daily else ""))
 
+    # ---- audiences on the account (is there a customer list that could be attached?)
+    auds = all_pages(f"{act}/customaudiences", fields="subtype,operation_status,delivery_status,approximate_count_lower_bound,approximate_count_upper_bound,time_created")
+    if isinstance(auds, str):
+        p(f"\n== Custom audiences on the account: cannot read ({auds})")
+    else:
+        p(f"\n== Custom audiences on the account: {len(auds)}")
+        for i, a in enumerate(auds, 1):
+            p(f"   audience {i}: subtype {a.get('subtype')}; operation {(a.get('operation_status') or {}).get('code')} {((a.get('operation_status') or {}).get('description') or '')[:100]}; "
+              f"delivery {(a.get('delivery_status') or {}).get('code')}; size {a.get('approximate_count_lower_bound')}-{a.get('approximate_count_upper_bound')}")
+
     # ---- WhatsApp destination
     p("\n== WhatsApp destination")
     waba = str(ma.get("waba") or "")
