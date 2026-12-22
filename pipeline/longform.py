@@ -589,8 +589,9 @@ IMAGE_FLOOR = 20000  # never spend the account's last credits on pictures: the r
 IMAGE_STYLE = (" Photographed as documentary editorial photography for a financial newspaper: natural light, true-to-life colour, "
                "calm and restrained, shallow depth of field, the subject in sharp focus. A wide horizontal 16:9 frame. Every paper, "
                "screen and sign in the picture is blank, closed or turned away from the camera: no readable writing, no logos, no "
-               "flags or emblems. No recognisable person: hands, backs or people seen from behind only, South Asian or Dubai's "
-               "mixed residents, dressed for the scene.")
+               "flags or emblems. People are shown as the shot needs - faces, side views or backs, never all the same way: "
+               "invented, ordinary-looking people (never a real or famous person), South Asian or Dubai's mixed residents, dressed "
+               "for the scene and going about it naturally rather than posing for the camera.")
 # retention (owner, 22 Dec: "the clips are a drag ... can not look like a boring presentation", decision 283)
 MAX_PHOTO, MAX_VIDEO, VIDEO_RATE, EXTRA_PHOTOS = 5.5, 5.0, 1.2, 45
 POP_SECONDS = 2.6
@@ -686,7 +687,7 @@ class Finder:
         (WORK / "pics.json").write_text(json.dumps(self.index, ensure_ascii=False, indent=1))
 
     def image(self, prompt: str, line: str) -> dict | None:
-        """An AI editorial picture for an abstract line (decision 285): 16:9, no real person, no readable writing; Claude
+        """An AI editorial picture for an abstract line (decision 285): 16:9, invented people only (faces allowed, never a real person), no readable writing; Claude
         looks at it and one faulty picture is made again."""
         from pipeline.elevenlabs_client import ElevenLabs, IMAGE_CREDITS
         from pipeline import images

@@ -14,7 +14,7 @@ Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1267 wo
 > Har saal hazaaron Pakistani Dubai mein company banate hain. Sirf do hazaar pachees mein nau hazaar se zyada nayi Pakistani companiyan Dubai Chamber ki member baneen.
 
 - 🎞️ real photo: Dubai Creek dhow Deira skyline (name strip: Dubai) - if not found: Pixabay clip: Dubai creek boats
-- 🎞️ AI illustration: A South Asian businessman seen from behind, carrying a laptop bag, walking towards tall glass office towers in Dubai in warm morning light [on "company"]
+- 🎞️ AI illustration: A confident South Asian businessman in his thirties carrying a laptop bag, walking towards the camera past tall glass office towers in Dubai in warm morning light [on "company"]
 - 🎞️ real photo: Dubai Chamber of Commerce building Deira creek (name strip: Dubai Chamber, Deira) - if not found: Pixabay clip: Dubai Deira creek aerial [on "Sirf"]
 - 🎞️ card (number), builds line by line on the voice - 9,000+ - nayi Pakistani companiyan, Dubai Chamber, 2025 [on "nau"]
 
@@ -28,7 +28,7 @@ Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1267 wo
 
 > Pehli, Pakistan se paisa qanooni tareeqe se kaise jata hai. Doosri, free zone ya mainland. Teesri, asal kharcha kis cheez ka hota hai. Aur chauthi, bank account kyun atakta hai, aur usay kaise khulwayein.
 
-- 🎞️ card (steps), builds line by line on the voice - Is video mein: Pakistan se paisa: State Bank ka rasta; Free zone ya mainland; Asal kharcha: teen saal ka hisaab; Bank account: kaagzaat aur kahani · pictures beside it: real photo: Karachi financial district skyline | real photo: Dubai Sheikh Zayed Road towers | AI illustration: A calculator, a pen and a stack of paid invoices on a wooden office desk, seen from above, soft daylight | AI illustration: A bank relationship manager's hands sliding an account opening folder across a clean desk to a customer, faces out of frame
+- 🎞️ card (steps), builds line by line on the voice - Is video mein: Pakistan se paisa: State Bank ka rasta; Free zone ya mainland; Asal kharcha: teen saal ka hisaab; Bank account: kaagzaat aur kahani · pictures beside it: real photo: Karachi financial district skyline | real photo: Dubai Sheikh Zayed Road towers | AI illustration: A calculator, a pen and a stack of paid invoices on a wooden office desk, seen from above, soft daylight | AI illustration: A friendly bank relationship manager in Dubai handing an account opening folder across a clean desk to a South Asian business owner, both seen from the side
 
 ## Chapter 1: Pehla qadam Pakistan mein: State Bank
 
@@ -41,7 +41,7 @@ Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1267 wo
 
 - 🎞️ real web page: https://www.sbp.org.pk/epd/2024/FEC1.htm (push-in to "Investment Abroad by Residents") - if not found: news article screenshot: State Bank of Pakistan equity investment abroad IT companies
 - 🎞️ big words on ink: Equity investment / abroad [on "equity"]
-- 🎞️ AI illustration: Two businessmen's hands shaking over a desk with a small architectural model of an office tower and a closed document folder, faces out of frame [on "Yani"]
+- 🎞️ AI illustration: Two South Asian businessmen shaking hands across a desk and smiling, a small architectural model of an office tower and a closed document folder between them [on "Yani"]
 - 🎞️ real photo: I. I. Chundrigar Road Karachi (name strip: I. I. Chundrigar Road, Karachi) - if not found: Pixabay clip: Karachi city traffic [on "Zyada"]
 - 🎞️ AI illustration: A bank officer's hand pressing a rubber stamp onto a form on a bank counter, the form's print soft and unreadable, shallow focus [on "approve"]
 - 🎞️ real photo: State Bank of Pakistan Museum Karachi (name strip: State Bank of Pakistan) - if not found: real photo: State Bank of Pakistan Karachi head office [on "aur State"]
@@ -55,7 +55,7 @@ Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1267 wo
 - 🎞️ news article screenshot: SBP IT companies investment abroad ESFCA - if not found: Pixabay clip: Lahore office people working
 - 🎞️ real photo: Arfa Software Technology Park Lahore (name strip: Arfa Software Technology Park, Lahore) - if not found: real photo: Software Technology Park Islamabad [on "Export"]
 - 🎞️ big words on paper: ESFCA [on "ESFCA"]
-- 🎞️ AI illustration: Software developers working at long desks with large monitors in a modern open-plan office in Lahore, seen from behind, screens showing only soft abstract colour [on "pehle"]
+- 🎞️ AI illustration: Young Pakistani software developers, men and women, working and talking at long desks with large monitors in a modern open-plan office in Lahore, seen from the front and side, screens turned away [on "pehle"]
 - 🎞️ Pixabay clip: Islamabad city aerial (name strip: Islamabad) - if not found: real photo: Islamabad Blue Area skyline [on "bahar"]
 - ✨ on "IT": sticker: laptop
 
@@ -113,7 +113,7 @@ Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1267 wo
 
 > Offices mein bhi farq hai. Free zones mein flexi desk aur shared office aam hain. Mainland company ko aksar asal office lease chahiye hoti hai, aur visas ki tadaad office ke size se judi hoti hai.
 
-- 🎞️ split screen: Free zone: flexi desk: AI illustration: A busy coworking space with people at shared hot desks and laptops, seen from behind, large windows || Mainland: office lease: AI illustration: An empty private office floor with glass partitions and desks, a city skyline through the windows, nobody in the room
+- 🎞️ split screen: Free zone: flexi desk: AI illustration: A busy coworking space in Dubai with a mixed group of young professionals working at shared hot desks with laptops, some facing the camera, large windows || Mainland: office lease: AI illustration: An empty private office floor with glass partitions and desks, a city skyline through the windows, nobody in the room
 - 🎞️ AI illustration: A small stack of closed plain passports on top of an office floor plan drawing on a desk, a pen beside them [on "visas"]
 - ✨ on "visas": callout: Visa quota - office ke size se
 
@@ -122,7 +122,7 @@ Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1267 wo
 - 🎞️ 🛰️ satellite fly-in with ring on DIFC, ADGM, then real photo: DIFC Gate building Dubai (name strip: DIFC, Dubai)
 - 🎞️ real photo: DIFC Courts Dubai (name strip: Common law courts) - if not found: AI illustration: A wooden judge's gavel resting on a desk in a bright modern courtroom, empty benches behind, shallow focus [on "common"]
 - 🎞️ real photo: Al Maryah Island ADGM Abu Dhabi (name strip: ADGM, Abu Dhabi) [on "Yeh"]
-- 🎞️ AI illustration: Three generations of a South Asian family seen from behind, standing together at a tall office window looking out over a city skyline [on "family"]
+- 🎞️ AI illustration: Three generations of a South Asian business family - grandfather, son and granddaughter - standing together in an office with a city skyline in the window behind them, warm and natural [on "family"]
 - ✨ on "courts": sticker: judge gavel
 
 > To faisla kaise karein? Apne pehle das customers likhein, aur dekhein woh kahan license hain. Zyada tar bahar ya free zones mein hain, to free zone theek hai. Zyada tar mainland par hain, to mainland se shuru karein, ya branch pehle din se plan karein.
@@ -137,7 +137,7 @@ Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1267 wo
 
 - 🎞️ AI illustration: A glossy sales brochure standing on a counter with one large round price sticker on its cover, the sticker blank, an office reception softly blurred behind
 - 🎞️ real photo: Business Bay Dubai towers canal (name strip: Business Bay, Dubai) - if not found: Pixabay clip: Dubai Business Bay towers [on "Lekin"]
-- 🎞️ AI illustration: A small team of four office workers at their desks in a compact Dubai office, seen from behind, monitors showing only soft colour [on "har"]
+- 🎞️ AI illustration: A small team of four office workers of mixed nationalities talking at their desks in a compact Dubai office, seen from the front, monitors turned away [on "har"]
 - ✨ on "teen saal": callout: 3 saal - har visa ke saath
 
 > Aap asal mein kin cheezon ke paise dete hain? Licence, har saal. Registration, aik dafa. Office, har saal. Establishment card, yani company ki immigration file, har saal. Har visa, medical test aur Emirates ID ke saath. Aur accounts aur corporate tax ka kaam, har saal.
@@ -162,7 +162,7 @@ Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1267 wo
 > Hamari desk se: sab se sasta licence sab se mehngi company ban sakta hai, agar woh aap ke customers tak pahunchta hi nahi.
 
 - 🎞️ big words on ink: Sab se sasta licence, / sab se mehngi company.
-- 🎞️ AI illustration: Shoppers walking past small shops in an old Dubai market street in the evening, seen from behind, warm shop lights [on "agar"]
+- 🎞️ AI illustration: Shoppers and shopkeepers in an old Dubai market street in the evening, faces lit by warm shop lights, candid street scene [on "agar"]
 
 ## Chapter 4: Bank account: kaagzaat aur kahani
 
@@ -182,7 +182,7 @@ Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1267 wo
 > Aur business ki kahani. Aap kya bechte hain, kis ko, aur kahan. Har mahine kitna paisa aayega aur jayega, kin mulkon se. Aur shuru ka capital kahan se aaya. Pakistan se bheje gaye paise ka banking record yahan kaam aata hai.
 
 - 🎞️ big words on ink: Business ki / kahani
-- 🎞️ AI illustration: A shop owner and a customer's hands exchanging a packed product box over a counter in a small trading shop, faces out of frame [on "Aap"]
+- 🎞️ AI illustration: A South Asian shop owner handing a packed product box to a customer over the counter of a small trading shop in Dubai, both smiling, seen from the side [on "Aap"]
 - 🎞️ Pixabay clip: Karachi port (name strip: Karachi) - if not found: real photo: Port of Karachi [on "Har"]
 - 🎞️ AI illustration: Hands typing on a laptop beside a printed bank transfer receipt and a closed cheque book on a desk, the print unreadable [on "shuru"]
 - 🎞️ real photo: State Bank of Pakistan Karachi head office (name strip: Pakistan ka banking record) - if not found: real photo: Karachi Chundrigar Road banks [on "Pakistan"]

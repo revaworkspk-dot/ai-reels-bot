@@ -289,6 +289,6 @@ def test_long_form_new_shots_in_renderer_and_ai_picture_rule():
     for k in ("const Words", "const Split", "const Side", "const Progress", "Illustration", "reveal"):
         assert k in src, k
     py = (ROOT / "pipeline/longform.py").read_text()
-    assert "No recognisable person" in L.IMAGE_STYLE and 'aspect_ratio="16:9"' in py and "IMAGE_FLOOR" in py
+    assert "never a real or famous person" in L.IMAGE_STYLE and "backs only" not in L.IMAGE_STYLE and 'aspect_ratio="16:9"' in py and "IMAGE_FLOOR" in py
     wf = (ROOT / ".github/workflows/longform.yml").read_text()
     assert "pics.json" in wf and "longform_review sheets" in wf

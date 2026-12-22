@@ -1920,7 +1920,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `side` pictures (right 40%, one per line) and a number card `items`; (3) new shots: `words` (big kinetic words on ink /
     red / paper, each word on the voice, no subtitles over them), `split` (two pictures side by side with names), `image`
     (**an AI editorial picture for a line with nothing real to photograph** - this replaces "never an AI picture" of decision
-    271 for long videos: 16:9, marked "Illustration", no recognisable person, no readable writing, logos or flags, Claude
+    271 for long videos: 16:9, marked "Illustration", invented people only - faces, side views or backs as the shot needs, never a real person (owner, same day: "we did not have to make a rule of people's backs only ... some front some back") - no readable writing, logos or flags, Claude
     checks each one, never while under 20,000 credits would remain); (4) pages push into the highlighted line; (5) a red
     progress line with chapter notches and a chapter chip; (6) tick under each card line, hit under big words; (7) no photo
     file twice in a video, a continued clip jumps closer; (8) pictures are kept with the voice (`pics.json`, `pic-*`) so a
