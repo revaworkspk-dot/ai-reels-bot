@@ -27,6 +27,15 @@
           "text": "UAE company, Pakistanis ke liye: poori guide.",
           "shots": [
             {
+              "video": "Karachi skyline aerial",
+              "or": [
+                {
+                  "photo": "Karachi skyline Shahrah-e-Faisal"
+                }
+              ],
+              "label": "Karachi"
+            },
+            {
               "video": "Dubai skyline aerial",
               "or": [
                 {
@@ -42,7 +51,16 @@
           "shots": [
             {
               "photo": "Dubai Chamber of Commerce building Deira creek",
-              "label": "Dubai Chamber, Deira"
+              "label": "Dubai Chamber, Deira",
+              "map": {
+                "kind": "pins",
+                "pins": [
+                  {
+                    "place": "Dubai Chamber of Commerce, Deira, Dubai",
+                    "label": "DUBAI CHAMBER"
+                  }
+                ]
+              }
             },
             {
               "card": {
@@ -58,12 +76,13 @@
           "text": "Lekin zyada tar log sab se pehle price list dekhte hain. Aur yahin galti hoti hai. Is video mein hum chaar cheezein seedhi tarah samjhenge.",
           "shots": [
             {
-              "video": "Dubai business district people walking",
+              "video": "Lahore city traffic",
               "or": [
                 {
-                  "photo": "Dubai International Financial Centre gate building"
+                  "photo": "Arfa Software Technology Park Lahore"
                 }
-              ]
+              ],
+              "label": "Lahore"
             }
           ]
         },
@@ -99,7 +118,16 @@
                 {
                   "video": "Karachi city aerial"
                 }
-              ]
+              ],
+              "map": {
+                "kind": "pins",
+                "pins": [
+                  {
+                    "place": "State Bank of Pakistan, I. I. Chundrigar Road, Karachi",
+                    "label": "STATE BANK"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -116,10 +144,11 @@
               ]
             },
             {
-              "video": "Karachi city traffic",
+              "photo": "I. I. Chundrigar Road Karachi",
+              "label": "I. I. Chundrigar Road, Karachi",
               "or": [
                 {
-                  "photo": "I. I. Chundrigar Road Karachi"
+                  "video": "Karachi city traffic"
                 }
               ]
             }
@@ -154,8 +183,12 @@
               ]
             },
             {
-              "photo": "software developers office Pakistan",
+              "photo": "Arfa Software Technology Park Lahore",
+              "label": "Arfa Software Technology Park, Lahore",
               "or": [
+                {
+                  "photo": "Software Technology Park Islamabad"
+                },
                 {
                   "video": "Islamabad city aerial"
                 }
@@ -180,10 +213,11 @@
           "text": "Hamari desk se mashwara: UAE licence apply karne se pehle apne Pakistani bank se remittance ke kaagzaat confirm kar lein. Yahi record baad mein UAE ka bank bhi maangta hai. Aur paisa sirf banking channel se bhejein, kabhi kisi aur raste se nahi.",
           "shots": [
             {
-              "video": "Dubai bank office",
+              "photo": "Habib Bank Plaza Karachi",
+              "label": "Karachi",
               "or": [
                 {
-                  "photo": "bank branch counter"
+                  "video": "Karachi city aerial"
                 }
               ]
             },
@@ -223,10 +257,29 @@
                 {
                   "video": "Dubai Business Bay"
                 }
-              ]
+              ],
+              "map": {
+                "kind": "pins",
+                "pins": [
+                  {
+                    "place": "Department of Economy and Tourism, Dubai",
+                    "label": "DET"
+                  }
+                ]
+              }
             },
             {
-              "photo": "Dubai free zone office building Jebel Ali",
+              "photo": "Jebel Ali Free Zone Dubai",
+              "label": "Jebel Ali Free Zone",
+              "map": {
+                "kind": "pins",
+                "pins": [
+                  {
+                    "place": "Jebel Ali Free Zone, Dubai",
+                    "label": "JAFZA"
+                  }
+                ]
+              },
               "or": [
                 {
                   "video": "Dubai Jebel Ali port"
@@ -256,10 +309,20 @@
           "text": "Asal farq yahan hai. Free zone licence aap ko zone ke andar aur UAE se bahar kaam karne deta hai. Lekin Deira ki kisi dukaan ko ya Abu Dhabi ke kisi contractor ko maal bechna mainland ka kaam hai. Free zone company aam taur par yeh seedha nahi kar sakti.",
           "shots": [
             {
-              "video": "Dubai Deira market",
+              "photo": "Deira souk Dubai",
+              "label": "Deira, Dubai",
+              "map": {
+                "kind": "pins",
+                "pins": [
+                  {
+                    "place": "Deira, Dubai",
+                    "label": "DEIRA"
+                  }
+                ]
+              },
               "or": [
                 {
-                  "photo": "Deira souk Dubai"
+                  "video": "Dubai Deira market"
                 }
               ]
             },
@@ -313,7 +376,20 @@
           "shots": [
             {
               "photo": "DIFC Gate building Dubai",
-              "label": "DIFC, Dubai"
+              "label": "DIFC, Dubai",
+              "map": {
+                "kind": "pins",
+                "pins": [
+                  {
+                    "place": "Dubai International Financial Centre, Dubai",
+                    "label": "DIFC"
+                  },
+                  {
+                    "place": "Al Maryah Island, Abu Dhabi",
+                    "label": "ADGM"
+                  }
+                ]
+              }
             },
             {
               "photo": "Al Maryah Island ADGM Abu Dhabi",
@@ -368,10 +444,20 @@
           "text": "Free zone ki price list ek number par compare karne ke liye banti hai. Lekin asal number yeh hai ke company teen saal mein aap ko kitne ki padti hai, har us banday ke saath jise visa chahiye.",
           "shots": [
             {
-              "video": "Dubai Business Bay towers",
+              "photo": "Business Bay Dubai towers",
+              "label": "Business Bay",
+              "map": {
+                "kind": "pins",
+                "pins": [
+                  {
+                    "place": "Business Bay, Dubai",
+                    "label": "BUSINESS BAY"
+                  }
+                ]
+              },
               "or": [
                 {
-                  "photo": "Business Bay Dubai towers"
+                  "video": "Dubai Business Bay towers"
                 }
               ]
             }
@@ -644,6 +730,15 @@
         {
           "text": "Yeh video taleemi maloomat ke liye hai, legal ya financial advice nahi. Har case alag hota hai. Agar aap apne case par baat karna chahte hain, Shortlist ke saath free consultation ke liye WhatsApp karein. Number neeche description mein hai. Poori guide shortlist dot ae par hai.",
           "shots": [
+            {
+              "photo": "Pakistan Monument Islamabad",
+              "label": "Islamabad",
+              "or": [
+                {
+                  "video": "Islamabad city aerial"
+                }
+              ]
+            },
             {
               "photo": "Dubai skyline Burj Khalifa evening",
               "or": [

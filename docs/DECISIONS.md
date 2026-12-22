@@ -1795,3 +1795,15 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     not rely on the writer's sources or the channel's own pages alone; wrong or outdated claims are corrected (official source
     wins for fees, laws and limits), unsupported ones removed, each correction listed with its URL. Long-form scripts get the
     same check before the owner reviews them (pilot: three parallel checks on 22 Dec). Golden re-captured (critic prompt only).
+276. **Shortlist: map fly-ins with a ring on every named place** (owner, 2026-12-22: "can we add google earth or map zoom ins and
+    professional looking circles to give examples of specific areas or freezones as a rule"; quiz: yes as a rule, and in the
+    pilot). Profile `map_shots: true` + `map_style: "satellite"` (decision 264 look: satellite fly-in, tilt, slow orbit, glowing
+    ring, name label); bible "Map fly-ins for named places": any line naming an area, free zone, district or building gets a
+    `map` (pins) on its photo beat, reels 1-2, long form one per named place. Not Google Earth itself: decision 242 keeps
+    OpenStreetMap + EOX satellite (Google Earth Studio is a manual tool and Google's 3D tiles are paid with stricter terms).
+    EOX commercial licence still to confirm (decision 264). Long form needs a 16:9 mapshot variant (built with the pilot).
+277. **Shortlist: Pakistan lines show Pakistan** (owner, 2026-12-22: "instead of all generic Dubai skylines when we say Pakistan can
+    we not pick Karachi or Lahore or Islamabad recognisable shots also? Why limit our search to Dubai only"). The search was never
+    Dubai-only (photo hunt, Commons and Pixabay take the place the query names; Pixabay clips must be tagged with that city); the
+    shot plans were. Bible rule: lines about Pakistan, the State Bank, FBR, Pakistani banks or exporters show recognisable Karachi,
+    Lahore or Islamabad places; Dubai/Abu Dhabi only for UAE lines; Pakistan → UAE lines show both in that order. Pilot re-planned.

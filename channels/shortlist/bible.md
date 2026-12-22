@@ -139,6 +139,18 @@ to avoid. Reach without learning is a failed reel on this channel.
 ## Visuals for this channel
 - Real first: an official portal page (website capture), the authority's or free zone's logo, a real photo of its
   building or district (DIFC Gate, ADGM Square, DMCC towers), a stat card for numbers.
+- **Pakistan lines show Pakistan** (owner, 22 Dec 2026, decision 277): a line about Pakistan, Pakistanis at home, the State
+  Bank, FBR, Pakistani banks or exporters shows a recognisable Pakistani place - Karachi (I. I. Chundrigar Road, Shahrah-e-
+  Faisal, the skyline, the port), Lahore (Arfa Software Technology Park, Gulberg, Minar-e-Pakistan), Islamabad (Pakistan
+  Monument, Blue Area, Margalla Hills) - never a generic Dubai skyline. Dubai and Abu Dhabi shots only for UAE lines; a line
+  that moves from Pakistan to the UAE can show both, in that order. Name the city in `query` ("Karachi skyline at night").
+- **Map fly-ins for named places** (owner, 22 Dec 2026, decision 276): when a line names a specific area, free zone,
+  district or building (DIFC, ADGM on Al Maryah Island, Jebel Ali Free Zone, Business Bay, JLT/DMCC, Deira, the State
+  Bank in Karachi), give that `photo` beat a `map` - a satellite fly-in with a ring and a name label on the place; the
+  photo is the fallback. `{"kind": "pins", "pins": [{"place": "Dubai International Financial Centre, Dubai", "label":
+  "DIFC"}]}`; two places compared (DIFC vs ADGM, a zone and its mainland neighbour) = two pins in one map. `place` is
+  searchable on OpenStreetMap with its city; pin only places you checked. 1-2 map beats in a reel, one per named place
+  in a long video. A free zone's outline only with `{"kind": "outline", "area": ...}` when OpenStreetMap has its boundary.
 - **Use logos freely** (owner, 15 Dec 2026: "make it comfortable pulling logos and using them"). When a line names an
   authority, ministry, free zone, bank or company, a `logo` beat is a good real shot - the pipeline now finds logos on
   Wikipedia, Wikidata, the body's own website and image search, and Claude checks each one. Give `brand` as the full
