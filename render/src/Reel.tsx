@@ -28,7 +28,9 @@ const SFX_LEN: Record<SfxCue['type'], number> = {whoosh: 0.9, hit: 1.6, riser: 2
 const PAPER_SHOTS: string[] = ['document', 'screenshot', 'website'];
 
 // The speaker badge (decision 282): off on the cover (it has its own design) and the brand end slate; fades in and out.
-const SPEAKER_OFF: string[] = ['cover', 'outro'];
+const SPEAKER_OFF: string[] = ['cover', 'outro', 'takeaway'];
+// text layouts whose titles sit high in the frame: the badge shrinks to a corner pill there (frame review, 22 Dec)
+const SPEAKER_MINI: string[] = ['hook', 'checklist', 'steps', 'compare', 'document', 'screenshot', 'website', 'collage'];
 const speakerVisible = (edl: EDL, f: number) => {
   const t = f / FPS;
   const fade = 0.3;
@@ -112,7 +114,8 @@ export const Reel: React.FC<EDL> = (edl) => {
       {edl.series && !edl.shots.some((s) => (s.type === 'cover' || s.type === 'outro') && t >= s.start && t < s.end) ? <SeriesBadge text={edl.series} theme={theme}
         low={edl.shots.some((s) => s.type === 'video' && !!s.url && t >= s.start && t < s.end)} /> : null}
       {edl.speaker ? <SpeakerBadge speaker={edl.speaker} theme={theme} words={edl.words} voice={edl.voiceover?.src}
-        visible={speakerVisible(edl, f)} low={edl.shots.some((s) => s.type === 'video' && !!s.url && t >= s.start && t < s.end)} /> : null}
+        visible={speakerVisible(edl, f)} mini={edl.shots.some((s) => SPEAKER_MINI.includes(s.type) && t >= s.start && t < s.end)}
+        low={edl.shots.some((s) => s.type === 'video' && !!s.url && t >= s.start && t < s.end)} /> : null}
       <Finish theme={theme} />
       <ProgressBar theme={theme} />
 

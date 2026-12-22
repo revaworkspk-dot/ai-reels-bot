@@ -1865,4 +1865,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `enabled`); Shortlist only (test `tests/test_speaker_badge.py`); re-edits pick it up or drop it with the look.
     Code: `render/src/components/SpeakerBadge.tsx`, `make_reel.apply_speaker`. The other talking-head options
     (phone-recorded my-take, weekly batch, lip-synced avatar) stay parked; long form not yet. **`enabled: false` until the
-    owner approves the test re-render** (run 51013309977 of reel 51005277190).
+    owner approves the test re-render** (run 51013309977 of reel 51005277190). Its frame review found the full card over
+    the headline panel, the checklist title, the SAVE THIS label and an article page: the badge now hides on the SAVE THIS
+    card and shrinks to a corner pill (round photo, name, bars) on text layouts (hook, checklist, steps, compare, document,
+    screenshot, website, collage); the full card stays on pictures, clips, maps, stats and cut-outs.

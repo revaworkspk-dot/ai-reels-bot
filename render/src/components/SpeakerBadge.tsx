@@ -39,18 +39,32 @@ const Bars: React.FC<{levels: number[]; color: string; height: number; bar: numb
   </div>
 );
 
-type Props = {speaker: Speaker; theme: Theme; words: Word[]; voice?: string; visible: number; low?: boolean};
+type Props = {speaker: Speaker; theme: Theme; words: Word[]; voice?: string; visible: number; low?: boolean; mini?: boolean};
 
 // the voice file is loaded once (useAudioData) when there is one; without it the words drive the bars
 const WithVoice: React.FC<Props & {voice: string}> = (p) => <Badge {...p} data={useAudioData(asset(p.voice))} />;
 export const SpeakerBadge: React.FC<Props> = (p) => (p.voice ? <WithVoice {...p} voice={p.voice} /> : <Badge {...p} data={null} />);
 
-const Badge: React.FC<Props & {data: AudioData | null}> = ({speaker, theme, words, data, visible, low}) => {
+const Badge: React.FC<Props & {data: AudioData | null}> = ({speaker, theme, words, data, visible, low, mini: small}) => {
   const L = isLight(theme);
   const red = L ? theme.accent : theme.primary;
   const levels = useLevels(data, words, BARS, 'sb');
   const mini = useLevels(data, words, MINI + 2, 'sm').slice(1, 1 + MINI);
   if (visible <= 0) return null;
+  if (small) {
+    // text layouts (headline panel, checklist, document, page): a small pill in the corner, clear of their titles
+    // (frame review of the first test reel, 22 Dec: the full card covered headlines and the checklist title)
+    return (
+      <div style={{position: 'absolute', left: 40, top: low ? 170 : 34, opacity: visible, display: 'flex', alignItems: 'center', gap: 12,
+        padding: '8px 18px 8px 8px', borderRadius: 48, background: L ? 'rgba(255,255,255,0.96)' : 'rgba(0,0,0,0.6)',
+        boxShadow: L ? `0 0 0 1.5px ${line(theme)}, 0 8px 22px rgba(17,20,24,0.14)` : 'none'}}>
+        {speaker.photo ? <Img src={asset(speaker.photo)} style={{width: 64, height: 64, borderRadius: 32, objectFit: 'cover',
+          objectPosition: speaker.focus ?? '50% 20%', display: 'block'}} /> : null}
+        {speaker.name ? <span style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 22, color: L ? ink(theme) : '#FFFFFF', whiteSpace: 'nowrap'}}>{speaker.name}</span> : null}
+        <Bars levels={mini} color={red} height={26} bar={4} gap={3} />
+      </div>
+    );
+  }
   const top = low ? 186 : 56;
   const W = 164, H = 200;
   const caps: React.CSSProperties = {fontFamily: BODY_FONT, fontWeight: 600, fontSize: 19, letterSpacing: 3.2, textTransform: 'uppercase', lineHeight: 1.35};
