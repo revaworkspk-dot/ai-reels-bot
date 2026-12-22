@@ -7,6 +7,7 @@ Campaigns are numbered C1, C2, ad sets C1.S1, ads C1.S1.A1, in the order Meta re
 from __future__ import annotations
 
 import json
+import re
 import os
 import sys
 from datetime import datetime, timezone
@@ -28,6 +29,20 @@ TOKEN = ""
 
 
 def get(path: str, **params) -> dict:
+    """GET; a field Meta has dropped or refuses is removed and the call retried (logged), so one old field never hides the rest."""
+    for _ in range(6):
+        out = _get(path, **params)
+        err = out.get("_error", "") if isinstance(out, dict) else ""
+        fields = str(params.get("fields") or "")
+        bad = [x for x in re.findall(r"[a-z_]{3,}", err) if re.search(rf"(^|,){x}([,{{]|$)", fields)] if err and fields else []
+        if not bad:
+            return out
+        print(f"   (field {bad[0]} refused by Meta, skipped)", flush=True)
+        params["fields"] = ",".join(p for p in re.split(r",(?![^{]*})", fields) if not p.startswith(bad[0]))
+    return out
+
+
+def _get(path: str, **params) -> dict:
     r = S.get(f"{G}/{path}", params={**params, "access_token": TOKEN}, timeout=60)
     try:
         out = r.json()
