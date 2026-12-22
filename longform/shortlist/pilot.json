@@ -93,6 +93,12 @@
               ],
               "label": "Lahore"
             }
+          ],
+          "pops": [
+            {
+              "sticker": "price tag",
+              "at": "price"
+            }
           ]
         },
         {
@@ -141,6 +147,13 @@
                 "pk"
               ]
             }
+          ],
+          "pops": [
+            {
+              "callout": "Qadam 1",
+              "label": "Pakistan mein",
+              "at": "pehla"
+            }
           ]
         },
         {
@@ -163,6 +176,12 @@
                   "video": "Karachi city traffic"
                 }
               ]
+            }
+          ],
+          "pops": [
+            {
+              "sticker": "rubber stamp",
+              "at": "approve"
             }
           ]
         },
@@ -206,6 +225,12 @@
                 }
               ]
             }
+          ],
+          "pops": [
+            {
+              "sticker": "laptop",
+              "at": "IT"
+            }
           ]
         },
         {
@@ -238,6 +263,12 @@
                 "type": "quote",
                 "text": "Remittance ke kaagzaat pehle. Licence baad mein."
               }
+            }
+          ],
+          "pops": [
+            {
+              "sticker": "documents folder",
+              "at": "kaagzaat"
             }
           ]
         }
@@ -298,6 +329,12 @@
                 }
               ]
             }
+          ],
+          "pops": [
+            {
+              "sticker": "certificate",
+              "at": "license"
+            }
           ]
         },
         {
@@ -342,6 +379,12 @@
               "page": "https://u.ae/en/information-and-services/business/doing-business/doing-business-in-free-zones/running-a-business-in-a-free-zone-",
               "highlight": "mainland"
             }
+          ],
+          "pops": [
+            {
+              "sticker": "cardboard boxes",
+              "at": "maal"
+            }
           ]
         },
         {
@@ -381,6 +424,12 @@
                 }
               ]
             }
+          ],
+          "pops": [
+            {
+              "sticker": "office desk",
+              "at": "flexi"
+            }
           ]
         },
         {
@@ -406,6 +455,12 @@
             {
               "photo": "Al Maryah Island ADGM Abu Dhabi",
               "label": "ADGM, Abu Dhabi"
+            }
+          ],
+          "pops": [
+            {
+              "sticker": "judge gavel",
+              "at": "courts"
             }
           ]
         },
@@ -472,6 +527,13 @@
                   "video": "Dubai Business Bay towers"
                 }
               ]
+            }
+          ],
+          "pops": [
+            {
+              "callout": "3 saal",
+              "label": "har visa ke saath",
+              "at": "teen saal"
             }
           ]
         },
@@ -545,6 +607,13 @@
                   "Baad mein mainland branch: alag licence"
                 ]
               }
+            }
+          ],
+          "pops": [
+            {
+              "callout": "1 → 3",
+              "label": "package mein ek visa, chahiye teen",
+              "at": "teen chahiye"
             }
           ]
         },
@@ -623,6 +692,12 @@
                 }
               ]
             }
+          ],
+          "pops": [
+            {
+              "sticker": "padlock",
+              "at": "atakte"
+            }
           ]
         },
         {
@@ -672,6 +747,16 @@
                   "photo": "Port of Karachi"
                 }
               ]
+            }
+          ],
+          "pops": [
+            {
+              "sticker": "notebook",
+              "at": "kahani"
+            },
+            {
+              "sticker": "globe",
+              "at": "mulkon"
             }
           ]
         },

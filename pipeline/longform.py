@@ -220,9 +220,10 @@ def page_turn() -> tuple[Path | None, int]:
         return None, 0
 
 
-def mix_audio(chapters: list[dict], starts: list[float], music: Path | None, turn: Path | None,
-              turn_at: list[float], total: float, out: Path) -> None:
-    """Voice on the timeline, music ducked under it, page turns on the chapter cards, loudness for YouTube (-14 LUFS)."""
+def mix_audio(chapters: list[dict], starts: list[float], music: Path | None, cues: list[tuple[Path, float, float]],
+              total: float, out: Path) -> None:
+    """Voice on the timeline, music ducked under it, sound cues (page turns, whooshes, pops) at their times, loudness for
+    YouTube (-14 LUFS). A cue is (file, seconds, volume)."""
     inputs, chains, labels = [], [], []
     for k, (c, a) in enumerate(zip(chapters, starts)):
         inputs += ["-i", str(c["mp3"])]
@@ -240,21 +241,199 @@ def mix_audio(chapters: list[dict], starts: list[float], music: Path | None, tur
         last, idx = "[vm]", idx + 1
     else:
         chains.append("[key]anullsink")
-    if turn and turn_at:
-        inputs += ["-i", str(turn)]
-        sp = "".join(f"[t{j}]" for j in range(len(turn_at)))
-        chains.append(f"[{idx}:a]aresample=44100,volume=0.5,asplit={len(turn_at)}{sp}")
-        for j, t in enumerate(turn_at):
-            chains.append(f"[t{j}]adelay={int(t * 1000)}|{int(t * 1000)}[d{j}]")
-        chains.append(last + "".join(f"[d{j}]" for j in range(len(turn_at))) + f"amix=inputs={len(turn_at) + 1}:normalize=0[vt]")
+    files = sorted({str(f) for f, _, _ in cues})
+    parts = []
+    for fi, f in enumerate(files):
+        mine = [(at, vol) for g, at, vol in cues if str(g) == f]
+        inputs += ["-i", f]
+        sp = "".join(f"[c{fi}_{j}]" for j in range(len(mine)))
+        chains.append(f"[{idx}:a]aresample=44100,asplit={len(mine)}{sp}" if len(mine) > 1 else f"[{idx}:a]aresample=44100,anull{sp}")
+        for j, (at, vol) in enumerate(mine):
+            chains.append(f"[c{fi}_{j}]volume={vol:.2f},adelay={int(at * 1000)}|{int(at * 1000)}[e{fi}_{j}]")
+            parts.append(f"[e{fi}_{j}]")
+        idx += 1
+    if parts:
+        chains.append(last + "".join(parts) + f"amix=inputs={len(parts) + 1}:normalize=0[vt]")
         last = "[vt]"
     chains.append(f"{last}atrim=0:{total:.2f},loudnorm=I=-14:TP=-1.5:LRA=11[o]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(chains), "-map", "[o]",
                     "-ar", "44100", "-b:a", "192k", str(out)], check=True)
 
 
+SFX = {"glitch": ("a short digital glitch stutter transition, crisp data burst, modern, no music", 0.5),
+       "whoosh": ("a soft, short air whoosh transition, subtle, clean, no music", 0.7),
+       "pop": ("a soft, clean pop, like a small card appearing, subtle, no music", 0.5)}
+
+
+def sound_set(reuse: str = "") -> tuple[dict[str, Path], int]:
+    """The video's whoosh and pop (made once, kept with the voice so a re-run reuses them)."""
+    out, spent = {}, 0
+    for name, (prompt, secs) in SFX.items():
+        f = WORK / f"sfx-{name}.mp3"
+        if reuse and not f.exists():
+            r = requests.get(f"{reuse}/sfx-{name}.mp3", timeout=60)
+            if r.ok and len(r.content) > 1000:
+                f.write_bytes(r.content)
+        if not f.exists():
+            try:
+                from pipeline.elevenlabs_client import ElevenLabs
+                f.write_bytes(ElevenLabs().sound_effect(prompt, secs, prompt_influence=0.6))
+                spent += 100
+            except Exception as e:  # noqa: BLE001
+                print(f"sound '{name}' skipped: {e}")
+                continue
+        out[name] = f
+    return out, spent
+
+
+def sound_cues(shots: list[dict], pops: list[dict], turn: Path | None, sfx: dict[str, Path],
+               turn_at: list[float]) -> list[tuple[Path, float, float]]:
+    """Page turns on chapter pages; a quiet whoosh into maps and on every third picture cut; a pop under each sticker or
+    callout (house rule: effects stay under the voice)."""
+    cues = [(turn, a, 0.5) for a in turn_at] if turn else []
+    if "glitch" in sfx:
+        cues += [(sfx["glitch"], s["start"], 0.35) for s in shots if s.get("cut") == "glitch"]
+    if "whoosh" in sfx:
+        n = 0
+        for i, s in enumerate(shots[1:], 1):
+            if s.get("cut") == "glitch":
+                continue
+            if s["type"] == "map" or (s["type"] in ("photo", "video") and shots[i - 1]["type"] in ("photo", "video", "map")
+                                      and (n := n + 1) % 3 == 0):
+                cues.append((sfx["whoosh"], max(0.0, s["start"] - 0.15), 0.22))
+    if "pop" in sfx:
+        cues += [(sfx["pop"], q["at"], 0.4) for q in pops]
+    return cues
+
+
+GLITCH_EVERY = 4
+
+
+def mark_cuts(shots: list[dict]) -> int:
+    """Glitch cuts (owner, 22 Dec: "flashy glitch transition"): into every chapter page and on every 4th cut between two
+    pictures (never into a card, page, map or the end); the rest stay hard cuts, maps keep their push-in."""
+    n = glitches = 0
+    for i, s in enumerate(shots[1:], 1):
+        prev = shots[i - 1]["type"]
+        if s["type"] == "chapter":
+            s["cut"] = "glitch"
+        elif s["type"] in ("photo", "video") and prev in ("photo", "video", "map", "card"):
+            n += 1
+            if n % GLITCH_EVERY == 0:
+                s["cut"] = "glitch"
+        glitches += s.get("cut") == "glitch"
+    return glitches
+
+
+def word_time(words: list[dict], a: float, z: float, at: str) -> float | None:
+    """When the beat (a..z) first says `at` (a word or the start of a phrase)."""
+    want = [re.sub(r"[^a-z0-9]", "", w.lower()) for w in str(at).split()]
+    if not want or not want[0]:
+        return None
+    inside = [w for w in words if a - 0.05 <= w["start"] < z]
+    for i, w in enumerate(inside):
+        got = [re.sub(r"[^a-z0-9]", "", x["text"].lower()) for x in inside[i:i + len(want)]]
+        if len(got) == len(want) and all(g.startswith(h) for g, h in zip(got, want)):
+            return w["start"]
+    return None
+
+
+def pace(shots: list[dict], finder) -> list[str]:
+    """No still holds longer than MAX_PHOTO and no clip longer than MAX_VIDEO (decision 283). A long photo is split: the
+    next parts get other real photos of the same subject (up to EXTRA_PHOTOS a video), else a close-up into another part
+    of the same photo. A long clip continues further into the same footage (never loops), then a photo of its subject."""
+    import math
+    out, extra, budget = [], [], [EXTRA_PHOTOS]
+    for s in shots:
+        dur = s["end"] - s["start"]
+        if s["type"] == "photo" and dur > MAX_PHOTO + 0.4:
+            k = math.ceil(dur / MAX_PHOTO)
+            step = dur / k
+            s["end"] = round(s["start"] + step, 3)
+            for j in range(1, k):
+                part = {k2: v for k2, v in s.items() if k2 not in ("flags", "label", "title", "map")}
+                part.update({"start": round(s["start"] + j * step, 3), "end": round(s["start"] + (j + 1) * step, 3)})
+                got = finder.one({"photo": s["query"]}, s.get("line", "")) if s.get("query") and budget[0] > 0 else None
+                if got:
+                    budget[0] -= 1
+                    part.update(got)
+                    part["move"] = MOVES[(MOVES.index(s.get("move", "in")) + j) % len(MOVES)] if s.get("move") in MOVES else "in"
+                else:
+                    part.update({"move": "detail", "focusX": (30, 70)[j % 2]})
+                extra.append(part)
+        elif s["type"] == "video" and dur > MAX_VIDEO + 0.4:
+            k = math.ceil(dur / MAX_VIDEO)
+            step = dur / k
+            clip, rate = s.get("videoSeconds") or 0, s.get("rate", 1)
+            s["end"] = round(s["start"] + step, 3)
+            for j in range(1, k):
+                part = {k2: v for k2, v in s.items() if k2 not in ("flags", "label", "title")}
+                part.update({"start": round(s["start"] + j * step, 3), "end": round(s["start"] + (j + 1) * step, 3)})
+                offset = j * step * rate
+                if clip and offset + step * rate <= clip - 0.2:
+                    part["from"] = round(offset, 2)
+                else:
+                    got = finder.one({"photo": s.get("vquery", "")}, s.get("line", "")) if s.get("vquery") and budget[0] > 0 else None
+                    if got:
+                        budget[0] -= 1
+                        part = {**{k2: v for k2, v in part.items() if k2 not in ("from", "rate", "videoSeconds")}, **got, "move": "in"}
+                    else:
+                        part["from"] = round((offset % max(0.1, clip - step * rate)) if clip > step * rate else 0, 2)
+                extra.append(part)
+    shots.extend(extra)
+    shots.sort(key=lambda x: x["start"])
+    pics = [s["end"] - s["start"] for s in shots if s["type"] in ("photo", "video")]
+    out.append(f"pace: {len(shots)} shots, pictures average {sum(pics) / max(1, len(pics)):.1f}s, "
+               f"{EXTRA_PHOTOS - budget[0]} extra photos")
+    return out
+
+
+def make_pops(plan: list[tuple[float, dict]], shots: list[dict]) -> tuple[list[dict], list[str], int]:
+    """Stickers (verified cut-outs: library first, then free search, then one AI picture - real_assets.sticker) and number
+    callouts, on photo, video or map shots only, never over a card, page or chapter page, never two at once."""
+    from pipeline import real_assets as R
+    pops, notes, spent, side = [], [], 0, 0
+    el = None
+    for at, pop in sorted(plan, key=lambda x: x[0]):
+        on = next((s for s in shots if s["start"] <= at < s["end"]), None)
+        what = pop.get("sticker") or pop.get("callout")
+        if not on or on["type"] not in ("photo", "video", "map"):
+            notes.append(f"pop '{what}' at {at:.0f}s left out (on a {on['type'] if on else 'gap'})")
+            continue
+        if pops and at < pops[-1]["at"] + pops[-1]["dur"] + 0.3:
+            notes.append(f"pop '{what}' at {at:.0f}s left out (too close to the last one)")
+            continue
+        dur = round(min(POP_SECONDS, on["end"] - at), 2)
+        if dur < 1.2:
+            notes.append(f"pop '{what}' at {at:.0f}s left out (shot ends)")
+            continue
+        q = {"at": round(at, 3), "dur": dur, "side": ("right", "left")[side % 2]}
+        if pop.get("sticker"):
+            if el is None:
+                try:
+                    from pipeline.elevenlabs_client import ElevenLabs
+                    el = ElevenLabs()
+                except Exception:  # noqa: BLE001
+                    el = False
+            got = R.sticker(pop["sticker"], GEN / f"sticker{len(pops):02d}", el or None)
+            spent += (got or {}).get("credits", 0)
+            if not got or not got.get("src"):
+                notes.append(f"sticker '{pop['sticker']}': no clean cut-out - left out")
+                continue
+            q["src"] = f"gen/long/{got['src']}"
+        else:
+            q.update({"text": str(pop["callout"])[:14], **({"label": str(pop["label"])[:60]} if pop.get("label") else {})})
+        pops.append(q)
+        side += 1
+        notes.append(f"pop '{what}' at {at:.1f}s on a {on['type']} ({q['side']})")
+    return pops, notes, spent
+
+
 # ---------------------------------------------------------------- pictures
 MIN_W, MIN_RATIO, PHOTO_TRIES = 1600, 1.3, 4
+# retention (owner, 22 Dec: "the clips are a drag ... can not look like a boring presentation", decision 283)
+MAX_PHOTO, MAX_VIDEO, VIDEO_RATE, EXTRA_PHOTOS = 5.5, 5.0, 1.2, 45
+POP_SECONDS = 2.6
 
 
 def big_enough(path: Path) -> tuple[bool, str]:
@@ -327,7 +506,8 @@ class Finder:
                 out = self._out("video")
                 res = SP.place_video(s["video"], out, line, long_form=True)
                 src = self._keep(res, out)
-                return {"type": "video", "src": src, "videoSeconds": ffprobe_seconds(GEN / Path(src).name)} if src else None
+                return ({"type": "video", "src": src, "videoSeconds": ffprobe_seconds(GEN / Path(src).name), "rate": VIDEO_RATE,
+                         "vquery": s["video"]} if src else None)
             if "page" in s:
                 out = self._out("page")
                 res = R.website(s["page"], s.get("highlight") or "", out, self.browser)
@@ -392,6 +572,7 @@ def build(spec_path: str, reuse: str = "") -> dict:
 
     # 2. shots
     shots: list[dict] = []
+    pop_plan: list[tuple[float, dict]] = []
     words_all: list[dict] = []
     finder = Finder()
     move = 0
@@ -405,6 +586,12 @@ def build(spec_path: str, reuse: str = "") -> dict:
             for bi, (b, (a, z)) in enumerate(zip(ch["beats"], beat_spans(ch, c["words"], starts[n], ch_spans[n][1]))):
                 if n == 0 and bi == 0:
                     a = 0.0
+                for pop in b.get("pops") or []:
+                    at = word_time(words_all, a, z, pop.get("at", ""))
+                    if at is None:
+                        print(f"  pop {pop}: word '{pop.get('at')}' not heard in this beat - left out")
+                    else:
+                        pop_plan.append((at, pop))
                 found = []
                 for s in b["shots"]:
                     got = finder.find(s, b["text"])
@@ -426,35 +613,31 @@ def build(spec_path: str, reuse: str = "") -> dict:
                     continue
                 for got, (sa, sz) in zip(found, split_span(a, z, len(found), [g["type"] == "card" for g in found])):
                     shots.append({**got, "start": sa, "end": sz})
-        # long photos get a second picture of the same subject
-        extra = []
-        for s in shots:
-            if s["type"] == "photo" and not s.get("map") and s["end"] - s["start"] > SECOND_PHOTO and s.get("query"):
-                got = finder.one({"photo": s["query"]}, s.get("line", ""))
-                if got:
-                    mid = round((s["start"] + s["end"]) / 2, 3)
-                    extra.append({**{k: v for k, v in s.items() if k != "flags"}, **got, "start": mid, "label": None,
-                                  "move": "out" if s.get("move") != "out" else "in"})
-                    s["end"] = mid
-        shots = sorted(shots + extra, key=lambda x: x["start"])
+        # 3. maps (satellite fly-in with a ring, 16:9), then the picture; then the pace: no picture holds longer than
+        #    MAX_PHOTO / MAX_VIDEO seconds (decision 283)
+        maps_notes = map_shots(shots)
+        pace_notes = pace(shots, finder)
     finally:
         finder.close()
-
-    # 3. maps (satellite fly-in with a ring, 16:9), then the photo
-    maps_notes = map_shots(shots)
     from pipeline import flags as FL
     flag_notes = FL.long_shots(shots)  # decision 281
-    print('\n'.join(flag_notes))
+    print('\n'.join(flag_notes + pace_notes))
+    pops, pop_notes, pspent = make_pops(pop_plan, shots)
+    print('\n'.join(pop_notes))
 
     # 4. audio
     music, mspent = compose_music(spec, ch_spans, total, reuse)
     turn, tspent = page_turn()
+    glitches = mark_cuts(shots)
+    pace_notes.append(f"{glitches} glitch cuts")
+    sfx, sspent = sound_set(reuse)
+    cues = sound_cues(shots, pops, turn, sfx, [a for a, _ in ch_spans[1:]])
     mix = GEN / "mix.mp3"
-    mix_audio(chapters, starts, music, turn, [a for a, _ in ch_spans[1:]], total, mix)
+    mix_audio(chapters, starts, music, cues, total, mix)
 
     # 5. props, thumbnail, description
     for s in shots:
-        for k in ("query", "line", "map"):
+        for k in ("query", "line", "map", "vquery"):
             s.pop(k, None)
     end = {"start": voice_end, "lines": ["Free consultation", "WhatsApp / Call: +971 50 566 3645", "shortlist.ae"]}
     # chapter pages: "Chapter n of N", the row of all chapters, and a real photo from that chapter
@@ -463,7 +646,7 @@ def build(spec_path: str, reuse: str = "") -> dict:
         if s["type"] == "chapter":
             pic = next((x["src"] for x in shots if x["type"] == "photo" and x["start"] >= s["end"] - 0.01 and x.get("src")), None)
             s["chapter"].update({"total": len(titles), "all": titles, **({"photo": pic} if pic else {})})
-    props = {"durationSec": total, "audio": "gen/long/mix.mp3", "words": words_all, "shots": shots, "end": end}
+    props = {"durationSec": total, "audio": "gen/long/mix.mp3", "words": words_all, "shots": shots, "end": end, "pops": pops}
     (GEN / "long.json").write_text(json.dumps(props, ensure_ascii=False))
     thumb = {"words": (spec.get("thumbnail") or {}).get("words") or [spec["title"]]}
     if (spec.get("thumbnail") or {}).get("flags"):
@@ -480,11 +663,13 @@ def build(spec_path: str, reuse: str = "") -> dict:
                                 if any(s["type"] == "map" for s in shots) else [])
     desc = description(spec, [a for a, _ in ch_spans], credits)
     (WORK / "description.txt").write_text(desc)
-    spent = (0 if reuse else sum(len(chapter_text(c)) for c in spec["chapters"])) + mspent + tspent
+    spent = (0 if reuse else sum(len(chapter_text(c)) for c in spec["chapters"])) + mspent + tspent + sspent + pspent
     kinds = {}
     for s in shots:
         kinds[s["type"]] = kinds.get(s["type"], 0) + 1
     report = {"seconds": total, "minutes": round(total / 60, 1), "shots": kinds, "credits": spent, "maps": maps_notes, "flags": flag_notes,
+              "pace": pace_notes, "pops": pop_notes, "longest_picture": round(max((s["end"] - s["start"] for s in shots
+                                                                             if s["type"] in ("photo", "video")), default=0), 1),
               "chapter_starts": [round(a, 1) for a, _ in ch_spans]}
     (WORK / "report.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))

@@ -1880,3 +1880,16 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     cut-outs and VS start below it (`SpeakerSafe` context, `useSpeakerTop`); a document on a desk drops its heading panel
     while the badge is on; AI picture and clip prompts ask for a calm top-left (plain background only, subject centre or
     right; `assets.SPEAKER_ROOM`). Switched on for Shortlist (`enabled: true`) for the owner's next topic.
+283. **Long form: retention pass** (owner, 2026-12-22, after the second pilot: "the clips are a drag and there is no subtle
+    animation on still shots, we need to add some stickers where needed ... this can not look like a boring presentation";
+    then "some flashy glitch transition is needed, we are retaining attention of Gen Z and millennials, we can not be BBC
+    Urdu boring"). Replaces decision 271's "slow push or pan only, no stickers" for long videos (full-bleed real photos, no
+    frames or collages stay). Pace: no still over 5.5 s, no clip over 5 s - a long photo gets more real photos of the same
+    subject (up to 45 a video) or a close-up into another part of it; a clip continues further into the same footage at
+    1.2x, never loops (`longform.pace`). Motion: eased push, pull, pan and close-up up to 14% (photos are >=1600 px now).
+    Cuts: hard by default, 8-frame push-in onto maps, glitch cut (RGB split, jumping bands, flash, scanlines, 9 frames) into
+    every chapter page and on every 4th picture cut (`mark_cuts`). Pops: script beats carry `pops` - `{"sticker": "padlock",
+    "at": "atakte"}` (verified cut-out, library first - real_assets.sticker) or `{"callout": "3 saal", "label": "...", "at":
+    "teen saal"}` - shown on the spoken word on photo/video/map shots only, left/right third, 2.6 s. Sounds: page turn on
+    chapters, glitch on glitch cuts, quiet whoosh on maps and every 3rd cut, pop under each pop; kept with the voice for
+    re-runs. Pilot: 14 pops added (no words changed).

@@ -74,7 +74,7 @@ jobs:
       - name: Keep the voice and music (a re-run can reuse them)
         if: always()
         run: |
-          ls work/longform/ch*.mp3 >/dev/null 2>&1 && R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/longform/${{ github.run_id }}/voice" work/longform/ch*.mp3 work/longform/ch*.json $(ls work/longform/music[0-9]*.mp3 2>/dev/null) || true
+          ls work/longform/ch*.mp3 >/dev/null 2>&1 && R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/longform/${{ github.run_id }}/voice" work/longform/ch*.mp3 work/longform/ch*.json $(ls work/longform/music[0-9]*.mp3 work/longform/sfx-*.mp3 2>/dev/null) || true
       - name: Render (16:9, 1080p)
         working-directory: render
         run: |

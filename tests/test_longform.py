@@ -180,3 +180,40 @@ def test_map_only_shot_dropped_when_map_fails():
              {"type": "card", "start": 12, "end": 15}]
     L.drop_empty(shots)
     assert [s["type"] for s in shots] == ["photo", "card"] and shots[0]["end"] == 12
+
+
+def test_retention_pass(tmp_path, monkeypatch):
+    """Decision 283: no still over MAX_PHOTO, clips continue instead of looping, glitch cuts, pops on the spoken word."""
+    words = [{"text": t, "start": i * 0.5, "end": i * 0.5 + 0.4} for i, t in enumerate("Aap ka visa teen chahiye, IT itna".split())]
+    assert L.word_time(words, 0, 10, "teen chahiye") == 1.5 and L.word_time(words, 0, 10, "IT") == 2.5
+    assert L.word_time(words, 0, 1.0, "teen") is None
+
+    class F:
+        def __init__(self):
+            self.n = 0
+
+        def one(self, s, line):
+            self.n += 1
+            return {"type": "photo", "src": f"gen/long/x{self.n}.jpg"} if self.n % 2 else None
+    shots = [{"type": "photo", "start": 0, "end": 17, "src": "a", "query": "q", "move": "in", "flags": ["pk"], "label": "L"},
+             {"type": "video", "start": 17, "end": 32, "src": "v", "videoSeconds": 20, "rate": 1.2, "vquery": "v"},
+             {"type": "chapter", "start": 32, "end": 35}, {"type": "photo", "start": 35, "end": 38, "src": "b"}]
+    L.pace(shots, F())
+    pics = [s for s in shots if s["type"] in ("photo", "video")]
+    assert max(s["end"] - s["start"] for s in pics) <= L.MAX_PHOTO + 0.4
+    assert sum(1 for s in shots if s.get("flags")) == 1 and sum(1 for s in shots if s.get("label")) == 1
+    assert any(s.get("move") == "detail" for s in shots) and any(s.get("from") for s in shots if s["type"] == "video")
+    assert L.mark_cuts(shots) >= 2 and next(s for s in shots if s["type"] == "chapter")["cut"] == "glitch"
+    pops, notes, _ = L.make_pops([(1.0, {"callout": "3 saal", "label": "x"}), (1.5, {"callout": "too close"}),
+                                  (33, {"callout": "on chapter"})], shots)
+    assert len(pops) == 1 and pops[0]["text"] == "3 saal" and len(notes) == 3
+
+
+def test_mix_with_cues(tmp_path):
+    import subprocess
+    mk = lambda name, d, f: (subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"sine=f={f}:d={d}",
+                                             str(tmp_path / name)], check=True), tmp_path / name)[1]
+    v, m, w = mk("v.mp3", 3, 300), mk("m.mp3", 6, 500), mk("w.mp3", 0.5, 900)
+    out = tmp_path / "mix.mp3"
+    L.mix_audio([{"mp3": v}], [0.5], m, [(w, 1.0, 0.3), (w, 4.0, 0.3), (mk("p.mp3", 0.3, 1200), 2.0, 0.4)], 6.0, out)
+    assert abs(L.ffprobe_seconds(out) - 6.0) < 0.2

@@ -391,4 +391,5 @@ Two formats, two rule sets. A rule written for one never changes the other; when
 | Graphic background | Shortlist money print (guilloche) on white, still (decision 280; was squared paper, 192) | Shortlist money print on white, slow drift (decision 279) |
 | Maps | satellite fly-in with ring, 1-2 per reel | satellite fly-in with ring, one per named place |
 | Parts | "Part n/N" for a series | "Chapter n of N"; each chapter also its own clip |
+| Pace and energy | reel edit styles | no still over 5.5 s, no clip over 5 s (clips continue, never loop, 1.2x), eased push/pan/close-up on every still, hard cuts, glitch cuts into chapters and every 4th picture cut, stickers and number callouts on the spoken word, whoosh/pop/glitch sounds (decision 283) |
 | Shared by both | flags (2 beats a reel, 4 shots a long video, decision 281), the money print behind graphics, facts and fact check (rules 5-6, decision 275), rounding (274), "Chapter"/"Part" never "Hissa" (279), Pakistan lines show Pakistan (277), house type and colours, no AI pictures of real people |
