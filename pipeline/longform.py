@@ -783,12 +783,16 @@ class Finder:
                     print(f"  photo not usable ({why}) - looking for another")
                     del self.credits[had:]
                 return None
-            if "video" in s:
+            if "video" in s or "stock" in s:
+                # `video` = footage of a named place; `stock` = footage of a subject or action ("handshake business deal",
+                # "container ship cranes": the first word must be among the clip's tags, Claude checks it against the line) -
+                # owner, 22 Dec: "we are relying a lot on stock that is skylines ... prompt in other kind of more relevant stock"
+                q = s.get("video") or s["stock"]
                 out = self._out("video")
-                res = SP.place_video(s["video"], out, line, long_form=True)
+                res = SP.place_video(q, out, line, long_form=True)
                 src = self._keep(res, out)
                 return ({"type": "video", "src": src, "videoSeconds": ffprobe_seconds(GEN / Path(src).name), "rate": VIDEO_RATE,
-                         "vquery": s["video"]} if src else None)
+                         "vquery": q} if src else None)
             if "page" in s:
                 out = self._out("page")
                 res = R.website(s["page"], s.get("highlight") or "", out, self.browser)
@@ -852,7 +856,7 @@ class Finder:
             if got:
                 if n:  # a fallback is another subject: it never wears the first choice's name strip (only its own, if any)
                     got["label"] = cand.get("label", "")
-                what = next((cand[k] for k in ("photo", "video", "page", "article", "image") if k in cand), "")
+                what = next((cand[k] for k in ("photo", "video", "stock", "page", "article", "image") if k in cand), "")
                 print(f"  ✓ {got['type']}: {str(what)[:70]}")
                 return got
         print(f"  ✗ nothing found for {json.dumps({k: v for k, v in s.items() if k != 'or'})[:100]}")

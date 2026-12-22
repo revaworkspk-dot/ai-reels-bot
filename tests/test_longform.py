@@ -7,7 +7,7 @@ from pipeline import longform as L
 
 ROOT = Path(__file__).resolve().parent.parent
 PILOT = ROOT / "longform" / "shortlist" / "pilot.json"
-KINDS = {"photo", "video", "page", "article", "card", "image", "words", "split"}
+KINDS = {"photo", "video", "stock", "page", "article", "card", "image", "words", "split"}
 
 
 def test_pilot_spec_is_complete():

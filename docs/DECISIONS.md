@@ -1939,3 +1939,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `medium`; it serves new leads and approved client contacts. About half the price per token. The Desk setting `whatsapp.lead_model`
     still overrides it if set. Chosen over Haiku for mixed English / Urdu / Arabic, the wording rules and outsiders trying to trick it.
     The same audit found the Desk AI must stay on the API key: a subscription may not answer outsiders, and a Worker cannot run the CLI.
+288. **Long videos: fewer skylines, pictures and stock that show the line** (owner, 2026-12-22, on the decision-286 build: "we are
+    relying a lot on stock that is skylines, we should be able to prompt in other kind of more relevant stock"; "some text coming
+    out of a box"). A long-form shot may ask for subject footage with `stock` ("container ship cranes", "shop street shoppers":
+    Pixabay, the first word must be among the clip's tags, Claude checks it against the line) next to place footage (`video`).
+    In the pilot eleven skyline / tower shots became pictures of what is said (a licensing counter, a contractor taking a delivery,
+    a vault, a consultant listening). A callout's figure is sized to its length, so it never leaves its box. Long form only.

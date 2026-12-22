@@ -546,7 +546,9 @@ const Pop: React.FC<{p: LongPop}> = ({p}) => {
   return (
     <div style={{...base, background: C.paper, padding: '26px 40px 30px', boxShadow: '0 16px 44px rgba(0,0,0,0.3)', borderTop: `10px solid ${C.red}`,
       maxWidth: 620}}>
-      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 120, lineHeight: 1, color: C.red}}>{p.text}</div>
+      {/* the figure is sized to its length so it never runs out of the box ("10 customers" did) */}
+      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: Math.min(120, Math.floor(960 / Math.max(4, (p.text ?? '').length))), lineHeight: 1,
+        color: C.red, whiteSpace: 'nowrap'}}>{p.text}</div>
       {p.label ? <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 36, color: C.ink, marginTop: 12, lineHeight: 1.15}}>{p.label}</div> : null}
     </div>
   );

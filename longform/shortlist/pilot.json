@@ -367,12 +367,11 @@
        "at": "pehle"
       },
       {
-       "video": "Islamabad city aerial",
-       "label": "Islamabad",
+       "stock": "banking online payment laptop",
        "at": "bahar",
        "or": [
         {
-         "photo": "Islamabad Blue Area skyline"
+         "image": "A Pakistani exporter at his office desk confirming an international bank transfer on his laptop, phone in hand, relieved smile, screen turned away"
         }
        ]
       }
@@ -427,14 +426,8 @@
        "at": "remittance"
       },
       {
-       "photo": "Emirates NBD headquarters Dubai",
-       "label": "Dubai",
-       "at": "Yahi",
-       "or": [
-        {
-         "video": "Dubai bank building"
-        }
-       ]
+       "image": "A bank officer in Dubai looking through a folder of remittance records handed over by a South Asian business owner across her desk, both seen from the side",
+       "at": "Yahi"
       },
       {
        "words": [
@@ -455,42 +448,18 @@
      "text": "Ab sab se bada sawal. Free zone ya mainland? Jawab price mein nahi, aap ke customers mein hai.",
      "shots": [
       {
-       "video": "Dubai Marina skyline",
-       "or": [
-        {
-         "photo": "Dubai Marina skyline"
-        }
-       ]
+       "image": "A South Asian entrepreneur holding two different brochures, one in each hand, looking from one to the other undecided, modern office behind, brochure covers plain"
       },
       {
        "split": [
         {
-         "photo": "Jebel Ali Free Zone Dubai",
-         "label": "Free zone",
-         "or": [
-          {
-           "photo": "Jebel Ali Port Dubai"
-          }
-         ]
+         "image": "Container cranes and long rows of stacked containers at a large Gulf free zone port at sunrise, a truck driving past, no markings readable",
+         "label": "Free zone"
         },
         {
-         "photo": "Deira Dubai old souk street",
+         "image": "A row of small shops and offices on a busy city street in Dubai in daylight, shoppers on the pavement, shop signs out of focus",
          "label": "Mainland",
-         "at": "mainland",
-         "or": [
-          {
-           "photo": "Deira souk Dubai"
-          },
-          {
-           "photo": "Dubai Gold Souk"
-          },
-          {
-           "photo": "Dubai Creek abra boats"
-          },
-          {
-           "video": "Dubai old market"
-          }
-         ]
+         "at": "mainland"
         }
        ],
        "at": "Free"
@@ -509,13 +478,8 @@
      "text": "Mainland company emirate ka economic department license karta hai. Dubai mein yeh Department of Economy and Tourism hai. Free zone company ko us free zone ki authority license karti hai.",
      "shots": [
       {
-       "video": "Dubai Business Bay",
-       "label": "Mainland",
-       "or": [
-        {
-         "photo": "Business Bay Dubai canal"
-        }
-       ]
+       "image": "An officer at a government business licensing counter in Dubai handing a licence document to a South Asian businessman, bright modern service hall, screens blank",
+       "label": "Mainland"
       },
       {
        "photo": "Department of Economy and Tourism Dubai",
@@ -523,8 +487,8 @@
        "at": "Dubai",
        "or": [
         {
-         "video": "Dubai Business Bay towers",
-         "label": "Dubai"
+         "image": "The customer service hall of a government business licensing centre in Dubai, people waiting on seats and officers at counters, ticket screens blank",
+         "label": "Department of Economy and Tourism, Dubai"
         }
        ],
        "map": {
@@ -575,12 +539,16 @@
      "text": "Pehle mainland company ke liye ikyavan percent Emirati partner zaroori hota tha. Do hazaar ikkees se zyada tar activities mein yeh shart khatam ho gayi. Ab dono mein sau percent foreign ownership mumkin hai. Sirf kuch strategic activities, jaise defence, banking aur insurance, mein pabandiyan baqi hain.",
      "shots": [
       {
+       "image": "An Emirati businessman in a white kandura and a South Asian investor in a suit signing partnership papers side by side at a meeting table, seen from the front"
+      },
+      {
        "words": [
         "*51%*",
         "Emirati partner"
        ],
        "kicker": "Pehle",
-       "bg": "ink"
+       "bg": "ink",
+       "at": "ikyavan"
       },
       {
        "page": "https://u.ae/en/information-and-services/business/Doing-business/doing-business-on-the-mainland/full-foreign-ownership-of-commercial-companies",
@@ -597,19 +565,18 @@
        "at": "Ab"
       },
       {
-       "photo": "Central Bank of the UAE building Abu Dhabi",
-       "label": "Strategic activities: pabandiyan baqi",
-       "at": "Sirf",
-       "or": [
+       "split": [
         {
-         "video": "Abu Dhabi skyline aerial",
-         "label": "Abu Dhabi"
+         "image": "The heavy round steel door of a bank vault standing half open in a marble bank hall",
+         "label": "Banking"
         },
         {
-         "video": "Dubai financial district",
-         "label": "Dubai"
+         "image": "An insurance agent sliding a policy folder across a desk to a couple, seen from the side, folder cover plain",
+         "label": "Insurance",
+         "at": "insurance"
         }
-       ]
+       ],
+       "at": "Sirf"
       }
      ]
     },
@@ -624,20 +591,17 @@
        "bg": "red"
       },
       {
-       "video": "Dubai Jebel Ali port",
+       "stock": "container ship port cranes",
        "label": "Free zone: zone ke andar, UAE se bahar",
        "at": "Free",
        "or": [
         {
-         "photo": "Jebel Ali Port container terminal",
+         "stock": "cargo containers loading",
          "label": "Free zone: zone ke andar, UAE se bahar"
         },
         {
-         "photo": "Port of Jebel Ali",
+         "image": "A container ship being loaded by tall cranes at a large Gulf port at sunrise, stacked containers in the foreground, no markings readable",
          "label": "Free zone: zone ke andar, UAE se bahar"
-        },
-        {
-         "image": "A container ship being loaded by tall cranes at a large Gulf port at sunrise, stacked containers in the foreground, no markings readable"
         }
        ]
       },
@@ -661,23 +625,9 @@
        }
       },
       {
-       "photo": "Abu Dhabi Corniche skyline",
+       "image": "A building contractor in a hard hat and safety vest checking a delivery of boxed materials against a clipboard on a construction site in Abu Dhabi, a truck being unloaded behind him",
        "label": "Abu Dhabi",
-       "at": "Abu",
-       "or": [
-        {
-         "video": "Abu Dhabi skyline",
-         "label": "Abu Dhabi"
-        },
-        {
-         "photo": "Abu Dhabi skyline",
-         "label": "Abu Dhabi"
-        },
-        {
-         "video": "Abu Dhabi city aerial",
-         "label": "Abu Dhabi"
-        }
-       ]
+       "at": "Abu"
       },
       {
        "page": "https://u.ae/en/information-and-services/business/doing-business/doing-business-in-free-zones/running-a-business-in-a-free-zone-",
@@ -685,7 +635,7 @@
        "at": "Free zone company",
        "or": [
         {
-         "image": "A delivery van stopped at a checkpoint barrier at the exit gate of a fenced logistics zone, a guard raising his hand to the driver, seen from the side"
+         "image": "A white delivery van loaded with cardboard boxes waiting at the closed exit gate of a fenced logistics zone, seen from the side"
         }
        ]
       }
@@ -747,19 +697,8 @@
        ]
       },
       {
-       "photo": "Emirates Towers Dubai",
-       "label": "Dubai",
-       "at": "mainland branch",
-       "or": [
-        {
-         "video": "Dubai skyline day",
-         "label": "Dubai"
-        },
-        {
-         "photo": "Dubai skyline Sheikh Zayed Road day",
-         "label": "Dubai"
-        }
-       ]
+       "image": "A business owner handing a licence application form across a service desk to an officer who is reaching to take it, bright government service centre, both seen from the side",
+       "at": "mainland branch"
       },
       {
        "article": "Dubai Free Zone Mainland Operating Permit",
@@ -962,17 +901,11 @@
      "text": "Free zone ki price list ek number par compare karne ke liye banti hai. Lekin asal number yeh hai ke company teen saal mein aap ko kitne ki padti hai, har us banday ke saath jise visa chahiye.",
      "shots": [
       {
-       "image": "A glossy sales brochure standing on a counter with one large round price sticker on its cover, the sticker blank, an office reception softly blurred behind"
+       "image": "A printed price list leaflet lying on an office desk with a rectangular red price label stuck on its top corner, a pen beside it, all print too small to read"
       },
       {
-       "photo": "Business Bay Dubai towers canal",
-       "label": "Business Bay, Dubai",
-       "at": "Lekin",
-       "or": [
-        {
-         "video": "Dubai Business Bay towers"
-        }
-       ]
+       "image": "A South Asian business owner at his desk working out costs on a calculator, three separate stacks of invoices in front of him and a wall calendar behind, seen from the front",
+       "at": "Lekin"
       },
       {
        "image": "A small team of four office workers of mixed nationalities talking at their desks in a compact Dubai office, seen from the front, monitors turned away",
@@ -1429,12 +1362,8 @@
          "label": "Central Bank of the UAE"
         },
         {
-         "video": "Abu Dhabi skyline aerial",
-         "label": "Abu Dhabi"
-        },
-        {
-         "video": "Dubai financial district",
-         "label": "Dubai"
+         "image": "A bank manager in Dubai welcoming a small business owner into her office with a handshake, both smiling, glass walls behind",
+         "label": ""
         }
        ],
        "logo": [
@@ -1580,13 +1509,8 @@
        ]
       },
       {
-       "photo": "Dubai skyline Burj Khalifa evening",
-       "at": "Har",
-       "or": [
-        {
-         "video": "Dubai skyline night"
-        }
-       ]
+       "image": "A business consultant listening closely to a client across a desk, an open notebook between them, warm daylight office, both seen from the side",
+       "at": "Har"
       },
       {
        "words": [
