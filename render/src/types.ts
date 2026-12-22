@@ -93,6 +93,9 @@ export type CollageElement = {src: string; cut?: boolean; kind?: 'person' | 'log
 // x/y = centre in the 1080x1920 frame and size in px, chosen by pipeline/sticker_layout.py (old EDLs use slot).
 export type Sticker = {at: number; dur: number; src: string; cut?: boolean; slot?: number; x?: number; y?: number; size?: number; r?: number};
 
+/** The channel's own person in a corner for the whole reel (look.json -> speaker, owner 22 Dec): still photo + live voice bars. */
+export type Speaker = {photo: string; name?: string; title?: string; company?: string; label?: string; focus?: string};
+
 export type SfxType = 'whoosh' | 'hit' | 'riser' | 'bass' | 'glitch' | 'stinger';
 
 export type SfxCue = {at: number; type: SfxType; volume?: number; src?: string};
@@ -145,6 +148,8 @@ export type EDL = {
   stickers?: Sticker[];
   /** Recurring series badge, e.g. "AI FAIL OF THE WEEK". */
   series?: string;
+  /** Speaker badge, top-left for the whole reel except the cover and the end slate. */
+  speaker?: Speaker;
 };
 
 // Fallback look (the AI channel: toxic green on black, lifted for phone screens). Each channel's real theme lives in

@@ -573,6 +573,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     edl = build(script, words, assets, "gen/voice.mp3", music)
     look = PROFILE["look"]
     edl["theme"] = look["theme"]  # the channel's colours travel with the EDL - the renderer has no per-channel code
+    apply_speaker(edl, look)
     styles = look.get("cutout_styles") or {}
     edl["cutoutStyle"] = styles.get(script.get("pillar"), styles.get("default", "neon"))
     edl["captionStyle"] = script.get("caption_style") or "block"
@@ -689,6 +690,16 @@ def place_stickers(edl: dict, stickers: list[dict], el: ElevenLabs, dark: bool) 
         print(f"sticker '{st['query']}' at {st['at']:.1f}s -> ({st['x']},{st['y']}) size {st['size']}"
               f"{' [list]' if listed else ''}{' [on]' if st.get('placement') == 'on' else ''}")
     return [{k: st[k] for k in ("at", "dur", "src", "cut", "x", "y", "size", "r")} for st in placed], cues, spent
+
+
+def apply_speaker(edl: dict, look: dict) -> None:
+    """look.json -> speaker: the channel's own person in the top-left corner for the whole reel (still photo, name,
+    title, live voice bars; decision 282). Off when the block is missing, `enabled` is false or there is no photo."""
+    sp = look.get("speaker") or {}
+    if sp.get("enabled", True) and sp.get("photo"):
+        edl["speaker"] = {k: sp[k] for k in ("photo", "name", "title", "company", "label", "focus") if sp.get(k)}
+    else:
+        edl.pop("speaker", None)
 
 
 def add_outro(edl: dict, script: dict, cfg: dict, el) -> None:

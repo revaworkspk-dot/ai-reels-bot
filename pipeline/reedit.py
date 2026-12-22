@@ -1482,6 +1482,7 @@ def main() -> int:
         mr.add_outro(edl, script, look["outro"], el)
         notes.append("brand end slate added")
     edl["theme"] = look["theme"]
+    mr.apply_speaker(edl, look)  # decision 282: a re-render picks up the speaker badge (or drops it) with the look
     if edl.get("music") and str(edl["music"].get("src", "")).startswith("gen/"):
         import subprocess as sp
         try:  # a re-voiced reel can be longer than its composed music: loop it (seamless by design)

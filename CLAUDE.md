@@ -120,6 +120,9 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
   Discord + R2 `<reels>/longform/<run>/`; the owner uploads by hand. Every script is fact-checked against official pages, news and
   newer announcements before review (decision 275). Shortlist: counts rounded down with "se zyada" (274), map fly-ins with a ring on
   named places (276), Pakistan lines show Pakistan (277).
+- **Speaker badge** (decision 282, 22 Dec): Shortlist reels show the founder's still photo top-left (name, MANAGING PARTNER /
+  SHORTLIST CONSULTANCY) with red voice bars that move with the narration, all reel except cover and end slate; `look.json -> speaker`
+  (off: `enabled: false`); `render/src/components/SpeakerBadge.tsx`. No AI face; other talking-head options parked.
 - **Map shots** (decision 242, owner approved 17 Dec): `mapshot/` + `pipeline/mapshot.py`; channels opt in with profile
   `map_shots` (Brick & Mortar Global on); a photo beat's `map` (outline / route / pins) becomes an OpenStreetMap clip.
   OpenStreetMap only (no Earth Studio, no Google 3D tiles). Test renders: `poc-map-flights.yml`.

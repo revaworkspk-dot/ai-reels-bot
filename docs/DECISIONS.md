@@ -1853,3 +1853,15 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     side in the order named, thin hairline. Code: `pipeline/flags.py`, renderer `components/Flags.tsx` (reels top-left, below a
     logo card; long form top-left, below a label). Opt-in profile `"flags": true` (Shortlist, Brick & Mortar Global); writer and
     critic rules only for those channels. Pilot: UAE + Pakistan on the opening shot and thumbnail, Pakistan on "Pehla qadam".
+282. **Speaker badge: the founder's still photo with live voice bars, for the whole reel** (owner, 2026-12-22, quiz after the
+    talking-head options: "just my still picture with video animation, voice graphs to show I am speaking", reference
+    @saadwaqqas; picks: bars under the photo, a corner badge always on, title "Managing Partner"; "Yes, build and test").
+    Lowest-effort face for the brand: no filming, no AI-made face (no AI-person label), zero credits. Top-left white card:
+    photo (`render/public/brand/shortlist/speaker.jpg`, the founder's photo the owner sent), name "Fahad Mehmood", red bars
+    that move with the actual voice file (`@remotion/media-utils` visualizeAudio; the words drive them if there is no file),
+    "VOICE · LIVE", then MANAGING PARTNER / SHORTLIST CONSULTANCY. Off on the cover and the end slate (fades in and out);
+    under the browser bar on recorded websites. While it is on, a logo card and flags move to the top-right under the
+    series badge. Opt-in per channel: `look.json -> speaker` (`photo`, `name`, `title`, `company`, `label`, `focus`,
+    `enabled`); Shortlist only (test `tests/test_speaker_badge.py`); re-edits pick it up or drop it with the look.
+    Code: `render/src/components/SpeakerBadge.tsx`, `make_reel.apply_speaker`. The other talking-head options
+    (phone-recorded my-take, weekly batch, lip-synced avatar) stay parked; long form not yet.

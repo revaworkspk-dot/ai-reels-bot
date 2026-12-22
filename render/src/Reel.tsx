@@ -14,6 +14,7 @@ import {SeriesBadge} from './components/SeriesBadge';
 import {Stickers} from './components/Stickers';
 import {FlagPair} from './components/Flags';
 import {LogoBadge} from './components/LogoBadge';
+import {SpeakerBadge} from './components/SpeakerBadge';
 
 const SFX_FILE: Record<SfxCue['type'], string> = {
   whoosh: 'sample/sfx/whoosh.wav', hit: 'sample/sfx/hit.wav', riser: 'sample/sfx/riser.wav',
@@ -25,6 +26,20 @@ const SFX_LEN: Record<SfxCue['type'], number> = {whoosh: 0.9, hit: 1.6, riser: 2
 
 // shots that are a paper or a page: the captions move to the bottom band over them (20 Dec checker)
 const PAPER_SHOTS: string[] = ['document', 'screenshot', 'website'];
+
+// The speaker badge (decision 282): off on the cover (it has its own design) and the brand end slate; fades in and out.
+const SPEAKER_OFF: string[] = ['cover', 'outro'];
+const speakerVisible = (edl: EDL, f: number) => {
+  const t = f / FPS;
+  const fade = 0.3;
+  const offs = edl.shots.filter((s) => SPEAKER_OFF.includes(s.type));
+  let v = 1;
+  for (const s of offs) {
+    if (t >= s.start && t < s.end) return 0;
+    v = Math.min(v, t >= s.end ? Math.min(1, (t - s.end) / fade) : Math.min(1, (s.start - t) / fade));
+  }
+  return Math.max(0, v);
+};
 
 export const Reel: React.FC<EDL> = (edl) => {
   const f = useCurrentFrame();
@@ -72,8 +87,10 @@ export const Reel: React.FC<EDL> = (edl) => {
               <TransitionIn type={s.transitionIn ?? 'none'}>
                 <ShotView shot={s} dur={dur} theme={theme} style={edl.cutoutStyle ?? 'neon'} />
               </TransitionIn>
-              {s.badge ? <LogoBadge badge={s.badge} theme={theme} /> : null}
-              {s.flags ? <FlagPair codes={s.flags.codes} still={s.flags.still} height={96} left={50} top={s.badge ? 196 : 64} /> : null}
+              {s.badge ? <LogoBadge badge={s.badge} theme={theme} side={edl.speaker ? 'right' : 'left'} top={edl.speaker ? (edl.series ? 150 : 56) : 64} /> : null}
+              {s.flags ? (edl.speaker
+                ? <FlagPair codes={s.flags.codes} still={s.flags.still} height={80} right={50} top={(edl.series ? 150 : 56) + (s.badge ? 140 : 0)} />
+                : <FlagPair codes={s.flags.codes} still={s.flags.still} height={96} left={50} top={s.badge ? 196 : 64} />) : null}
               {/* Sources are credited in the caption only - never on screen (owner decision #73) - except a real
                   person's photo, which carries a small, quiet credit (owner, 20 Dec, decision 256). */}
               {s.credit ? (
@@ -94,6 +111,8 @@ export const Reel: React.FC<EDL> = (edl) => {
       {/* The cover draws its own series badge - don't show a second one on top of it; the end slate has none. */}
       {edl.series && !edl.shots.some((s) => (s.type === 'cover' || s.type === 'outro') && t >= s.start && t < s.end) ? <SeriesBadge text={edl.series} theme={theme}
         low={edl.shots.some((s) => s.type === 'video' && !!s.url && t >= s.start && t < s.end)} /> : null}
+      {edl.speaker ? <SpeakerBadge speaker={edl.speaker} theme={theme} words={edl.words} voice={edl.voiceover?.src}
+        visible={speakerVisible(edl, f)} low={edl.shots.some((s) => s.type === 'video' && !!s.url && t >= s.start && t < s.end)} /> : null}
       <Finish theme={theme} />
       <ProgressBar theme={theme} />
 
