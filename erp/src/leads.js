@@ -24,6 +24,10 @@ export const GREETING = "I am Shortlist AI assistant. Your message has been sent
 export const LEAD_MODEL = "claude-sonnet-5-5";
 /** A conversation is new when this number has not written for this long (or never). */
 export const NEW_CHAT_MS = 24 * 36e5;
+/** Decision 290 (owner, 22 Dec): no AI for leads by default. One written acknowledgement per conversation, the advisors alerted, then
+ *  quiet until a person replies - nobody can run up AI costs by messaging. Setting whatsapp.lead_ai = "on" brings the AI back;
+ *  whatsapp.ack_text changes the wording. Clients keep their Desk assistant. */
+export const ACK = "Thank you for contacting Shortlist. We have received your message, and an advisor will reply to you here on WhatsApp shortly. During our working hours (Monday to Friday, 9:00 am to 6:00 pm UAE time) we usually reply within an hour.";
 
 // ---------- in: keep a lead's message (called from the webhook) ----------
 /** A message from a number that is not a Desk person. Returns the lead id, or null when leads are switched off. */
@@ -227,7 +231,8 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
     };
     done.push(lead.id);
     try { await wa.read(rows.at(-1).wamid); } catch { /* a nicety */ }
-    // Files: kept on the contact for the consultant; voice notes become text when a reader is connected.
+    const aiOn = client || tx((sql) => setting(sql, "whatsapp.lead_ai", "off")) !== "off"; // decision 290
+    // Files: kept on the contact for the consultant; voice notes become text when a reader is connected (and the AI is on: reading costs).
     const said = [], notes = [];
     for (const r of rows) {
       const picked = r.reply?.id?.startsWith("o:") ? parse(lead.choices, [])[+r.reply.id.slice(2)] : null; // a tap on the AI's answers
@@ -236,7 +241,7 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
       if (r.media) {
         try {
           const got = await wa.media(r.media.id), mime = got.mime || r.media.mime;
-          if (r.media.voice || mime.startsWith("audio/")) { const heard = hear ? await hear(got.bytes, mime) : null; if (heard) said.push(`(voice note) ${heard}`); else notes.push("voice note (not readable yet)"); }
+          if (r.media.voice || mime.startsWith("audio/")) { const heard = hear && aiOn ? await hear(got.bytes, mime) : null; if (heard) said.push(`(voice note) ${heard}`); else notes.push("voice note (not readable yet)"); }
           else if ((mime === "application/pdf" || /^image\/(png|jpe?g|webp)$/.test(mime)) && tx((sql) => leadFilesMb(sql, lead.id)) + got.bytes.length / 1048576 > LEAD_FILES_MB) notes.push(`a file not kept: this chat has sent ${LEAD_FILES_MB} MB of files already`);
           else if (mime === "application/pdf" || /^image\/(png|jpe?g|webp)$/.test(mime)) {
             tx((sql) => { const k = makeKit(sql, agentUser(sql), { ...opts, system: true }), b = k.blob.put(got.bytes, { mime, name: r.media.name || `WhatsApp from +${lead.phone}.${mime.split("/")[1].replace("jpeg", "jpg")}` });
@@ -263,6 +268,20 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
     if (lead.mode === "human" && lead.owner_id) { // a person has this chat: the AI stays quiet; that person hears about new messages
       const owner = lead.owner_id && tx((sql) => sql.all("SELECT * FROM users WHERE id = ? AND active = 1 AND phone IS NOT NULL", lead.owner_id)[0]);
       if (owner) await notify({ tx, wa, user: owner, kind: "lead-message", ref_type: "wa_lead", ref_id: lead.id, text: `💬 #${lead.id} ${leadName(lead)}: ${cut(text || notes.join(", "), 900)}\nReply here as "#${lead.id} your message".`, template: "handoff", values: [`${leadName(lead)} wrote again`], button: `take:${lead.id}` });
+      continue;
+    }
+    if (!aiOn) { // decision 290: acknowledge once per conversation, alert the advisors, then stay quiet until a person replies
+      if (lead.mode !== "human") {
+        const ack = String(tx((sql) => setting(sql, "whatsapp.ack_text", ACK)) || ACK);
+        await say({ type: "text", text: { body: cut(ack, 4000), preview_url: false } }, "lead-reply", ack);
+        tx((sql) => { sql.run("UPDATE wa_leads SET mode = 'human', handoff_at = ?, handoff_reason = 'acknowledged', history = ?, choices = NULL, updated_at = ? WHERE id = ?", now(),
+            JSON.stringify([...parse(lead.history, []), { role: "user", content: cut(text || notes.join(", ") || "(no text)", 6000) }, { role: "assistant", content: ack }].slice(-30)), now(), lead.id);
+          if (lead.deal_id) { const d = sql.all("SELECT * FROM deals WHERE id = ?", lead.deal_id)[0], k = makeKit(sql, agentUser(sql), { ...opts, system: true });
+            if (d) { k.addActivity(d, "note", `WhatsApp: new message, acknowledged and advisors alerted.\n${cut(text || notes.join(", "), 500)}`);
+              k.create("tasks", { entity: d.entity, title: cut(`Reply on WhatsApp to ${leadName(lead)} (chat #${lead.id})`, 200), due: k.today, owner_id: d.owner_id ?? undefined, ref_type: "deal", ref_id: d.id,
+                notes: `New WhatsApp message, acknowledged automatically: Sales > WhatsApp, chat #${lead.id}.` }); } } });
+        await alertSupport({ tx, wa, lead: tx((sql) => sql.all("SELECT * FROM wa_leads WHERE id = ?", lead.id)[0]), why: `new message - ${cut(text || notes.join(", ") || "(no text)", 300)}`, base });
+      }
       continue;
     }
     // A new conversation (decision 265): the first reply is the greeting, word for word, and the advisors are told at once (WhatsApp alert

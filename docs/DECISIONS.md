@@ -1952,3 +1952,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     to show relevant ads on Meta and Google, build similar audiences, or stop showing ads (e.g. to clients); opt out via
     enquiries@shortlist.ae. Effective date 22 December 2026. Lists are uploaded by the owner straight into Ads Manager:
     never sent to Claude or put in this public repository; people who opted out or unsubscribed are left out.
+290. **Desk WhatsApp: no AI for leads, one written acknowledgement instead** (owner, 22 Dec 2026, after a lead sent files
+    and the owner worried about spam running up AI costs). A lead's message (not a client's) now gets one fixed reply per
+    conversation: "Thank you for contacting Shortlist. We have received your message, and an advisor will reply to you here on
+    WhatsApp shortly. During our working hours (Monday to Friday, 9:00 am to 6:00 pm UAE time) we usually reply within an
+    hour." The advisors are alerted, the deal gets a note and a task, and further messages get no reply until a person takes
+    the chat; after a day's silence the next message starts a new conversation (one more acknowledgement). No AI call, no
+    voice-note reading. Files are still kept on the record. Settings: `whatsapp.lead_ai` (default off; "on" brings the lead AI
+    back), `whatsapp.ack_text` (the wording). Clients keep their Desk assistant. Code: `erp/src/leads.js` (`ACK`), test in
+    `erp/test/whatsapp.test.mjs`. Live after an `erp-deploy.yml` run (mode secure).

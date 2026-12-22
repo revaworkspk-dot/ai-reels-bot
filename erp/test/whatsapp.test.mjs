@@ -237,12 +237,13 @@ test("talking to Meta: the right address and body, errors without the key", asyn
 });
 
 // ---------- leads: people who are not staff ----------
-import { runLeads, sendStaffReplies, chaseHandoffs, HUMAN_ID } from "../src/leads.js";
+import { runLeads, sendStaffReplies, chaseHandoffs, HUMAN_ID, ACK } from "../src/leads.js";
 const LEAD = "447700900001"; // a sample number
 const leadHook = (...msgs) => { const h = hook(...msgs); h.entry[0].changes[0].value.contacts = [{ wa_id: LEAD, profile: { name: "Sample Founder" } }]; return h; };
 function leadSetup(greet = false) {
   const s = setup();
   s.call(s.owner, "PUT", "settings", { entity: "*", key: "whatsapp.support", value: [s.owner.id, s.sam.id] });
+  s.call(s.owner, "PUT", "settings", { entity: "*", key: "whatsapp.lead_ai", value: "on" }); // these tests cover the AI; decision 290 (AI off) has its own test
   if (!greet) s.call(s.owner, "PUT", "settings", { entity: "*", key: "whatsapp.greeting", value: "off" }); // these tests look at the AI's own answers; the greeting has its own tests
   s.runL = (ai, extra = {}) => runLeads({ tx: s.tx, ai, wa: s.wa, opts: s.opts, base: "https://desk.example.com", at: Date.now() + 60000, ...extra });
   return s;
@@ -684,4 +685,22 @@ test("a chat handed to the team that nobody took gets the greeting and the AI ag
   takeHook(sql, leadHook(text(LEAD, "Hello?")));
   await s.runL({ model: "x", turn: async () => { throw new Error("owned chat: no AI"); } });
   assert.equal(wa.sent.filter((m) => m.to === LEAD).length, before);
+});
+
+test("decision 290: with the lead AI off, a lead gets one acknowledgement per conversation, the advisors are alerted, and no AI is called", async () => {
+  const s = setup(), { sql, wa } = s;
+  s.call(s.owner, "PUT", "settings", { entity: "*", key: "whatsapp.support", value: [s.owner.id] });
+  let calls = 0; const ai = { model: "x", turn: async () => { calls++; return { stop_reason: "end_turn", content: [{ type: "text", text: "no" }], usage: {} }; } };
+  const run = (dt) => runLeads({ tx: s.tx, ai, wa, opts: s.opts, base: "https://desk.example.com", at: Date.now() + dt });
+  takeHook(sql, leadHook(text(LEAD, "Hi, I want a company in Dubai")));
+  const before = wa.sent.length; await run(60000);
+  const toLead = wa.sent.slice(before).filter((m) => m.to === LEAD);
+  assert.equal(toLead.length, 1); assert.equal(toLead[0].text.body, ACK);
+  assert.ok(wa.sent.slice(before).some((m) => m.to !== LEAD), "the advisors were alerted");
+  // more messages in the same conversation: silence, still no AI
+  takeHook(sql, leadHook(text(LEAD, "hello?"), text(LEAD, "spam spam")));
+  const mid = wa.sent.length; await run(120000);
+  assert.equal(wa.sent.slice(mid).filter((m) => m.to === LEAD).length, 0);
+  assert.equal(calls, 0);
+  assert.equal(sql.all("SELECT mode FROM wa_leads")[0].mode, "human");
 });
