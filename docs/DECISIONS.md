@@ -1909,3 +1909,21 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     **Second update (owner via the mother chat, 22 Dec, after the "UAE LLC mein ..." storyboard): "reduce the size of the
     picture block by 20 percent".** Photo card 206x267 px (was 258x334), waveform bars 4 px / 67 px high, name 19 px, same corner
     (left 40, top 150); layouts now start at 441 px (was 514), so graphics gain about 70 px.
+285. **Long form: the edit follows the voice** (owner, 2026-12-22: "The format is still boring, the image lengths are still drags,
+    sometimes speech does not match what's playing on the screen for too long ... match it with top 1 percent content producers
+    ... pick the best ROI ones or even all. And execute ... Regenerate images where needed or use what we already have
+    generated"). Audit with measurements and sources: `docs/channels/shortlist-longform-audit.md` (the pilot changed picture
+    every 7 s on average, half its time was white cards held 10-20 s, 21 pictures for 33 picture shots). Built, long form only:
+    (1) **word anchors** - a script shot may carry `at` (a word of its beat) and starts when the voice says it
+    (`longform.anchor_spans`); (2) **cards build with the voice** - each line lands on its `on` word (else the first of its own
+    words that is spoken), the spoken line highlighted, numbers count up, quotes word by word, slow push-in; a card may carry
+    `side` pictures (right 40%, one per line) and a number card `items`; (3) new shots: `words` (big kinetic words on ink /
+    red / paper, each word on the voice, no subtitles over them), `split` (two pictures side by side with names), `image`
+    (**an AI editorial picture for a line with nothing real to photograph** - this replaces "never an AI picture" of decision
+    271 for long videos: 16:9, marked "Illustration", no recognisable person, no readable writing, logos or flags, Claude
+    checks each one, never while under 20,000 credits would remain); (4) pages push into the highlighted line; (5) a red
+    progress line with chapter notches and a chapter chip; (6) tick under each card line, hit under big words; (7) no photo
+    file twice in a video, a continued clip jumps closer; (8) pictures are kept with the voice (`pics.json`, `pic-*`) so a
+    re-run with `reuse_voice` reuses them; (9) **review on every build** (`pipeline/longform_review.py`): shot table with the
+    words spoken, contact sheets in R2 `<run>/review/`, and rules - no picture over 5.9 s, no card or page over 7 s without
+    something new, no photo twice. Words of the approved script unchanged; the pilot's shots were re-planned line by line.

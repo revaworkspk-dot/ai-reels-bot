@@ -120,6 +120,10 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
   Discord + R2 `<reels>/longform/<run>/`; the owner uploads by hand. Every script is fact-checked against official pages, news and
   newer announcements before review (decision 275). Shortlist: counts rounded down with "se zyada" (274), map fly-ins with a ring on
   named places (276), Pakistan lines show Pakistan (277).
+  **The edit follows the voice** (decision 285): script shots carry `at` words, cards build on the spoken line (`on`, `side` pictures),
+  `words` / `split` / `image` (AI illustration) shots; every build posts review sheets (`pipeline/longform_review.py`, R2 `<run>/review/`);
+  re-run with `reuse_voice` to keep voice, music and pictures. Audit: `docs/channels/shortlist-longform-audit.md`.
+  `media.reva-works.com` IS reachable from Claude's sandbox for downloads (checked 22 Dec).
 - **Speaker badge** (decision 282, 22 Dec): **ON for Shortlist** - the founder's still photo (name on it, no title) at one fixed size
   top-left (206x267 at 40,150, 20% under the reference, owner 22 Dec) with a waveform of the voice's real loudness, all reel except cover, SAVE THIS and end slate; layouts start
   below it (`SpeakerSafe`), AI pictures keep the corner calm; `look.json -> speaker` (off: `enabled: false`); `render/src/components/SpeakerBadge.tsx`.
