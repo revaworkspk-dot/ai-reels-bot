@@ -12,10 +12,10 @@ import {isLight, line} from '../light';
  *  place: that top-left box is kept free of text and graphics by the layouts (SpeakerSafe) and the picture prompts. */
 export const SPEAKER_TOP = 150; // below Instagram's own header
 export const SPEAKER_LEFT = 40;
-const CARD_W = 258, CARD_H = 334;
+const CARD_W = 206, CARD_H = 267; // 20% under the reference size (owner, 22 Dec)
 const WAVE_BARS = 34, WAVE_STEP = 0.05; // 1.7 s of voice history
 /** Where text may start below the badge while it is on (px from the top of the frame). */
-export const SPEAKER_SAFE_TOP = SPEAKER_TOP + CARD_H + 30;
+export const SPEAKER_SAFE_TOP = SPEAKER_TOP + CARD_H + 24;
 
 /** Layout inset while the badge is on (0 = off): graphics push their top padding below the badge. */
 export const SpeakerSafe = createContext<number>(0);
@@ -77,21 +77,21 @@ const Badge: React.FC<Props & {data: AudioData | null}> = ({speaker, theme, word
   const {wave, mini} = useVoice(data, words);
   if (visible <= 0) return null;
   return (
-    <div style={{position: 'absolute', left: SPEAKER_LEFT, top: SPEAKER_TOP, display: 'flex', alignItems: 'center', gap: 30,
+    <div style={{position: 'absolute', left: SPEAKER_LEFT, top: SPEAKER_TOP, display: 'flex', alignItems: 'center', gap: 24,
       opacity: visible, transform: `translateY(${interpolate(visible, [0, 1], [-16, 0])}px)`}}>
-      <div style={{position: 'relative', width: CARD_W, height: CARD_H, borderRadius: 12, overflow: 'hidden', background: '#000', flexShrink: 0,
-        boxShadow: L ? `0 0 0 6px #FFFFFF, 0 0 0 8px ${line(theme)}, 0 18px 44px rgba(17,20,24,0.22)` : `0 0 0 3px ${red}88, 0 14px 40px rgba(0,0,0,0.5)`}}>
+      <div style={{position: 'relative', width: CARD_W, height: CARD_H, borderRadius: 10, overflow: 'hidden', background: '#000', flexShrink: 0,
+        boxShadow: L ? `0 0 0 5px #FFFFFF, 0 0 0 7px ${line(theme)}, 0 14px 36px rgba(17,20,24,0.22)` : `0 0 0 3px ${red}88, 0 14px 40px rgba(0,0,0,0.5)`}}>
         {speaker.photo ? (
           <Img src={asset(speaker.photo)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: speaker.focus ?? '50% 20%', display: 'block'}} />
         ) : null}
-        <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, padding: '34px 12px 12px',
+        <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, padding: '28px 10px 10px',
           background: 'linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 62%)', display: 'flex', alignItems: 'center', gap: 10}}>
-          {speaker.name ? <span style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 23, color: '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden',
+          {speaker.name ? <span style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 19, color: '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden',
             textOverflow: 'ellipsis', flex: 1, minWidth: 0}}>{speaker.name}</span> : <span style={{flex: 1}} />}
-          <Bars levels={mini} color={red} height={24} bar={3} gap={3} />
+          <Bars levels={mini} color={red} height={19} bar={3} gap={2} />
         </div>
       </div>
-      <Bars levels={wave} color={red} height={84} bar={5} gap={4} />
+      <Bars levels={wave} color={red} height={67} bar={4} gap={3} />
     </div>
   );
 };

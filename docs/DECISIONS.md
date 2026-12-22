@@ -1906,3 +1906,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     the graphic kinds already used; it can now make a `stat` or a `statement` card; code refuses a text graphic on a shot under
     3 s, a graphic kind the reel already has, and the same graphic kind again after the checker said the words don't match. The AI
     channel's writer and critic prompts are unchanged (golden file untouched).
+    **Second update (owner via the mother chat, 22 Dec, after the "UAE LLC mein ..." storyboard): "reduce the size of the
+    picture block by 20 percent".** Photo card 206x267 px (was 258x334), waveform bars 4 px / 67 px high, name 19 px, same corner
+    (left 40, top 150); layouts now start at 441 px (was 514), so graphics gain about 70 px.
