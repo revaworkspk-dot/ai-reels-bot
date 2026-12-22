@@ -78,9 +78,15 @@
        "at": "Sirf",
        "or": [
         {
-         "video": "Dubai Deira creek aerial"
+         "video": "Dubai Deira creek aerial",
+         "label": "Deira, Dubai"
+        },
+        {
+         "photo": "Dubai Creek Deira skyline",
+         "label": "Deira, Dubai"
         }
-       ]
+       ],
+       "logo": "Dubai Chamber of Commerce"
       },
       {
        "card": {
@@ -89,7 +95,8 @@
         "label": "nayi Pakistani companiyan, Dubai Chamber, 2025",
         "note": "Dubai Media Office, Feb 2026"
        },
-       "at": "nau"
+       "at": "nau",
+       "logo": "Dubai Chamber of Commerce"
       }
      ]
     },
@@ -154,7 +161,15 @@
           "photo": "Karachi financial district skyline"
          },
          {
-          "photo": "Dubai Sheikh Zayed Road towers"
+          "photo": "Dubai Sheikh Zayed Road towers",
+          "or": [
+           {
+            "photo": "Dubai skyline Sheikh Zayed Road"
+           },
+           {
+            "photo": "Dubai Marina towers"
+           }
+          ]
          },
          {
           "image": "A calculator, a pen and a stack of paid invoices on a wooden office desk, seen from above, soft daylight"
@@ -194,7 +209,8 @@
        },
        "flags": [
         "pk"
-       ]
+       ],
+       "logo": "State Bank of Pakistan"
       }
      ],
      "pops": [
@@ -214,6 +230,9 @@
        "or": [
         {
          "article": "State Bank of Pakistan equity investment abroad IT companies"
+        },
+        {
+         "image": "An official printed circular of several pages on a desk with a pen and reading glasses, the print too small to read, a small green desk flag out of focus"
         }
        ]
       },
@@ -224,7 +243,8 @@
        ],
        "kicker": "State Bank ki zabaan mein",
        "bg": "ink",
-       "at": "equity"
+       "at": "equity",
+       "logo": "State Bank of Pakistan"
       },
       {
        "image": "Two South Asian businessmen shaking hands across a desk and smiling, a small architectural model of an office tower and a closed document folder between them",
@@ -252,7 +272,8 @@
         {
          "photo": "State Bank of Pakistan Karachi head office"
         }
-       ]
+       ],
+       "logo": "State Bank of Pakistan"
       }
      ]
     },
@@ -306,6 +327,9 @@
        "or": [
         {
          "video": "Lahore office people working"
+        },
+        {
+         "image": "A Pakistani software exporter and his accountant looking through a bank form together at an office desk in Lahore, seen from the front, the form's print unreadable"
         }
        ]
       },
@@ -325,7 +349,8 @@
        ],
        "kicker": "Exporters' Special Foreign Currency Account",
        "bg": "paper",
-       "at": "ESFCA"
+       "at": "ESFCA",
+       "logo": "State Bank of Pakistan"
       },
       {
        "image": "Young Pakistani software developers, men and women, working and talking at long desks with large monitors in a modern open-plan office in Lahore, seen from the front and side, screens turned away",
@@ -362,7 +387,8 @@
         "label": "ESFCA se outward remittance, kaagzaat poore hon to",
         "note": "State Bank of Pakistan, April 2026"
        },
-       "at": "ek"
+       "at": "ek",
+       "logo": "State Bank of Pakistan"
       }
      ]
     },
@@ -444,6 +470,15 @@
          "or": [
           {
            "photo": "Deira souk Dubai"
+          },
+          {
+           "photo": "Dubai Gold Souk"
+          },
+          {
+           "photo": "Dubai Creek abra boats"
+          },
+          {
+           "video": "Dubai old market"
           }
          ]
         }
@@ -478,7 +513,8 @@
        "at": "Dubai",
        "or": [
         {
-         "video": "Dubai Business Bay towers"
+         "video": "Dubai Business Bay towers",
+         "label": "Dubai"
         }
        ],
        "map": {
@@ -489,7 +525,8 @@
           "label": "DET"
          }
         ]
-       }
+       },
+       "logo": "Dubai Department of Economy and Tourism"
       },
       {
        "photo": "Jebel Ali Free Zone gate Dubai",
@@ -508,7 +545,8 @@
           "label": "JAFZA"
          }
         ]
-       }
+       },
+       "logo": "Jafza"
       }
      ],
      "pops": [
@@ -549,7 +587,12 @@
        "at": "Sirf",
        "or": [
         {
-         "video": "Abu Dhabi skyline aerial"
+         "video": "Abu Dhabi skyline aerial",
+         "label": "Abu Dhabi"
+        },
+        {
+         "video": "Dubai financial district",
+         "label": "Dubai"
         }
        ]
       }
@@ -571,7 +614,15 @@
        "at": "Free",
        "or": [
         {
-         "photo": "Jebel Ali Port container terminal"
+         "photo": "Jebel Ali Port container terminal",
+         "label": "Free zone: zone ke andar, UAE se bahar"
+        },
+        {
+         "photo": "Port of Jebel Ali",
+         "label": "Free zone: zone ke andar, UAE se bahar"
+        },
+        {
+         "image": "A container ship being loaded by tall cranes at a large Gulf port at sunrise, stacked containers in the foreground, no markings readable"
         }
        ]
       },
@@ -600,7 +651,16 @@
        "at": "Abu",
        "or": [
         {
-         "video": "Abu Dhabi skyline"
+         "video": "Abu Dhabi skyline",
+         "label": "Abu Dhabi"
+        },
+        {
+         "photo": "Abu Dhabi skyline",
+         "label": "Abu Dhabi"
+        },
+        {
+         "video": "Abu Dhabi city aerial",
+         "label": "Abu Dhabi"
         }
        ]
       },
@@ -654,7 +714,7 @@
        ],
        "kicker": "Dubai Executive Council",
        "bg": "ink",
-       "at": "Aur"
+       "at": "Executive"
       },
       {
        "page": "https://www.mediaoffice.ae/en/news/2025/march/17-03/hamdan-bin-mohammed-issues-resolution",
@@ -672,7 +732,12 @@
        "at": "mainland branch",
        "or": [
         {
-         "video": "Dubai skyline day"
+         "video": "Dubai skyline day",
+         "label": "Dubai"
+        },
+        {
+         "photo": "Dubai skyline Sheikh Zayed Road day",
+         "label": "Dubai"
         }
        ]
       },
@@ -706,7 +771,8 @@
          "trading"
         ]
        },
-       "at": "chhe"
+       "at": "chhe",
+       "logo": "Dubai Department of Economy and Tourism"
       }
      ]
     },
@@ -757,7 +823,8 @@
           "label": "ADGM"
          }
         ]
-       }
+       },
+       "logo": "Dubai International Financial Centre"
       },
       {
        "photo": "DIFC Courts Dubai",
@@ -767,12 +834,28 @@
         {
          "image": "A wooden judge's gavel resting on a desk in a bright modern courtroom, empty benches behind, shallow focus"
         }
-       ]
+       ],
+       "logo": "Dubai International Financial Centre"
       },
       {
        "photo": "Al Maryah Island ADGM Abu Dhabi",
        "label": "ADGM, Abu Dhabi",
-       "at": "Yeh"
+       "at": "Yeh",
+       "or": [
+        {
+         "photo": "Al Maryah Island Abu Dhabi",
+         "label": "ADGM, Abu Dhabi"
+        },
+        {
+         "photo": "Abu Dhabi Global Market Square",
+         "label": "ADGM, Abu Dhabi"
+        },
+        {
+         "video": "Abu Dhabi city aerial",
+         "label": "Abu Dhabi"
+        }
+       ],
+       "logo": "Abu Dhabi Global Market"
       },
       {
        "image": "Three generations of a South Asian business family - grandfather, son and granddaughter - standing together in an office with a city skyline in the window behind them, warm and natural",
@@ -812,6 +895,9 @@
           "or": [
            {
             "photo": "Jebel Ali Port Dubai aerial"
+           },
+           {
+            "image": "A cargo aircraft being loaded with freight pallets on an airport apron at dusk, ground crew at work"
            }
           ]
          },
@@ -970,6 +1056,12 @@
           "or": [
            {
             "photo": "Dubai Al Karama shops street"
+           },
+           {
+            "photo": "Dubai Deira street"
+           },
+           {
+            "image": "A busy commercial street of small shops in an old Gulf city district in the evening, shop signs out of focus, people walking"
            }
           ]
          }
@@ -987,7 +1079,14 @@
        "highlight": "Corporate Tax",
        "or": [
         {
-         "photo": "Federal Tax Authority UAE"
+         "page": "https://u.ae/en/information-and-services/finance-and-investment/taxation/corporate-tax",
+         "highlight": "9%"
+        },
+        {
+         "article": "UAE corporate tax 9% Federal Tax Authority"
+        },
+        {
+         "image": "An accountant reviewing a company's annual accounts with a calculator at her desk, figures too small to read"
         }
        ]
       },
@@ -1022,7 +1121,8 @@
          }
         ]
        },
-       "at": "Mainland"
+       "at": "Mainland",
+       "logo": "Federal Tax Authority"
       },
       {
        "words": [
@@ -1030,7 +1130,8 @@
         "*dono* ke liye"
        ],
        "bg": "ink",
-       "at": "Registration"
+       "at": "Registration",
+       "logo": "Federal Tax Authority"
       }
      ]
     },
@@ -1105,12 +1206,12 @@
        ]
       },
       {
-       "page": "https://www.centralbank.ae/en/",
-       "highlight": "",
+       "image": "A bank compliance officer carefully reading through a company's application file at her desk, a magnifying glass and a closed passport beside her, monitor turned away",
        "at": "Kyun",
        "or": [
         {
-         "photo": "Central Bank of the UAE Abu Dhabi headquarters"
+         "page": "https://www.centralbank.ae/en/",
+         "highlight": ""
         }
        ]
       }
@@ -1216,9 +1317,18 @@
        "at": "Pakistan",
        "or": [
         {
-         "photo": "Karachi Chundrigar Road banks"
+         "photo": "Karachi Chundrigar Road banks",
+         "label": "Karachi"
+        },
+        {
+         "photo": "State Bank of Pakistan building Karachi",
+         "label": "State Bank of Pakistan"
+        },
+        {
+         "image": "A Pakistani business owner at a bank counter receiving a stamped remittance receipt from a teller, both seen from the side"
         }
-       ]
+       ],
+       "logo": "State Bank of Pakistan"
       }
      ],
      "pops": [
@@ -1269,7 +1379,7 @@
         "*sab* ka inkaar nahi."
        ],
        "bg": "ink",
-       "at": "Har bank"
+       "at": "ek bank"
       },
       {
        "photo": "Central Bank of the UAE Abu Dhabi",
@@ -1277,12 +1387,19 @@
        "at": "September",
        "or": [
         {
-         "video": "Abu Dhabi skyline aerial"
+         "photo": "Central Bank of the UAE building Abu Dhabi",
+         "label": "Central Bank of the UAE"
         },
         {
-         "video": "Dubai financial district"
+         "video": "Abu Dhabi skyline aerial",
+         "label": "Abu Dhabi"
+        },
+        {
+         "video": "Dubai financial district",
+         "label": "Dubai"
         }
-       ]
+       ],
+       "logo": "Central Bank of the UAE"
       },
       {
        "card": {
@@ -1297,7 +1414,8 @@
          "inkaar"
         ]
        },
-       "at": "kam"
+       "at": "kam",
+       "logo": "Central Bank of the UAE"
       }
      ]
     },
@@ -1335,6 +1453,12 @@
           "or": [
            {
             "photo": "Sheikh Zayed Road Dubai bank towers"
+           },
+           {
+            "photo": "Dubai International Financial Centre towers"
+           },
+           {
+            "image": "A banker and a business owner shaking hands in a bright bank meeting room, a city skyline behind them"
            }
           ]
          }
@@ -1423,7 +1547,8 @@
        ],
        "kicker": "Shortlist",
        "bg": "red",
-       "at": "Shortlist"
+       "at": "Shortlist",
+       "logo": "WhatsApp"
       },
       {
        "page": "https://shortlist.ae/guides/mainland-or-free-zone/",

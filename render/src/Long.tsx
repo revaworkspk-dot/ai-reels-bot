@@ -26,7 +26,7 @@ export type LongShot = {
   // decision 285 (the edit follows the voice): `reveal` = the seconds (video clock) at which a new thing lands inside the
   // shot - a card's next line, a page's zoom, a split's second half
   reveal?: number[];
-  side?: {src: string; at: number}[];                 // card: real pictures beside it, changing with its lines
+  side?: {src: string; at: number; ai?: boolean}[]; logo?: {src: string; name?: string};                 // card: real pictures beside it, changing with its lines
   lines?: string[]; bg?: 'ink' | 'red' | 'paper'; kicker?: string; wordAt?: number[];   // words: big kinetic words, *red*
   halves?: {type: 'photo' | 'video'; src: string; label?: string; at: number; videoSeconds?: number; rate?: number}[];  // split
   punch?: number;           // video: a closer crop (a continued clip reads as a new shot)
@@ -139,7 +139,7 @@ const MapClip: React.FC<{s: LongShot}> = ({s}) => (
 );
 
 /** A real web page or news article capture, large on paper. Decision 285: after a second the camera pushes into the
- *  highlighted line (up to 2.2x, the line brought to the middle) and the red marker sweeps across it; a page with no
+ *  highlighted line (up to 1.6x - the capture is 2400 px wide - the line brought to the middle) and the red marker sweeps across it; a page with no
  *  line to show scrolls instead. Captures are 1200x1500 at 2x, so the push-in stays sharp. */
 const Page: React.FC<{s: LongShot; dur: number}> = ({s, dur}) => {
   const f = useCurrentFrame();
@@ -149,7 +149,7 @@ const Page: React.FC<{s: LongShot; dur: number}> = ({s, dur}) => {
   const W = 1500, VH = 980, IMG_H = W * 1.25;
   const at = s.reveal?.length ? Math.round((s.reveal[0] - s.start) * fps) : 30;
   const k = hl ? interpolate(f, [at, at + 22], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic)}) : 0;
-  const z = hl ? Math.max(1.3, Math.min(2.2, 80 / Math.max(8, hl.w))) : 1;
+  const z = hl ? Math.max(1.25, Math.min(1.6, 80 / Math.max(8, hl.w))) : 1;
   const cx = hl ? hl.x + hl.w / 2 : 50, cy = hl ? hl.y + hl.h / 2 : 15;
   const tx = hl ? (50 - cx) / 100 * W * k : 0;
   const ty = hl ? (0.42 * VH - cy / 100 * IMG_H) * k : -Math.max(0, IMG_H - VH) * 0.45 * ease(p);
@@ -177,7 +177,7 @@ const Kicker: React.FC<{text: string}> = ({text}) => (
 );
 
 /** The pictures beside a card: full height on the right, each one cutting in (a quick wipe up) when its line is spoken. */
-const SIDE_W = 800;
+const SIDE_W = 780;
 const Side: React.FC<{side: NonNullable<LongShot['side']>; start: number}> = ({side, start}) => {
   const f = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
@@ -193,6 +193,8 @@ const Side: React.FC<{side: NonNullable<LongShot['side']>; start: number}> = ({s
           <AbsoluteFill key={i} style={{clipPath: `inset(${(1 - k) * 100}% 0 0 0)`}}>
             <Img src={asset(pic.src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%',
               transform: `scale(${1.04 + 0.1 * ease(p)}) translateY(${(1 - k) * 4}%)`}} />
+            {pic.ai ? <div style={{position: 'absolute', right: 30, bottom: 26, fontFamily: SANS, fontWeight: 600, fontSize: 20, letterSpacing: 2,
+              color: 'rgba(255,255,255,0.85)', textShadow: '0 1px 6px rgba(0,0,0,0.7)', textTransform: 'uppercase'}}>Illustration</div> : null}
           </AbsoluteFill>
         );
       })}
@@ -215,12 +217,12 @@ const Card: React.FC<{c: LongCard; start: number; reveal?: number[]; side?: Long
   for (let i = 0; i < n; i++) if (f >= at(i)) cur = i;
   const inn = (i: number) => interpolate(f - at(i), [0, 9], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
   const push = 1 + 0.035 * ease(Math.min(1, f / Math.max(1, durationInFrames)));
-  const big = has ? 1 : 1.16;
+  const big = has ? 1.14 : 1.22;
   const wrap = (children: React.ReactNode) => (
     <AbsoluteFill style={{background: C.paper}}>
       <MoneyPrint opacity={0.8} drift={f} />
       <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 14, background: C.red}} />
-      <AbsoluteFill style={{padding: has ? `120px ${SIDE_W + 70}px 210px 110px` : '120px 150px 210px 150px', justifyContent: 'center'}}>
+      <AbsoluteFill style={{padding: has ? `120px ${SIDE_W + 60}px 210px 100px` : '120px 150px 210px 150px', justifyContent: 'center'}}>
         <div style={{opacity: fadeIn(f, 6), transform: `scale(${push})`, transformOrigin: '0% 50%'}}>{children}</div>
       </AbsoluteFill>
       {has ? <Side side={side!} start={start} /> : null}
@@ -305,7 +307,7 @@ const Words: React.FC<{s: LongShot}> = ({s}) => {
     <AbsoluteFill style={{background: bg === 'ink' ? C.ink : bg === 'red' ? C.red : C.paper, overflow: 'hidden'}}>
       {bg === 'paper' ? <MoneyPrint opacity={0.9} drift={f} /> : null}
       <AbsoluteFill style={{padding: '0 140px 120px', justifyContent: 'center', transform: `scale(${1 + 0.05 * ease(Math.min(1, f / Math.max(1, durationInFrames)))})`}}>
-        {s.kicker ? <div style={{fontFamily: SANS, fontWeight: 700, fontSize: 30, letterSpacing: 5, color: bg === 'red' ? C.paper : C.red,
+        {s.kicker ? <div style={{fontFamily: SANS, fontWeight: 700, fontSize: 40, letterSpacing: 5, color: bg === 'red' ? C.paper : C.red,
           textTransform: 'uppercase', marginBottom: 26, opacity: show(f)}}>{s.kicker}</div> : null}
         {lines.map((ln, li) => (
           <div key={li} style={{fontFamily: SERIF, fontWeight: 600, fontSize: size, lineHeight: 1.08, color: col}}>
@@ -461,8 +463,8 @@ const Progress: React.FC<{chapters: NonNullable<LongProps['chapters']>; total: n
       {n > 0 && !off ? (
         <div style={{position: 'absolute', right: 370, top: 22, display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(255,255,255,0.94)',
           padding: '8px 16px', boxShadow: '0 4px 16px rgba(0,0,0,0.16)', opacity: show(Math.round((t - chapters[n].start) * fps), 110)}}>
-          <span style={{fontFamily: SERIF, fontWeight: 600, fontSize: 24, color: C.red}}>{String(n).padStart(2, '0')}/{String(chapters.length - 1).padStart(2, '0')}</span>
-          <span style={{fontFamily: SANS, fontWeight: 600, fontSize: 22, color: C.ink}}>{chapters[n].title}</span>
+          <span style={{fontFamily: SERIF, fontWeight: 600, fontSize: 30, color: C.red}}>{String(n).padStart(2, '0')}/{String(chapters.length - 1).padStart(2, '0')}</span>
+          <span style={{fontFamily: SANS, fontWeight: 600, fontSize: 28, color: C.ink}}>{chapters[n].title}</span>
         </div>
       ) : null}
     </>
@@ -550,6 +552,19 @@ const Pop: React.FC<{p: LongPop}> = ({p}) => {
   );
 };
 
+// The real logo of the body the line names (owner, 22 Dec): a white card that springs in top-right, under the chapter chip;
+// on a card with side pictures it sits at the top of the text column.
+const LogoCard: React.FC<{logo: {src: string; name?: string}; right: number}> = ({logo, right}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const k = spring({frame: f - 6, fps, config: {damping: 13, stiffness: 150}});
+  return <div style={{position: 'absolute', right, top: 96, width: 250, height: 150, background: '#fff', borderTop: `8px solid ${C.red}`,
+    boxShadow: '0 10px 34px rgba(0,0,0,0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box',
+    opacity: Math.min(1, k * 1.4), transform: `scale(${0.7 + 0.3 * k}) rotate(${(1 - k) * -4}deg)`, transformOrigin: 'top right'}}>
+    <Img src={asset(logo.src)} style={{maxWidth: '100%', maxHeight: '100%', objectFit: 'contain'}} />
+  </div>;
+};
+
 export const Long: React.FC<LongProps> = (p) => {
   const {fps} = useVideoConfig();
   const fr = (s: number) => Math.round(s * fps);
@@ -570,6 +585,7 @@ export const Long: React.FC<LongProps> = (p) => {
         const kind = s.type === 'chapter' || s.type === 'map' ? 'zoom' : s.type === 'card' && prev?.type === 'card' ? 'fade' : 'hard';
         return <Sequence key={i} from={from} durationInFrames={dur} premountFor={fps}>
           <Cut kind={i === 0 ? 'fade' : s.cut ?? kind} id={String(i)}>{el}</Cut>
+          {s.logo ? <LogoCard logo={s.logo} right={s.type === 'card' && s.side?.length ? 830 : 70} /> : null}
           {s.flags && ['photo', 'video', 'map'].includes(s.type) ? <FlagPair codes={s.flags} height={110} left={80} top={s.label ? 170 : 70} /> : null}
         </Sequence>;
       })}

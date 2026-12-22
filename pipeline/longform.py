@@ -6,7 +6,7 @@ The owner reviews and approves the script (longform/<channel>/<id>.json) first; 
   3. real pictures for every shot: photos (photo hunt, decision 272), real pages and news articles from the bot's own
      browser, Pixabay place footage (long form only, decision 270), satellite map fly-ins with a ring (decision 276);
      each shot falls back through its `or` list, then gives its time to the shot next to it. Abstract lines (no real
-     thing to photograph) may ask for an AI editorial picture with `image` (decision 285; never a real person or logo)
+     thing to photograph) may ask for an AI editorial picture with `image` (decision 285; never a real person; real logos are laid on top with `logo`, never drawn)
   3b. the edit (decision 285): every shot starts on the word its `at` names; cards build line by line as the voice says
      each line, with real pictures beside them; `words` (big kinetic words) and `split` (two pictures side by side)
      break the pattern; pictures found once are kept with the voice so a re-run reuses them
@@ -352,7 +352,7 @@ def norm(w: str) -> str:
     return re.sub(r"[^a-z0-9]", "", str(w).lower())
 
 
-def anchor_spans(a: float, z: float, ats: list[str | None], words: list[dict], min_len: float = 1.0) -> list[tuple[float, float]]:
+def anchor_spans(a: float, z: float, ats: list[str | None], words: list[dict], min_len: float = 1.6) -> list[tuple[float, float]]:
     """Decision 285 (owner: "speech does not match what's playing"): a shot starts when its `at` word is spoken. Shots
     with no `at` (or a word that is not heard, or one that would leave under a second) share the time between the
     anchored ones evenly."""
@@ -452,6 +452,8 @@ def word_reveals(lines: list[str], words: list[dict], a: float, z: float) -> lis
             prev = out[k - 1] if k else a
             nxt = next((x for x in out[k + 1:] if x is not None), None)
             out[k] = round(prev + (min(0.3, (nxt - prev) / 2) if nxt is not None else min(0.3, (z - a) * 0.6 / n)) if k else a, 3)
+    if out and out[0] > a + 0.3:  # the shot opened before its first word is said (a picture before it was not found): no empty screen
+        out[0] = round(a + 0.1, 3)
     return out
 
 
@@ -588,7 +590,7 @@ MIN_W, MIN_RATIO, PHOTO_TRIES = 1600, 1.3, 4
 IMAGE_FLOOR = 20000  # never spend the account's last credits on pictures: the reels need them for voice
 IMAGE_STYLE = (" Photographed as documentary editorial photography for a financial newspaper: natural light, true-to-life colour, "
                "calm and restrained, shallow depth of field, the subject in sharp focus. A wide horizontal 16:9 frame. Every paper, "
-               "screen and sign in the picture is blank, closed or turned away from the camera: no readable writing, no logos, no "
+               "screen and sign in the picture is blank, closed or turned away from the camera: no readable writing, no drawn logos (a real logo is laid on top by the edit), no "
                "flags or emblems. People are shown as the shot needs - faces, side views or backs, never all the same way: "
                "invented, ordinary-looking people (never a real or famous person), South Asian or Dubai's mixed residents, dressed "
                "for the scene and going about it naturally rather than posing for the camera.")
@@ -628,6 +630,7 @@ class Finder:
         self.left = None
         self.hashes: set[str] = set()
         self.asked: dict[str, int] = {}
+        self.logos: dict[str, dict | None] = {}
         # pictures found by an earlier run are kept with its voice (pics.json + pic-<key>.<ext>): a re-run of the same
         # script reuses them - no new search, no new AI picture (owner, 22 Dec: "use what we already have generated")
         self.reuse, self.old, self.index = reuse.rstrip("/"), {}, {}
@@ -802,11 +805,29 @@ class Finder:
         return None
 
     def find(self, s: dict, line: str) -> dict | None:
+        """The shot's picture, plus the real logo of the body it names (`logo`, owner 22 Dec: "we should use them without
+        hesitation") as a card laid over the shot - found by the reels' logo finder, never drawn by the image model."""
+        got = self._find(s, line)
+        if got and s.get("logo") and got["type"] != "page":
+            name = str(s["logo"])
+            if name not in self.logos:
+                try:
+                    from pipeline import logo_overlay
+                    self.logos[name] = logo_overlay.badge_for(name, GEN, s.get("domain", ""))
+                except Exception as e:  # noqa: BLE001 - a logo never stops the build
+                    print(f"  logo {name}: {type(e).__name__}: {str(e)[:120]}")
+                    self.logos[name] = None
+                print(f"  {'✓' if self.logos[name] else '✗'} logo: {name}")
+            if self.logos[name]:
+                got["logo"] = {k: self.logos[name][k] for k in ("src", "name")}
+        return got
+
+    def _find(self, s: dict, line: str) -> dict | None:
         if "card" in s:
             got = {"type": "card", "card": {k: v for k, v in s["card"].items() if k != "side"}}
             side = [x for x in (self.find(q, line) for q in s["card"].get("side") or []) if x and x["type"] == "photo"]
             if side:
-                got["side"] = [{"src": x["src"]} for x in side]
+                got["side"] = [{"src": x["src"], **({"ai": True} if x.get("ai") else {})} for x in side]
             return got
         if "words" in s:
             return {"type": "words", "lines": list(s["words"]), "bg": s.get("bg", "ink"), **({"kicker": s["kicker"]} if s.get("kicker") else {})}
@@ -820,9 +841,11 @@ class Finder:
             if len(halves) == 2:
                 return {"type": "split", "halves": halves}
             return ({"type": halves[0]["type"], "src": halves[0]["src"], "label": halves[0]["label"]} if halves else None)
-        for cand in [s] + list(s.get("or") or []):
+        for n, cand in enumerate([s] + list(s.get("or") or [])):
             got = self.one(cand, line)
             if got:
+                if n:  # a fallback is another subject: it never wears the first choice's name strip (only its own, if any)
+                    got["label"] = cand.get("label", "")
                 what = next((cand[k] for k in ("photo", "video", "page", "article", "image") if k in cand), "")
                 print(f"  ✓ {got['type']}: {str(what)[:70]}")
                 return got
@@ -893,7 +916,9 @@ def build(spec_path: str, reuse: str = "") -> dict:
                         got = {"type": "maponly", "map": s["map"], "line": b["text"]}
                         print(f"  no picture for {s.get('photo') or s.get('video')}: the map fills the shot")
                     if got:
-                        got.update({k: s[k] for k in ("label", "title", "flags") if s.get(k) and not got.get(k)})
+                        got.update({k: s[k] for k in ("label", "title", "flags") if s.get(k) and k not in got})
+                        if not got.get("label"):
+                            got.pop("label", None)
                         got.setdefault("line", b["text"])
                         got["_at"] = s.get("at")
                         if got["type"] == "photo":

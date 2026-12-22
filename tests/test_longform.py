@@ -233,6 +233,8 @@ def test_edit_follows_the_voice():
     """Decision 285: shots start on their `at` word, card lines land on the word that says them."""
     W = _fake_words("Pehli paisa jata hai Doosri free zone Teesri kharcha hota Aur chauthi bank account")
     assert L.anchor_spans(0, 8, [None, "Doosri", None, "chauthi"], W) == [(0, 2.0), (2.0, 3.75), (3.75, 5.5), (5.5, 8)]
+    assert L.anchor_spans(0, 8, [None, "paisa"], W) == [(0, 4.0), (4.0, 8)]  # an anchor that would leave under 1.6 s: shared evenly
+    assert L.word_reveals(["bank account"], W, 2.0, 8)[0] == 2.1  # words never open on an empty screen
     assert L.anchor_spans(0, 8, [None, "nowhere", "hai"], W)[1][0] > 0  # a word nobody says: shared evenly, never dropped
     rv = L.card_reveals({"type": "steps", "items": ["a", "b", "c", "d"], "on": ["Pehli", "Doosri", "Teesri", "chauthi"]}, W, 0, 8)
     assert rv == sorted(rv) and abs(rv[1] - 2.0) < 0.2 and abs(rv[3] - 5.5) < 0.2
@@ -292,3 +294,18 @@ def test_long_form_new_shots_in_renderer_and_ai_picture_rule():
     assert "never a real or famous person" in L.IMAGE_STYLE and "backs only" not in L.IMAGE_STYLE and 'aspect_ratio="16:9"' in py and "IMAGE_FLOOR" in py
     wf = (ROOT / ".github/workflows/longform.yml").read_text()
     assert "pics.json" in wf and "longform_review sheets" in wf
+
+
+def test_long_form_real_logos_and_no_empty_words_screen():
+    """Owner, 22 Dec: real logos are used without hesitation (a card over the shot, never drawn by the image model);
+    a fallback picture never wears the first choice's name strip."""
+    import json
+    from pathlib import Path
+    src = Path("pipeline/longform.py").read_text()
+    assert "logo_overlay.badge_for" in src and "it never wears" in src
+    assert "LogoCard" in Path("render/src/Long.tsx").read_text()
+    spec = json.loads(Path("longform/shortlist/pilot.json").read_text())
+    logos = [s["logo"] for ch in spec["chapters"] for b in ch["beats"] for s in b["shots"] if s.get("logo")]
+    assert len(logos) >= 15 and "State Bank of Pakistan" in logos
+    from pipeline import logo_overlay
+    assert all(logo_overlay.allowed(n) for n in logos)

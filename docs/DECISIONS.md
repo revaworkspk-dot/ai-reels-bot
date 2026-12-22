@@ -1927,3 +1927,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     re-run with `reuse_voice` reuses them; (9) **review on every build** (`pipeline/longform_review.py`): shot table with the
     words spoken, contact sheets in R2 `<run>/review/`, and rules - no picture over 5.9 s, no card or page over 7 s without
     something new, no photo twice. Words of the approved script unchanged; the pilot's shots were re-planned line by line.
+286. **Long videos: real logos without hesitation, people as the shot needs, no empty screens** (owner, 2026-12-22, on the first
+    decision-285 build: "why no logos ... we should use them without hesitation this is just educational content", "we did not have
+    to make a rule of people's backs only", "look at dark portion"). A long-form shot may carry `logo: "<body>"`: the body's real logo
+    (the reels' logo finder, decision 236's refusal of state / royal emblems stays) springs in as a white card over the shot; the image
+    model still never draws a logo. Illustrations show invented people from the front, side or back as the shot needs. A big-words
+    screen opens with its first word (never an empty dark screen), every place photo has fallbacks, a fallback never wears the first
+    choice's name strip, shots last at least 1.6 s, card text and the chapter chip are larger, page zoom is capped at 1.6x.
