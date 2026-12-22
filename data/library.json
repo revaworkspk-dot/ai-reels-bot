@@ -8039,6 +8039,21 @@
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Badshahi_Mosque_-_Aerial_View.JPG"
+  },
+  {
+   "id": "40be0fb172e2",
+   "kind": "photo",
+   "path": "library/shared/photo/40be0fb172e2.jpg",
+   "text": "Minar-e-Pakistan Lahore Greater Iqbal Park full view",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "51007610398",
+   "used_in": [
+    "51007610398"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/0/06/Minar-e-Pakistan_(Iqbal_Park).jpg"
   }
  ],
  "banned": [
