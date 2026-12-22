@@ -10,6 +10,8 @@ takeaways:
   - "A cafeteria needs at least 200 sq ft of food area, or 250 sq ft if it makes shawarma."
 updated: 2026-12-22
 published: 2026-12-22
+reviewed_by: sara
+reviewed: 2026-12-22
 reel: "T-424"
 image:
   src: "/guides/dubai-restaurant-licence-municipality-kitchen-approval/measuring-empty-shop-unit-dubai-fit-out.webp"
