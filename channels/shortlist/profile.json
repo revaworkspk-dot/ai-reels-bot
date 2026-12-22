@@ -506,6 +506,7 @@
   "graphics": true,
   "website_clips": true,
   "logo_overlays": true,
+  "flags": true,
   "map_shots": true,
   "map_style": "satellite",
   "photo_hunt": {

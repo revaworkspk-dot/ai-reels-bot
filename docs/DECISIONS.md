@@ -1842,3 +1842,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Long form only: full-bleed 16:9 photos, Pixabay, the 1600/1920 px picture limits, chapter clips. Squared paper (192) is
     replaced by the money print on Shortlist reels (look.json theme.paperPattern, still) and on Shortlist carousel slides
     without a photo (post_slides.math_pad). Other light channels keep squared paper unless their look sets paperPattern.
+281. **National flags, once or twice** (owner, 2026-12-22: "be liberal in using flags once or twice, for example the video's first
+    image could have UAE and Pakistan both flags, but the rule needs to be thought through and implemented correctly").
+    When: a line names one or two countries as its subject; the opening picture of a two-country video gets both; long-video
+    thumbnail too. Limits: reels 2 beats, long videos 4 shots. Never: a city or emirate, page captures, maps (reels), charts,
+    cards, covers, end slates, AI-drawn flags, or lines about war, crime, protest, religion or politics (word check in code).
+    How (UAE flag law, Pakistan flag rules): only the 19 official public-domain files in render/public/flags (Wikimedia
+    Commons, checked by eye: ae pk sa qa om kw bh gb us in cn tr eg bd ca au de my sg - Afghanistan left out, which flag is
+    political); whole flag, true colours and proportions, never cropped/waved/recoloured, nothing on it, same height side by
+    side in the order named, thin hairline. Code: `pipeline/flags.py`, renderer `components/Flags.tsx` (reels top-left, below a
+    logo card; long form top-left, below a label). Opt-in profile `"flags": true` (Shortlist, Brick & Mortar Global); writer and
+    critic rules only for those channels. Pilot: UAE + Pakistan on the opening shot and thumbnail, Pakistan on "Pehla qadam".

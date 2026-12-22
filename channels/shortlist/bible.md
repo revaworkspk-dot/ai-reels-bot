@@ -141,6 +141,12 @@ to avoid. Reach without learning is a failed reel on this channel.
   building or district (DIFC Gate, ADGM Square, DMCC towers), a stat card for numbers.
 - **"Chapter", never "Hissa"** (owner, 22 Dec 2026, decision 279): on-screen labels for parts of a video say "Chapter" (and
   "Part" for a reel series) in English, also in Roman Urdu reels and long videos.
+- **Flags, once or twice** (owner, 22 Dec 2026, decision 281): when a line names one or two countries as its subject (Pakistan to
+  the UAE, a treaty, flights, money sent home, one country's own rule or number), the real national flags are laid on the
+  picture, top-left, same height, in the order the line names them. The opening picture of a video about two countries gets
+  both, and so does a long video's thumbnail. Reels: at most 2 beats; long videos: at most 4 shots. Never for a city or an
+  emirate, never on a page capture, map, chart, card, cover or end slate, never next to war, crime, protest, religion or
+  politics, never drawn by the image model. Only the official files (whole flag, true colours and proportions, nothing on it).
 - **Pakistan lines show Pakistan** (owner, 22 Dec 2026, decision 277): a line about Pakistan, Pakistanis at home, the State
   Bank, FBR, Pakistani banks or exporters shows a recognisable Pakistani place - Karachi (I. I. Chundrigar Road, Shahrah-e-
   Faisal, the skyline, the port), Lahore (Arfa Software Technology Park, Gulberg, Minar-e-Pakistan), Islamabad (Pakistan
@@ -385,4 +391,4 @@ Two formats, two rule sets. A rule written for one never changes the other; when
 | Graphic background | Shortlist money print (guilloche) on white, still (decision 280; was squared paper, 192) | Shortlist money print on white, slow drift (decision 279) |
 | Maps | satellite fly-in with ring, 1-2 per reel | satellite fly-in with ring, one per named place |
 | Parts | "Part n/N" for a series | "Chapter n of N"; each chapter also its own clip |
-| Shared by both | the money print behind graphics, facts and fact check (rules 5-6, decision 275), rounding (274), "Chapter"/"Part" never "Hissa" (279), Pakistan lines show Pakistan (277), house type and colours, no AI pictures of real people |
+| Shared by both | flags (2 beats a reel, 4 shots a long video, decision 281), the money print behind graphics, facts and fact check (rules 5-6, decision 275), rounding (274), "Chapter"/"Part" never "Hissa" (279), Pakistan lines show Pakistan (277), house type and colours, no AI pictures of real people |

@@ -617,6 +617,10 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     if ser.get("needs_map") and not any(str(s_.get("source", "")).startswith("map:") for s_ in edl["shots"]):
         print(f"series badge '{edl['series']}' dropped: no map shot made it into this reel")  # it promised a map (20 Dec)
         edl.pop("series", None)
+    if PROFILE.get("flags") and any(b.get("flags") for b in script.get("beats") or []):  # decision 281
+        from pipeline import flags as FL
+        for note in FL.apply(edl, script):
+            print(note)
     if PROFILE.get("logo_overlays") and any(b.get("logo_overlay") for b in script.get("beats") or []):  # decision 236
         from pipeline import logo_overlay
         for note in logo_overlay.apply(edl, script, GEN):

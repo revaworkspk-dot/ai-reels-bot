@@ -62,7 +62,7 @@ For each beat choose a `shot`:
 - `collage`: 2-4 real elements (person + place + photo). `elements`: [{kind, name, query?, label?}].
 - `image`: AI still, LAST fallback only, for a moment no photo can show (an event long ago with no photograph):
   `visual_prompt` = {{image_prompt_look}}; literal scene of the line, ordinary local people with faces and emotion,
-  no text, no logos, no real identifiable person, no maps or flags.{{logo_overlay_rule}}
+  no text, no logos, no real identifiable person, no maps or flags.{{logo_overlay_rule}}{{flag_rule}}
 Set `real: true` on every real shot. AT LEAST HALF the beats must be real; at least one `screenshot` or `website`
 (evidence). A named real place, person or event always gets a real shot, never `image`. No `stickers` on this channel
 (leave them empty). Do NOT use `broll` or `ai_video`.

@@ -97,6 +97,11 @@ if _P.get("map_shots"):  # decision 242: a photo beat shown as an animated OpenS
 if _P.get("logo_overlays"):  # decision 236: the real logo laid on an AI picture as a card (pipeline/logo_overlay.py)
     BEAT["properties"]["logo_overlay"] = {"type": "string", "description": "AI-picture beats only: exact name of the one "
                                           "organisation the line is about; its real logo is overlaid as a small card"}
+if _P.get("flags"):  # decision 281: national flags laid on the picture (pipeline/flags.py)
+    from pipeline import flags as _FL
+    BEAT["properties"]["flags"] = {"type": "array", "maxItems": 2, "items": {"type": "string", "enum": _FL.CODES},
+                                   "description": "1-2 country codes the line names as its subject, in that order; real flags "
+                                   "laid on the picture; at most 2 beats per reel"}
 if _P.get("graphics"):  # designed graphics drawn in code (free) - channels opt in with "graphics": true
     BEAT["properties"]["shot"]["enum"] = BEAT["properties"]["shot"]["enum"] + ["checklist", "steps", "compare", "document"]
     BEAT["properties"].update({

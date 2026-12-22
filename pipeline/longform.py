@@ -408,7 +408,8 @@ def build(spec_path: str, reuse: str = "") -> dict:
                 for s in b["shots"]:
                     got = finder.find(s, b["text"])
                     if got:
-                        got.update({k: s[k] for k in ("label", "title") if s.get(k)})
+                        got.update({k: s[k] for k in ("label", "title", "flags") if s.get(k)})
+                        got.setdefault("line", b["text"])
                         if got["type"] == "photo":
                             got["move"], move = MOVES[move % len(MOVES)], move + 1
                             if s.get("map"):
@@ -428,7 +429,8 @@ def build(spec_path: str, reuse: str = "") -> dict:
                 got = finder.one({"photo": s["query"]}, s.get("line", ""))
                 if got:
                     mid = round((s["start"] + s["end"]) / 2, 3)
-                    extra.append({**s, **got, "start": mid, "label": None, "move": "out" if s.get("move") != "out" else "in"})
+                    extra.append({**{k: v for k, v in s.items() if k != "flags"}, **got, "start": mid, "label": None,
+                                  "move": "out" if s.get("move") != "out" else "in"})
                     s["end"] = mid
         shots = sorted(shots + extra, key=lambda x: x["start"])
     finally:
@@ -436,6 +438,9 @@ def build(spec_path: str, reuse: str = "") -> dict:
 
     # 3. maps (satellite fly-in with a ring, 16:9), then the photo
     maps_notes = map_shots(shots)
+    from pipeline import flags as FL
+    flag_notes = FL.long_shots(shots)  # decision 281
+    print('\n'.join(flag_notes))
 
     # 4. audio
     music, mspent = compose_music(spec, ch_spans, total, reuse)
@@ -457,6 +462,8 @@ def build(spec_path: str, reuse: str = "") -> dict:
     props = {"durationSec": total, "audio": "gen/long/mix.mp3", "words": words_all, "shots": shots, "end": end}
     (GEN / "long.json").write_text(json.dumps(props, ensure_ascii=False))
     thumb = {"words": (spec.get("thumbnail") or {}).get("words") or [spec["title"]]}
+    if (spec.get("thumbnail") or {}).get("flags"):
+        thumb["flags"] = FL.clean(spec["thumbnail"]["flags"])
     tp = (spec.get("thumbnail") or {}).get("photo")
     if tp:
         from pipeline import real_assets as R
@@ -473,7 +480,7 @@ def build(spec_path: str, reuse: str = "") -> dict:
     kinds = {}
     for s in shots:
         kinds[s["type"]] = kinds.get(s["type"], 0) + 1
-    report = {"seconds": total, "minutes": round(total / 60, 1), "shots": kinds, "credits": spent, "maps": maps_notes,
+    report = {"seconds": total, "minutes": round(total / 60, 1), "shots": kinds, "credits": spent, "maps": maps_notes, "flags": flag_notes,
               "chapter_starts": [round(a, 1) for a, _ in ch_spans]}
     (WORK / "report.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
@@ -511,6 +518,8 @@ def map_shots(shots: list[dict]) -> list[str]:
             notes.append(f"map failed, photo kept: {errors[out][:120]}")
             continue
         m = {"type": "map", "src": f"gen/long/{out.name}", "start": s["start"], "end": round(s["start"] + secs, 3)}
+        if s.get("flags"):  # the flags come in with the first picture of the beat, here the map
+            m["flags"], m["line"] = s.pop("flags"), s.get("line", "")
         if m["end"] >= s["end"] - 0.05:
             s.clear()
             s.update(m)

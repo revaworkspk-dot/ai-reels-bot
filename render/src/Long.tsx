@@ -3,6 +3,7 @@
 // stickers or collages. Text lives on lower-thirds and full-screen cards. House brand "the leader page": white paper,
 // ink, red #C8001E, Source Serif 4 600 headlines, Source Sans 3 text.
 import React from 'react';
+import {FlagPair} from './components/Flags';
 import {AbsoluteFill, Audio, Img, Loop, OffthreadVideo, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import './components/Fonts';
 import {asset} from './util';
@@ -20,7 +21,7 @@ export type LongCard =
 export type LongShot = {
   start: number; end: number;
   type: 'photo' | 'video' | 'page' | 'map' | 'card' | 'chapter';
-  src?: string; label?: string; title?: string; source?: string;
+  src?: string; label?: string; title?: string; source?: string; flags?: string[];
   move?: 'in' | 'out' | 'left' | 'right' | 'up';
   focusY?: number;          // photo: where the subject sits, % from the top (default 35)
   videoSeconds?: number;    // video: clip length, looped when shorter than the shot
@@ -306,6 +307,7 @@ export const Long: React.FC<LongProps> = (p) => {
         else if (s.type === 'chapter' && s.chapter) el = <Chapter {...s.chapter} />;
         return <Sequence key={i} from={from} durationInFrames={dur} premountFor={fps}>
           <Fade>{el}</Fade>
+          {s.flags && ['photo', 'video', 'map'].includes(s.type) ? <FlagPair codes={s.flags} height={110} left={80} top={s.label ? 170 : 70} /> : null}
         </Sequence>;
       })}
       <Tab />
@@ -317,8 +319,8 @@ export const Long: React.FC<LongProps> = (p) => {
 };
 
 /** YouTube thumbnail 1280x720: a real photo full-bleed on the right, 2 lines of huge serif words on white, the red tab. */
-export type ThumbProps = {photo?: string; words: string[]; focusY?: number};
-export const LongThumb: React.FC<ThumbProps> = ({photo, words, focusY}) => (
+export type ThumbProps = {photo?: string; words: string[]; focusY?: number; flags?: string[]};
+export const LongThumb: React.FC<ThumbProps> = ({photo, words, focusY, flags}) => (
   <AbsoluteFill style={{background: C.paper}}>
     {photo ? <Img src={asset(photo)} style={{position: 'absolute', right: 0, top: 0, width: 640, height: 720, objectFit: 'cover',
       objectPosition: `50% ${focusY ?? 40}%`}} /> : null}
@@ -332,6 +334,7 @@ export const LongThumb: React.FC<ThumbProps> = ({photo, words, focusY}) => (
       ))}
       <div style={{width: 140, height: 10, background: C.red, marginTop: 20}} />
     </div>
+    {flags && flags.length ? <FlagPair codes={flags} height={84} left={56} top={560} still /> : null}
     <Img src={asset('brand/shortlist/tab.png')} style={{position: 'absolute', left: 60, top: 0, height: 90}} />
   </AbsoluteFill>
 );

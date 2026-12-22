@@ -8,7 +8,11 @@
       "UAE COMPANY",
       "*PAKISTAN* SE"
     ],
-    "photo": "Dubai Sheikh Zayed Road skyline"
+    "photo": "Dubai Sheikh Zayed Road skyline",
+    "flags": [
+      "ae",
+      "pk"
+    ]
   },
   "music": {
     "genre": "cinematic ambient",
@@ -34,7 +38,11 @@
                   "photo": "Karachi skyline Shahrah-e-Faisal"
                 }
               ],
-              "label": "Karachi"
+              "label": "Karachi",
+              "flags": [
+                "ae",
+                "pk"
+              ]
             },
             {
               "video": "Dubai skyline aerial",
@@ -128,7 +136,10 @@
                     "label": "STATE BANK"
                   }
                 ]
-              }
+              },
+              "flags": [
+                "pk"
+              ]
             }
           ]
         },

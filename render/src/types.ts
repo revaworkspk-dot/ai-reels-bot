@@ -66,6 +66,7 @@ export type Shot = {
   clipFrom?: number;
   // a real organisation's logo laid on an AI picture as a small card (decision 236)
   badge?: {src: string; name?: string; symbol?: boolean; still?: boolean};
+  flags?: {codes: string[]; still?: boolean}; // national flags overlay (decision 281)
   // cover: thumbnail-grade first beat (text + person/logo/texture)
   cover?: {text: string; layout?: 'left' | 'center'; person?: string; logo?: string; texture?: string; series?: string};
   // outro: brand end slate on the blurred last picture (look.json -> outro)

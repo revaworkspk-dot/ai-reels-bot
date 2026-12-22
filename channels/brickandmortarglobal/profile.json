@@ -45,6 +45,7 @@
   "narration_words": [80, 170],
   "narration_words_note": "Owner, 18 Dec: longer reels are fine - never skip words or context to fit (about 40-75 s at this voice's pace, ~2.2 words a second). Engine default is 70-105.",
   "storyboard": true,
+  "flags": true,
   "map_shots": true,
   "map_style": "satellite",
   "stock_video": "pixabay",

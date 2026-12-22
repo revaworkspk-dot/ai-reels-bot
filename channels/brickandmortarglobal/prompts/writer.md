@@ -64,7 +64,7 @@ For each beat choose a `shot`:
 - `stat`: one striking number (`value`, `prefix`/`suffix`, `label` ≤4 words) - "3,600 sq km". At most one.
 - `collage`: 2-4 real elements (logo + place + photo). `elements`: [{kind, name, query?, label?}].
 - `image`: AI still, LAST fallback only, for a moment no photo can show: `visual_prompt` = {{image_prompt_look}};
-  literal scene of the line, ordinary people, no text, no logos, no real identifiable person, no maps.{{logo_overlay_rule}}
+  literal scene of the line, ordinary people, no text, no logos, no real identifiable person, no maps.{{logo_overlay_rule}}{{flag_rule}}
 Set `real: true` on every real shot. AT LEAST HALF the beats must be real; at least one `screenshot` or `website`
 (evidence). A named real place, road, project, authority or person always gets a real shot, never `image`.
 Picture rhythm: never two text graphics (`checklist`, `steps`, `compare`, `document`, `stat`) back to back, and at most two of the same graphic layout in a reel - a run of text cards reads as a slideshow; put a real photo, page, map or person between them. A line that names places or brands shows them (photo, map, logo), not a list of their names.

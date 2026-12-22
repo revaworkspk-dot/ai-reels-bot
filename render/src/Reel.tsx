@@ -12,6 +12,7 @@ import {BODY_FONT, themeVars} from './components/Fonts';
 import {isLight} from './light';
 import {SeriesBadge} from './components/SeriesBadge';
 import {Stickers} from './components/Stickers';
+import {FlagPair} from './components/Flags';
 import {LogoBadge} from './components/LogoBadge';
 
 const SFX_FILE: Record<SfxCue['type'], string> = {
@@ -72,6 +73,7 @@ export const Reel: React.FC<EDL> = (edl) => {
                 <ShotView shot={s} dur={dur} theme={theme} style={edl.cutoutStyle ?? 'neon'} />
               </TransitionIn>
               {s.badge ? <LogoBadge badge={s.badge} theme={theme} /> : null}
+              {s.flags ? <FlagPair codes={s.flags.codes} still={s.flags.still} height={96} left={50} top={s.badge ? 196 : 64} /> : null}
               {/* Sources are credited in the caption only - never on screen (owner decision #73) - except a real
                   person's photo, which carries a small, quiet credit (owner, 20 Dec, decision 256). */}
               {s.credit ? (

@@ -154,6 +154,19 @@ LOGO_RULES = {False: {"logo_overlay_rule": "", "critic_logo_rule": ""}, True: {
                          "otherwise remove it;")}}
 
 
+# national flags overlay (decision 281): channels with "flags": true; empty elsewhere.
+FLAG_RULES = {False: {"flag_rule": "", "critic_flag_rule": ""}, True: {
+    "flag_rule": (" FLAGS: when a line names one or two countries as its subject (two countries linked - moving from Pakistan "
+                  "to the UAE, a treaty, flights, money sent home - or one country's own rule or number), set `flags` to their "
+                  "codes in the order the line names them (ae UAE, pk Pakistan, sa, qa, om, kw, bh, gb, us, in, cn, tr, eg, bd, ca, "
+                  "au, de, my, sg): the real flags are laid on the picture. The FIRST beat of a reel about two countries gets "
+                  "both. At most 2 beats per reel. Never for a city or emirate, never on a page capture, map or chart beat, "
+                  "never next to war, crime, protest, religion or politics, and never write a flag into `visual_prompt`."),
+    "critic_flag_rule": (" `flags` only where the line names those countries as its subject, codes in the order named, at most "
+                         "2 beats, never on a page/map/chart beat or next to war, crime, protest, religion or politics - "
+                         "otherwise remove them; add both flags to the first beat of a reel about two countries if missing;")}}
+
+
 def length_rules(p: dict) -> dict:
     """Narration length wording for the engine writer/critic prompts. Engine default 80-100 words; a channel's own
     `narration_words` [min, max] gets the lax Brick & Mortar Global rule (never cut facts or context; decision 253)."""
@@ -174,7 +187,7 @@ def _prompt_vars(p: dict) -> dict:
     if str(ROOT) not in sys.path:  # profile.py also runs as a plain script in workflows
         sys.path.insert(0, str(ROOT))
     from pipeline import voice_rules
-    return {**CLIP_RULES[bool(p.get("website_clips"))], **LOGO_RULES[bool(p.get("logo_overlays"))], **length_rules(p),
+    return {**CLIP_RULES[bool(p.get("website_clips"))], **LOGO_RULES[bool(p.get("logo_overlays"))], **FLAG_RULES[bool(p.get("flags"))], **length_rules(p),
             **{k: v for k, v in p["scout"].items() if isinstance(v, str)},
             **{k: v for k, v in p.items() if isinstance(v, str)}, **(p.get("prompt_vars") or {}),
             "banned_phrases": voice_rules.prompt_text()}  # engine-wide, one list (voice_rules.py)

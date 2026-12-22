@@ -135,3 +135,25 @@ def test_shortlist_reels_use_the_money_print():
     look = json.loads((ROOT / "channels/shortlist/look.json").read_text())["theme"]
     assert look["paperPattern"] == "brand/shortlist/guilloche-red-on-white.svg"
     assert "paperPattern" in (ROOT / "render/src/components/Background.tsx").read_text()
+
+
+def test_flags_rule():
+    from pipeline import flags as FL
+    assert "ae" in FL.CODES and "pk" in FL.CODES and "af" not in FL.CODES and len(FL.CODES) == 19
+    assert FL.clean(["PK", "ae", "pk", "xx", "sa"]) == ["pk", "ae"]
+    assert FL.fits("Pakistan se UAE company") and not FL.fits("Pakistan aur India ki jang")
+    edl = {"shots": [{"type": "image", "beat": 0}, {"type": "image", "beat": 0}, {"type": "screenshot", "beat": 1},
+                     {"type": "image", "beat": 2}, {"type": "image", "beat": 3}]}
+    script = {"beats": [{"text": "UAE company Pakistan se", "flags": ["ae", "pk"]}, {"text": "x", "flags": ["pk"]},
+                        {"text": "Pakistan rule", "flags": ["pk"]}, {"text": "Saudi rule", "flags": ["sa"]}]}
+    FL.apply(edl, script)
+    assert edl["shots"][0]["flags"] == {"codes": ["ae", "pk"]} and edl["shots"][1]["flags"]["still"]
+    assert "flags" not in edl["shots"][2] and "flags" in edl["shots"][3] and "flags" not in edl["shots"][4]  # page: none; max 2
+    shots = [{"type": "photo", "start": i, "flags": ["pk"], "line": "x"} for i in range(6)] + [{"type": "card", "start": 9, "flags": ["pk"]}]
+    FL.long_shots(shots)
+    assert sum(1 for s in shots if s.get("flags")) == 4
+    spec = L.load(PILOT)
+    assert spec["thumbnail"]["flags"] == ["ae", "pk"] and spec["chapters"][0]["beats"][0]["shots"][0]["flags"] == ["ae", "pk"]
+    for ch in ("shortlist", "brickandmortarglobal"):
+        assert json.loads((ROOT / f"channels/{ch}/profile.json").read_text())["flags"] is True
+    assert "flags" not in json.loads((ROOT / "channels/ai/profile.json").read_text())
