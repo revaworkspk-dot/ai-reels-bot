@@ -809,17 +809,23 @@ class Finder:
         hesitation") as a card laid over the shot - found by the reels' logo finder, never drawn by the image model."""
         got = self._find(s, line)
         if got and s.get("logo") and got["type"] != "page":
-            name = str(s["logo"])
+            names = [str(n) for n in (s["logo"] if isinstance(s["logo"], list) else [s["logo"]])]  # a list = other names to try
+            name = names[0]
             if name not in self.logos:
-                try:
-                    from pipeline import logo_overlay
-                    self.logos[name] = logo_overlay.badge_for(name, GEN, s.get("domain", ""))
-                except Exception as e:  # noqa: BLE001 - a logo never stops the build
-                    print(f"  logo {name}: {type(e).__name__}: {str(e)[:120]}")
-                    self.logos[name] = None
+                self.logos[name] = None
+                for n in names:
+                    try:
+                        from pipeline import logo_overlay
+                        b = logo_overlay.badge_for(n, GEN, s.get("domain", ""))
+                    except Exception as e:  # noqa: BLE001 - a logo never stops the build
+                        print(f"  logo {n}: {type(e).__name__}: {str(e)[:120]}")
+                        b = None
+                    if b and (GEN / Path(b["src"]).name).exists():
+                        self.logos[name] = {"src": f"gen/long/{Path(b['src']).name}", "name": name}  # GEN is public/gen/long
+                        break
                 print(f"  {'✓' if self.logos[name] else '✗'} logo: {name}")
             if self.logos[name]:
-                got["logo"] = {k: self.logos[name][k] for k in ("src", "name")}
+                got["logo"] = dict(self.logos[name])
         return got
 
     def _find(self, s: dict, line: str) -> dict | None:

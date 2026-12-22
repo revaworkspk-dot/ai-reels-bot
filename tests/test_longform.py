@@ -305,7 +305,9 @@ def test_long_form_real_logos_and_no_empty_words_screen():
     assert "logo_overlay.badge_for" in src and "it never wears" in src
     assert "LogoCard" in Path("render/src/Long.tsx").read_text()
     spec = json.loads(Path("longform/shortlist/pilot.json").read_text())
-    logos = [s["logo"] for ch in spec["chapters"] for b in ch["beats"] for s in b["shots"] if s.get("logo")]
+    logos = [n for ch in spec["chapters"] for b in ch["beats"] for s in b["shots"] if s.get("logo")
+             for n in (s["logo"] if isinstance(s["logo"], list) else [s["logo"]])]
+    assert "gen/long/" in src  # the logo file is served from the long-form picture folder (a wrong path stopped a render)
     assert len(logos) >= 15 and "State Bank of Pakistan" in logos
     from pipeline import logo_overlay
     assert all(logo_overlay.allowed(n) for n in logos)

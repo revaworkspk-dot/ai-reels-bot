@@ -86,7 +86,12 @@
          "label": "Deira, Dubai"
         }
        ],
-       "logo": "Dubai Chamber of Commerce"
+       "logo": [
+        "Dubai Chamber of Commerce",
+        "Dubai Chambers",
+        "Dubai Chamber of Commerce and Industry"
+       ],
+       "domain": "dubaichamber.com"
       },
       {
        "card": {
@@ -96,7 +101,12 @@
         "note": "Dubai Media Office, Feb 2026"
        },
        "at": "nau",
-       "logo": "Dubai Chamber of Commerce"
+       "logo": [
+        "Dubai Chamber of Commerce",
+        "Dubai Chambers",
+        "Dubai Chamber of Commerce and Industry"
+       ],
+       "domain": "dubaichamber.com"
       }
      ]
     },
@@ -526,7 +536,12 @@
          }
         ]
        },
-       "logo": "Dubai Department of Economy and Tourism"
+       "logo": [
+        "Dubai Department of Economy and Tourism",
+        "Department of Economy and Tourism (Dubai)",
+        "Dubai Economy and Tourism"
+       ],
+       "domain": "dubaidet.gov.ae"
       },
       {
        "photo": "Jebel Ali Free Zone gate Dubai",
@@ -667,7 +682,12 @@
       {
        "page": "https://u.ae/en/information-and-services/business/doing-business/doing-business-in-free-zones/running-a-business-in-a-free-zone-",
        "highlight": "mainland",
-       "at": "Free zone company"
+       "at": "Free zone company",
+       "or": [
+        {
+         "image": "A delivery van stopped at a checkpoint barrier at the exit gate of a fenced logistics zone, a guard raising his hand to the driver, seen from the side"
+        }
+       ]
       }
      ],
      "pops": [
@@ -772,7 +792,12 @@
         ]
        },
        "at": "chhe",
-       "logo": "Dubai Department of Economy and Tourism"
+       "logo": [
+        "Dubai Department of Economy and Tourism",
+        "Department of Economy and Tourism (Dubai)",
+        "Dubai Economy and Tourism"
+       ],
+       "domain": "dubaidet.gov.ae"
       }
      ]
     },
@@ -853,6 +878,9 @@
         {
          "video": "Abu Dhabi city aerial",
          "label": "Abu Dhabi"
+        },
+        {
+         "image": "Modern glass office towers on a waterfront island at dusk, calm water in front, no signs"
         }
        ],
        "logo": "Abu Dhabi Global Market"
@@ -1122,7 +1150,12 @@
         ]
        },
        "at": "Mainland",
-       "logo": "Federal Tax Authority"
+       "logo": [
+        "Federal Tax Authority",
+        "Federal Tax Authority (United Arab Emirates)",
+        "UAE Federal Tax Authority"
+       ],
+       "domain": "tax.gov.ae"
       },
       {
        "words": [
@@ -1131,7 +1164,12 @@
        ],
        "bg": "ink",
        "at": "Registration",
-       "logo": "Federal Tax Authority"
+       "logo": [
+        "Federal Tax Authority",
+        "Federal Tax Authority (United Arab Emirates)",
+        "UAE Federal Tax Authority"
+       ],
+       "domain": "tax.gov.ae"
       }
      ]
     },
@@ -1399,7 +1437,12 @@
          "label": "Dubai"
         }
        ],
-       "logo": "Central Bank of the UAE"
+       "logo": [
+        "Central Bank of the UAE",
+        "Central Bank of the United Arab Emirates",
+        "CBUAE"
+       ],
+       "domain": "centralbank.ae"
       },
       {
        "card": {
@@ -1415,7 +1458,12 @@
         ]
        },
        "at": "kam",
-       "logo": "Central Bank of the UAE"
+       "logo": [
+        "Central Bank of the UAE",
+        "Central Bank of the United Arab Emirates",
+        "CBUAE"
+       ],
+       "domain": "centralbank.ae"
       }
      ]
     },
