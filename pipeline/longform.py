@@ -170,7 +170,7 @@ def music_prompt(spec: dict, ch: dict, n: int) -> str:
             f"no big drops, no drums solo, gentle start and soft ending.")
 
 
-def compose_music(spec: dict, spans: list[tuple[float, float]], total: float) -> tuple[Path | None, int]:
+def compose_music(spec: dict, spans: list[tuple[float, float]], total: float, reuse: str = "") -> tuple[Path | None, int]:
     """One composed piece per chapter, laid on the timeline with soft fades. Returns (music bed, credits)."""
     from pipeline.elevenlabs_client import ElevenLabs
     el, parts, spent = ElevenLabs(), [], 0
@@ -179,6 +179,11 @@ def compose_music(spec: dict, spans: list[tuple[float, float]], total: float) ->
             b = total  # the last piece plays under the end slate too
         secs = max(10.0, min(300.0, b - a + 1.5))
         out = WORK / f"music{n}.mp3"
+        if reuse and not out.exists():  # the same voice keeps the same timeline, so its music still fits
+            r = requests.get(f"{reuse}/music{n}.mp3", timeout=60)
+            if r.ok and len(r.content) > 10000:
+                out.write_bytes(r.content)
+                print(f"music part {n}: reused")
         if not out.exists():
             try:
                 out.write_bytes(el.music(music_prompt(spec, spec["chapters"][n], n), length_ms=int(secs * 1000)))
@@ -249,6 +254,24 @@ def mix_audio(chapters: list[dict], starts: list[float], music: Path | None, tur
 
 
 # ---------------------------------------------------------------- pictures
+MIN_W, MIN_RATIO, PHOTO_TRIES = 1600, 1.3, 4
+
+
+def big_enough(path: Path) -> tuple[bool, str]:
+    """Long form shows every photo full-bleed at 1920x1080 (decision 271), so it must be landscape and wide enough not
+    to be blown up: at least 1600 px wide and 1.3:1 (owner, 22 Dec: "why are the landscape images blown up")."""
+    try:
+        from PIL import Image
+        w, h = Image.open(path).size
+    except Exception as e:  # noqa: BLE001
+        return False, f"unreadable: {e}"
+    if w < MIN_W:
+        return False, f"{w}x{h}, under {MIN_W} px wide"
+    if w / max(1, h) < MIN_RATIO:
+        return False, f"{w}x{h}, upright or square"
+    return True, f"{w}x{h}"
+
+
 class Finder:
     """Real pictures for the shots. Every file lands in render/public/gen/long/ and is named in the shot as gen/long/<f>."""
 
@@ -288,9 +311,17 @@ class Finder:
         from pipeline import photo_hunt as PH
         try:
             if "photo" in s:
-                out = self._out("photo")
-                src = self._keep(R.real_photo(s["photo"], s.get("domain", ""), out, cut=False, used=self.used, line=line), out)
-                return {"type": "photo", "src": src} if src else None
+                for _ in range(PHOTO_TRIES):  # a photo too small or upright for a full 16:9 frame: the next one
+                    out, had = self._out("photo"), len(self.credits)
+                    src = self._keep(R.real_photo(s["photo"], s.get("domain", ""), out, cut=False, used=self.used, line=line), out)
+                    if not src:
+                        return None
+                    ok, why = big_enough(GEN / Path(src).name)
+                    if ok:
+                        return {"type": "photo", "src": src}
+                    print(f"  photo too small for 16:9 ({why}) - looking for another")
+                    del self.credits[had:]
+                return None
             if "video" in s:
                 out = self._out("video")
                 res = SP.place_video(s["video"], out, line, long_form=True)
@@ -407,7 +438,7 @@ def build(spec_path: str, reuse: str = "") -> dict:
     maps_notes = map_shots(shots)
 
     # 4. audio
-    music, mspent = compose_music(spec, ch_spans, total)
+    music, mspent = compose_music(spec, ch_spans, total, reuse)
     turn, tspent = page_turn()
     mix = GEN / "mix.mp3"
     mix_audio(chapters, starts, music, turn, [a for a, _ in ch_spans[1:]], total, mix)
@@ -432,7 +463,7 @@ def build(spec_path: str, reuse: str = "") -> dict:
                                 if any(s["type"] == "map" for s in shots) else [])
     desc = description(spec, [a for a, _ in ch_spans], credits)
     (WORK / "description.txt").write_text(desc)
-    spent = sum(len(chapter_text(c)) for c in spec["chapters"]) * (0 if reuse else 1) + mspent + tspent
+    spent = (0 if reuse else sum(len(chapter_text(c)) for c in spec["chapters"])) + mspent + tspent
     kinds = {}
     for s in shots:
         kinds[s["type"]] = kinds.get(s["type"], 0) + 1

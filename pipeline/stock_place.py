@@ -46,8 +46,13 @@ def place_video(query: str, out: Path, line: str = "", long_form: bool = False) 
             if vid in _PIXABAY_USED or place[0] not in tags or float(h.get("duration") or 0) < 4:
                 continue
             files = h.get("videos") or {}
-            v = next((files[k] for k in ("large", "medium") if (files.get(k) or {}).get("url")
-                      and (files[k].get("size") or 0) < 60_000_000), None)
+            if long_form:  # 16:9 full frame: a landscape file at least 1920 px wide, never an upright clip blown up
+                v = next((files[k] for k in ("large", "medium") if (files.get(k) or {}).get("url")
+                          and int(files[k].get("width") or 0) >= 1920 and int(files[k].get("width") or 0) > int(files[k].get("height") or 0)
+                          and (files[k].get("size") or 0) < 120_000_000), None)
+            else:
+                v = next((files[k] for k in ("large", "medium") if (files.get(k) or {}).get("url")
+                          and (files[k].get("size") or 0) < 60_000_000), None)
             if not v:
                 continue
             thumb = R._get(v.get("thumbnail") or "", headers=R.UA, timeout=30)

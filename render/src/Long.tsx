@@ -47,12 +47,13 @@ const show = (f: number, delay = 0) => interpolate(f - delay, [0, 14], [0, 1], {
 
 /** Slow push or pan over the whole shot, linear (decision 271: no bounce). */
 const motion = (move: LongShot['move'], p: number): string => {
+  // gentle: at most 6% larger than the frame, so a sharp photo stays sharp (owner, 22 Dec: "images blown up")
   switch (move) {
-    case 'out': return `scale(${1.12 - 0.08 * p})`;
-    case 'left': return `scale(1.1) translateX(${2.5 - 5 * p}%)`;
-    case 'right': return `scale(1.1) translateX(${-2.5 + 5 * p}%)`;
-    case 'up': return `scale(1.1) translateY(${2 - 4 * p}%)`;
-    default: return `scale(${1.03 + 0.08 * p})`;
+    case 'out': return `scale(${1.06 - 0.05 * p})`;
+    case 'left': return `scale(1.05) translateX(${1.5 - 3 * p}%)`;
+    case 'right': return `scale(1.05) translateX(${-1.5 + 3 * p}%)`;
+    case 'up': return `scale(1.05) translateY(${1 - 2 * p}%)`;
+    default: return `scale(${1.01 + 0.05 * p})`;
   }
 };
 
@@ -93,7 +94,7 @@ const Video: React.FC<{s: LongShot; dur: number}> = ({s, dur}) => {
   const v = <OffthreadVideo src={asset(s.src!)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />;
   return (
     <AbsoluteFill style={{background: C.ink, overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: `scale(${1.02 + 0.03 * Math.min(1, f / Math.max(1, dur))})`}}>
+      <AbsoluteFill style={{transform: `scale(${1 + 0.02 * Math.min(1, f / Math.max(1, dur))})`}}>
         {clip < dur ? <Loop durationInFrames={clip}>{v}</Loop> : v}
       </AbsoluteFill>
       {s.label ? <LowerThird text={s.label} f={f} /> : null}

@@ -81,3 +81,32 @@ def test_shortlist_rules_in_the_bible():
     assert "Round counts down" in bible and "Pakistan lines show Pakistan" in bible and "Map fly-ins for named places" in bible
     prof = json.loads((ROOT / "channels/shortlist/profile.json").read_text())
     assert prof["map_shots"] is True and prof["map_style"] == "satellite"
+
+
+def test_long_form_photos_must_fill_16_9_without_blowing_up(tmp_path):
+    from PIL import Image
+    for name, size, ok in (("wide.jpg", (2000, 1300), True), ("small.jpg", (1200, 700), False),
+                           ("upright.jpg", (2000, 2600), False), ("square.jpg", (2000, 1800), False)):
+        f = tmp_path / name
+        Image.new("RGB", size, "white").save(f)
+        assert L.big_enough(f)[0] is ok, name
+
+
+def test_pixabay_long_form_takes_only_wide_landscape_files(tmp_path, monkeypatch):
+    from pipeline import stock_place as SP
+    from pipeline import real_assets as R
+    monkeypatch.setenv("PIXABAY_API_KEY", "x")
+    hit = {"id": 1, "tags": "dubai, skyline", "duration": 10, "user": "u", "pageURL": "p", "videos": {
+        "large": {"url": "L", "width": 1080, "height": 1920, "size": 1000, "thumbnail": ""},
+        "medium": {"url": "M", "width": 1280, "height": 720, "size": 1000, "thumbnail": ""}}}
+
+    class Resp:
+        ok = True
+        def json(self):
+            return {"hits": [hit]}
+    monkeypatch.setattr(SP.requests, "get", lambda *a, **k: Resp())
+    got = []
+    monkeypatch.setattr(R, "_get", lambda url, **k: got.append(url) or None)
+    SP._PIXABAY_USED.clear()
+    assert SP.place_video("Dubai skyline", tmp_path / "v", long_form=True) is None
+    assert "L" not in got and "M" not in got  # upright 'large' and 1280-wide 'medium' both refused
