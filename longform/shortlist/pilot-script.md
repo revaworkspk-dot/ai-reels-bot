@@ -1,10 +1,8 @@
 # Pakistan se UAE Company kaise banayein? Free Zone ya Mainland, Kharcha, Visa, Bank Account (2027 Guide)
 
-**Changed since the first draft (22 Dec):** title says "(2027 Guide)"; the intro now says "nau hazaar se zyada" (card: 9,000+) instead of the exact 9,138, following the new rounding rule (decision 274); "halal kamaya hua" became "qanooni tareeqe se kamaya hua". Status: waiting for your review - no voice made yet.
+**Version 3 (22 Dec), after the full fact check.** Every claim was checked against official pages, news outlets and newer announcements (table in `pilot-factcheck.md`). Lines changed by the check are marked ✏️. Earlier changes: "(2027 Guide)", "nau hazaar se zyada", "qanooni tareeqe se kamaya hua". Status: waiting for your review - no voice made yet.
 
-Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1127 words ≈ 8-9 minutes
-
-Facts come only from the shortlist.ae guides (sources at the end, in the description, never on screen). Every picture is real: photos, real web pages, news article screenshots, Pixabay clips, or full-screen Shortlist cards. No AI pictures, no polaroid frames.
+Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1267 words ≈ 9-11 minutes
 
 ## Intro: Shuru karne se pehle
 
@@ -31,23 +29,23 @@ Facts come only from the shortlist.ae guides (sources at the end, in the descrip
 
 - 🎞️ real photo: State Bank of Pakistan building Karachi (name strip: State Bank of Pakistan, Karachi) - if not found: Pixabay clip: Karachi city aerial
 
-> State Bank of Pakistan ke Foreign Exchange Manual ke mutabiq, UAE company mein paisa lagana equity investment abroad kehlata hai. Yani bahar ki company mein hissa. Is ke apne qawaid hain, aur aap ka Pakistani bank yeh transaction process aur report karta hai.
+> ✏️ State Bank of Pakistan ke Foreign Exchange Manual ke mutabiq, UAE company mein paisa lagana equity investment abroad kehlata hai. Yani bahar ki company mein hissa. Is ke apne qawaid hain. Zyada tar cases mein aap ka Pakistani bank hi yeh transaction approve karta hai, aur State Bank ko report karta hai.
 
 - 🎞️ real web page: https://www.sbp.org.pk/epd/2024/FEC1.htm - if not found: news article screenshot: State Bank of Pakistan equity investment abroad IT companies
 - 🎞️ Pixabay clip: Karachi city traffic - if not found: real photo: I. I. Chundrigar Road Karachi
 
-> Kuch shartein har investor par lagu hoti hain. Paisa qanooni tareeqe se kamaya hua aur tax paid hona chahiye. Loan ka record saaf hona chahiye. Aur aap ka naam FBR ki active taxpayer list mein hona chahiye.
+> ✏️ Kuch shartein har investor par lagu hoti hain. Paisa qanooni tareeqe se kamaya hua aur tax paid hona chahiye. Investor maali tor par mazboot ho. Loan ka record saaf ho. Aur naam FBR ki active taxpayer list mein ho.
 
-- 🎞️ full-screen card (list) - Har investor ke liye shartein: Paisa qanooni aur tax paid; Loan ka record saaf; FBR active taxpayer list mein naam; Paisa sirf official banking channel se
+- 🎞️ full-screen card (list) - Har investor ke liye shartein: Paisa qanooni aur tax paid; Investor maali tor par mazboot; Loan ka record saaf; FBR active taxpayer list mein naam
 
-> IT companiyon ke liye July do hazaar chaubees mein rasta aasaan hua. Export karne wali IT company apne ESFCA, yani exporters ke special foreign currency account se, bank designation ke baghair UAE company ko fund kar sakti hai.
+> ✏️ July do hazaar chaubees mein rasta aasaan hua. Export karne wali IT companiyon ke liye nayi category aayi. Aur exporters ab apne ESFCA, yani exporters ke special foreign currency account se, pehle bank designate kiye baghair bahar ki company ko fund kar sakte hain.
 
 - 🎞️ news article screenshot: SBP IT companies investment abroad ESFCA - if not found: Pixabay clip: Lahore office people working
 - 🎞️ real photo: software developers office Pakistan - if not found: Pixabay clip: Islamabad city aerial
 
-> Aur April do hazaar chhabees se, banks ko ESFCA se bahar jane wali remittance ek working day ke andar process karni hoti hai.
+> ✏️ Aur April do hazaar chhabees se, kaagzaat poore hon to banks ko ESFCA se bahar jane wali remittance ek working day mein process karni hoti hai.
 
-- 🎞️ full-screen card (number) - 1 din - ESFCA se outward remittance, zyada se zyada ek working day
+- 🎞️ full-screen card (number) - 1 din - ESFCA se outward remittance, kaagzaat poore hon to
 
 > Hamari desk se mashwara: UAE licence apply karne se pehle apne Pakistani bank se remittance ke kaagzaat confirm kar lein. Yahi record baad mein UAE ka bank bhi maangta hai. Aur paisa sirf banking channel se bhejein, kabhi kisi aur raste se nahi.
 
@@ -70,14 +68,14 @@ Facts come only from the shortlist.ae guides (sources at the end, in the descrip
 - 🎞️ real web page: https://u.ae/en/information-and-services/business/Doing-business/doing-business-on-the-mainland/full-foreign-ownership-of-commercial-companies
 - 🎞️ full-screen card (number) - 100% - foreign ownership, zyada tar activities mein
 
-> Asal farq yahan hai. Free zone licence aap ko zone ke andar aur UAE se bahar kaam karne deta hai. Lekin Deira ki kisi dukaan ko ya Abu Dhabi ke kisi contractor ko maal bechna mainland ka kaam hai. Free zone company yeh seedha nahi kar sakti.
+> ✏️ Asal farq yahan hai. Free zone licence aap ko zone ke andar aur UAE se bahar kaam karne deta hai. Lekin Deira ki kisi dukaan ko ya Abu Dhabi ke kisi contractor ko maal bechna mainland ka kaam hai. Free zone company aam taur par yeh seedha nahi kar sakti.
 
 - 🎞️ Pixabay clip: Dubai Deira market - if not found: real photo: Deira souk Dubai
 - 🎞️ real web page: https://u.ae/en/information-and-services/business/doing-business/doing-business-in-free-zones/running-a-business-in-a-free-zone-
 
-> Mainland customers tak pahunchne ke teen raste hain. Mainland distributor ke zariye, mainland branch khol kar, ya alag mainland company bana kar. Aur Dubai mein ab Executive Council ka resolution number gyarah, do hazaar pachees, free zone companiyon ko mainland branch licence ya temporary permit ki darkhwast dene deta hai.
+> ✏️ Mainland customers tak pahunchne ke teen raste hain. Mainland distributor ke zariye, mainland branch khol kar, ya alag mainland company bana kar. Aur Dubai mein ab Executive Council ka resolution number gyarah, do hazaar pachees, DIFC ke financial institutions ke ilawa free zone companiyon ko mainland branch licence ya permit ki darkhwast dene deta hai. October do hazaar pachees se Dubai ka Free Zone Mainland Operating Permit bhi hai: chhe mahine ke liye paanch hazaar dirham, abhi technology, consultancy, design, professional services aur trading jaisi activities ke liye.
 
-- 🎞️ full-screen card (list) - Free zone se mainland tak: Mainland distributor ke zariye; Mainland branch; Alag mainland company; Dubai: branch licence ya temporary permit (Resolution 11, 2025)
+- 🎞️ full-screen card (list) - Free zone se mainland tak: Mainland distributor ke zariye; Mainland branch; Alag mainland company; Dubai: branch licence ya operating permit (AED 5,000, 6 mahine)
 - 🎞️ real web page: https://www.mediaoffice.ae/en/news/2025/march/17-03/hamdan-bin-mohammed-issues-resolution - if not found: news article screenshot: Dubai resolution free zone companies operate mainland 2025
 
 > Offices mein bhi farq hai. Free zones mein flexi desk aur shared office aam hain. Mainland company ko aksar asal office lease chahiye hoti hai, aur visas ki tadaad office ke size se judi hoti hai.
@@ -103,12 +101,12 @@ Facts come only from the shortlist.ae guides (sources at the end, in the descrip
 
 - 🎞️ full-screen card (compare) - Aap kis cheez ke paise dete hain: Licence / Activity ki ijazat / Har saal | Registration / Company aur kaagzaat / Aik dafa | Office / Flexi desk, shared ya private / Har saal | Establishment card / Company ki immigration file / Har saal | Visa / Medical test aur Emirates ID ke saath / Har visa term | Compliance / Accounts, corporate tax / Har saal
 
-> Surprises kahan se aate hain? Package mein ek visa hai, lekin aap ko teen chahiye. Office ki type tay karti hai ke kitne visa mil sakte hain. Discount aksar sirf pehle saal ka hota hai, renewal list price par. Aur baad mein mainland branch chahiye ho, to woh alag licence hai.
+> ✏️ Surprises kahan se aate hain? Package mein ek visa hai, lekin aap ko teen chahiye. Office ki type tay karti hai ke kitne visa mil sakte hain. Renewal ki price pehle saal ki package price se alag ho sakti hai, is liye woh bhi tehreeri maangein. Aur baad mein mainland branch chahiye ho, to woh alag licence hai.
 
 - 🎞️ real photo: Emirates ID card UAE - if not found: Pixabay clip: Dubai airport arrivals
-- 🎞️ full-screen card (list) - Kharche ke surprises: Package se zyada visas; Office type se visa quota; Discount sirf pehle saal; Baad mein mainland branch: alag licence
+- 🎞️ full-screen card (list) - Kharche ke surprises: Package se zyada visas; Office type se visa quota; Renewal price alag ho sakti hai; Baad mein mainland branch: alag licence
 
-> Corporate tax bhi hisaab mein rakhein. Mainland par teen lakh pachattar hazaar dirham tak profit par zero percent, us ke upar nau percent. Free zone company qualifying income par zero percent rakh sakti hai, jab tak shartein poori hon. Registration dono ke liye zaroori hai.
+> ✏️ Corporate tax bhi hisaab mein rakhein. Mainland par teen lakh pachattar hazaar dirham tak profit par zero percent, us ke upar nau percent. Free zone company qualifying income par zero percent rakh sakti hai, jab tak shartein poori hon. Baqi income par nau percent. Aur shart toot jaye to paanch saal tak nau percent. Registration dono ke liye zaroori hai.
 
 - 🎞️ full-screen card (number) - 9% - AED 375,000 se upar profit par corporate tax
 - 🎞️ real web page: https://tax.gov.ae/en/taxes/corporate.tax.aspx - if not found: real photo: Federal Tax Authority UAE
@@ -128,17 +126,17 @@ Facts come only from the shortlist.ae guides (sources at the end, in the descrip
 - 🎞️ Pixabay clip: Dubai bank building - if not found: real photo: Emirates NBD headquarters Dubai
 - 🎞️ real web page: https://www.centralbank.ae/en/ - if not found: real photo: Central Bank of the UAE building Abu Dhabi
 
-> Bank aam taur par yeh maangte hain. Trade licence, certificate of incorporation, memorandum aur articles, share register, aur office ka agreement. Har owner aur signatory ka passport, visa aur Emirates ID, address ka saboot aur chhota sa profile.
+> ✏️ Bank aam taur par yeh maangte hain. Trade licence, certificate of incorporation, memorandum aur articles, share register, aur office ka agreement. Har owner aur signatory ka passport, address ka saboot aur chhota sa profile. UAE mein rehne wale signatory ka visa aur Emirates ID. Aur kam az kam ek signatory ke paas UAE residence visa ho.
 
 - 🎞️ full-screen card (list) - Company ke kaagzaat: Trade licence; Certificate of incorporation; Memorandum aur articles, share register; Office lease ya flexi desk agreement
-- 🎞️ full-screen card (list) - Har owner aur signatory: Passport, UAE visa, Emirates ID; Ghar ke address ka saboot; CV ya chhota profile
+- 🎞️ full-screen card (list) - Har owner aur signatory: Passport; Address ka saboot; CV ya chhota profile; Resident signatory: visa aur Emirates ID
 
 > Aur business ki kahani. Aap kya bechte hain, kis ko, aur kahan. Har mahine kitna paisa aayega aur jayega, kin mulkon se. Aur shuru ka capital kahan se aaya. Pakistan se bheje gaye paise ka banking record yahan kaam aata hai.
 
 - 🎞️ Pixabay clip: Dubai office meeting - if not found: real photo: business meeting office Dubai
 - 🎞️ Pixabay clip: Karachi port - if not found: real photo: Port of Karachi
 
-> Application kyun atakti hai? Activity wazeh nahi, jaise sirf general trading. Paise ka rasta saaf nahi. Companiyon ki tehein hain aur koi chart nahi. Ya owners aur customers aise mulkon se hain jinhein bank zyada risk samajhta hai. Har bank apna faisla khud karta hai. Ek bank ka inkaar sab ka inkaar nahi.
+> ✏️ Application kyun atakti hai? Activity wazeh nahi, jaise sirf general trading. Paise ka rasta saaf nahi. Companiyon ki tehein hain aur koi chart nahi. Ya owners aur customers aise mulkon se hain jinhein bank zyada risk samajhta hai. Har bank apna faisla khud karta hai, to ek bank ka inkaar sab ka inkaar nahi. Aur September do hazaar chhabees se Central Bank ke naye SME qawaid ke mutabiq, kam risk wali company ke kaagzaat poore hon to account teen business days mein khulna chahiye, aur inkaar ki wajah batani hoti hai.
 
 - 🎞️ full-screen card (list) - Application kyun atakti hai: Activity wazeh nahi; Paise ka rasta saaf nahi; Structure ka koi chart nahi; Mulkon ka risk: zyada sawal
 - 🎞️ news article screenshot: UAE bank account opening companies documents - if not found: Pixabay clip: Dubai financial district
@@ -165,8 +163,13 @@ Facts come only from the shortlist.ae guides (sources at the end, in the descrip
 - u.ae: Running a business in a free zone - https://u.ae/en/information-and-services/business/doing-business/doing-business-in-free-zones/running-a-business-in-a-free-zone-
 - Dubai Media Office: resolution on free zone establishments operating outside their zones (17 March 2025) - https://www.mediaoffice.ae/en/news/2025/march/17-03/hamdan-bin-mohammed-issues-resolution
 - Federal Tax Authority: Corporate tax - https://tax.gov.ae/en/taxes/corporate.tax.aspx
-- Dubai Media Office: 9,138 new Pakistani companies joined Dubai Chamber in 2025 (17 February 2026)
+- Dubai Media Office: 9,138 new Pakistani companies joined Dubai Chamber in 2025 (17 February 2026) - https://www.mediaoffice.ae/en/news/2026/february/17-02/dubai-chamber-of-commerce-2025
 - Central Bank of the UAE - https://www.centralbank.ae/en/
+- State Bank of Pakistan: FE Circular No. 01 of 2025 (28 Aug 2025), PESIA reporting - https://www.sbp.org.pk/epd/2025/FEC1.htm
+- Dubai Media Office: Free Zone Mainland Operating Permit (8 Oct 2025) - https://mediaoffice.ae/en/news/2025/october/08-10/dubai-launches-free-zone-mainland-operating-permit
+- Ministry of Finance: Corporate tax and Qualifying Free Zone Persons - https://mof.gov.ae/en/public-finance/tax/corporate-tax/
+- u.ae: Corporate tax rates - https://u.ae/en/information-and-services/finance-and-investment/taxation/corporate-tax
+- Central Bank of the UAE: SME Customer Protection Regulation C 2/2026 (in force Sep 2026)
 
 ## Guides linked in the description
 
