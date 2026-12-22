@@ -65,4 +65,4 @@ asks for. (First overlay versions, run 50883507522, replaced: hard to read.)
 - Shortlist is a corporate service provider, not a law firm: the call is setup advice, not legal advice.
 - "Free" means the consultation call is free; any later service is quoted separately.
 - Audience suggestion: Pakistan + United Arab Emirates, 23-55, Advantage+ placements, conversion location WhatsApp.
-- Before spending, the UAE Media Council licensing point (waiting for the legal check) applies to this ad too.
+- UAE Media Council licensing: settled, approval is OK (owner, 22 Dec 2026, decision 268).

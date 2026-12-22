@@ -8,7 +8,7 @@
 > give Claude the channel ID; 3) Claude sets `discord_channel_id`, `enabled: true`, uncomments the Shortlist cron lines
 > in `daily.yml` / `scheduler.yml`, regenerates `worker/src/channels.json`; 4) `/profile` then `/scout` in `#shortlist`,
 > make one reel to the video; 5) add `META_PAGE_TOKEN_SHORTLIST`, `META_PAGE_ID_SHORTLIST`, `IG_USER_ID_SHORTLIST`;
-> 6) legal check on UAE Media Council licensing before the first promotional post.
+> 6) ~~legal check on UAE Media Council licensing~~ settled: the owner confirmed approval is OK (22 Dec 2026, decision 268).
 >
 > Not built yet from this spec: ivory paper/collage variant of the cut-out style, map shots, Google-Trends/Reddit/
 > YouTube signals as live sources (the Scout searches them itself), Arabic/Hindi versions, lead tracking.
@@ -58,8 +58,8 @@ Formats: myth vs reality, breaking, "5 things nobody tells you", comparisons.
   "Educational content, not financial/legal advice." Regulator names correct (VARA/SCA/DFSA/FSRA).
 - Fees, timelines and rules must be verified against **official portals**, dated ("as of Nov 2026"); the Critic
   rejects any number without an official source.
-- Before launch the owner checks with legal counsel on UAE Media Council licensing (advertiser permit) for
-  promotional/paid content.
+- UAE Media Council licensing (advertiser permit) for promotional/paid content: settled, the owner confirmed
+  approval is OK (22 Dec 2026, decision 268). Do not raise it again.
 
 ## Voice, persona and CTA
 - Narrator: confident, premium, warm, international (not hype); ElevenLabs v3; pick by voice test.

@@ -1,7 +1,7 @@
 # Shortlist January test: two Meta ads on our own customer list
 
-Prepared 20 Dec 2026 for the owner. Start: first working week of January 2027, after the Media Council point is
-settled. Nothing is spent until you publish it in Ads Manager.
+Prepared 20 Dec 2026 for the owner. Start: first working week of January 2027, (the Media Council point is
+settled, decision 268). Nothing is spent until you publish it in Ads Manager.
 
 ## The plan in one table
 
@@ -117,7 +117,7 @@ families alike, and the Sharia side, where relevant, is handled with qualified c
 
 ## Before launch (checklist)
 
-- [ ] Media Council: confirm whether Shortlist needs an advertiser permit for paid social ads (the open legal check).
+- [x] Media Council: settled, approval is OK (owner, 22 Dec 2026, decision 268).
 - [ ] 3-5 posts or reels on the Facebook Page and Instagram, so the profile looks active when people click.
 - [ ] The list CSV ready, opted-out people removed.
 - [x] Pictures chosen: wills number 3, foundations the DIFC Gate photo.

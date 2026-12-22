@@ -1727,3 +1727,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     kicker, Source Serif 4 headline in ink, Source Sans 3 sub line, red button, `SIGN` (site + published WhatsApp) underneath. First used
     by `channels/shortlist/ads/free-consultation.json` (kicker "For Pakistani founders"). Same night the owner boosted a reel from
     Instagram for profile visits, charged to the Shortlist – Ads ad account (AED), after linking @shortlist.consultancy to it.
+268. **UAE Media Council licensing is settled for Shortlist** (owner, 2026-12-22, quiz answer: "Uae media council approval is ok
+    mark this and stop asking"). The open legal check from the Shortlist go-live list (advertiser permit for promotional and paid
+    content) is closed: reels, ads, the January customer-list test (decision 249) and long-form videos may carry the free-consultation
+    call to action. Claude never raises the Media Council point again. The other Shortlist rules stay: no guarantees, not a law firm,
+    education not advice, sources in captions/descriptions only, fees dated and from official pages.
+269. **Shortlist long form: one YouTube explainer pilot first** (owner, 2026-12-22, quiz). Chosen: a YouTube explainer (8-12 min,
+    16:9, Roman Urdu) in the owner's cloned Urdu voice with no face, starting with ONE pilot put together by hand from existing parts
+    (guides mainland-or-free-zone, free-zone cost, business bank account; past reel clips, map shots, fee cards) to measure cost,
+    time and look before any engine format is built. Not chosen for now: LinkedIn long articles, webinars/lives, podcast-style talks.
+    Upload by hand in YouTube Studio (API uploads stay private until Google's audit). Nothing built yet: the pilot waits for the
+    owner's go.
