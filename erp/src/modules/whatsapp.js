@@ -105,7 +105,7 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
       return {
         keys: Object.fromEntries([...WA_ENV, "WHATSAPP_STAFF", "ANTHROPIC_API_KEY"].map((k) => [k, have.has(k)])),
         hooks: { ok: kit.setting("*", "whatsapp.hook_ok", null), rejected: kit.setting("*", "whatsapp.hook_rejected", null) },
-        settings: Object.fromEntries(["whatsapp.leads", "whatsapp.lead_ai", "whatsapp.ack_text", "whatsapp.greeting", "whatsapp.lead_model", "whatsapp.lead_effort", "ai.model", "ai.effort", "whatsapp.questions"].map((k) => [k, kit.setting("*", k, null)])),
+        settings: Object.fromEntries(["whatsapp.leads", "whatsapp.lead_ai", "whatsapp.ack_text", "whatsapp.ack_text_atc", "whatsapp.greeting", "whatsapp.lead_model", "whatsapp.lead_effort", "ai.model", "ai.effort", "whatsapp.questions"].map((k) => [k, kit.setting("*", k, null)])),
         support_list: (kit.setting("*", "whatsapp.support", []) || []).length,
         staff_with_number: one("SELECT COUNT(*) AS n FROM users WHERE active = 1 AND phone IS NOT NULL AND agent_key IS NULL AND role <> 'agent'").n,
         staff_numbers: kit.sql.all("SELECT role, phone FROM users WHERE active = 1 AND phone IS NOT NULL AND agent_key IS NULL AND role <> 'agent' ORDER BY id").map((u) => `${u.role} ...${String(u.phone).slice(-4)}`), // last 4 digits only

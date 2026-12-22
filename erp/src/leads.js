@@ -27,6 +27,7 @@ export const NEW_CHAT_MS = 24 * 36e5;
 /** Decision 290 (owner, 22 Dec): no AI for leads by default. One written acknowledgement per conversation, the advisors alerted, then
  *  quiet until a person replies - nobody can run up AI costs by messaging. Setting whatsapp.lead_ai = "on" brings the AI back;
  *  whatsapp.ack_text changes the wording. Clients keep their Desk assistant. */
+export const ACK_ATC = "Thank you for contacting Africa Trade Connect. We have received your message, and a member of our trade team will reply to you here on WhatsApp shortly. During our working hours (Monday to Friday, 9:00 am to 6:00 pm UAE time) we usually reply within an hour.";
 export const ACK = "Thank you for contacting Shortlist. We have received your message, and an advisor will reply to you here on WhatsApp shortly. During our working hours (Monday to Friday, 9:00 am to 6:00 pm UAE time) we usually reply within an hour.";
 
 // ---------- in: keep a lead's message (called from the webhook) ----------
@@ -272,7 +273,7 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
     }
     if (!aiOn) { // decision 290: acknowledge once per conversation, alert the advisors, then stay quiet until a person replies
       if (lead.mode !== "human") {
-        const ack = String(tx((sql) => setting(sql, "whatsapp.ack_text", ACK)) || ACK);
+        const atc = lead.entity === "atc", ack = String(tx((sql) => setting(sql, atc ? "whatsapp.ack_text_atc" : "whatsapp.ack_text", atc ? ACK_ATC : ACK)) || (atc ? ACK_ATC : ACK)); // each brand its own words
         await say({ type: "text", text: { body: cut(ack, 4000), preview_url: false } }, "lead-reply", ack);
         tx((sql) => { sql.run("UPDATE wa_leads SET mode = 'human', handoff_at = ?, handoff_reason = 'acknowledged', history = ?, choices = NULL, updated_at = ? WHERE id = ?", now(),
             JSON.stringify([...parse(lead.history, []), { role: "user", content: cut(text || notes.join(", ") || "(no text)", 6000) }, { role: "assistant", content: ack }].slice(-30)), now(), lead.id);

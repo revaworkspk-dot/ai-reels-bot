@@ -1959,5 +1959,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     hour." The advisors are alerted, the deal gets a note and a task, and further messages get no reply until a person takes
     the chat; after a day's silence the next message starts a new conversation (one more acknowledgement). No AI call, no
     voice-note reading. Files are still kept on the record. Settings: `whatsapp.lead_ai` (default off; "on" brings the lead AI
-    back), `whatsapp.ack_text` (the wording). Clients keep their Desk assistant. Code: `erp/src/leads.js` (`ACK`), test in
+    back), `whatsapp.ack_text` (the wording), `whatsapp.ack_text_atc` (ATC leads get their own words: "Thank you for contacting Africa Trade Connect ... a member of our trade team will reply ...", never Shortlist's). Clients keep their Desk assistant. Code: `erp/src/leads.js` (`ACK`), test in
     `erp/test/whatsapp.test.mjs`. Live after an `erp-deploy.yml` run (mode secure).

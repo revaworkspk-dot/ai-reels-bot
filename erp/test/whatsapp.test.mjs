@@ -237,7 +237,7 @@ test("talking to Meta: the right address and body, errors without the key", asyn
 });
 
 // ---------- leads: people who are not staff ----------
-import { runLeads, sendStaffReplies, chaseHandoffs, HUMAN_ID, ACK } from "../src/leads.js";
+import { runLeads, sendStaffReplies, chaseHandoffs, HUMAN_ID, ACK, ACK_ATC } from "../src/leads.js";
 const LEAD = "447700900001"; // a sample number
 const leadHook = (...msgs) => { const h = hook(...msgs); h.entry[0].changes[0].value.contacts = [{ wa_id: LEAD, profile: { name: "Sample Founder" } }]; return h; };
 function leadSetup(greet = false) {
@@ -703,4 +703,14 @@ test("decision 290: with the lead AI off, a lead gets one acknowledgement per co
   assert.equal(wa.sent.slice(mid).filter((m) => m.to === LEAD).length, 0);
   assert.equal(calls, 0);
   assert.equal(sql.all("SELECT mode FROM wa_leads")[0].mode, "human");
+});
+
+test("decision 290: an ATC lead gets ATC's own acknowledgement, never Shortlist's", async () => {
+  const s = setup(), { sql, wa } = s;
+  takeHook(sql, leadHook(text(LEAD, "Hi Africa Trade Connect, we import rice into Kenya")));
+  const before = wa.sent.length;
+  await runLeads({ tx: s.tx, ai: null, wa, opts: s.opts, base: "https://desk.example.com", at: Date.now() + 60000 });
+  const lead = sql.all("SELECT entity FROM wa_leads")[0], toLead = wa.sent.slice(before).filter((m) => m.to === LEAD);
+  assert.equal(lead.entity, "atc");
+  assert.equal(toLead.length, 1); assert.equal(toLead[0].text.body, ACK_ATC); assert.doesNotMatch(toLead[0].text.body, /Shortlist/);
 });
