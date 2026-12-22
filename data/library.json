@@ -8485,6 +8485,19 @@
    "used_in": [
     "51038980306"
    ]
+  },
+  {
+   "id": "44e1b633c823",
+   "kind": "image",
+   "path": "library/shared/image/44e1b633c823.png",
+   "text": "Realistic editorial photograph, close-up at night, of a curved widescreen monitor on a bank treasury operations floor in Abu Dhabi. No people in the frame. The screen shows a dark world map, cropped to the Gulf and Central Asia, with one bright red arc linking a glowing dot on the UAE coast to a glowing dot in south-east Kazakhstan. Small payment-confirmation tick icons pulse along the arc. Only blurred, unreadable interface panels sit beside the map, with no legible text, numbers or logos. The monitor has a thin black aluminium bezel and sits on a matte grey desk. Out of focus behind it, through floor-to-ceiling glass, are the lit towers of Abu Dhabi's Al Maryah Island at blue hour. Shallow depth of field, cool white and red tones, crisp natural light, a calm and documentary mood. This is not a flight-route map or an airline screen: it is a settled bank-to-bank payment link. | for: Pehl",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-22",
+   "run": "51043404205",
+   "used_in": [
+    "51043404205"
+   ]
   }
  ],
  "banned": [
