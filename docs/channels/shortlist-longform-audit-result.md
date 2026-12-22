@@ -4,7 +4,7 @@ Audit and plan: `shortlist-longform-audit.md`. Decisions 285 and 286.
 
 | | Before (run 51025413838) | After (run 51070867495) |
 |---|---|---|
-| Shots in 8 min 28 s | 67 | 100 |
+| Shots in 8 min 35 s | 67 | 100 |
 | Something new on screen, on average | every 6.96 s | every 2.29 s |
 | Longest time with nothing new | 20.4 s | 7.2 s (one card, limit 7.0 s) |
 | Distinct pictures | 21 for 33 picture shots | 46 for 49 picture shots |
