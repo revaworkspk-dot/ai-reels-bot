@@ -346,6 +346,51 @@ def main() -> int:
     else:
         p("   page: unknown (meta_ads.page is empty and the key sees zero or several pages)")
 
+    # ---- Conversions API dataset (Events Manager): status and event counts only
+    p("\n== Conversions API dataset")
+    dataset = str(ma.get("dataset") or "")
+    if not dataset:
+        p("   meta_ads.dataset is empty in the profile")
+    else:
+        ds = get(dataset, fields="last_fired_time,is_unavailable,data_use_setting,enable_automatic_matching,automatic_matching_fields,"
+                                 "is_created_by_business,creation_time")
+        if "_error" in ds:
+            flag(found, f"The key cannot read the dataset: {ds['_error']}")
+        else:
+            p(f"   readable: yes; unavailable: {ds.get('is_unavailable')}; last event received: {hours(ds.get('last_fired_time'))}; "
+              f"data use: {ds.get('data_use_setting')}; automatic matching: {ds.get('enable_automatic_matching')} "
+              f"{','.join(ds.get('automatic_matching_fields') or [])}")
+            if not ds.get("last_fired_time"):
+                p("   no event has ever reached this dataset")
+            since = int(NOW.timestamp()) - 28 * 86400
+            st = get(f"{dataset}/stats", aggregation="event", start_time=since)
+            if "_error" in st:
+                p(f"   event counts: cannot read ({st['_error']})")
+            else:
+                tot: dict[str, int] = {}
+                for b in st.get("data") or []:
+                    for d in b.get("data") or []:
+                        tot[str(d.get("value"))] = tot.get(str(d.get("value")), 0) + int(d.get("count") or 0)
+                p(f"   events, last 28 days: {', '.join(f'{k} {v}' for k, v in sorted(tot.items())) or 'none'}")
+            for agg in ("event_source", "event_total_counts"):
+                st2 = get(f"{dataset}/stats", aggregation=agg, start_time=since)
+                if "_error" not in st2:
+                    vals: dict[str, int] = {}
+                    for b in st2.get("data") or []:
+                        for d in b.get("data") or []:
+                            vals[str(d.get("value"))] = vals.get(str(d.get("value")), 0) + int(d.get("count") or 0)
+                    p(f"   by {agg}: {', '.join(f'{k} {v}' for k, v in sorted(vals.items())) or 'none'}")
+        if waba:
+            wd = get(f"{waba}/dataset")
+            if "_error" in wd:
+                p(f"   WhatsApp account's dataset link: cannot read ({wd['_error']})")
+            else:
+                linked = [str(x.get("id")) for x in wd.get("data") or [] if x.get("id")]
+                p(f"   WhatsApp account has a business-messaging dataset: {'yes' if linked else 'no'}; "
+                  f"it is the profile's dataset: {'yes' if dataset in linked else 'no'}")
+                if linked and dataset not in linked:
+                    flag(found, "The WhatsApp account's dataset is not meta_ads.dataset: WhatsApp events would go to the wrong place")
+
     p("\n== Summary of findings")
     for f in found or ["no blocking issue found in the API: likely still in Meta's first hours (delivery can take up to 24 h after approval)"]:
         p(f" - {f}")
