@@ -139,6 +139,8 @@ to avoid. Reach without learning is a failed reel on this channel.
 ## Visuals for this channel
 - Real first: an official portal page (website capture), the authority's or free zone's logo, a real photo of its
   building or district (DIFC Gate, ADGM Square, DMCC towers), a stat card for numbers.
+- **"Chapter", never "Hissa"** (owner, 22 Dec 2026, decision 279): on-screen labels for parts of a video say "Chapter" (and
+  "Part" for a reel series) in English, also in Roman Urdu reels and long videos.
 - **Pakistan lines show Pakistan** (owner, 22 Dec 2026, decision 277): a line about Pakistan, Pakistanis at home, the State
   Bank, FBR, Pakistani banks or exporters shows a recognisable Pakistani place - Karachi (I. I. Chundrigar Road, Shahrah-e-
   Faisal, the skyline, the port), Lahore (Arfa Software Technology Park, Gulberg, Minar-e-Pakistan), Islamabad (Pakistan

@@ -81,9 +81,13 @@ jobs:
           npx remotion render Long out/long.mp4 --props=public/gen/long/long.json --concurrency=$(nproc) --timeout=120000
           npx remotion still LongThumb out/thumbnail.png --props=public/gen/long/thumb.json
           ls -la out
+      - name: Chapter clips (each chapter as its own MP4)
+        run: python -m pipeline.longform chapters "${{ inputs.spec }}"
       - name: Upload
         id: up
         run: |
+          R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/longform/${{ github.run_id }}/chapters" render/out/chapters/*.mp4 > /dev/null
+          ls render/out/chapters > work/longform/chapters.txt
           cp work/longform/description.txt work/longform/report.json render/out/
           R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/longform/${{ github.run_id }}" render/out/long.mp4 render/out/thumbnail.png render/out/description.txt render/out/report.json render/public/gen/long/long.json | tee work/longform/urls.txt
       - name: Post to Discord
@@ -96,6 +100,7 @@ jobs:
           kinds = ", ".join(f"{v} {k}" for k, v in r["shots"].items())
           msg = (f"## 🎬 Long video ready to watch ({r['minutes']} min)\n"
                  f"Video: {base}/long.mp4\nThumbnail: {base}/thumbnail.png\nYouTube description: {base}/description.txt\n"
+                 "Chapter clips: " + " · ".join(f"{base}/chapters/{n.strip()}" for n in open("work/longform/chapters.txt") if n.strip()) + "\n"
                  f"Shots: {kinds} · ElevenLabs credits: **{r['credits']:,}**\n"
                  "Watch it first; upload by hand in YouTube Studio (https://studio.youtube.com) when you're happy.")
           discord.post(msg)

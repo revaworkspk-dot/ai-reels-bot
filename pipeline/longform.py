@@ -448,6 +448,12 @@ def build(spec_path: str, reuse: str = "") -> dict:
         for k in ("query", "line", "map"):
             s.pop(k, None)
     end = {"start": voice_end, "lines": ["Free consultation", "WhatsApp / Call: +971 50 566 3645", "shortlist.ae"]}
+    # chapter pages: "Chapter n of N", the row of all chapters, and a real photo from that chapter
+    titles = [c["title"] for c in spec["chapters"][1:]]
+    for s in shots:
+        if s["type"] == "chapter":
+            pic = next((x["src"] for x in shots if x["type"] == "photo" and x["start"] >= s["end"] - 0.01 and x.get("src")), None)
+            s["chapter"].update({"total": len(titles), "all": titles, **({"photo": pic} if pic else {})})
     props = {"durationSec": total, "audio": "gen/long/mix.mp3", "words": words_all, "shots": shots, "end": end}
     (GEN / "long.json").write_text(json.dumps(props, ensure_ascii=False))
     thumb = {"words": (spec.get("thumbnail") or {}).get("words") or [spec["title"]]}
@@ -516,13 +522,49 @@ def map_shots(shots: list[dict]) -> list[str]:
     return notes
 
 
+def slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:50]
+
+
+def chapter_cuts(spec: dict, report: dict) -> list[tuple[str, float, float]]:
+    """(file name, start, end) per chapter: each clip opens on its chapter page; the last one keeps the end slate."""
+    starts, total = report["chapter_starts"], report["seconds"]
+    out = []
+    for i, ch in enumerate(spec["chapters"]):
+        a, b = starts[i], (starts[i + 1] if i + 1 < len(starts) else total)
+        name = f"{i:02d}-{'intro' if i == 0 else 'chapter-' + str(i)}-{slug(ch['title'])}.mp4"
+        out.append((name, a, b))
+    return out
+
+
+def cut_chapters(spec_path: str, video: str, out_dir: str) -> list[Path]:
+    """Each chapter as its own MP4 too (owner, 22 Dec: "chapters as separate clips"), e.g. to post one on its own.
+    YouTube's own chapters come from the timestamps in description.txt."""
+    spec, report = load(spec_path), json.loads((WORK / "report.json").read_text())
+    od = Path(out_dir)
+    od.mkdir(parents=True, exist_ok=True)
+    files = []
+    for name, a, b in chapter_cuts(spec, report):
+        f = od / name
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{a:.3f}", "-i", video, "-t", f"{b - a:.3f}",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                        "-movflags", "+faststart", str(f)], check=True)
+        files.append(f)
+        print(f"chapter clip {f.name}: {b - a:.0f}s")
+    return files
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["build", "estimate"])
+    ap.add_argument("cmd", choices=["build", "estimate", "chapters"])
     ap.add_argument("spec")
     ap.add_argument("--reuse-voice", default="")
+    ap.add_argument("--video", default="render/out/long.mp4")
+    ap.add_argument("--out", default="render/out/chapters")
     a = ap.parse_args()
-    if a.cmd == "estimate":
+    if a.cmd == "chapters":
+        cut_chapters(a.spec, a.video, a.out)
+    elif a.cmd == "estimate":
         print(json.dumps(estimate(load(a.spec)), indent=2))
     else:
         build(a.spec, a.reuse_voice)

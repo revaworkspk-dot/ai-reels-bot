@@ -110,3 +110,13 @@ def test_pixabay_long_form_takes_only_wide_landscape_files(tmp_path, monkeypatch
     SP._PIXABAY_USED.clear()
     assert SP.place_video("Dubai skyline", tmp_path / "v", long_form=True) is None
     assert "L" not in got and "M" not in got  # upright 'large' and 1280-wide 'medium' both refused
+
+
+def test_chapter_clips_and_chapter_wording():
+    spec = L.load(PILOT)
+    cuts = L.chapter_cuts(spec, {"chapter_starts": [0, 40, 130, 300, 420, 500], "seconds": 515})
+    assert cuts[0] == ("00-intro-shuru-karne-se-pehle.mp4", 0, 40) and cuts[-1][2] == 515 and len(cuts) == 6
+    src = (ROOT / "render/src/Long.tsx").read_text()
+    assert "Hissa" not in src and "Chapter ${n} of ${total}" in src  # owner: "called chapters, not hissa"
+    assert "guilloche-red-on-white.svg" in src and (ROOT / "render/public/brand/shortlist/guilloche-red-on-white.svg").exists()
+    assert "pipeline.longform chapters" in (ROOT / ".github/workflows/longform.yml").read_text()

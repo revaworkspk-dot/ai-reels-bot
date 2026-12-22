@@ -27,7 +27,7 @@ export type LongShot = {
   highlight?: {x: number; y: number; w: number; h: number};  // page: % of the capture
   host?: string;            // page: the site, shown as a strip
   card?: LongCard;
-  chapter?: {n: number; title: string};
+  chapter?: ChapterInfo;
 };
 
 export type LongProps = {
@@ -138,10 +138,12 @@ const Kicker: React.FC<{text: string}> = ({text}) => (
 const Card: React.FC<{c: LongCard}> = ({c}) => {
   const f = useCurrentFrame();
   const wrap = (children: React.ReactNode) => (
-    <AbsoluteFill style={{background: C.paper, padding: '120px 160px 230px', justifyContent: 'center',
-      backgroundImage: `linear-gradient(${C.line} 1px, transparent 1px), linear-gradient(90deg, ${C.line} 1px, transparent 1px)`,
-      backgroundSize: '48px 48px', backgroundPosition: '-1px -1px'}}>
-      <div style={{opacity: fadeIn(f)}}>{children}</div>
+    <AbsoluteFill style={{background: C.paper}}>
+      <MoneyPrint opacity={0.8} drift={f} />
+      <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 14, background: C.red}} />
+      <AbsoluteFill style={{padding: '120px 160px 230px', justifyContent: 'center'}}>
+        <div style={{opacity: fadeIn(f)}}>{children}</div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
   if (c.type === 'number') {
@@ -182,16 +184,53 @@ const Card: React.FC<{c: LongCard}> = ({c}) => {
   </div>);
 };
 
-const Chapter: React.FC<{n: number; title: string}> = ({n, title}) => {
+/** Shortlist's banknote-style guilloche (brand/shortlist/texture), faint on white paper, drifting very slowly. */
+const MoneyPrint: React.FC<{opacity?: number; drift?: number}> = ({opacity = 0.6, drift = 0}) => (
+  <Img src={asset('brand/shortlist/guilloche-red-on-white.svg')} style={{position: 'absolute', left: -60, top: -40, width: LW + 120,
+    height: LH + 80, objectFit: 'cover', opacity, transform: `translateX(${-(drift % 600) * 0.05}px)`}} />
+);
+
+export type ChapterInfo = {n: number; title: string; total?: number; photo?: string; all?: string[]};
+
+/** Chapter page (owner, 22 Dec: "called chapters, not hissa"; "less mundane"): money-print paper, a huge red chapter
+ *  number, the title, a real photo from the chapter on the right, and the row of all chapters with this one in red. */
+const Chapter: React.FC<ChapterInfo> = ({n, title, total, photo, all}) => {
   const f = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const p = Math.min(1, f / Math.max(1, durationInFrames));
+  const panel = photo ? 760 : 0;
   return (
-    <AbsoluteFill style={{background: C.paper, justifyContent: 'center', padding: '0 180px'}}>
-      <div style={{opacity: show(f)}}>
-        <Kicker text={`Hissa ${n}`} />
-        <div style={{width: interpolate(f, [4, 24], [0, 160], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}), height: 8,
-          background: C.red, margin: '26px 0 34px'}} />
-        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 110, color: C.ink, lineHeight: 1.08, transform: `translateY(${rise(f, 6)}px)`}}>{title}</div>
+    <AbsoluteFill style={{background: C.paper, overflow: 'hidden'}}>
+      <MoneyPrint opacity={1} drift={f} />
+      {photo ? (
+        <div style={{position: 'absolute', right: 0, top: 0, width: panel, height: LH, overflow: 'hidden',
+          clipPath: `inset(0 0 0 ${Math.round(100 - 100 * show(f))}%)`}}>
+          <Img src={asset(photo)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 35%',
+            transform: `scale(${1.02 + 0.04 * p})`}} />
+          <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 14, background: C.red}} />
+        </div>
+      ) : null}
+      <div style={{position: 'absolute', left: 150, top: 150, right: panel + 90}}>
+        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 300, lineHeight: 0.9, color: C.red, opacity: show(f),
+          transform: `translateY(${rise(f)}px)`}}>{String(n).padStart(2, '0')}</div>
+        <div style={{marginTop: 34, opacity: show(f, 6)}}>
+          <Kicker text={total ? `Chapter ${n} of ${total}` : `Chapter ${n}`} />
+        </div>
+        <div style={{width: interpolate(f, [6, 26], [0, 180], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}), height: 8,
+          background: C.red, margin: '24px 0 30px'}} />
+        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: photo ? 92 : 110, color: C.ink, lineHeight: 1.08,
+          opacity: show(f, 8), transform: `translateY(${rise(f, 8)}px)`}}>{title}</div>
       </div>
+      {all && all.length > 1 ? (
+        <div style={{position: 'absolute', left: 150, right: panel + 90, bottom: 90, display: 'flex', gap: 14, opacity: show(f, 14)}}>
+          {all.map((t, i) => (
+            <div key={i} style={{flex: 1, borderTop: `6px solid ${i + 1 === n ? C.red : C.line}`, paddingTop: 12,
+              fontFamily: SANS, fontWeight: 600, fontSize: 20, lineHeight: 1.2, color: i + 1 === n ? C.red : C.muted}}>
+              {`${i + 1}. ${t}`}
+            </div>
+          ))}
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };

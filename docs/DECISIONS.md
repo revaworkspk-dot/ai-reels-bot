@@ -1820,3 +1820,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     word in red, red tab, end slate with WhatsApp. Output to R2 `<reels>/longform/<run>/` (MP4, thumbnail, description with
     YouTube chapters + sources + picture credits) and a Discord card; the voice files are kept so a re-run spends no voice
     credits. Nothing is uploaded to YouTube - the owner uploads by hand (decision 269).
+279. **Long form: chapter clips, "Chapter" not "Hissa", livelier chapter pages** (owner, 2026-12-22, after the pilot: "i want the
+    chapters to be separate clips within the long form in YouTube", "the chapters should be called chapters no hissa even in urdu
+    reels", "the hissa pages are a bit monotonous ... white background with math copy print is a bit boring ... white background
+    and our logo money print"). YouTube chapters come from the timestamps in description.txt (pasted on upload - YouTube splits
+    the video itself); each chapter is ALSO cut as its own MP4 (`longform.py chapters`, R2 `.../longform/<run>/chapters/`).
+    Chapter pages: Shortlist guilloche ("money print", brand/shortlist/texture) on white, huge red chapter number, "Chapter n of N",
+    a real photo from that chapter on the right, the row of all chapters with the current one in red. Long-form cards use the
+    guilloche too instead of squared paper (reels keep squared paper, decision 192). Bible: "Chapter" never "Hissa" on screen.
+    Same day, blown-up pictures fixed (LESSONS): long-form photos >=1600 px landscape, Pixabay >=1920 landscape, push <=6%.
