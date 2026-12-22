@@ -38,7 +38,11 @@ nothing extra) and the "Four steps, in this order" on the home page. It is a sty
 - "Shortlist" is an idea, not a word to force into page titles, headlines or narration. Puns are rare and earned.
 - Not a comparison site: "curated options" always comes with the adviser's reasons.
 
-## Where it feeds in (proposed; each change only on the owner's go)
+## Where it feeds in
+
+Done 22 Dec on the owner's go: the bible (section "The guiding idea"), the About page (live on shortlist.ae), the
+persona phrases and the two reel series `3 RAASTE` and `IS SAAL KI LIST` in `channels/shortlist/formats.json`.
+Still proposals: the home page tagline and the client-experience items.
 
 | Place | Proposed change |
 |---|---|

@@ -213,7 +213,8 @@ def test_shortlist_profile():
             assert leak not in s, f"AI-channel wording '{leak}' leaked into the Shortlist {role} prompt"
     assert "From our desk" in profile.system_prompt("writer", p) and "official portal" in profile.system_prompt("critic", p)
     series = set(p["formats"]["series"])
-    assert series == {"SETUP IN 60 SECONDS", "DUBAI vs THE WORLD", "MEGA PROJECT WATCH", "TAX TRUTH", "GULF BREAKING", "FOUNDER MISTAKES", "FAMILY & ASSETS", "MONEY, A HISTORY"}
+    assert series == {"SETUP IN 60 SECONDS", "DUBAI vs THE WORLD", "MEGA PROJECT WATCH", "TAX TRUTH", "GULF BREAKING", "FOUNDER MISTAKES", "FAMILY & ASSETS", "MONEY, A HISTORY",
+                      "3 RAASTE", "IS SAAL KI LIST"}  # decision 273
     for f in p["formats"]["formats"].values():
         assert set(f["pillars"]) <= set(p["pillars"])
     assert 5 <= len(p["voice_test"]["candidates"]) <= 9 and p["voice_id"] == "rSAaQhkx92qTjJud85i6" and p["tts_language"] == "ur"  # owner's Urdu voice, Roman Urdu (decision 252)

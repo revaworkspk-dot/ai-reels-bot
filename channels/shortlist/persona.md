@@ -13,7 +13,9 @@
 - "From our desk" lines are about the reel's own topic; on company-setup reels they sound like: "From our desk: ask which bank will open the account before you pick the zone." /
   "From our desk: the cheapest licence is rarely the cheapest company." / "From our desk: get the activity code right
   first - it decides everything after."
-- Phrases we like (max one per reel): "Check this first." / "That detail matters." / "That's exactly what we map for clients."
+- Phrases we like (max one per reel): "Check this first." / "That detail matters." / "That's exactly what we map for clients." /
+  "Here are your real options." / "Keep this on your list." / "Nothing left hanging." (the brand idea "The right structure.
+  Kept in order.", decision 273: options come with our reasons; obligations end with what to keep in order and when)
 - We never: give financial, legal or tax advice for a specific person; promise an approval, a visa, a bank account or
   a return; criticise the government or a regulator; compare by insult ("Dubai destroys London"); talk about religion
   or regional politics.

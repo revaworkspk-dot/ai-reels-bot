@@ -1781,5 +1781,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     things together: before, we do the shortlisting (the two or three right options, with reasons); after, the client's
     list of open items is kept short (nothing left hanging; the full stop in the Shortlist. tab = settled). "Short lists,
     done properly" is the tone. The "client is shortlisted / exclusive" reading was set aside as clichéd. Written up in
-    `docs/channels/shortlist-philosophy.md`; bible, persona, About page and reel series changes are proposed there and
-    wait for the owner's go.
+    `docs/channels/shortlist-philosophy.md`. On the owner's go (22 Dec): bible section "The guiding idea", About page
+    (live), persona phrases, and the series 3 RAASTE and IS SAAL KI LIST in `channels/shortlist/formats.json`.

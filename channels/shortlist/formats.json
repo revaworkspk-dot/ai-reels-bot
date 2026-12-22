@@ -97,6 +97,22 @@
         "personal_family"
       ],
       "when": "a true story from the history of money (a ruler, bank, banknote, loan or kind of money from long ago: Croesus's coins, Kublai Khan's paper money, Stockholms Banco) told for one lesson for families today - education only, never investment advice"
+    },
+    "3 RAASTE": {
+      "pillars": [
+        "setup_nuances",
+        "wealth_structuring",
+        "personal_family"
+      ],
+      "when": "the topic has several possible routes (zones, licence types, visa routes, a will or a foundation) and the reel narrows them to the 2-3 real ones: who each is for, its cost or timeline and its catch, with the reason (decision 273)"
+    },
+    "IS SAAL KI LIST": {
+      "pillars": [
+        "setup_nuances",
+        "wealth_structuring",
+        "personal_family"
+      ],
+      "when": "the reel is about obligations to keep in order: renewal, filing and tax dates, registers, a visa or Emirates ID to renew, a will to sign - it ends on what to do and by when (decision 273)"
     }
   }
 }
