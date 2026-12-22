@@ -35,11 +35,26 @@ def get(path: str, **params) -> dict:
         err = out.get("_error", "") if isinstance(out, dict) else ""
         fields = str(params.get("fields") or "")
         bad = [x for x in re.findall(r"[a-z_]{3,}", err) if re.search(rf"(^|,){x}([,{{]|$)", fields)] if err and fields else []
+        if not bad and err and fields and "," in fields and "(#12)" in err and "/" not in path and "insights" not in path:
+            return _one_by_one(path, params, fields)
         if not bad:
             return out
         print(f"   (field {bad[0]} refused by Meta, skipped)", flush=True)
         params["fields"] = ",".join(p for p in re.split(r",(?![^{]*})", fields) if not p.startswith(bad[0]))
     return out
+
+
+def _one_by_one(path: str, params: dict, fields: str) -> dict:
+    """Meta refused a field without naming it: read the fields one at a time and keep what answers."""
+    merged, refused = {}, []
+    for fld in re.split(r",(?![^{]*})", fields):
+        out = _get(path, **{**params, "fields": fld})
+        if "_error" in out:
+            refused.append(fld.split("{")[0])
+        else:
+            merged.update(out)
+    print(f"   (fields refused by Meta, skipped: {', '.join(refused) or 'none'})", flush=True)
+    return merged or {"_error": "every field refused"}
 
 
 def _get(path: str, **params) -> dict:
