@@ -403,9 +403,17 @@ def make_pops(plan: list[tuple[float, dict]], shots: list[dict]) -> tuple[list[d
         if pops and at < pops[-1]["at"] + pops[-1]["dur"] + 0.3:
             notes.append(f"pop '{what}' at {at:.0f}s left out (too close to the last one)")
             continue
-        dur = round(min(POP_SECONDS, on["end"] - at), 2)
+        # a pop is an overlay: it carries on over the next pictures (photo, clip or map), stopping only at a card, page
+        # or chapter page (the fast pace means a cut often comes within a second of the word)
+        until = on["end"]
+        for s in sorted(shots, key=lambda x: x["start"]):
+            if s["start"] >= until - 0.01 and s["start"] < at + POP_SECONDS:
+                if s["type"] not in ("photo", "video", "map"):
+                    break
+                until = s["end"]
+        dur = round(min(POP_SECONDS, until - at), 2)
         if dur < 1.2:
-            notes.append(f"pop '{what}' at {at:.0f}s left out (shot ends)")
+            notes.append(f"pop '{what}' at {at:.0f}s left out (a card or page comes next)")
             continue
         q = {"at": round(at, 3), "dur": dur, "side": ("right", "left")[side % 2]}
         if pop.get("sticker"):

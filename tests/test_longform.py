@@ -217,3 +217,9 @@ def test_mix_with_cues(tmp_path):
     out = tmp_path / "mix.mp3"
     L.mix_audio([{"mp3": v}], [0.5], m, [(w, 1.0, 0.3), (w, 4.0, 0.3), (mk("p.mp3", 0.3, 1200), 2.0, 0.4)], 6.0, out)
     assert abs(L.ffprobe_seconds(out) - 6.0) < 0.2
+
+
+def test_pop_carries_over_the_next_picture():
+    shots = [{"type": "photo", "start": 0, "end": 5}, {"type": "photo", "start": 5, "end": 10}, {"type": "card", "start": 10, "end": 14}]
+    pops, _, _ = L.make_pops([(4.5, {"callout": "3 saal"}), (9.5, {"callout": "x"})], shots)
+    assert len(pops) == 1 and pops[0]["dur"] == L.POP_SECONDS
