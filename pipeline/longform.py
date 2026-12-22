@@ -25,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -689,6 +690,19 @@ class Finder:
                                              "query": query[:120], **({"ai": True} if ai else {})}
         (WORK / "pics.json").write_text(json.dumps(self.index, ensure_ascii=False, indent=1))
 
+    def _make(self, prompt: str) -> tuple[bytes, str]:
+        """One AI picture. A busy image service (a time-out or a 5xx answer - run 51098566669 lost 19 pictures that way) is
+        waited out and asked again, twice; a refused or failed picture is not asked again."""
+        for go in (1, 2, 3):
+            try:
+                return self.el.image(prompt + IMAGE_STYLE, aspect_ratio="16:9")
+            except Exception as e:  # noqa: BLE001
+                busy = "timed out" in str(e) or "-> 5" in str(e)
+                if not busy or go == 3:
+                    raise
+                print(f"  image service busy ({str(e)[:70]}) - waiting {60 * go}s, attempt {go + 1} of 3")
+                time.sleep(60 * go)
+
     def image(self, prompt: str, line: str) -> dict | None:
         """An AI editorial picture for an abstract line (decision 285): 16:9, invented people only (faces allowed, never a real person), no readable writing; Claude
         looks at it and one faulty picture is made again."""
@@ -707,7 +721,7 @@ class Finder:
             return None
         out = None
         for attempt in (1, 2):
-            data, mime = self.el.image(prompt + IMAGE_STYLE, aspect_ratio="16:9")
+            data, mime = self._make(prompt)
             self.spent += IMAGE_CREDITS
             out = images.write(data, self._out("image").with_suffix(".png" if "png" in mime else ".jpg"))
             try:

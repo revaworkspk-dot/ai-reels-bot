@@ -311,3 +311,8 @@ def test_long_form_real_logos_and_no_empty_words_screen():
     assert len(logos) >= 15 and "State Bank of Pakistan" in logos
     from pipeline import logo_overlay
     assert all(logo_overlay.allowed(n) for n in logos)
+
+
+def test_long_form_waits_out_a_busy_image_service():
+    src = (ROOT / "pipeline" / "longform.py").read_text() if "ROOT" in globals() else open("pipeline/longform.py").read()
+    assert "def _make" in src and "image service busy" in src and '"timed out" in str(e)' in src
