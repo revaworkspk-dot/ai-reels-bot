@@ -260,8 +260,9 @@ def _render(jobs: list[tuple[dict, Path]], timeout: int) -> dict[Path, str]:
     procs = []
     for props, out in jobs:
         pf = out.with_suffix(".props.json")
+        comp = props.pop("composition", "MapShot")  # "MapShotWide": 16:9 for long-form videos
         pf.write_text(json.dumps(props))
-        cmd = ["npx", "remotion", "render", "src/index.ts", "MapShot", str(out.resolve()), f"--props={pf.resolve()}",
+        cmd = ["npx", "remotion", "render", "src/index.ts", comp, str(out.resolve()), f"--props={pf.resolve()}",
                "--gl=swangle", f"--concurrency={each}", "--timeout=90000", "--log=error"]
         procs.append((out, subprocess.Popen(cmd, cwd=MAPSHOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)))
     errors, deadline = {}, time.time() + timeout

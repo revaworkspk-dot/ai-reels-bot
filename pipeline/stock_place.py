@@ -19,13 +19,14 @@ PLACE_STOP = {"aerial", "view", "city", "skyline", "street", "traffic", "night",
 _PIXABAY_USED: set[str] = set()  # clips already in this reel (one reel per run)
 
 
-def place_video(query: str, out: Path, line: str = "") -> dict | None:
+def place_video(query: str, out: Path, line: str = "", long_form: bool = False) -> dict | None:
     """Real-place footage from Pixabay, for channels with profile "stock_video": "pixabay" only (Brick & Mortar Global,
     owner 20 Dec, decision 255 - decision 178 stays for every other channel). A clip is used only when its Pixabay tags
     name the place the query names (Karachi footage must be tagged Karachi) and Claude's photo check passes its preview;
     never the same clip twice in a reel. Pixabay Content License; credited in the caption sources."""
     key = os.environ.get("PIXABAY_API_KEY", "").strip()
-    if not key or profile.load().get("stock_video") != "pixabay":
+    # long_form=True: long-form videos only (owner, 22 Dec, decision 270: "use pixa for long form only"); reels unchanged
+    if not key or (profile.load().get("stock_video") != "pixabay" and not long_form):
         return None
     words = [w for w in re.findall(r"[a-z]+", query.lower()) if len(w) > 2 and w not in PLACE_STOP]
     place = words[:1]  # the query starts with the place ("Karachi skyline at night")

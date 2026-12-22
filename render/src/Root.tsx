@@ -8,6 +8,7 @@ import {EDL} from './types';
 import {FPS, H, W} from './util';
 import sample from './sample/sample-edl.json';
 import {PaperStill, LAYOUT, docKind} from './components/Documents';
+import {Long, LongThumb, LongProps, LFPS, LW, LH} from './Long';
 import type {Shot} from './types';
 
 // The pipeline passes the channel's theme (channels/<id>/look.json) in the cover props; default = the AI channel look.
@@ -27,6 +28,13 @@ export const RemotionRoot: React.FC = () => (
     defaultProps={sample as unknown as Record<string, unknown>}
     calculateMetadata={({props}) => ({durationInFrames: Math.round((props as unknown as EDL).durationSec * FPS)})}
   />
+  {/* Long-form explainer, 16:9 (pipeline/longform.py, decision 269) + its YouTube thumbnail */}
+  <Composition id="Long" component={Long as unknown as React.FC<Record<string, unknown>>} fps={LFPS} width={LW} height={LH}
+    durationInFrames={300} defaultProps={{durationSec: 10, words: [], shots: [{start: 0, end: 10, type: 'card',
+      card: {type: 'number', value: '9,000+', label: 'nayi Pakistani companiyan, Dubai Chamber, 2025', note: 'Dubai Media Office, Feb 2026'}}]} as unknown as Record<string, unknown>}
+    calculateMetadata={({props}) => ({durationInFrames: Math.max(30, Math.round((props as unknown as LongProps).durationSec * LFPS))})} />
+  <Still id="LongThumb" component={LongThumb as unknown as React.FC<Record<string, unknown>>} width={1280} height={720}
+    defaultProps={{words: ['UAE COMPANY', '*PAKISTAN* SE']} as unknown as Record<string, unknown>} />
   <Still id="Paper" component={PaperStill as unknown as React.FC<Record<string, unknown>>} width={900} height={1180}
     defaultProps={{shot: {type: 'document', start: 0, end: 1, docTitle: 'Title deed'}} as unknown as Record<string, unknown>}
     calculateMetadata={({props}) => { const l = LAYOUT[docKind((props as unknown as {shot: Shot}).shot)]; return {width: l.w, height: l.h}; }} />

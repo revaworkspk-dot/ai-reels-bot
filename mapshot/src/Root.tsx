@@ -23,6 +23,10 @@ export const Root: React.FC = () => (
     <Composition id="MapShot" component={MapFlight as unknown as React.FC<Record<string, unknown>>} width={W} height={H} fps={FPS}
       durationInFrames={150} calculateMetadata={shotMeta}
       defaultProps={{seconds: 5, brand: BMG, from: {lng: 73.05, lat: 33.7, zoom: 6}, to: {lng: 73.05, lat: 33.7, zoom: 11}} as unknown as Record<string, unknown>} />
+    {/* Long-form videos (16:9, pipeline/longform.py, decision 276): the same map shot, wide */}
+    <Composition id="MapShotWide" component={MapFlight as unknown as React.FC<Record<string, unknown>>} width={1920} height={1080} fps={FPS}
+      durationInFrames={150} calculateMetadata={shotMeta}
+      defaultProps={{seconds: 5, brand: SHORTLIST, from: {lng: 55.28, lat: 25.21, zoom: 6}, to: {lng: 55.28, lat: 25.21, zoom: 13}} as unknown as Record<string, unknown>} />
     {/* 1. Globe -> UAE -> Dubai Marina, AI neon look */}
     {C('GlobeToMarina', {brand: AI, globe: true, from: {lng: 50, lat: 22, zoom: 1.4}, to: {lng: 55.1403, lat: 25.0805, zoom: 14.2, pitch: 55, bearing: -25},
       pins: [{lng: 55.1403, lat: 25.0805, label: 'DUBAI MARINA', at: 0.97}]}, 7)}

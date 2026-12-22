@@ -1807,3 +1807,16 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Dubai-only (photo hunt, Commons and Pixabay take the place the query names; Pixabay clips must be tagged with that city); the
     shot plans were. Bible rule: lines about Pakistan, the State Bank, FBR, Pakistani banks or exporters show recognisable Karachi,
     Lahore or Islamabad places; Dubai/Abu Dhabi only for UAE lines; Pakistan → UAE lines show both in that order. Pilot re-planned.
+278. **Long-form video builder** (owner, 2026-12-22: script approved, "Build and make the pilot"; about 13,000 ElevenLabs credits
+    agreed). `pipeline/longform.py` + workflow `longform.yml` (inputs channel, spec, reuse_voice) turn an owner-approved script
+    file (`longform/<channel>/<id>.json`: chapters -> beats -> shots photo / video / page / article / card, each with an `or`
+    list, photo shots may carry a `map`) into a 16:9 video: voice per chapter in the channel's voice (Roman Urdu via
+    urdu_voice), music composed per chapter and ducked under the voice, a soft page turn on each chapter card, loudness -14 LUFS;
+    real pictures only (photo hunt, real pages and articles from the bot's browser, Pixabay long form only via
+    `place_video(long_form=True)`), satellite map fly-ins with a ring (mapshot `MapShotWide`, 16:9), a second photo for photo
+    shots over 11 s; a shot with nothing found gives its time to the next one, never an AI picture. Renderer: `render/src/Long.tsx`
+    (`Long` 1920x1080 + `LongThumb` 1280x720): full-bleed photos with a slow push or pan, page captures on white with the line
+    highlighted, house-brand cards (number / list / steps / quote / compare), chapter cards, Roman Urdu subtitles with the spoken
+    word in red, red tab, end slate with WhatsApp. Output to R2 `<reels>/longform/<run>/` (MP4, thumbnail, description with
+    YouTube chapters + sources + picture credits) and a Discord card; the voice files are kept so a re-run spends no voice
+    credits. Nothing is uploaded to YouTube - the owner uploads by hand (decision 269).

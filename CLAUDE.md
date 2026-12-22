@@ -114,6 +114,12 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
 - **Real-picture hunt** (decision 272, Shortlist `photo_hunt`): many more real photos per shot (press offices, Commons, Openverse, 12 Claude checks),
   real news/official article screenshots from the bot's own browser when no photo fits (headline + lead photo, ads blanked), and a numbered
   contact sheet of other real pictures with Use 1..6 on every storyboard card (Discord `sbq`, Desk `do: pick`). `pipeline/photo_hunt.py`.
+- **Long-form videos** (decisions 269-278): YouTube explainers, 16:9, from an owner-approved script file in `longform/<channel>/`
+  (pilot: `longform/shortlist/pilot.json`, readable copy `pilot-script.md`, fact check `pilot-factcheck.md`). Build: workflow
+  `longform.yml` (`pipeline/longform.py`, renderer `Long` / `LongThumb` in `render/src/Long.tsx`, maps `MapShotWide`); results in
+  Discord + R2 `<reels>/longform/<run>/`; the owner uploads by hand. Every script is fact-checked against official pages, news and
+  newer announcements before review (decision 275). Shortlist: counts rounded down with "se zyada" (274), map fly-ins with a ring on
+  named places (276), Pakistan lines show Pakistan (277).
 - **Map shots** (decision 242, owner approved 17 Dec): `mapshot/` + `pipeline/mapshot.py`; channels opt in with profile
   `map_shots` (Brick & Mortar Global on); a photo beat's `map` (outline / route / pins) becomes an OpenStreetMap clip.
   OpenStreetMap only (no Earth Studio, no Google 3D tiles). Test renders: `poc-map-flights.yml`.

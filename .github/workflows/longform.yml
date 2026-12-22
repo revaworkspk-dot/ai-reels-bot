@@ -1,0 +1,103 @@
+name: Long-form video
+
+# A long YouTube explainer (16:9) from a script the owner has reviewed and approved (decision 269):
+# voice per chapter, composed music, real pictures, satellite map fly-ins, Roman Urdu subtitles. Nothing is published:
+# the MP4, thumbnail and description are posted to the channel's Discord for the owner to watch and upload by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Channel profile'
+        default: 'shortlist'
+      spec:
+        description: 'Approved script file'
+        default: 'longform/shortlist/pilot.json'
+      reuse_voice:
+        description: 'Optional: public folder of an earlier run whose voice to reuse (no new voice credits)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: longform-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      CHANNEL: ${{ inputs.channel }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      EL_KEY_SHARED: ${{ secrets.ELEVENLABS_API_KEY }}
+      EL_KEY_CHANNEL: ${{ inputs.channel == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST || '' }}
+      ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || secrets.ELEVENLABS_VOICE_ID }}
+      ELEVENLABS_TTS_MODEL: ${{ vars.ELEVENLABS_TTS_MODEL }}
+      CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}  # long form only (decision 270)
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick ElevenLabs key (channel's own if it is a real sk_ key, else the shared one)
+        run: |
+          if [[ "$EL_KEY_CHANNEL" == sk_* ]]; then K="$EL_KEY_CHANNEL"; else K="$EL_KEY_SHARED"; fi
+          echo "::add-mask::$K"; echo "ELEVENLABS_API_KEY=$K" >> "$GITHUB_ENV"
+      - name: Channel profile (storage paths)
+        run: python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: render/package-lock.json
+      - name: Install
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          command -v ffmpeg >/dev/null || scripts/apt-install.sh ffmpeg
+          pip install -r pipeline/requirements-full.txt
+          scripts/wait-apt.sh; timeout 480 python -m playwright install --with-deps chromium || { scripts/wait-apt.sh; timeout 480 python -m playwright install --with-deps chromium; }
+          (cd render && npm ci --no-audit --no-fund)
+          (cd mapshot && npm ci --no-audit --no-fund) || echo "::warning::map renderer install failed - map shots keep their photos"
+      - name: Estimate
+        run: python -m pipeline.longform estimate "${{ inputs.spec }}"
+      - name: Voice, music, pictures, maps
+        run: python -m pipeline.longform build "${{ inputs.spec }}" --reuse-voice "${{ inputs.reuse_voice }}"
+      - name: Keep the voice (a re-run can reuse it)
+        if: always()
+        run: |
+          ls work/longform/ch*.mp3 >/dev/null 2>&1 && R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/longform/${{ github.run_id }}/voice" work/longform/ch*.mp3 work/longform/ch*.json || true
+      - name: Render (16:9, 1080p)
+        working-directory: render
+        run: |
+          npx remotion render Long out/long.mp4 --props=public/gen/long/long.json --concurrency=$(nproc) --timeout=120000
+          npx remotion still LongThumb out/thumbnail.png --props=public/gen/long/thumb.json
+          ls -la out
+      - name: Upload
+        id: up
+        run: |
+          cp work/longform/description.txt work/longform/report.json render/out/
+          R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/longform/${{ github.run_id }}" render/out/long.mp4 render/out/thumbnail.png render/out/description.txt render/out/report.json render/public/gen/long/long.json | tee work/longform/urls.txt
+      - name: Post to Discord
+        run: |
+          python - <<'PY'
+          import json, os
+          from pipeline import discord
+          base = f"{discord.REELS}/longform/{os.environ['GITHUB_RUN_ID']}"
+          r = json.load(open("work/longform/report.json"))
+          kinds = ", ".join(f"{v} {k}" for k, v in r["shots"].items())
+          msg = (f"## 🎬 Long video ready to watch ({r['minutes']} min)\n"
+                 f"Video: {base}/long.mp4\nThumbnail: {base}/thumbnail.png\nYouTube description: {base}/description.txt\n"
+                 f"Shots: {kinds} · ElevenLabs credits: **{r['credits']:,}**\n"
+                 "Watch it first; upload by hand in YouTube Studio (https://studio.youtube.com) when you're happy.")
+          discord.post(msg)
+          print(msg)
+          PY
