@@ -38,10 +38,30 @@ def host(url: str) -> str:
     return h[4:] if h.startswith("www.") else h
 
 
+DEAD: dict[str, int] = {}  # host -> connection/certificate failures this run
+DEAD_AFTER = 2  # a site that failed twice (bad certificate, refused, timed out) is skipped for the rest of the run
+
+
+def dead(url: str) -> bool:
+    return DEAD.get(host(url), 0) >= DEAD_AFTER
+
+
+def _failed(url: str, e: Exception) -> None:
+    h = host(url)
+    DEAD[h] = DEAD.get(h, 0) + 1
+    if DEAD[h] == DEAD_AFTER:
+        print(f"  {h}: failed {DEAD_AFTER} times ({type(e).__name__}) - skipped for the rest of this run")
+
+
 def _get(url: str, **kw) -> requests.Response | None:
+    if dead(url):
+        return None
     try:
         r = requests.get(url, timeout=kw.pop("timeout", 25), **kw)
         return r if r.status_code == 200 else None
+    except (requests.ConnectionError, requests.Timeout) as e:
+        _failed(url, e)
+        return None
     except requests.RequestException:
         return None
 
@@ -1104,7 +1124,7 @@ def commons_file(url: str, out: Path, query: str = "", line: str = "", cut: bool
 
 
 def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set | None = None, line: str = "",
-               check: bool = True, tall: bool = False) -> dict | None:
+               check: bool = True, tall: bool = False, wide: tuple[int, float] | None = None) -> dict | None:
     """Shared library first (photos any channel already found and Claude checked - decision 119), then the official
     site (Brave site: search), Wikimedia, Openverse. Never stock sites or unfiltered web photos.
     check=True: Claude looks at each candidate (up to PHOTO_CHECKS) and skips photos of another place/thing."""
@@ -1117,16 +1137,22 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
     from pipeline import photo_hunt as PH
     limit = PH.checks(PHOTO_CHECKS)  # the channel's photo_hunt asks Claude to look at more candidates (decision 272)
 
+    from PIL import Image  # used by the upright/wide size checks below (it was never imported: the check always failed)
+
     def take(img: str, credit: str, rec: dict | None):
         """None = try the next one; "stop" = out of checks; dict = the photo."""
         img = full_size(img)
         if img in used:
             return None
+        if dead(img):
+            return None
         hdrs = WIKI_UA if any(h in host(img) for h in ("wikimedia.org", "wikipedia.org", "flickr.com")) else UA
         try:
             r = requests.get(img, headers=hdrs, timeout=30)
         except requests.RequestException as e:
-            print(f"  download error {e}: {img[:100]}")
+            print(f"  download error {type(e).__name__}: {img[:100]}")
+            if isinstance(e, (requests.ConnectionError, requests.Timeout)):
+                _failed(img, e)
             return None
         if r.status_code != 200:
             print(f"  download {r.status_code}: {img[:100]}")
@@ -1142,6 +1168,15 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
             if too_wide(*size):
                 print(f"  landscape {size[0]}x{size[1]} - kept aside, looking for an upright photo first: {img[:80]}")
                 state["wide"].append((img, credit, rec))
+                return None
+        if wide:  # long form (16:9 full frame): a small or upright photo is passed over before any Claude check
+            try:
+                w, h = Image.open(io.BytesIO(r.content)).size
+            except Exception:  # noqa: BLE001
+                w, h = 0, 1
+            if w < wide[0] or w / max(1, h) < wide[1]:
+                print(f"  {w}x{h} too small or upright for 16:9: {img[:80]}")
+                used.add(img)
                 return None
         if SL.is_banned(r.content, img):  # the owner banned this picture (decision 203)
             print(f"  banned picture: {img[:100]}")

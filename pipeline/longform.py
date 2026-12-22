@@ -313,7 +313,8 @@ class Finder:
             if "photo" in s:
                 for _ in range(PHOTO_TRIES):  # a photo too small or upright for a full 16:9 frame: the next one
                     out, had = self._out("photo"), len(self.credits)
-                    src = self._keep(R.real_photo(s["photo"], s.get("domain", ""), out, cut=False, used=self.used, line=line), out)
+                    src = self._keep(R.real_photo(s["photo"], s.get("domain", ""), out, cut=False, used=self.used, line=line,
+                                                     wide=(MIN_W, MIN_RATIO)), out)
                     if not src:
                         return None
                     ok, why = big_enough(GEN / Path(src).name)

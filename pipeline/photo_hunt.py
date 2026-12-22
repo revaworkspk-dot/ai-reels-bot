@@ -276,10 +276,15 @@ def alternatives(i: int, b: dict, line: str, browser, used: set | None = None) -
         img = R.full_size(img)
         if img in placed:
             continue
+        if R.dead(img):  # a site that keeps failing is skipped for the rest of the run
+            continue
         hdrs = R.WIKI_UA if any(h in R.host(img) for h in ("wikimedia.org", "wikipedia.org", "flickr.com")) else R.UA
+        import requests
         try:
-            import requests
             r = requests.get(img, headers=hdrs, timeout=25)
+        except (requests.ConnectionError, requests.Timeout) as e:
+            R._failed(img, e)
+            continue
         except Exception:  # noqa: BLE001
             continue
         if r.status_code != 200 or not R._valid_image(r.content, 500)[0] or SL.is_banned(r.content, img):

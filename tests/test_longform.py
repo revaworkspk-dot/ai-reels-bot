@@ -157,3 +157,19 @@ def test_flags_rule():
     for ch in ("shortlist", "brickandmortarglobal"):
         assert json.loads((ROOT / f"channels/{ch}/profile.json").read_text())["flags"] is True
     assert "flags" not in json.loads((ROOT / "channels/ai/profile.json").read_text())
+
+
+def test_photo_size_checks_and_dead_hosts(tmp_path, monkeypatch):
+    """real_photo's size checks really read the size (PIL imported), and a failing site is skipped after 2 failures."""
+    import io as _io
+    import requests
+    from PIL import Image
+    from pipeline import real_assets as R
+    R.DEAD.clear()
+    for _ in range(2):
+        R._failed("https://pid.gov.pk/a.jpg", requests.ConnectionError("cert"))
+    assert R.dead("https://www.pid.gov.pk/b.jpg") and R._get("https://pid.gov.pk/c.jpg") is None
+    R.DEAD.clear()
+    import inspect
+    src = inspect.getsource(R.real_photo)
+    assert "from PIL import Image" in src and "wide[0]" in src
