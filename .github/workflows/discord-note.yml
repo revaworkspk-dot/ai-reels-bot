@@ -1,0 +1,41 @@
+name: Discord note
+# Posts one plain message (e.g. a test reel link for the owner) to a channel's Discord, through pipeline/discord.py,
+# so it lands in that channel's own Discord channel (never the AI channel by accident). Hand-started.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Channel profile (folder name in channels/)'
+        required: true
+        default: 'shortlist'
+      message:
+        description: 'Message text (links to .mp4 files play inline in Discord)'
+        required: true
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CHANNEL: ${{ inputs.channel }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+      MESSAGE: ${{ inputs.message }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r pipeline/requirements.txt
+      - name: Post
+        run: |
+          python - <<'PY'
+          import os, sys
+          sys.path.insert(0, ".")
+          from pipeline import discord
+          if not discord.enabled():
+              sys.exit(f"no Discord channel for {os.environ['CHANNEL']}")
+          discord.post(os.environ["MESSAGE"][:2000])
+          print("posted to the", os.environ["CHANNEL"], "Discord channel")
+          PY
