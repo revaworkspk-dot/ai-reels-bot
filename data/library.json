@@ -7858,6 +7858,172 @@
    "used_in": [
     "50993377223"
    ]
+  },
+  {
+   "id": "2ecd765898d7",
+   "kind": "image",
+   "path": "library/shared/image/2ecd765898d7.png",
+   "text": "Aerial daylight view of a newly laid out housing society in Punjab, Pakistan, with empty plots, fresh roads and boundary walls, true-to-life colour, no text, no logos | for: Punjab mein illegal societies seal hongi. | shows: Aerial view: walled empty plots, new roads, farmland, Punjab-style society",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ]
+  },
+  {
+   "id": "880b77bb83b7",
+   "kind": "photo",
+   "path": "library/shared/photo/880b77bb83b7.jpg",
+   "text": "Punjab Assembly building Lahore",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/0/07/Punjab_Assembly_as_more_then_one_decade_before_by_Usman_Ghani.jpg"
+  },
+  {
+   "id": "4d73eb4b4d1b",
+   "kind": "photo",
+   "path": "library/shared/photo/4d73eb4b4d1b.jpg",
+   "text": "Lahore aerial view residential areas",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/7/71/Wazir_Khan_Mosque_-_Aerial_View.jpg"
+  },
+  {
+   "id": "1e0778323e3d",
+   "kind": "photo",
+   "path": "library/shared/photo/1e0778323e3d.jpg",
+   "text": "approved housing society houses street Punjab Pakistan",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Punjabi_house_in_Islamabad.jpg"
+  },
+  {
+   "id": "6be8af1f33e2",
+   "kind": "image",
+   "path": "library/shared/image/6be8af1f33e2.png",
+   "text": "Realistic editorial photo of a quiet finished residential street in a planned housing society in Punjab, Pakistan: completed two-storey houses, smooth paved road, street lights and young trees, warm late-afternoon daylight, ordinary everyday scene, no text, no logos, no maps | for:  Meri raaye: approved list wala plot hi sab se aage jayega. | shows: Quiet paved street with finished two-storey houses, streetlights, young trees",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ]
+  },
+  {
+   "id": "4677cf53b37e",
+   "kind": "image",
+   "path": "library/shared/image/4677cf53b37e.png",
+   "text": "Realistic editorial photograph of Aur PLRA ki Punjab Zameen app mein Approved Housing Societies khol kar society ka status dekhein., exactly as this real place or thing looks today, shown literally for the narrated line \"Aur PLRA ki Punjab Zameen app mein Approved Housing Societies khol kar society ka status dekhein.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: Aur PLRA ki Punjab Zameen app mein Approved Housing Societies khol kar society",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ]
+  },
+  {
+   "id": "22fb7636d182",
+   "kind": "image",
+   "path": "library/shared/image/22fb7636d182.png",
+   "text": "Realistic editorial photo in Punjab, Pakistan: a buyer and a property agent standing beside a plot boundary marker in a newly developed housing block, looking at a printed layout sheet and a phone, daylight, fresh asphalt road and half-built houses behind, ordinary people, no readable text, no logos, no maps | for: Sirf naam nahi, apne phase aur block ka approved layout plan bhi milayein. | shows: Two men with paper and phone by boundary marker, half-built houses",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ]
+  },
+  {
+   "id": "c72f51a81d8b",
+   "kind": "photo",
+   "path": "library/shared/photo/c72f51a81d8b.jpg",
+   "text": "Lahore aerial view new housing society plots",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/3/31/Pak_Arab_Housing_Society,_Lahore.jpg"
+  },
+  {
+   "id": "90f5f8b114e4",
+   "kind": "photo",
+   "path": "library/shared/photo/90f5f8b114e4.jpg",
+   "text": "Lahore new housing society empty plots aerial view",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Javed_Bahria_Coopretive_Housing_Society_(street-3_benglow)_-_panoramio.jpg"
+  },
+  {
+   "id": "f3ac734ba1d3",
+   "kind": "image",
+   "path": "library/shared/image/f3ac734ba1d3.png",
+   "text": "Realistic editorial photo, eye-level wide shot inside a crowded property expo hall in Lahore, Pakistan, in the evening: dozens of buyers, men and women of mixed ages in everyday shalwar kameez, jackets and dupattas, pressing toward a long booking counter of an approved housing society. In the foreground a man in his forties, medium build, short dark hair, grey waistcoat over a cream kameez, holds a folded paper booking form in one hand and raises the other to get the sales agent's attention. Behind the counter a large printed master-plan board of a planned society: a colour site plan on matte vinyl, about two metres wide, green parks, grey road grid and small cream rectangles for plots, some plots marked with round red sold stickers, not a road map. Bright exhibition lighting, warm tungsten tones, slight motion blur in the crowd, sense of rush and demand. No readable text, no logos, no p",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ]
+  },
+  {
+   "id": "7e9e09ca9695",
+   "kind": "image",
+   "path": "library/shared/image/7e9e09ca9695.png",
+   "text": "Realistic editorial photo, close-up from slightly above: two separate printed A4 lists lying side by side on the glass counter of a small property dealer's office in Lahore, Pakistan. Each list is a plain white sheet, laser-printed in black, long columns of small blurred unreadable rows, the top-left corner of each sheet fastened with one silver staple. A man's right hand, mid-thirties, light brown skin, cuff of a plain light-blue cotton shirt, holds a blue ballpoint pen and is ticking a row on the left sheet; his left index finger rests on a row of the right sheet, comparing the two. Beside the sheets lies a closed buff-coloured cardboard plot file folder with a string tie, not a passport, not a banknote. Soft daylight from a shop window, shallow depth of field, warm natural colours, no readable text, no logos, no maps, no faces. | for: Yeh baat yaad rakhein: plot ya file book karne se ",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ]
+  },
+  {
+   "id": "c1e78ccfbd93",
+   "kind": "image",
+   "path": "library/shared/image/c1e78ccfbd93.png",
+   "text": "Realistic editorial drone photograph, full frame vertical 9:16, late afternoon haze over the flat farmland edge of Lahore, Punjab, Pakistan. Shot from about 60 metres up at a steep angle down onto an unfinished private housing scheme cut out of former wheat fields: a grid of empty dusty plots marked out by thin white lime-powder lines and low knee-high brick boundary walls of red-orange fired bricks. Narrow unpaved earth roads with tyre ruts run between the plots, a few bare concrete corner pillars stand alone, and one lonely half-built two-storey grey cement block shell with exposed steel rebar sticks up from the roofline. At the scheme's entrance a large ornamental gate arch of painted cement and fake stone cladding, cream and maroon, stands with no sign readable and no wall attached on either side, leading into nothing. Green mustard and wheat fields surround the grid on all sides, a ",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994373064",
+   "used_in": [
+    "50994373064"
+   ]
   }
  ],
  "banned": [
