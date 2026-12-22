@@ -238,7 +238,12 @@ def main() -> int:
               f"location types {geo.get('location_types')}; age {t.get('age_min')}-{t.get('age_max')}; genders {t.get('genders') or 'all'}")
             p(f"      placements: {'Advantage+ (automatic)' if not pubs else pubs}; positions FB {t.get('facebook_positions')}, IG {t.get('instagram_positions')}; "
               f"devices {t.get('device_platforms') or 'all'}; Advantage audience {((t.get('targeting_automation') or {}).get('advantage_audience'))}")
-            p(f"      excluded audiences: {len(t.get('excluded_custom_audiences') or [])}; interests/behaviours narrowing: {len(t.get('flexible_spec') or [])} groups")
+            p(f"      custom audiences attached: {len(t.get('custom_audiences') or [])}; excluded audiences: {len(t.get('excluded_custom_audiences') or [])}; "
+              f"narrowing groups: {[sorted(g) for g in t.get('flexible_spec') or []]}; sizes of each: {[[len(v) for v in g.values()] for g in t.get('flexible_spec') or []]}")
+            if not t.get("custom_audiences"):
+                flag(found, f"{stag} has NO customer list attached (targets {geo.get('countries')} broadly)")
+            if cap and db:
+                p(f"      account spending limit left covers about {(cap - spent) / db:.1f} days of this ad set's daily budget")
             if pubs and pubs == ["audience_network"]:
                 flag(found, f"{stag} placements limited to Audience Network only")
             for ai, ca in enumerate(t.get("custom_audiences") or [], 1):
@@ -266,6 +271,9 @@ def main() -> int:
                     flag(found, f"{stag} Meta's own reach estimate is under 1,000 people")
             else:
                 p(f"      delivery estimate: {est.get('_error', 'none')}")
+            hr = get(f"{s['id']}/insights", date_preset="today", breakdowns="hourly_stats_aggregated_by_advertiser_time_zone", fields="impressions")
+            if "_error" not in hr:
+                p(f"      today's impressions by hour (Dubai): {[(r.get('hourly_stats_aggregated_by_advertiser_time_zone', '')[:5], r.get('impressions')) for r in hr.get('data') or []]}")
             for preset in ("today", "yesterday", "maximum"):
                 ins = get(f"{s['id']}/insights", date_preset=preset, fields="impressions,reach,clicks,actions")
                 row = (ins.get("data") or [{}])[0] if "_error" not in ins else {}
@@ -274,7 +282,7 @@ def main() -> int:
                   + (f" ({ins['_error']})" if "_error" in ins else ""))
 
             ads = all_pages(f"{s['id']}/ads", fields="status,configured_status,effective_status,issues_info,recommendations,ad_review_feedback,"
-                                                     "created_time,updated_time,creative{object_type,call_to_action_type,status,effective_object_story_id,"
+                                                     "created_time,updated_time,creative{asset_feed_spec{bodies,titles,call_to_action_types},object_type,call_to_action_type,status,effective_object_story_id,"
                                                      "object_story_spec{link_data{call_to_action{type,value}}}}")
             if isinstance(ads, str):
                 p(f"      cannot list ads: {ads}")
@@ -285,7 +293,8 @@ def main() -> int:
                 cr = ad.get("creative") or {}
                 cta = ((((cr.get("object_story_spec") or {}).get("link_data") or {}).get("call_to_action")) or {})
                 p(f"      -- {atag}: configured {ad.get('configured_status')}, effective {ad.get('effective_status')}; created {hours(ad.get('created_time'))}; "
-                  f"updated {hours(ad.get('updated_time'))}; creative CTA {cr.get('call_to_action_type') or cta.get('type')}; creative status {cr.get('status')}; "
+                  f"updated {hours(ad.get('updated_time'))}; text options {len(((cr.get('asset_feed_spec') or {}).get('bodies')) or [])}, "
+                  f"feed CTA {((cr.get('asset_feed_spec') or {}).get('call_to_action_types'))}; creative CTA {cr.get('call_to_action_type') or cta.get('type')}; creative status {cr.get('status')}; "
                   f"WhatsApp link in CTA: {'yes' if 'whatsapp' in json.dumps(cta.get('value') or {}).lower() or (cr.get('call_to_action_type') or '').startswith('WHATSAPP') else 'n/a'}")
                 for line in issues(ad):
                     flag(found, f"{atag} {line}")
