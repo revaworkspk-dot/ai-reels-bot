@@ -357,22 +357,24 @@ def pick(shot: dict, k: str | int) -> dict | None:
 def sheet(shot: dict, out: Path) -> Path | None:
     """A numbered contact sheet of the shot's choices (3 across), for the storyboard card. None when there are none."""
     from PIL import Image, ImageDraw, ImageFont
-    alts = for_shot(shot)
-    if not alts:
+    loaded = []
+    for n, a in enumerate(for_shot(shot), 1):  # only pictures that open (no grey hole); each keeps its Use-n number
+        try:
+            loaded.append((n, a, Image.open(GEN.parent / a["src"]).convert("RGB")))
+        except Exception:  # noqa: BLE001
+            continue
+    if not loaded:
         return None
-    cw, chh, cols = 360, 270, 3
-    rows = (len(alts) + cols - 1) // cols
+    # as wide as the pictures it holds (owner, 22 Dec: one photo on a 3-wide sheet left a big blank area)
+    cw, chh, cols = 360, 270, min(3, len(loaded))
+    rows = (len(loaded) + cols - 1) // cols
     canvas = Image.new("RGB", (cols * cw + (cols + 1) * 8, rows * chh + (rows + 1) * 8), (245, 245, 245))
     draw = ImageDraw.Draw(canvas)
     try:
         font = ImageFont.truetype("DejaVuSans-Bold.ttf", 34)
     except OSError:
         font = ImageFont.load_default()
-    for k, a in enumerate(alts):
-        try:
-            im = Image.open(GEN.parent / a["src"]).convert("RGB")
-        except Exception:  # noqa: BLE001
-            continue
+    for k, (num, a, im) in enumerate(loaded):
         s = max(cw / im.width, chh / im.height)
         im = im.resize((max(cw, round(im.width * s)), max(chh, round(im.height * s))))
         left, top = (im.width - cw) // 2, (im.height - chh) // 3
@@ -380,7 +382,7 @@ def sheet(shot: dict, out: Path) -> Path | None:
         x, y = 8 + (k % cols) * (cw + 8), 8 + (k // cols) * (chh + 8)
         canvas.paste(im, (x, y))
         draw.rectangle((x, y, x + 56, y + 50), fill=(200, 0, 30))
-        draw.text((x + 16, y + 6), str(k + 1), fill="white", font=font)
+        draw.text((x + 16, y + 6), str(num), fill="white", font=font)
         if a["type"] == "website":
             draw.rectangle((x, y + chh - 30, x + cw, y + chh), fill=(18, 18, 18))
             draw.text((x + 8, y + chh - 26), f"page: {a.get('source', '')}"[:40], fill="white")

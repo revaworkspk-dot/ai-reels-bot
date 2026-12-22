@@ -158,3 +158,14 @@ def test_worker_and_workflow_know_pick():
     assert 'case "sbq"' in (ROOT / "worker/src/index.js").read_text()
     assert "undo|pick>" in (ROOT / ".github/workflows/make-reel.yml").read_text()
     assert 'pick: "pick"' in (ROOT / "erp/src/modules/marketing-studio.js").read_text()
+
+
+def test_sheet_is_only_as_wide_as_its_pictures(tmp_path, monkeypatch):
+    from PIL import Image
+    gen = tmp_path / "gen"
+    (gen / "alts").mkdir(parents=True)
+    Image.new("RGB", (800, 600), "red").save(gen / "alts" / "a.jpg")
+    monkeypatch.setattr(PH, "GEN", gen)
+    monkeypatch.setattr(PH, "for_shot", lambda s: [{"type": "photo", "src": "gen/missing.jpg"}, {"type": "photo", "src": "gen/alts/a.jpg"}])
+    out = PH.sheet({}, tmp_path / "s.png")
+    assert Image.open(out).size == (360 + 16, 270 + 16)  # one picture, one column, no blank slots
