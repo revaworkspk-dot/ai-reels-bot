@@ -1,873 +1,1465 @@
 {
-  "id": "pilot-uae-company-pakistan",
-  "title": "Pakistan se UAE company: free zone ya mainland, kharcha, visa aur bank account",
-  "youtube_title": "Pakistan se UAE Company kaise banayein? Free Zone ya Mainland, Kharcha, Visa, Bank Account (2027 Guide)",
-  "summary": "Pakistan se UAE mein company banana chahte hain? Is video mein State Bank ka rasta, free zone ya mainland ka faisla, teen saal ka asal kharcha aur bank account ki tayyari - seedhi tarah, official sources ke saath.",
-  "thumbnail": {
-    "words": [
-      "UAE COMPANY",
-      "*PAKISTAN* SE"
-    ],
-    "photo": "Dubai Sheikh Zayed Road skyline",
-    "flags": [
-      "ae",
-      "pk"
-    ]
-  },
-  "music": {
-    "genre": "cinematic ambient",
-    "mood": "curious",
-    "styles": [
-      "warm piano",
-      "soft strings",
-      "light pulse"
-    ]
-  },
-  "disclaimer": "Yeh video taleemi maloomat ke liye hai, legal ya financial advice nahi. Har case alag hota hai.",
-  "chapters": [
-    {
-      "title": "Shuru karne se pehle",
-      "beats": [
-        {
-          "text": "UAE company, Pakistanis ke liye: poori guide.",
-          "shots": [
-            {
-              "video": "Karachi skyline aerial",
-              "or": [
-                {
-                  "photo": "Karachi skyline Shahrah-e-Faisal"
-                }
-              ],
-              "label": "Karachi",
-              "flags": [
-                "ae",
-                "pk"
-              ]
-            },
-            {
-              "video": "Dubai skyline aerial",
-              "or": [
-                {
-                  "photo": "Dubai skyline Sheikh Zayed Road"
-                }
-              ],
-              "title": "UAE company: Pakistan se poori guide"
-            }
-          ]
-        },
-        {
-          "text": "Har saal hazaaron Pakistani Dubai mein company banate hain. Sirf do hazaar pachees mein nau hazaar se zyada nayi Pakistani companiyan Dubai Chamber ki member baneen.",
-          "shots": [
-            {
-              "photo": "Dubai Chamber of Commerce building Deira creek",
-              "label": "Dubai Chamber, Deira",
-              "map": {
-                "kind": "pins",
-                "pins": [
-                  {
-                    "place": "Dubai Chamber of Commerce, Deira, Dubai",
-                    "label": "DUBAI CHAMBER"
-                  }
-                ]
-              }
-            },
-            {
-              "card": {
-                "type": "number",
-                "value": "9,000+",
-                "label": "nayi Pakistani companiyan, Dubai Chamber, 2025",
-                "note": "Dubai Media Office, Feb 2026"
-              }
-            }
-          ]
-        },
-        {
-          "text": "Lekin zyada tar log sab se pehle price list dekhte hain. Aur yahin galti hoti hai. Is video mein hum chaar cheezein seedhi tarah samjhenge.",
-          "shots": [
-            {
-              "video": "Lahore city traffic",
-              "or": [
-                {
-                  "photo": "Arfa Software Technology Park Lahore"
-                }
-              ],
-              "label": "Lahore"
-            }
-          ],
-          "pops": [
-            {
-              "sticker": "price tag",
-              "at": "price"
-            }
-          ]
-        },
-        {
-          "text": "Pehli, Pakistan se paisa qanooni tareeqe se kaise jata hai. Doosri, free zone ya mainland. Teesri, asal kharcha kis cheez ka hota hai. Aur chauthi, bank account kyun atakta hai, aur usay kaise khulwayein.",
-          "shots": [
-            {
-              "card": {
-                "type": "steps",
-                "title": "Is video mein",
-                "items": [
-                  "Pakistan se paisa: State Bank ka rasta",
-                  "Free zone ya mainland",
-                  "Asal kharcha: teen saal ka hisaab",
-                  "Bank account: kaagzaat aur kahani"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Pehla qadam Pakistan mein: State Bank",
-      "beats": [
-        {
-          "text": "Dubai company ka pehla qadam Dubai mein nahi, Pakistan mein hota hai.",
-          "shots": [
-            {
-              "photo": "State Bank of Pakistan building Karachi",
-              "label": "State Bank of Pakistan, Karachi",
-              "or": [
-                {
-                  "video": "Karachi city aerial"
-                }
-              ],
-              "map": {
-                "kind": "pins",
-                "pins": [
-                  {
-                    "place": "State Bank of Pakistan, I. I. Chundrigar Road, Karachi",
-                    "label": "STATE BANK"
-                  }
-                ]
-              },
-              "flags": [
-                "pk"
-              ]
-            }
-          ],
-          "pops": [
-            {
-              "callout": "Qadam 1",
-              "label": "Pakistan mein",
-              "at": "pehla"
-            }
-          ]
-        },
-        {
-          "text": "State Bank of Pakistan ke Foreign Exchange Manual ke mutabiq, UAE company mein paisa lagana equity investment abroad kehlata hai. Yani bahar ki company mein hissa. Is ke apne qawaid hain. Zyada tar cases mein aap ka Pakistani bank hi yeh transaction approve karta hai, aur State Bank ko report karta hai.",
-          "shots": [
-            {
-              "page": "https://www.sbp.org.pk/epd/2024/FEC1.htm",
-              "highlight": "Investment Abroad by Residents",
-              "or": [
-                {
-                  "article": "State Bank of Pakistan equity investment abroad IT companies"
-                }
-              ]
-            },
-            {
-              "photo": "I. I. Chundrigar Road Karachi",
-              "label": "I. I. Chundrigar Road, Karachi",
-              "or": [
-                {
-                  "video": "Karachi city traffic"
-                }
-              ]
-            }
-          ],
-          "pops": [
-            {
-              "sticker": "rubber stamp",
-              "at": "approve"
-            }
-          ]
-        },
-        {
-          "text": "Kuch shartein har investor par lagu hoti hain. Paisa qanooni tareeqe se kamaya hua aur tax paid hona chahiye. Investor maali tor par mazboot ho. Loan ka record saaf ho. Aur naam FBR ki active taxpayer list mein ho.",
-          "shots": [
-            {
-              "card": {
-                "type": "list",
-                "title": "Har investor ke liye shartein",
-                "items": [
-                  "Paisa qanooni aur tax paid",
-                  "Investor maali tor par mazboot",
-                  "Loan ka record saaf",
-                  "FBR active taxpayer list mein naam"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "text": "July do hazaar chaubees mein rasta aasaan hua. Export karne wali IT companiyon ke liye nayi category aayi. Aur exporters ab apne ESFCA, yani exporters ke special foreign currency account se, pehle bank designate kiye baghair bahar ki company ko fund kar sakte hain.",
-          "shots": [
-            {
-              "article": "SBP IT companies investment abroad ESFCA",
-              "or": [
-                {
-                  "video": "Lahore office people working"
-                }
-              ]
-            },
-            {
-              "photo": "Arfa Software Technology Park Lahore",
-              "label": "Arfa Software Technology Park, Lahore",
-              "or": [
-                {
-                  "photo": "Software Technology Park Islamabad"
-                },
-                {
-                  "video": "Islamabad city aerial"
-                }
-              ]
-            }
-          ],
-          "pops": [
-            {
-              "sticker": "laptop",
-              "at": "IT"
-            }
-          ]
-        },
-        {
-          "text": "Aur April do hazaar chhabees se, kaagzaat poore hon to banks ko ESFCA se bahar jane wali remittance ek working day mein process karni hoti hai.",
-          "shots": [
-            {
-              "card": {
-                "type": "number",
-                "value": "1 din",
-                "label": "ESFCA se outward remittance, kaagzaat poore hon to",
-                "note": "State Bank of Pakistan, April 2026"
-              }
-            }
-          ]
-        },
-        {
-          "text": "Hamari desk se mashwara: UAE licence apply karne se pehle apne Pakistani bank se remittance ke kaagzaat confirm kar lein. Yahi record baad mein UAE ka bank bhi maangta hai. Aur paisa sirf banking channel se bhejein, kabhi kisi aur raste se nahi.",
-          "shots": [
-            {
-              "photo": "Habib Bank Plaza Karachi",
-              "label": "Karachi",
-              "or": [
-                {
-                  "video": "Karachi city aerial"
-                }
-              ]
-            },
-            {
-              "card": {
-                "type": "quote",
-                "text": "Remittance ke kaagzaat pehle. Licence baad mein."
-              }
-            }
-          ],
-          "pops": [
-            {
-              "sticker": "documents folder",
-              "at": "kaagzaat"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Free zone ya mainland?",
-      "beats": [
-        {
-          "text": "Ab sab se bada sawal. Free zone ya mainland? Jawab price mein nahi, aap ke customers mein hai.",
-          "shots": [
-            {
-              "video": "Dubai Marina skyline",
-              "or": [
-                {
-                  "photo": "Dubai Marina skyline"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "text": "Mainland company emirate ka economic department license karta hai. Dubai mein yeh Department of Economy and Tourism hai. Free zone company ko us free zone ki authority license karti hai.",
-          "shots": [
-            {
-              "photo": "Department of Economy and Tourism Dubai",
-              "label": "Department of Economy and Tourism, Dubai",
-              "or": [
-                {
-                  "video": "Dubai Business Bay"
-                }
-              ],
-              "map": {
-                "kind": "pins",
-                "pins": [
-                  {
-                    "place": "Department of Economy and Tourism, Dubai",
-                    "label": "DET"
-                  }
-                ]
-              }
-            },
-            {
-              "photo": "Jebel Ali Free Zone Dubai",
-              "label": "Jebel Ali Free Zone",
-              "map": {
-                "kind": "pins",
-                "pins": [
-                  {
-                    "place": "Jebel Ali Free Zone, Dubai",
-                    "label": "JAFZA"
-                  }
-                ]
-              },
-              "or": [
-                {
-                  "video": "Dubai Jebel Ali port"
-                }
-              ]
-            }
-          ],
-          "pops": [
-            {
-              "sticker": "certificate",
-              "at": "license"
-            }
-          ]
-        },
-        {
-          "text": "Pehle mainland company ke liye ikyavan percent Emirati partner zaroori hota tha. Do hazaar ikkees se zyada tar activities mein yeh shart khatam ho gayi. Ab dono mein sau percent foreign ownership mumkin hai. Sirf kuch strategic activities, jaise defence, banking aur insurance, mein pabandiyan baqi hain.",
-          "shots": [
-            {
-              "page": "https://u.ae/en/information-and-services/business/Doing-business/doing-business-on-the-mainland/full-foreign-ownership-of-commercial-companies",
-              "highlight": "foreign ownership"
-            },
-            {
-              "card": {
-                "type": "number",
-                "value": "100%",
-                "label": "foreign ownership, zyada tar activities mein",
-                "note": "2021 se, mainland aur free zone dono"
-              }
-            }
-          ]
-        },
-        {
-          "text": "Asal farq yahan hai. Free zone licence aap ko zone ke andar aur UAE se bahar kaam karne deta hai. Lekin Deira ki kisi dukaan ko ya Abu Dhabi ke kisi contractor ko maal bechna mainland ka kaam hai. Free zone company aam taur par yeh seedha nahi kar sakti.",
-          "shots": [
-            {
-              "photo": "Deira souk Dubai",
-              "label": "Deira, Dubai",
-              "map": {
-                "kind": "pins",
-                "pins": [
-                  {
-                    "place": "Deira, Dubai",
-                    "label": "DEIRA"
-                  }
-                ]
-              },
-              "or": [
-                {
-                  "video": "Dubai Deira market"
-                }
-              ]
-            },
-            {
-              "page": "https://u.ae/en/information-and-services/business/doing-business/doing-business-in-free-zones/running-a-business-in-a-free-zone-",
-              "highlight": "mainland"
-            }
-          ],
-          "pops": [
-            {
-              "sticker": "cardboard boxes",
-              "at": "maal"
-            }
-          ]
-        },
-        {
-          "text": "Mainland customers tak pahunchne ke teen raste hain. Mainland distributor ke zariye, mainland branch khol kar, ya alag mainland company bana kar. Aur Dubai mein ab Executive Council ka resolution number gyarah, do hazaar pachees, DIFC ke financial institutions ke ilawa free zone companiyon ko mainland branch licence ya permit ki darkhwast dene deta hai. October do hazaar pachees se Dubai ka Free Zone Mainland Operating Permit bhi hai: chhe mahine ke liye paanch hazaar dirham, abhi technology, consultancy, design, professional services aur trading jaisi activities ke liye.",
-          "shots": [
-            {
-              "card": {
-                "type": "list",
-                "title": "Free zone se mainland tak",
-                "items": [
-                  "Mainland distributor ke zariye",
-                  "Mainland branch",
-                  "Alag mainland company",
-                  "Dubai: branch licence ya operating permit (AED 5,000, 6 mahine)"
-                ]
-              }
-            },
-            {
-              "page": "https://www.mediaoffice.ae/en/news/2025/march/17-03/hamdan-bin-mohammed-issues-resolution",
-              "highlight": "free zone",
-              "or": [
-                {
-                  "article": "Dubai resolution free zone companies operate mainland 2025"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "text": "Offices mein bhi farq hai. Free zones mein flexi desk aur shared office aam hain. Mainland company ko aksar asal office lease chahiye hoti hai, aur visas ki tadaad office ke size se judi hoti hai.",
-          "shots": [
-            {
-              "video": "Dubai office coworking",
-              "or": [
-                {
-                  "photo": "coworking office Dubai"
-                }
-              ]
-            }
-          ],
-          "pops": [
-            {
-              "sticker": "office desk",
-              "at": "flexi"
-            }
-          ]
-        },
-        {
-          "text": "Aur DIFC aur ADGM? Yeh financial free zones hain, apni common law courts ke saath. Yeh foundations, holding companies aur family structures ke liye hain, aam trading ke liye kam.",
-          "shots": [
-            {
-              "photo": "DIFC Gate building Dubai",
-              "label": "DIFC, Dubai",
-              "map": {
-                "kind": "pins",
-                "pins": [
-                  {
-                    "place": "Dubai International Financial Centre, Dubai",
-                    "label": "DIFC"
-                  },
-                  {
-                    "place": "Al Maryah Island, Abu Dhabi",
-                    "label": "ADGM"
-                  }
-                ]
-              }
-            },
-            {
-              "photo": "Al Maryah Island ADGM Abu Dhabi",
-              "label": "ADGM, Abu Dhabi"
-            }
-          ],
-          "pops": [
-            {
-              "sticker": "judge gavel",
-              "at": "courts"
-            }
-          ]
-        },
-        {
-          "text": "To faisla kaise karein? Apne pehle das customers likhein, aur dekhein woh kahan license hain. Zyada tar bahar ya free zones mein hain, to free zone theek hai. Zyada tar mainland par hain, to mainland se shuru karein, ya branch pehle din se plan karein.",
-          "shots": [
-            {
-              "card": {
-                "type": "compare",
-                "title": "Free zone ya mainland",
-                "headers": [
-                  "",
-                  "Mainland",
-                  "Free zone"
-                ],
-                "rows": [
-                  [
-                    "License kaun deta hai",
-                    "Emirate ka economic department",
-                    "Free zone authority"
-                  ],
-                  [
-                    "Foreign ownership",
-                    "100% (zyada tar activities)",
-                    "100%"
-                  ],
-                  [
-                    "UAE customers ko bechna",
-                    "Seedha, poore UAE mein",
-                    "Distributor, branch ya permit ke zariye"
-                  ],
-                  [
-                    "Office",
-                    "Aksar asal lease",
-                    "Flexi desk aam"
-                  ]
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Asal kharcha: teen saal ka hisaab",
-      "beats": [
-        {
-          "text": "Free zone ki price list ek number par compare karne ke liye banti hai. Lekin asal number yeh hai ke company teen saal mein aap ko kitne ki padti hai, har us banday ke saath jise visa chahiye.",
-          "shots": [
-            {
-              "photo": "Business Bay Dubai towers",
-              "label": "Business Bay",
-              "map": {
-                "kind": "pins",
-                "pins": [
-                  {
-                    "place": "Business Bay, Dubai",
-                    "label": "BUSINESS BAY"
-                  }
-                ]
-              },
-              "or": [
-                {
-                  "video": "Dubai Business Bay towers"
-                }
-              ]
-            }
-          ],
-          "pops": [
-            {
-              "callout": "3 saal",
-              "label": "har visa ke saath",
-              "at": "teen saal"
-            }
-          ]
-        },
-        {
-          "text": "Aap asal mein kin cheezon ke paise dete hain? Licence, har saal. Registration, aik dafa. Office, har saal. Establishment card, yani company ki immigration file, har saal. Har visa, medical test aur Emirates ID ke saath. Aur accounts aur corporate tax ka kaam, har saal.",
-          "shots": [
-            {
-              "card": {
-                "type": "compare",
-                "title": "Aap kis cheez ke paise dete hain",
-                "headers": [
-                  "Hissa",
-                  "Kya hai",
-                  "Kab"
-                ],
-                "rows": [
-                  [
-                    "Licence",
-                    "Activity ki ijazat",
-                    "Har saal"
-                  ],
-                  [
-                    "Registration",
-                    "Company aur kaagzaat",
-                    "Aik dafa"
-                  ],
-                  [
-                    "Office",
-                    "Flexi desk, shared ya private",
-                    "Har saal"
-                  ],
-                  [
-                    "Establishment card",
-                    "Company ki immigration file",
-                    "Har saal"
-                  ],
-                  [
-                    "Visa",
-                    "Medical test aur Emirates ID ke saath",
-                    "Har visa term"
-                  ],
-                  [
-                    "Compliance",
-                    "Accounts, corporate tax",
-                    "Har saal"
-                  ]
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "text": "Surprises kahan se aate hain? Package mein ek visa hai, lekin aap ko teen chahiye. Office ki type tay karti hai ke kitne visa mil sakte hain. Renewal ki price pehle saal ki package price se alag ho sakti hai, is liye woh bhi tehreeri maangein. Aur baad mein mainland branch chahiye ho, to woh alag licence hai.",
-          "shots": [
-            {
-              "photo": "Emirates ID card UAE",
-              "or": [
-                {
-                  "video": "Dubai airport arrivals"
-                }
-              ]
-            },
-            {
-              "card": {
-                "type": "list",
-                "title": "Kharche ke surprises",
-                "items": [
-                  "Package se zyada visas",
-                  "Office type se visa quota",
-                  "Renewal price alag ho sakti hai",
-                  "Baad mein mainland branch: alag licence"
-                ]
-              }
-            }
-          ],
-          "pops": [
-            {
-              "callout": "1 → 3",
-              "label": "package mein ek visa, chahiye teen",
-              "at": "teen chahiye"
-            }
-          ]
-        },
-        {
-          "text": "Corporate tax bhi hisaab mein rakhein. Mainland par teen lakh pachattar hazaar dirham tak profit par zero percent, us ke upar nau percent. Free zone company qualifying income par zero percent rakh sakti hai, jab tak shartein poori hon. Baqi income par nau percent. Aur shart toot jaye to paanch saal tak nau percent. Registration dono ke liye zaroori hai.",
-          "shots": [
-            {
-              "card": {
-                "type": "number",
-                "value": "9%",
-                "label": "AED 375,000 se upar profit par corporate tax",
-                "note": "Free zone: qualifying income par 0%, shartein poori hon to"
-              }
-            },
-            {
-              "page": "https://tax.gov.ae/en/taxes/corporate.tax.aspx",
-              "highlight": "Corporate Tax",
-              "or": [
-                {
-                  "photo": "Federal Tax Authority UAE"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "text": "Zones ko insaaf se compare karne ka tareeqa yeh hai. Apni activity, customers ki jagah, aur pehle aur teesre saal ke visas likhein. Har zone se tehreeri quote maangein jis mein har line ho. Phir doosra aur teesra saal renewal price par jorein.",
-          "shots": [
-            {
-              "card": {
-                "type": "steps",
-                "title": "Zones ko compare karne ka tareeqa",
-                "items": [
-                  "Activity, customers aur visas likhein",
-                  "Har zone se poori tehreeri quote",
-                  "Saal 2 aur 3 renewal price par",
-                  "Check karein: activity aur office aap ke plan se mel khate hain"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "text": "Hamari desk se: sab se sasta licence sab se mehngi company ban sakta hai, agar woh aap ke customers tak pahunchta hi nahi.",
-          "shots": [
-            {
-              "card": {
-                "type": "quote",
-                "text": "Sab se sasta licence, sab se mehngi company ban sakta hai."
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Bank account: kaagzaat aur kahani",
-      "beats": [
-        {
-          "text": "Licence aksar dinon mein mil jata hai. Lekin zyada tar setups bank account par atakte hain. Kyun ke bank apna risk review karta hai, sirf checklist nahi.",
-          "shots": [
-            {
-              "video": "Dubai bank building",
-              "or": [
-                {
-                  "photo": "Emirates NBD headquarters Dubai"
-                }
-              ]
-            },
-            {
-              "page": "https://www.centralbank.ae/en/",
-              "highlight": "",
-              "or": [
-                {
-                  "photo": "Central Bank of the UAE building Abu Dhabi"
-                }
-              ]
-            }
-          ],
-          "pops": [
-            {
-              "sticker": "padlock",
-              "at": "atakte"
-            }
-          ]
-        },
-        {
-          "text": "Bank aam taur par yeh maangte hain. Trade licence, certificate of incorporation, memorandum aur articles, share register, aur office ka agreement. Har owner aur signatory ka passport, address ka saboot aur chhota sa profile. UAE mein rehne wale signatory ka visa aur Emirates ID. Aur kam az kam ek signatory ke paas UAE residence visa ho.",
-          "shots": [
-            {
-              "card": {
-                "type": "list",
-                "title": "Company ke kaagzaat",
-                "items": [
-                  "Trade licence",
-                  "Certificate of incorporation",
-                  "Memorandum aur articles, share register",
-                  "Office lease ya flexi desk agreement"
-                ]
-              }
-            },
-            {
-              "card": {
-                "type": "list",
-                "title": "Har owner aur signatory",
-                "items": [
-                  "Passport",
-                  "Address ka saboot",
-                  "CV ya chhota profile",
-                  "Resident signatory: visa aur Emirates ID"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "text": "Aur business ki kahani. Aap kya bechte hain, kis ko, aur kahan. Har mahine kitna paisa aayega aur jayega, kin mulkon se. Aur shuru ka capital kahan se aaya. Pakistan se bheje gaye paise ka banking record yahan kaam aata hai.",
-          "shots": [
-            {
-              "video": "Dubai office meeting",
-              "or": [
-                {
-                  "photo": "business meeting office Dubai"
-                }
-              ]
-            },
-            {
-              "video": "Karachi port",
-              "or": [
-                {
-                  "photo": "Port of Karachi"
-                }
-              ]
-            }
-          ],
-          "pops": [
-            {
-              "sticker": "notebook",
-              "at": "kahani"
-            },
-            {
-              "sticker": "globe",
-              "at": "mulkon"
-            }
-          ]
-        },
-        {
-          "text": "Application kyun atakti hai? Activity wazeh nahi, jaise sirf general trading. Paise ka rasta saaf nahi. Companiyon ki tehein hain aur koi chart nahi. Ya owners aur customers aise mulkon se hain jinhein bank zyada risk samajhta hai. Har bank apna faisla khud karta hai, to ek bank ka inkaar sab ka inkaar nahi. Aur September do hazaar chhabees se Central Bank ke naye SME qawaid ke mutabiq, kam risk wali company ke kaagzaat poore hon to account teen business days mein khulna chahiye, aur inkaar ki wajah batani hoti hai.",
-          "shots": [
-            {
-              "card": {
-                "type": "list",
-                "title": "Application kyun atakti hai",
-                "items": [
-                  "Activity wazeh nahi",
-                  "Paise ka rasta saaf nahi",
-                  "Structure ka koi chart nahi",
-                  "Mulkon ka risk: zyada sawal"
-                ]
-              }
-            },
-            {
-              "article": "UAE bank account opening companies documents",
-              "or": [
-                {
-                  "video": "Dubai financial district"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "text": "Tayyari ek dafa, theek se karein. Owners tak ek page ka ownership chart. Numbers ke saath ek page ka profile. Har document ki certified copy pehli meeting se pehle. Aur woh banks chunein jo aap ki activity aur mulkon ke saath kaam karte hain.",
-          "shots": [
-            {
-              "card": {
-                "type": "steps",
-                "title": "Bank ki tayyari",
-                "items": [
-                  "Ek page ka ownership chart",
-                  "Numbers ke saath ek page ka profile",
-                  "Har document ki certified copy",
-                  "Sahi banks chunein, har jagah apply na karein"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Khulasa",
-      "beats": [
-        {
-          "text": "To yaad rakhein. Pehle Pakistan mein State Bank ka rasta aur saaf banking record. Phir customers dekh kar free zone ya mainland. Phir teen saal ka poora kharcha, har visa ke saath. Aur aakhir mein bank ke liye wazeh kahani aur kaagzaat.",
-          "shots": [
-            {
-              "card": {
-                "type": "steps",
-                "title": "Save karein: chaar qadam",
-                "items": [
-                  "State Bank ka rasta aur banking record",
-                  "Customers dekh kar free zone ya mainland",
-                  "Teen saal ka kharcha, har visa ke saath",
-                  "Bank ke liye kahani aur kaagzaat"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "text": "Yeh video taleemi maloomat ke liye hai, legal ya financial advice nahi. Har case alag hota hai. Agar aap apne case par baat karna chahte hain, Shortlist ke saath free consultation ke liye WhatsApp karein. Number neeche description mein hai. Poori guide shortlist dot ae par hai.",
-          "shots": [
-            {
-              "photo": "Pakistan Monument Islamabad",
-              "label": "Islamabad",
-              "or": [
-                {
-                  "video": "Islamabad city aerial"
-                }
-              ]
-            },
-            {
-              "photo": "Dubai skyline Burj Khalifa evening",
-              "or": [
-                {
-                  "video": "Dubai skyline night"
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    }
+ "id": "pilot-uae-company-pakistan",
+ "title": "Pakistan se UAE company: free zone ya mainland, kharcha, visa aur bank account",
+ "youtube_title": "Pakistan se UAE Company kaise banayein? Free Zone ya Mainland, Kharcha, Visa, Bank Account (2027 Guide)",
+ "summary": "Pakistan se UAE mein company banana chahte hain? Is video mein State Bank ka rasta, free zone ya mainland ka faisla, teen saal ka asal kharcha aur bank account ki tayyari - seedhi tarah, official sources ke saath.",
+ "thumbnail": {
+  "words": [
+   "UAE COMPANY",
+   "*PAKISTAN* SE"
   ],
-  "sources": [
-    "State Bank of Pakistan: FE Circular No. 01 of 2024 (11 July 2024) - https://www.sbp.org.pk/epd/2024/FEC1.htm",
-    "State Bank of Pakistan: EPD Circular Letter No. 06 of 2026 (6 April 2026) - https://www.sbp.org.pk/epd/2026/FECL6.htm",
-    "u.ae: Full foreign ownership of commercial companies - https://u.ae/en/information-and-services/business/Doing-business/doing-business-on-the-mainland/full-foreign-ownership-of-commercial-companies",
-    "u.ae: Running a business in a free zone - https://u.ae/en/information-and-services/business/doing-business/doing-business-in-free-zones/running-a-business-in-a-free-zone-",
-    "Dubai Media Office: resolution on free zone establishments operating outside their zones (17 March 2025) - https://www.mediaoffice.ae/en/news/2025/march/17-03/hamdan-bin-mohammed-issues-resolution",
-    "Federal Tax Authority: Corporate tax - https://tax.gov.ae/en/taxes/corporate.tax.aspx",
-    "Dubai Media Office: 9,138 new Pakistani companies joined Dubai Chamber in 2025 (17 February 2026) - https://www.mediaoffice.ae/en/news/2026/february/17-02/dubai-chamber-of-commerce-2025",
-    "Central Bank of the UAE - https://www.centralbank.ae/en/",
-    "State Bank of Pakistan: FE Circular No. 01 of 2025 (28 Aug 2025), PESIA reporting - https://www.sbp.org.pk/epd/2025/FEC1.htm",
-    "Dubai Media Office: Free Zone Mainland Operating Permit (8 Oct 2025) - https://mediaoffice.ae/en/news/2025/october/08-10/dubai-launches-free-zone-mainland-operating-permit",
-    "Ministry of Finance: Corporate tax and Qualifying Free Zone Persons - https://mof.gov.ae/en/public-finance/tax/corporate-tax/",
-    "u.ae: Corporate tax rates - https://u.ae/en/information-and-services/finance-and-investment/taxation/corporate-tax",
-    "Central Bank of the UAE: SME Customer Protection Regulation C 2/2026 (in force Sep 2026)"
-  ],
-  "guides": [
-    "https://shortlist.ae/guides/pakistani-it-company-uae-subsidiary-sbp/",
-    "https://shortlist.ae/guides/mainland-or-free-zone/",
-    "https://shortlist.ae/guides/uae-free-zone-company-cost/",
-    "https://shortlist.ae/guides/uae-business-bank-account-documents/"
+  "photo": "Dubai Sheikh Zayed Road skyline",
+  "flags": [
+   "ae",
+   "pk"
   ]
+ },
+ "music": {
+  "genre": "cinematic ambient",
+  "mood": "curious",
+  "styles": [
+   "warm piano",
+   "soft strings",
+   "light pulse"
+  ]
+ },
+ "disclaimer": "Yeh video taleemi maloomat ke liye hai, legal ya financial advice nahi. Har case alag hota hai.",
+ "chapters": [
+  {
+   "title": "Shuru karne se pehle",
+   "beats": [
+    {
+     "text": "UAE company, Pakistanis ke liye: poori guide.",
+     "shots": [
+      {
+       "video": "Karachi skyline aerial",
+       "or": [
+        {
+         "photo": "Karachi skyline Shahrah-e-Faisal"
+        }
+       ],
+       "label": "Karachi",
+       "flags": [
+        "ae",
+        "pk"
+       ]
+      },
+      {
+       "video": "Dubai skyline aerial",
+       "or": [
+        {
+         "photo": "Dubai skyline Sheikh Zayed Road"
+        }
+       ],
+       "title": "UAE company: Pakistan se poori guide",
+       "at": "Pakistanis"
+      }
+     ]
+    },
+    {
+     "text": "Har saal hazaaron Pakistani Dubai mein company banate hain. Sirf do hazaar pachees mein nau hazaar se zyada nayi Pakistani companiyan Dubai Chamber ki member baneen.",
+     "shots": [
+      {
+       "photo": "Dubai Creek dhow Deira skyline",
+       "label": "Dubai",
+       "or": [
+        {
+         "video": "Dubai creek boats"
+        }
+       ]
+      },
+      {
+       "image": "A South Asian businessman seen from behind, carrying a laptop bag, walking towards tall glass office towers in Dubai in warm morning light",
+       "at": "company"
+      },
+      {
+       "photo": "Dubai Chamber of Commerce building Deira creek",
+       "label": "Dubai Chamber, Deira",
+       "at": "Sirf",
+       "or": [
+        {
+         "video": "Dubai Deira creek aerial"
+        }
+       ]
+      },
+      {
+       "card": {
+        "type": "number",
+        "value": "9,000+",
+        "label": "nayi Pakistani companiyan, Dubai Chamber, 2025",
+        "note": "Dubai Media Office, Feb 2026"
+       },
+       "at": "nau"
+      }
+     ]
+    },
+    {
+     "text": "Lekin zyada tar log sab se pehle price list dekhte hain. Aur yahin galti hoti hai. Is video mein hum chaar cheezein seedhi tarah samjhenge.",
+     "shots": [
+      {
+       "image": "Close view of a man's hands holding a glossy printed brochure open to a pricing table page at a sales desk, a calculator beside it, the print too small and soft to read"
+      },
+      {
+       "words": [
+        "Aur yahin",
+        "*galti* hoti hai."
+       ],
+       "bg": "red",
+       "at": "Aur"
+      },
+      {
+       "video": "Lahore city traffic",
+       "or": [
+        {
+         "photo": "Lahore skyline Gulberg"
+        }
+       ],
+       "label": "Lahore",
+       "at": "Is"
+      }
+     ],
+     "pops": [
+      {
+       "sticker": "price tag",
+       "at": "price"
+      },
+      {
+       "callout": "4 cheezein",
+       "label": "seedhi tarah",
+       "at": "chaar"
+      }
+     ]
+    },
+    {
+     "text": "Pehli, Pakistan se paisa qanooni tareeqe se kaise jata hai. Doosri, free zone ya mainland. Teesri, asal kharcha kis cheez ka hota hai. Aur chauthi, bank account kyun atakta hai, aur usay kaise khulwayein.",
+     "shots": [
+      {
+       "card": {
+        "type": "steps",
+        "title": "Is video mein",
+        "items": [
+         "Pakistan se paisa: State Bank ka rasta",
+         "Free zone ya mainland",
+         "Asal kharcha: teen saal ka hisaab",
+         "Bank account: kaagzaat aur kahani"
+        ],
+        "on": [
+         "Pehli",
+         "Doosri",
+         "Teesri",
+         "chauthi"
+        ],
+        "side": [
+         {
+          "photo": "Karachi financial district skyline"
+         },
+         {
+          "photo": "Dubai Sheikh Zayed Road towers"
+         },
+         {
+          "image": "A calculator, a pen and a stack of paid invoices on a wooden office desk, seen from above, soft daylight"
+         },
+         {
+          "image": "A bank relationship manager's hands sliding an account opening folder across a clean desk to a customer, faces out of frame"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pehla qadam Pakistan mein: State Bank",
+   "beats": [
+    {
+     "text": "Dubai company ka pehla qadam Dubai mein nahi, Pakistan mein hota hai.",
+     "shots": [
+      {
+       "photo": "State Bank of Pakistan building Karachi",
+       "label": "State Bank of Pakistan, Karachi",
+       "or": [
+        {
+         "video": "Karachi city aerial"
+        }
+       ],
+       "map": {
+        "kind": "pins",
+        "pins": [
+         {
+          "place": "State Bank of Pakistan, I. I. Chundrigar Road, Karachi",
+          "label": "STATE BANK"
+         }
+        ]
+       },
+       "flags": [
+        "pk"
+       ]
+      }
+     ],
+     "pops": [
+      {
+       "callout": "Qadam 1",
+       "label": "Pakistan mein",
+       "at": "pehla"
+      }
+     ]
+    },
+    {
+     "text": "State Bank of Pakistan ke Foreign Exchange Manual ke mutabiq, UAE company mein paisa lagana equity investment abroad kehlata hai. Yani bahar ki company mein hissa. Is ke apne qawaid hain. Zyada tar cases mein aap ka Pakistani bank hi yeh transaction approve karta hai, aur State Bank ko report karta hai.",
+     "shots": [
+      {
+       "page": "https://www.sbp.org.pk/epd/2024/FEC1.htm",
+       "highlight": "Investment Abroad by Residents",
+       "or": [
+        {
+         "article": "State Bank of Pakistan equity investment abroad IT companies"
+        }
+       ]
+      },
+      {
+       "words": [
+        "Equity investment",
+        "*abroad*"
+       ],
+       "kicker": "State Bank ki zabaan mein",
+       "bg": "ink",
+       "at": "equity"
+      },
+      {
+       "image": "Two businessmen's hands shaking over a desk with a small architectural model of an office tower and a closed document folder, faces out of frame",
+       "at": "Yani"
+      },
+      {
+       "photo": "I. I. Chundrigar Road Karachi",
+       "label": "I. I. Chundrigar Road, Karachi",
+       "at": "Zyada",
+       "or": [
+        {
+         "video": "Karachi city traffic"
+        }
+       ]
+      },
+      {
+       "image": "A bank officer's hand pressing a rubber stamp onto a form on a bank counter, the form's print soft and unreadable, shallow focus",
+       "at": "approve"
+      },
+      {
+       "photo": "State Bank of Pakistan Museum Karachi",
+       "label": "State Bank of Pakistan",
+       "at": "aur State",
+       "or": [
+        {
+         "photo": "State Bank of Pakistan Karachi head office"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "text": "Kuch shartein har investor par lagu hoti hain. Paisa qanooni tareeqe se kamaya hua aur tax paid hona chahiye. Investor maali tor par mazboot ho. Loan ka record saaf ho. Aur naam FBR ki active taxpayer list mein ho.",
+     "shots": [
+      {
+       "card": {
+        "type": "list",
+        "title": "Har investor ke liye shartein",
+        "items": [
+         "Paisa qanooni aur tax paid",
+         "Investor maali tor par mazboot",
+         "Loan ka record saaf",
+         "FBR active taxpayer list mein naam"
+        ],
+        "on": [
+         "Paisa",
+         "Investor",
+         "Loan",
+         "naam"
+        ],
+        "side": [
+         {
+          "image": "Neat bundles of banknotes, slightly out of focus, beside a closed tax return folder and a pen on a desk"
+         },
+         {
+          "image": "A businessman's hands reviewing printed bar charts with a calculator at a desk, the charts have no labels"
+         },
+         {
+          "image": "A hand placing a paper file with a green tick sticker on its cover into a tidy filing cabinet drawer"
+         },
+         {
+          "photo": "Federal Board of Revenue House Islamabad",
+          "or": [
+           {
+            "image": "A man typing on a laptop at a government facilitation counter, seen from behind"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "July do hazaar chaubees mein rasta aasaan hua. Export karne wali IT companiyon ke liye nayi category aayi. Aur exporters ab apne ESFCA, yani exporters ke special foreign currency account se, pehle bank designate kiye baghair bahar ki company ko fund kar sakte hain.",
+     "shots": [
+      {
+       "article": "SBP IT companies investment abroad ESFCA",
+       "or": [
+        {
+         "video": "Lahore office people working"
+        }
+       ]
+      },
+      {
+       "photo": "Arfa Software Technology Park Lahore",
+       "label": "Arfa Software Technology Park, Lahore",
+       "at": "Export",
+       "or": [
+        {
+         "photo": "Software Technology Park Islamabad"
+        }
+       ]
+      },
+      {
+       "words": [
+        "*ESFCA*"
+       ],
+       "kicker": "Exporters' Special Foreign Currency Account",
+       "bg": "paper",
+       "at": "ESFCA"
+      },
+      {
+       "image": "Software developers working at long desks with large monitors in a modern open-plan office in Lahore, seen from behind, screens showing only soft abstract colour",
+       "at": "pehle"
+      },
+      {
+       "video": "Islamabad city aerial",
+       "label": "Islamabad",
+       "at": "bahar",
+       "or": [
+        {
+         "photo": "Islamabad Blue Area skyline"
+        }
+       ]
+      }
+     ],
+     "pops": [
+      {
+       "sticker": "laptop",
+       "at": "IT"
+      }
+     ]
+    },
+    {
+     "text": "Aur April do hazaar chhabees se, kaagzaat poore hon to banks ko ESFCA se bahar jane wali remittance ek working day mein process karni hoti hai.",
+     "shots": [
+      {
+       "image": "A bank teller's hands passing a remittance form and a receipt across a bank counter to a customer, faces out of frame, the papers' print unreadable"
+      },
+      {
+       "card": {
+        "type": "number",
+        "value": "1 din",
+        "label": "ESFCA se outward remittance, kaagzaat poore hon to",
+        "note": "State Bank of Pakistan, April 2026"
+       },
+       "at": "ek"
+      }
+     ]
+    },
+    {
+     "text": "Hamari desk se mashwara: UAE licence apply karne se pehle apne Pakistani bank se remittance ke kaagzaat confirm kar lein. Yahi record baad mein UAE ka bank bhi maangta hai. Aur paisa sirf banking channel se bhejein, kabhi kisi aur raste se nahi.",
+     "shots": [
+      {
+       "photo": "Habib Bank Plaza Karachi",
+       "label": "Karachi",
+       "or": [
+        {
+         "video": "Karachi city aerial"
+        }
+       ]
+      },
+      {
+       "card": {
+        "type": "quote",
+        "text": "Remittance ke kaagzaat pehle. Licence baad mein.",
+        "side": [
+         {
+          "image": "A neat folder of bank documents with paper clips beside a closed passport on an office desk, soft window light"
+         }
+        ]
+       },
+       "at": "remittance"
+      },
+      {
+       "photo": "Emirates NBD headquarters Dubai",
+       "label": "Dubai",
+       "at": "Yahi",
+       "or": [
+        {
+         "video": "Dubai bank building"
+        }
+       ]
+      },
+      {
+       "words": [
+        "Sirf",
+        "*banking channel*"
+       ],
+       "bg": "red",
+       "at": "sirf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Free zone ya mainland?",
+   "beats": [
+    {
+     "text": "Ab sab se bada sawal. Free zone ya mainland? Jawab price mein nahi, aap ke customers mein hai.",
+     "shots": [
+      {
+       "video": "Dubai Marina skyline",
+       "or": [
+        {
+         "photo": "Dubai Marina skyline"
+        }
+       ]
+      },
+      {
+       "split": [
+        {
+         "photo": "Jebel Ali Free Zone Dubai",
+         "label": "Free zone",
+         "or": [
+          {
+           "photo": "Jebel Ali Port Dubai"
+          }
+         ]
+        },
+        {
+         "photo": "Deira Dubai old souk street",
+         "label": "Mainland",
+         "at": "mainland",
+         "or": [
+          {
+           "photo": "Deira souk Dubai"
+          }
+         ]
+        }
+       ],
+       "at": "Free"
+      },
+      {
+       "words": [
+        "Jawab *price* mein nahi.",
+        "*Customers* mein hai."
+       ],
+       "bg": "ink",
+       "at": "Jawab"
+      }
+     ]
+    },
+    {
+     "text": "Mainland company emirate ka economic department license karta hai. Dubai mein yeh Department of Economy and Tourism hai. Free zone company ko us free zone ki authority license karti hai.",
+     "shots": [
+      {
+       "video": "Dubai Business Bay",
+       "label": "Mainland",
+       "or": [
+        {
+         "photo": "Business Bay Dubai canal"
+        }
+       ]
+      },
+      {
+       "photo": "Department of Economy and Tourism Dubai",
+       "label": "Department of Economy and Tourism, Dubai",
+       "at": "Dubai",
+       "or": [
+        {
+         "video": "Dubai Business Bay towers"
+        }
+       ],
+       "map": {
+        "kind": "pins",
+        "pins": [
+         {
+          "place": "Department of Economy and Tourism, Dubai",
+          "label": "DET"
+         }
+        ]
+       }
+      },
+      {
+       "photo": "Jebel Ali Free Zone gate Dubai",
+       "label": "Jebel Ali Free Zone",
+       "at": "Free",
+       "or": [
+        {
+         "video": "Dubai Jebel Ali port"
+        }
+       ],
+       "map": {
+        "kind": "pins",
+        "pins": [
+         {
+          "place": "Jebel Ali Free Zone, Dubai",
+          "label": "JAFZA"
+         }
+        ]
+       }
+      }
+     ],
+     "pops": [
+      {
+       "sticker": "certificate",
+       "at": "license"
+      }
+     ]
+    },
+    {
+     "text": "Pehle mainland company ke liye ikyavan percent Emirati partner zaroori hota tha. Do hazaar ikkees se zyada tar activities mein yeh shart khatam ho gayi. Ab dono mein sau percent foreign ownership mumkin hai. Sirf kuch strategic activities, jaise defence, banking aur insurance, mein pabandiyan baqi hain.",
+     "shots": [
+      {
+       "words": [
+        "*51%*",
+        "Emirati partner"
+       ],
+       "kicker": "Pehle",
+       "bg": "ink"
+      },
+      {
+       "page": "https://u.ae/en/information-and-services/business/Doing-business/doing-business-on-the-mainland/full-foreign-ownership-of-commercial-companies",
+       "highlight": "foreign ownership",
+       "at": "Do"
+      },
+      {
+       "card": {
+        "type": "number",
+        "value": "100%",
+        "label": "foreign ownership, zyada tar activities mein",
+        "note": "2021 se, mainland aur free zone dono"
+       },
+       "at": "Ab"
+      },
+      {
+       "photo": "Central Bank of the UAE building Abu Dhabi",
+       "label": "Strategic activities: pabandiyan baqi",
+       "at": "Sirf",
+       "or": [
+        {
+         "video": "Abu Dhabi skyline aerial"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "text": "Asal farq yahan hai. Free zone licence aap ko zone ke andar aur UAE se bahar kaam karne deta hai. Lekin Deira ki kisi dukaan ko ya Abu Dhabi ke kisi contractor ko maal bechna mainland ka kaam hai. Free zone company aam taur par yeh seedha nahi kar sakti.",
+     "shots": [
+      {
+       "words": [
+        "Asal *farq*",
+        "yahan hai."
+       ],
+       "bg": "red"
+      },
+      {
+       "video": "Dubai Jebel Ali port",
+       "label": "Free zone: zone ke andar, UAE se bahar",
+       "at": "Free",
+       "or": [
+        {
+         "photo": "Jebel Ali Port container terminal"
+        }
+       ]
+      },
+      {
+       "photo": "Deira souk Dubai",
+       "label": "Deira, Dubai",
+       "at": "Lekin",
+       "or": [
+        {
+         "video": "Dubai Deira market"
+        }
+       ],
+       "map": {
+        "kind": "pins",
+        "pins": [
+         {
+          "place": "Deira, Dubai",
+          "label": "DEIRA"
+         }
+        ]
+       }
+      },
+      {
+       "photo": "Abu Dhabi Corniche skyline",
+       "label": "Abu Dhabi",
+       "at": "Abu",
+       "or": [
+        {
+         "video": "Abu Dhabi skyline"
+        }
+       ]
+      },
+      {
+       "page": "https://u.ae/en/information-and-services/business/doing-business/doing-business-in-free-zones/running-a-business-in-a-free-zone-",
+       "highlight": "mainland",
+       "at": "Free zone company"
+      }
+     ],
+     "pops": [
+      {
+       "sticker": "cardboard boxes",
+       "at": "maal"
+      }
+     ]
+    },
+    {
+     "text": "Mainland customers tak pahunchne ke teen raste hain. Mainland distributor ke zariye, mainland branch khol kar, ya alag mainland company bana kar. Aur Dubai mein ab Executive Council ka resolution number gyarah, do hazaar pachees, DIFC ke financial institutions ke ilawa free zone companiyon ko mainland branch licence ya permit ki darkhwast dene deta hai. October do hazaar pachees se Dubai ka Free Zone Mainland Operating Permit bhi hai: chhe mahine ke liye paanch hazaar dirham, abhi technology, consultancy, design, professional services aur trading jaisi activities ke liye.",
+     "shots": [
+      {
+       "card": {
+        "type": "list",
+        "title": "Mainland customers tak: teen raste",
+        "items": [
+         "Mainland distributor ke zariye",
+         "Mainland branch khol kar",
+         "Alag mainland company bana kar"
+        ],
+        "on": [
+         "distributor",
+         "branch",
+         "alag"
+        ],
+        "side": [
+         {
+          "image": "A warehouse worker handing a sealed cardboard box to a delivery van driver at a loading bay in Dubai, seen from the side, faces turned away"
+         },
+         {
+          "photo": "Business Bay Dubai towers"
+         },
+         {
+          "image": "A new small office reception with a blank signboard on the wall and two chairs, daylight, nobody in the room"
+         }
+        ]
+       }
+      },
+      {
+       "words": [
+        "Resolution *11*",
+        "of 2025"
+       ],
+       "kicker": "Dubai Executive Council",
+       "bg": "ink",
+       "at": "Aur"
+      },
+      {
+       "page": "https://www.mediaoffice.ae/en/news/2025/march/17-03/hamdan-bin-mohammed-issues-resolution",
+       "highlight": "free zone",
+       "at": "DIFC",
+       "or": [
+        {
+         "article": "Dubai resolution free zone companies operate mainland 2025"
+        }
+       ]
+      },
+      {
+       "photo": "Emirates Towers Dubai",
+       "label": "Dubai",
+       "at": "mainland branch",
+       "or": [
+        {
+         "video": "Dubai skyline day"
+        }
+       ]
+      },
+      {
+       "article": "Dubai Free Zone Mainland Operating Permit",
+       "at": "October",
+       "or": [
+        {
+         "page": "https://mediaoffice.ae/en/news/2025/october/08-10/dubai-launches-free-zone-mainland-operating-permit",
+         "highlight": "Operating Permit"
+        },
+        {
+         "video": "Dubai downtown aerial"
+        }
+       ]
+      },
+      {
+       "card": {
+        "type": "number",
+        "value": "AED 5,000",
+        "label": "Free Zone Mainland Operating Permit: 6 mahine",
+        "note": "Dubai, October 2025 se",
+        "items": [
+         "Technology, consultancy, design",
+         "Professional services",
+         "Trading"
+        ],
+        "on": [
+         "technology",
+         "professional",
+         "trading"
+        ]
+       },
+       "at": "chhe"
+      }
+     ]
+    },
+    {
+     "text": "Offices mein bhi farq hai. Free zones mein flexi desk aur shared office aam hain. Mainland company ko aksar asal office lease chahiye hoti hai, aur visas ki tadaad office ke size se judi hoti hai.",
+     "shots": [
+      {
+       "split": [
+        {
+         "image": "A busy coworking space with people at shared hot desks and laptops, seen from behind, large windows",
+         "label": "Free zone: flexi desk"
+        },
+        {
+         "image": "An empty private office floor with glass partitions and desks, a city skyline through the windows, nobody in the room",
+         "label": "Mainland: office lease",
+         "at": "Mainland"
+        }
+       ]
+      },
+      {
+       "image": "A small stack of closed plain passports on top of an office floor plan drawing on a desk, a pen beside them",
+       "at": "visas"
+      }
+     ],
+     "pops": [
+      {
+       "callout": "Visa quota",
+       "label": "office ke size se",
+       "at": "visas"
+      }
+     ]
+    },
+    {
+     "text": "Aur DIFC aur ADGM? Yeh financial free zones hain, apni common law courts ke saath. Yeh foundations, holding companies aur family structures ke liye hain, aam trading ke liye kam.",
+     "shots": [
+      {
+       "photo": "DIFC Gate building Dubai",
+       "label": "DIFC, Dubai",
+       "map": {
+        "kind": "pins",
+        "pins": [
+         {
+          "place": "Dubai International Financial Centre, Dubai",
+          "label": "DIFC"
+         },
+         {
+          "place": "Al Maryah Island, Abu Dhabi",
+          "label": "ADGM"
+         }
+        ]
+       }
+      },
+      {
+       "photo": "DIFC Courts Dubai",
+       "label": "Common law courts",
+       "at": "common",
+       "or": [
+        {
+         "image": "A wooden judge's gavel resting on a desk in a bright modern courtroom, empty benches behind, shallow focus"
+        }
+       ]
+      },
+      {
+       "photo": "Al Maryah Island ADGM Abu Dhabi",
+       "label": "ADGM, Abu Dhabi",
+       "at": "Yeh"
+      },
+      {
+       "image": "Three generations of a South Asian family seen from behind, standing together at a tall office window looking out over a city skyline",
+       "at": "family"
+      }
+     ],
+     "pops": [
+      {
+       "sticker": "judge gavel",
+       "at": "courts"
+      }
+     ]
+    },
+    {
+     "text": "To faisla kaise karein? Apne pehle das customers likhein, aur dekhein woh kahan license hain. Zyada tar bahar ya free zones mein hain, to free zone theek hai. Zyada tar mainland par hain, to mainland se shuru karein, ya branch pehle din se plan karein.",
+     "shots": [
+      {
+       "image": "A hand writing a numbered list with a pen in an open notebook on a desk beside a cup of tea, the handwriting loose and unreadable"
+      },
+      {
+       "card": {
+        "type": "list",
+        "title": "Faisla: aap ke customers kahan hain?",
+        "items": [
+         "Zyada tar bahar ya free zones mein: free zone",
+         "Zyada tar mainland par: mainland",
+         "Ya branch pehle din se plan karein"
+        ],
+        "on": [
+         "bahar",
+         "mainland",
+         "branch"
+        ],
+        "side": [
+         {
+          "photo": "Dubai Airport Free Zone",
+          "or": [
+           {
+            "photo": "Jebel Ali Port Dubai aerial"
+           }
+          ]
+         },
+         {
+          "photo": "Dubai Deira Baniyas street shops",
+          "or": [
+           {
+            "photo": "Bur Dubai street shops"
+           }
+          ]
+         },
+         {
+          "image": "An architect's hands pointing with a pen at a simple branch-office floor plan on a table, faces out of frame"
+         }
+        ]
+       },
+       "at": "Zyada"
+      }
+     ],
+     "pops": [
+      {
+       "callout": "10 customers",
+       "label": "kahan license hain?",
+       "at": "das"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Asal kharcha: teen saal ka hisaab",
+   "beats": [
+    {
+     "text": "Free zone ki price list ek number par compare karne ke liye banti hai. Lekin asal number yeh hai ke company teen saal mein aap ko kitne ki padti hai, har us banday ke saath jise visa chahiye.",
+     "shots": [
+      {
+       "image": "A glossy sales brochure standing on a counter with one large round price sticker on its cover, the sticker blank, an office reception softly blurred behind"
+      },
+      {
+       "photo": "Business Bay Dubai towers canal",
+       "label": "Business Bay, Dubai",
+       "at": "Lekin",
+       "or": [
+        {
+         "video": "Dubai Business Bay towers"
+        }
+       ]
+      },
+      {
+       "image": "A small team of four office workers at their desks in a compact Dubai office, seen from behind, monitors showing only soft colour",
+       "at": "har"
+      }
+     ],
+     "pops": [
+      {
+       "callout": "3 saal",
+       "label": "har visa ke saath",
+       "at": "teen saal"
+      }
+     ]
+    },
+    {
+     "text": "Aap asal mein kin cheezon ke paise dete hain? Licence, har saal. Registration, aik dafa. Office, har saal. Establishment card, yani company ki immigration file, har saal. Har visa, medical test aur Emirates ID ke saath. Aur accounts aur corporate tax ka kaam, har saal.",
+     "shots": [
+      {
+       "card": {
+        "type": "compare",
+        "title": "Aap kis cheez ke paise dete hain",
+        "headers": [
+         "Hissa",
+         "Kya hai",
+         "Kab"
+        ],
+        "rows": [
+         [
+          "Licence",
+          "Activity ki ijazat",
+          "Har saal"
+         ],
+         [
+          "Registration",
+          "Company aur kaagzaat",
+          "Aik dafa"
+         ],
+         [
+          "Office",
+          "Flexi desk, shared ya private",
+          "Har saal"
+         ],
+         [
+          "Establishment card",
+          "Company ki immigration file",
+          "Har saal"
+         ],
+         [
+          "Visa",
+          "Medical test aur Emirates ID ke saath",
+          "Har visa term"
+         ],
+         [
+          "Compliance",
+          "Accounts, corporate tax",
+          "Har saal"
+         ]
+        ],
+        "on": [
+         "Licence",
+         "Registration",
+         "Office",
+         "Establishment",
+         "visa",
+         "accounts"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Surprises kahan se aate hain? Package mein ek visa hai, lekin aap ko teen chahiye. Office ki type tay karti hai ke kitne visa mil sakte hain. Renewal ki price pehle saal ki package price se alag ho sakti hai, is liye woh bhi tehreeri maangein. Aur baad mein mainland branch chahiye ho, to woh alag licence hai.",
+     "shots": [
+      {
+       "words": [
+        "Surprises",
+        "*kahan se?*"
+       ],
+       "bg": "red"
+      },
+      {
+       "card": {
+        "type": "list",
+        "title": "Kharche ke surprises",
+        "items": [
+         "Package mein 1 visa, chahiye 3",
+         "Office type se visa quota",
+         "Renewal price alag ho sakti hai",
+         "Baad mein mainland branch: alag licence"
+        ],
+        "on": [
+         "Package",
+         "Office",
+         "Renewal",
+         "baad"
+        ],
+        "side": [
+         {
+          "image": "Three closed plain passports fanned out beside a visa application folder on a desk"
+         },
+         {
+          "image": "A small shared office desk with two chairs and one laptop in a business centre, nobody in the room"
+         },
+         {
+          "image": "A hand turning the page of a desk calendar next to an invoice in an envelope, the print unreadable"
+         },
+         {
+          "photo": "Dubai Deira Al Rigga street",
+          "or": [
+           {
+            "photo": "Dubai Al Karama shops street"
+           }
+          ]
+         }
+        ]
+       },
+       "at": "Package"
+      }
+     ]
+    },
+    {
+     "text": "Corporate tax bhi hisaab mein rakhein. Mainland par teen lakh pachattar hazaar dirham tak profit par zero percent, us ke upar nau percent. Free zone company qualifying income par zero percent rakh sakti hai, jab tak shartein poori hon. Baqi income par nau percent. Aur shart toot jaye to paanch saal tak nau percent. Registration dono ke liye zaroori hai.",
+     "shots": [
+      {
+       "page": "https://tax.gov.ae/en/taxes/corporate.tax.aspx",
+       "highlight": "Corporate Tax",
+       "or": [
+        {
+         "photo": "Federal Tax Authority UAE"
+        }
+       ]
+      },
+      {
+       "card": {
+        "type": "number",
+        "value": "9%",
+        "label": "Corporate tax",
+        "items": [
+         "Mainland: AED 375,000 tak 0%, upar 9%",
+         "Free zone: qualifying income par 0%",
+         "Baqi income par 9%",
+         "Shart tooti: 5 saal tak 9%"
+        ],
+        "on": [
+         "Mainland",
+         "Free",
+         "Baqi",
+         "shart toot"
+        ],
+        "side": [
+         {
+          "image": "An accountant's hands with a calculator and an open ledger on a desk, a laptop beside, figures too small to read"
+         },
+         {
+          "photo": "Jumeirah Lakes Towers Dubai skyline",
+          "or": [
+           {
+            "photo": "Dubai Internet City"
+           }
+          ]
+         }
+        ]
+       },
+       "at": "Mainland"
+      },
+      {
+       "words": [
+        "Registration:",
+        "*dono* ke liye"
+       ],
+       "bg": "ink",
+       "at": "Registration"
+      }
+     ]
+    },
+    {
+     "text": "Zones ko insaaf se compare karne ka tareeqa yeh hai. Apni activity, customers ki jagah, aur pehle aur teesre saal ke visas likhein. Har zone se tehreeri quote maangein jis mein har line ho. Phir doosra aur teesra saal renewal price par jorein.",
+     "shots": [
+      {
+       "card": {
+        "type": "steps",
+        "title": "Zones ko compare karne ka tareeqa",
+        "items": [
+         "Activity, customers aur visas likhein",
+         "Har zone se poori tehreeri quote",
+         "Saal 2 aur 3 renewal price par jorein"
+        ],
+        "on": [
+         "Apni",
+         "Har zone",
+         "Phir"
+        ],
+        "side": [
+         {
+          "image": "A person's hands filling in a simple three-column planning sheet with a pen at a desk, the writing unreadable, a laptop half open"
+         },
+         {
+          "image": "A printed quotation of several pages being handed across a desk from one hand to another, the print soft and unreadable"
+         },
+         {
+          "image": "A hand pressing keys on a desktop calculator next to three stacked sheets of paper, warm desk lamp light"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Hamari desk se: sab se sasta licence sab se mehngi company ban sakta hai, agar woh aap ke customers tak pahunchta hi nahi.",
+     "shots": [
+      {
+       "words": [
+        "Sab se *sasta* licence,",
+        "sab se *mehngi* company."
+       ],
+       "kicker": "Hamari desk se",
+       "bg": "ink"
+      },
+      {
+       "image": "Shoppers walking past small shops in an old Dubai market street in the evening, seen from behind, warm shop lights",
+       "at": "agar"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bank account: kaagzaat aur kahani",
+   "beats": [
+    {
+     "text": "Licence aksar dinon mein mil jata hai. Lekin zyada tar setups bank account par atakte hain. Kyun ke bank apna risk review karta hai, sirf checklist nahi.",
+     "shots": [
+      {
+       "image": "A customer's hands receiving a certificate in a clear plastic folder across a government service counter, faces out of frame, the certificate's print unreadable"
+      },
+      {
+       "photo": "Emirates NBD headquarters Dubai Deira",
+       "label": "Bank account",
+       "at": "Lekin",
+       "or": [
+        {
+         "video": "Dubai bank building"
+        }
+       ]
+      },
+      {
+       "page": "https://www.centralbank.ae/en/",
+       "highlight": "",
+       "at": "Kyun",
+       "or": [
+        {
+         "photo": "Central Bank of the UAE Abu Dhabi headquarters"
+        }
+       ]
+      }
+     ],
+     "pops": [
+      {
+       "sticker": "padlock",
+       "at": "atakte"
+      }
+     ]
+    },
+    {
+     "text": "Bank aam taur par yeh maangte hain. Trade licence, certificate of incorporation, memorandum aur articles, share register, aur office ka agreement. Har owner aur signatory ka passport, address ka saboot aur chhota sa profile. UAE mein rehne wale signatory ka visa aur Emirates ID. Aur kam az kam ek signatory ke paas UAE residence visa ho.",
+     "shots": [
+      {
+       "card": {
+        "type": "list",
+        "title": "Company ke kaagzaat",
+        "items": [
+         "Trade licence",
+         "Certificate of incorporation",
+         "Memorandum aur articles, share register",
+         "Office lease ya flexi desk agreement"
+        ],
+        "on": [
+         "Trade",
+         "certificate",
+         "memorandum",
+         "office"
+        ],
+        "side": [
+         {
+          "image": "A stack of company documents with a metal corporate seal embosser on top, on a dark wooden desk, soft light"
+         }
+        ]
+       }
+      },
+      {
+       "card": {
+        "type": "list",
+        "title": "Har owner aur signatory",
+        "items": [
+         "Passport",
+         "Address ka saboot",
+         "CV ya chhota profile",
+         "Resident signatory: visa aur Emirates ID"
+        ],
+        "on": [
+         "passport",
+         "address",
+         "profile",
+         "UAE"
+        ],
+        "side": [
+         {
+          "image": "Two closed plain passports beside an envelope and a printed one-page profile on a desk, seen from above"
+         }
+        ]
+       },
+       "at": "Har"
+      },
+      {
+       "words": [
+        "Kam az kam *1* signatory:",
+        "UAE residence visa"
+       ],
+       "bg": "red",
+       "at": "kam"
+      }
+     ]
+    },
+    {
+     "text": "Aur business ki kahani. Aap kya bechte hain, kis ko, aur kahan. Har mahine kitna paisa aayega aur jayega, kin mulkon se. Aur shuru ka capital kahan se aaya. Pakistan se bheje gaye paise ka banking record yahan kaam aata hai.",
+     "shots": [
+      {
+       "words": [
+        "Business ki",
+        "*kahani*"
+       ],
+       "bg": "ink"
+      },
+      {
+       "image": "A shop owner and a customer's hands exchanging a packed product box over a counter in a small trading shop, faces out of frame",
+       "at": "Aap"
+      },
+      {
+       "video": "Karachi port",
+       "label": "Karachi",
+       "at": "Har",
+       "or": [
+        {
+         "photo": "Port of Karachi"
+        }
+       ]
+      },
+      {
+       "image": "Hands typing on a laptop beside a printed bank transfer receipt and a closed cheque book on a desk, the print unreadable",
+       "at": "shuru"
+      },
+      {
+       "photo": "State Bank of Pakistan Karachi head office",
+       "label": "Pakistan ka banking record",
+       "at": "Pakistan",
+       "or": [
+        {
+         "photo": "Karachi Chundrigar Road banks"
+        }
+       ]
+      }
+     ],
+     "pops": [
+      {
+       "sticker": "globe",
+       "at": "mulkon"
+      }
+     ]
+    },
+    {
+     "text": "Application kyun atakti hai? Activity wazeh nahi, jaise sirf general trading. Paise ka rasta saaf nahi. Companiyon ki tehein hain aur koi chart nahi. Ya owners aur customers aise mulkon se hain jinhein bank zyada risk samajhta hai. Har bank apna faisla khud karta hai, to ek bank ka inkaar sab ka inkaar nahi. Aur September do hazaar chhabees se Central Bank ke naye SME qawaid ke mutabiq, kam risk wali company ke kaagzaat poore hon to account teen business days mein khulna chahiye, aur inkaar ki wajah batani hoti hai.",
+     "shots": [
+      {
+       "card": {
+        "type": "list",
+        "title": "Application kyun atakti hai",
+        "items": [
+         "Activity wazeh nahi",
+         "Paise ka rasta saaf nahi",
+         "Structure ka koi chart nahi",
+         "Mulkon ka risk: zyada sawal"
+        ],
+        "on": [
+         "Activity",
+         "Paise",
+         "Companiyon",
+         "owners"
+        ],
+        "side": [
+         {
+          "image": "A cluttered general trading shop shelf with many unrelated goods mixed together, boxes without labels"
+         },
+         {
+          "image": "A tangle of paper receipts and loose banknotes spilling from an open drawer, slightly chaotic, soft light"
+         },
+         {
+          "image": "Several plain paper cards connected by hand-drawn pencil lines on a desk like an unfinished organisation chart, no writing"
+         },
+         {
+          "image": "A desk globe beside a stack of closed plain passports and a magnifying glass on a compliance officer's desk"
+         }
+        ]
+       }
+      },
+      {
+       "words": [
+        "Ek bank ka inkaar,",
+        "*sab* ka inkaar nahi."
+       ],
+       "bg": "ink",
+       "at": "Har bank"
+      },
+      {
+       "photo": "Central Bank of the UAE Abu Dhabi",
+       "label": "Central Bank of the UAE",
+       "at": "September",
+       "or": [
+        {
+         "video": "Abu Dhabi skyline aerial"
+        },
+        {
+         "video": "Dubai financial district"
+        }
+       ]
+      },
+      {
+       "card": {
+        "type": "number",
+        "value": "3 din",
+        "label": "kam risk wali company ka account, kaagzaat poore hon to",
+        "note": "Central Bank SME qawaid, September 2026 se",
+        "items": [
+         "Inkaar ki wajah batani hoti hai"
+        ],
+        "on": [
+         "inkaar"
+        ]
+       },
+       "at": "kam"
+      }
+     ]
+    },
+    {
+     "text": "Tayyari ek dafa, theek se karein. Owners tak ek page ka ownership chart. Numbers ke saath ek page ka profile. Har document ki certified copy pehli meeting se pehle. Aur woh banks chunein jo aap ki activity aur mulkon ke saath kaam karte hain.",
+     "shots": [
+      {
+       "card": {
+        "type": "steps",
+        "title": "Bank ki tayyari",
+        "items": [
+         "Ek page ka ownership chart",
+         "Numbers ke saath ek page ka profile",
+         "Har document ki certified copy",
+         "Sahi banks chunein, har jagah apply na karein"
+        ],
+        "on": [
+         "Owners",
+         "Numbers",
+         "certified",
+         "banks"
+        ],
+        "side": [
+         {
+          "image": "A clean one-page organisation chart of empty boxes and connecting lines printed on paper, lying on a desk with a pen, no writing in the boxes"
+         },
+         {
+          "image": "A one-page printed company profile with simple unlabeled charts held in two hands over a desk"
+         },
+         {
+          "image": "A notary's hand pressing an embossing stamp onto the corner of a document, close view, the print unreadable"
+         },
+         {
+          "photo": "Dubai DIFC skyline towers",
+          "or": [
+           {
+            "photo": "Sheikh Zayed Road Dubai bank towers"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Khulasa",
+   "beats": [
+    {
+     "text": "To yaad rakhein. Pehle Pakistan mein State Bank ka rasta aur saaf banking record. Phir customers dekh kar free zone ya mainland. Phir teen saal ka poora kharcha, har visa ke saath. Aur aakhir mein bank ke liye wazeh kahani aur kaagzaat.",
+     "shots": [
+      {
+       "card": {
+        "type": "steps",
+        "title": "Save karein: chaar qadam",
+        "items": [
+         "State Bank ka rasta aur banking record",
+         "Customers dekh kar free zone ya mainland",
+         "Teen saal ka kharcha, har visa ke saath",
+         "Bank ke liye kahani aur kaagzaat"
+        ],
+        "on": [
+         "Pehle",
+         "Phir",
+         "Phir",
+         "aakhir"
+        ],
+        "side": [
+         {
+          "photo": "Karachi skyline Clifton",
+          "or": [
+           {
+            "photo": "Karachi skyline"
+           }
+          ]
+         },
+         {
+          "photo": "Dubai skyline Business Bay canal night",
+          "or": [
+           {
+            "photo": "Dubai skyline"
+           }
+          ]
+         },
+         {
+          "image": "A desk calendar, a calculator and three neat stacks of coins of rising height on an office desk"
+         },
+         {
+          "image": "A tidy document folder and a pen laid ready on a bank meeting table, two chairs, daylight, nobody in the room"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "text": "Yeh video taleemi maloomat ke liye hai, legal ya financial advice nahi. Har case alag hota hai. Agar aap apne case par baat karna chahte hain, Shortlist ke saath free consultation ke liye WhatsApp karein. Number neeche description mein hai. Poori guide shortlist dot ae par hai.",
+     "shots": [
+      {
+       "photo": "Pakistan Monument Islamabad",
+       "label": "Islamabad",
+       "or": [
+        {
+         "video": "Islamabad city aerial"
+        }
+       ]
+      },
+      {
+       "photo": "Dubai skyline Burj Khalifa evening",
+       "at": "Har",
+       "or": [
+        {
+         "video": "Dubai skyline night"
+        }
+       ]
+      },
+      {
+       "words": [
+        "Free consultation:",
+        "*WhatsApp* karein"
+       ],
+       "kicker": "Shortlist",
+       "bg": "red",
+       "at": "Shortlist"
+      },
+      {
+       "page": "https://shortlist.ae/guides/mainland-or-free-zone/",
+       "highlight": "",
+       "at": "Poori",
+       "or": [
+        {
+         "video": "Dubai skyline aerial"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "sources": [
+  "State Bank of Pakistan: FE Circular No. 01 of 2024 (11 July 2024) - https://www.sbp.org.pk/epd/2024/FEC1.htm",
+  "State Bank of Pakistan: EPD Circular Letter No. 06 of 2026 (6 April 2026) - https://www.sbp.org.pk/epd/2026/FECL6.htm",
+  "u.ae: Full foreign ownership of commercial companies - https://u.ae/en/information-and-services/business/Doing-business/doing-business-on-the-mainland/full-foreign-ownership-of-commercial-companies",
+  "u.ae: Running a business in a free zone - https://u.ae/en/information-and-services/business/doing-business/doing-business-in-free-zones/running-a-business-in-a-free-zone-",
+  "Dubai Media Office: resolution on free zone establishments operating outside their zones (17 March 2025) - https://www.mediaoffice.ae/en/news/2025/march/17-03/hamdan-bin-mohammed-issues-resolution",
+  "Federal Tax Authority: Corporate tax - https://tax.gov.ae/en/taxes/corporate.tax.aspx",
+  "Dubai Media Office: 9,138 new Pakistani companies joined Dubai Chamber in 2025 (17 February 2026) - https://www.mediaoffice.ae/en/news/2026/february/17-02/dubai-chamber-of-commerce-2025",
+  "Central Bank of the UAE - https://www.centralbank.ae/en/",
+  "State Bank of Pakistan: FE Circular No. 01 of 2025 (28 Aug 2025), PESIA reporting - https://www.sbp.org.pk/epd/2025/FEC1.htm",
+  "Dubai Media Office: Free Zone Mainland Operating Permit (8 Oct 2025) - https://mediaoffice.ae/en/news/2025/october/08-10/dubai-launches-free-zone-mainland-operating-permit",
+  "Ministry of Finance: Corporate tax and Qualifying Free Zone Persons - https://mof.gov.ae/en/public-finance/tax/corporate-tax/",
+  "u.ae: Corporate tax rates - https://u.ae/en/information-and-services/finance-and-investment/taxation/corporate-tax",
+  "Central Bank of the UAE: SME Customer Protection Regulation C 2/2026 (in force Sep 2026)"
+ ],
+ "guides": [
+  "https://shortlist.ae/guides/pakistani-it-company-uae-subsidiary-sbp/",
+  "https://shortlist.ae/guides/mainland-or-free-zone/",
+  "https://shortlist.ae/guides/uae-free-zone-company-cost/",
+  "https://shortlist.ae/guides/uae-business-bank-account-documents/"
+ ],
+ "edit": 2
 }

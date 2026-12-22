@@ -7,7 +7,7 @@ from pipeline import longform as L
 
 ROOT = Path(__file__).resolve().parent.parent
 PILOT = ROOT / "longform" / "shortlist" / "pilot.json"
-KINDS = {"photo", "video", "page", "article", "card"}
+KINDS = {"photo", "video", "page", "article", "card", "image", "words", "split"}
 
 
 def test_pilot_spec_is_complete():
@@ -223,3 +223,72 @@ def test_pop_carries_over_the_next_picture():
     shots = [{"type": "photo", "start": 0, "end": 5}, {"type": "photo", "start": 5, "end": 10}, {"type": "card", "start": 10, "end": 14}]
     pops, _, _ = L.make_pops([(4.5, {"callout": "3 saal"}), (9.5, {"callout": "x"})], shots)
     assert len(pops) == 1 and pops[0]["dur"] == L.POP_SECONDS
+
+
+def _fake_words(text, step=0.5):
+    return [{"text": t, "start": i * step, "end": i * step + 0.4} for i, t in enumerate(text.split())]
+
+
+def test_edit_follows_the_voice():
+    """Decision 285: shots start on their `at` word, card lines land on the word that says them."""
+    W = _fake_words("Pehli paisa jata hai Doosri free zone Teesri kharcha hota Aur chauthi bank account")
+    assert L.anchor_spans(0, 8, [None, "Doosri", None, "chauthi"], W) == [(0, 2.0), (2.0, 3.75), (3.75, 5.5), (5.5, 8)]
+    assert L.anchor_spans(0, 8, [None, "nowhere", "hai"], W)[1][0] > 0  # a word nobody says: shared evenly, never dropped
+    rv = L.card_reveals({"type": "steps", "items": ["a", "b", "c", "d"], "on": ["Pehli", "Doosri", "Teesri", "chauthi"]}, W, 0, 8)
+    assert rv == sorted(rv) and abs(rv[1] - 2.0) < 0.2 and abs(rv[3] - 5.5) < 0.2
+    auto = L.card_reveals({"type": "list", "items": ["Paisa qanooni", "zzz", "Kharcha zyada"]}, W, 0, 8)
+    assert abs(auto[0] - 0.5) < 0.2 and auto[0] < auto[1] < auto[2] and abs(auto[2] - 4.0) < 0.2
+    shot = {"type": "card", "start": 0, "end": 8, "card": {"type": "list", "items": ["a", "b"], "on": ["Pehli", "Teesri"]},
+            "side": [{"src": "x"}, {"src": "y"}]}
+    L.dress(shot, W)
+    assert shot["side"][0]["at"] == 0 and shot["side"][1]["at"] == shot["reveal"][1]
+    w = {"type": "words", "start": 2, "end": 6, "lines": ["free *zone*", "ya mainland"]}
+    L.dress(w, W)
+    assert w["wordAt"][0] < w["wordAt"][1] <= w["wordAt"][2] and len(w["wordAt"]) == 4
+    sp = {"type": "split", "start": 0, "end": 6, "halves": [{"src": "a"}, {"src": "b", "at": "Teesri"}]}
+    L.dress(sp, W)
+    assert sp["halves"][1]["at"] == 3.5 and sp["reveal"] == [3.5]
+
+
+def test_pilot_anchor_words_are_spoken():
+    """Every `at` / `on` word of the pilot is said in its beat, in order (else the shot would drift off its line)."""
+    spec = L.load(PILOT)
+    for ch in spec["chapters"]:
+        for beat in ch["beats"]:
+            W, last = _fake_words(beat["text"], 1.0), 0.0
+            z = float(len(W))
+            for s in beat["shots"]:
+                if s.get("at"):
+                    t = L.word_time(W, last, z, s["at"])
+                    assert t is not None, (s["at"], beat["text"][:40])
+                    last = t
+                lt = last
+                for w in (s.get("card") or {}).get("on") or []:
+                    lt = L.word_time(W, lt, z, w)
+                    assert lt is not None, (w, beat["text"][:40])
+            for p in beat.get("pops") or []:
+                assert L.word_time(W, 0, z, p["at"]) is not None, p
+
+
+def test_review_rules():
+    from pipeline import longform_review as LR
+    words = _fake_words("a b c d e f g h")
+    props = {"durationSec": 30, "words": words, "pops": [], "shots": [
+        {"type": "photo", "start": 0, "end": 5, "src": "p1"}, {"type": "card", "start": 5, "end": 20, "card": {"type": "list", "title": "T", "items": []},
+                                                              "reveal": [8, 12, 16]},
+        {"type": "photo", "start": 20, "end": 24, "src": "p2"}, {"type": "photo", "start": 24, "end": 30, "src": "p1"}]}
+    bad = LR.check(props)
+    assert any("again" in b for b in bad) and any("nothing new for 6.0s" in b for b in bad) and len(bad) == 2  # the card is fine: it builds
+    props["shots"][1].pop("reveal")
+    assert any("nothing new for 15.0s" in b for b in LR.check(props))
+    assert LR.stats(props)["distinct_pictures"] == 2 and len(LR.table(props)) == 4
+
+
+def test_long_form_new_shots_in_renderer_and_ai_picture_rule():
+    src = (ROOT / "render/src/Long.tsx").read_text()
+    for k in ("const Words", "const Split", "const Side", "const Progress", "Illustration", "reveal"):
+        assert k in src, k
+    py = (ROOT / "pipeline/longform.py").read_text()
+    assert "No recognisable person" in L.IMAGE_STYLE and 'aspect_ratio="16:9"' in py and "IMAGE_FLOOR" in py
+    wf = (ROOT / ".github/workflows/longform.yml").read_text()
+    assert "pics.json" in wf and "longform_review sheets" in wf

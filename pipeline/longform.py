@@ -5,7 +5,11 @@ The owner reviews and approves the script (longform/<channel>/<id>.json) first; 
   2. music composed per chapter (the story's mood, low under the voice) + one soft page-turn on each chapter card
   3. real pictures for every shot: photos (photo hunt, decision 272), real pages and news articles from the bot's own
      browser, Pixabay place footage (long form only, decision 270), satellite map fly-ins with a ring (decision 276);
-     each shot falls back through its `or` list, then gives its time to the shot next to it - never an AI picture
+     each shot falls back through its `or` list, then gives its time to the shot next to it. Abstract lines (no real
+     thing to photograph) may ask for an AI editorial picture with `image` (decision 285; never a real person or logo)
+  3b. the edit (decision 285): every shot starts on the word its `at` names; cards build line by line as the voice says
+     each line, with real pictures beside them; `words` (big kinetic words) and `split` (two pictures side by side)
+     break the pattern; pictures found once are kept with the voice so a re-run reuses them
   4. the props for the Remotion `Long` composition, the thumbnail props and the YouTube description
 
   python -m pipeline.longform build longform/shortlist/pilot.json [--reuse-voice <public base URL of an earlier run>]
@@ -262,7 +266,9 @@ def mix_audio(chapters: list[dict], starts: list[float], music: Path | None, cue
 
 SFX = {"glitch": ("a short digital glitch stutter transition, crisp data burst, modern, no music", 0.5),
        "whoosh": ("a soft, short air whoosh transition, subtle, clean, no music", 0.7),
-       "pop": ("a soft, clean pop, like a small card appearing, subtle, no music", 0.5)}
+       "pop": ("a soft, clean pop, like a small card appearing, subtle, no music", 0.5),
+       "tick": ("a single soft, short UI tick, like one line being checked off, dry, subtle, no music", 0.5),
+       "hit": ("a short deep cinematic impact hit with a quick tail, punchy, modern documentary, no music", 0.9)}
 
 
 def sound_set(reuse: str = "") -> tuple[dict[str, Path], int]:
@@ -303,6 +309,10 @@ def sound_cues(shots: list[dict], pops: list[dict], turn: Path | None, sfx: dict
                 cues.append((sfx["whoosh"], max(0.0, s["start"] - 0.15), 0.22))
     if "pop" in sfx:
         cues += [(sfx["pop"], q["at"], 0.4) for q in pops]
+    if "tick" in sfx:  # one quiet tick as each line of a card lands
+        cues += [(sfx["tick"], t, 0.22) for s in shots if s["type"] == "card" for t in (s.get("reveal") or [])]
+    if "hit" in sfx:   # the big-words shots land with a hit
+        cues += [(sfx["hit"], s["start"], 0.3) for s in shots if s["type"] == "words"]
     return cues
 
 
@@ -317,7 +327,7 @@ def mark_cuts(shots: list[dict]) -> int:
         prev = shots[i - 1]["type"]
         if s["type"] == "chapter":
             s["cut"] = "glitch"
-        elif s["type"] in ("photo", "video") and prev in ("photo", "video", "map", "card"):
+        elif s["type"] in ("photo", "video") and prev in ("photo", "video", "map", "card", "words", "split"):
             n += 1
             if n % GLITCH_EVERY == 0:
                 s["cut"] = "glitch"
@@ -336,6 +346,140 @@ def word_time(words: list[dict], a: float, z: float, at: str) -> float | None:
         if len(got) == len(want) and all(g.startswith(h) for g, h in zip(got, want)):
             return w["start"]
     return None
+
+
+def norm(w: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(w).lower())
+
+
+def anchor_spans(a: float, z: float, ats: list[str | None], words: list[dict], min_len: float = 1.0) -> list[tuple[float, float]]:
+    """Decision 285 (owner: "speech does not match what's playing"): a shot starts when its `at` word is spoken. Shots
+    with no `at` (or a word that is not heard, or one that would leave under a second) share the time between the
+    anchored ones evenly."""
+    n = len(ats)
+    t: list[float | None] = [None] * n
+    if n:
+        t[0] = a
+    last = a
+    for i in range(1, n):
+        got = word_time(words, last, z, ats[i]) if ats[i] else None
+        if got is not None and got - last >= min_len and z - got >= min_len:
+            t[i] = last = got
+    i = 0
+    while i < n:  # fill the gaps evenly
+        if t[i] is None:
+            j = i
+            while j < n and t[j] is None:
+                j += 1
+            lo, hi = t[i - 1], (t[j] if j < n else z)
+            for k in range(i, j):
+                t[k] = lo + (hi - lo) * (k - i + 1) / (j - i + 1)
+            i = j
+        else:
+            i += 1
+    return [(round(t[i], 3), round(t[i + 1] if i + 1 < n else z, 3)) for i in range(n)]
+
+
+def card_items(card: dict) -> list[str]:
+    if card.get("type") == "compare":
+        return [" ".join(r) for r in card.get("rows") or []]
+    return list(card.get("items") or [])
+
+
+STOPWORDS = {"aur", "ke", "ka", "ki", "se", "mein", "par", "ko", "hai", "hain", "ya", "to", "yeh", "har", "ek", "the", "of"}
+
+
+def card_reveals(card: dict, words: list[dict], a: float, z: float) -> list[float]:
+    """When each line of a card appears: on the word the card's `on` list names for it, else on the first of the line's
+    own words the voice says (in order), else spread evenly. Never before 0.3 s into the shot, never in its last 0.8 s."""
+    items = card_items(card)
+    n = len(items)
+    if not n:
+        return []
+    on = list(card.get("on") or [])
+    t: list[float | None] = []
+    last = a
+    for i, it in enumerate(items):
+        got = None
+        if i < len(on) and on[i]:
+            got = word_time(words, last, z, on[i])
+        elif not on:
+            for w in str(it).split():
+                if len(norm(w)) > 3 and norm(w) not in STOPWORDS:
+                    got = word_time(words, last, z, w)
+                    if got is not None:
+                        break
+        if got is not None and got < z - 0.8:
+            last = got
+            t.append(max(a + 0.3, got - 0.12))
+        else:
+            t.append(None)
+    i = 0
+    while i < n:  # lines nobody says: evenly between their neighbours
+        if t[i] is not None:
+            i += 1
+            continue
+        j = i
+        while j < n and t[j] is None:
+            j += 1
+        lo = t[i - 1] if i else a + 0.3
+        hi = t[j] if j < n else max(lo, z - max(1.0, (z - a) * 0.25))
+        first, steps = (1 if i else 0), (j - i) + (1 if i else 0) + (1 if j < n else 0) - 1
+        for k in range(i, j):
+            t[k] = lo + (hi - lo) * (k - i + first) / max(1, steps)
+        i = j
+    out, prev = [], a
+    for x in t:
+        x = min(max(x, prev + (0.25 if out else 0.0)), z - 0.3)
+        out.append(round(x, 3))
+        prev = x
+    return out
+
+
+def word_reveals(lines: list[str], words: list[dict], a: float, z: float) -> list[float]:
+    """Kinetic words: each on-screen word lands when the voice says it (same word), else evenly over the first 60%."""
+    toks = [w for ln in lines for w in ln.split()]
+    n, out, last = len(toks), [], a
+    for k, w in enumerate(toks):
+        got = word_time(words, last, z, w.replace("*", "")) if len(norm(w)) > 1 else None
+        if got is not None and got < z - 0.4:
+            last = got
+            out.append(round(max(a, got - 0.08), 3))
+        else:
+            out.append(None)
+    for k in range(n):
+        if out[k] is None:
+            prev = out[k - 1] if k else a
+            nxt = next((x for x in out[k + 1:] if x is not None), None)
+            out[k] = round(prev + (min(0.3, (nxt - prev) / 2) if nxt is not None else min(0.3, (z - a) * 0.6 / n)) if k else a, 3)
+    return out
+
+
+def dress(shot: dict, words: list[dict]) -> None:
+    """The moments inside a shot when something new appears (`reveal`), all on the video's clock."""
+    a, z = shot["start"], shot["end"]
+    if shot["type"] == "card":
+        rv = card_reveals(shot["card"], words, a, z)
+        if rv:
+            shot["reveal"] = rv
+        side = shot.get("side") or []
+        for i, pic in enumerate(side):
+            if len(side) == len(rv):
+                pic["at"] = a if i == 0 else rv[i]
+            else:
+                pic["at"] = round(a + (z - a) * i / len(side), 3)
+    elif shot["type"] == "words":
+        shot["wordAt"] = word_reveals(shot["lines"], words, a, z)
+        shot["reveal"] = sorted(set(shot["wordAt"]))[1:]
+    elif shot["type"] == "split":
+        second = word_time(words, a, z, shot["halves"][1].get("at") or "") if len(shot.get("halves") or []) > 1 else None
+        if second is None or second - a < 0.6 or z - second < 0.6:
+            second = a + min(2.0, (z - a) * 0.45)
+        shot["halves"][1]["at"] = round(second, 3)
+        shot["halves"][0]["at"] = a
+        shot["reveal"] = [round(second, 3)]
+    elif shot["type"] == "page" and shot.get("highlight"):
+        shot["reveal"] = [round(min(a + 1.1, z - 0.5), 3)]
 
 
 def pace(shots: list[dict], finder) -> list[str]:
@@ -370,13 +514,15 @@ def pace(shots: list[dict], finder) -> list[str]:
                 part = {k2: v for k2, v in s.items() if k2 not in ("flags", "label", "title")}
                 part.update({"start": round(s["start"] + j * step, 3), "end": round(s["start"] + (j + 1) * step, 3)})
                 offset = j * step * rate
+                if j % 2:
+                    part["punch"] = 1.22  # a jump-cut closer: the same footage reads as a new shot
                 if clip and offset + step * rate <= clip - 0.2:
                     part["from"] = round(offset, 2)
                 else:
                     got = finder.one({"photo": s.get("vquery", "")}, s.get("line", "")) if s.get("vquery") and budget[0] > 0 else None
                     if got:
                         budget[0] -= 1
-                        part = {**{k2: v for k2, v in part.items() if k2 not in ("from", "rate", "videoSeconds")}, **got, "move": "in"}
+                        part = {**{k2: v for k2, v in part.items() if k2 not in ("from", "rate", "videoSeconds", "punch")}, **got, "move": "in"}
                     else:
                         part["from"] = round((offset % max(0.1, clip - step * rate)) if clip > step * rate else 0, 2)
                 extra.append(part)
@@ -439,6 +585,12 @@ def make_pops(plan: list[tuple[float, dict]], shots: list[dict]) -> tuple[list[d
 
 # ---------------------------------------------------------------- pictures
 MIN_W, MIN_RATIO, PHOTO_TRIES = 1600, 1.3, 4
+IMAGE_FLOOR = 20000  # never spend the account's last credits on pictures: the reels need them for voice
+IMAGE_STYLE = (" Photographed as documentary editorial photography for a financial newspaper: natural light, true-to-life colour, "
+               "calm and restrained, shallow depth of field, the subject in sharp focus. A wide horizontal 16:9 frame. Every paper, "
+               "screen and sign in the picture is blank, closed or turned away from the camera: no readable writing, no logos, no "
+               "flags or emblems. No recognisable person: hands, backs or people seen from behind only, South Asian or Dubai's "
+               "mixed residents, dressed for the scene.")
 # retention (owner, 22 Dec: "the clips are a drag ... can not look like a boring presentation", decision 283)
 MAX_PHOTO, MAX_VIDEO, VIDEO_RATE, EXTRA_PHOTOS = 5.5, 5.0, 1.2, 45
 POP_SECONDS = 2.6
@@ -462,7 +614,7 @@ def big_enough(path: Path) -> tuple[bool, str]:
 class Finder:
     """Real pictures for the shots. Every file lands in render/public/gen/long/ and is named in the shot as gen/long/<f>."""
 
-    def __init__(self):
+    def __init__(self, reuse: str = ""):
         from playwright.sync_api import sync_playwright
         self._pw = sync_playwright().start()
         exe = os.environ.get("PW_CHROMIUM")
@@ -470,6 +622,110 @@ class Finder:
         self.used: set = set()
         self.credits: list[str] = []
         self.n = 0
+        self.spent = 0
+        self.el = None
+        self.left = None
+        self.hashes: set[str] = set()
+        self.asked: dict[str, int] = {}
+        # pictures found by an earlier run are kept with its voice (pics.json + pic-<key>.<ext>): a re-run of the same
+        # script reuses them - no new search, no new AI picture (owner, 22 Dec: "use what we already have generated")
+        self.reuse, self.old, self.index = reuse.rstrip("/"), {}, {}
+        if self.reuse:
+            try:
+                r = requests.get(f"{self.reuse}/pics.json", timeout=30)
+                self.old = r.json() if r.ok else {}
+            except Exception:  # noqa: BLE001
+                self.old = {}
+            print(f"pictures kept by the earlier run: {len(self.old)}")
+
+    @staticmethod
+    def key(kind: str, query: str) -> str:
+        import hashlib
+        return hashlib.sha1(f"{kind}|{query.strip().lower()}".encode()).hexdigest()[:12]
+
+    def nth(self, query: str) -> str:
+        """The same search asked again in one video (a long shot's second photo) is its own entry: 'query #2'."""
+        self.asked[query] = self.asked.get(query, 0) + 1
+        return query if self.asked[query] == 1 else f"{query} #{self.asked[query]}"
+
+    def _cached(self, kind: str, query: str) -> dict | None:
+        rec = self.old.get(self.key(kind, query))
+        if not rec:
+            return None
+        try:
+            r = requests.get(f"{self.reuse}/{rec['file']}", timeout=60)
+        except requests.RequestException:
+            return None
+        if not r.ok or len(r.content) < 5000:
+            return None
+        out = self._out(kind).with_suffix(Path(rec["file"]).suffix)
+        out.write_bytes(r.content)
+        if not self._fresh(out):
+            return None
+        if rec.get("source"):
+            self.credits.append(rec["source"])
+        self.used.update(rec.get("used") or [])
+        self._remember(kind, query, out, rec.get("source", ""), rec.get("used") or [], bool(rec.get("ai")))
+        print(f"  = kept from the earlier run: {query[:60]}")
+        return {"type": "photo", "src": f"gen/long/{out.name}", **({"ai": True} if rec.get("ai") else {})}
+
+    def _fresh(self, f: Path) -> bool:
+        """Never the same picture twice in a video (two searches can end on the same file)."""
+        import hashlib
+        h = hashlib.md5(f.read_bytes()).hexdigest()
+        if h in self.hashes:
+            return False
+        self.hashes.add(h)
+        return True
+
+    def _remember(self, kind: str, query: str, f: Path, source: str, used: list, ai: bool = False) -> None:
+        name = f"pic-{self.key(kind, query)}{f.suffix}"
+        shutil.copyfile(f, WORK / name)
+        self.index[self.key(kind, query)] = {"file": name, "source": source, "used": [u for u in used if isinstance(u, str)][:6],
+                                             "query": query[:120], **({"ai": True} if ai else {})}
+        (WORK / "pics.json").write_text(json.dumps(self.index, ensure_ascii=False, indent=1))
+
+    def image(self, prompt: str, line: str) -> dict | None:
+        """An AI editorial picture for an abstract line (decision 285): 16:9, no real person, no readable writing; Claude
+        looks at it and one faulty picture is made again."""
+        from pipeline.elevenlabs_client import ElevenLabs, IMAGE_CREDITS
+        from pipeline import images
+        if self.el is None:
+            self.el = ElevenLabs()
+            try:  # a paid picture only while the account can afford the whole set (a guard, not thrift)
+                sub = self.el.subscription()
+                self.left = int(sub.get("character_limit", 0)) - int(sub.get("character_count", 0))
+                print(f"  ElevenLabs credits left before AI pictures: {self.left:,}")
+            except Exception:  # noqa: BLE001
+                self.left = None
+        if self.left is not None and self.left - self.spent < IMAGE_FLOOR:
+            print(f"  AI picture left out: under {IMAGE_FLOOR:,} credits would remain")
+            return None
+        out = None
+        for attempt in (1, 2):
+            data, mime = self.el.image(prompt + IMAGE_STYLE, aspect_ratio="16:9")
+            self.spent += IMAGE_CREDITS
+            out = images.write(data, self._out("image").with_suffix(".png" if "png" in mime else ".jpg"))
+            try:
+                from PIL import Image
+                w, h = Image.open(out).size
+                if w / max(1, h) < 1.5:  # not wide: cut the middle 16:9
+                    nh = int(w * 9 / 16)
+                    Image.open(out).crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh)).save(out)
+            except Exception:  # noqa: BLE001
+                pass
+            if attempt == 2 or os.environ.get("IMAGE_CHECK", "1") == "0":
+                break
+            try:
+                from pipeline import vision
+                ok, what = vision.check_ai_image(out, prompt, line)
+            except Exception as e:  # noqa: BLE001
+                print(f"  AI picture check unavailable ({str(e)[:100]}) - kept")
+                break
+            print(f"  AI picture check: {'OK' if ok else 'FAULTY - one new attempt'} - {what}")
+            if ok:
+                break
+        return {"type": "photo", "src": f"gen/long/{out.name}", "ai": True} if out else None
 
     def close(self):
         try:
@@ -497,17 +753,30 @@ class Finder:
         from pipeline import stock_place as SP
         from pipeline import photo_hunt as PH
         try:
+            if "image" in s:
+                got = self._cached("image", s["image"]) or self.image(s["image"], line)
+                if got and not self.key("image", s["image"]) in self.index:
+                    self._remember("image", s["image"], GEN / Path(got["src"]).name, "", [], True)
+                return got
             if "photo" in s:
+                name = self.nth(s["photo"])
+                got = self._cached("photo", name)
+                if got:
+                    return got
                 for _ in range(PHOTO_TRIES):  # a photo too small or upright for a full 16:9 frame: the next one
-                    out, had = self._out("photo"), len(self.credits)
+                    out, had, before = self._out("photo"), len(self.credits), set(self.used)
                     src = self._keep(R.real_photo(s["photo"], s.get("domain", ""), out, cut=False, used=self.used, line=line,
                                                      wide=(MIN_W, MIN_RATIO)), out)
                     if not src:
                         return None
                     ok, why = big_enough(GEN / Path(src).name)
+                    if ok and not self._fresh(GEN / Path(src).name):
+                        ok, why = False, "already in this video"
                     if ok:
+                        self._remember("photo", name, GEN / Path(src).name, self.credits[-1] if len(self.credits) > had else "",
+                                       sorted(str(u) for u in self.used - before))
                         return {"type": "photo", "src": src}
-                    print(f"  photo too small for 16:9 ({why}) - looking for another")
+                    print(f"  photo not usable ({why}) - looking for another")
                     del self.credits[had:]
                 return None
             if "video" in s:
@@ -533,11 +802,27 @@ class Finder:
 
     def find(self, s: dict, line: str) -> dict | None:
         if "card" in s:
-            return {"type": "card", "card": s["card"]}
+            got = {"type": "card", "card": {k: v for k, v in s["card"].items() if k != "side"}}
+            side = [x for x in (self.find(q, line) for q in s["card"].get("side") or []) if x and x["type"] == "photo"]
+            if side:
+                got["side"] = [{"src": x["src"]} for x in side]
+            return got
+        if "words" in s:
+            return {"type": "words", "lines": list(s["words"]), "bg": s.get("bg", "ink"), **({"kicker": s["kicker"]} if s.get("kicker") else {})}
+        if "split" in s:
+            halves = []
+            for h in s["split"]:
+                x = self.find({k: v for k, v in h.items() if k not in ("label", "at")}, line)
+                if x and x["type"] in ("photo", "video"):
+                    halves.append({**{k: x[k] for k in ("type", "src", "videoSeconds", "rate") if k in x},
+                                   "label": h.get("label", ""), **({"at": h["at"]} if h.get("at") else {})})
+            if len(halves) == 2:
+                return {"type": "split", "halves": halves}
+            return ({"type": halves[0]["type"], "src": halves[0]["src"], "label": halves[0]["label"]} if halves else None)
         for cand in [s] + list(s.get("or") or []):
             got = self.one(cand, line)
             if got:
-                what = next((cand[k] for k in ("photo", "video", "page", "article") if k in cand), "")
+                what = next((cand[k] for k in ("photo", "video", "page", "article", "image") if k in cand), "")
                 print(f"  ✓ {got['type']}: {str(what)[:70]}")
                 return got
         print(f"  ✗ nothing found for {json.dumps({k: v for k, v in s.items() if k != 'or'})[:100]}")
@@ -582,7 +867,7 @@ def build(spec_path: str, reuse: str = "") -> dict:
     shots: list[dict] = []
     pop_plan: list[tuple[float, dict]] = []
     words_all: list[dict] = []
-    finder = Finder()
+    finder = Finder(reuse)
     move = 0
     try:
         for n, (ch, c) in enumerate(zip(spec["chapters"], chapters)):
@@ -607,20 +892,22 @@ def build(spec_path: str, reuse: str = "") -> dict:
                         got = {"type": "maponly", "map": s["map"], "line": b["text"]}
                         print(f"  no picture for {s.get('photo') or s.get('video')}: the map fills the shot")
                     if got:
-                        got.update({k: s[k] for k in ("label", "title", "flags") if s.get(k)})
+                        got.update({k: s[k] for k in ("label", "title", "flags") if s.get(k) and not got.get(k)})
                         got.setdefault("line", b["text"])
+                        got["_at"] = s.get("at")
                         if got["type"] == "photo":
                             got["move"], move = MOVES[move % len(MOVES)], move + 1
                             if s.get("map"):
                                 got["map"] = s["map"]
-                            got["query"], got["line"] = s.get("photo"), b["text"]
+                            got["query"], got["line"] = s.get("photo") or (s.get("or") or [{}])[0].get("photo"), b["text"]
                         found.append(got)
                 if not found:
                     if shots:
                         shots[-1]["end"] = z
                     continue
-                for got, (sa, sz) in zip(found, split_span(a, z, len(found), [g["type"] == "card" for g in found])):
+                for got, (sa, sz) in zip(found, anchor_spans(a, z, [g.pop("_at", None) for g in found], words_all)):
                     shots.append({**got, "start": sa, "end": sz})
+                    dress(shots[-1], words_all)
         # 3. maps (satellite fly-in with a ring, 16:9), then the picture; then the pace: no picture holds longer than
         #    MAX_PHOTO / MAX_VIDEO seconds (decision 283)
         maps_notes = map_shots(shots)
@@ -645,7 +932,7 @@ def build(spec_path: str, reuse: str = "") -> dict:
 
     # 5. props, thumbnail, description
     for s in shots:
-        for k in ("query", "line", "map", "vquery"):
+        for k in ("query", "line", "map", "vquery", "_at"):
             s.pop(k, None)
     end = {"start": voice_end, "lines": ["Free consultation", "WhatsApp / Call: +971 50 566 3645", "shortlist.ae"]}
     # chapter pages: "Chapter n of N", the row of all chapters, and a real photo from that chapter
@@ -654,7 +941,8 @@ def build(spec_path: str, reuse: str = "") -> dict:
         if s["type"] == "chapter":
             pic = next((x["src"] for x in shots if x["type"] == "photo" and x["start"] >= s["end"] - 0.01 and x.get("src")), None)
             s["chapter"].update({"total": len(titles), "all": titles, **({"photo": pic} if pic else {})})
-    props = {"durationSec": total, "audio": "gen/long/mix.mp3", "words": words_all, "shots": shots, "end": end, "pops": pops}
+    props = {"durationSec": total, "audio": "gen/long/mix.mp3", "words": words_all, "shots": shots, "end": end, "pops": pops,
+             "chapters": [{"start": round(a0, 2), "title": c["title"]} for (a0, _), c in zip(ch_spans, spec["chapters"])]}
     (GEN / "long.json").write_text(json.dumps(props, ensure_ascii=False))
     thumb = {"words": (spec.get("thumbnail") or {}).get("words") or [spec["title"]]}
     if (spec.get("thumbnail") or {}).get("flags"):
@@ -671,14 +959,19 @@ def build(spec_path: str, reuse: str = "") -> dict:
                                 if any(s["type"] == "map" for s in shots) else [])
     desc = description(spec, [a for a, _ in ch_spans], credits)
     (WORK / "description.txt").write_text(desc)
-    spent = (0 if reuse else sum(len(chapter_text(c)) for c in spec["chapters"])) + mspent + tspent + sspent + pspent
+    spent = (0 if reuse else sum(len(chapter_text(c)) for c in spec["chapters"])) + mspent + tspent + sspent + pspent + finder.spent
+    from pipeline import longform_review as LR
+    review, problems = LR.stats(props), LR.check(props)
+    print("\n".join(LR.table(props)))
+    print("\n".join(f"REVIEW: {x}" for x in problems) or "review: every rule holds")
     kinds = {}
     for s in shots:
         kinds[s["type"]] = kinds.get(s["type"], 0) + 1
     report = {"seconds": total, "minutes": round(total / 60, 1), "shots": kinds, "credits": spent, "maps": maps_notes, "flags": flag_notes,
               "pace": pace_notes, "pops": pop_notes, "longest_picture": round(max((s["end"] - s["start"] for s in shots
                                                                              if s["type"] in ("photo", "video")), default=0), 1),
-              "chapter_starts": [round(a, 1) for a, _ in ch_spans]}
+              "chapter_starts": [round(a, 1) for a, _ in ch_spans], "review": review, "problems": problems,
+              "ai_pictures": sum(1 for s in shots if s.get("ai"))}
     (WORK / "report.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
     return report

@@ -1,6 +1,8 @@
 // Long-form explainer (16:9, YouTube) - pipeline/longform.py builds the props (decisions 269-272, 276-277).
 // Decision 271: real pictures full-bleed and cropped on the subject - no frames, tape, tilt or collages. Decision 283
-// (retention): eased push/pan/close-up on every still, hard cuts, stickers and number callouts on the spoken word. Text lives on lower-thirds and full-screen cards. House brand "the leader page": white paper,
+// (retention): eased push/pan/close-up on every still, hard cuts, stickers and number callouts on the spoken word. Decision 285
+// (the edit follows the voice): cards build line by line on the spoken word with pictures beside them, big kinetic words,
+// split screens, pages that push into the highlighted line, a progress line and chapter chip. Text lives on lower-thirds and full-screen cards. House brand "the leader page": white paper,
 // ink, red #C8001E, Source Serif 4 600 headlines, Source Sans 3 text.
 import React from 'react';
 import {FlagPair} from './components/Flags';
@@ -13,14 +15,22 @@ const SERIF = "'Source Serif 4', Georgia, serif";
 const SANS = "'Source Sans 3', Arial, sans-serif";
 
 export type LongCard =
-  | {type: 'number'; value: string; label: string; note?: string}
+  | {type: 'number'; value: string; label: string; note?: string; items?: string[]}
   | {type: 'list' | 'steps'; title: string; items: string[]}
   | {type: 'quote'; text: string}
   | {type: 'compare'; title: string; headers: string[]; rows: string[][]};
 
 export type LongShot = {
   start: number; end: number;
-  type: 'photo' | 'video' | 'page' | 'map' | 'card' | 'chapter';
+  type: 'photo' | 'video' | 'page' | 'map' | 'card' | 'chapter' | 'words' | 'split';
+  // decision 285 (the edit follows the voice): `reveal` = the seconds (video clock) at which a new thing lands inside the
+  // shot - a card's next line, a page's zoom, a split's second half
+  reveal?: number[];
+  side?: {src: string; at: number}[];                 // card: real pictures beside it, changing with its lines
+  lines?: string[]; bg?: 'ink' | 'red' | 'paper'; kicker?: string; wordAt?: number[];   // words: big kinetic words, *red*
+  halves?: {type: 'photo' | 'video'; src: string; label?: string; at: number; videoSeconds?: number; rate?: number}[];  // split
+  punch?: number;           // video: a closer crop (a continued clip reads as a new shot)
+  ai?: boolean;             // photo: an AI editorial picture (marked "Illustration")
   src?: string; label?: string; title?: string; source?: string; flags?: string[];
   move?: 'in' | 'out' | 'left' | 'right' | 'up' | 'detail';
   focusY?: number;          // photo: where the subject sits, % from the top (default 35)
@@ -45,6 +55,7 @@ export type LongProps = {
   shots: LongShot[];
   end?: {start: number; lines: string[]};
   pops?: LongPop[];
+  chapters?: {start: number; title: string}[];   // progress bar ticks + the chapter chip
   ink?: string; red?: string; paper?: string; muted?: string;
 };
 
@@ -95,6 +106,8 @@ const Photo: React.FC<{s: LongShot; dur: number}> = ({s, dur}) => {
         transform: motion(s.move, p), transformOrigin: `${s.move === 'detail' ? s.focusX ?? 50 : 50}% ${s.focusY ?? 35}%`}} />
       {s.label ? <LowerThird text={s.label} f={f} /> : null}
       {s.title ? <Title text={s.title} f={f} /> : null}
+      {s.ai ? <div style={{position: 'absolute', right: 40, bottom: 26, fontFamily: SANS, fontWeight: 600, fontSize: 20, letterSpacing: 2,
+        color: 'rgba(255,255,255,0.85)', textShadow: '0 1px 6px rgba(0,0,0,0.7)', textTransform: 'uppercase'}}>Illustration</div> : null}
     </AbsoluteFill>
   );
 };
@@ -109,7 +122,8 @@ const Video: React.FC<{s: LongShot; dur: number}> = ({s, dur}) => {
     style={{width: '100%', height: '100%', objectFit: 'cover'}} />;
   return (
     <AbsoluteFill style={{background: C.ink, overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: `scale(${1 + 0.04 * ease(Math.min(1, f / Math.max(1, dur)))})`}}>
+      <AbsoluteFill style={{transform: `scale(${(s.punch ?? 1) + 0.04 * ease(Math.min(1, f / Math.max(1, dur)))})`,
+        transformOrigin: s.punch ? '62% 42%' : '50% 50%'}}>
         {clip < dur ? <Loop durationInFrames={clip}>{v}</Loop> : v}
       </AbsoluteFill>
       {s.label ? <LowerThird text={s.label} f={f} /> : null}
@@ -124,24 +138,36 @@ const MapClip: React.FC<{s: LongShot}> = ({s}) => (
   </AbsoluteFill>
 );
 
-/** A real web page or news article capture: the page on white paper, a slow scroll, the line highlighted in red. */
+/** A real web page or news article capture, large on paper. Decision 285: after a second the camera pushes into the
+ *  highlighted line (up to 2.2x, the line brought to the middle) and the red marker sweeps across it; a page with no
+ *  line to show scrolls instead. Captures are 1200x1500 at 2x, so the push-in stays sharp. */
 const Page: React.FC<{s: LongShot; dur: number}> = ({s, dur}) => {
   const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
   const p = Math.min(1, f / Math.max(1, dur));
   const hl = s.highlight;
-  const W = 1240;
+  const W = 1500, VH = 980, IMG_H = W * 1.25;
+  const at = s.reveal?.length ? Math.round((s.reveal[0] - s.start) * fps) : 30;
+  const k = hl ? interpolate(f, [at, at + 22], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic)}) : 0;
+  const z = hl ? Math.max(1.3, Math.min(2.2, 80 / Math.max(8, hl.w))) : 1;
+  const cx = hl ? hl.x + hl.w / 2 : 50, cy = hl ? hl.y + hl.h / 2 : 15;
+  const tx = hl ? (50 - cx) / 100 * W * k : 0;
+  const ty = hl ? (0.42 * VH - cy / 100 * IMG_H) * k : -Math.max(0, IMG_H - VH) * 0.45 * ease(p);
+  const scale = hl ? 1 + (z - 1) * k + 0.04 * p : 1 + 0.03 * p;
   return (
     <AbsoluteFill style={{background: C.card}}>
-      <div style={{position: 'absolute', left: (LW - W) / 2, top: 120, width: W, height: 900, overflow: 'hidden', background: C.paper,
-        boxShadow: '0 10px 40px rgba(0,0,0,0.16)', borderTop: `8px solid ${C.red}`}}>
-        <div style={{position: 'relative', width: W, transform: `scale(${1 + 0.05 * p})`, transformOrigin: `50% ${hl ? hl.y + hl.h / 2 : 15}%`}}>
+      <MoneyPrint opacity={0.5} drift={f} />
+      <div style={{position: 'absolute', left: (LW - W) / 2, top: 70, width: W, height: VH + 40, overflow: 'hidden', background: C.paper,
+        boxShadow: '0 14px 50px rgba(0,0,0,0.22)', borderTop: `10px solid ${C.red}`}}>
+        <div style={{position: 'relative', width: W, transform: `translate(${tx}px, ${ty}px) scale(${scale})`, transformOrigin: `${cx}% ${cy}%`}}>
           <Img src={asset(s.src!)} style={{width: W, display: 'block'}} />
-          {hl ? <div style={{position: 'absolute', left: `${hl.x}%`, top: `${hl.y}%`, width: `${hl.w * show(f, 18)}%`, height: `${hl.h}%`,
-            background: 'rgba(200,0,30,0.16)', borderBottom: `4px solid ${C.red}`}} /> : null}
+          {hl ? <div style={{position: 'absolute', left: `${hl.x}%`, top: `${hl.y}%`, width: `${hl.w * interpolate(f, [at + 16, at + 34], [0, 1],
+            {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}%`, height: `${hl.h}%`,
+            background: 'rgba(200,0,30,0.20)', borderBottom: `3px solid ${C.red}`}} /> : null}
         </div>
       </div>
-      {s.host ? <div style={{position: 'absolute', left: (LW - W) / 2, top: 52, fontFamily: SANS, fontWeight: 600, fontSize: 30,
-        color: C.muted, letterSpacing: 1}}>{s.host}</div> : null}
+      {s.host ? <div style={{position: 'absolute', left: (LW - W) / 2, top: 18, background: C.ink, color: C.paper, padding: '6px 18px',
+        fontFamily: SANS, fontWeight: 600, fontSize: 26, letterSpacing: 1}}>{s.host}</div> : null}
     </AbsoluteFill>
   );
 };
@@ -150,53 +176,182 @@ const Kicker: React.FC<{text: string}> = ({text}) => (
   <div style={{fontFamily: SANS, fontWeight: 700, fontSize: 26, letterSpacing: 4, color: C.red, textTransform: 'uppercase'}}>{text}</div>
 );
 
-const Card: React.FC<{c: LongCard}> = ({c}) => {
+/** The pictures beside a card: full height on the right, each one cutting in (a quick wipe up) when its line is spoken. */
+const SIDE_W = 800;
+const Side: React.FC<{side: NonNullable<LongShot['side']>; start: number}> = ({side, start}) => {
   const f = useCurrentFrame();
+  const {fps, durationInFrames} = useVideoConfig();
+  return (
+    <div style={{position: 'absolute', right: 0, top: 0, bottom: 0, width: SIDE_W, overflow: 'hidden', background: C.ink}}>
+      {side.map((pic, i) => {
+        const at = Math.max(0, Math.round((pic.at - start) * fps));
+        const until = i + 1 < side.length ? Math.round((side[i + 1].at - start) * fps) + 10 : durationInFrames;
+        if (f < at || f > until) return null;
+        const k = i === 0 ? 1 : interpolate(f, [at, at + 9], [0, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+        const p = Math.min(1, (f - at) / Math.max(1, until - at));
+        return (
+          <AbsoluteFill key={i} style={{clipPath: `inset(${(1 - k) * 100}% 0 0 0)`}}>
+            <Img src={asset(pic.src)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%',
+              transform: `scale(${1.04 + 0.1 * ease(p)}) translateY(${(1 - k) * 4}%)`}} />
+          </AbsoluteFill>
+        );
+      })}
+      <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 10, background: C.red}} />
+    </div>
+  );
+};
+
+/** Cards (decision 285: "the format is still boring ... image lengths are drags"): a card is never a finished slide. Each
+ *  line lands when the voice says it (`reveal`), the line being spoken is in ink with a red marker and the earlier ones
+ *  step back, a number counts up, a quote arrives word by word, the whole card pushes in slowly, and real pictures
+ *  change beside it. */
+const Card: React.FC<{c: LongCard; start: number; reveal?: number[]; side?: LongShot['side']}> = ({c, start, reveal, side}) => {
+  const f = useCurrentFrame();
+  const {fps, durationInFrames} = useVideoConfig();
+  const has = !!(side && side.length);
+  const at = (i: number) => reveal && reveal[i] !== undefined ? Math.max(0, Math.round((reveal[i] - start) * fps)) : 8 + i * 10;
+  const n = c.type === 'compare' ? c.rows.length : c.type === 'quote' ? 0 : (c.items ?? []).length;
+  let cur = -1;
+  for (let i = 0; i < n; i++) if (f >= at(i)) cur = i;
+  const inn = (i: number) => interpolate(f - at(i), [0, 9], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+  const push = 1 + 0.035 * ease(Math.min(1, f / Math.max(1, durationInFrames)));
+  const big = has ? 1 : 1.16;
   const wrap = (children: React.ReactNode) => (
     <AbsoluteFill style={{background: C.paper}}>
       <MoneyPrint opacity={0.8} drift={f} />
       <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 14, background: C.red}} />
-      <AbsoluteFill style={{padding: '120px 160px 230px', justifyContent: 'center'}}>
-        <div style={{opacity: fadeIn(f)}}>{children}</div>
+      <AbsoluteFill style={{padding: has ? `120px ${SIDE_W + 70}px 210px 110px` : '120px 150px 210px 150px', justifyContent: 'center'}}>
+        <div style={{opacity: fadeIn(f, 6), transform: `scale(${push})`, transformOrigin: '0% 50%'}}>{children}</div>
       </AbsoluteFill>
+      {has ? <Side side={side!} start={start} /> : null}
     </AbsoluteFill>
   );
+  const rule = <div style={{width: interpolate(f, [2, 16], [0, 150], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}), height: 8, background: C.red, marginBottom: 26}} />;
+  const line = (it: string, i: number, mark: string, size: number) => {
+    const on = i === cur, k = inn(i);
+    return (
+      <div key={i} style={{display: 'flex', alignItems: 'baseline', gap: 28, marginBottom: 22, opacity: k * (on || cur < 0 ? 1 : 0.45),
+        transform: `translateX(${(1 - k) * -46}px)`}}>
+        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: size * 1.2, color: C.red, minWidth: 62}}>{mark}</div>
+        <div style={{fontFamily: SANS, fontWeight: on ? 600 : 400, fontSize: size, color: C.ink, lineHeight: 1.22,
+          boxShadow: on ? `inset 0 -${Math.round(size * 0.28 * k)}px 0 rgba(200,0,30,0.14)` : 'none'}}>{it}</div>
+      </div>
+    );
+  };
   if (c.type === 'number') {
+    const m = /^([^0-9]*)([0-9][0-9,]*)(.*)$/.exec(c.value);
+    const target = m ? parseInt(m[2].replace(/,/g, ''), 10) : 0;
+    const k = interpolate(f, [2, 24], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+    const shown = m && target > 1 ? `${m[1]}${Math.round(target * k).toLocaleString('en-US')}${m[3]}` : c.value;
+    const pop = spring({frame: f, fps, config: {damping: 13, stiffness: 150, mass: 0.7}});
     return wrap(<div style={{textAlign: 'left'}}>
-      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 230, color: C.red, lineHeight: 1, transform: `translateY(${rise(f)}px)`}}>{c.value}</div>
-      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 64, color: C.ink, marginTop: 28, maxWidth: 1400, opacity: show(f, 8)}}>{c.label}</div>
-      {c.note ? <div style={{fontFamily: SANS, fontSize: 32, color: C.muted, marginTop: 24, opacity: show(f, 14)}}>{c.note}</div> : null}
+      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: (c.items?.length ? 200 : 270) * (has ? 0.9 : 1), color: C.red, lineHeight: 1,
+        transform: `scale(${0.8 + 0.2 * pop})`, transformOrigin: '0% 80%'}}>{shown}</div>
+      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 62 * big, color: C.ink, marginTop: 26, maxWidth: 1400, lineHeight: 1.12, opacity: show(f, 10),
+        transform: `translateY(${rise(f, 10)}px)`}}>{c.label}</div>
+      {c.note ? <div style={{fontFamily: SANS, fontSize: 32, color: C.muted, marginTop: 20, opacity: show(f, 18)}}>{c.note}</div> : null}
+      {c.items?.length ? <div style={{marginTop: 34}}>{c.items.map((it, i) => line(it, i, '—', 44 * big))}</div> : null}
     </div>);
   }
   if (c.type === 'quote') {
+    const ws = c.text.split(' ');
     return wrap(<div style={{borderLeft: `12px solid ${C.red}`, paddingLeft: 56}}>
       <Kicker text="Hamari desk se" />
-      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 92, color: C.ink, lineHeight: 1.15, marginTop: 24, transform: `translateY(${rise(f)}px)`}}>{c.text}</div>
+      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: (has ? 84 : 104), color: C.ink, lineHeight: 1.14, marginTop: 24}}>
+        {ws.map((w, i) => {
+          const k = interpolate(f - 6 - i * 5, [0, 7], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+          return <span key={i} style={{display: 'inline-block', opacity: k, transform: `translateY(${(1 - k) * 22}px)`, marginRight: '0.26em'}}>{w}</span>;
+        })}
+      </div>
     </div>);
   }
   if (c.type === 'compare') {
     const cols = c.headers.length;
     return wrap(<div>
-      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 68, color: C.ink, marginBottom: 36}}>{c.title}</div>
+      {rule}
+      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 70, color: C.ink, marginBottom: 30}}>{c.title}</div>
       <div style={{display: 'grid', gridTemplateColumns: `1.1fr ${'1fr '.repeat(cols - 1)}`, borderTop: `3px solid ${C.ink}`}}>
         {c.headers.map((h, i) => <div key={`h${i}`} style={{fontFamily: SANS, fontWeight: 700, fontSize: 30, color: i ? C.red : C.muted,
-          padding: '18px 20px', textTransform: 'uppercase', letterSpacing: 2}}>{h}</div>)}
-        {c.rows.map((r, ri) => r.map((cell, ci) => <div key={`${ri}-${ci}`} style={{fontFamily: SANS, fontWeight: ci ? 400 : 600,
-          fontSize: 38, color: C.ink, padding: '18px 20px', borderTop: `1px solid ${C.line}`, opacity: show(f, 6 + ri * 6)}}>{cell}</div>))}
+          padding: '16px 20px', textTransform: 'uppercase', letterSpacing: 2}}>{h}</div>)}
+        {c.rows.map((r, ri) => r.map((cell, ci) => <div key={`${ri}-${ci}`} style={{fontFamily: SANS, fontWeight: ci && ri !== cur ? 400 : 600,
+          fontSize: c.rows.length > 4 ? 38 : 42, color: C.ink, padding: c.rows.length > 4 ? '15px 20px' : '20px 20px', borderTop: `1px solid ${C.line}`,
+          opacity: inn(ri) * (ri === cur ? 1 : 0.5), background: ri === cur ? 'rgba(200,0,30,0.09)' : 'transparent',
+          borderLeft: ci === 0 ? `8px solid ${ri === cur ? C.red : 'transparent'}` : 'none',
+          transform: `translateX(${(1 - inn(ri)) * -30}px)`}}>{cell}</div>))}
       </div>
     </div>);
   }
   const steps = c.type === 'steps';
   return wrap(<div>
-    <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 72, color: C.ink, marginBottom: 44}}>{c.title}</div>
-    {c.items.map((it, i) => (
-      <div key={i} style={{display: 'flex', alignItems: 'baseline', gap: 32, marginBottom: 26, opacity: show(f, 8 + i * 10),
-        transform: `translateY(${rise(f, 8 + i * 10)}px)`}}>
-        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 60, color: C.red, minWidth: 64}}>{steps ? `${i + 1}` : '—'}</div>
-        <div style={{fontFamily: SANS, fontWeight: 400, fontSize: 48, color: C.ink, lineHeight: 1.25}}>{it}</div>
-      </div>
-    ))}
+    {rule}
+    <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 70 * big, color: C.ink, marginBottom: 40, lineHeight: 1.1}}>{c.title}</div>
+    {c.items.map((it, i) => line(it, i, steps ? `${i + 1}` : '—', (has ? 46 : 50) * big))}
   </div>);
+};
+
+/** Big kinetic words (decision 285, pattern break): a full-screen line on ink, red or paper; each word lands when the
+ *  voice says it, *starred* words in the other colour, a red rule drawn under the last one. No subtitles over it. */
+const Words: React.FC<{s: LongShot}> = ({s}) => {
+  const f = useCurrentFrame();
+  const {fps, durationInFrames} = useVideoConfig();
+  const bg = s.bg ?? 'ink';
+  const col = bg === 'paper' ? C.ink : C.paper, hot = bg === 'red' ? C.ink : C.red;
+  const lines = s.lines ?? [];
+  const chars = Math.max(...lines.map((l) => l.replace(/\*/g, '').length), 1);
+  const size = Math.min(210, Math.floor(1640 / (chars * 0.5)), Math.floor(640 / Math.max(1, lines.length) / 1.1));
+  let n = 0;
+  const lastAt = Math.round(((s.wordAt?.[s.wordAt.length - 1] ?? s.start) - s.start) * fps);
+  return (
+    <AbsoluteFill style={{background: bg === 'ink' ? C.ink : bg === 'red' ? C.red : C.paper, overflow: 'hidden'}}>
+      {bg === 'paper' ? <MoneyPrint opacity={0.9} drift={f} /> : null}
+      <AbsoluteFill style={{padding: '0 140px 120px', justifyContent: 'center', transform: `scale(${1 + 0.05 * ease(Math.min(1, f / Math.max(1, durationInFrames)))})`}}>
+        {s.kicker ? <div style={{fontFamily: SANS, fontWeight: 700, fontSize: 30, letterSpacing: 5, color: bg === 'red' ? C.paper : C.red,
+          textTransform: 'uppercase', marginBottom: 26, opacity: show(f)}}>{s.kicker}</div> : null}
+        {lines.map((ln, li) => (
+          <div key={li} style={{fontFamily: SERIF, fontWeight: 600, fontSize: size, lineHeight: 1.08, color: col}}>
+            {ln.split(' ').map((w, wi) => {
+              const at = Math.max(0, Math.round(((s.wordAt?.[n] ?? s.start + n * 0.25) - s.start) * fps));
+              n += 1;
+              const k = spring({frame: f - at, fps, config: {damping: 14, stiffness: 220, mass: 0.5}});
+              const star = /^\*.*\*$/.test(w);
+              return <span key={wi} style={{display: 'inline-block', marginRight: '0.24em', opacity: f >= at ? Math.min(1, k * 1.6) : 0,
+                transform: `translateY(${(1 - k) * 40}px) scale(${0.86 + 0.14 * k})`, transformOrigin: '0% 100%', color: star ? hot : col}}>{w.replace(/\*/g, '')}</span>;
+            })}
+          </div>
+        ))}
+        <div style={{width: interpolate(f, [lastAt + 4, lastAt + 18], [0, 260], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}), height: 12,
+          background: bg === 'red' ? C.paper : C.red, marginTop: 34}} />
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+/** Two real pictures side by side (decision 285): the first fills the frame, then gives half of it to the second when
+ *  the voice names it; each half carries its name. */
+const Split: React.FC<{s: LongShot}> = ({s}) => {
+  const f = useCurrentFrame();
+  const {fps, durationInFrames} = useVideoConfig();
+  const [a, b] = s.halves ?? [];
+  if (!a || !b) return null;
+  const at = Math.round((b.at - s.start) * fps);
+  const k = interpolate(f, [at, at + 12], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+  const p = ease(Math.min(1, f / Math.max(1, durationInFrames)));
+  const G = 12, half = (LW - G) / 2;
+  const pic = (h: typeof a) => h.type === 'video'
+    ? <OffthreadVideo src={asset(h.src)} muted playbackRate={h.rate ?? 1} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+    : <Img src={asset(h.src)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.04 + 0.08 * p})`}} />;
+  const tag = (text: string | undefined, from: number) => text ? (
+    <div style={{position: 'absolute', left: 50, top: 130, display: 'flex', opacity: show(f, from + 4), transform: `translateY(${rise(f, from + 4)}px)`,
+      boxShadow: '0 8px 28px rgba(0,0,0,0.25)'}}>
+      <div style={{width: 12, background: C.red}} />
+      <div style={{background: C.paper, padding: '14px 30px', fontFamily: SANS, fontWeight: 700, fontSize: 46, letterSpacing: 2, color: C.ink, textTransform: 'uppercase'}}>{text}</div>
+    </div>) : null;
+  return (
+    <AbsoluteFill style={{background: C.paper, overflow: 'hidden'}}>
+      <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: LW - (LW - half) * k, overflow: 'hidden', background: C.ink}}>{pic(a)}{tag(a.label, 0)}</div>
+      <div style={{position: 'absolute', left: LW - (LW - half - G) * k, top: 0, bottom: 0, width: half, overflow: 'hidden', background: C.ink}}>{pic(b)}{tag(b.label, at)}</div>
+    </AbsoluteFill>
+  );
 };
 
 /** Shortlist's banknote-style guilloche (brand/shortlist/texture), faint on white paper, drifting very slowly. */
@@ -254,7 +409,7 @@ const Chapter: React.FC<ChapterInfo> = ({n, title, total, photo, all}) => {
 };
 
 /** Roman Urdu subtitles: one line group at a time, the spoken word in red (house rule from decision 190). */
-const Subtitles: React.FC<{words: LongProps['words']}> = ({words}) => {
+const Subtitles: React.FC<{words: LongProps['words']; quiet?: [number, number][]}> = ({words, quiet}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = f / fps;
@@ -265,7 +420,7 @@ const Subtitles: React.FC<{words: LongProps['words']}> = ({words}) => {
       cur.push(w);
       const next = words[i + 1];
       const gap = next ? next.start - w.end : 9;
-      if (cur.length >= 9 || /[.?!:]$/.test(w.text) || gap > 0.6 || !next) {
+      if (cur.length >= 7 || /[.?!:]$/.test(w.text) || (cur.length >= 4 && /,$/.test(w.text)) || gap > 0.5 || !next) {
         out.push({start: cur[0].start, end: cur[cur.length - 1].end, w: cur});
         cur = [];
       }
@@ -273,7 +428,7 @@ const Subtitles: React.FC<{words: LongProps['words']}> = ({words}) => {
     return out;
   }, [words]);
   const g = groups.find((x) => t >= x.start - 0.05 && t <= x.end + 0.35);
-  if (!g) return null;
+  if (!g || (quiet ?? []).some(([a, b]) => t >= a && t < b)) return null;
   return (
     <div style={{position: 'absolute', left: 0, right: 0, bottom: 64, display: 'flex', justifyContent: 'center'}}>
       <div style={{background: 'rgba(255,255,255,0.96)', padding: '14px 30px', maxWidth: 1500, textAlign: 'center',
@@ -287,6 +442,32 @@ const Subtitles: React.FC<{words: LongProps['words']}> = ({words}) => {
 const Tab: React.FC = () => (
   <Img src={asset('brand/shortlist/tab.png')} style={{position: 'absolute', right: 70, top: 0, height: 92}} />
 );
+
+/** Where we are (decision 285): a thin red progress line along the bottom with a notch at each chapter, and a small
+ *  "02/05 · chapter name" chip left of the tab. Hidden on chapter pages and the end slate. */
+const Progress: React.FC<{chapters: NonNullable<LongProps['chapters']>; total: number; hide: [number, number][]}> = ({chapters, total, hide}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = f / fps;
+  let n = 0;
+  chapters.forEach((c, i) => { if (t >= c.start) n = i; });
+  const off = hide.some(([a, b]) => t >= a && t < b);
+  return (
+    <>
+      <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 8, background: 'rgba(18,18,18,0.28)'}}>
+        <div style={{width: `${Math.min(100, t / total * 100)}%`, height: '100%', background: C.red}} />
+        {chapters.slice(1).map((c, i) => <div key={i} style={{position: 'absolute', left: `${c.start / total * 100}%`, top: 0, width: 4, height: 8, background: C.paper}} />)}
+      </div>
+      {n > 0 && !off ? (
+        <div style={{position: 'absolute', right: 370, top: 22, display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(255,255,255,0.94)',
+          padding: '8px 16px', boxShadow: '0 4px 16px rgba(0,0,0,0.16)', opacity: show(Math.round((t - chapters[n].start) * fps), 110)}}>
+          <span style={{fontFamily: SERIF, fontWeight: 600, fontSize: 24, color: C.red}}>{String(n).padStart(2, '0')}/{String(chapters.length - 1).padStart(2, '0')}</span>
+          <span style={{fontFamily: SANS, fontWeight: 600, fontSize: 22, color: C.ink}}>{chapters[n].title}</span>
+        </div>
+      ) : null}
+    </>
+  );
+};
 
 const EndSlate: React.FC<{lines: string[]}> = ({lines}) => {
   const f = useCurrentFrame();
@@ -381,7 +562,9 @@ export const Long: React.FC<LongProps> = (p) => {
         else if (s.type === 'video' && s.src) el = <Video s={s} dur={dur} />;
         else if (s.type === 'map' && s.src) el = <MapClip s={s} />;
         else if (s.type === 'page' && s.src) el = <Page s={s} dur={dur} />;
-        else if (s.type === 'card' && s.card) el = <Card c={s.card} />;
+        else if (s.type === 'card' && s.card) el = <Card c={s.card} start={s.start} reveal={s.reveal} side={s.side} />;
+        else if (s.type === 'words' && s.lines) el = <Words s={s} />;
+        else if (s.type === 'split' && s.halves) el = <Split s={s} />;
         else if (s.type === 'chapter' && s.chapter) el = <Chapter {...s.chapter} />;
         const prev = p.shots[i - 1];
         const kind = s.type === 'chapter' || s.type === 'map' ? 'zoom' : s.type === 'card' && prev?.type === 'card' ? 'fade' : 'hard';
@@ -394,7 +577,9 @@ export const Long: React.FC<LongProps> = (p) => {
         <Sequence key={`pop${i}`} from={fr(q.at)} durationInFrames={Math.max(10, fr(q.dur))} premountFor={fps}><Pop p={q} /></Sequence>
       ))}
       <Tab />
-      <Subtitles words={p.words} />
+      {p.chapters?.length ? <Progress chapters={p.chapters} total={p.durationSec}
+        hide={[...p.shots.filter((s) => s.type === 'chapter').map((s) => [s.start, s.end] as [number, number]), [p.end?.start ?? 1e9, 1e9]]} /> : null}
+      <Subtitles words={p.words} quiet={p.shots.filter((s) => s.type === 'words').map((s) => [s.start, s.end] as [number, number])} />
       {p.end ? <Sequence from={fr(p.end.start)}><EndSlate lines={p.end.lines} /></Sequence> : null}
       {p.audio ? <Audio src={asset(p.audio)} /> : null}
     </AbsoluteFill>
