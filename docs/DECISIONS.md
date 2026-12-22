@@ -1893,3 +1893,16 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     "teen saal"}` - shown on the spoken word on photo/video/map shots only, left/right third, 2.6 s. Sounds: page turn on
     chapters, glitch on glitch cuts, quiet whoosh on maps and every 3rd cut, pop under each pop; kept with the voice for
     re-runs. Pilot: 14 pops added (no words changed).
+284. **No format lock: every beat picks its own visual, and a Redo can change the visual's kind** (owner, 2026-12-22, angry about
+    the storyboard "UAE LLC mein ab alag share classes": shot 4 said "chalti company ki shart sab se aham hai" and showed a table
+    "Investor: Profit / Founders: Voting" headed "Sab se aham"; the bot's 3 retries never fixed it). Cause: the writer was told to
+    follow the reel's FORMAT "exactly" and the bible said "the format reshapes" the skeleton, so beats were pushed into the
+    format's graphics; and the Redo planner of a split shot heard only its last words ("sab se aham hai."), never the sentence or
+    the fact it points at, so it kept drawing a table (3 comparisons in one reel). Now, for channels with profile
+    `beat_visuals: "per_line"` (Shortlist, Brick & Mortar Global): the format is only the reel's angle, label and caption style;
+    the writer, critic and re-plan are told to choose each beat's visual from that line's words, one graphic kind per reel
+    (Brick & Mortar: two, `graphic_kind_max`), graphic text = the line's actual point ("75% shareholders ki manzoori"), never
+    filler. Redo (engine, `pipeline/reedit.py`): the planner gets the whole sentence, the whole narration, the shot's length and
+    the graphic kinds already used; it can now make a `stat` or a `statement` card; code refuses a text graphic on a shot under
+    3 s, a graphic kind the reel already has, and the same graphic kind again after the checker said the words don't match. The AI
+    channel's writer and critic prompts are unchanged (golden file untouched).

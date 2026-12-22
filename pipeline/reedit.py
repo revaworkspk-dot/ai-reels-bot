@@ -167,8 +167,12 @@ def twin_cuts(edl: dict, i: int, old_src) -> None:
 SHOT_SCHEMA = {"type": "object", "properties": {
     "action": {"type": "string", "enum": ["image", "photo", "logo", "page", "graphic"]},
     "graphic": {"type": "object", "description": "graphic only: a designed graphic drawn in the channel look (free)",
-                "properties": {"kind": {"type": "string", "enum": ["document", "checklist", "steps", "compare"]},
-                               "headline": {"type": "string", "description": "2-5 word title"},
+                "properties": {"kind": {"type": "string", "enum": ["document", "checklist", "steps", "compare", "stat", "statement"]},
+                               "headline": {"type": "string", "description": "2-5 word title that states the line's actual point"},
+                               "value": {"type": "number", "description": "stat only: the one number"},
+                               "prefix": {"type": "string"}, "suffix": {"type": "string", "description": "stat only, e.g. %"},
+                               "label": {"type": "string", "description": "stat only: 2-5 words saying what the number is (e.g. 'shareholders ki manzoori')"},
+                               "quote": {"type": "string", "description": "statement only: the line's point as one short sentence, max 12 words, set large"},
                                "kicker": {"type": "string", "description": "2-5 word small line above the title"},
                                "doc_title": {"type": "string"}, "stamp": {"type": "string"}, "seal": {"type": "string"},
                                "items": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
@@ -505,9 +509,92 @@ def shot_history(i: int) -> str:
 
 
 def _graphic_text(g: dict) -> str:
-    bits = [g.get("kind", ""), g.get("headline", ""), g.get("doc_title", ""), ", ".join(g.get("items") or []),
+    bits = [g.get("kind", ""), g.get("headline", ""), g.get("doc_title", ""), g.get("quote", ""),
+            f"{g.get('prefix', '')}{g.get('value', '')}{g.get('suffix', '')} {g.get('label', '')}".strip() if g.get("kind") == "stat" else "",
+            ", ".join(g.get("items") or []),
             ", ".join(s.get("title", "") for s in g.get("steps") or [])]
     return " - ".join(x for x in bits if x)
+
+
+TEXT_GRAPHICS = ("checklist", "steps", "compare", "document")  # need time to read: at least GRAPHIC_MIN seconds on screen
+CARD_GRAPHICS = ("stat", "statement")  # one number or one sentence: readable on a short shot
+GRAPHIC_MIN = 3.0
+
+
+def _kind_of(sh: dict) -> str:
+    """The graphic kind a shot shows ('statement' for a page line set as a card), else ''."""
+    t = sh.get("type", "")
+    if t in TEXT_GRAPHICS or t == "stat":
+        return t
+    return "statement" if t == "screenshot" and sh.get("statement") else ""
+
+
+def graphics_in_reel(edl: dict, i: int) -> dict[str, int]:
+    """{graphic kind: board shot number} for the reel's OTHER shots (the halves of shot i's own split do not count):
+    each graphic kind is used at most once per reel (bible, Picture rhythm) - the 22 Dec board drew three comparisons."""
+    group = set(_shot_group(edl, i))
+    most = int(mr.PROFILE.get("graphic_kind_max") or 1)  # Brick & Mortar allows two of a layout (its writer prompt)
+    seen: dict[str, list[int]] = {}
+    for j, s in enumerate(edl.get("shots") or []):
+        k = _kind_of(s)
+        if k and j not in group and s.get("offset") is None:  # `offset`: a split graphic's later half
+            seen.setdefault(k, []).append(j + 1)
+    return {k: v[0] for k, v in seen.items() if len(v) >= most}
+
+
+_END = re.compile(r"[.!?…][\"'”’)]*$")
+
+
+def full_sentence(edl: dict, i: int) -> str:
+    """The whole sentence(s) shot i plays under. A long beat is cut in two pictures, so one card can hear only the
+    end of a sentence ("sab se aham hai.") - the 22 Dec board's planner never knew WHAT mattered most and drew an
+    unrelated table three times. Expands to the sentence ends either side (owner, 22 Dec)."""
+    words, sh = edl.get("words") or [], edl["shots"][i]
+    end = edl["shots"][_shot_group(edl, i)[-1]]["end"]
+    idx = [k for k, w in enumerate(words) if sh["start"] <= w["start"] < end]
+    if not idx:
+        return ""
+    a, b = idx[0], idx[-1]
+    while a > 0 and not _END.search(str(words[a - 1]["text"])):
+        a -= 1
+    while b < len(words) - 1 and not _END.search(str(words[b]["text"])):
+        b += 1
+    return " ".join(str(w["text"]) for w in words[a:b + 1])
+
+
+def visual_context(edl: dict, script: dict, i: int, line: str) -> str:
+    """What the planner must know to show the line's POINT, not its filler words: the full sentence, the whole
+    narration, the shot's length and the graphic kinds the reel already uses."""
+    sent = full_sentence(edl, i)
+    span = _span(edl, i)
+    used = graphics_in_reel(edl, i)
+    narr = mr.se.TAG.sub("", str(script.get("narration") or " ".join(b.get("text", "") for b in script.get("beats") or []))).strip()
+    return ((f"This shot plays under the words \"{line}\" - part of the sentence: \"{sent}\". Show the point of that "
+             "WHOLE sentence.\n" if sent and sent.strip() != line.strip() else "")
+            + (f"Whole narration of the reel (context: when the line refers to a fact said elsewhere - 'the condition', "
+               f"'this rule' - the visual names that fact): \"{narr[:1800]}\"\n" if narr else "")
+            + f"The shot is {span:.1f} seconds long."
+            + (f" Too short for a checklist, steps, compare or document graphic (they need {GRAPHIC_MIN:.0f} s to read): "
+               "choose a picture, a stat or a statement card." if span < GRAPHIC_MIN else "")
+            + (" Graphic kinds already used elsewhere in this reel (each kind at most once per reel - pick another kind "
+               "or a picture): " + ", ".join(f"{k} (shot {n})" for k, n in used.items()) + "." if used else "") + "\n")
+
+
+def graphic_problem(edl: dict, i: int, out: dict, current: dict | None = None, issue: str = "") -> str:
+    """Why a planned graphic cannot be used on shot i, else '' (checked in code, not only asked for)."""
+    if out.get("action") != "graphic":
+        return ""
+    g = out.get("graphic") or {}
+    k = g.get("kind", "")
+    if k in TEXT_GRAPHICS and _span(edl, i) < GRAPHIC_MIN:
+        return (f"a {k} graphic needs {GRAPHIC_MIN:.0f} seconds to read and this shot is {_span(edl, i):.1f} s - "
+                "use a stat, a statement card or a picture")
+    if k in graphics_in_reel(edl, i):
+        return f"the reel already has a {k} graphic (shot {graphics_in_reel(edl, i)[k]}) - each kind at most once per reel"
+    if issue and current and current.get("action") == k:
+        return (f"the checker said this shot does not show what the voice says, and it is already a {k} graphic - "
+                "change the kind of visual, not only its words")
+    return ""
 
 
 def current_ask(edl: dict, script: dict, i: int) -> dict:
@@ -525,14 +612,15 @@ def current_ask(edl: dict, script: dict, i: int) -> dict:
         return {"action": "image", "text": b.get("visual_prompt") or ""}
     if t == "photo":
         return {"action": "photo", "text": b.get("query") or sh.get("source") or ""}
-    if t in ("website", "screenshot"):
+    if t in ("website", "screenshot") and not sh.get("statement"):
         return {"action": "page", "text": sh.get("url") or b.get("url") or ""}
     if t == "logo":
         return {"action": "logo", "text": sh.get("name") or ""}
     if t == "collage":
         return {"action": "collage", "text": ", ".join(str(e.get("label") or e.get("kind") or "") for e in sh.get("elements") or [])}
-    return {"action": t or "shot", "text": " - ".join(str(x) for x in (sh.get("docTitle"), sh.get("headline"), sh.get("label"),
-                                                                       sh.get("text")) if x)}
+    return {"action": _kind_of(sh) or t or "shot", "text": " - ".join(str(x) for x in (sh.get("docTitle"), sh.get("title"), sh.get("headline"),
+            sh.get("label"), sh.get("quote"), sh.get("text"), ", ".join(sh.get("items") or []),
+            " vs ".join(f"{(sh.get(k) or {}).get('title', '')}: {', '.join((sh.get(k) or {}).get('rows') or [])}" for k in ("left", "right") if sh.get(k))) if x)}
 
 
 def neighbours(edl: dict, i: int) -> list[tuple[str, int]]:
@@ -589,8 +677,15 @@ ACTIONS = ("Choose ONE action: 'image' (write a full literal AI picture prompt o
            "real photo of the exact place/thing - the channel's Library and shared photos are searched first), 'logo' "
            "(organisation name), 'page' (a url whose page states the line, plus the exact sentence to highlight) or 'graphic' "
            "(a designed graphic: document = a MODERN UAE official paper drawn on a Dubai desk, with doc_title 1-2 words, stamp = the word said when it lands, seal "
-           "= issuer; checklist = items 1-3 words each in the order said; steps = 2-3 steps; compare = left/right columns; "
-           "always a short headline and kicker; use only facts said in the line).")
+           "= issuer; checklist = items 1-3 words each in the order said; steps = 2-3 steps; compare = left/right columns, only "
+           "when the line itself sets two things side by side; stat = one number with a label; statement = the line's point as "
+           "one short sentence set large; always a short headline and kicker; use only facts said in the line or, when the "
+           "line refers to one, in the narration).")
+ACTIONS += (" A graphic states the line's ACTUAL POINT: its headline, label or statement is the fact itself (\"75% "
+            "shareholders ki manzoori\", \"Start date abhi announce nahi\"), never a filler phrase lifted from the words "
+            "(\"Sab se aham\") and never a fact from another line of the reel. Pick the visual type from what THIS line "
+            "says - a place: its photo or map; a person: their photo; a number: a stat; a rule or condition: a statement "
+            "or document; a list: a checklist - not from the reel's format or the graphics around it.")
 ACTIONS += (" Rhythm (20 Dec checker): 'logo' only for a shot under 3.5 seconds - a lone logo on empty paper for longer looks "
             "unfinished, so a longer shot about an organisation gets its building, its page or a photo of what it does; never "
             "a text 'graphic' when a neighbouring shot is already a text graphic - pick a photo, a page or an AI picture instead.")
@@ -671,9 +766,12 @@ def redo_plan(edl: dict, script: dict, i: int, line: str, issue: str = "", faile
             f"them. Evaluate the scene and write a NEW visual instruction - never the same prompt, search or scene again.\n"
             f"Story: {script.get('title', '')}\nVoice during the shot: \"{line}\"\n"
             f"Current shot: {sh.get('type')} - {now['action']}: {now['text'] or '(unknown)'}\n"
+            + visual_context(edl, script, i, line)
             + ("Open these frames with the Read tool and look at them before deciding:\n"
                + "\n".join(f"- {what}: {p.resolve()}" for what, p in seen) + "\n" if seen else "")
-            + (f"The frame checker found this problem: {issue}. Fix exactly that - you are free to recreate, reimagine or redesign the shot completely.\n" if issue else
+            + (f"The frame checker found this problem: {issue}. Fix exactly that - you are free to recreate, reimagine or redesign the shot completely. "
+               "When it says the picture does not show what the voice says, change the KIND of visual and its content (another "
+               "graphic kind with the line's own fact, a real photo, a map, a person), not only new pictures of the same idea.\n" if issue else
                "The checker saw no fault, so the owner finds it weak, generic or repetitive: decide what is wrong or stale "
                "(too like its neighbours, a cliché desk meeting, not showing what the line says, the same scene again).\n")
             + (f"Earlier attempts at this shot - do not repeat any of them:\n{history}\n" if history else "")
@@ -691,10 +789,11 @@ def redo_plan(edl: dict, script: dict, i: int, line: str, issue: str = "", faile
         out = run_agent("checker", task, SHOT_SCHEMA, tools="Read", timeout=300, max_turns=8,
                         system="You are a video editor who rethinks one weak shot of a storyboard and writes one precise new visual instruction.", **kw)
         act, text = out.get("action", "image"), str(out.get("text", ""))
-        clash = period_clash(script, out)
+        clash = period_clash(script, out) or graphic_problem(edl, i, out, {"action": _kind_of(sh)}, issue)
         if clash:
             print(f"redo shot {i}: {clash} - asking again")
-            task += f"\n\nYOUR ANSWER WAS REJECTED: {clash}. Choose a real photo or an AI picture of the period."
+            task += (f"\n\nYOUR ANSWER WAS REJECTED: {clash}. "
+                     + ("Choose a real photo or an AI picture of the period." if period_clash(script, out) else "Choose another visual."))
             continue
         same = too_similar(text, others) if act in ("image", "photo") else (
             text if text and text.strip().lower() in {o.strip().lower() for o in others} else "")
@@ -703,6 +802,8 @@ def redo_plan(edl: dict, script: dict, i: int, line: str, issue: str = "", faile
         print(f"redo shot {i}: the new {act} instruction repeats an earlier one ({similarity(text, same):.2f}) - asking again")
         task += (f"\n\nYOUR ANSWER WAS REJECTED: '{text[:300]}' nearly repeats '{same[:300]}' (current, earlier or neighbouring "
                  "shot). Write something clearly different: another subject, setting and kind of visual.")
+    if graphic_problem(edl, i, out, {"action": _kind_of(sh)}, issue):
+        return {"_note": f"Claude kept proposing a graphic that cannot be used ({graphic_problem(edl, i, out, {'action': _kind_of(sh)}, issue)[:120]})"}
     if act == "image":  # never spend credits on a near-identical picture
         return {"_note": "Claude kept proposing nearly the same picture - nothing was generated. Use ✏️ Change with a comment to steer it.", "_final": True}
     return out
@@ -1171,6 +1272,7 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str, failed: str =
         near = [f"shot {side}: {a['action']} - {a['text']}"[:300] for side, j in neighbours(edl, i) for a in [current_ask(edl, script, j)]]
         task = (f"A short-form video shot needs changing. The owner's comment decides what changes.\n"
                 f"Voice during the shot: \"{line}\"\nCurrent shot: {sh.get('type')} - {current_ask(edl, script, i)['text']}\n"
+                + visual_context(edl, script, i, line)
                 + (f"The current frame is this image - open it with the Read tool and look before deciding: {still.resolve()}\n" if still.exists() else "")
                 + (f"Earlier attempts at this shot (do NOT repeat an approach that the checker flagged; pick a clearly different one):\n{history}\n" if history else "")
                 + (f"The neighbouring shots show this - the new visual must be a clearly different scene, setting or kind of visual from both:\n" + "\n".join(near) + "\n" if near else "")
@@ -1205,6 +1307,8 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str, failed: str =
         from pipeline.build_edl import GRAPHICS, graphic, graphic_ok
         g = dict(out.get("graphic") or {})
         g["shot"] = g.pop("kind", "document")
+        if g["shot"] in CARD_GRAPHICS:  # one number or one sentence (22 Dec: "75% shareholders ki manzoori")
+            return _card_graphic(edl, i, g, note)
         if g["shot"] not in GRAPHICS or not graphic_ok(g):
             return {"_note": "the graphic was incomplete - try again with the items / steps / document name in your comment"}
 
@@ -1263,6 +1367,33 @@ def _apply_shot(edl: dict, script: dict, spec: str, feedback: str, failed: str =
             return {str(i): note or f"no photo found - the '{feedback}' logo"}
         return {"_note": f"no real photo or logo found for '{feedback}' - try other search words or ✏️ with a comment."}
     return {"_note": "unknown change"}
+
+
+def _card_graphic(edl: dict, i: int, g: dict, note: str) -> dict:
+    """A stat (one number + label) or a statement card (the line's point, set large) on shot i - drawn by the renderer,
+    free, below the speaker badge (decision 282)."""
+    if g["shot"] == "stat":
+        try:
+            value = float(g.get("value"))
+        except (TypeError, ValueError):
+            return {"_note": "the stat had no number - try a statement card or a picture"}
+        label = str(g.get("label") or g.get("headline") or "").strip()[:60]
+        if not label:
+            return {"_note": "the stat had no label saying what the number is"}
+        new = {"type": "stat", "value": int(value) if value.is_integer() else value, "prefix": str(g.get("prefix") or "")[:6],
+               "suffix": str(g.get("suffix") or "")[:8], "label": label, "src": None, "motion": None}
+    else:
+        quote = str(g.get("quote") or g.get("headline") or "").strip()
+        if len(quote.split()) < 2:
+            return {"_note": "the statement card had no sentence"}
+        new = {"type": "screenshot", "quote": quote[:140], "statement": True, "src": None, "motion": None}
+    _set_picture(edl, i, new)
+    for k in ("src", "motion", "statement", "quote", "items", "steps", "left", "right", "pick", "docTitle", "stamp", "seal",
+              "docBody", "docFields", "reveal", "kicker", "title", "offset"):
+        if k not in new or new[k] is None:
+            edl["shots"][i].pop(k, None)
+    what = f"{new.get('prefix', '')}{new.get('value', '')}{new.get('suffix', '')} {new.get('label', '')}".strip() if g["shot"] == "stat" else new["quote"]
+    return {str(i): f"{note} - {g['shot']} card: {what}" if note else f"{g['shot']} card (free): {what}"}
 
 
 def recapture_pages(edl: dict, script: dict) -> str:

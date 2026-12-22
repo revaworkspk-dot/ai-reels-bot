@@ -254,8 +254,14 @@ sales-flavoured lines back to back.
 - Do not write the CTA into `caption`; the caption's CTA is added automatically.
 
 ## Format, opening and series
-The task names a FORMAT, the OPENING rule and optionally a SERIES to use - follow them exactly; formats and series rotate between reels
-so no two reels feel the same. The structure below is the default skeleton; the format reshapes it.
+The task names a FORMAT, the OPENING rule and optionally a SERIES. The format is only the reel's angle, its label and its caption
+style (owner, 22 Dec 2026, decision 284: "remove the format lock") - it never decides a picture. Every beat chooses its own visual
+from what that line says: a place -> its photo or map, a person -> their photo, one number -> `stat`, a rule or condition -> `document`
+or the page that states it, a spoken list -> `checklist`, an order -> `steps`, two things the line itself sets side by side ->
+`compare`, a scene -> a literal picture. A graphic's headline, label or rows state the line's actual point ("75% shareholders ki
+manzoori"), never a filler phrase from the words ("Sab se aham"). A line that only points at a fact ("chalti company ki shart sab se
+aham hai") says the fact in that same beat. Formats and series rotate between reels so no two reels feel the same. The structure
+below is the default skeleton.
 
 ## Reel structure (80-170 spoken words, about 40-75 seconds - never skip a fact or the context to fit; decision 253)
 1. OPENING (0–3s, ≤6 spoken words, counted as SPOKEN - "4,200" is three words, "Uzbekistan's" counts, so a

@@ -62,6 +62,23 @@ def pick_style(pillar: str) -> dict:
             "hook_style": hook, "caption_style": cap, "series_options": series}
 
 
+def per_beat() -> bool:
+    """profile `beat_visuals: "per_line"` (Shortlist, Brick & Mortar - decision 284): the format is only the reel's angle,
+    caption style and label; every beat picks its own visual from its own words. Other channels (AI) are unchanged."""
+    return PROFILE.get("beat_visuals") == "per_line"
+
+
+PER_BEAT = ("THE FORMAT IS ONLY THE REEL'S ANGLE AND LABEL - IT NEVER DECIDES A PICTURE. Decide the visual of EACH beat on "
+            "its own, from what that line actually says: a place -> its real photo or a map; a person -> their photo; an "
+            "organisation's announcement -> its page; one number -> a `stat`; a rule or condition -> a `document` or the "
+            "official page that states it; a spoken list -> a `checklist`; an order of events -> `steps`; two things the "
+            "line itself sets side by side -> `compare`; a scene -> a literal picture. A comparison format does not make "
+            "every beat a comparison, a list format does not make every beat a list. Each graphic kind at most once per "
+            "reel. A graphic's headline, label or rows state the line's actual point (\"75% shareholders ki manzoori\"), "
+            "never a filler phrase lifted from the words (\"Sab se aham\") and never a fact from another beat. A line that "
+            "only points at a fact (\"this condition matters most\") is written so the fact is said in that same beat.\n")
+
+
 def write(topic: dict | str) -> dict:
     t = topic if isinstance(topic, str) else json.dumps(topic, indent=2)
     pillar = topic.get("pillar", DEFAULT_PILLAR) if isinstance(topic, dict) else DEFAULT_PILLAR
@@ -74,6 +91,7 @@ def write(topic: dict | str) -> dict:
             f"FORMAT - research the story first, then choose the ONE format below that matches its real shape. "
             f"A single chain of events is a story: never invent a numbered list or a before/after that the facts "
             f"don't have. Set `format` to the name you chose.\n{fmt_txt}\n"
+            + (PER_BEAT if per_beat() else "") +
             f"OPENING ({st['hook_style']}): {FORMATS['hook_styles'][st['hook_style']]}\n"
             f"SERIES (set `series` to one of these only if it genuinely fits, else leave empty):\n{series_txt}\n"
             f"Set `hook_style` to the value above.")
@@ -100,7 +118,9 @@ FEEDBACK.update(PROFILE.get("feedback") or {})  # a channel can reword the revis
 
 def revise(script: dict, feedback: str) -> dict:
     note = FEEDBACK.get(feedback, feedback)
-    out = run_agent("writer", f"Revise this reel script. Creator feedback: {note}\nKeep its FORMAT ({script.get('format')}) "
+    out = run_agent("writer", f"Revise this reel script. Creator feedback: {note}\n"
+                    + (f"Keep its format label ({script.get('format')}) - it is only the angle; every beat's visual follows its own words. "
+                       if per_beat() else f"Keep its FORMAT ({script.get('format')}) ") +
                     f"and OPENING rule ({script.get('hook_style')}: {(FORMATS['hook_styles'].get(script.get('hook_style')) or next(iter(FORMATS['hook_styles'].values())))}).\n\nCurrent script:\n" + json.dumps(script, indent=2), schemas.SCRIPT)
     for k in ("format", "hook_style", "caption_style"):
         out[k] = script.get(k) or out.get(k)
@@ -108,12 +128,19 @@ def revise(script: dict, feedback: str) -> dict:
 
 
 def critique(script: dict) -> tuple[dict, dict]:
-    out = run_agent("critic", "Check and fix this draft reel script:\n" + json.dumps(script, indent=2), schemas.CRITIC)
+    out = run_agent("critic", (PER_BEAT_CHECK if per_beat() else "") + "Check and fix this draft reel script:\n"
+                    + json.dumps(script, indent=2), schemas.CRITIC)
     final = out.get("script") if out["verdict"] == "revised" and out.get("script") else script
     for k in ("hook_style", "caption_style"):  # set by the engine, not in the Critic's schema: a revision must not drop them
         if script.get(k) and final.get(k) != script[k]:
             final = {**final, k: script[k]}
     return final, out
+
+
+PER_BEAT_CHECK = ("ALSO CHECK EVERY BEAT'S VISUAL AGAINST ITS OWN WORDS (decision 284): the format is only a label. A beat "
+                  "whose shot follows the format instead of its line (a compare under a line that compares nothing, a list "
+                  "under a single fact), a graphic whose headline is filler (\"Sab se aham\") instead of the fact, or a "
+                  "second graphic of the same kind is an error you must fix.\n")
 
 
 REPLAN = ("RE-PLAN THE VISUALS ONLY. The owner approved this narration word for word: keep `narration` and the words "
@@ -125,7 +152,7 @@ REPLAN = ("RE-PLAN THE VISUALS ONLY. The owner approved this narration word for 
 
 def replan(script: dict) -> tuple[dict, dict]:
     """New shot plan for an approved script; the narration (and so the voice text) never changes."""
-    out = run_agent("critic", REPLAN + "Script:\n" + json.dumps(script, indent=2), schemas.CRITIC)
+    out = run_agent("critic", REPLAN + (PER_BEAT_CHECK if per_beat() else "") + "Script:\n" + json.dumps(script, indent=2), schemas.CRITIC)
     new = out.get("script") if out.get("script") else script
     fixed = {**script, "beats": new.get("beats", script["beats"]), "audio": script.get("audio", new.get("audio"))}
     if spoken_words(" ".join(b["text"] for b in fixed["beats"])) != spoken_words(script["narration"]):
