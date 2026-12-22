@@ -1945,3 +1945,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Pixabay, the first word must be among the clip's tags, Claude checks it against the line) next to place footage (`video`).
     In the pilot eleven skyline / tower shots became pictures of what is said (a licensing counter, a contractor taking a delivery,
     a vault, a consultant listening). A callout's figure is sized to its length, so it never leaves its box. Long form only.
+289. **Shortlist privacy policy covers customer-list ads** (owner, 2026-12-22: "close gap at 100 percent"). Before uploading the
+    opted-in contacts from past campaigns (names, phones, emails) as a Meta / Google customer list, the policy no longer says
+    "we do not use information received from Meta platforms for advertising profiles" (now: "We do not sell personal information
+    or use it for any purpose other than those set out here") and gains an **Advertising** paragraph: hashed email and phone
+    to show relevant ads on Meta and Google, build similar audiences, or stop showing ads (e.g. to clients); opt out via
+    enquiries@shortlist.ae. Effective date 22 December 2026. Lists are uploaded by the owner straight into Ads Manager:
+    never sent to Claude or put in this public repository; people who opted out or unsubscribed are left out.
