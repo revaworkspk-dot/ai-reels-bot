@@ -8024,6 +8024,21 @@
    "used_in": [
     "50994373064"
    ]
+  },
+  {
+   "id": "e27d9b27c473",
+   "kind": "photo",
+   "path": "library/shared/photo/e27d9b27c473.jpg",
+   "text": "Badshahi mosque",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "51000952004",
+   "used_in": [
+    "51000952004"
+   ],
+   "source": "Wikimedia Commons",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Badshahi_Mosque_-_Aerial_View.JPG"
   }
  ],
  "banned": [
