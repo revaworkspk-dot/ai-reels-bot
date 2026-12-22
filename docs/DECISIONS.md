@@ -1788,3 +1788,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     "9,500 se zyada", never rounded up; "takreeban" only within about 2% of the round number; laws, fees, tax limits, dates and rule
     numbers stay exact. On-screen cards follow the voice (9,000+); the exact figure stays in the caption / description sources.
     Applies to reels and long form. The pilot script is NOT approved yet (owner reviews the updated version first).
+275. **Fact check against everything online, every reel and long form** (owner, 2026-12-22: "All reels and long forms should fact
+    check from all online resources available news outlet announcements anything thats relevant"). The critic (engine prompt
+    `pipeline/prompts/critic.md`, every channel) now searches the web for each core claim and every number, date, name and rule:
+    the official or primary page first, then news outlets and announcements, plus anything newer from the last 12 months. It does
+    not rely on the writer's sources or the channel's own pages alone; wrong or outdated claims are corrected (official source
+    wins for fees, laws and limits), unsupported ones removed, each correction listed with its URL. Long-form scripts get the
+    same check before the owner reviews them (pilot: three parallel checks on 22 Dec). Golden re-captured (critic prompt only).

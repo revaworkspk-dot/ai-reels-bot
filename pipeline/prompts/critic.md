@@ -64,6 +64,13 @@ Check:
    million", not "two hundred forty-one thousand") unless the exact figure is the point; stat cards match the
    rounded number. Cut filler and anything said twice - the shortest clear version of each line wins.
 
+Fact check every claim yourself before you pass the script (owner, 22 Dec 2026): search the web for each core claim and
+every number, date, name and rule - the official or primary page first (regulator, ministry, government portal, the
+company's own announcement), then news outlets and other announcements, and look for anything NEWER (last 12 months) that
+changed it. Do not rely on the writer's sources or the channel's own pages alone. A claim that is wrong or outdated is
+corrected to the newest figure (an official source wins for fees, laws and limits); a claim you cannot support anywhere
+is removed. List each correction, with its source URL, in `notes`, and add the sources you used to `sources`.
+
 Never fix a weak source by adding a caveat or "according to" to the narration - remove such hedges if present.
 Instead set `verification`:
 - "confirmed": multiple reputable outlets or an official/primary source back the core claim.
