@@ -25,6 +25,9 @@ def test_only_opted_in_channels_hunt():
 def test_short_query():
     assert PH.short_query("DIFC Gate building Dubai at night") == "DIFC Gate building"
     assert PH.short_query("DIFC Gate") == ""
+    assert PH.short_query("State Bank of Pakistan building Karachi") == "State Bank of Pakistan building"
+    assert PH.short_query("Bank of the West branch Dubai Marina") == "Bank of the West"
+    assert not PH.short_query("State Bank of Pakistan building Karachi").endswith(" of")
 
 
 def test_photo_candidates_keep_only_press_hosts_and_retry_short(monkeypatch):
@@ -49,7 +52,7 @@ def test_photo_candidates_keep_only_press_hosts_and_retry_short(monkeypatch):
     assert dict(out)["https://mediaoffice.ae/a.jpg"] == "mediaoffice.ae"
     assert imgs.count("https://upload.wikimedia.org/c1.jpg") == 1  # deduped across the short-query retry
     assert "https://upload.wikimedia.org/c3.jpg" not in imgs  # commons capped at 2
-    assert any(q.startswith("Dubai Economy and site:") for q in calls)  # thin -> the shorter query too
+    assert any(q.startswith("Dubai Economy and Tourism headquarters site:") for q in calls)  # thin -> the shorter query (never ends on "and")
 
 
 def test_clip_box_headline_with_photo_else_centred_on_photo():

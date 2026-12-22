@@ -173,3 +173,10 @@ def test_photo_size_checks_and_dead_hosts(tmp_path, monkeypatch):
     import inspect
     src = inspect.getsource(R.real_photo)
     assert "from PIL import Image" in src and "wide[0]" in src
+
+
+def test_map_only_shot_dropped_when_map_fails():
+    shots = [{"type": "photo", "start": 0, "end": 5}, {"type": "maponly", "start": 5, "end": 12, "drop": True},
+             {"type": "card", "start": 12, "end": 15}]
+    L.drop_empty(shots)
+    assert [s["type"] for s in shots] == ["photo", "card"] and shots[0]["end"] == 12

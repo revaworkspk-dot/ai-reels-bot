@@ -82,10 +82,26 @@ def _dedupe(items: list[tuple[str, str]]) -> list[tuple[str, str]]:
     return out
 
 
+GENERIC = {"building", "buildings", "tower", "towers", "headquarters", "hq", "office", "offices", "campus", "complex",
+           "mall", "port", "airport", "station", "bridge", "monument", "museum", "park", "market", "road", "street"}
+JOINERS = {"of", "the", "and", "for", "in", "at", "on", "de", "al", "el", "bin", "&"}
+
+
 def short_query(query: str) -> str:
-    """The first words that name the thing ('DIFC Gate building Dubai at night' -> 'DIFC Gate building')."""
+    """The words that name the thing: up to and including its first kind-word ('DIFC Gate building Dubai at night' ->
+    'DIFC Gate building', 'State Bank of Pakistan building Karachi' -> 'State Bank of Pakistan building'), else the first
+    three words - never ending on 'of'/'the' (22 Dec: 'State Bank of' found US banks)."""
     words = [w for w in re.split(r"\s+", query.strip()) if w]
-    return " ".join(words[:3]) if len(words) > 3 else ""
+    if len(words) <= 3:
+        return ""
+    for i, w in enumerate(words):
+        if i >= 1 and w.lower() in GENERIC:
+            cut = words[:i + 1]
+            return " ".join(cut) if len(cut) < len(words) else ""
+    n = 3
+    while n < len(words) and words[n - 1].lower() in JOINERS:
+        n += 1
+    return " ".join(words[:n]) if n < len(words) else ""
 
 
 def photo_candidates(query: str, domain: str = "", wide: bool = True) -> list[tuple[str, str]]:

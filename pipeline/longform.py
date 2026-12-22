@@ -408,6 +408,9 @@ def build(spec_path: str, reuse: str = "") -> dict:
                 found = []
                 for s in b["shots"]:
                     got = finder.find(s, b["text"])
+                    if not got and s.get("map"):  # no picture, but the place can still be shown: the map fills the shot
+                        got = {"type": "maponly", "map": s["map"], "line": b["text"]}
+                        print(f"  no picture for {s.get('photo') or s.get('video')}: the map fills the shot")
                     if got:
                         got.update({k: s[k] for k in ("label", "title", "flags") if s.get(k)})
                         got.setdefault("line", b["text"])
@@ -498,11 +501,12 @@ def map_shots(shots: list[dict]) -> list[str]:
         if not s.get("map"):
             continue
         dur = s["end"] - s["start"]
-        secs = MAP_SECONDS if dur >= MAP_SECONDS + 2.5 else dur
+        secs = dur if s["type"] == "maponly" or dur < MAP_SECONDS + 2.5 else MAP_SECONDS
         try:
             props, why = M.build(s["map"], secs + 0.3, theme, satellite=M.satellite_on())
         except M.MapError as e:
             notes.append(f"map left out ({e})")
+            s["drop"] = s["type"] == "maponly"
             continue
         props["composition"] = "MapShotWide"
         out = GEN / f"map{i:03d}.mp4"
@@ -510,6 +514,7 @@ def map_shots(shots: list[dict]) -> list[str]:
         plan.append((s, out, secs))
         notes += why
     if not jobs:
+        drop_empty(shots)
         return notes
     print(f"rendering {len(jobs)} map fly-ins")
     errors = M.render(jobs, timeout=3600)
@@ -517,6 +522,7 @@ def map_shots(shots: list[dict]) -> list[str]:
     for s, out, secs in plan:
         if out in errors:
             notes.append(f"map failed, photo kept: {errors[out][:120]}")
+            s["drop"] = s["type"] == "maponly"
             continue
         m = {"type": "map", "src": f"gen/long/{out.name}", "start": s["start"], "end": round(s["start"] + secs, 3)}
         if s.get("flags"):  # the flags come in with the first picture of the beat, here the map
@@ -529,7 +535,18 @@ def map_shots(shots: list[dict]) -> list[str]:
             s["start"] = m["end"]
     shots.extend(new)
     shots.sort(key=lambda x: x["start"])
+    drop_empty(shots)
     return notes
+
+
+def drop_empty(shots: list[dict]) -> None:
+    """A map-only shot whose map failed has no picture at all: the shot before it runs on over its time."""
+    for i in range(len(shots) - 1, -1, -1):
+        s = shots[i]
+        if s.get("drop") or s.get("type") == "maponly":
+            if i > 0:
+                shots[i - 1]["end"] = s["end"]
+            del shots[i]
 
 
 def slug(s: str) -> str:
