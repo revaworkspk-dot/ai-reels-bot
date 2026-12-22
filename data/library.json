@@ -7672,6 +7672,22 @@
    "energy": "curious",
    "genre": "lo-fi electronic",
    "secs": 62.0
+  },
+  {
+   "id": "e52bbf6784dd",
+   "kind": "music",
+   "path": "library/shared/music/e52bbf6784dd.mp3",
+   "text": "tense cinematic tension | Illegal societies seal: booking se pehle 2 lists",
+   "channel": "brickandmortarglobal",
+   "look": "dark",
+   "added": "2026-12-22",
+   "run": "50994026067",
+   "used_in": [
+    "50994026067"
+   ],
+   "energy": "tense",
+   "genre": "cinematic tension",
+   "secs": 68.8
   }
  ],
  "banned": [
