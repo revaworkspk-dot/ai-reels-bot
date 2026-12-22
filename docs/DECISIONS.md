@@ -1777,3 +1777,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     board `shot:<i>:pick`, `reedit.pick_shot`, no credits); the Desk Studio card shows the same sheet and buttons.
     Costs: no ElevenLabs credits; a reel takes a few minutes longer (more Claude photo checks, about 10 s per page). Tested
     with a live Khaleej Times article. Desk part needs `erp-deploy.yml` (mode secure) to go live; the Worker deploys on push.
+273. **Shortlist brand philosophy: "The right structure. Kept in order."** (owner, 2026-12-22, quiz). The name means two
+    things together: before, we do the shortlisting (the two or three right options, with reasons); after, the client's
+    list of open items is kept short (nothing left hanging; the full stop in the Shortlist. tab = settled). "Short lists,
+    done properly" is the tone. The "client is shortlisted / exclusive" reading was set aside as clichéd. Written up in
+    `docs/channels/shortlist-philosophy.md`; bible, persona, About page and reel series changes are proposed there and
+    wait for the owner's go.
