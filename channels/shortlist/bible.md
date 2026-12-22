@@ -125,6 +125,11 @@ to avoid. Reach without learning is a failed reel on this channel.
    **Say exactly what the number counts** (owner, 12 Dec 2026): a figure for one programme, park, zone or register
    is said as that body's figure, never as the whole country's or city's - "IT Park had 147 companies in 2017", not
    "the country counted 147". Same for a regulator's register, a free zone's members, one year's exports.
+   **Round counts down, never up** (owner, 22 Dec 2026, decision 274): a count (companies, people, visas, members) is
+   said rounded DOWN with "se zyada" - 9,138 → "9,000 se zyada", 9,501 → "9,500 se zyada" (never "takreeban 10,000").
+   "Takreeban" only when the figure is within about 2% of the round number (9,870 → "takreeban 10,000"). Laws, fees,
+   tax limits, dates and rule numbers always stay EXACT (AED 375,000, 9%, Resolution No. 11 of 2025). The on-screen
+   card follows the voice (9,000+); the exact figure stays in the caption sources.
 6. Every factual claim needs a source URL you actually found. No invented quotes, numbers or events. No AI images
    of real people who were photographed or painted - with one exception: a person from history of whom no likeness
    survives (see "Stories from history" below).

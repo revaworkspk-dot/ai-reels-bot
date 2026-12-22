@@ -1,5 +1,7 @@
 # Pakistan se UAE Company kaise banayein? Free Zone ya Mainland, Kharcha, Visa, Bank Account (2027 Guide)
 
+**Changed since the first draft (22 Dec):** title says "(2027 Guide)"; the intro now says "nau hazaar se zyada" (card: 9,000+) instead of the exact 9,138, following the new rounding rule (decision 274); "halal kamaya hua" became "qanooni tareeqe se kamaya hua". Status: waiting for your review - no voice made yet.
+
 Shortlist long-form pilot · Roman Urdu · owner's cloned voice · about 1127 words ≈ 8-9 minutes
 
 Facts come only from the shortlist.ae guides (sources at the end, in the description, never on screen). Every picture is real: photos, real web pages, news article screenshots, Pixabay clips, or full-screen Shortlist cards. No AI pictures, no polaroid frames.

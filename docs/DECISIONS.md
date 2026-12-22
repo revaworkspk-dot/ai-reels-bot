@@ -1783,3 +1783,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     done properly" is the tone. The "client is shortlisted / exclusive" reading was set aside as clichéd. Written up in
     `docs/channels/shortlist-philosophy.md`. On the owner's go (22 Dec): bible section "The guiding idea", About page
     (live), persona phrases, and the series 3 RAASTE and IS SAAL KI LIST in `channels/shortlist/formats.json`.
+274. **Shortlist numbers: round counts down with "se zyada"** (owner, 2026-12-22, after the long-form pilot script: "Numbers should
+    be 9000 se zyada"; then "Yes make it the rule"). Bible rule 5: counts are said rounded down - 9,138 → "9,000 se zyada", 9,501 →
+    "9,500 se zyada", never rounded up; "takreeban" only within about 2% of the round number; laws, fees, tax limits, dates and rule
+    numbers stay exact. On-screen cards follow the voice (9,000+); the exact figure stays in the caption / description sources.
+    Applies to reels and long form. The pilot script is NOT approved yet (owner reviews the updated version first).
