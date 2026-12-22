@@ -54,7 +54,7 @@ function banner(W, H, safe, s) {
   <img class="tab" src="${tab}" style="left:${x}px;top:${s.tabTop ?? 0}px;height:${s.tab}px">
   <div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;display:flex;flex-direction:column;justify-content:${s.justify || "center"};padding-bottom:${s.pad || 0}px">
     <div class="k" style="font-size:${s.k}px;margin-bottom:${s.k * 0.6}px">UAE corporate services</div>
-    <div class="h" style="font-size:${s.h}px">Set up properly.${s.oneLine ? " " : "<br>"}Then kept <em>in order.</em></div>
+    <div class="h" style="font-size:${s.h}px">The right structure.${s.oneLine ? " " : "<br>"}Kept <em>in order.</em></div>
     ${s.url ? `<div class="r" style="margin-top:${s.k * 1.1}px;padding-top:${s.k * 0.7}px;font-size:${s.k * 0.95}px"><span class="m">Company setup, structuring, compliance and succession · </span><b>shortlist.ae</b></div>` : ""}
   </div></div>`;
 }

@@ -99,7 +99,7 @@ def fb_picture() -> None:
 
 def fb_cover() -> None:
     tok, page = fb_env()
-    pid = fb_upload(tok, page, "facebook-cover-1640x624.png", "Shortlist. Set up properly. Then kept in order.")
+    pid = fb_upload(tok, page, "facebook-cover-1640x624.png", "Shortlist. The right structure. Kept in order.")
     j = call("POST", page, tok, data={"cover": pid, "offset_y": "0", "no_feed_story": "true", "no_notification": "true"})
     if j.get("error") or j.get("success") is False:
         sys.exit(f"❌ Facebook refused the cover photo: {err(j)}")
