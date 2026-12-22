@@ -68,31 +68,31 @@ Shortlist long-form pilot · Roman Urdu · owner's cloned voice
 
 - 🎞️ real photo: Habib Bank Plaza Karachi (name strip: Karachi) - if not found: Pixabay clip (place): Karachi city aerial
 - 🎞️ card (), builds line by line on the voice - Remittance ke kaagzaat pehle. Licence baad mein. | beside it: AI illustration: A neat folder of bank documents with paper clips beside a closed passport on an office desk, soft window light [on "remittance"]
-- 🎞️ AI illustration: A bank officer in Dubai looking through a folder of remittance records handed over by a South Asian business owner across her desk, both seen from the side [on "Yahi"]
+- 🎞️ AI illustration: A woman bank employee at her desk leafing through a folder of printed bank statements while a businessman sits across from her, both seen from the side [on "Yahi"]
 - 🎞️ big words on red: Sirf / banking channel [on "sirf"]
 
 ## Chapter 2: Free zone ya mainland?
 
 > Ab sab se bada sawal. Free zone ya mainland? Jawab price mein nahi, aap ke customers mein hai.
 
-- 🎞️ AI illustration: A South Asian entrepreneur holding two different brochures, one in each hand, looking from one to the other undecided, modern office behind, brochure covers plain
-- 🎞️ two pictures side by side: Free zone: AI illustration: Container cranes and long rows of stacked containers at a large Gulf free zone port at sunrise, a truck driving past, no markings readable | Mainland: AI illustration: A row of small shops and offices on a busy city street in Dubai in daylight, shoppers on the pavement, shop signs out of focus [on "Free"]
+- 🎞️ AI illustration: A thoughtful businessman at an office desk comparing two printed leaflets, one in each hand, modern office behind, leaflet covers plain
+- 🎞️ two pictures side by side: Free zone: AI illustration: Tall cranes and long rows of stacked shipping containers at a large sea port at sunrise, a lorry driving past, plain containers | Mainland: AI illustration: A sunny high street of small shops and offices in a modern Middle Eastern city, shoppers walking on the pavement, shop signs soft and out of focus [on "Free"]
 - 🎞️ big words on ink: Jawab price mein nahi. / Customers mein hai. [on "Jawab"]
 
 > Mainland company emirate ka economic department license karta hai. Dubai mein yeh Department of Economy and Tourism hai. Free zone company ko us free zone ki authority license karti hai.
 
-- 🎞️ AI illustration: An officer at a government business licensing counter in Dubai handing a licence document to a South Asian businessman, bright modern service hall, screens blank (name strip: Mainland)
+- 🎞️ AI illustration: A smiling clerk at a bright modern customer service counter handing a printed certificate in a folder to a businessman in a suit, other counters behind (name strip: Mainland)
 - 🎞️ real photo: Department of Economy and Tourism Dubai (name strip: Department of Economy and Tourism, Dubai) - if not found: AI illustration: The customer service hall of a government business licensing centre in Dubai, people waiting on seats and officers at counters, ticket screens blank [logo: Dubai Department of Economy and Tourism] [on "Dubai"]
 - 🎞️ real photo: Jebel Ali Free Zone gate Dubai (name strip: Jebel Ali Free Zone) - if not found: Pixabay clip (place): Dubai Jebel Ali port [logo: Jafza] [on "Free"]
 - ✨ on "license": sticker: certificate
 
 > Pehle mainland company ke liye ikyavan percent Emirati partner zaroori hota tha. Do hazaar ikkees se zyada tar activities mein yeh shart khatam ho gayi. Ab dono mein sau percent foreign ownership mumkin hai. Sirf kuch strategic activities, jaise defence, banking aur insurance, mein pabandiyan baqi hain.
 
-- 🎞️ AI illustration: An Emirati businessman in a white kandura and a South Asian investor in a suit signing partnership papers side by side at a meeting table, seen from the front
+- 🎞️ AI illustration: Two business partners sitting side by side at a meeting table, each signing a copy of a partnership agreement with a pen, seen from the front, warm office light
 - 🎞️ big words on ink: 51% / Emirati partner [on "ikyavan"]
 - 🎞️ web page: https://u.ae/en/information-and-services/business/Doing-business/doing-business-on-the-mainland/full-foreign-ownership-of-commercial-companies (highlight: foreign ownership) [on "Do"]
 - 🎞️ card (), builds line by line on the voice - 100% - foreign ownership, zyada tar activities mein [on "Ab"]
-- 🎞️ two pictures side by side: Banking: AI illustration: The heavy round steel door of a bank vault standing half open in a marble bank hall | Insurance: AI illustration: An insurance agent sliding a policy folder across a desk to a couple, seen from the side, folder cover plain [on "Sirf"]
+- 🎞️ two pictures side by side: Banking: AI illustration: A wall of polished steel safe deposit boxes in a quiet bank room, one small door open with a key in it, soft light | Insurance: AI illustration: An insurance agent sliding a policy folder across a desk to a couple, seen from the side, folder cover plain [on "Sirf"]
 
 > Asal farq yahan hai. Free zone licence aap ko zone ke andar aur UAE se bahar kaam karne deta hai. Lekin Deira ki kisi dukaan ko ya Abu Dhabi ke kisi contractor ko maal bechna mainland ka kaam hai. Free zone company aam taur par yeh seedha nahi kar sakti.
 
@@ -108,7 +108,7 @@ Shortlist long-form pilot · Roman Urdu · owner's cloned voice
 - 🎞️ card (), builds line by line on the voice - Mainland customers tak: teen raste | beside it: AI illustration: A warehouse worker handing a sealed cardboard box to a delivery van driver at a loading bay in Dubai, seen from the side, faces turned away; real photo: Business Bay Dubai towers; AI illustration: A new small office reception with a blank signboard on the wall and two chairs, daylight, nobody in the room
 - 🎞️ big words on ink: Resolution 11 / of 2025 [on "Executive"]
 - 🎞️ web page: https://www.mediaoffice.ae/en/news/2025/march/17-03/hamdan-bin-mohammed-issues-resolution (highlight: free zone) - if not found: news / official article: Dubai resolution free zone companies operate mainland 2025 [on "DIFC"]
-- 🎞️ AI illustration: A business owner handing a licence application form across a service desk to an officer who is reaching to take it, bright government service centre, both seen from the side [on "mainland branch"]
+- 🎞️ AI illustration: A businessman passing a filled-in paper form across a bright customer service desk to a clerk who is reaching to take it, both seen from the side [on "mainland branch"]
 - 🎞️ news / official article: Dubai Free Zone Mainland Operating Permit - if not found: web page: https://mediaoffice.ae/en/news/2025/october/08-10/dubai-launches-free-zone-mainland-operating-permit (highlight: Operating Permit), then Pixabay clip (place): Dubai downtown aerial [on "October"]
 - 🎞️ card (), builds line by line on the voice - AED 5,000 - Free Zone Mainland Operating Permit: 6 mahine [logo: Dubai Department of Economy and Tourism] [on "chhe"]
 

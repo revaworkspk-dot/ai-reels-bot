@@ -426,7 +426,7 @@
        "at": "remittance"
       },
       {
-       "image": "A bank officer in Dubai looking through a folder of remittance records handed over by a South Asian business owner across her desk, both seen from the side",
+       "image": "A woman bank employee at her desk leafing through a folder of printed bank statements while a businessman sits across from her, both seen from the side",
        "at": "Yahi"
       },
       {
@@ -448,16 +448,16 @@
      "text": "Ab sab se bada sawal. Free zone ya mainland? Jawab price mein nahi, aap ke customers mein hai.",
      "shots": [
       {
-       "image": "A South Asian entrepreneur holding two different brochures, one in each hand, looking from one to the other undecided, modern office behind, brochure covers plain"
+       "image": "A thoughtful businessman at an office desk comparing two printed leaflets, one in each hand, modern office behind, leaflet covers plain"
       },
       {
        "split": [
         {
-         "image": "Container cranes and long rows of stacked containers at a large Gulf free zone port at sunrise, a truck driving past, no markings readable",
+         "image": "Tall cranes and long rows of stacked shipping containers at a large sea port at sunrise, a lorry driving past, plain containers",
          "label": "Free zone"
         },
         {
-         "image": "A row of small shops and offices on a busy city street in Dubai in daylight, shoppers on the pavement, shop signs out of focus",
+         "image": "A sunny high street of small shops and offices in a modern Middle Eastern city, shoppers walking on the pavement, shop signs soft and out of focus",
          "label": "Mainland",
          "at": "mainland"
         }
@@ -478,7 +478,7 @@
      "text": "Mainland company emirate ka economic department license karta hai. Dubai mein yeh Department of Economy and Tourism hai. Free zone company ko us free zone ki authority license karti hai.",
      "shots": [
       {
-       "image": "An officer at a government business licensing counter in Dubai handing a licence document to a South Asian businessman, bright modern service hall, screens blank",
+       "image": "A smiling clerk at a bright modern customer service counter handing a printed certificate in a folder to a businessman in a suit, other counters behind",
        "label": "Mainland"
       },
       {
@@ -539,7 +539,7 @@
      "text": "Pehle mainland company ke liye ikyavan percent Emirati partner zaroori hota tha. Do hazaar ikkees se zyada tar activities mein yeh shart khatam ho gayi. Ab dono mein sau percent foreign ownership mumkin hai. Sirf kuch strategic activities, jaise defence, banking aur insurance, mein pabandiyan baqi hain.",
      "shots": [
       {
-       "image": "An Emirati businessman in a white kandura and a South Asian investor in a suit signing partnership papers side by side at a meeting table, seen from the front"
+       "image": "Two business partners sitting side by side at a meeting table, each signing a copy of a partnership agreement with a pen, seen from the front, warm office light"
       },
       {
        "words": [
@@ -567,7 +567,7 @@
       {
        "split": [
         {
-         "image": "The heavy round steel door of a bank vault standing half open in a marble bank hall",
+         "image": "A wall of polished steel safe deposit boxes in a quiet bank room, one small door open with a key in it, soft light",
          "label": "Banking"
         },
         {
@@ -697,7 +697,7 @@
        ]
       },
       {
-       "image": "A business owner handing a licence application form across a service desk to an officer who is reaching to take it, bright government service centre, both seen from the side",
+       "image": "A businessman passing a filled-in paper form across a bright customer service desk to a clerk who is reaching to take it, both seen from the side",
        "at": "mainland branch"
       },
       {
