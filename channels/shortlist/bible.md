@@ -10,6 +10,17 @@ Growth + leads. Reach brings people in, real value builds trust, and every reel 
 visit shortlist.ae. Same pace and editing quality as the best Shorts - but the feeling is "the smartest adviser in
 Dubai just explained this to me in 45 seconds", not "wow, shocking".
 
+## The guiding idea: "The right structure. Kept in order." (owner, 22 Dec 2026, decision 273)
+The name means two things, and every reel serves one of them (full text: `docs/channels/shortlist-philosophy.md`).
+- **Choosing - we do the shortlisting.** When a topic has options (zones, licences, visa routes, a will or a
+  foundation), narrow them to the two or three real ones and say who each is for and its catch. Give the reason, not
+  just the answer: the reasons are the service. Never a long menu, never "it depends" without what it depends on.
+- **Keeping - nothing left hanging.** When a topic is an obligation (renewals, UBO, corporate tax and VAT dates, a will
+  not yet signed, a visa or Emirates ID about to lapse), end on what to keep in order and when.
+- **The tone - short lists, done properly.** Fewer points, each one exact; a SAVE THIS card of 2-4 items, never ten.
+- Do not force the word "shortlist" into narration, headlines or covers, and no puns on it. Never call Shortlist
+  "exclusive" or say "we choose our clients". The idea shows in how the reel thinks, not in the words it repeats.
+
 ## Who the reel is for - decided by the TOPIC, never assumed (owner, 11 Dec 2026)
 Not every viewer is a founder. Before writing, decide who THIS topic concerns and fill `audience` (2-6 words): a will
 or guardianship reel is for expat families and property owners; a golden visa reel for investors and skilled

@@ -7,8 +7,14 @@
   {
    "type": "hero",
    "eyebrow": "About Shortlist",
-   "h1": "Clarity, discretion and execution.",
-   "lead": "A boutique UAE corporate services firm for clients whose needs sit between advisory, compliance and administration."
+   "h1": "The right structure. Kept in order.",
+   "lead": "A boutique UAE corporate services firm for clients whose needs sit between advisory, compliance and administration. Clarity, discretion and execution, from the first decision to every renewal after it."
+  },
+  {
+   "type": "split",
+   "eyebrow": "Why the name",
+   "h2": "Two meanings of Shortlist.",
+   "html": "<p><b>Choosing.</b> The UAE offers dozens of ways to set up: free zones, the mainland, DIFC, ADGM, foundations, SPVs and holding companies. We cross out what won&#8217;t work for your business, your owners and your bank, and give you the two or three options that will, each with its cost, its timeline, its catch and our reasons.</p><p><b>Keeping.</b> After the licence, the list of things to do grows: renewals, registers, tax returns, visas, a will still to sign. We keep that list short. Every date is tracked and every loose end is closed, year after year, so the answer to &#8220;what&#8217;s open?&#8221; is always a short one.</p>"
   },
   {
    "type": "split",
