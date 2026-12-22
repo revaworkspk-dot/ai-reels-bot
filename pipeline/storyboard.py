@@ -221,11 +221,26 @@ def card(board: str, i: int, n: int, edl: dict, script: dict, note: str = "", ch
         return text[:2000], [discord._btn("✅ Keep", f"sbk|{board}|{i}", 3), discord._btn("🔁 New cut-out", f"sbr|{board}|{i}"),
                              discord._btn("✏️ Change with my comment", f"sbc|{board}|{i}", 1),
                              discord._btn("🖼️ No cut-out", f"sbn|{board}|{i}")]
+    from pipeline import photo_hunt as PH
+    found = PH.for_shot(s)  # decision 272: other real photos and page screenshots the hunt kept for this shot
+    if found:
+        text = f"{text}\n{PH.describe(s)}"
     return text[:2000], [discord._btn("✅ Keep", f"sbk|{board}|{i}", 3), discord._btn("🔁 Redo", f"sbr|{board}|{i}"),
                          discord._btn("✏️ Redo with my comment", f"sbc|{board}|{i}", 1),
                          discord._btn("📷 Real photo instead", f"sbp|{board}|{i}"),
                          discord._btn("🚫 Ban picture", f"sbb|{board}|{i}", 4),  # never used again (decision 203)
-                         discord._btn("🌐 Record a website", f"sbw|{board}|{i}")]  # the page scrolled on a phone (decision 232)
+                         discord._btn("🌐 Record a website", f"sbw|{board}|{i}")] + \
+        [discord._btn(f"Use {k}", f"sbq|{board}|{i}|{k}") for k in range(1, len(found[:10]) + 1)]  # pick from the contact sheet
+
+
+def attach(i: int, files: dict, edl: dict) -> list[Path]:
+    """The card's pictures: the still, plus the contact sheet of other real pictures when the hunt kept some (decision 272)."""
+    from pipeline import photo_hunt as PH
+    out = [files[i]] if i in files else []
+    s = edl["shots"][i]
+    if s.get("type") != "cover" and (sh := PH.sheet(s, STILLS / f"alts_shot{i:02d}.png")):
+        out.append(sh)
+    return out
 
 
 def preview_clip(i: int, s: dict) -> str:
@@ -246,6 +261,16 @@ def preview_clip(i: int, s: dict) -> str:
     return f"board/{out.name}" if ok else ""
 
 
+def alt_fields(i: int, s: dict) -> dict:
+    """For the Desk card: the contact sheet (uploaded with the stills to <run>/board/) and what each choice is."""
+    from pipeline import photo_hunt as PH
+    found = [] if s.get("type") == "cover" else PH.for_shot(s)
+    if not found or not (STILLS / f"alts_shot{i:02d}.png").exists() and not PH.sheet(s, STILLS / f"alts_shot{i:02d}.png"):
+        return {}
+    return {"sheet": f"board/alts_shot{i:02d}.png",
+            "alts": [{"k": k + 1, "type": a["type"], "source": a.get("source", "")} for k, a in enumerate(found[:10])]}
+
+
 def desk_shots(edl: dict, script: dict, idx: list[int], order: list[int], files: dict, notes: dict, changed: dict | None = None) -> list[dict]:
     """The shots for the Desk's storyboard card; stills are uploaded by the workflow to <run>/board/shotNN.png."""
     out = []
@@ -254,7 +279,8 @@ def desk_shots(edl: dict, script: dict, idx: list[int], order: list[int], files:
         line, src = describe(i, edl, script)
         out.append({"i": i, "n": order.index(i) + 1 if i in order else i + 1, "start": round(s["start"], 1), "type": s.get("type"),
                     "line": line, "source": src, "note": notes.get(i, ""), "still": f"board/{files[i].name}" if i in files else "",
-                    "cover": s.get("type") == "cover", "changed": (changed or {}).get(str(i), ""), "clip": preview_clip(i, s)})
+                    "cover": s.get("type") == "cover", "changed": (changed or {}).get(str(i), ""), "clip": preview_clip(i, s),
+                    **alt_fields(i, s)})
     return out
 
 
@@ -352,7 +378,7 @@ def post() -> int:
     state["thread"] = where
     for n, i in enumerate(idx, 1):
         text, btns = card(board, i, n, edl, script, notes.get(i, ""), fixed.get(str(i), ""))
-        m = _api("POST", f"/channels/{where}/messages", _msg(text, btns), [files[i]] if i in files else [])
+        m = _api("POST", f"/channels/{where}/messages", _msg(text, btns), attach(i, files, edl))
         state["cards"][str(i)] = m.get("id", "")
     flagged = sum(1 for i in idx if notes.get(i))
     fin = _api("POST", f"/channels/{where}/messages", _msg(
@@ -390,8 +416,7 @@ def update() -> int:
             changed[str(i)] = f"{changed.get(str(i), '')}; then tried {len(t)} more on its own - " + ("looks fine now" if not notes.get(i) else "still flagged")
     for i in idx:
         text, btns = card(board, i, order.index(i) + 1 if i in order else i + 1, edl, script, notes.get(i, ""), changed[str(i)])
-        _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(i)]}", _msg(text, btns),
-             [files[i]] if i in files else [])
+        _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(i)]}", _msg(text, btns), attach(i, files, edl))
     state["changes"] = state.get("changes", 0) + len(idx)
     kept = state.setdefault("notes", {})
     tried = state.setdefault("tried", {})
@@ -424,7 +449,7 @@ def update() -> int:
             kept[str(j)] = new
         if str(j) in state.get("cards", {}):
             text, btns = card(board, j, order.index(j) + 1 if j in order else j + 1, edl, script, new, "")
-            _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(j)]}", _msg(text, btns), [files[j]] if j in files else [])
+            _api("PATCH", f"/channels/{state['thread']}/messages/{state['cards'][str(j)]}", _msg(text, btns), attach(j, files, edl))
         desk.note("storyboard", board=board, title=state.get("title", ""), kind="update", shots=desk_shots(edl, script, [j], order, files, notes))
     move_render_to_bottom(board, state)  # last, so the 🎬 Render button is always the newest message
     (WORK / "board.json").write_text(json.dumps(state))

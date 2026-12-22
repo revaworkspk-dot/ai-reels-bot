@@ -432,6 +432,8 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     long = long_beats(script, words)
     from pipeline import refs as RF
     reel_refs = RF.Reel()  # decision 172: one person all reel, real places from the Library, documents as photos
+    from pipeline import photo_hunt as PH
+    alts: dict[int, list] = {}  # decision 272: other real pictures per beat, shown on the storyboard as a contact sheet
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -497,6 +499,12 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     res = {}  # drawn by the renderer - no picture needed
                 if res is None and kind in ("logo", "logo_vs"):
                     res = logo_fallback(b, i, out)  # real photos of the brands; else their names, joined as the line says
+                elif res is None and kind in ("photo", "person", "broll") and PH.on() and \
+                        (pp := PH.press_page(PH.beat_query(b) or se.TAG.sub("", b.get("text", "")), se.TAG.sub("", b.get("text", "")),
+                                             out, browser, used_photos)):
+                    res, b["shot"], b["url"] = pp, "website", pp["url"]  # the real article in the bot's browser (decision 272)
+                    b["_fallback"] = f"{kind} not available - the real article page on {pp['source']} instead"
+                    print(f"beat {i}: {b['_fallback']}")
                 elif res is None and kind not in ("stat", "checklist", "steps", "compare", "document", "hook") and \
                         (vid := R.library_video(b.get("query") or se.TAG.sub("", b.get("text", "")), out, used_photos, line=se.TAG.sub("", b.get("text", "")))):
                     res, b["shot"] = vid, "broll"  # before an AI picture (decision 165)
@@ -516,6 +524,11 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
             except Exception as e:  # noqa: BLE001 - never let one asset kill the reel
                 print(f"beat {i} asset failed: {e}")
                 res = None
+            if PH.on() and kind in PH.ALT_KINDS:
+                try:
+                    alts[i] = PH.alternatives(i, b, se.TAG.sub("", b.get("text", "")), browser, used_photos)
+                except Exception as e:  # noqa: BLE001 - choices are a bonus, never a failure
+                    print(f"beat {i} other pictures failed: {e}")
             if res and i in long:
                 try:
                     alt, cost = second_picture(b, i, res, el, used_photos, reel_refs, sound.profile_for(script) in sound.DARK)
@@ -531,6 +544,8 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                         res[k] = f"gen/{res[k]}"
                 assets[i] = res
         browser.close()
+    if PH.on():
+        PH.save(alts)
 
     cover = cover_assets(script, used_photos)
     if cover:

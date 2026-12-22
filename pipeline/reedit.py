@@ -1077,6 +1077,22 @@ def upload_shot(edl: dict, i: int, spec: str) -> dict:
     return {str(i): "your photo"}
 
 
+def pick_shot(edl: dict, i: int, k: str) -> dict:
+    """"Use <k>" on a storyboard card (decision 272): the k-th real photo or page screenshot the hunt kept for this shot."""
+    from pipeline import photo_hunt as PH
+    sh = edl["shots"][i]
+    new = PH.pick(sh, k)
+    if not new:
+        return {"_note": f"choice {k} is no longer there - try 📷 Real photo instead with search words"}
+    before = str(sh.get("src") or "")
+    if new["src"] == before:
+        return {"_note": f"choice {k} is already on this shot"}
+    _set_picture(edl, i, new)
+    what = f"choice {k}: {'the page on ' if new['type'] == 'website' else 'a real photo from '}{new.get('source') or 'the web'}"
+    _record(i, "pick", f"pick: {what}", before)
+    return {str(i): f"your pick - {what}"}
+
+
 def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     """Every change but Undo first saves the shot as it is (push_undo); a change that did nothing drops that copy."""
     parts = spec.split(":")
@@ -1084,14 +1100,14 @@ def apply_shot(edl: dict, script: dict, spec: str, feedback: str) -> dict:
     i_s, kind = (parts + ["", ""])[:2]
     i = int(i_s) if i_s.strip().lstrip("-").isdigit() else -1
     there = 0 <= i < len(edl.get("shots") or [])
-    if kind in ("undo", "upload", "record") and not there:
+    if kind in ("undo", "upload", "record", "pick") and not there:
         return {"_note": "that shot no longer exists"}
     if kind == "undo":
         return undo_shot(edl, i)
     if there:
         push_undo(edl, i)
     out = (upload_shot(edl, i, feedback) if kind == "upload" else record_shot(edl, i, feedback) if kind == "record"
-           else _apply_shot_retry(edl, script, spec, feedback))
+           else pick_shot(edl, i, feedback) if kind == "pick" else _apply_shot_retry(edl, script, spec, feedback))
     if there and str(i) not in out:
         drop_undo(i)
     return out

@@ -409,6 +409,10 @@ async function onButton(i, env, ctx) {
     case "sbr":
       ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: `shot:${arg}:redo` }));
       return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who} asked for a new attempt - queued; this card updates in ~3 min (changes run one after another, none is dropped).`.slice(0, 2000) } });
+    case "sbq":  // "Use <k>": one of the other real pictures on the card's contact sheet (decision 272)
+      if (!/^\d{1,2}$/.test(String(extra || ""))) return reply("Nothing to do.");
+      ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: `shot:${arg}:pick`, feedback: String(extra) }));
+      return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who} picked choice ${extra} - this card updates in ~3 min.`.slice(0, 2000) } });
     case "sbn":  // cover: words on the texture only
       ctx.waitUntil(run(env, { mode: "full", resume_run_id: rid, board: `shot:${arg}:nohero` }));
       return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n⏳ ${who}: cover without the cut-out - queued; this card updates in ~3 min.`.slice(0, 2000) } });

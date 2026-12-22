@@ -1114,6 +1114,8 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
     # tall=True (a single photo shown in a vertical frame; owner, 11 Dec: "why is the fall back landscape"): upright and
     # near-square photos are taken first; a wide one is kept aside and used only when no upright photo was found
     state = {"checks": 0, "wide": [], "second": False}
+    from pipeline import photo_hunt as PH
+    limit = PH.checks(PHOTO_CHECKS)  # the channel's photo_hunt asks Claude to look at more candidates (decision 272)
 
     def take(img: str, credit: str, rec: dict | None):
         """None = try the next one; "stop" = out of checks; dict = the photo."""
@@ -1149,8 +1151,8 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
             print(f"  already used in this reel: {img[:100]}")
             return None
         if check and os.environ.get("PHOTO_CHECK", "1") != "0":
-            if state["checks"] >= PHOTO_CHECKS:
-                print(f"  photo '{query}': {PHOTO_CHECKS} candidates rejected - no real photo")
+            if state["checks"] >= limit:
+                print(f"  photo '{query}': {limit} candidates rejected - no real photo")
                 return "stop"
             state["checks"] += 1
             if not _photo_ok(r.content, out, query, line):
@@ -1179,16 +1181,19 @@ def real_photo(query: str, domain: str, out: Path, cut: bool = True, used: set |
         if res:
             return res
     candidates: list[tuple[str, str]] = []
-    if domain:
+    if PH.on():  # decision 272: official press offices, many more Commons/Openverse photos, a shorter query when thin
+        candidates = PH.photo_candidates(query, domain)
+    elif domain:
         for it in brave_images(f"{query} site:{domain}"):
             if host(it["page"]).endswith(host("https://" + domain)) or domain in it["img"]:
                 candidates.append((it["img"], host("https://" + domain)))
-    for it in brave_images(f"{query} site:commons.wikimedia.org")[:5]:
-        if any(h in host(it["img"]) for h in SAFE_PHOTO_HOSTS):
-            candidates.append((it["img"], "Wikimedia Commons"))
-    if SPACE_RE.search(query):
-        candidates = [(x["img"], x["credit"]) for x in nasa_media(query)[:4]] + candidates
-    candidates += [(x["img"], x["credit"]) for x in openverse_images(query)[:6]]
+    if not PH.on():
+        for it in brave_images(f"{query} site:commons.wikimedia.org")[:5]:
+            if any(h in host(it["img"]) for h in SAFE_PHOTO_HOSTS):
+                candidates.append((it["img"], "Wikimedia Commons"))
+        if SPACE_RE.search(query):
+            candidates = [(x["img"], x["credit"]) for x in nasa_media(query)[:4]] + candidates
+        candidates += [(x["img"], x["credit"]) for x in openverse_images(query)[:6]]
     print(f"photo '{query}': {len(candidates)} candidates")
     for img, credit in candidates:
         res = take(img, credit, None)

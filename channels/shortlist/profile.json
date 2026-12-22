@@ -505,5 +505,11 @@
   "storyboard": true,
   "graphics": true,
   "website_clips": true,
-  "logo_overlays": true
+  "logo_overlays": true,
+  "photo_hunt": {
+    "enabled": true, "checks": 12, "commons": 12, "openverse": 15, "alternatives": 6, "alt_pages": 1, "pages": 3,
+    "press_domains": ["mediaoffice.ae", "wam.ae", "u.ae", "difc.ae", "adgm.com", "difccourts.ae", "mof.gov.ae", "tax.gov.ae", "icp.gov.ae", "dubaichamber.com", "pid.gov.pk", "mofa.gov.pk"],
+    "news_domains": ["thenationalnews.com", "gulfnews.com", "khaleejtimes.com", "arabianbusiness.com", "zawya.com", "gulfbusiness.com", "wam.ae", "mediaoffice.ae", "dawn.com", "tribune.com.pk", "brecorder.com", "arabnews.com"],
+    "note": "Decision 272 (owner, 22 Dec 2026): look hard for real photos before any AI picture - official press offices, up to 12 Commons and 15 Openverse photos, a shorter query when thin, Claude checks up to 12. News photos are never cut out of their page: the bot opens the real article in its browser and screenshots headline + lead photo (a web-page shot). Every picture shot keeps up to 6 other real photos / page screenshots, shown on the storyboard card as a numbered contact sheet with Use 1..6 buttons (Discord and the Desk). pipeline/photo_hunt.py"
+  }
 }

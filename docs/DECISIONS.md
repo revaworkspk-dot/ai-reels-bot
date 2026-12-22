@@ -1760,3 +1760,20 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     beat gets a second photo or real clip instead of the same photo moving longer (decision 182).
     (4) Text goes on clean lower-thirds and full-screen fee/step cards, never on top of a framed photo.
     Reels keep their current house-brand look (decisions 190-197). Nothing built yet (waits for the owner's go on the pilot).
+272. **Aggressive real-picture hunt, real-page screenshots and a contact sheet on every shot** (owner, 2026-12-22: "I need the
+    bot to aggressively look for real world photos or open browsers in its environment and take and share screen shots";
+    quiz: long form and reels; news photos only as a screenshot of the real page; a contact sheet per shot). Shortlist only
+    (profile `photo_hunt`; other channels unchanged, AI golden untouched). `pipeline/photo_hunt.py`:
+    (1) Wider photo search in `real_assets.real_photo`: the shot's official site, official press offices (`press_domains`:
+    Dubai Media Office, WAM, u.ae, DIFC, ADGM, FTA, ICP, PID Pakistan...), up to 12 Wikimedia and 15 Openverse photos, a shorter
+    query when the long one finds fewer than 8; Claude checks up to 12 candidates (was 6).
+    (2) Real-page screenshots: when a photo / person / b-roll shot finds no usable photo, the bot opens the real article on a
+    news or official site (`news_domains`: The National, Gulf News, Khaleej Times, Arabian Business, Zawya, Dawn, Tribune,
+    Business Recorder, Arab News...) in its own browser and screenshots the article column - headline + lead photo, ads blanked,
+    sidebar left out - checked by Claude, shown as a web-page shot with the site's name. Agency photos are never cut out of their
+    page. Never past a bot wall, login or error page.
+    (3) Contact sheet: every picture shot keeps up to 6 other real photos and 1 page screenshot (gen/alts/, gen/alts.json by
+    beat). Each storyboard card in Discord gets the numbered sheet and "Use 1..6" buttons (`sbq|<board>|<shot>|<k>` -> make-reel
+    board `shot:<i>:pick`, `reedit.pick_shot`, no credits); the Desk Studio card shows the same sheet and buttons.
+    Costs: no ElevenLabs credits; a reel takes a few minutes longer (more Claude photo checks, about 10 s per page). Tested
+    with a live Khaleej Times article. Desk part needs `erp-deploy.yml` (mode secure) to go live; the Worker deploys on push.

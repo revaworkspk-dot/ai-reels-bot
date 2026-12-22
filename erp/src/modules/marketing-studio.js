@@ -146,7 +146,8 @@ export function oneReel(kit, id) {
   for (const c of cards.filter((x) => x.stage === "storyboard")) {
     if (c.data.kind === "post" || !board) board = { card_id: c.id, board: c.data.board || c.run_id, base: c.base, state: c.state, shots: {}, messages: [] };
     for (const s of c.data.shots || []) board.shots[s.i] = { ...board.shots[s.i], ...s, still: s.still ? `${c.base}/${s.still}` : board.shots[s.i]?.still || "",
-      clip: s.clip ? `${c.base}/${s.clip}` : s.still ? "" : board.shots[s.i]?.clip || "" }; // a video shot's moving preview (16 Dec)
+      clip: s.clip ? `${c.base}/${s.clip}` : s.still ? "" : board.shots[s.i]?.clip || "", // a video shot's moving preview (16 Dec)
+      sheet: s.sheet ? `${c.base}/${s.sheet}` : s.still ? "" : board.shots[s.i]?.sheet || "", alts: s.sheet ? s.alts || [] : s.still ? [] : board.shots[s.i]?.alts || [] }; // decision 272: other real pictures
     board.messages = c.data.message ? [c.data.message] : []; // only the latest change's answer (an old "could not" note must not linger)
   }
   if (board) board.shots = Object.values(board.shots).sort((a, b) => a.n - b.n);
@@ -240,7 +241,7 @@ export function plan(kit, card, action, args, channel) {
     case "retake": { want(["voice"]); const style = ["energy", "calm", "same"].includes(args.style) ? args.style : "same", keep = args.music !== "new";
       return { ...mk({ mode: "voice", script_url: media("script.json"), voice_style: style, ...(keep ? { music_run: rid } : {}), prev_voice_run: rid }),
         label: `New take: ${{ energy: "more energy", calm: "calmer", same: "fresh take" }[style]}${keep ? "" : " and new music"}`, note: keep ? "About 600 voice credits." : "About 1,100 voice credits (voice and music).", close: true }; }
-    case "shot": { want(["storyboard"]); const i = Math.round(+args.i), kind = { redo: "redo", comment: "comment", photo: "photo", nohero: "nohero", ban: "ban", upload: "upload", undo: "undo", record: "record" }[args.do];
+    case "shot": { want(["storyboard"]); const i = Math.round(+args.i), kind = { redo: "redo", comment: "comment", photo: "photo", nohero: "nohero", ban: "ban", upload: "upload", undo: "undo", record: "record", pick: "pick" }[args.do];
       if (!(i >= 0) || !kind) kit.fail(400, "Choose a shot and a change");
       if (kind === "record") { const url = recordUrl(kit, args.url), focus = clip(String(args.focus || "").replace(/\s+/g, " ").trim(), 200) || "", tap = clip(String(args.tap || "").replace(/\s+/g, " ").trim(), 80) || ""; // decisions 232, 234
         if (shotIs(kit, card, i, "cover")) kit.fail(400, "The cover takes a photo, not a website recording");
@@ -253,6 +254,8 @@ export function plan(kit, card, action, args, channel) {
       if (kind === "upload") { const blob = photoBlob(kit, args.blob_id); // 15 Dec: the owner's own photo on this one shot, kept in the Library for later reels
         return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: `shot:${i}:upload` }), upload: { blob: blob.id, line: clip(args.line, 200) },
           label: `Shot ${args.n || i + 1}: your photo`, note: "No credits. Your photo is also saved in Marketing, Library.", mark: `shot:${i}` }; }
+      if (kind === "pick") { const k = Math.round(+args.k); if (!(k >= 1 && k <= 10)) kit.fail(400, "Choose one of the pictures on the sheet"); // decision 272
+        return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: `shot:${i}:pick`, feedback: String(k) }), label: `Shot ${args.n || i + 1}: picture ${k} from the sheet`, note: "No credits.", mark: `shot:${i}` }; }
       if (kind === "undo") return { ...mk({ mode: "full", resume_run_id: String(d.board || rid), board: `shot:${i}:undo` }), label: `Shot ${args.n || i + 1}: back to the previous picture`, note: "No credits.", mark: `shot:${i}` };
       const text = String(args.text || "").replace(/\s*[\n;]+\s*/g, " ").trim().slice(0, 400);
       if (["comment", "photo", "ban"].includes(kind) && !text) kit.fail(400, { photo: "Give the search words for the real photo", ban: "Say which picture and why" }[kind] || "Say what should change");

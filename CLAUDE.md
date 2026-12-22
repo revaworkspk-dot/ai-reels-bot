@@ -111,6 +111,9 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
   makes a card (Discord + the reel's Desk page) for business-topic reels: MP4 to download, English post, guide link for the first
   comment. Sara posts by hand as native video, then the page reshares - never Instagram links on LinkedIn.
 - **Shortlist CRM**: advice only so far in `docs/channels/shortlist-crm.md`, click-by-click setup in `shortlist-crm-setup.md` (Zoho recommended; owner chose the free-edition start, section 7; nothing bought or built - each phase needs the owner's go).
+- **Real-picture hunt** (decision 272, Shortlist `photo_hunt`): many more real photos per shot (press offices, Commons, Openverse, 12 Claude checks),
+  real news/official article screenshots from the bot's own browser when no photo fits (headline + lead photo, ads blanked), and a numbered
+  contact sheet of other real pictures with Use 1..6 on every storyboard card (Discord `sbq`, Desk `do: pick`). `pipeline/photo_hunt.py`.
 - **Map shots** (decision 242, owner approved 17 Dec): `mapshot/` + `pipeline/mapshot.py`; channels opt in with profile
   `map_shots` (Brick & Mortar Global on); a photo beat's `map` (outline / route / pins) becomes an OpenStreetMap clip.
   OpenStreetMap only (no Earth Studio, no Google 3D tiles). Test renders: `poc-map-flights.yml`.

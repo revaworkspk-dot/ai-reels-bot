@@ -137,6 +137,9 @@ function boardView(bd, reelOpen) {
         : still ? $("img", { src: still, alt: `Shot ${s.n}`, loading: "lazy" }) : $("div", { className: "mk-noimg", textContent: "No still" }),
       $("figcaption", {}, $("b", { textContent: `Shot ${s.n} · ${s.start ?? 0}s` }), $("span", { textContent: clean(s.source) }), s.line && $("q", { textContent: s.line }),
         s.note ? $("span", { className: "mk-bad", textContent: `Checker: ${clean(s.note)}` }) : $("span", { className: "mk-ok", textContent: "Checker: looks fine" }), s.changed && $("span", { textContent: `Changed: ${clean(s.changed)}` }),
+        s.sheet && s.sheet.startsWith(MEDIA) && (s.alts || []).length && $("div", { className: "mk-alts" }, $("span", { textContent: "Other real pictures found:" }), // decision 272
+          $("img", { src: s.sheet, alt: `Shot ${s.n}: other real pictures`, loading: "lazy" }),
+          open && writer() && $("div", { className: "a" }, ...(s.alts || []).map((a) => Object.assign(btn(`Use ${a.k}`, () => press(cardId, "shot", { i: s.i, n: s.n, do: "pick", k: a.k }), "ghost small"), { title: `${a.type === "website" ? "Page on " : "Photo from "}${clean(a.source || "")}` })))),
         open && writer() && $("div", { className: "a" }, btn("Keep", () => press(cardId, "keep", { i: s.i, n: s.n }), "ghost small"), btn(s.cover ? "New cut-out" : "Redo", () => press(cardId, "shot", { i: s.i, n: s.n, do: "redo" }), "ghost small"),
           btn("Change", () => say(s.i, s.n, "comment"), "ghost small"), s.cover ? btn("No cut-out", () => press(cardId, "shot", { i: s.i, n: s.n, do: "nohero" }), "ghost small") : btn("Real photo", () => say(s.i, s.n, "photo"), "ghost small"),
           !s.cover && btn("Ban picture", () => say(s.i, s.n, "ban"), "ghost small")),
