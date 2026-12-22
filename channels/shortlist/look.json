@@ -100,7 +100,7 @@
   "cover_style": "photo",
   "cover_cutout": false,
   "speaker": {
-    "enabled": false,
+    "enabled": true,
     "photo": "brand/shortlist/speaker.jpg",
     "name": "Fahad Mehmood",
     "title": "Managing Partner",
