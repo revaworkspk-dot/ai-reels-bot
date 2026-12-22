@@ -10,10 +10,10 @@ Facts come only from the shortlist.ae guides (sources at the end, in the descrip
 
 - 🎞️ Pixabay clip: Dubai skyline aerial (title on screen: UAE company: Pakistan se poori guide) - if not found: real photo: Dubai skyline Sheikh Zayed Road
 
-> Har saal hazaaron Pakistani Dubai mein company banate hain. Sirf do hazaar pachees mein nau hazaar ek sau artees nayi Pakistani companiyan Dubai Chamber ki member baneen.
+> Har saal hazaaron Pakistani Dubai mein company banate hain. Sirf do hazaar pachees mein nau hazaar se zyada nayi Pakistani companiyan Dubai Chamber ki member baneen.
 
 - 🎞️ real photo: Dubai Chamber of Commerce building Deira creek (name strip: Dubai Chamber, Deira)
-- 🎞️ full-screen card (number) - 9,138 - nayi Pakistani companiyan, Dubai Chamber, 2025
+- 🎞️ full-screen card (number) - 9,000+ - nayi Pakistani companiyan, Dubai Chamber, 2025
 
 > Lekin zyada tar log sab se pehle price list dekhte hain. Aur yahin galti hoti hai. Is video mein hum chaar cheezein seedhi tarah samjhenge.
 
