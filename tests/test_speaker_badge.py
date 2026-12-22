@@ -27,6 +27,6 @@ def test_only_shortlist_has_it_and_its_photo_is_bundled():
             continue
         sp = json.loads(look.read_text()).get("speaker") or {}
         if d.name == "shortlist":
-            assert sp.get("enabled") and (ROOT / "render/public" / sp["photo"]).exists()
+            assert (ROOT / "render/public" / sp["photo"]).exists()
         else:
             assert not sp, f"{d.name} has a speaker badge - only on the owner's word"

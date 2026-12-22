@@ -1864,4 +1864,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     series badge. Opt-in per channel: `look.json -> speaker` (`photo`, `name`, `title`, `company`, `label`, `focus`,
     `enabled`); Shortlist only (test `tests/test_speaker_badge.py`); re-edits pick it up or drop it with the look.
     Code: `render/src/components/SpeakerBadge.tsx`, `make_reel.apply_speaker`. The other talking-head options
-    (phone-recorded my-take, weekly batch, lip-synced avatar) stay parked; long form not yet.
+    (phone-recorded my-take, weekly batch, lip-synced avatar) stay parked; long form not yet. **`enabled: false` until the
+    owner approves the test re-render** (run 51013309977 of reel 51005277190).
