@@ -1934,3 +1934,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     model still never draws a logo. Illustrations show invented people from the front, side or back as the shot needs. A big-words
     screen opens with its first word (never an empty dark screen), every place photo has fallbacks, a fallback never wears the first
     choice's name strip, shots last at least 1.6 s, card text and the chapter chip are larger, page zoom is capped at 1.6x.
+287. **No stock cover backdrop on photo channels** (owner, 2026-12-22, on the reel "UAE LLC mein ab alag share classes": "can we
+    kill this fucking cover keeps showing up"). The black pen on old paper was the saved AI texture `contracts`, the fallback
+    whenever no real photo of `cover.place` was found. Now, for channels with `cover_style: "photo"` (Shortlist, Brick & Mortar
+    Global), the saved texture set is never used: cover A is the reel's own opening picture and cover B its next different one
+    (`make_reel.own_cover`); a re-render of an older reel swaps the stock backdrop the same way (`reedit.drop_stock_cover`).
+    The AI channel keeps its textures. Why no photo was found: Brave's search answered 402 (credit used up) from about 09:27 UTC
+    and Openverse 429; Commons is now also searched directly (`real_assets.commons_images`), and a refused Brave search is
+    written on the reel's QA notes. Same reel: framed photos, collages, checklists and steps stay between the speaker badge and
+    the captions; a memorandum in a share-class story shows two classes; specimen people are Pakistani on Shortlist
+    (`document_nationality`).

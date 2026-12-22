@@ -5,6 +5,7 @@ import {asset, Entry, entrySpring, entryStyle, GRAPHIC_BOTTOM, highlightZoom, sp
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
 import {outline} from './Outline';
 import {LightPage} from './PageShot';
+import {useSpeakerTop} from './SpeakerBadge';
 import {card, ink, isLight, line, paper, softShadow, textOn} from '../light';
 
 type Style = 'paper' | 'neon';
@@ -184,10 +185,12 @@ const FramedPhoto: React.FC<P> = ({shot, theme, dur}) => {
   const {fps} = useVideoConfig();
   const p = spring({frame: f, fps, config: {damping: 18}});
   const push = interpolate(f, [0, Math.max(1, dur)], [1.0, 1.05], clamp);
+  const top = useSpeakerTop(150); // below the speaker badge and its waveform (22 Dec: the waveform ran over the photo)
+  const h = Math.min(shot.name ? 980 : 1060, GRAPHIC_BOTTOM - top - (shot.name ? 150 : 50));
   return (
-    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingTop: 150, paddingBottom: 1920 - GRAPHIC_BOTTOM}}>
+    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingTop: top, paddingBottom: 1920 - GRAPHIC_BOTTOM}}>
       <div style={{background: '#FFFFFF', padding: 18, border: `2px solid ${line(theme)}`, boxShadow: softShadow, opacity: p, transform: `translateY(${(1 - p) * 40}px)`}}>
-        <div style={{width: 924, height: shot.name ? 980 : 1060, overflow: 'hidden'}}>
+        <div style={{width: 924, height: h, overflow: 'hidden'}}>
           <Img src={asset(shot.src!)} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block', transform: `scale(${push})`}} />
         </div>
         {shot.name ? <div style={{font: `600 40px ${BODY_FONT}`, color: ink(theme), padding: '20px 6px 6px', borderTop: `4px solid ${theme.primary}`, marginTop: 18}}>{shot.name}</div> : null}
@@ -247,8 +250,11 @@ const GridCell: React.FC<{el: CollageElement; box: number[]; delay: number; them
 
 export const CollageShot: React.FC<P> = (p) => {
   const els = (p.shot.elements || []).slice(0, 4);
+  const top = useSpeakerTop(170); // the grid starts below the speaker badge while it is on
   if (!isLight(p.theme) || !els.length) return <LooseCollage {...p} />;
-  return <AbsoluteFill>{els.map((el, i) => <GridCell key={i} el={el} box={GRID[els.length - 1][i]} delay={i * 5} theme={p.theme} />)}</AbsoluteFill>;
+  const k = (GRAPHIC_BOTTOM - top) / (GRAPHIC_BOTTOM - 170);
+  const box = ([x, y, w, h]: number[]) => (top > 170 ? [x, top + (y - 170) * k, w, h * k] : [x, y, w, h]);
+  return <AbsoluteFill>{els.map((el, i) => <GridCell key={i} el={el} box={box(GRID[els.length - 1][i])} delay={i * 5} theme={p.theme} />)}</AbsoluteFill>;
 };
 
 const LooseCollage: React.FC<P> = ({shot, theme, style}) => {

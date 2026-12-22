@@ -591,6 +591,14 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     if script.get("series"):
         edl["series"] = script["series"]
     if cover:
+        if stock_cover(cover):
+            own = own_cover(edl)
+            cover.pop("texture", None)
+            if own:
+                print(f"cover: no real photo of the place - the reel's own picture(s) {own}")
+                cover["texture"] = own[0]
+                if len(own) > 1:
+                    cover["texture_b"] = own[1]
         # covers A/B for Instagram/Facebook + the video's first beat uses the same design (TikTok/YouTube frame)
         for lay in ("a", "b"):
             c_lay = {k: v for k, v in cover.items() if k != "texture_b"}
@@ -643,7 +651,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     summary(f"## 🎬 Media\n\n{len(assets)} visuals · {edl['durationSec']}s · **ElevenLabs credits spent: {spent:,}**\n")
     # "made" (with the video link) is set by make-reel.yml after the render (`topics.py made`): storyboard reels render later
     from pipeline import qa
-    notes = qa.check(script, edl)  # free pre-publish checks; shown on the video card
+    notes = qa.check(script, edl) + sorted(R.SEARCH_DOWN)  # free pre-publish checks; shown on the video card
     if notes:
         summary("## 🔍 QA\n\n" + "\n".join(f"- {n}" for n in notes) + "\n")
     save("media.json", {"credits": spent, "duration": edl["durationSec"], "title": script["title"],
@@ -790,6 +798,36 @@ def logo_fallback(b: dict, i: int, out: Path) -> dict | None:
     return None
 
 
+def photo_covers() -> bool:
+    return PROFILE["look"].get("cover_style") == "photo"
+
+
+def own_cover(edl: dict) -> list[str]:
+    """This reel's own pictures for covers A and B when no real photo of the place was found: the opening picture, then
+    the next different one ([] when the reel has none). Decision 287: the same saved backdrop (a pen on old paper) came
+    back on reel after reel."""
+    out, seen = [], []
+    for sh in edl.get("shots") or []:
+        src = str(sh.get("src") or "")
+        f = GEN.parent / src
+        if sh.get("type") not in ("hook", "image", "photo") or sh.get("cut") or not src.startswith("gen/") \
+                or f.suffix.lower() not in (".png", ".jpg", ".jpeg") or not f.exists() or src in out:
+            continue
+        h = R.dhash(f.read_bytes())
+        if R.same_photo(h, set(seen)):
+            continue
+        out.append(src)
+        seen.append(h)
+        if len(out) == 2:
+            break
+    return out
+
+
+def stock_cover(c: dict) -> bool:
+    """A photo channel's cover with no backdrop, or with one from the saved AI texture set."""
+    return photo_covers() and (not c.get("texture") or "cover_texture" in str(c["texture"]))
+
+
 def cover_assets(script: dict, used: set | None = None) -> dict | None:
     c = script.get("cover") or {}
     if not c.get("text"):
@@ -817,7 +855,7 @@ def cover_assets(script: dict, used: set | None = None) -> dict | None:
             if r:
                 out["logo"] = f"gen/{r['src']}"
         r = None
-        if PROFILE["look"].get("cover_style") == "photo":  # bright real photo of the story's place behind the words
+        if photo_covers():  # bright real photo of the story's place behind the words
             loc = script.get("location") or {}
             from pipeline.reedit import past_story
             if past_story(script):  # a story from history never gets a modern skyline behind it (Kublai Khan had DIFC)
@@ -831,7 +869,8 @@ def cover_assets(script: dict, used: set | None = None) -> dict | None:
                 rb = R.real_photo(q, "", GEN / "cover_photo_b", cut=False, used=used)
                 if rb and rb.get("src") and rb["src"] != r["src"]:
                     out["texture_b"] = f"gen/{rb['src']}"
-        r = r or R.texture(c.get("texture", PROFILE["look"].get("default_texture", "servers")), GEN / "cover_texture", el=ElevenLabs())
+        if not r and not photo_covers():  # photo channels: never a stock backdrop - the reel's own pictures (own_cover)
+            r = R.texture(c.get("texture", PROFILE["look"].get("default_texture", "servers")), GEN / "cover_texture", el=ElevenLabs())
         if r:
             out["texture"] = f"gen/{r['src']}"
     except Exception as e:  # noqa: BLE001

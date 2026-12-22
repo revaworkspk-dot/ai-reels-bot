@@ -24,7 +24,26 @@ const useF = (shot?: Shot): number => {
   return f + Math.round((shot?.offset ?? 0) * fps);
 };
 
-const Head: React.FC<{kicker?: string; title?: string; theme: Theme; shot?: Shot}> = ({kicker, title, theme, shot}) => {
+/** Light looks: start large and shrink until the last row really ends above the caption band (measured after the web fonts
+ *  load, like CompareTable). 22 Dec: below the speaker badge a checklist's third row ran under the captions. */
+const useFit = (theme: Theme) => {
+  const on = BIG(theme);
+  const [k, setK] = React.useState(1);
+  const [fonts, setFonts] = React.useState(false);
+  const [hold] = React.useState(() => (on ? delayRender('fit the list') : null));
+  const done = React.useRef(false);
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => { document.fonts.ready.then(() => setFonts(true)); }, []);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!on || !el || !fonts) return;
+    if (el.offsetTop + el.offsetHeight > GRAPHIC_BOTTOM - 30 && k > 0.5) { setK((x) => Math.round(x * 0.95 * 1000) / 1000); return; }
+    if (!done.current && hold !== null) { done.current = true; continueRender(hold); }
+  });
+  return {k, ref};
+};
+
+const Head: React.FC<{kicker?: string; title?: string; theme: Theme; shot?: Shot; k?: number}> = ({kicker, title, theme, shot, k = 1}) => {
   const L = isLight(theme);
   const f = useF(shot);
   const {fps} = useVideoConfig();
@@ -32,9 +51,9 @@ const Head: React.FC<{kicker?: string; title?: string; theme: Theme; shot?: Shot
   return (
     <div style={{position: 'relative', opacity: p, transform: `translateY(${(1 - p) * 30}px)`}}>
       {kicker ? <div style={{font: `700 ${L ? 38 : 30}px ${BODY_FONT}`, letterSpacing: L ? 6 : 8, color: L ? theme.primary : theme.accent, textTransform: 'uppercase'}}>{kicker}</div> : null}
-      {title ? <div style={{font: theme.headFont === 'body' ? `800 ${L ? 104 : 84}px ${BODY_FONT}` : `${L ? 600 : 700} ${L ? 116 : 92}px ${DISPLAY_FONT}`, letterSpacing: theme.headFont === 'body' ? -2 : undefined,
-        lineHeight: L ? 1.08 : 1.02, color: L ? ink(theme) : theme.secondary, margin: '22px 0 40px', textWrap: 'balance'} as React.CSSProperties}>{title}</div> : null}
-      <div style={{width: (L ? 200 : 140) * p, height: L ? 6 : 4, background: L ? theme.primary : theme.accent, marginBottom: 60}} />
+      {title ? <div style={{font: theme.headFont === 'body' ? `800 ${L ? 104 : 84}px ${BODY_FONT}` : `${L ? 600 : 700} ${L ? Math.round(116 * Math.max(k, 0.75)) : 92}px ${DISPLAY_FONT}`, letterSpacing: theme.headFont === 'body' ? -2 : undefined,
+        lineHeight: L ? 1.08 : 1.02, color: L ? ink(theme) : theme.secondary, margin: k < 1 ? '14px 0 26px' : '22px 0 40px', textWrap: 'balance'} as React.CSSProperties}>{title}</div> : null}
+      <div style={{width: (L ? 200 : 140) * p, height: L ? 6 : 4, background: L ? theme.primary : theme.accent, marginBottom: k < 1 ? 36 : 60}} />
     </div>
   );
 };
@@ -73,30 +92,34 @@ export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
   const f = useF(shot);
   const {fps} = useVideoConfig();
   const items = shot.items ?? [];
+  const {k: z, ref} = useFit(theme);
+  const px = (n: number) => Math.round(n * z);
   return (
     // centred in the frame above the captions (owner, 11 Dec: the checker saw the bottom 40% blank)
     <AbsoluteFill style={{padding: BIG(theme) ? `${safeTop}px 64px ${BELOW}px` : `${Math.max(160, safeTop)}px 90px 420px`, justifyContent: safeTop > 150 ? 'flex-start' : 'center'}}>
       <PaperGrid theme={theme} />
-      <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
+      <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} k={z} />
+      <div ref={ref}>
       {items.map((it, k) => {
         const at = (shot.reveal?.[k] ?? 0.5 + k * 0.6) * fps;
         const p = spring({frame: f - at, fps, config: {damping: 14, stiffness: 160}});
         const on = f >= at;
         return (
-          <div key={k} style={{display: 'flex', alignItems: 'center', gap: 34, padding: BIG(theme) ? (items.length > 3 ? '32px 36px' : '46px 40px') : '28px 34px', marginBottom: BIG(theme) ? 28 : 24, borderRadius: isLight(theme) ? 6 : 22,
-            font: `${BIG(theme) ? 400 : 600} ${BIG(theme) ? (items.length > 3 ? 58 : 68) : items.length > 4 ? 44 : 50}px ${BODY_FONT}`,
+          <div key={k} style={{display: 'flex', alignItems: 'center', gap: 34, padding: BIG(theme) ? (items.length > 3 ? `${px(32)}px 36px` : `${px(46)}px 40px`) : '28px 34px', marginBottom: k === items.length - 1 && z < 1 ? 0 : BIG(theme) ? px(28) : 24, borderRadius: isLight(theme) ? 6 : 22,
+            font: `${BIG(theme) ? 400 : 600} ${BIG(theme) ? px(items.length > 3 ? 58 : 68) : items.length > 4 ? 44 : 50}px ${BODY_FONT}`,
             ...(isLight(theme)
               ? {background: card(theme), color: on ? ink(theme) : muted(theme), opacity: on ? 1 : 0.45,
                  border: 'none', borderLeft: `12px solid ${on ? theme.primary : line(theme)}`, boxShadow: 'none'}
               : {background: on ? theme.primary : '#ffffff10', color: on ? theme.bgBottom ?? '#22345E' : `${theme.secondary}66`,
                  border: `2px solid ${on ? theme.primary : theme.primary + '44'}`, boxShadow: on ? '0 20px 50px #0006' : 'none'}),
             transform: `scale(${on ? 0.96 + 0.04 * p : 0.97})`}}>
-            {iconFor(it) !== ICONS.check ? <Icon d={iconFor(it)} /> : null /* the tick at the end is enough: never two ticks */}
+            {iconFor(it) !== ICONS.check ? <Icon d={iconFor(it)} size={px(84)} /> : null /* the tick at the end is enough: never two ticks */}
             <span style={{flex: 1}}>{it}</span>
-            <span style={{opacity: p, transform: `scale(${p})`, display: 'flex'}}><Icon d={ICONS.check} size={BIG(theme) ? 80 : 60} /></span>
+            <span style={{opacity: p, transform: `scale(${p})`, display: 'flex'}}><Icon d={ICONS.check} size={BIG(theme) ? px(80) : 60} /></span>
           </div>
         );
       })}
+      </div>
     </AbsoluteFill>
   );
 };
@@ -109,12 +132,15 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
   const steps = shot.steps ?? [];
   const lit = steps.filter((_, k) => f >= (shot.reveal?.[k] ?? 0.5 + k * 0.8) * fps).length;
   // few steps: taller rows and larger type, so two steps fill the space three would (decision 197)
-  const B = BIG(theme), few = B && steps.length <= 2, row = B ? (few ? 370 : 290) : 212, dot = B ? (few ? 170 : 150) : 122;
+  const B = BIG(theme), few = B && steps.length <= 2;
+  const {k: z, ref} = useFit(theme);
+  const px = (n: number) => Math.round(n * z);
+  const row = B ? px(few ? 370 : 290) : 212, dot = B ? px(few ? 170 : 150) : 122;
   return (
     <AbsoluteFill style={B ? {padding: `${safeTop}px 64px ${BELOW}px`, justifyContent: safeTop > 150 ? 'flex-start' : 'center'} : {padding: `${Math.max(230, safeTop)}px 90px 0`}}>
       <PaperGrid theme={theme} />
-      <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
-      <div style={{position: 'relative'}}>
+      <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} k={z} />
+      <div ref={ref} style={{position: 'relative'}}>
         <div style={{position: 'absolute', left: dot / 2 - 3, top: dot / 2, width: 6, height: Math.max(0, steps.length - 1) * row, background: `${theme.primary}30`}} />
         <div style={{position: 'absolute', left: dot / 2 - 3, top: dot / 2, width: 6, height: Math.max(0, lit - 1) * row, background: theme.primary}} />
         {steps.map((s, k) => {
@@ -124,13 +150,13 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
           return (
             <div key={k} style={{position: 'relative', display: 'flex', gap: 44, alignItems: 'flex-start', height: row}}>
               <div style={{width: dot, height: dot, borderRadius: dot / 2, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                font: `${B ? 600 : 900} ${B ? 66 : 56}px ${BODY_FONT}`, background: on ? theme.primary : isLight(theme) ? paper(theme) : theme.bgBottom ?? '#22345E',
+                font: `${B ? 600 : 900} ${B ? px(66) : 56}px ${BODY_FONT}`, background: on ? theme.primary : isLight(theme) ? paper(theme) : theme.bgBottom ?? '#22345E',
                 color: on ? (isLight(theme) ? paper(theme) : theme.bgBottom ?? '#22345E') : theme.primary,
                 border: `5px solid ${on ? theme.primary : theme.primary + '88'}`, transform: `scale(${on ? 0.9 + 0.1 * p : 0.9})`,
                 boxShadow: on && !B ? `0 0 0 10px ${theme.primary}33` : 'none'}}>{k + 1}</div>
               <div style={{opacity: on ? 0.4 + 0.6 * p : 0.4, paddingTop: 8}}>
-                <div style={{font: theme.headFont === 'body' ? `800 ${B ? 70 : 56}px ${BODY_FONT}` : `${B ? 600 : 700} ${B ? (few ? 96 : 80) : 62}px ${DISPLAY_FONT}`, color: textOn(theme), lineHeight: B ? 1.1 : 1.05}}>{s.title}</div>
-                {s.sub ? <div style={{font: `${B ? 400 : 500} ${B ? (few ? 58 : 50) : 38}px ${BODY_FONT}`, color: isLight(theme) ? muted(theme) : `${theme.primary}cc`, marginTop: 10}}>{s.sub}</div> : null}
+                <div style={{font: theme.headFont === 'body' ? `800 ${B ? px(70) : 56}px ${BODY_FONT}` : `${B ? 600 : 700} ${B ? px(few ? 96 : 80) : 62}px ${DISPLAY_FONT}`, color: textOn(theme), lineHeight: B ? 1.1 : 1.05}}>{s.title}</div>
+                {s.sub ? <div style={{font: `${B ? 400 : 500} ${B ? px(few ? 58 : 50) : 38}px ${BODY_FONT}`, color: isLight(theme) ? muted(theme) : `${theme.primary}cc`, marginTop: 10}}>{s.sub}</div> : null}
               </div>
             </div>
           );

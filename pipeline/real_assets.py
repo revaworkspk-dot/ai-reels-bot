@@ -58,12 +58,26 @@ def _get(url: str, **kw) -> requests.Response | None:
         return None
     try:
         r = requests.get(url, timeout=kw.pop("timeout", 25), **kw)
+        if r.status_code != 200:
+            search_status(url, r.status_code)
         return r if r.status_code == 200 else None
     except (requests.ConnectionError, requests.Timeout) as e:
         _failed(url, e)
         return None
     except requests.RequestException:
         return None
+
+
+SEARCH_DOWN: set[str] = set()  # photo searches that refused the bot in this run (shown on the card)
+
+
+def search_status(url: str, code: int) -> None:
+    """Remember a search service that is out of quota: every search then looks like "no photo exists" (22 Dec: Brave
+    answered 402 all afternoon and nobody was told)."""
+    if "api.search.brave.com" in url and code in (401, 402, 403) and not SEARCH_DOWN:
+        SEARCH_DOWN.add(f"Brave photo search refused the bot ({code}"
+                        + (", monthly credit used up" if code == 402 else "") + "): fewer real photos than usual")
+        print(f"::warning::{next(iter(SEARCH_DOWN))}")
 
 
 def _valid_image(data: bytes, min_side: int = 400) -> tuple[bool, str]:
@@ -111,6 +125,26 @@ def brave_images(query: str, count: int = 20) -> list[dict]:
         if img:
             out.append({"img": img, "page": it.get("url", ""), "title": it.get("title", "")})
     return out
+
+
+def commons_images(query: str, count: int = 12) -> list[dict]:
+    """Free-licence photos straight from Wikimedia Commons' own search (free, no key) - used when Brave brings none."""
+    r = _get("https://commons.wikimedia.org/w/api.php", headers=WIKI_UA, params={
+        "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": count * 2,
+        "gsrsearch": f"{query} filetype:bitmap", "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata"})
+    try:
+        pages = list(((r.json() if r else {}).get("query") or {}).get("pages", {}).values())
+    except ValueError:
+        pages = []
+    out = []
+    for p in sorted(pages, key=lambda x: x.get("index", 999)):
+        ii = (p.get("imageinfo") or [{}])[0]
+        lic = ((ii.get("extmetadata") or {}).get("LicenseShortName") or {}).get("value", "")
+        if (ii.get("mime") in ("image/jpeg", "image/png") and min(ii.get("width", 0), ii.get("height", 0)) >= 500
+                and FREE_LICENCE.search(lic)):
+            out.append({"img": ii["url"], "page": ii.get("descriptionurl", ""), "title": p.get("title", "")})
+    print(f"commons '{query}': {len(out)} photos")
+    return out[:count]
 
 
 def openverse_images(query: str) -> list[dict]:

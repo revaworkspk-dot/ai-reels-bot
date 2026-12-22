@@ -24,6 +24,7 @@ export const docKind = (shot: Shot): DocKind => {
 // ---------- placeholder data: the same all through one shot, different in every reel ----------
 const hash = (t: string) => { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const rng = (seed: number) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const NATS: Record<string, [string, string]> = {Pakistan: ['Pakistan', 'باكستان'], India: ['India', 'الهند'], 'United Arab Emirates': ['United Arab Emirates', 'الإمارات']};
 export type DocData = ReturnType<typeof makeData>;
 export const makeData = (shot: Shot) => {
   const r = rng(hash(`${shot.docTitle}|${shot.title}|${shot.kicker}|${shot.start}|${shot.docSeed ?? ''}`));
@@ -35,6 +36,7 @@ export const makeData = (shot: Shot) => {
   const born = 1972 + Math.floor(r() * 25);
   const community = pick([['Dubai Marina', 'مرسى دبي'], ['Business Bay', 'الخليج التجاري'], ['Jumeirah Village Circle', 'قرية جميرا الدائرية'], ['Downtown Dubai', 'وسط مدينة دبي'], ['Al Barsha South', 'البرشاء جنوب']]);
   const nat = pick([['Pakistan', 'باكستان'], ['India', 'الهند'], ['United Kingdom', 'المملكة المتحدة'], ['Egypt', 'مصر'], ['Jordan', 'الأردن']]);
+  const own = NATS[shot.docNat ?? '']; // the channel's audience (profile document_nationality), else random
   const area = (55 + r() * 140).toFixed(2), rent = (45 + Math.floor(r() * 120)) * 1000;
   return {
     name: 'Fulan Al Fulani', nameAr: 'فلان الفلاني', name2: 'Fulana Al Fulani', name2Ar: 'فلانة الفلانية',
@@ -43,7 +45,7 @@ export const makeData = (shot: Shot) => {
     issued, expires: `${d}/${m}/${+y + 1}`, dob: date(born), eid: `784-${born}-${n(7)}-${Math.floor(r() * 10)}`,
     passport: `${pick(['A', 'B', 'K', 'N', 'P'])}${n(7)}`, file: `201/${year}/${1 + Math.floor(r() * 9)}/${n(6)}`, uid: n(9),
     licence: n(7), deed: n(6), plot: `${n(3)}-${n(4)}`, muni: `${n(3)}-${n(4)}`, building: String(1 + Math.floor(r() * 40)), unit: String(100 + Math.floor(r() * 3800)),
-    floor: String(1 + Math.floor(r() * 35)), area, community, nat, ref: `${n(4)}/${year}`, ejari: `0${n(13)}`, rent: rent.toLocaleString('en-US'),
+    floor: String(1 + Math.floor(r() * 35)), area, community, nat: own ?? nat, ref: `${n(4)}/${year}`, ejari: `0${n(13)}`, rent: rent.toLocaleString('en-US'),
     moaNo: `MOA-${year}-${n(6)}`, regNo: n(6), seed: r,
   };
 };
@@ -298,7 +300,15 @@ const TradeLicence: React.FC<DP> = ({shot, d, sign}) => {
 };
 
 const Moa: React.FC<DP> = ({shot, d, sign}) => {
-  const arts: Array<[string, string, string, string]> = [
+  // a story about share classes shows a paper with classes: two partners, one class each (frame review, 22 Dec)
+  const classes = /\bclass(es)?\b/i.test(`${shot.docBody ?? ''} ${(shot.docFields ?? []).join(' ')}`);
+  const arts: Array<[string, string, string, string]> = classes ? [
+    ['Article (1) Name', `The name of the company is ${d.trade}.`, 'المادة (١) الاسم', `اسم الشركة ${d.tradeAr}.`],
+    ['Article (2) Capital', `AED ${d.rent}, divided into Class A shares and Class B shares.`, 'المادة (٢) رأس المال', `${d.rent} درهم، مقسمة إلى حصص الفئة (أ) وحصص الفئة (ب).`],
+    ['Article (3) Class A shares', `Held by ${d.name}, ${d.nat[0]}: ${d.split[0]}% of the capital.`, 'المادة (٣) حصص الفئة (أ)', `يملكها ${d.nameAr}، ${d.nat[1]}: ${d.split[0]}٪ من رأس المال.`],
+    ['Article (4) Class B shares', `Held by ${d.name2}, ${d.nat2[0]}: ${d.split[1]}% of the capital.`, 'المادة (٤) حصص الفئة (ب)', `تملكها ${d.name2Ar}، ${d.nat2[1]}: ${d.split[1]}٪ من رأس المال.`],
+    ['Article (5) Rights of each class', 'Each class carries its own rights to profit and to voting, as written in this memorandum.', 'المادة (٥) حقوق كل فئة', 'لكل فئة حقوقها الخاصة في الأرباح والتصويت كما هو مبين في هذا العقد.'],
+  ] : [
     ['Article (1) Name', `The name of the company is ${d.company}.`, 'المادة (١) الاسم', `اسم الشركة ${d.companyAr}.`],
     ['Article (2) Legal form', 'A company limited by shares, owned by the partners below.', 'المادة (٢) الشكل القانوني', 'شركة محدودة بالأسهم يملكها الشركاء المذكورون أدناه.'],
     ['Article (3) Objects', 'To hold shares and property and to invest in companies.', 'المادة (٣) الأغراض', 'تملك الأسهم والعقارات والاستثمار في الشركات.'],
@@ -309,7 +319,7 @@ const Moa: React.FC<DP> = ({shot, d, sign}) => {
     <div style={{...BASE, width: 880, height: 1180, background: '#FFFEFB', padding: '40px 44px', border: '1px solid #00000022'}}>
       <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 18, color: '#5A6270'}}><span>{shot.seal || 'Registrar of Companies'} · {d.moaNo}</span><span dir="rtl" style={{fontFamily: ARABIC_SANS}}>مسجل الشركات</span></div>
       {head2('Memorandum of Association', 'عقد التأسيس', '#1B2433', 36)}
-      <div style={{textAlign: 'center', fontWeight: 600, marginBottom: 14}}>{d.company} · <span dir="rtl" style={{fontFamily: ARABIC_SANS}}>{d.companyAr}</span></div>
+      <div style={{textAlign: 'center', fontWeight: 600, marginBottom: 14}}>{classes ? d.trade : d.company} · <span dir="rtl" style={{fontFamily: ARABIC_SANS}}>{classes ? d.tradeAr : d.companyAr}</span></div>
       {arts.map(([en, ent, ar, art], k) => (
         <div key={k} style={{display: 'flex', gap: 26, padding: '10px 0', borderTop: '1px solid #00000018'}}>
           <div style={{flex: 1, fontSize: 19}}><b>{en}</b><br />{ent}</div>

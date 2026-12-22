@@ -285,6 +285,21 @@ def _cover_files(update: dict) -> None:
             f.write_text(json.dumps(c))
 
 
+def drop_stock_cover(edl: dict) -> list[str]:
+    """A re-render never brings back a cover from the saved texture set on a photo channel (decision 287)."""
+    f = GEN / "cover-a.json"
+    if not f.exists() or not mr.stock_cover(json.loads(f.read_text())):
+        return []
+    own = mr.own_cover(edl)
+    if not own:
+        return []
+    _cover_files({"texture": own[0], **({"texture_b": own[1]} if len(own) > 1 else {})})
+    for sh in edl["shots"]:
+        if sh.get("cover") and mr.stock_cover(sh["cover"]):
+            sh["cover"]["texture"] = own[0]
+    return ["covers: the stock backdrop is replaced by the reel's own pictures"]
+
+
 def _second_photo(query: str, used: set) -> str | None:
     """Cover B's own photo of the same place: `used` is the set the first search filled (real_photo adds the photo it
     placed), so B never gets cover A's photo or one the reel shows."""
@@ -297,7 +312,7 @@ def _second_photo(query: str, used: set) -> str | None:
 def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> dict:
     sh = edl["shots"][i]
     cov = sh.setdefault("cover", {})
-    textures = list(mr.PROFILE["look"].get("cover_textures") or [])
+    textures = [] if mr.photo_covers() else list(mr.PROFILE["look"].get("cover_textures") or [])  # decision 287
     if kind == "nohero":
         plan = {"hero": "none", "note": "cover without the cut-out: words on the backdrop"}
     elif kind == "redo":
@@ -307,7 +322,7 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
         plan = run_agent("checker", (
             f"A reel cover (thumbnail) needs changing. Story: {script.get('title', '')}. Lesson: {script.get('lesson', '')}\n"
             f"Current cover words: {cov.get('text', '')}. Hero cut-out: {(script.get('cover') or {}).get('object', '') or 'none'}. "
-            f"Backdrop textures available: {', '.join(textures)}. Current layout: {cov.get('layout', 'left')}.\n"
+            f"Backdrop textures available: {', '.join(textures) or 'none (leave texture empty)'}. Current layout: {cov.get('layout', 'left')}.\n"
             f"Owner's comment: \"{feedback}\"\n"
             + ("This channel's covers use a real photo of the story's place: when the backdrop is wrong, looks like another "
                "city, or the checker flags it, give `place`. " if mr.PROFILE["look"].get("cover_style") == "photo" else "")
@@ -1448,6 +1463,11 @@ def main() -> int:
             c = fix_cover(json.loads(f.read_text()))
             c["theme"] = look["theme"]
             f.write_text(json.dumps(c))
+    if not os.environ.get("SHOT"):
+        notes.extend(drop_stock_cover(edl))
+    for s in edl["shots"]:  # papers name the channel's own audience (frame review, 22 Dec: a partner from India)
+        if s["type"] == "document" and mr.PROFILE.get("document_nationality"):
+            s["docNat"] = mr.PROFILE["document_nationality"]
     from pipeline import build_edl as B
     names = B.proper_names(script)
     for s in edl["shots"]:  # text cards are re-set with the current case rules (Kublai, 11 Dec: "Kublai khan's")

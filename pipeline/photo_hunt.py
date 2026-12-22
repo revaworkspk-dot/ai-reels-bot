@@ -124,6 +124,8 @@ def photo_candidates(query: str, domain: str = "", wide: bool = True) -> list[tu
     for it in R.brave_images(f"{query} site:commons.wikimedia.org", 30)[:int(c.get("commons") or 12)]:
         if any(h in R.host(it["img"]) for h in R.SAFE_PHOTO_HOSTS):
             out.append((it["img"], "Wikimedia Commons"))
+    if not any(credit == "Wikimedia Commons" for _, credit in out):  # Brave found none or is out of quota (22 Dec)
+        out += [(it["img"], "Wikimedia Commons") for it in R.commons_images(query, int(c.get("commons") or 12))]
     if R.SPACE_RE.search(query):
         out = [(x["img"], x["credit"]) for x in R.nasa_media(query)[:4]] + out
     out += [(x["img"], x["credit"]) for x in R.openverse_images(query)[:int(c.get("openverse") or 15)]]
@@ -150,6 +152,8 @@ def web_results(query: str, domains: list[str], count: int = 15) -> list[dict]:
         return []
     if r.status_code != 200:
         print(f"photo hunt web search {r.status_code}")
+        from pipeline import real_assets as R
+        R.search_status(r.url or "https://api.search.brave.com/", r.status_code)
         return []
     from pipeline.real_assets import host
     out = []

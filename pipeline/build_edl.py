@@ -182,8 +182,9 @@ GRAPHICS = ("checklist", "steps", "compare", "document")
 try:  # the desk photo document shots lie on (channel profile `document_desk`, a file under render/public/)
     from pipeline import profile as _prof
     DESK = str(_prof.load().get("document_desk") or "")
+    DOC_NAT = str(_prof.load().get("document_nationality") or "")  # the person named on a specimen paper
 except Exception:  # noqa: BLE001
-    DESK = ""
+    DESK = DOC_NAT = ""
 if DESK and not (Path(__file__).resolve().parent.parent / "render" / "public" / DESK).exists():
     DESK = ""
 
@@ -299,6 +300,7 @@ def graphic(b: dict, kind: str, beat_words: list, start: float) -> dict:
                  **({"docBody": str(b["doc_body"])[:260]} if b.get("doc_body") else {}),
                  **({"docFields": [str(x)[:60] for x in b["doc_fields"][:4]]} if b.get("doc_fields") else {}),
                  **({"docKind": b["doc_kind"]} if b.get("doc_kind") else {}),
+                 **({"docNat": DOC_NAT} if DOC_NAT else {}),
                  docSeed=os.environ.get("GITHUB_RUN_ID", "local"),  # new placeholder numbers in every reel (decision 171)
                  **({"deskSrc": DESK} if DESK else {}))  # the paper lies on the channel's desk photo (decision 173)
         g["reveal"] = reveal_times([b.get("stamp") or g["docTitle"]], beat_words, start)
