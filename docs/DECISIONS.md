@@ -1869,3 +1869,14 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     the headline panel, the checklist title, the SAVE THIS label and an article page: the badge now hides on the SAVE THIS
     card and shrinks to a corner pill (round photo, name, bars) on text layouts (hook, checklist, steps, compare, document,
     screenshot, website, collage); the full card stays on pictures, clips, maps, stats and cut-outs.
+    **Update, same day (owner, after the second test reel, which they found on Discord through the new `discord-note.yml`):**
+    "only my picture, no title, one consistent size like the channel I shared; the top left should be fairly empty, text and
+    other items wise, except the background, so there is no competition between text and image; the sound bar should move more
+    realistically with my voice; render it on the next topic" (not a re-render of the test reel). Now: one size and one place
+    for the whole reel (photo card 258x334 px at left 40, top 150 - below Instagram's own header - the reference reel's size),
+    the name in a strip on the photo with small live bars, a 34-bar waveform beside it showing the last 1.7 s of the voice's
+    real loudness (RMS from the voice file, scrolling like a voice recorder, flat in pauses); no title, company or label;
+    no pill. Layouts keep the badge's box clear: checklist, steps, compare, document, page and statement cards, the stat card,
+    cut-outs and VS start below it (`SpeakerSafe` context, `useSpeakerTop`); a document on a desk drops its heading panel
+    while the badge is on; AI picture and clip prompts ask for a calm top-left (plain background only, subject centre or
+    right; `assets.SPEAKER_ROOM`). Switched on for Shortlist (`enabled: true`) for the owner's next topic.

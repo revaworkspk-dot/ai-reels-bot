@@ -100,13 +100,10 @@
   "cover_style": "photo",
   "cover_cutout": false,
   "speaker": {
-    "enabled": false,
+    "enabled": true,
     "photo": "brand/shortlist/speaker.jpg",
     "name": "Fahad Mehmood",
-    "title": "Managing Partner",
-    "company": "Shortlist Consultancy",
-    "label": "Voice · Live",
     "focus": "50% 22%",
-    "notes": "Decision 282: the founder's still photo top-left for the whole reel with live red voice bars (no AI face). Off until the owner approves the test reel (enabled true then)."
+    "notes": "Decision 282: the founder's still photo (name on it) top-left for the whole reel, reference size, with a waveform that follows the voice; text layouts and AI pictures keep the top-left clear. Off: enabled false."
   }
 }

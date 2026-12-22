@@ -14,7 +14,7 @@ import {SeriesBadge} from './components/SeriesBadge';
 import {Stickers} from './components/Stickers';
 import {FlagPair} from './components/Flags';
 import {LogoBadge} from './components/LogoBadge';
-import {SpeakerBadge} from './components/SpeakerBadge';
+import {SpeakerBadge, SpeakerSafe, SPEAKER_SAFE_TOP} from './components/SpeakerBadge';
 
 const SFX_FILE: Record<SfxCue['type'], string> = {
   whoosh: 'sample/sfx/whoosh.wav', hit: 'sample/sfx/hit.wav', riser: 'sample/sfx/riser.wav',
@@ -29,8 +29,7 @@ const PAPER_SHOTS: string[] = ['document', 'screenshot', 'website'];
 
 // The speaker badge (decision 282): off on the cover (it has its own design) and the brand end slate; fades in and out.
 const SPEAKER_OFF: string[] = ['cover', 'outro', 'takeaway'];
-// text layouts whose titles sit high in the frame: the badge shrinks to a corner pill there (frame review, 22 Dec)
-const SPEAKER_MINI: string[] = ['hook', 'checklist', 'steps', 'compare', 'document', 'screenshot', 'website', 'collage'];
+
 const speakerVisible = (edl: EDL, f: number) => {
   const t = f / FPS;
   const fade = 0.3;
@@ -79,6 +78,7 @@ export const Reel: React.FC<EDL> = (edl) => {
 
   return (
     <AbsoluteFill style={{background: theme.bgBottom, ...themeVars(theme)}}>
+      <SpeakerSafe.Provider value={edl.speaker ? SPEAKER_SAFE_TOP : 0}>
       <AbsoluteFill style={{transform: `translate(${sx}px, ${sy}px)`, filter: `contrast(1.06) saturate(1.15) brightness(${theme.brightness})`}}>
         <Background theme={theme} />
         {edl.shots.map((s, i) => {
@@ -110,12 +110,12 @@ export const Reel: React.FC<EDL> = (edl) => {
           shift={(tt) => (edl.shots.some((s) => PAPER_SHOTS.includes(s.type) && tt >= s.start && tt < s.end)
             ? ((edl.captionStyle ?? 'block') === 'lower' ? 110 : 200) : 0)} />
       </AbsoluteFill>
+      </SpeakerSafe.Provider>
       {/* The cover draws its own series badge - don't show a second one on top of it; the end slate has none. */}
       {edl.series && !edl.shots.some((s) => (s.type === 'cover' || s.type === 'outro') && t >= s.start && t < s.end) ? <SeriesBadge text={edl.series} theme={theme}
         low={edl.shots.some((s) => s.type === 'video' && !!s.url && t >= s.start && t < s.end)} /> : null}
       {edl.speaker ? <SpeakerBadge speaker={edl.speaker} theme={theme} words={edl.words} voice={edl.voiceover?.src}
-        visible={speakerVisible(edl, f)} mini={edl.shots.some((s) => SPEAKER_MINI.includes(s.type) && t >= s.start && t < s.end)}
-        low={edl.shots.some((s) => s.type === 'video' && !!s.url && t >= s.start && t < s.end)} /> : null}
+        visible={speakerVisible(edl, f)} /> : null}
       <Finish theme={theme} />
       <ProgressBar theme={theme} />
 

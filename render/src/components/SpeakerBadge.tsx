@@ -1,34 +1,60 @@
-import React from 'react';
+import React, {createContext, useContext, useMemo} from 'react';
 import {Img, interpolate, random, useCurrentFrame, useVideoConfig} from 'remotion';
-import {AudioData, useAudioData, visualizeAudio} from '@remotion/media-utils';
+import {AudioData, useAudioData} from '@remotion/media-utils';
 import {Speaker, Theme, Word} from '../types';
 import {asset} from '../util';
 import {BODY_FONT} from './Fonts';
-import {isLight, card, ink, line, muted} from '../light';
+import {isLight, line} from '../light';
 
-/** The channel's own person in a corner for the whole reel (owner, 22 Dec): a still photo card, their name, title and
- *  company, and red voice bars that move with the narration - "this is me speaking", with no AI-made face.
- *  Top-left, where a logo card or flags would sit (those move under the series badge while it is on). `low`: a
- *  recorded website is on screen and the badge sits under its browser bar, like the series badge. */
-const BARS = 30;
-const MINI = 5;
+/** The channel's own person in the top-left corner for the whole reel (owner, 22 Dec, decision 282): a still photo card at
+ *  the size of the reference reel the owner shared, the name in a strip on the photo, and a voice waveform beside it that
+ *  follows the real loudness of the narration (a scrolling level history, like a voice recorder). One size, one fixed
+ *  place: that top-left box is kept free of text and graphics by the layouts (SpeakerSafe) and the picture prompts. */
+export const SPEAKER_TOP = 150; // below Instagram's own header
+export const SPEAKER_LEFT = 40;
+const CARD_W = 258, CARD_H = 334;
+const WAVE_BARS = 34, WAVE_STEP = 0.05; // 1.7 s of voice history
+/** Where text may start below the badge while it is on (px from the top of the frame). */
+export const SPEAKER_SAFE_TOP = SPEAKER_TOP + CARD_H + 30;
 
-const useLevels = (data: AudioData | null, words: Word[], n: number, salt: string): number[] => {
+/** Layout inset while the badge is on (0 = off): graphics push their top padding below the badge. */
+export const SpeakerSafe = createContext<number>(0);
+export const useSpeakerTop = (base: number) => Math.max(base, useContext(SpeakerSafe));
+
+// loudness (RMS) of the voice in a short window around t, from the decoded file
+const rmsAt = (d: AudioData, t: number, win = WAVE_STEP) => {
+  const ch = d.channelWaveforms[0];
+  const a = Math.max(0, Math.floor((t - win / 2) * d.sampleRate));
+  const b = Math.min(ch.length, Math.floor((t + win / 2) * d.sampleRate));
+  if (b <= a) return 0;
+  const stride = Math.max(1, Math.floor((b - a) / 400));
+  let s = 0, n = 0;
+  for (let i = a; i < b; i += stride) { s += ch[i] * ch[i]; n++; }
+  return Math.sqrt(s / Math.max(1, n));
+};
+
+const useVoice = (data: AudioData | null, words: Word[]) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  if (data) {
-    // the real voice: low frequencies carry speech; mirror them so the bars rise from the middle
-    const amp = visualizeAudio({fps, frame: f, audioData: data, numberOfSamples: 64, smoothing: true}).slice(1, 1 + Math.ceil(n / 2));
-    const half = amp.map((a) => Math.min(1, Math.pow(a * 3.2, 0.7)));
-    return [...[...half].reverse(), ...half].slice(0, n);
-  }
-  // fallback (no audio file): words drive it, so the bars still only move while words are spoken
   const t = f / fps;
-  const on = words.some((w) => t >= w.start - 0.05 && t <= w.end + 0.05);
-  return Array.from({length: n}, (_, i) => {
-    const mid = 1 - Math.abs(i - (n - 1) / 2) / ((n - 1) / 2) * 0.55;
-    return on ? (0.25 + 0.75 * random(`${salt}${i}-${Math.floor(f / 2)}`)) * mid : 0.08;
-  });
+  // loud-speech reference: the 95th percentile of the file's loudness, so normal speech fills most of the bar height
+  const ref = useMemo(() => {
+    if (!data) return 1;
+    const vals: number[] = [];
+    for (let x = 0; x < data.durationInSeconds; x += 0.1) vals.push(rmsAt(data, x, 0.1));
+    vals.sort((p, q) => p - q);
+    return Math.max(0.02, vals[Math.floor(vals.length * 0.95)] ?? 0.1);
+  }, [data]);
+  const level = (tt: number, salt: string) => {
+    if (tt < 0) return 0.04;
+    if (data) return Math.min(1, Math.max(0.04, Math.pow(rmsAt(data, tt) / ref, 0.75) * 0.9));
+    const on = words.some((w) => tt >= w.start && tt <= w.end); // no voice file: words drive it, flat between words
+    return on ? 0.3 + 0.6 * random(`${salt}${Math.round(tt * 20)}`) : 0.04;
+  };
+  const wave = Array.from({length: WAVE_BARS}, (_, i) => level(t - (WAVE_BARS - 1 - i) * WAVE_STEP, 'w'));
+  const now = level(t, 'n');
+  const mini = [0.55, 0.9, 1, 0.75, 0.5].map((k, i) => Math.min(1, Math.max(0.1, now * k * (0.8 + 0.4 * random(`m${i}${f >> 1}`)))));
+  return {wave, mini};
 };
 
 const Bars: React.FC<{levels: number[]; color: string; height: number; bar: number; gap: number}> = ({levels, color, height, bar, gap}) => (
@@ -39,68 +65,33 @@ const Bars: React.FC<{levels: number[]; color: string; height: number; bar: numb
   </div>
 );
 
-type Props = {speaker: Speaker; theme: Theme; words: Word[]; voice?: string; visible: number; low?: boolean; mini?: boolean};
+type Props = {speaker: Speaker; theme: Theme; words: Word[]; voice?: string; visible: number};
 
-// the voice file is loaded once (useAudioData) when there is one; without it the words drive the bars
+// the voice file is decoded once (useAudioData) when there is one; without it the words drive the bars
 const WithVoice: React.FC<Props & {voice: string}> = (p) => <Badge {...p} data={useAudioData(asset(p.voice))} />;
 export const SpeakerBadge: React.FC<Props> = (p) => (p.voice ? <WithVoice {...p} voice={p.voice} /> : <Badge {...p} data={null} />);
 
-const Badge: React.FC<Props & {data: AudioData | null}> = ({speaker, theme, words, data, visible, low, mini: small}) => {
+const Badge: React.FC<Props & {data: AudioData | null}> = ({speaker, theme, words, data, visible}) => {
   const L = isLight(theme);
   const red = L ? theme.accent : theme.primary;
-  const levels = useLevels(data, words, BARS, 'sb');
-  const mini = useLevels(data, words, MINI + 2, 'sm').slice(1, 1 + MINI);
+  const {wave, mini} = useVoice(data, words);
   if (visible <= 0) return null;
-  if (small) {
-    // text layouts (headline panel, checklist, document, page): a small pill in the corner, clear of their titles
-    // (frame review of the first test reel, 22 Dec: the full card covered headlines and the checklist title)
-    return (
-      <div style={{position: 'absolute', left: 40, top: low ? 170 : 34, opacity: visible, display: 'flex', alignItems: 'center', gap: 12,
-        padding: '8px 18px 8px 8px', borderRadius: 48, background: L ? 'rgba(255,255,255,0.96)' : 'rgba(0,0,0,0.6)',
-        boxShadow: L ? `0 0 0 1.5px ${line(theme)}, 0 8px 22px rgba(17,20,24,0.14)` : 'none'}}>
-        {speaker.photo ? <Img src={asset(speaker.photo)} style={{width: 64, height: 64, borderRadius: 32, objectFit: 'cover',
-          objectPosition: speaker.focus ?? '50% 20%', display: 'block'}} /> : null}
-        {speaker.name ? <span style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 22, color: L ? ink(theme) : '#FFFFFF', whiteSpace: 'nowrap'}}>{speaker.name}</span> : null}
-        <Bars levels={mini} color={red} height={26} bar={4} gap={3} />
-      </div>
-    );
-  }
-  const top = low ? 186 : 56;
-  const W = 164, H = 200;
-  const caps: React.CSSProperties = {fontFamily: BODY_FONT, fontWeight: 600, fontSize: 19, letterSpacing: 3.2, textTransform: 'uppercase', lineHeight: 1.35};
-  // light looks: one white card, so the badge reads on any picture (a busy photo or a full-bleed clip)
-  const panel: React.CSSProperties = L
-    ? {background: 'rgba(255,255,255,0.96)', padding: 16, borderRadius: 6, boxShadow: `0 0 0 1.5px ${line(theme)}, 0 14px 36px rgba(17,20,24,0.16)`}
-    : {};
   return (
-    <div style={{position: 'absolute', left: 50, top, opacity: visible, transform: `translateY(${interpolate(visible, [0, 1], [-16, 0])}px)`, ...panel}}>
-      <div style={{display: 'flex', alignItems: 'flex-start', gap: 22}}>
-        <div style={{position: 'relative', width: W, height: H, borderRadius: L ? 4 : 14, overflow: 'hidden', background: L ? card(theme) : '#000', flexShrink: 0,
-          boxShadow: L ? `0 0 0 1.5px ${line(theme)}` : `0 0 0 3px ${red}88, 0 12px 36px rgba(0,0,0,0.5)`}}>
-          {speaker.photo ? (
-            <Img src={asset(speaker.photo)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: speaker.focus ?? '50% 20%', display: 'block'}} />
-          ) : null}
-          <div style={{position: 'absolute', right: 0, bottom: 0, padding: '7px 9px', background: L ? red : 'rgba(0,0,0,0.7)', borderTopLeftRadius: 4}}>
-            <Bars levels={mini} color="#FFFFFF" height={20} bar={3} gap={3} />
-          </div>
-        </div>
-        <div style={{paddingTop: 6}}>
-          {speaker.name ? <div style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 30, lineHeight: 1.1, color: L ? ink(theme) : '#FFFFFF',
-            whiteSpace: 'nowrap', maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis'}}>{speaker.name}</div> : null}
-          <div style={{marginTop: 18}}><Bars levels={levels} color={red} height={56} bar={4} gap={4} /></div>
-          <div style={{...caps, fontSize: 15, letterSpacing: 4, marginTop: 10, color: L ? muted(theme) : 'rgba(255,255,255,0.7)'}}>{speaker.label ?? 'Voice · Live'}</div>
+    <div style={{position: 'absolute', left: SPEAKER_LEFT, top: SPEAKER_TOP, display: 'flex', alignItems: 'center', gap: 30,
+      opacity: visible, transform: `translateY(${interpolate(visible, [0, 1], [-16, 0])}px)`}}>
+      <div style={{position: 'relative', width: CARD_W, height: CARD_H, borderRadius: 12, overflow: 'hidden', background: '#000', flexShrink: 0,
+        boxShadow: L ? `0 0 0 6px #FFFFFF, 0 0 0 8px ${line(theme)}, 0 18px 44px rgba(17,20,24,0.22)` : `0 0 0 3px ${red}88, 0 14px 40px rgba(0,0,0,0.5)`}}>
+        {speaker.photo ? (
+          <Img src={asset(speaker.photo)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: speaker.focus ?? '50% 20%', display: 'block'}} />
+        ) : null}
+        <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, padding: '34px 12px 12px',
+          background: 'linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 62%)', display: 'flex', alignItems: 'center', gap: 10}}>
+          {speaker.name ? <span style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 23, color: '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden',
+            textOverflow: 'ellipsis', flex: 1, minWidth: 0}}>{speaker.name}</span> : <span style={{flex: 1}} />}
+          <Bars levels={mini} color={red} height={24} bar={3} gap={3} />
         </div>
       </div>
-      {speaker.title || speaker.company ? (
-        <div style={{marginTop: 14}}>
-          <div style={{width: 40, height: 3, background: red, marginBottom: 8}} />
-          {speaker.title ? <div style={{...caps, color: red}}>{speaker.title}</div> : null}
-          {speaker.company ? <div style={{...caps, color: L ? ink(theme) : '#FFFFFF'}}>{speaker.company}</div> : null}
-        </div>
-      ) : null}
+      <Bars levels={wave} color={red} height={84} bar={5} gap={4} />
     </div>
   );
 };
-
-/** How far the badge reaches down the frame (px from its top), for components that must stay clear of it. */
-export const SPEAKER_BOTTOM = 56 + 16 + 200 + 14 + 11 + 2 * 26 + 16;

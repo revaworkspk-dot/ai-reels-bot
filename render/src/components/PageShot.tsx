@@ -2,6 +2,7 @@
 // quote card under it (owner, 11 Dec, decision 197: the page was small, dimmed grey, and the highlighted line could not
 // be read on a phone). No grey wash, no tilt, a light browser bar; the highlight is a red underline box.
 import React from 'react';
+import {useSpeakerTop} from './SpeakerBadge';
 import {AbsoluteFill, Easing, Img, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Shot, Theme} from '../types';
 import {asset, GRAPHIC_BOTTOM} from '../util';
@@ -12,13 +13,15 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const W = 980;
 
 export const LightPage: React.FC<{shot: Shot; dur: number; theme: Theme; bar: boolean}> = ({shot, dur, theme, bar}) => {
+  const safeTop = useSpeakerTop(150); // below the speaker badge while it is on (decision 282)
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const enter = spring({frame: f, fps, config: {damping: 20}});
   const hl = shot.highlight;
   const pageH = W * (bar ? 0.75 : shot.aspect ?? 0.75);
   const quote = (shot.quote ?? '').trim().replace(/^["“”']+|["“”']+$/g, '');
-  const viewH = Math.min(pageH, quote ? 620 : 1040);           // the part of the page on show
+  const viewH = Math.min(pageH, quote ? 620 : 1040,             // the part of the page on show (smaller below the speaker badge)
+    safeTop > 150 ? GRAPHIC_BOTTOM - safeTop - (bar ? 54 : 0) - (quote ? 420 : 0) : 9999);
   // The page is enlarged until the highlighted line spans the window (captures often have an empty side column), and
   // the window shows the band of the page around that line (else the top). The quote card carries the words, so the
   // page then only pushes in gently instead of zooming.
@@ -33,10 +36,10 @@ export const LightPage: React.FC<{shot: Shot; dur: number; theme: Theme; bar: bo
   const host = (shot.url || shot.source || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
   const qSize = quote.length <= 60 ? 70 : quote.length <= 110 ? 58 : quote.length <= 170 ? 48 : 40;
   const blockH = (bar ? 54 : 0) + viewH + (quote ? 40 + 380 : 0);
-  const top = 150 + Math.max(0, (GRAPHIC_BOTTOM - 150 - blockH) / 2);
+  const top = safeTop + Math.max(0, (GRAPHIC_BOTTOM - safeTop - blockH) / 2);
   if (!shot.src) { // no page to show: the line alone, large, as a statement card
     return (
-      <AbsoluteFill style={{padding: `150px 60px ${1920 - GRAPHIC_BOTTOM}px`, justifyContent: 'center'}}>
+      <AbsoluteFill style={{padding: `${safeTop}px 60px ${1920 - GRAPHIC_BOTTOM}px`, justifyContent: safeTop > 150 ? 'flex-start' : 'center'}}>
         <div style={{background: paper(theme), borderTop: `10px solid ${theme.accent}`, borderBottom: `2px solid ${line(theme)}`, padding: '54px 50px 58px',
           opacity: enter, transform: `translateY(${(1 - enter) * 40}px)`}}>
           <div style={{font: `600 ${quote.length <= 60 ? 104 : quote.length <= 110 ? 86 : 68}px ${DISPLAY_FONT}`, lineHeight: 1.1, color: ink(theme), textWrap: 'balance'} as React.CSSProperties}>

@@ -1,4 +1,5 @@
 import React from 'react';
+import {useSpeakerTop} from './SpeakerBadge';
 import {ChecklistShot, CompareShot, DocumentShot, StepsShot} from './Graphics';
 import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Shot, Theme} from '../types';
@@ -169,15 +170,16 @@ export const CutoutShot: React.FC<P> = ({shot, dur, theme}) => {
   const s = interpolate(f, [0, dur], [1.0, 1.08]);
   const bgX = interpolate(f, [0, dur], [0, -60]);
   const e = shot.entry ? entryStyle(shot.entry, enter, 1) : null;
+  const figTop = useSpeakerTop(170); // the person stands below the speaker badge while it is on (decision 282)
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: `translateX(${bgX}px) scale(1.1)`}}>
+      <AbsoluteFill style={{transform: `translateX(${bgX}px) scale(1.1)`, opacity: figTop > 170 ? 0 : 1}}>
         <div style={{position: 'absolute', left: 140, top: 160, width: 800, height: 800, borderRadius: '50%', background: `radial-gradient(circle, ${theme.secondary}66, transparent 65%)`}} />
         <div style={{position: 'absolute', left: 0, right: 0, top: 260, textAlign: 'center', fontFamily: DISPLAY_FONT, fontSize: 340, color: 'transparent', WebkitTextStroke: `3px ${theme.primary}44`, lineHeight: 1}}>
           {(shot.name ?? '').split(' ')[0]?.toUpperCase()}
         </div>
       </AbsoluteFill>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 170, height: 900, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+      <div style={{position: 'absolute', left: 0, right: 0, top: figTop, height: 1070 - figTop, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
         transform: e ? `${e.transform} scale(${s})` : `translateY(${(1 - enter) * 300}px) scale(${s})`,
         transformOrigin: e?.transformOrigin, opacity: e ? (e.opacity as number) : enter}}>
         {cutOutline(theme, theme.primary).defs}
@@ -198,12 +200,13 @@ export const VsShot: React.FC<P> = ({shot, theme}) => {
   const b = spring({frame: f - 4, fps, config: {damping: 12, stiffness: 180}});
   const v = spring({frame: f - 9, fps, config: {damping: 8, stiffness: 260}});
   const pulse = 1 + Math.sin(f / 4) * 0.03;
+  const vsTop = useSpeakerTop(260), vsH = 1080 - vsTop; // below the speaker badge while it is on (decision 282)
   const side = (src: string, x: number, color: string, p: number, name?: string) => (
-    <div style={{position: 'absolute', top: 260, width: 560, height: 820, left: x, transform: `translateX(${(1 - p) * (x < 300 ? -700 : 700)}px)`}}>
+    <div style={{position: 'absolute', top: vsTop, width: 560, height: vsH, left: x, transform: `translateX(${(1 - p) * (x < 300 ? -700 : 700)}px)`}}>
       <div style={{position: 'absolute', inset: 0, background: `radial-gradient(circle at 50% 60%, ${color}55, transparent 65%)`}} />
       {cutOutline(theme, color).defs}
       <Img src={asset(src)} style={{position: 'absolute', bottom: 0, left: 0, width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'bottom', filter: cutOutline(theme, color).filter}} />
-      <div style={{position: 'absolute', top: 840, left: 0, right: 0}}><NameTag name={name} color={color} delay={10} theme={theme} /></div>
+      <div style={{position: 'absolute', top: vsH + 20, left: 0, right: 0}}><NameTag name={name} color={color} delay={10} theme={theme} /></div>
     </div>
   );
   return (
@@ -229,6 +232,7 @@ export const StatShot: React.FC<P> = ({shot, theme}) => {
   const txt = `${shot.prefix ?? ''}${val.toLocaleString('en-US', {minimumFractionDigits: shot.decimals ?? 0, maximumFractionDigits: shot.decimals ?? 0})}${shot.suffix ?? ''}`;
   const lab = spring({frame: f, fps, config: {damping: 14}});
   const land = spring({frame: f - 26, fps, config: {damping: 8, stiffness: 300}});
+  const statTop = useSpeakerTop(isLight(theme) ? 520 : 430); // below the speaker badge while it is on (decision 282)
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
       <PaperGrid theme={theme} />
@@ -237,7 +241,7 @@ export const StatShot: React.FC<P> = ({shot, theme}) => {
         if (isLight(theme)) return null; // no pulsing rings on the editorial look
         return <div key={i} style={{position: 'absolute', top: 700 - r, left: 540 - r, width: r * 2, height: r * 2, borderRadius: '50%', border: `3px solid ${theme.primary}`, opacity: (1 - (r - 100) / 480) * (isLight(theme) ? 0.25 : 1)}} />;
       })}
-      <div style={{position: 'absolute', top: isLight(theme) ? 520 : 430, left: 0, right: 0, textAlign: 'center'}}>
+      <div style={{position: 'absolute', top: statTop, left: 0, right: 0, textAlign: 'center'}}>
         <div style={{fontFamily: BODY_FONT, fontWeight: isLight(theme) ? 600 : 900, fontSize: ((shot.label?.length ?? 0) > 22 ? 36 : 48) * (isLight(theme) ? 1.15 : 1), color: theme.primary,
           letterSpacing: (shot.label?.length ?? 0) > 22 ? 3 : 6, textTransform: 'uppercase', opacity: lab, transform: `translateY(${(1 - lab) * 30}px)`,
           maxWidth: 900, margin: '0 auto', padding: '0 20px', textAlign: 'center', lineHeight: 1.2, textWrap: 'balance'} as React.CSSProperties}>{shot.label}</div>

@@ -17,6 +17,11 @@ OK_LICENSES = re.compile(r"^(CC BY(-SA)? [0-9.]+|CC0|Public domain|PD)", re.I)
 # Realistic editorial look; the channel's colour grade is applied by the template, not baked into the image.
 STYLE = profile.load()["look"]["image_style"]
 STYLE_DARK = profile.load()["look"]["image_style_dark"]
+# Speaker badge on (decision 282): the founder's photo card sits top-left all reel, so pictures keep that corner calm.
+SPEAKER_ROOM = (" Composition: keep the top-left third of the frame calm and uncluttered - plain background only there (sky, wall,"
+                " soft blur), no faces, people, text, signs or key objects in that corner; put the subject in the centre or right.")
+if ((profile.load()["look"].get("speaker") or {}).get("enabled") and (profile.load()["look"].get("speaker") or {}).get("photo")):
+    STYLE, STYLE_DARK = STYLE + SPEAKER_ROOM, STYLE_DARK + SPEAKER_ROOM
 
 
 def domain(url: str) -> str:

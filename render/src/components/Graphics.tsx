@@ -1,6 +1,7 @@
 // Designed graphics drawn in code (no image credits): checklist, steps, comparison, document.
 // Colours and fonts come from the channel theme, so they match the reel's look.
 import React from 'react';
+import {useSpeakerTop} from './SpeakerBadge';
 import {AbsoluteFill, continueRender, delayRender, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Shot, Theme} from '../types';
 import {BODY_FONT, DISPLAY_FONT} from './Fonts';
@@ -68,12 +69,13 @@ const Icon: React.FC<{d: string; size?: number}> = ({d, size = 84}) => (
 
 /** Items tick in one by one, each on the word that names it (shot.reveal = seconds from the shot start). */
 export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
+  const safeTop = useSpeakerTop(150); // below the speaker badge while it is on (decision 282)
   const f = useF(shot);
   const {fps} = useVideoConfig();
   const items = shot.items ?? [];
   return (
     // centred in the frame above the captions (owner, 11 Dec: the checker saw the bottom 40% blank)
-    <AbsoluteFill style={{padding: BIG(theme) ? `150px 64px ${BELOW}px` : '160px 90px 420px', justifyContent: 'center'}}>
+    <AbsoluteFill style={{padding: BIG(theme) ? `${safeTop}px 64px ${BELOW}px` : `${Math.max(160, safeTop)}px 90px 420px`, justifyContent: safeTop > 150 ? 'flex-start' : 'center'}}>
       <PaperGrid theme={theme} />
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       {items.map((it, k) => {
@@ -101,6 +103,7 @@ export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
 
 /** Numbered steps; each lights up on its word, the connecting line fills as they do. */
 export const StepsShot: React.FC<P> = ({shot, theme}) => {
+  const safeTop = useSpeakerTop(150); // below the speaker badge while it is on (decision 282)
   const f = useF(shot);
   const {fps} = useVideoConfig();
   const steps = shot.steps ?? [];
@@ -108,7 +111,7 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
   // few steps: taller rows and larger type, so two steps fill the space three would (decision 197)
   const B = BIG(theme), few = B && steps.length <= 2, row = B ? (few ? 370 : 290) : 212, dot = B ? (few ? 170 : 150) : 122;
   return (
-    <AbsoluteFill style={B ? {padding: `150px 64px ${BELOW}px`, justifyContent: 'center'} : {padding: '230px 90px 0'}}>
+    <AbsoluteFill style={B ? {padding: `${safeTop}px 64px ${BELOW}px`, justifyContent: safeTop > 150 ? 'flex-start' : 'center'} : {padding: `${Math.max(230, safeTop)}px 90px 0`}}>
       <PaperGrid theme={theme} />
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       <div style={{position: 'relative'}}>
@@ -146,6 +149,7 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
 export const CompareShot: React.FC<P> = (props) => (BIG(props.theme) ? <CompareTable {...props} /> : <CompareCards {...props} />);
 
 const CompareTable: React.FC<P> = ({shot, theme}) => {
+  const safeTop = useSpeakerTop(150); // below the speaker badge while it is on (decision 282)
   const f = useF(shot);
   const {fps} = useVideoConfig();
   const L = shot.left ?? {title: '', rows: []}, R = shot.right ?? {title: '', rows: []};
@@ -172,7 +176,7 @@ const CompareTable: React.FC<P> = ({shot, theme}) => {
   const cellStyle = (c: number): React.CSSProperties => ({padding: `${pad}px 30px`, borderLeft: c ? `2px solid ${rule}` : undefined, minWidth: 0});
   const head = spring({frame: f - 6, fps, config: {damping: 16}});
   return (
-    <AbsoluteFill style={{padding: '150px 60px 0'}}>
+    <AbsoluteFill style={{padding: `${safeTop}px 60px 0`}}>
       <PaperGrid theme={theme} />
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       <div ref={table} style={{position: 'relative', display: 'grid', gridTemplateColumns: '1fr 1fr', background: paper(theme), boxShadow: `0 0 0 1px ${rule}`}}>
@@ -193,6 +197,7 @@ const CompareTable: React.FC<P> = ({shot, theme}) => {
 };
 
 const CompareCards: React.FC<P> = ({shot, theme}) => {
+  const safeTop = useSpeakerTop(150); // below the speaker badge while it is on (decision 282)
   const f = useF(shot);
   const {fps} = useVideoConfig();
   const cols = [shot.left, shot.right];
@@ -200,7 +205,7 @@ const CompareCards: React.FC<P> = ({shot, theme}) => {
     word = Math.max(...`${shot.left?.title ?? ''} ${shot.right?.title ?? ''}`.split(/\s+/).map((x) => x.length), 1),
     titleSize = Math.min(few ? 92 : 78, Math.floor(400 / (word * 0.58))); // a long title ("Foundation") must fit its column
   return (
-    <AbsoluteFill style={B ? {padding: `150px 50px ${BELOW}px`, justifyContent: 'center'} : {padding: '230px 70px 0'}}>
+    <AbsoluteFill style={B ? {padding: `${safeTop}px 50px ${BELOW}px`, justifyContent: safeTop > 150 ? 'flex-start' : 'center'} : {padding: `${Math.max(230, safeTop)}px 70px 0`}}>
       <PaperGrid theme={theme} />
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       <div style={{display: 'flex', gap: B ? 24 : 30, position: 'relative', minHeight: B && !few ? 700 : undefined}}>
@@ -273,6 +278,7 @@ const Filled: React.FC<{text: string; mark: string}> = ({text, mark}) => (
 );
 
 export const DocumentShot: React.FC<P> = ({shot, theme}) => {
+  const safeTop = useSpeakerTop(150); // below the speaker badge while it is on (decision 282)
   const f = useF(shot);
   const {fps} = useVideoConfig();
   const enter = spring({frame: f, fps, config: {damping: 15}});
@@ -290,12 +296,12 @@ export const DocumentShot: React.FC<P> = ({shot, theme}) => {
   ) : null;
   if (shot.deskSrc) { // decision 173: the paper lies on a real desk photo, seen from above at a slight angle, with its shadow
     // the paper ends above the caption band, so the caption strip never hides its signature line (frame review, 11 Dec)
-    const card = kind === 'emirates_id', headed = !!(shot.kicker || shot.title), k = card ? 0.98 : Math.min(0.96, (headed ? 930 : 1130) / (lay.h * 0.95)), drift = interpolate(f, [0, 6 * fps], [1.06, 1.0], clamp);
+    const badge = safeTop > 150, card = kind === 'emirates_id', headed = !badge && !!(shot.kicker || shot.title), room = badge ? GRAPHIC_BOTTOM - safeTop - 20 : headed ? 930 : 1130, k = card ? Math.min(0.98, room / (lay.h * 0.95)) : Math.min(0.96, room / (lay.h * 0.95)), drift = interpolate(f, [0, 6 * fps], [1.06, 1.0], clamp);
     return (
       <AbsoluteFill>
         <Img src={staticFile(shot.deskSrc)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${drift})`}} />
         <AbsoluteFill style={{background: 'linear-gradient(180deg, #0000 55%, #0003 100%)'}} />
-        <div style={{position: 'absolute', left: '50%', top: card ? 900 : headed ? 940 : 880, width: lay.w * k, height: lay.h * k, perspective: 2200,
+        <div style={{position: 'absolute', left: '50%', top: badge ? (safeTop + GRAPHIC_BOTTOM) / 2 : card ? 900 : headed ? 940 : 880, width: lay.w * k, height: lay.h * k, perspective: 2200,
           transform: `translate(-50%,-50%) translateY(${(1 - enter) * 900}px)`}}>
           <div style={{width: lay.w * k, height: lay.h * k, position: 'relative', transformStyle: 'preserve-3d',
             transform: `rotateX(${card ? 14 : 18}deg) rotateZ(${-4 + (1 - enter) * 10}deg)`,
@@ -318,7 +324,7 @@ export const DocumentShot: React.FC<P> = ({shot, theme}) => {
     );
   }
   return (
-    <AbsoluteFill style={{padding: '210px 80px 0'}}>
+    <AbsoluteFill style={{padding: `${Math.max(210, safeTop)}px 80px 0`}}>
       <Head kicker={shot.kicker} title={shot.title} theme={theme} shot={shot} />
       <div style={{margin: '0 auto', width: lay.w * scale, height: lay.h * scale, position: 'relative',
         transform: `translateY(${(1 - enter) * 500}px) rotate(${-2 + (1 - enter) * 8}deg)`}}>
