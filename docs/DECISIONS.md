@@ -1748,3 +1748,15 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     fee cards, maps, past reel clips, Library photos and AI pictures. Reels stay stock-free (decisions 178, 255 unchanged; the
     test `test_pixabay_place_footage_only_on_opted_in_channels` must keep passing for reels). Nothing built yet (waits for the
     owner's go on the pilot).
+271. **Long form: real people, full-screen photos, no framed or moving "polaroid" pictures** (owner, 2026-12-22, strongly: "its so
+    important for long form to use real people large photos and not have the picture sticking and moving the Polaroid shot").
+    Hard rule for every Shortlist long-form video (decision 269), checked by the critic and on the storyboard:
+    (1) Real people wherever the story has them - the real official, founder or adviser in their real photo (decision 256 credit),
+    real Pakistanis and real UAE places; AI pictures only for ideas with no real picture, never in place of a real person.
+    (2) Photos fill the 16:9 screen (full bleed, cropped to the subject's face/eyes) - no small photo in a frame on paper, no
+    white border, no tape, no tilt, no stickers/cut-outs stuck on the shot (`RealShots` polaroid / sticker-border modes are off
+    for long form), no collage grids.
+    (3) Movement is a slow, steady push or pan on the whole photo only (no wobble, bounce, pop-in, sliding pieces); a long
+    beat gets a second photo or real clip instead of the same photo moving longer (decision 182).
+    (4) Text goes on clean lower-thirds and full-screen fee/step cards, never on top of a framed photo.
+    Reels keep their current house-brand look (decisions 190-197). Nothing built yet (waits for the owner's go on the pilot).
