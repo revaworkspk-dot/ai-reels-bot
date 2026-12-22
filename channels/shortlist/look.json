@@ -28,6 +28,8 @@
       "brightness": 1.05
     },
     "tab": "brand/shortlist/tab.png",
+    "paperPattern": "brand/shortlist/guilloche-red-on-white.svg",
+    "paperPatternOpacity": 0.9,
     "hotText": true
   },
   "cutout_styles": {

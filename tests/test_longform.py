@@ -120,3 +120,18 @@ def test_chapter_clips_and_chapter_wording():
     assert "Hissa" not in src and "Chapter ${n} of ${total}" in src  # owner: "called chapters, not hissa"
     assert "guilloche-red-on-white.svg" in src and (ROOT / "render/public/brand/shortlist/guilloche-red-on-white.svg").exists()
     assert "pipeline.longform chapters" in (ROOT / ".github/workflows/longform.yml").read_text()
+
+
+def test_long_form_rules_never_reach_reels():
+    """Decision 280: the reel pipeline never imports the long-form builder or its picture limits."""
+    for f in ("pipeline/make_reel.py", "pipeline/build_edl.py", "pipeline/storyboard.py", "pipeline/reedit.py", "render/src/Reel.tsx"):
+        src = (ROOT / f).read_text()
+        assert "longform" not in src and "Long.tsx" not in src and "MapShotWide" not in src, f
+    assert "long_form=True" not in (ROOT / "pipeline/make_reel.py").read_text()
+    assert "Reels and long videos: which rule applies" in (ROOT / "channels/shortlist/bible.md").read_text()
+
+
+def test_shortlist_reels_use_the_money_print():
+    look = json.loads((ROOT / "channels/shortlist/look.json").read_text())["theme"]
+    assert look["paperPattern"] == "brand/shortlist/guilloche-red-on-white.svg"
+    assert "paperPattern" in (ROOT / "render/src/components/Background.tsx").read_text()

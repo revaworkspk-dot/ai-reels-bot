@@ -1829,3 +1829,16 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     a real photo from that chapter on the right, the row of all chapters with the current one in red. Long-form cards use the
     guilloche too instead of squared paper (reels keep squared paper, decision 192). Bible: "Chapter" never "Hissa" on screen.
     Same day, blown-up pictures fixed (LESSONS): long-form photos >=1600 px landscape, Pixabay >=1920 landscape, push <=6%.
+280. **Long-form and reel rules kept apart** (owner, 2026-12-22: "we need to ensure the long form and short form rules don't
+    collide"; also "first page left side text is hidden ... no alignment fuck-ups"). Bible table "Reels and long videos: which
+    rule applies": a rule for one format never changes the other; shared rules listed. In code the long form lives in its own
+    files (`pipeline/longform.py`, `render/src/Long.tsx`, `MapShotWide`); its picture limits sit in longform.py and
+    `place_video(long_form=True)`, so reels keep their own (tests check both). Chapter page re-laid on one grid: 120 px margins,
+    the chapter photo whole at 16:9 in the right column (never side-cropped), number/title/photo tops on one line, chapter row
+    across the full width, long titles smaller.
+    Same day (owner: "make sure only the ones suitable for reels are implemented on reels and for reels also we need to change
+    the math copy shit to our money print"): today's rules checked one by one. On reels: rounding down (274), web-wide fact check
+    (275, critic), map fly-ins (276, profile map_shots), Pakistan lines show Pakistan (277), "Chapter"/"Part" never "Hissa" (279).
+    Long form only: full-bleed 16:9 photos, Pixabay, the 1600/1920 px picture limits, chapter clips. Squared paper (192) is
+    replaced by the money print on Shortlist reels (look.json theme.paperPattern, still) and on Shortlist carousel slides
+    without a photo (post_slides.math_pad). Other light channels keep squared paper unless their look sets paperPattern.

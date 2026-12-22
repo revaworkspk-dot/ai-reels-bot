@@ -177,8 +177,17 @@ PAD_FINE, PAD_STRONG, PAD_CELL = (212, 223, 238), (194, 209, 230), 27
 
 
 def math_pad() -> Image.Image:
-    """Squared "maths pad" paper for slides without a photo (owner, 11 Dec, decision 192; medium strength): fine lines
-    every 27 px, a slightly darker one every fifth."""
+    """Paper for slides without a photo: the Shortlist money print (red guilloche, faint, on white) since the owner's
+    22 Dec call ("change the math copy shit to our money print", decision 280); the squared paper of decision 192 is
+    kept below as squared_pad() for reference."""
+    im = Image.new("RGB", (W, H), PAPER)
+    g = guilloche((W, H), (200, 0, 30), GUILLOCHE["page"], rings=34, scale=1.4)
+    im.paste(g, (0, 0), g)
+    return im
+
+
+def squared_pad() -> Image.Image:
+    """Squared "maths pad" paper (decision 192; replaced by the money print on 22 Dec, decision 280)."""
     im = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(im)
     for k, x in enumerate(range(0, W, PAD_CELL)):
@@ -193,7 +202,7 @@ def bookmark(d: ImageDraw.ImageDraw, x: int, y: int, w: int = 54, h: int = 76) -
 
 
 def checklist(head: str, steps: list[str]) -> Image.Image:
-    im = math_pad()  # squared paper replaces the banknote pattern here: one texture per page (decision 192)
+    im = math_pad()  # the money print, one texture per page (decision 280)
     d = ImageDraw.Draw(im)
     bookmark(d, PAD, 170)
     spaced(d, (PAD + 84, 194), "SAVE THIS", font("kick", 30), RED, 5)

@@ -1,5 +1,6 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, useCurrentFrame} from 'remotion';
+import {asset} from '../util';
 import {Theme} from '../types';
 import {card, isLight, paper} from '../light';
 
@@ -8,6 +9,11 @@ import {card, isLight, paper} from '../light';
  *  compression does not make it shimmer. */
 export const PaperGrid: React.FC<{theme: Theme}> = ({theme}) => {
   if (!isLight(theme)) return null;
+  // A channel's own paper pattern (look.json theme.paperPattern) replaces the squared paper: Shortlist's money print
+  // (guilloche, owner 22 Dec, decision 280). Still, never moving, so compression does not make it shimmer.
+  if (theme.paperPattern) return <AbsoluteFill style={{backgroundColor: paper(theme)}}>
+    <Img src={asset(theme.paperPattern)} style={{width: '100%', height: '100%', objectFit: 'cover', opacity: theme.paperPatternOpacity ?? 0.9}} />
+  </AbsoluteFill>;
   const fine = '#D4DFEE', strong = '#C2D1E6';
   return <AbsoluteFill style={{backgroundColor: paper(theme), backgroundImage:
     `linear-gradient(${strong} 2px, transparent 2px), linear-gradient(90deg, ${strong} 2px, transparent 2px), linear-gradient(${fine} 2px, transparent 2px), linear-gradient(90deg, ${fine} 2px, transparent 2px)`,

@@ -374,3 +374,15 @@ The critic checks this and re-plans the shots when the rhythm is broken.
 
 ## No stickers on this channel (owner, 11 Dec 2026)
 Leave `stickers` empty on every beat. This overrides the Writer's VISUAL PUNCHLINES and LISTS rules and the Critic's check 9: no pop-in cut-outs, no sticker sounds. Metaphors are simply said; a spoken list is shown as a `checklist`, `steps` or `compare` graphic.
+
+## Reels and long videos: which rule applies (owner, 22 Dec 2026, decision 280: "the long form and short form rules don't collide")
+Two formats, two rule sets. A rule written for one never changes the other; when a rule names neither, it applies to both.
+| | Reels (9:16, 30-90 s) | Long videos (16:9, YouTube, 8-12 min) |
+|---|---|---|
+| Script | writer + critic agents, owner approves the script card | script file in `longform/<channel>/`, fact-checked, owner approves the readable copy |
+| Pictures | photo in a large straight frame on the money print (decisions 190, 280), collages allowed (straight grid) | full-bleed 16:9 photos, no frame, no collage (decision 271); photos at least 1600 px wide and landscape |
+| Stock | none (decision 178) | Pixabay real-place footage, landscape, at least 1920 px wide (decision 270) |
+| Graphic background | Shortlist money print (guilloche) on white, still (decision 280; was squared paper, 192) | Shortlist money print on white, slow drift (decision 279) |
+| Maps | satellite fly-in with ring, 1-2 per reel | satellite fly-in with ring, one per named place |
+| Parts | "Part n/N" for a series | "Chapter n of N"; each chapter also its own clip |
+| Shared by both | the money print behind graphics, facts and fact check (rules 5-6, decision 275), rounding (274), "Chapter"/"Part" never "Hissa" (279), Pakistan lines show Pakistan (277), house type and colours, no AI pictures of real people |

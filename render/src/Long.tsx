@@ -195,37 +195,40 @@ export type ChapterInfo = {n: number; title: string; total?: number; photo?: str
 /** Chapter page (owner, 22 Dec: "called chapters, not hissa"; "less mundane"): money-print paper, a huge red chapter
  *  number, the title, a real photo from the chapter on the right, and the row of all chapters with this one in red. */
 const Chapter: React.FC<ChapterInfo> = ({n, title, total, photo, all}) => {
+  // One grid, no cropping surprises (owner, 22 Dec: "left side text is hidden ... no alignment fuck-ups"): 120 px side margins,
+  // text column left, the photo WHOLE at 16:9 in the right column (never cropped), both tops on one line, the chapter row
+  // across the full width at the bottom.
   const f = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
   const p = Math.min(1, f / Math.max(1, durationInFrames));
-  const panel = photo ? 760 : 0;
+  const M = 120, TOP = 190, GAP = 80;
+  const colR = photo ? 840 : 0;                 // right column width; the photo is colR x colR*9/16
+  const colL = LW - 2 * M - (photo ? colR + GAP : 0);
   return (
     <AbsoluteFill style={{background: C.paper, overflow: 'hidden'}}>
       <MoneyPrint opacity={1} drift={f} />
-      {photo ? (
-        <div style={{position: 'absolute', right: 0, top: 0, width: panel, height: LH, overflow: 'hidden',
-          clipPath: `inset(0 0 0 ${Math.round(100 - 100 * show(f))}%)`}}>
-          <Img src={asset(photo)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 35%',
-            transform: `scale(${1.02 + 0.04 * p})`}} />
-          <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 14, background: C.red}} />
-        </div>
-      ) : null}
-      <div style={{position: 'absolute', left: 150, top: 150, right: panel + 90}}>
-        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 300, lineHeight: 0.9, color: C.red, opacity: show(f),
+      <div style={{position: 'absolute', left: M, top: TOP, width: colL}}>
+        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 260, lineHeight: 0.8, color: C.red, opacity: show(f),
           transform: `translateY(${rise(f)}px)`}}>{String(n).padStart(2, '0')}</div>
-        <div style={{marginTop: 34, opacity: show(f, 6)}}>
+        <div style={{marginTop: 44, opacity: show(f, 6)}}>
           <Kicker text={total ? `Chapter ${n} of ${total}` : `Chapter ${n}`} />
         </div>
         <div style={{width: interpolate(f, [6, 26], [0, 180], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}), height: 8,
           background: C.red, margin: '24px 0 30px'}} />
-        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: photo ? 92 : 110, color: C.ink, lineHeight: 1.08,
+        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: photo ? (title.length > 28 ? 74 : 88) : 110, color: C.ink, lineHeight: 1.08,
           opacity: show(f, 8), transform: `translateY(${rise(f, 8)}px)`}}>{title}</div>
       </div>
+      {photo ? (
+        <div style={{position: 'absolute', left: LW - M - colR, top: TOP + 12, width: colR, height: Math.round(colR * 9 / 16),
+          overflow: 'hidden', opacity: show(f, 4), boxShadow: '0 10px 36px rgba(0,0,0,0.18)', borderTop: `8px solid ${C.red}`}}>
+          <Img src={asset(photo)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1 + 0.03 * p})`}} />
+        </div>
+      ) : null}
       {all && all.length > 1 ? (
-        <div style={{position: 'absolute', left: 150, right: panel + 90, bottom: 90, display: 'flex', gap: 14, opacity: show(f, 14)}}>
+        <div style={{position: 'absolute', left: M, right: M, bottom: 110, display: 'flex', gap: 24, opacity: show(f, 14)}}>
           {all.map((t, i) => (
-            <div key={i} style={{flex: 1, borderTop: `6px solid ${i + 1 === n ? C.red : C.line}`, paddingTop: 12,
-              fontFamily: SANS, fontWeight: 600, fontSize: 20, lineHeight: 1.2, color: i + 1 === n ? C.red : C.muted}}>
+            <div key={i} style={{flex: 1, borderTop: `6px solid ${i + 1 === n ? C.red : C.line}`, paddingTop: 14,
+              fontFamily: SANS, fontWeight: 600, fontSize: 24, lineHeight: 1.25, color: i + 1 === n ? C.red : C.muted}}>
               {`${i + 1}. ${t}`}
             </div>
           ))}

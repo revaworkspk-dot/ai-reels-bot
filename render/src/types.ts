@@ -118,6 +118,8 @@ export type Theme = {
   coverScale?: number; // same for the cover's huge words (default: displayScale)
   coverBg?: string; // cover base colour (default near-black green)
   coverPhoto?: {brightness?: number; grayscale?: number; tint?: string; tintOpacity?: number; vignette?: number}; // cover backdrop (defaults = AI look)
+  paperPattern?: string; // light mode: a pattern image in place of the squared paper (Shortlist: the guilloche money print)
+  paperPatternOpacity?: number;
   tab?: string; // light mode: brand tab image hanging from the cover's top edge (Shortlist: the red Shortlist. tab)
   hotText?: boolean; // light mode: highlighted cover words in the accent colour (no box) and a thin accent rule on the cover card
 };
