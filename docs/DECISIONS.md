@@ -1738,3 +1738,13 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     time and look before any engine format is built. Not chosen for now: LinkedIn long articles, webinars/lives, podcast-style talks.
     Upload by hand in YouTube Studio (API uploads stay private until Google's audit). Nothing built yet: the pilot waits for the
     owner's go.
+270. **Shortlist: a reel and a long-form option per topic; Pixabay for long form only** (owner, 2026-12-22, quiz: "I think we can
+    have a long form and reel option for each topic and ai should be able to use pixa for long form only"). Each Shortlist topic
+    can become a reel, a long-form YouTube explainer (decision 269), or both. Long form may use Pixabay video, chosen by the AI:
+    the same checks as Brick & Mortar's (decision 255) - tags must match the shot, Claude's photo check of the preview, never the
+    same clip twice in one video, credited in the description - with places first (Dubai, Abu Dhabi, DIFC, Lahore, Islamabad,
+    Karachi) and generic business footage kept rare. Realistic share: about 20-30% of a 10-minute video (establishing and
+    transition shots); free-zone offices, banks, documents, fees and portals are not on Pixabay and stay on recorded websites,
+    fee cards, maps, past reel clips, Library photos and AI pictures. Reels stay stock-free (decisions 178, 255 unchanged; the
+    test `test_pixabay_place_footage_only_on_opted_in_channels` must keep passing for reels). Nothing built yet (waits for the
+    owner's go on the pilot).
