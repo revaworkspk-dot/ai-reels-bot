@@ -1,0 +1,27 @@
+name: Meta ads check
+
+# Read-only delivery check (pipeline/meta_ads_check.py): account billing/status, campaigns, ad sets, ads, issues, recommendations,
+# schedule, budgets, bid strategy, audience size and status, placements, learning phase, spending limits, WhatsApp destination.
+# GET calls only: changes nothing in Meta. Public log: statuses, counts and flags only (no names, ids, money or keys).
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: 'Channel profile with meta_ads', required: false, default: 'shortlist'}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ERP_META_ADS_TOKEN: ${{ secrets.ERP_META_ADS_TOKEN }}
+      CHANNEL: ${{ inputs.channel || 'shortlist' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q requests
+      - run: python pipeline/meta_ads_check.py
