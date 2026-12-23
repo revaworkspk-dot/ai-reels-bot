@@ -100,3 +100,15 @@ print(json.dumps(edl))
     assert guest["turn"] == "guest" and guest["src"] == "gen/beat1.png" and guest["fact"] == "Non-compete: up to 2 years"
     assert out["interview"]["guest"]["name"] == "Sara Fahad" and out["interview"]["bg"] == "gen/interview_bg.mp4"
     assert "speaker" not in out
+
+
+def test_discussion_scripts_are_well_formed_and_never_name_the_person():
+    import re
+    for f in (ROOT / "discussions").rglob("*.json"):
+        d = json.loads(f.read_text())
+        assert d["turns"][0]["speaker"] == "host" and d["turns"][-1]["speaker"] == "guest", f
+        assert all(t["speaker"] in ("host", "guest") and t["text"].strip() for t in d["turns"]), f
+        assert 2 <= int(d.get("tone_turns", 4)) < len(d["turns"]), f
+        assert d.get("sources"), f
+        text = " ".join(t["text"] for t in d["turns"])
+        assert not re.search(r"\b(according to|reportedly)\b", text, re.I), f

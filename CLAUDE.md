@@ -131,6 +131,9 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
 - **Interview reels** (decision 296, 23 Dec): Shortlist topic `Interview: <question>` -> Fahad asks, Sara answers (profile `cast`,
   two voices joined), two portrait cards over a Pixabay Dubai skyline (stock for this format only), the guest's picture or fact
   card in the middle (`render/src/components/Interview.tsx`, `make_reel.speak_cast` / `apply_interview`).
+- **Shortlist Discussions** (decision 297, 23 Dec): a separate engine, its own rules (`docs/channels/shortlist-discussions.md`):
+  Fahad opens with an anonymised query and asks follow-ups, Sara explains, 2-3 min vertical. Scripts `discussions/<ch>/*.json`;
+  `discussion.yml` step card (no credits) / tone (intro + first follow-up voiced first); `pipeline/discussion.py`, `two_voice.py`.
 - **Map shots** (decision 242, owner approved 17 Dec): `mapshot/` + `pipeline/mapshot.py`; channels opt in with profile
   `map_shots` (Brick & Mortar Global on); a photo beat's `map` (outline / route / pins) becomes an OpenStreetMap clip.
   OpenStreetMap only (no Earth Studio, no Google 3D tiles). Test renders: `poc-map-flights.yml`.

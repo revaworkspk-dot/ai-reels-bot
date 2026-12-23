@@ -270,45 +270,11 @@ def speak(el: ElevenLabs, text: str, narration: str, style: dict) -> tuple[bytes
     return audio, words
 
 
-INTERVIEW_GAP = 0.35  # seconds of air between the host's question and the guest's answer
-
-
 def speak_cast(el: ElevenLabs, script: dict, style: dict, tweak=lambda t: t) -> tuple[bytes, list, int]:
-    """Interview reels (owner, 23 Dec 2026): each speaker's lines in their own voice (profile cast), one take per run of
-    lines by the same speaker, joined with a short pause; the word timings run on across the joins.
-    Returns (mp3 bytes, words, characters sent)."""
-    from pipeline.elevenlabs_client import TimedWord
-    cast = PROFILE["cast"]
-    groups: list[list] = []
-    for b in script["beats"]:
-        sp = b.get("speaker") if b.get("speaker") in ("host", "guest") else "guest"
-        if groups and groups[-1][0] == sp:
-            groups[-1][1].append(b["text"])
-        else:
-            groups.append([sp, [b["text"]]])
-    parts, words, offset, chars = [], [], 0.0, 0
-    for k, (sp, texts) in enumerate(groups):
-        text = tweak(clean_for_tts(" ".join(texts)))
-        chars += len(text)
-        audio, ws = el.tts_with_timestamps(text, cast[sp]["voice_id"], **style)
-        part = GEN / f"voice_part{k}.mp3"
-        part.write_bytes(audio)
-        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(part)],
-                           capture_output=True, text=True)
-        try:
-            dur = float(r.stdout.strip())
-        except ValueError:
-            dur = ws[-1].end if ws else 0.0
-        words += [TimedWord(w.text, round(w.start + offset, 3), round(w.end + offset, 3)) for w in ws]
-        parts.append(part)
-        offset += dur + INTERVIEW_GAP
-        print(f"interview voice: {sp} ({cast[sp]['name']}), {len(text)} characters, {dur:.1f}s")
-    out = GEN / "voice_cast.mp3"
-    ins = sum((["-i", str(p)] for p in parts), [])
-    chain = "".join(f"[{k}:a]aresample=44100,apad=pad_dur={INTERVIEW_GAP}[a{k}];" for k in range(len(parts)))
-    chain += "".join(f"[a{k}]" for k in range(len(parts))) + f"concat=n={len(parts)}:v=0:a=1[o]"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ins, "-filter_complex", chain, "-map", "[o]", "-b:a", "128k", str(out)],
-                   check=True)
+    """Interview reels (owner, 23 Dec 2026): each speaker's lines in their own voice (profile cast), joined with a short
+    pause (pipeline/two_voice.py). Returns (mp3 bytes, words, characters sent)."""
+    from pipeline import two_voice
+    out, words, chars, _ = two_voice.voice(el, script["beats"], PROFILE["cast"], style, GEN, tweak)
     return out.read_bytes(), words, chars
 
 

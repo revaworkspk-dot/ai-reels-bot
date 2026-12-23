@@ -2021,3 +2021,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     unchanged; the speaker badge is off. The `interview` format is `on_request` and never picked by rotation.
     Open: the Desk Studio's Create has no Interview choice yet (type the prefix), and the "Exact words" edit replaces the
     narration only - speakers stay per beat.
+297. **Shortlist Discussions: a separate engine for Fahad-and-Sara conversations** (owner, 23 Dec 2026: "this should be a
+    seperate engine without the reels biases and rules, this format should have its own rules"; quiz: 2-3 minutes,
+    vertical, research + draft the first query). Fahad opens naturally with an anonymised query ("Hi Sara, today I want to
+    go through a question we received...") and asks follow-ups until it is properly explained; Sara answers like an adviser.
+    No reel rules (opening length, word caps, no greetings); the facts rules stay. The owner hears a **tone sample first**
+    (owner: "first generate the intro question and 1 follow up questions to fix the tone, before we go into generating
+    whole audios and wasting credits"): `discussion.yml` step `tone` voices only `tone_turns` turns. Rules:
+    `docs/channels/shortlist-discussions.md`; code `pipeline/discussion.py`, shared two-voice step `pipeline/two_voice.py`
+    (also used by interview reels, decision 296). First script: `discussions/shortlist/employed-ecommerce.json`.

@@ -1,0 +1,27 @@
+# Shortlist Discussions - rules (decision 297)
+
+Its own engine, separate from reels. None of the reel rules apply (no 6-word opening, no word cap, no "no greetings").
+
+## The shape
+- **Fahad (host)** opens naturally: "Hi Sara, today I want to go through a question we received..." and frames the case.
+  The person who asked is never identified: no name, employer, area, nationality or any detail that points to them.
+- **Fahad asks the viewer's follow-ups** until the question is fully answered: "So where can she set up?", "And on the
+  mainland?", "But she wants UAE buyers...". He sums up in plain words near the end ("So to sum up...").
+- **Sara (guest, Director)** explains like an adviser: the rule, why, the routes, the catch. "It depends" only when she then
+  says on what. She gives the desk tip ("From our desk: ...") and invites questions at the end.
+- **Length**: 2-3 minutes (about 300-450 spoken words), vertical 9:16, the interview layout (two portrait cards over a Dubai
+  skyline, the line's picture or fact card in the middle). Each Sara turn may carry a `fact` headline for the screen.
+
+## What stays from the channel
+- Facts only from official sources (laws, government portals, the authority's own pages), checked before the script goes to
+  the owner; dated "as of" in the caption; sources in the caption, never on screen.
+- Nothing unconfirmed is said as fact. If an official page cannot confirm a point, Sara says where to confirm it
+  (e.g. "we check that with the Department of Economy and Tourism for her exact case") - never a guessed rule.
+- No promises, no personal legal advice, no prices that are not dated.
+
+## Steps (each after the owner's yes)
+1. Script file in `discussions/<channel>/<name>.json` (`turns`, `takeaways`, `caption`, `sources`, `tone_turns`).
+2. `discussion.yml` step `card`: the whole conversation posted to Discord (no credits).
+3. Step `tone`: only the first `tone_turns` turns voiced (intro + one follow-up) in Fahad's and Sara's voices, posted
+   to Discord - the owner sets the tone by ear before the full voice.
+4. Full voice and the vertical video (next to build, after the tone is approved).

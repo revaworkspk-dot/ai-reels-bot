@@ -1,0 +1,53 @@
+name: Discussion (Fahad asks, Sara explains)
+
+# Shortlist Discussions (owner, 23 Dec 2026, decision 297): a conversation script in discussions/<channel>/.
+# card = post the script to Discord (no credits); tone = voice only the intro + first follow-up for a tone check.
+# Nothing is published.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Channel profile (needs a cast)'
+        default: 'shortlist'
+      spec:
+        description: 'Script file'
+        default: 'discussions/shortlist/employed-ecommerce.json'
+      step:
+        description: 'card (no credits) or tone (intro + first follow-up voiced)'
+        default: 'card'
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CHANNEL: ${{ inputs.channel }}
+      EL_KEY_SHARED: ${{ secrets.ELEVENLABS_API_KEY }}
+      EL_KEY_CHANNEL: ${{ inputs.channel == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST || '' }}
+      ELEVENLABS_TTS_MODEL: ${{ vars.ELEVENLABS_TTS_MODEL }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick ElevenLabs key (channel's own if it is a real sk_ key, else the shared one)
+        run: |
+          if [[ "$EL_KEY_CHANNEL" == sk_* ]]; then K="$EL_KEY_CHANNEL"; else K="$EL_KEY_SHARED"; fi
+          echo "::add-mask::$K"; echo "ELEVENLABS_API_KEY=$K" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          command -v ffmpeg >/dev/null || scripts/apt-install.sh ffmpeg
+          pip install -r pipeline/requirements.txt
+      - name: Run
+        run: python -m pipeline.discussion "${{ inputs.step }}" "${{ inputs.spec }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: discussion
+          path: work/discussion/*.mp3
+          if-no-files-found: ignore

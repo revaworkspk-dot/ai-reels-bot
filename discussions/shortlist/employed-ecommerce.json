@@ -1,0 +1,40 @@
+{
+  "title": "Employed in Dubai: can she start her own online store?",
+  "status": "draft - waiting for the owner's tone check (intro + first follow-up) before the full voice",
+  "query": "A woman employed by a Dubai mainland company (she works in retail) wants an e-commerce licence to sell online to buyers in the UAE. Does she need an employer NOC? Does a free-zone licence avoid it? The lead is never identified.",
+  "tone_turns": 4,
+  "turns": [
+    {"speaker": "host", "text": "Hi Sara. Today I want to go through a question we received. Someone working for a company on the Dubai mainland wants to start her own online store, selling to buyers here in the UAE. Her first question: does she need an NOC from her employer?"},
+    {"speaker": "guest", "text": "Good place to start. The UAE Labour Law itself doesn't ask for an NOC to own a business. Who asks is the licensing authority, so it depends on where she sets up. And her employment contract matters too.", "fact": "Labour Law: no NOC rule for owning a business"},
+    {"speaker": "host", "text": "So where can she set up?"},
+    {"speaker": "guest", "text": "Three routes come up. Dubai's e-Trader home licence, a mainland licence from the Department of Economy and Tourism, or a free-zone e-commerce licence.", "fact": "e-Trader · mainland · free zone"},
+    {"speaker": "host", "text": "The e-Trader sounds the easiest. Does that work for her?"},
+    {"speaker": "guest", "text": "Not for selling products. For expats, the e-Trader licence covers professional services only. Selling goods on it is for UAE and GCC nationals.", "fact": "e-Trader for expats: services only"},
+    {"speaker": "host", "text": "Okay, so the free zone. Does that need the NOC?"},
+    {"speaker": "guest", "text": "Not always. Meydan Free Zone, for example, issues the licence without an employer NOC, as long as she stays on her employer's visa. If she later wants an investor visa through her own company, that's when the NOC comes in.", "fact": "Free zone on her employer's visa: no NOC"},
+    {"speaker": "host", "text": "And on the mainland?"},
+    {"speaker": "guest", "text": "There we check the NOC question with the Department of Economy and Tourism for her exact case, before she applies.", "fact": "Mainland: confirm with DET first"},
+    {"speaker": "host", "text": "But she wants to sell to buyers in the UAE. Can a free-zone company actually do that?"},
+    {"speaker": "guest", "text": "This is the part people miss. A free-zone licence covers the free zone and trade abroad. To sell directly to customers on the mainland, she may need a local distributor or extra approvals. In Dubai, a free-zone company can apply to the Department of Economy and Tourism for a mainland branch, or a permit for limited activities.", "fact": "Mainland buyers: distributor, branch or DET permit"},
+    {"speaker": "host", "text": "So the cheaper free-zone licence might not be the whole answer."},
+    {"speaker": "guest", "text": "Exactly. If most of her buyers are on the mainland, a mainland licence can be the cleaner route from day one.", "fact": "Most buyers on the mainland? Consider mainland"},
+    {"speaker": "host", "text": "Last one. She works in retail herself. Is that a problem?"},
+    {"speaker": "guest", "text": "It can be. If her job gives her access to clients or trade secrets, her contract can include a non-compete. Under the Labour Law it can last up to two years after she leaves, in the same sector. And while she's employed, her contract's rules on outside work still apply.", "fact": "Non-compete: same sector, up to 2 years"},
+    {"speaker": "host", "text": "So to sum up: the e-Trader won't cover products, a free zone can skip the NOC but needs a way to reach mainland buyers, and she should read her contract first."},
+    {"speaker": "guest", "text": "That's it. From our desk: read your contract and list where your buyers are, before you pick a licence. And if you have a question like this, send it to us.", "fact": "Contract first, then buyers, then licence"}
+  ],
+  "takeaways": [
+    "e-Trader for expats: services, not goods",
+    "Free zone on your employer's visa: no NOC (Meydan)",
+    "Mainland buyers need a distributor, branch or permit",
+    "Non-compete: same sector, up to two years"
+  ],
+  "caption": "We received this question: employed on the Dubai mainland, can she start her own online store and sell to UAE buyers? Fahad and Sara walk through the NOC, the licence routes and the contract (as of December 2026).",
+  "sources": [
+    {"title": "MOHRE - Federal Decree-Law No. 33 of 2021 (Labour Law), Articles 10 and 16, and Cabinet Resolution No. 1 of 2022, Article 12", "url": "https://www.mohre.gov.ae/assets/download/3bde4984/Federal%20Decree-Law%20No.%2033%20of%202021%20Regarding%20the%20Regulation%20of%20Employment%20Relationship%20and%20its%20amendments_638990571068264034.pdf.aspx"},
+    {"title": "u.ae - eCommerce: online business licences on the mainland and in free zones (updated 28 Sep 2026)", "url": "https://u.ae/en/information-and-services/business/Managing-and-growing-your-business/ecommerce"},
+    {"title": "Meydan Free Zone - No Objection Certificate in Dubai (updated 30 Jun 2026)", "url": "https://www.meydanfz.ae/blog/no-objection-certificate-dubai"},
+    {"title": "Shortlist guide - Dubai e-Trader licence: what expats can sell from home", "url": "https://shortlist.ae/guides/dubai-e-trader-licence-expats-home-business/"},
+    {"title": "Shortlist guide - Can a free-zone company trade on the UAE mainland? (Dubai Executive Council Resolution No. 11 of 2025)", "url": "https://shortlist.ae/guides/free-zone-company-mainland-trade/"}
+  ]
+}
