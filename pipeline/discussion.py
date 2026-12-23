@@ -103,9 +103,6 @@ def main() -> None:
     {"card": card, "tone": tone, "full": full, "video": video}[a.cmd](a.spec)
 
 
-if __name__ == "__main__":
-    main()
-
 
 # ---------------------------------------------------------------- the vertical video (owner's go, 23 Dec 2026)
 PUB = ROOT / "render" / "public"
@@ -216,3 +213,7 @@ def video(spec: str) -> None:
     (GEN / "discussion.json").write_text(json.dumps(edl, indent=1))
     print(f"shots: {len(shots)} turns, {len(shots_src)} pages, skyline {'yes' if 'bg' in edl['interview'] else 'no'}, "
           f"music {'composed' if music else 'none'} ({credits} credits), {edl['durationSec']:.0f}s")
+
+
+if __name__ == "__main__":
+    main()
