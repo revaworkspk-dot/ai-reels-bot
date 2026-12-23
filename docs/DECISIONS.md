@@ -1967,3 +1967,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
      before any search. The Central Bank of the UAE's and Dubai Economy and Tourism's full logos carry the federal / Dubai
      government emblem, which stays banned (decision 236): the Central Bank shows its own wordmark without the emblem, the
      Department a plain name plate (`plate` on the shot). The logo card is larger and the mark fills it.
+292. **Ad pictures: no credit check-ins** (owner, 2026-12-23: "we do not intend to save money on credits while creating adverts").
+    Claude generates ad pictures with the best ElevenLabs model for the job (Seedream 5 Pro for photoreal scenes, GPT Image 2
+    for text on the picture, high quality and 2K) without asking about cost first; the cost is reported afterwards. Same spirit
+    as decision 182. A paid call that fails is still fixed before it is run again. First use: the DIFC wills ad
+    (`files/ads/dubai-wills-sharp.jpg`, father writing his will, text on the dark left side).
