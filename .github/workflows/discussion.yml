@@ -13,7 +13,7 @@ on:
         description: 'Script file'
         default: 'discussions/shortlist/employed-ecommerce.json'
       step:
-        description: 'card (no credits) or tone (intro + first follow-up voiced)'
+        description: 'card (no credits), tone (intro + first follow-up voiced) or full (whole conversation voiced)'
         default: 'card'
 
 permissions:
@@ -49,5 +49,7 @@ jobs:
         if: always()
         with:
           name: discussion
-          path: work/discussion/*.mp3
+          path: |
+            work/discussion/*.mp3
+            work/discussion/words.json
           if-no-files-found: ignore
