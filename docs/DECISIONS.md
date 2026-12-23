@@ -1992,3 +1992,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Instagram `location_id`, Facebook Reels `place` (published without it if Meta refuses the field) and YouTube
     `recordingDetails.location`. Overrides the engine's genuine-place rule for Shortlist only. Brick & Mortar Global
     (Roman Urdu) and the AI channel are unchanged (golden unchanged). Roll back: `git revert`.
+294. **Shortlist Golden Visa ad for New Year visitors** (owner, 23 Dec 2026). A separate Meta campaign (Engagement → WhatsApp
+    +971 50 566 3645) aimed at **people travelling in** Palm Jumeirah, Dubai Marina / JBR, Bluewaters, the Jumeirah beach
+    hotels and Downtown, 26 Dec 2026 - 2 Jan 2027, about AED 50-60 a day (owner sets it). Golden Visa only; a business
+    licence + visas ad was considered and parked. Picture `files/ads/newyear-golden-visa-red.jpg`: bright morning, man in
+    front with his family behind, Burj Khalifa in the background, GOLDEN VISA huge in Shortlist red (not gold), call to
+    action "Book your call today" (free 15-minute call). Wording never promises an outcome ("find out if you qualify",
+    "start it"). Someone answers WhatsApp the same day, 31 Dec and 1 Jan included. Plan: `docs/channels/shortlist-ads-newyear-visitors.md`.
