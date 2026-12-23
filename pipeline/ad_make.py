@@ -126,6 +126,20 @@ def main() -> int:
     if s["photos"].get("cutout"):
         made = cutouts(s, out)
     only_library = bool(s["photos"].get("library"))  # spec.photos.library: the Desk Library's own photos only (decision 144)
+    for u in ([] if s["photos"].get("cutout") else s["photos"].get("generated", [])):
+        # spec.photos.generated: links to AI pictures made for this ad (ElevenLabs image models; owner, 23 Dec 2026).
+        # Generic scenes only, never shown as a real named place or person, so no credit line is printed.
+        if len(made) >= MAX_ADS:
+            break
+        r = requests.get(u, headers=UA, timeout=60)
+        if r.status_code != 200:
+            print(f"[ad] generated picture {u} failed: HTTP {r.status_code}")
+            continue
+        raw = out / f"photo{len(made) + 1}.jpg"
+        Image.open(io.BytesIO(r.content)).convert("RGB").save(raw, quality=95)
+        f = L.compose(raw, {**s, "credit": ""}, s.get("layout", "print"), out / f"{ad}-{len(made) + 1}.jpg")
+        if f:
+            made.append({"file": f.name, "title": u, "url": u, "via": "generated", "licence": "AI picture", "artist": ""})
     for q in ([] if s["photos"].get("cutout") else s["photos"].get("library") or s["photos"].get("commons", [])):
         found = library(q)
         if not only_library:

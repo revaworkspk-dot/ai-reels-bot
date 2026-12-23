@@ -43,8 +43,10 @@ def font(kind: str, size: int):
 
 def wrap(d, text: str, f, width: int) -> list[str]:
     lines, cur = [], ""
-    for w in text.split():
-        t = f"{cur} {w}".strip()
+    for w in text.split(" "):  # plain spaces only: a non-breaking space keeps "AED 15,000" on one line
+        if not w:
+            continue
+        t = f"{cur} {w}".strip(" ")
         if d.textlength(t, font=f) <= width or not cur:
             cur = t
         else:
