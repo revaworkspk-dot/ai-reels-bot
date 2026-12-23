@@ -33,8 +33,10 @@ def groups(turns: list[dict]) -> list[tuple[str, list[str]]]:
 
 
 def voice(el, turns: list[dict], cast: dict, style: dict, out_dir: Path, tweak=lambda t: t,
-          gap: float = GAP) -> tuple[Path, list[TimedWord], int, list[dict]]:
-    """Voice the turns. Returns (joined mp3, words, characters sent, [{speaker, start, end}] per take)."""
+          gap: float = GAP, tempo: float = 1.0) -> tuple[Path, list[TimedWord], int, list[dict]]:
+    """Voice the turns. Returns (joined mp3, words, characters sent, [{speaker, start, end}] per take).
+    tempo > 1 speeds each take up afterwards, pitch kept (ffmpeg atempo): eleven_v3 largely ignores its own speed
+    setting (owner, 23 Dec 2026: "the speech needs to speed up a bit")."""
     out_dir.mkdir(parents=True, exist_ok=True)
     parts, words, spans, offset, chars = [], [], [], 0.0, 0
     for k, (sp, texts) in enumerate(groups(turns)):
@@ -43,6 +45,12 @@ def voice(el, turns: list[dict], cast: dict, style: dict, out_dir: Path, tweak=l
         audio, ws = el.tts_with_timestamps(text, cast[sp]["voice_id"], **style)
         part = out_dir / f"voice_part{k}.mp3"
         part.write_bytes(audio)
+        if abs(tempo - 1.0) > 0.01:
+            raw = out_dir / f"voice_part{k}_raw.mp3"
+            part.replace(raw)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", f"atempo={tempo}", "-b:a", "128k",
+                            str(part)], check=True)
+            ws = [TimedWord(w.text, w.start / tempo, w.end / tempo) for w in ws]
         dur = seconds(part) or (ws[-1].end if ws else 0.0)
         words += [TimedWord(w.text, round(w.start + offset, 3), round(w.end + offset, 3)) for w in ws]
         spans.append({"speaker": sp, "start": round(offset, 3), "end": round(offset + dur, 3)})

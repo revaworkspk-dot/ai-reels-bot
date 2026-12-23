@@ -68,8 +68,9 @@ def tone(spec: str) -> None:
     d = load(spec)
     k = int(d.get("tone_turns") or 4)
     turns = d["turns"][:k]
-    style = {**STYLE, "speed": float(d.get("speed") or STYLE["speed"])}  # a conversation runs quicker than a reel (owner)
-    out, _, chars, spans = two_voice.voice(ElevenLabs(), turns, PROFILE["cast"], style, WORK)
+    # a conversation runs quicker than a reel (owner): sped up after voicing, as eleven_v3 ignores its speed setting
+    out, _, chars, spans = two_voice.voice(ElevenLabs(), turns, PROFILE["cast"], STYLE, WORK,
+                                           gap=float(d.get("gap") or 0.25), tempo=float(d.get("tempo") or 1.1))
     mp3 = WORK / "tone_sample.mp3"
     out.replace(mp3)
     secs = spans[-1]["end"] if spans else 0

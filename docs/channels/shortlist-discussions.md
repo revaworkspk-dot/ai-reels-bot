@@ -29,4 +29,5 @@ Its own engine, separate from reels. None of the reel rules apply (no 6-word ope
 ## How it must sound (owner, 23 Dec: "human beings don't speak like this")
 - Spoken English, the way two colleagues actually talk: contractions, "honestly", "yeah", "okay but here's the thing",
   "so basically". Never written phrasing such as "three routes come up", "her contract matters too", "good place to start".
-- Pace: the script's `speed` (1.12 for the first one; reels stay at the channel's own speed).
+- Pace: the script's `tempo` (1.1 = 10% faster, applied after voicing - eleven_v3 ignores its own speed setting) and `gap`
+  between speakers (0.25 s); reels keep the channel's own pace.
