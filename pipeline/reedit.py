@@ -1625,6 +1625,8 @@ def main() -> int:
         except Exception:  # noqa: BLE001
             pass
 
+    from pipeline import location as LOC
+    LOC.fix(script, mr.PROFILE)  # channel default location tag (decision 293)
     script["caption_full"] = mr.full_caption(script)
     (WORK / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False))
     (GEN / "edl.json").write_text(json.dumps(edl, indent=2))

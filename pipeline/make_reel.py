@@ -29,6 +29,7 @@ from pipeline import shared_library as SL  # noqa: E402
 from pipeline import discord  # noqa: E402
 from pipeline import sound  # noqa: E402
 from pipeline import topics as T  # noqa: E402
+from pipeline import location as LOC  # noqa: E402
 from pipeline import dials, profile  # noqa: E402
 import requests  # noqa: E402
 
@@ -130,6 +131,7 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
     final["topic_id"] = draft.get("topic_id")
     final["verification"] = critic.get("verification", "confirmed")
     final["verification_note"] = critic.get("verification_note", "")
+    LOC.fix(final, PROFILE)  # channel default location tag (Shortlist: always the UAE, decision 293)
     final["caption_full"] = full_caption(final)
     if dials.active(profile.load()):
         final["dials"] = dials.active(profile.load())  # record what steered this script (shown on the card)
@@ -154,6 +156,7 @@ def script_stage(topic, focus: str, revise: dict | None = None, feedback: str = 
 def edit_stage(script: dict, spec: dict) -> dict:
     """Owner's exact wording (pasted here in the Claude session): apply it in code, post the script card."""
     final, notes = se.apply_edits(script, spec)
+    LOC.fix(final, PROFILE)  # channel default location tag (Shortlist: always the UAE, decision 293)
     final["caption_full"] = full_caption(final)
     save("script.json", final)
     summary("## ✍️ Owner edit\n\n" + "\n".join(f"- {n}" for n in notes) + f"\n\n> {final['narration']}\n")
@@ -169,6 +172,7 @@ def replan_stage(script: dict, music_run: str = "") -> dict:
     final, critic = se.replan(script)
     if music_run:
         final["_music_run"] = music_run
+    LOC.fix(final, PROFILE)  # channel default location tag (Shortlist: always the UAE, decision 293)
     final["caption_full"] = full_caption(final)
     save("script.json", final)
     beats = "\n".join(f"| {i+1} | `{b['shot']}` | {b['text']} |" for i, b in enumerate(final["beats"]))

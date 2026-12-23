@@ -1,8 +1,8 @@
 {
   "id": "shortlist",
   "name": "Shortlist Consultancy",
-  "language": "ur-Latn",
-  "language_note": "Roman Urdu since 20 Dec 2026 (decision 252): scripts, captions and on-screen words in Roman Urdu; the voice gets Urdu-script text (pipeline/urdu_voice.py). Website articles stay English. English voice before: 7fG9SDkQA4X1OmQsITpL.",
+  "language": "en",
+  "language_note": "English, UAE audience again since 23 Dec 2026 (decision 293, undoes 251/252): scripts, captions and on-screen words in English, the owner's English clone. Roman Urdu with the Urdu voice ran 20-23 Dec.",
   "enabled": true,
   "notes": "Channel #2 (spec: docs/channels/shortlist-dubai.md). LIVE since Nov 2026 (set enabled=false to pause everything for this channel). Storage: reels/shortlist/<run>/, state/shortlist/, data/shortlist/covered.json. Publishing secrets: META_PAGE_TOKEN_SHORTLIST, META_PAGE_ID_SHORTLIST, IG_USER_ID_SHORTLIST (YouTube later). Voice: the owner's own cloned voice (7fG9SDkQA4X1OmQsITpL, owner's choice Nov 30 2026; was Titan).",
   "discord_channel_id": "1576571926720159924",
@@ -37,6 +37,23 @@
       "facebook"
     ],
     "youtube_category_id": "27"
+  },
+  "location_default": {
+    "always": true,
+    "note": "Owner, 23 Dec 2026 (decision 293): every Shortlist reel is location-tagged in the UAE until further notice - the emirate the story is about, else Dubai. Overrides the genuine-place rule for this channel only (pipeline/location.py). Flows to the script card, Instagram location_id, Facebook place and YouTube recordingDetails.",
+    "city": "Dubai",
+    "country": "United Arab Emirates",
+    "country_aliases": ["UAE", "U.A.E.", "Emirates"],
+    "why": "Shortlist reels are always tagged in the UAE (owner, decision 293)",
+    "places": {
+      "Dubai": {"region": "Dubai", "lat": 25.2048, "lng": 55.2708, "words": ["Dubai", "DIFC", "DMCC", "JAFZA", "Jebel Ali", "DAFZA"]},
+      "Abu Dhabi": {"region": "Abu Dhabi", "lat": 24.4539, "lng": 54.3773, "words": ["Abu Dhabi", "ADGM", "Al Ain", "KEZAD", "Masdar", "TAMM"]},
+      "Sharjah": {"region": "Sharjah", "lat": 25.3463, "lng": 55.4209, "words": ["Sharjah", "SHAMS", "SAIF Zone"]},
+      "Ajman": {"region": "Ajman", "lat": 25.4052, "lng": 55.5136, "words": ["Ajman"]},
+      "Ras Al Khaimah": {"region": "Ras Al Khaimah", "lat": 25.8007, "lng": 55.9762, "words": ["Ras Al Khaimah", "RAK", "RAKEZ", "RAK ICC"]},
+      "Fujairah": {"region": "Fujairah", "lat": 25.1288, "lng": 56.3265, "words": ["Fujairah"]},
+      "Umm Al Quwain": {"region": "Umm Al Quwain", "lat": 25.5647, "lng": 55.5552, "words": ["Umm Al Quwain", "UAQ"]}
+    }
   },
   "claude_models": {
     "scout": "claude-opus-5-5",
@@ -97,13 +114,11 @@
                   "site:qwoted.com UAE",
                   "site:featured.com UAE"
                 ]},
-  "voice_id": "rSAaQhkx92qTjJud85i6",
-  "voice_id_english": "7fG9SDkQA4X1OmQsITpL",
-  "voice_name": "Owner's own cloned Urdu voice (same as Brick & Mortar Global, decision 252)",
+  "voice_id": "7fG9SDkQA4X1OmQsITpL",
+  "voice_name": "Owner's own cloned voice (ElevenLabs)",
   "tts_model": "eleven_v4",
-  "tts_language": "ur",
   "narration_words": [80, 170],
-  "narration_words_note": "Copied from Brick & Mortar Global (owner, 20 Dec, decision 253): longer reels are fine - never skip words or context to fit (about 40-75 s at this voice's pace, ~2.2 words a second). Engine default is 70-105.",
+  "narration_words_note": "Copied from Brick & Mortar Global (owner, 20 Dec, decision 253): longer reels are fine - never skip words or context to fit (about 40-75 s at the English voice's pace, ~2 words a second). Engine default is 70-105.",
   "image_model": "gemini-3.1-flash-image",
   "image_model_first": "gemini-nano-banana-3",
   "image_model_first_note": "decision 201: the owner's pick (Nano Banana 3). The reel API refused it on 11 Dec 2026 (422, app only). It is tried once per run; a refusal costs nothing and the run uses image_model.",
@@ -180,9 +195,9 @@
   "caption": {
     "notes": "Added to every caption by code: one rotating CTA (unless /dial cta is set), the footer, and a note for the pillars listed.",
     "cta_rotation": [
-      "📞 Is par sawal hai? Shortlist se baat karein: shortlist.ae",
-      "📘 Pehli consultation free - shortlist.ae",
-      "🏢 Shortlist Consultancy, Dubai - shortlist.ae"
+      "📞 Questions about this? Talk to Shortlist: shortlist.ae",
+      "📘 Free first consultation at shortlist.ae",
+      "🏢 Shortlist Consultancy, Dubai: shortlist.ae"
     ],
     "footer": "📱 WhatsApp / Call: +971 50 566 3645",
     "site_links": {
@@ -190,7 +205,7 @@
       "base": "https://shortlist.ae",
       "default": "/guides/",
       "guides_dir": "sites/shortlist/src/content/guides",
-      "line": "📖 Poori guide (English): {link}",
+      "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
         {"path": "/guides/uae-llc-share-classes-75-percent-approval/", "words": ["share classes", "multi-class shares", "llc share classes", "preferred shares uae", "voting rights founders", "private joint stock company", "75 percent capital approval", "commercial companies law", "investor term sheet", "general assembly resolution"]},

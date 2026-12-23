@@ -16,9 +16,9 @@ def test_keyword_match_and_platform_links():
     t = "New companies must register for corporate tax within three months or pay AED 10,000"
     assert SL.pick(SHORTLIST, t) == "/guides/uae-corporate-tax-registration/"
     fb = SL.line(SHORTLIST, t, "facebook", 123)
-    assert fb == ("📖 Poori guide (English): https://shortlist.ae/guides/uae-corporate-tax-registration/"
+    assert fb == ("📖 Full guide: https://shortlist.ae/guides/uae-corporate-tax-registration/"
                   "?utm_source=facebook&utm_medium=social&utm_campaign=T-123")
-    assert SL.line(SHORTLIST, t, "instagram", 123) == "📖 Poori guide (English): shortlist.ae/guides/uae-corporate-tax-registration/"
+    assert SL.line(SHORTLIST, t, "instagram", 123) == "📖 Full guide: shortlist.ae/guides/uae-corporate-tax-registration/"
 
 
 def test_topics_land_on_the_right_page():
