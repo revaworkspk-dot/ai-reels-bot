@@ -4,6 +4,37 @@ Owner, 23 Dec 2026: start with the wills ad, aimed at Dubai's wealthier neighbou
 now ("park my own data idea, let's see the natural campaign results first"). Owner asked Claude to choose the settings.
 Nothing is spent until the owner publishes it in Ads Manager: https://adsmanager.facebook.com/adsmanager/manage/campaigns
 
+## Live setup (published 23 Dec 2026, ~18:40 Dubai)
+
+The owner built it in Ads Manager with Claude guiding from screenshots. It differs from the plan below:
+
+- Campaign `Shortlist Dec wills - neighborhoods`: Engagement, ad set budget, no budget sharing, no special ad category.
+- **One ad set only, "Villas"** (owner: a 3-day test, all money on owners). **AED 60 a day** (owner, for faster results),
+  start 23 Dec, no end date. Palm and coast and Towers are parked; make them by duplicating Villas if needed.
+- Destination: Manual, **WhatsApp only** (+971 50 566 3645). Maximise number of conversations, Highest volume.
+- 10 pins, dropped by hand: Emirates Hills 1 km, The Meadows 1 km, The Springs 1 km, Jumeirah Islands 1 km,
+  Jumeirah Golf Estates 1 km, Dubai Hills Estate 1 km, Al Barari 1 km, Tilal Al Ghaf 2 km, Arabian Ranches 2 km,
+  DAMAC Hills 2 km (on its golf course, not "DAMAC Hills 2"). "Reach more people likely to respond" off. Estimate ~200-240k.
+  Jumeirah Park and Victory Heights left out (neighbours' circles cover them).
+- Age **30-65+ as a hard limit** ("Use as a suggestion" unticked), unknown-age WhatsApp people excluded, all genders,
+  no detailed interests. Advantage+ placements.
+- Ad `Wills - Villas - static`: the picture above, primary text WITHOUT the lawyer line, headline and description as below.
+  All 6 creative enhancements off; Enhance CTA and brightness/contrast off; Relevant comments on. No Meta AI pictures.
+- WhatsApp template "Start conversations": welcome `Welcome to Shortlist. Send your message and an advisor will reply here
+  about DIFC wills.`; pre-filled (80 characters at most) `Hi, I'd like to understand DIFC wills and book a short intro call.`
+  The intro call is short and free, not the paid call in the price.
+- Lawyer line: a lawyer agreed on WhatsApp but his firm has not yet; add the line only after the firm's written yes.
+
+Lessons from building it (Meta, Dec 2026):
+- Location search by name is unreliable in Dubai: "Emirates Hills Dubai" dropped a pin in Al Qusais, another landed on
+  Al Barsha. Coordinates typed in the search box are not understood. Use **Drop Pin** on the map and check each circle.
+- Some pins make the estimate jump to all of Dubai (millions): named "places" from search, and circles larger than the
+  community (JGE and Emirates Hills at 2 km). Keep the radius that holds the estimate in the hundreds of thousands, usually 1 km.
+- With Advantage+ audience on, age is only a suggestion until "Use as a suggestion" is unticked; the estimate ignores
+  WhatsApp placements.
+- The Desk tags chats from the ad automatically (source "whatsapp ad: <headline>", ad id kept); it sends one written
+  acknowledgement, no AI (decision 290). The advisor who taps "I'll take it" first gets the chat; a later tap is told who has it.
+
 ## Campaign
 
 - Name `Shortlist Dec wills - neighbourhoods`. Objective **Engagement**, conversion location **Messaging apps → WhatsApp**
@@ -47,7 +78,7 @@ Couples (mirror wills: DIFC AED 10,000 Property / AED 15,000 Full) are quoted in
 
 ## Reading the results
 
-- Days 1-3: change nothing. Someone answers WhatsApp over the holidays (the Desk AI replies at once and hands over).
+- Days 1-3: change nothing. Someone answers WhatsApp over the holidays (the Desk sends one acknowledgement at once; a person must reply).
 - Serious chat = owns property in the UAE and asks about price or process. Note the ad set as the source in the Desk.
 - After AED 150 per ad set: move money to the set with the cheaper serious chat; pause a text version with no chats
   after AED 60. Frequency above 4: add a new picture or text.

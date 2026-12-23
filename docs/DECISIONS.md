@@ -1972,3 +1972,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     for text on the picture, high quality and 2K) without asking about cost first; the cost is reported afterwards. Same spirit
     as decision 182. A paid call that fails is still fixed before it is run again. First use: the DIFC wills ad
     (`files/ads/dubai-wills-sharp.jpg`, father writing his will, text on the dark left side).
+293. **Wills ad goes live as one "Villas" ad set** (owner, 2026-12-23): a 3-day test, AED 60 a day (more than the planned
+    20 and then 50, "results not bottled by the budget"), 10 villa communities by hand-dropped pins, hard age 30-65+, all Meta
+    creative enhancements off except Relevant comments, no lawyer line until the firm confirms in writing. Pre-filled WhatsApp
+    message asks to understand DIFC wills and book a short intro call (free, not the paid call in the price). Palm and coast
+    and Towers parked: one ad set keeps all money on owners for a short test. Details: `docs/channels/shortlist-ads-dubai-wills.md`.
