@@ -95,29 +95,64 @@ def queue_url(p: dict) -> str:
     return f"{base}/{profile.state_prefix(p)}/publish_queue.json"
 
 
+UA = {"User-Agent": "Mozilla/5.0 (compatible; reels-bot-publish-timer/1.0)"}  # media.reva-works.com (Cloudflare)
+# answers Python's default "Python-urllib" agent with 403: the timer then saw every queue as empty (23 Dec, decision 294)
+
+
+class QueueError(RuntimeError):
+    pass
+
+
 def fetch_queue(p: dict) -> list[dict]:
-    try:
-        with urllib.request.urlopen(f"{queue_url(p)}?t={int(time.time())}", timeout=15) as r:
-            q = json.loads(r.read().decode())
-        return q if isinstance(q, list) else []
-    except Exception:  # noqa: BLE001 - no queue yet (404) = nothing booked
-        return []
+    """The channel's booking queue. Empty only when none exists yet (404); any other failure raises QueueError,
+    so a refused read is never mistaken for "nothing due"."""
+    import urllib.error
+    url = f"{queue_url(p)}?t={int(time.time())}"
+    err = ""
+    for k in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=15) as r:
+                q = json.loads(r.read().decode())
+            if isinstance(q, list):
+                return q
+            err = "queue is not a list"
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return []
+            err = f"HTTP {e.code}"
+        except Exception as e:  # noqa: BLE001 - timeouts, DNS, bad JSON
+            err = str(e)[:150]
+        time.sleep(2 * (k + 1))
+    raise QueueError(f"{profile.state_prefix(p)}/publish_queue.json could not be read: {err}")
 
 
-def busy_channels(now: float | None = None) -> list[str]:
-    """'channel:secret_suffix' for every live channel with something to publish or remind about now."""
-    out = []
+def busy_channels(now: float | None = None) -> tuple[list[str], list[str]]:
+    """('channel:secret_suffix' for every live channel with something to publish or remind about now, read errors)."""
+    out, errors = [], []
     for cid in profile.list_channels():
         p = profile.load(cid)
-        if profile.live(p) and busy(fetch_queue(p), now):
+        if not profile.live(p):
+            continue
+        try:
+            q = fetch_queue(p)
+        except QueueError as e:
+            errors.append(f"{cid}: {e}")
+            continue
+        if busy(q, now):
             out.append(f"{cid}:{profile.secret_suffix(p)}")
-    return out
+    return out, errors
 
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "busy":
-        print(" ".join(busy_channels()))
+    if cmd == "busy":  # prints the rows; a queue that cannot be read is an ::error:: and leaves work/queue_errors
+        rows, errors = busy_channels()
+        for e in errors:
+            print(f"::error::publish queue not read - {e}", file=sys.stderr)
+        if errors:
+            Path("work").mkdir(exist_ok=True)
+            Path("work/queue_errors").write_text("\n".join(errors))
+        print(" ".join(rows))
     elif cmd == "fmt":  # python3 pipeline/schedule.py fmt <UTC seconds>
         print(fmt(int(sys.argv[2])))
     else:

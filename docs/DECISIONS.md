@@ -1992,3 +1992,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Instagram `location_id`, Facebook Reels `place` (published without it if Meta refuses the field) and YouTube
     `recordingDetails.location`. Overrides the engine's genuine-place rule for Shortlist only. Brick & Mortar Global
     (Roman Urdu) and the AI channel are unchanged (golden unchanged). Roll back: `git revert`.
+294. **Publish timer reads the booking queue as a browser would, and fails loudly** (owner, 23 Dec 2026, quiz in the mother
+    chat: "Fix, cancel 13/14 Dec"). `pipeline/schedule.py` fetched `state/<ch>/publish_queue.json` with Python's default
+    urllib agent; media.reva-works.com (Cloudflare) answers that with 403, and the error was read as "no queue", so every
+    `publish-timer.yml` run said "nothing due" and exact-time bookings never went out (SkyCargo, due 23 Dec 05:00 UTC,
+    and the 13/14 Dec Shortlist bookings). Now a browser-like User-Agent, three tries, 404 = no queue, any other failure
+    is an `::error::` and the run fails ("Every booking queue was read?" step). The overdue Stockholms Banco (13 Dec)
+    and Medici (14 Dec) bookings were cancelled first (`publish.yml` when=cancel), so only SkyCargo was overdue. Slot
+    posts (`scheduler.yml`) read the queue with `requests` and were not affected.

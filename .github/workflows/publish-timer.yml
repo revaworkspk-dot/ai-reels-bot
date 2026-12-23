@@ -76,3 +76,7 @@ jobs:
             fi
           done
           exit $rc
+      - name: Every booking queue was read?
+        if: always()
+        run: |  # a refused or failed queue read fails the run (it once looked like "nothing due" for days, decision 294)
+          if [ -f work/queue_errors ]; then cat work/queue_errors; exit 1; fi
