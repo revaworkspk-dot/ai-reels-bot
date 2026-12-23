@@ -115,6 +115,13 @@
                   "site:qwoted.com UAE",
                   "site:featured.com UAE"
                 ]},
+  "cast": {
+    "notes": "Interview reels (owner, 23 Dec 2026): a topic that starts with 'Interview:' makes Fahad ask (host) and Sara answer (guest). Each line is voiced in its speaker's own voice; the renderer shows both portrait cards over a Pixabay Dubai skyline clip (stock allowed for this format only) with the line's picture or a fact card in the middle. Photos in render/public/.",
+    "host": {"name": "Fahad Mehmood", "label": "Asks", "voice_id": "7fG9SDkQA4X1OmQsITpL", "photo": "brand/shortlist/speaker.jpg", "focus": "50% 22%"},
+    "guest": {"name": "Sara Fahad", "label": "Director", "voice_id": "iY76gFVv1lPS0k0gybEl", "photo": "brand/shortlist/guest-sara.jpg", "focus": "50% 30%"},
+    "bg_query": "Dubai skyline",
+    "middle": "picture"
+  },
   "voice_id": "7fG9SDkQA4X1OmQsITpL",
   "voice_name": "Owner's own cloned voice (ElevenLabs)",
   "tts_model": "eleven_v4",

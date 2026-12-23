@@ -128,6 +128,9 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
   top-left (206x267 at 40,150, 20% under the reference, owner 22 Dec) with a waveform of the voice's real loudness, all reel except cover, SAVE THIS and end slate; layouts start
   below it (`SpeakerSafe`), AI pictures keep the corner calm; `look.json -> speaker` (off: `enabled: false`); `render/src/components/SpeakerBadge.tsx`.
   Post anything to a channel's Discord: `discord-note.yml`. No AI face; other talking-head options parked.
+- **Interview reels** (decision 296, 23 Dec): Shortlist topic `Interview: <question>` -> Fahad asks, Sara answers (profile `cast`,
+  two voices joined), two portrait cards over a Pixabay Dubai skyline (stock for this format only), the guest's picture or fact
+  card in the middle (`render/src/components/Interview.tsx`, `make_reel.speak_cast` / `apply_interview`).
 - **Map shots** (decision 242, owner approved 17 Dec): `mapshot/` + `pipeline/mapshot.py`; channels opt in with profile
   `map_shots` (Brick & Mortar Global on); a photo beat's `map` (outline / route / pins) becomes an OpenStreetMap clip.
   OpenStreetMap only (no Earth Studio, no Google 3D tiles). Test renders: `poc-map-flights.yml`.

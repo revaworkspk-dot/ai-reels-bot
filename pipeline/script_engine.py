@@ -46,7 +46,8 @@ def pick_style(pillar: str) -> dict:
     import random
     recent = json.loads(COVERED.read_text())[-4:] if COVERED.exists() else []
     used = {k: {c.get(k) for c in recent} for k in ("format", "hook_style", "caption_style")}
-    fmts = [f for f, v in FORMATS["formats"].items() if pillar in v["pillars"]] or list(FORMATS["formats"])
+    fmts = [f for f, v in FORMATS["formats"].items() if pillar in v["pillars"] and not v.get("on_request")] or \
+        [f for f, v in FORMATS["formats"].items() if not v.get("on_request")]  # on_request: only when asked (interview)
     # The writer picks the format that fits the story's real shape; these are only its options. Formats the last few
     # reels used come last and are marked, so rotation breaks ties without forcing a list onto a single story.
     fresh = [f for f in fmts if f not in used["format"]]
@@ -79,18 +80,59 @@ PER_BEAT = ("THE FORMAT IS ONLY THE REEL'S ANGLE AND LABEL - IT NEVER DECIDES A 
             "only points at a fact (\"this condition matters most\") is written so the fact is said in that same beat.\n")
 
 
+INTERVIEW_PREFIX = re.compile(r"^\s*interview\s*[:\-]\s*", re.I)
+
+
+def interview_topic(topic: dict | str) -> bool:
+    """Interview reels (owner, 23 Dec 2026): a topic 'Interview: <question>' on a channel with a profile `cast`."""
+    title = topic if isinstance(topic, str) else str(topic.get("title") or "")
+    return bool(PROFILE.get("cast")) and bool(INTERVIEW_PREFIX.match(title))
+
+
+def is_interview(script: dict) -> bool:
+    return bool(PROFILE.get("cast")) and script.get("format") == "interview"
+
+
+def interview_brief() -> str:
+    c = PROFILE["cast"]
+    h, g = c["host"]["name"], c["guest"]["name"]
+    hf, gf = h.split()[0], g.split()[0]
+    return (f"INTERVIEW FORMAT (owner, 23 Dec 2026): {h} (host, `speaker: host`) asks; {g} ({c['guest'].get('label', 'guest')}, "
+            f"`speaker: guest`) answers. Every beat sets `speaker`. Write it as a real, warm conversation between colleagues: "
+            f"- beat 1 is the host saying what the reel is about in at most 6 spoken words, as a plain question or statement "
+            f"(the opening rule still applies); "
+            f"- host beats are short plain questions in the viewer's own words (at most 12 words), shot `hook` with no "
+            f"visual_prompt (the host's picture is his portrait card - no picture is made); the host never answers, never "
+            f"pitches and never gives the desk line; "
+            f"- guest beats answer: the rule, the steps, the catch, short spoken sentences (at most 14 words each), one idea "
+            f"per beat; each guest beat sets `fact`: the beat's point as an on-screen headline (at most 9 words, a statement, "
+            f"exact numbers, no hedge), and its shot shows what the line says (the official page, the document, a real photo, "
+            f"a logo) as usual; "
+            f"- alternate host and guest; 2-3 guest beats may follow each other when the answer needs it; "
+            f"- the guest says the 'From our desk:' line (we, the desk - never 'I'), near the end; the last spoken line is the "
+            f"guest's; no names spoken, no greetings, no 'great question', no 'thanks {gf}'; "
+            f"- `narration` is exactly the beats' texts joined in order; 90-150 spoken words in all. "
+            f"The narration stays clean (no hedges): what the official sources do not confirm is left out, not hedged.\n")
+
+
 def write(topic: dict | str) -> dict:
+    iv = interview_topic(topic)
+    if iv:  # the 'Interview:' prefix is the switch, not part of the subject
+        topic = INTERVIEW_PREFIX.sub("", topic) if isinstance(topic, str) else {**topic, "title": INTERVIEW_PREFIX.sub("", topic["title"])}
     t = topic if isinstance(topic, str) else json.dumps(topic, indent=2)
     pillar = topic.get("pillar", DEFAULT_PILLAR) if isinstance(topic, dict) else DEFAULT_PILLAR
     st = pick_style(pillar)
+    if iv:
+        st = {**st, "format": "interview", "format_options": ["interview"], "recent_formats": set()}
     series_txt = "\n".join(f'- "{k}": use when {v["when"]}' for k, v in st["series_options"].items()) or "- none"
     fmt_txt = "\n".join(f"- {f}: {FORMATS['formats'][f]['brief']}"
                          + (" (used by a recent reel - pick it only if it clearly fits best)" if f in st["recent_formats"] else "")
                          for f in st["format_options"])
     task = (f"Write the reel for this topic:\n{t}\n\n"
-            f"FORMAT - research the story first, then choose the ONE format below that matches its real shape. "
-            f"A single chain of events is a story: never invent a numbered list or a before/after that the facts "
-            f"don't have. Set `format` to the name you chose.\n{fmt_txt}\n"
+            + (f"FORMAT - research the story first, then choose the ONE format below that matches its real shape. "
+               f"A single chain of events is a story: never invent a numbered list or a before/after that the facts "
+               f"don't have. Set `format` to the name you chose.\n{fmt_txt}\n" if not iv else
+               "FORMAT: set `format` to \"interview\".\n" + interview_brief())
             + (PER_BEAT if per_beat() else "") +
             f"OPENING ({st['hook_style']}): {FORMATS['hook_styles'][st['hook_style']]}\n"
             f"SERIES (set `series` to one of these only if it genuinely fits, else leave empty):\n{series_txt}\n"
@@ -118,6 +160,8 @@ FEEDBACK.update(PROFILE.get("feedback") or {})  # a channel can reword the revis
 
 def revise(script: dict, feedback: str) -> dict:
     note = FEEDBACK.get(feedback, feedback)
+    if is_interview(script):
+        note += "\n" + interview_brief()
     out = run_agent("writer", f"Revise this reel script. Creator feedback: {note}\n"
                     + (f"Keep its format label ({script.get('format')}) - it is only the angle; every beat's visual follows its own words. "
                        if per_beat() else f"Keep its FORMAT ({script.get('format')}) ") +
@@ -128,10 +172,12 @@ def revise(script: dict, feedback: str) -> dict:
 
 
 def critique(script: dict) -> tuple[dict, dict]:
-    out = run_agent("critic", (PER_BEAT_CHECK if per_beat() else "") + "Check and fix this draft reel script:\n"
+    out = run_agent("critic", (PER_BEAT_CHECK if per_beat() else "")
+                    + ("Keep it an interview: every beat keeps its `speaker` and guest beats their `fact`. " + interview_brief()
+                       if is_interview(script) else "") + "Check and fix this draft reel script:\n"
                     + json.dumps(script, indent=2), schemas.CRITIC)
     final = out.get("script") if out["verdict"] == "revised" and out.get("script") else script
-    for k in ("hook_style", "caption_style"):  # set by the engine, not in the Critic's schema: a revision must not drop them
+    for k in ("hook_style", "caption_style", "format"):  # set by the engine, not in the Critic's schema: a revision must not drop them
         if script.get(k) and final.get(k) != script[k]:
             final = {**final, k: script[k]}
     return final, out

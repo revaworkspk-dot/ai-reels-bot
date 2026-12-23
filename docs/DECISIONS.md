@@ -2005,3 +2005,19 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `location_default.places.<emirate>.fb_place_id` (the Facebook place Page ID) is used straight away, with no search.
     Ids come only from the owner looking them up on Facebook (never guessed); until then the search is tried and the post
     goes out untagged. If Instagram or Facebook refuses an id, the post is published without the tag.
+296. **Interview reels: Fahad asks, Sara answers** (owner, 23 Dec 2026, quizzes in this session: "stock for this format",
+    "yes, she agreed", picture mode for the middle). A Shortlist topic that starts with `Interview:` (make-reel
+    `mode=script`, `topic=Interview: <question>`) is written as a conversation: host beats are short questions
+    (`speaker: host`, shot `hook`, no picture made), guest beats answer with the rule, steps and catch (`speaker: guest`,
+    a `fact` headline of at most 9 words, the line's own picture); the guest says the "From our desk" line. Profile
+    `cast` holds both people (name, label, ElevenLabs voice, photo): Fahad Mehmood `7fG9SDkQA4X1OmQsITpL`, Sara Fahad
+    (Director) `iY76gFVv1lPS0k0gybEl`, photos `render/public/brand/shortlist/speaker.jpg` and `guest-sara.jpg` (Sara
+    agreed to their public use). Voice: one take per run of lines by the same speaker, joined with a 0.35 s pause
+    (`make_reel.speak_cast`). Picture: `render/src/components/Interview.tsx` - two small portrait cards low above the
+    captions (the speaker in colour with a red rim and the live waveform, the other dimmed), the host's question as a red
+    Q strip at the top, the guest's picture with its fact as a red headline in the middle (a large fact card when the beat
+    has no picture), over one Pixabay "Dubai skyline" clip - stock is allowed for this format only
+    (`stock_place.place_video(allow=True)`; decision 178 stays for every other reel). Cover, SAVE THIS and end slate are
+    unchanged; the speaker badge is off. The `interview` format is `on_request` and never picked by rotation.
+    Open: the Desk Studio's Create has no Interview choice yet (type the prefix), and the "Exact words" edit replaces the
+    narration only - speakers stay per beat.

@@ -102,6 +102,11 @@ if _P.get("flags"):  # decision 281: national flags laid on the picture (pipelin
     BEAT["properties"]["flags"] = {"type": "array", "maxItems": 2, "items": {"type": "string", "enum": _FL.CODES},
                                    "description": "1-2 country codes the line names as its subject, in that order; real flags "
                                    "laid on the picture; at most 2 beats per reel"}
+if _P.get("cast"):  # interview reels (owner, 23 Dec 2026): who says the line, and the guest's on-screen point
+    BEAT["properties"]["speaker"] = {"type": "string", "enum": ["host", "guest"],
+                                     "description": "interview reels only: host asks, guest answers"}
+    BEAT["properties"]["fact"] = {"type": "string", "description": "interview reels, guest beats: the beat's point as an "
+                                  "on-screen headline, at most 9 words, a statement with exact numbers"}
 if _P.get("graphics"):  # designed graphics drawn in code (free) - channels opt in with "graphics": true
     BEAT["properties"]["shot"]["enum"] = BEAT["properties"]["shot"]["enum"] + ["checklist", "steps", "compare", "document"]
     BEAT["properties"].update({

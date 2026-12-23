@@ -270,21 +270,65 @@ def speak(el: ElevenLabs, text: str, narration: str, style: dict) -> tuple[bytes
     return audio, words
 
 
+INTERVIEW_GAP = 0.35  # seconds of air between the host's question and the guest's answer
+
+
+def speak_cast(el: ElevenLabs, script: dict, style: dict, tweak=lambda t: t) -> tuple[bytes, list, int]:
+    """Interview reels (owner, 23 Dec 2026): each speaker's lines in their own voice (profile cast), one take per run of
+    lines by the same speaker, joined with a short pause; the word timings run on across the joins.
+    Returns (mp3 bytes, words, characters sent)."""
+    from pipeline.elevenlabs_client import TimedWord
+    cast = PROFILE["cast"]
+    groups: list[list] = []
+    for b in script["beats"]:
+        sp = b.get("speaker") if b.get("speaker") in ("host", "guest") else "guest"
+        if groups and groups[-1][0] == sp:
+            groups[-1][1].append(b["text"])
+        else:
+            groups.append([sp, [b["text"]]])
+    parts, words, offset, chars = [], [], 0.0, 0
+    for k, (sp, texts) in enumerate(groups):
+        text = tweak(clean_for_tts(" ".join(texts)))
+        chars += len(text)
+        audio, ws = el.tts_with_timestamps(text, cast[sp]["voice_id"], **style)
+        part = GEN / f"voice_part{k}.mp3"
+        part.write_bytes(audio)
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(part)],
+                           capture_output=True, text=True)
+        try:
+            dur = float(r.stdout.strip())
+        except ValueError:
+            dur = ws[-1].end if ws else 0.0
+        words += [TimedWord(w.text, round(w.start + offset, 3), round(w.end + offset, 3)) for w in ws]
+        parts.append(part)
+        offset += dur + INTERVIEW_GAP
+        print(f"interview voice: {sp} ({cast[sp]['name']}), {len(text)} characters, {dur:.1f}s")
+    out = GEN / "voice_cast.mp3"
+    ins = sum((["-i", str(p)] for p in parts), [])
+    chain = "".join(f"[{k}:a]aresample=44100,apad=pad_dur={INTERVIEW_GAP}[a{k}];" for k in range(len(parts)))
+    chain += "".join(f"[a{k}]" for k in range(len(parts))) + f"concat=n={len(parts)}:v=0:a=1[o]"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ins, "-filter_complex", chain, "-map", "[o]", "-b:a", "128k", str(out)],
+                   check=True)
+    return out.read_bytes(), words, chars
+
+
 def voice_stage(script: dict, style: str = "default", music_run: str = "", prev_run: str = "") -> int:
     """Generate only the voiceover + word timings, post it to Discord for approval. Returns credits spent.
     music_run: keep the music of that earlier voice run (Redo voice / More energy / Calmer) unless the take no longer fits."""
     el = ElevenLabs()
     GEN.mkdir(parents=True, exist_ok=True)
     text = clean_for_tts(script["narration"])
-    if style == "energy":
-        text = energize(text)
-    elif style == "calm":
-        text = calm_down(text)
-    audio, words = speak(el, text, script["narration"], VOICE_STYLES.get(style, VOICE_STYLES["default"]))
+    tweak = energize if style == "energy" else calm_down if style == "calm" else (lambda t: t)
+    if se.is_interview(script):  # two voices: the host's and the guest's (owner, 23 Dec 2026)
+        audio, words, chars = speak_cast(el, script, VOICE_STYLES.get(style, VOICE_STYLES["default"]), tweak)
+    else:
+        text = tweak(text)
+        audio, words = speak(el, text, script["narration"], VOICE_STYLES.get(style, VOICE_STYLES["default"]))
+        chars = len(text)
     (GEN / "voice.mp3").write_bytes(audio)
     (GEN / "words.json").write_text(json.dumps([w.__dict__ for w in words]))
     # ElevenLabs' usage counter lags; TTS is billed per character, so report the characters sent.
-    spent = len(text)  # TTS bills per character; the shared balance double-counts parallel runs
+    spent = chars  # TTS bills per character; the shared balance double-counts parallel runs
     music_run = music_run or script.get("_music_run", "")  # a re-planned script keeps its reel's music
     kept, note = reuse_music(music_run, words[-1].end if words else 0) if music_run else (False, "")
     if kept:
@@ -426,10 +470,14 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     if voice_run:  # reuse the approved voiceover - no new voice credits
         words = load_voice(voice_run)
     else:
-        text = clean_for_tts(script["narration"])
-        audio, words = speak(el, text, script["narration"], VOICE_STYLES["default"])
+        if se.is_interview(script):
+            audio, words, chars = speak_cast(el, script, VOICE_STYLES["default"])
+        else:
+            text = clean_for_tts(script["narration"])
+            audio, words = speak(el, text, script["narration"], VOICE_STYLES["default"])
+            chars = len(text)
         (GEN / "voice.mp3").write_bytes(audio)
-        spent += len(text)
+        spent += chars
 
     assets: dict[int, dict] = {}
     used_photos = R.ReelPhotos()  # photos in this reel: never the same one twice (decision 183)
@@ -578,6 +626,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     look = PROFILE["look"]
     edl["theme"] = look["theme"]  # the channel's colours travel with the EDL - the renderer has no per-channel code
     apply_speaker(edl, look)
+    apply_interview(edl, script, words)
     styles = look.get("cutout_styles") or {}
     edl["cutoutStyle"] = styles.get(script.get("pillar"), styles.get("default", "neon"))
     edl["captionStyle"] = script.get("caption_style") or "block"
@@ -704,6 +753,61 @@ def apply_speaker(edl: dict, look: dict) -> None:
         edl["speaker"] = {k: sp[k] for k in ("photo", "name", "title", "company", "label", "focus") if sp.get(k)}
     else:
         edl.pop("speaker", None)
+
+
+PICTURE_SHOTS = ("image", "photo", "screenshot", "website", "cutout")
+
+
+def interview_backdrop() -> str:
+    """The skyline behind an interview reel: one Pixabay clip (stock allowed for this format only, owner 23 Dec 2026),
+    cached for the run. "" = none found (the cards then sit on the channel's paper background)."""
+    p = GEN / "interview_bg.mp4"
+    if p.exists():
+        return f"gen/{p.name}"
+    from pipeline import stock_place
+    r = stock_place.place_video((PROFILE.get("cast") or {}).get("bg_query") or "Dubai skyline", GEN / "interview_bg",
+                                line="city skyline behind an interview", allow=True)
+    return f"gen/{r['src']}" if r and r.get("src") else ""
+
+
+def apply_interview(edl: dict, script: dict, words: list) -> None:
+    """Interview reels (owner, 23 Dec 2026): every spoken shot becomes an interview beat - the host's turn shows his
+    question at the top, the guest's turn shows the line's picture (or its fact card) in the middle - with the two
+    portrait cards over the skyline (render/src/components/Interview.tsx). The speaker badge is off. The cover, the
+    SAVE THIS card and the end slate stay as they are."""
+    if not se.is_interview(script):
+        return
+    cast = PROFILE["cast"]
+    beats = script["beats"]
+    ws = sound.strip_tags(words)
+    if not ws:
+        return
+    starts = sound._beat_starts(script, ws)
+    ends = starts[1:] + [ws[-1].end + 1.0]
+    for i, sh in enumerate(edl["shots"]):
+        if sh["type"] in ("cover", "takeaway", "outro"):
+            continue
+        mid = (sh["start"] + sh["end"]) / 2
+        bi = next((j for j in range(len(beats)) if starts[j] <= mid < ends[j]), len(beats) - 1)
+        b = beats[bi]
+        turn = b.get("speaker") if b.get("speaker") in ("host", "guest") else "guest"
+        new = {"type": "interview", "start": sh["start"], "end": sh["end"], "turn": turn, "transitionIn": "none"}
+        if turn == "host":
+            new["question"] = no_tags(b.get("text", "")).strip()[:110]
+        else:
+            if b.get("fact"):
+                new["fact"] = no_tags(b["fact"]).strip()[:90]
+            if sh["type"] in PICTURE_SHOTS and str(sh.get("src", "")).endswith((".png", ".jpg", ".jpeg", ".webp")):
+                new["src"] = sh["src"]
+        edl["shots"][i] = new
+    keys = ("photo", "name", "label", "title", "focus")
+    edl["interview"] = {"host": {k: cast["host"][k] for k in keys if cast["host"].get(k)},
+                        "guest": {k: cast["guest"][k] for k in keys if cast["guest"].get(k)},
+                        "middle": cast.get("middle") or "picture"}
+    bg = interview_backdrop()
+    if bg:
+        edl["interview"]["bg"] = bg
+    edl.pop("speaker", None)
 
 
 def add_outro(edl: dict, script: dict, cfg: dict, el) -> None:

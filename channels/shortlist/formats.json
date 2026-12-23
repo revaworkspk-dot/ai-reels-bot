@@ -41,6 +41,17 @@
         "personal_family"
       ],
       "brief": "A short true story (a project, a place, a record): how it started, the turning point, what it means today."
+    },
+    "interview": {
+      "pillars": [
+        "setup_nuances",
+        "wealth_structuring",
+        "personal_family",
+        "gulf_magnet",
+        "culture_facts"
+      ],
+      "on_request": true,
+      "brief": "Interview: the host asks the viewer's real question in plain words, the guest answers with the rule, the steps and the catch. Only when the topic starts with 'Interview:' (owner, 23 Dec 2026) - never picked by rotation."
     }
   },
   "hook_styles": {

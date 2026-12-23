@@ -192,6 +192,12 @@ def format_lines(s: dict) -> str:
             "".join(f"\n   ↳ {n[:140]}" for n in (s.get("next_parts") or [])[:4]))
     if s.get("outro"):
         out += f"\n🔚 **Outro:** {s['outro']}"
+    cast = PROFILE.get("cast") or {}
+    if s.get("format") == "interview" and cast:  # who says each line (owner, 23 Dec 2026)
+        names = {k: (cast.get(k) or {}).get("name", k).split()[0] for k in ("host", "guest")}
+        out += "\n🎙️ **Interview**\n" + "\n".join(
+            f"**{names.get(b.get('speaker'), names['guest'])}:** {b.get('text', '')}"
+            + (f"  ·  🟥 {b['fact']}" if b.get("fact") else "") for b in s.get("beats") or [])
     return out
 
 
