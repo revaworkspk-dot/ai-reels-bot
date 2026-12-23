@@ -51,3 +51,20 @@ Pre-filled message `Hi Shortlist, I saw your ad about DIFC wills and would like 
 - Serious chat = owns property in the UAE and asks about price or process. Note the ad set as the source in the Desk.
 - After AED 150 per ad set: move money to the set with the cheaper serious chat; pause a text version with no chats
   after AED 60. Frequency above 4: add a new picture or text.
+
+## DIFC Courts Wills Service fees (official schedule)
+
+Source: DIFC Courts Schedule of Fees 2023, Article VIII B, pages 16-17:
+https://www.difccourts.ae/media/vnbpwgf1/schedule_of_fees_2023.pdf (read 23 Dec 2026; the Wills Service pages checked
+21 Dec show the same amounts). VAT exempt; AED 20 Knowledge & Innovation fee on every invoice.
+
+| Will | Single | Mirror (married couple, same time) | Non-refundable booking fee (deducted from the fee) |
+|---|---|---|---|
+| Full Will (all assets; the only one with guardianship besides Form 2) | AED 10,000 | AED 15,000 | AED 1,000 / 2,000 |
+| Property Will (up to 5 UAE properties) | AED 7,500 | AED 10,000 | AED 750 / 1,000 |
+| Guardianship Will | AED 5,000 | AED 7,500 | AED 500 / 750 |
+| Business Owners Will (up to 5 UAE companies) | AED 5,000 | AED 7,500 | AED 500 / 750 |
+| Financial Assets Will (up to 10 UAE accounts) | AED 5,000 | AED 7,500 | AED 500 / 750 |
+| **Will modification** (any DIFC Courts will) | AED 550 | - | AED 55 |
+
+Withdrawal of a will: AED 0. Inspection: AED 375. Booking fees are lost if a registered appointment is cancelled.
