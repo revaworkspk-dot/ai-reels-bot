@@ -160,6 +160,7 @@ const Layer: React.FC<Props & {data: AudioData | null}> = ({edl, cfg, theme, wor
   const fadeIn = interpolate(t, [first, first + 0.3], [0, 1], {extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{opacity: fadeIn}}>
+      {theme.tab ? <Img src={asset(theme.tab)} style={{position: 'absolute', top: 0, left: 60, width: 300}} /> : null}
       {cur ? <TopStrip shot={cur} t={t} theme={theme} middle={cfg.middle ?? 'fact'} words={words} /> : null}
       <Card p={cfg.host} left={x0} k={kHost} theme={theme} levels={levels} />
       <Card p={cfg.guest} left={x0 + CARD_W + GAP} k={kGuest} theme={theme} levels={levels} />
@@ -173,17 +174,45 @@ const WithVoice: React.FC<Props & {voice: string}> = (p) => <Layer {...p} data={
 export const InterviewBackdrop: React.FC<{edl: EDL; cfg: InterviewCfg}> = ({edl, cfg}) => {
   const {fps} = useVideoConfig();
   const turns = edl.shots.filter(isTurn);
-  if (!turns.length || !cfg.bg) return null;
+  if (!turns.length || (!cfg.bg && !cfg.bgs?.length)) return null;
+  const dim = <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(10,12,16,0.55) 0%, rgba(10,12,16,0.25) 38%, rgba(10,12,16,0.35) 62%, rgba(10,12,16,0.7) 100%)'}} />;
+  if (cfg.bgs?.length) {
+    // one clip after another; each fades in over the one before (0.6 s), so the change never jumps
+    const style: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover'};
+    return (
+      <AbsoluteFill>
+        {cfg.bgs.map((b, i) => {
+          const s0 = Math.round(b.start * fps);
+          const len = Math.max(1, Math.round((b.end + (i < cfg.bgs!.length - 1 ? 0.6 : 0)) * fps) - s0);
+          return (
+            <Sequence key={i} from={s0} durationInFrames={len} layout="absolute-fill">
+              <Fade first={i === 0} fps={fps}>
+                {/\.(mp4|webm|mov)(\?|$)/i.test(b.src) ? <OffthreadVideo src={asset(b.src)} muted style={style} /> : <SlowStill src={b.src} style={style} dur={len} />}
+              </Fade>
+            </Sequence>
+          );
+        })}
+        {dim}
+      </AbsoluteFill>
+    );
+  }
+  const bg = cfg.bg as string;
   const from = Math.round(turns[0].start * fps);
   const dur = Math.max(1, Math.round(turns[turns.length - 1].end * fps) - from);
-  const video = /\.(mp4|webm|mov)(\?|$)/i.test(cfg.bg);
+  const video = /\.(mp4|webm|mov)(\?|$)/i.test(bg);
   const style: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover', objectPosition: cfg.bgFocus ?? '50% 50%'};
   return (
     <Sequence from={from} durationInFrames={dur} layout="absolute-fill">
-      {video ? <OffthreadVideo src={asset(cfg.bg)} muted style={style} /> : <SlowStill src={cfg.bg} style={style} dur={dur} />}
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(10,12,16,0.55) 0%, rgba(10,12,16,0.25) 38%, rgba(10,12,16,0.35) 62%, rgba(10,12,16,0.7) 100%)'}} />
+      {video ? <OffthreadVideo src={asset(bg)} muted style={style} /> : <SlowStill src={bg} style={style} dur={dur} />}
+      {dim}
     </Sequence>
   );
+};
+
+const Fade: React.FC<{first: boolean; fps: number; children: React.ReactNode}> = ({first, fps, children}) => {
+  const f = useCurrentFrame();
+  const o = first ? 1 : interpolate(f, [0, 0.6 * fps], [0, 1], {extrapolateRight: 'clamp'});
+  return <AbsoluteFill style={{opacity: o}}>{children}</AbsoluteFill>;
 };
 
 const SlowStill: React.FC<{src: string; style: React.CSSProperties; dur: number}> = ({src, style, dur}) => {

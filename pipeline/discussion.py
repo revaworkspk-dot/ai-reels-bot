@@ -126,37 +126,44 @@ def turn_times(d: dict, words: list, spans: list) -> list[float]:
     return starts
 
 
-def pages(d: dict) -> dict[int, str]:
-    """Real page captures for the turns that name one (the official page, the authority's own site)."""
-    want = {i: t["page"] for i, t in enumerate(d["turns"]) if t.get("page")}
-    if not want:
-        return {}
-    from playwright.sync_api import sync_playwright
-    from pipeline import real_assets as R
-    out: dict[int, str] = {}
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        for i, pg in want.items():
-            try:
-                r = R.website(pg["url"], pg.get("phrase", ""), GEN / f"disc_page{i}", browser)
-            except Exception as e:  # noqa: BLE001 - a page that will not load keeps its fact card
-                print(f"page {i}: {e}")
-                r = None
-            if r and r.get("src"):
-                out[i] = f"gen/{r['src']}"
-                print(f"page {i}: {pg['url']} ({r.get('via')})")
-            else:
-                print(f"page {i}: not captured - fact card instead")
-        browser.close()
-    return out
+BG_QUERIES = ["Dubai skyline", "Dubai Marina", "Sheikh Zayed Road", "Downtown Dubai night", "business meeting office",
+              "online shopping laptop", "parcel delivery", "Dubai Creek", "Burj Khalifa", "Dubai business district"]
+
+
+def backdrops(total: float, every: float = 20.0) -> list[dict]:
+    """A different Pixabay clip about every 20 s (owner, 23 Dec 2026: "multiple videos in back ground, one video per
+    20 seconds"); stock is allowed for this format only (decision 296). Same clip never twice."""
+    import hashlib
+    from pipeline import stock_place
+    queries = (PROFILE["cast"].get("bg_queries") or BG_QUERIES)
+    n = max(1, round(total / every))
+    clips, seen = [], set()
+    for q in queries:
+        if len(clips) >= n:
+            break
+        r = stock_place.place_video(q, GEN / f"disc_bg{len(clips)}", line=f"{q}, background of a business conversation", allow=True)
+        if not r or not r.get("src"):
+            print(f"background: nothing for {q!r}")
+            continue
+        h = hashlib.md5((GEN / r["src"]).read_bytes()).hexdigest()
+        if h in seen:
+            continue
+        seen.add(h)
+        clips.append(f"gen/{r['src']}")
+        print(f"background {len(clips)}: {q}")
+    if not clips:
+        return []
+    step = total / len(clips)
+    return [{"src": c, "start": round(k * step, 3), "end": round((k + 1) * step, 3)} for k, c in enumerate(clips)]
 
 
 def video(spec: str) -> None:
     """Shot list for the renderer from the voiced discussion (work/discussion/words.json + discussion_voice.mp3):
-    one interview beat per turn, the two portrait cards over a Dubai skyline, Fahad's question strip, Sara's page or
-    fact card, captions, composed music, SAVE THIS card and the end slate."""
+    one interview beat per turn, the two portrait cards over Dubai clips that change about every 20 s, the Shortlist tab
+    top-left, Fahad's question strip, Sara's fact card, captions, composed music, SAVE THIS card and the end slate.
+    No web page shots (owner: unreadable at this size)."""
     import shutil
-    from pipeline import make_reel as MR, sound, stock_place
+    from pipeline import make_reel as MR, sound
     from pipeline.elevenlabs_client import ElevenLabs, TimedWord
     d = load(spec)
     data = json.loads((WORK / "words.json").read_text())
@@ -165,7 +172,6 @@ def video(spec: str) -> None:
     shutil.copy(WORK / "discussion_voice.mp3", GEN / "voice.mp3")
     starts = turn_times(d, words, spans)
     end_voice = spans[-1]["end"]
-    shots_src = pages(d)
     shots = []
     for i, t in enumerate(d["turns"]):
         s0 = starts[i]
@@ -178,8 +184,6 @@ def video(spec: str) -> None:
                 sh["fact"] = t["fact"]
             if t.get("fact_label"):
                 sh["factLabel"] = t["fact_label"]
-            if i in shots_src:
-                sh["src"] = shots_src[i]
         shots.append(sh)
     look = json.loads((ROOT / "channels" / PROFILE["id"] / "look.json").read_text())
     cast = PROFILE["cast"]
@@ -190,15 +194,23 @@ def video(spec: str) -> None:
            "interview": {"host": {k: cast["host"][k] for k in keys if cast["host"].get(k)},
                          "guest": {k: cast["guest"][k] for k in keys if cast["guest"].get(k)},
                          "middle": "picture"}}
-    sky = stock_place.place_video(cast.get("bg_query") or "Dubai skyline", GEN / "interview_bg",
-                                  line="city skyline behind a conversation", allow=True)
-    if sky and sky.get("src"):
-        edl["interview"]["bg"] = f"gen/{sky['src']}"
+    bgs = backdrops(edl["durationSec"])
+    if bgs:
+        edl["interview"]["bgs"] = bgs
     el = ElevenLabs()
     script = {"title": d["title"], "beats": d["turns"], "narration": " ".join(t["text"] for t in d["turns"]),
               "takeaways": d.get("takeaways") or [], "audio": {"energy": "curious", "styles": ["light", "warm", "unobtrusive"]}}
     tw = [TimedWord(**w) for w in words]
-    music, credits = sound.make_music(el, script, tw, GEN / "music.mp3")
+    music, credits = None, 0
+    if os.environ.get("MUSIC_URL"):  # reuse the music of an earlier build (no new credits)
+        import requests
+        r = requests.get(os.environ["MUSIC_URL"], timeout=60)
+        if r.status_code == 200 and len(r.content) > 50000:
+            (GEN / "music.mp3").write_bytes(r.content)
+            music = GEN / "music.mp3"
+            print("music: reused " + os.environ["MUSIC_URL"])
+    if not music:
+        music, credits = sound.make_music(el, script, tw, GEN / "music.mp3")
     if music:
         edl["music"] = {"src": "gen/music.mp3", "volume": 0.14, "duckVolume": 0.06}  # a talk: music far under the voices
     if d.get("takeaways") and look.get("takeaway_card", True):
@@ -211,7 +223,7 @@ def video(spec: str) -> None:
         MR.GEN = GEN
         MR.add_outro(edl, {"cta_hook": d.get("cta", "")}, look["outro"], el)
     (GEN / "discussion.json").write_text(json.dumps(edl, indent=1))
-    print(f"shots: {len(shots)} turns, {len(shots_src)} pages, skyline {'yes' if 'bg' in edl['interview'] else 'no'}, "
+    print(f"shots: {len(shots)} turns, {len(bgs)} background clips, "
           f"music {'composed' if music else 'none'} ({credits} credits), {edl['durationSec']:.0f}s")
 
 

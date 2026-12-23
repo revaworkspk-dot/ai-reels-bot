@@ -35,11 +35,7 @@
       "speaker": "guest",
       "text": "It does, but it won't work for her. If you're an expat, e-Trader only covers services. Selling actual products on it is only for UAE and GCC nationals.",
       "fact": "e-Trader for expats: services only",
-      "fact_label": "Dubai e-Trader licence",
-      "page": {
-        "url": "https://shortlist.ae/guides/dubai-e-trader-licence-expats-home-business/",
-        "phrase": "professional"
-      }
+      "fact_label": "Dubai e-Trader licence"
     },
     {
       "speaker": "host",
@@ -50,11 +46,7 @@
       "speaker": "guest",
       "text": "Not always. Meydan Free Zone, for example, will give her the licence without one, as long as she stays on her employer's visa. The NOC only comes in if she wants to switch to an investor visa through her own company.",
       "fact": "Free zone on her employer's visa: no NOC",
-      "fact_label": "Meydan Free Zone",
-      "page": {
-        "url": "https://www.meydanfz.ae/blog/no-objection-certificate-dubai",
-        "phrase": "Setting up at Meydan Free Zone"
-      }
+      "fact_label": "Meydan Free Zone"
     },
     {
       "speaker": "host",
@@ -76,11 +68,7 @@
       "speaker": "guest",
       "text": "Yeah, this is where people get caught out. A free zone licence covers the free zone and selling abroad. To sell straight to customers on the mainland, she might need a local distributor or extra approvals. In Dubai, a free zone company can apply for a mainland branch, or a permit for certain activities.",
       "fact": "Mainland buyers: distributor, branch or DET permit",
-      "fact_label": "u.ae, official portal",
-      "page": {
-        "url": "https://u.ae/en/information-and-services/business/Managing-and-growing-your-business/ecommerce",
-        "phrase": "To sell directly on the UAE"
-      }
+      "fact_label": "u.ae, official portal"
     },
     {
       "speaker": "host",

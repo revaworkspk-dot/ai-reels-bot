@@ -31,3 +31,8 @@ Its own engine, separate from reels. None of the reel rules apply (no 6-word ope
   "so basically". Never written phrasing such as "three routes come up", "her contract matters too", "good place to start".
 - Pace: the script's `tempo` (1.1 = 10% faster, applied after voicing - eleven_v3 ignores its own speed setting) and `gap`
   between speakers: a random pause in the range given (0.45-0.9 s), different at every change of speaker; reels keep the channel's own pace.
+
+## Look (owner, 23 Dec, after the first video)
+- A different Pixabay clip about every 20 s behind the cards (Dubai and topic scenes, crossfaded; `cast.bg_queries`).
+- The red Shortlist. tab top-left, as on the reels.
+- No web page shots: unreadable at this size. Sara's turns show their fact card.

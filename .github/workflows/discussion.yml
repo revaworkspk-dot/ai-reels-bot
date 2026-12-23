@@ -15,6 +15,10 @@ on:
       step:
         description: 'card (no credits), tone (intro + first follow-up voiced), full (whole conversation voiced) or video'
         default: 'card'
+      music_url:
+        description: 'video: optional music.mp3 address of an earlier build to reuse (no new music credits)'
+        required: false
+        default: ''
       voice_run:
         description: 'video: the run id of the full step whose voice to use (no new voice credits)'
         required: false
@@ -77,6 +81,8 @@ jobs:
           gh run download "${{ inputs.voice_run }}" -n discussion -D work/discussion
           ls -la work/discussion
       - name: Run
+        env:
+          MUSIC_URL: ${{ inputs.music_url }}
         run: python -m pipeline.discussion "${{ inputs.step }}" "${{ inputs.spec }}"
       - name: Render (9:16)
         if: inputs.step == 'video'
@@ -87,7 +93,7 @@ jobs:
       - name: Upload and post to Discord
         if: inputs.step == 'video'
         run: |
-          R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/discussions/${{ github.run_id }}" render/out/discussion.mp4 render/out/still-*.png render/public/gen/discussion.json > /dev/null
+          R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/discussions/${{ github.run_id }}" render/out/discussion.mp4 render/out/still-*.png render/public/gen/discussion.json render/public/gen/music.mp3 > /dev/null
           python - <<'PY'
           import os
           from pipeline import discord
