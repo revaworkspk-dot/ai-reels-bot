@@ -126,8 +126,8 @@ def turn_times(d: dict, words: list, spans: list) -> list[float]:
     return starts
 
 
-BG_QUERIES = ["Dubai skyline", "Dubai Marina", "Sheikh Zayed Road", "Downtown Dubai night", "business meeting office",
-              "online shopping laptop", "parcel delivery", "Dubai Creek", "Burj Khalifa", "Dubai business district"]
+BG_QUERIES = ["Dubai skyline", "business meeting office", "Dubai Marina", "online shopping laptop", "Sheikh Zayed Road",
+              "warehouse packing boxes", "Downtown Dubai night", "Burj Khalifa", "Dubai business district"]
 
 
 def backdrops(total: float, every: float = 20.0, t0: float = 0.0) -> list[dict]:
@@ -141,7 +141,7 @@ def backdrops(total: float, every: float = 20.0, t0: float = 0.0) -> list[dict]:
     for q in queries:
         if len(clips) >= n:
             break
-        r = stock_place.place_video(q, GEN / f"disc_bg{len(clips)}", line=f"{q}, background of a business conversation", allow=True)
+        r = stock_place.place_video(q, GEN / f"disc_bg{len(clips)}", line=f"{q}, background of a business conversation (no Christmas or other holiday scenes)", allow=True)
         if not r or not r.get("src"):
             print(f"background: nothing for {q!r}")
             continue
