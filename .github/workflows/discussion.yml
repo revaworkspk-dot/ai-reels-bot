@@ -13,16 +13,21 @@ on:
         description: 'Script file'
         default: 'discussions/shortlist/employed-ecommerce.json'
       step:
-        description: 'card (no credits), tone (intro + first follow-up voiced) or full (whole conversation voiced)'
+        description: 'card (no credits), tone (intro + first follow-up voiced), full (whole conversation voiced) or video'
         default: 'card'
+      voice_run:
+        description: 'video: the run id of the full step whose voice to use (no new voice credits)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
+  actions: read  # video: download the voice saved by the full step
 
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       CHANNEL: ${{ inputs.channel }}
       EL_KEY_SHARED: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -30,6 +35,11 @@ jobs:
       ELEVENLABS_TTS_MODEL: ${{ vars.ELEVENLABS_TTS_MODEL }}
       DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
       DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}  # the skyline behind the cards only (decision 296)
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Pick ElevenLabs key (channel's own if it is a real sk_ key, else the shared one)
@@ -39,12 +49,55 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Channel profile (storage paths)
+        run: python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        if: inputs.step == 'video'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: render/package-lock.json
       - name: Install
         run: |
           command -v ffmpeg >/dev/null || scripts/apt-install.sh ffmpeg
-          pip install -r pipeline/requirements.txt
+          if [ "${{ inputs.step }}" = video ]; then
+            npm install -g @anthropic-ai/claude-code
+            pip install -r pipeline/requirements-full.txt
+            scripts/wait-apt.sh; timeout 480 python -m playwright install --with-deps chromium || { scripts/wait-apt.sh; timeout 480 python -m playwright install --with-deps chromium; }
+            (cd render && npm ci --no-audit --no-fund)
+          else
+            pip install -r pipeline/requirements.txt
+          fi
+      - name: Voice from the full step
+        if: inputs.step == 'video'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -n "${{ inputs.voice_run }}" || { echo "::error::voice_run is needed for the video step"; exit 1; }
+          gh run download "${{ inputs.voice_run }}" -n discussion -D work/discussion
+          ls -la work/discussion
       - name: Run
         run: python -m pipeline.discussion "${{ inputs.step }}" "${{ inputs.spec }}"
+      - name: Render (9:16)
+        if: inputs.step == 'video'
+        working-directory: render
+        run: |
+          npx remotion render Reel out/discussion.mp4 --props=public/gen/discussion.json --concurrency=$(nproc) --timeout=120000
+          for f in 150 1000 2700; do npx remotion still Reel out/still-$f.png --props=public/gen/discussion.json --frame=$f; done
+      - name: Upload and post to Discord
+        if: inputs.step == 'video'
+        run: |
+          R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/discussions/${{ github.run_id }}" render/out/discussion.mp4 render/out/still-*.png render/public/gen/discussion.json > /dev/null
+          python - <<'PY'
+          import os
+          from pipeline import discord
+          base = f"{discord.REELS}/discussions/{os.environ['GITHUB_RUN_ID']}"
+          msg = (f"## 🎬 Discussion video ready to watch\nVideo: {base}/discussion.mp4\n"
+                 f"Stills: {base}/still-150.png · {base}/still-1000.png · {base}/still-2700.png\n"
+                 "Nothing is published. Watch it first.")
+          discord.post(msg)
+          print(msg)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -52,4 +105,6 @@ jobs:
           path: |
             work/discussion/*.mp3
             work/discussion/words.json
+            render/out/discussion.mp4
+            render/out/still-*.png
           if-no-files-found: ignore
