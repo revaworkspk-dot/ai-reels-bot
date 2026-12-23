@@ -18,3 +18,14 @@ def test_other_channels_unchanged():
     for cid in ("ai", "brickandmortarglobal"):
         s = {"title": "t", "narration": "x"}
         assert "location" not in LOC.fix(dict(s), profile.load(cid))
+
+
+def test_fixed_place_id_flows_to_publish(monkeypatch):
+    import copy
+    p = copy.deepcopy(profile.load("shortlist"))
+    p["location_default"]["places"]["Dubai"]["fb_place_id"] = "123"
+    s = LOC.fix({"title": "t", "narration": "Dubai rule"}, p)
+    assert s["location"]["fb_place_id"] == "123"
+    from pipeline import publish
+    monkeypatch.setattr(publish, "_graph", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no search")))
+    assert publish.location_id(s["location"], "tok") == "123"

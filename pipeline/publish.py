@@ -151,6 +151,8 @@ def location_id(loc: dict | None, token: str) -> str | None:
     """Best-effort place lookup for the location tag (needs page search access; skipped quietly if unavailable)."""
     if not loc:
         return None
+    if loc.get("fb_place_id"):  # fixed, owner-verified place id (decision 295): no search permission needed
+        return str(loc["fb_place_id"])
     try:
         region = loc.get("region") if loc.get("region") and loc["region"].lower() != loc["city"].lower() else loc["country"]
         q = f"{loc['city']}, {region}"  # "Dubai, United Arab Emirates", never "Dubai, Dubai"
@@ -174,7 +176,15 @@ def instagram(meta: dict) -> dict | None:
     loc = location_id(meta["location"], token)
     if loc:
         params["location_id"] = loc
-    container = _graph("POST", f"{ig}/media", data=params)["id"]
+    try:
+        container = _graph("POST", f"{ig}/media", data=params)["id"]
+    except PublishError as e:
+        if "location_id" not in params:
+            raise
+        print(f"instagram location tag refused, publishing without it: {str(e)[:150]}")
+        params.pop("location_id")
+        loc = None
+        container = _graph("POST", f"{ig}/media", data=params)["id"]
     for _ in range(60):  # Instagram fetches + processes the video
         st = _graph("GET", container, params={"fields": "status_code,status", "access_token": token})
         if st.get("status_code") == "FINISHED":

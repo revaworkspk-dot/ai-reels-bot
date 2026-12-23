@@ -2000,3 +2000,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     is an `::error::` and the run fails ("Every booking queue was read?" step). The overdue Stockholms Banco (13 Dec)
     and Medici (14 Dec) bookings were cancelled first (`publish.yml` when=cancel), so only SkyCargo was overdue. Slot
     posts (`scheduler.yml`) read the queue with `requests` and were not affected.
+295. **Shortlist location tag by fixed Facebook place ids** (owner, 23 Dec 2026, quiz in the mother chat: "fixed place ids").
+    Meta refuses `pages/search` for the Shortlist key ("Authorization Error", code 100), so SkyCargo posted untagged.
+    `location_default.places.<emirate>.fb_place_id` (the Facebook place Page ID) is used straight away, with no search.
+    Ids come only from the owner looking them up on Facebook (never guessed); until then the search is tried and the post
+    goes out untagged. If Instagram or Facebook refuses an id, the post is published without the tag.

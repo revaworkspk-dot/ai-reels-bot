@@ -28,6 +28,8 @@ def fix(script: dict, prof: dict) -> dict:
         if name and "lat" not in out:
             out.update(lat=places[name]["lat"], lng=places[name]["lng"])
             out.setdefault("region", places[name].get("region") or name)
+        if name and places[name].get("fb_place_id"):  # owner-verified Facebook place page (decision 295)
+            out["fb_place_id"] = str(places[name]["fb_place_id"])
         script["location"] = out
         return script
     text = " ".join(str(script.get(k) or "") for k in ("title", "narration", "topic"))
@@ -41,5 +43,6 @@ def fix(script: dict, prof: dict) -> dict:
     p = places.get(best) or {}
     script["location"] = {"city": best, "region": p.get("region") or best, "country": country,
                           "why": cfg.get("why", "channel default location"),
-                          **({"lat": p["lat"], "lng": p["lng"]} if "lat" in p else {})}
+                          **({"lat": p["lat"], "lng": p["lng"]} if "lat" in p else {}),
+                          **({"fb_place_id": str(p["fb_place_id"])} if p.get("fb_place_id") else {})}
     return script

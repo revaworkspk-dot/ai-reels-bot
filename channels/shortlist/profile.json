@@ -45,6 +45,7 @@
     "country": "United Arab Emirates",
     "country_aliases": ["UAE", "U.A.E.", "Emirates"],
     "why": "Shortlist reels are always tagged in the UAE (owner, decision 293)",
+    "fb_place_id_note": "Decision 295: Meta refuses the place search for this key, so each place may carry fb_place_id = the Facebook place Page ID, verified by the owner on Facebook (never guessed). Empty = the search is tried and the post goes out untagged if it is refused.",
     "places": {
       "Dubai": {"region": "Dubai", "lat": 25.2048, "lng": 55.2708, "words": ["Dubai", "DIFC", "DMCC", "JAFZA", "Jebel Ali", "DAFZA"]},
       "Abu Dhabi": {"region": "Abu Dhabi", "lat": 24.4539, "lng": 54.3773, "words": ["Abu Dhabi", "ADGM", "Al Ain", "KEZAD", "Masdar", "TAMM"]},
