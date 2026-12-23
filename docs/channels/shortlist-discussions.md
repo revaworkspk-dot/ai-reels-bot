@@ -30,4 +30,4 @@ Its own engine, separate from reels. None of the reel rules apply (no 6-word ope
 - Spoken English, the way two colleagues actually talk: contractions, "honestly", "yeah", "okay but here's the thing",
   "so basically". Never written phrasing such as "three routes come up", "her contract matters too", "good place to start".
 - Pace: the script's `tempo` (1.1 = 10% faster, applied after voicing - eleven_v3 ignores its own speed setting) and `gap`
-  between speakers (0.25 s); reels keep the channel's own pace.
+  between speakers: a random pause in the range given (0.45-0.9 s), different at every change of speaker; reels keep the channel's own pace.
