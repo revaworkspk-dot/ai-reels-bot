@@ -1993,7 +1993,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     `recordingDetails.location`. Overrides the engine's genuine-place rule for Shortlist only. Brick & Mortar Global
     (Roman Urdu) and the AI channel are unchanged (golden unchanged). Roll back: `git revert`.
 294. **Shortlist Golden Visa ad for New Year visitors** (owner, 23 Dec 2026). A separate Meta campaign (Engagement → WhatsApp
-    +971 50 566 3645) aimed at **people travelling in** Palm Jumeirah, Dubai Marina / JBR, Bluewaters, the Jumeirah beach
+    +971 50 566 3645) aimed at people in (living in or recently in - Meta offered no "travelling" option) Palm Jumeirah, Dubai Marina / JBR, Bluewaters, the Jumeirah beach
     hotels and Downtown, 23 Dec 2026 - 2 Jan 2027, AED 50 a day. Golden Visa only; a business
     licence + visas ad was considered and parked. Picture `files/ads/newyear-golden-visa-red.jpg`: bright morning, man in
     front with his family behind, Burj Khalifa in the background, GOLDEN VISA huge in Shortlist red (not gold), call to
