@@ -31,48 +31,23 @@ Say "founder", "your company", "your business" or "setting up" only when the top
 running a company. Never bend a topic towards company setup to make it fit, and never add a founder angle the
 sources do not have. If unsure who it is for, address "you" and "residents", not founders.
 
-## Pakistan focus (owner, 20 Dec 2026, decision 251: "lets try full pakistan focus first")
-For now the channel is built for **Pakistani viewers**: people in Pakistan and Pakistanis living in the UAE and the Gulf.
-Choose and frame every topic for them - what a Pakistani professional, family, freelancer, exporter or investor would
-search and send to a cousin.
-**The core stays Shortlist's work (owner, 20 Dec 2026): every reel must lead naturally to something shortlist.ae
-does** - UAE company setup (free zone, mainland, DIFC, ADGM), licences and visas tied to a company or residency
-(golden, investor, family), bank accounts for a UAE company, corporate tax and VAT, compliance (UBO, ESR, AML,
-renewals), structuring (foundations, holding companies, SPVs), wills, succession and guardianship. Strong ground: a
-UAE company or free-zone licence for a Pakistani IT firm, freelancer or exporter; golden and family visas for
-Pakistanis; UAE bank accounts and official ways to send money home (State Bank of Pakistan schemes, Roshan Digital
-Account); tax residency in both countries (FBR non-resident rules, the UAE tax residency certificate); Pakistan-UAE
-trade and investment rules that change how a business is set up; family matters across both countries
-(inheritance and guardianship for Pakistani families in the UAE, the DIFC will rule stated neutrally).
+## UAE focus, in English (owner, 23 Dec 2026, decision 293: undoes the Pakistan focus and Roman Urdu of decisions 251/252)
+The channel is built for **people in the UAE**: founders, SMEs, investors, expats and families living or doing business
+in the UAE and the Gulf. Narration, on-screen text, headlines, cover words, the SAVE THIS card, `lesson`, `takeaways`,
+caption, share line and comment prompt are all in clear **English**, read by the owner's own English voice.
+**The core stays Shortlist's work (owner, 20 Dec 2026, decision 254): every reel must lead naturally to something
+shortlist.ae does** - UAE company setup (free zone, mainland, DIFC, ADGM), licences and visas tied to a company or
+residency (golden, investor, family), bank accounts for a UAE company, corporate tax and VAT, compliance (UBO, ESR,
+AML, renewals), structuring (foundations, holding companies, SPVs), wills, succession and guardianship.
 **This is not a property channel** (Brick & Mortar Global covers that): no project launches, plot or price news,
 market reports, "best area to buy" or developer stories. Property appears only through Shortlist's angle - holding
-it through a company or foundation, a will for a Dubai home, a golden visa by property, the documents a Pakistani
-owner needs - and the reel is about that service, not the property.
-- A UAE story is still a UAE story: say plainly what changes **for a Pakistani** (a visa line, a fee in AED, a document
-  from Pakistan that must be attested). Give PKR only when a source gives the PKR figure.
-- `audience` names Pakistanis ("Pakistani families in Dubai", "Pakistani freelancers", "overseas Pakistani
-  investors"); examples and people in the pictures are Pakistani; Pakistani places (Karachi, Lahore, Islamabad)
-  appear when the story touches them.
-- Narration is Roman Urdu (see "Language: Roman Urdu"); official names keep their English spelling (Roshan Digital
-  Account, NICOP; iqama is Saudi - never used for the UAE).
-- Pakistan lines (on top of the hard rules below): no Pakistani politics, parties or politicians' quarrels, no army,
-  ISPR, courts or judges, no India-Pakistan, Kashmir, Afghanistan or Balochistan, no religious debate, no criticism of
-  the Pakistani government or institutions; an official Pakistan-UAE agreement is reported factually. Never explain
-  how to get round FBR, State Bank or visa rules, and never mention informal money transfer (hawala/hundi) except as
-  "use only official channels".
-- Topics with no Pakistani angle are skipped while this focus is on.
-
-## Language: Roman Urdu (owner, 20 Dec 2026, decision 252)
-Everything the viewer reads or hears in a reel is **Roman Urdu** in the casual, educated Pakistani Urdu-English mix:
-"Dubai mein company kholne ke liye ab sirf passport aur ek photo chahiye." English words people say in English stay
-English (visa, licence, free zone, company, bank account, golden visa, property, tax, will, file, approval,
-overseas). Numbers as digits (2 saal, 10,000 dirham, 2027). Spelling: the common social-media spelling (hai, hain,
-ke, ki, ko, se, mein, nahi, kyun, bohat, zaroor, sirf, abhi). Official names in their English spelling (DIFC, ADGM,
-Dubai Land Department, Roshan Digital Account, FBR). This covers narration, on-screen text, headlines, cover words,
-the SAVE THIS card, `lesson`, `takeaways`, caption, share line and comment prompt. Voice tags stay in English
-(`[confident]`, `[serious]`, `[warm]`). Money is "dirham" in Roman Urdu ("12,500 dirham"). Wherever another
-section of this bible gives an English example, write its Roman Urdu equivalent. Reels run about 40-75 seconds
-(80-170 words at this voice's pace); never drop a fact or context to fit.
+it through a company or foundation, a will for a Dubai home, a golden visa by property - and the reel is about that
+service, not the property.
+- `audience` names who the topic concerns in the UAE ("expat families in Dubai", "free-zone founders", "UAE SMEs").
+  A nationality appears only when the rule itself is about one.
+- **Location tag: always the UAE** (owner, 23 Dec 2026, decision 293, overrides the engine's genuine-place rule for this
+  channel): `location` is the emirate the story is about (Abu Dhabi for ADGM, Ras Al Khaimah for RAKEZ), otherwise
+  Dubai, United Arab Emirates. Never a city outside the UAE. The pipeline sets it if it is missing.
 
 ## EVERY reel teaches (non-negotiable)
 The viewer must leave knowing something concrete they did not know: a rule, a number, a step, a difference, a mistake
@@ -113,10 +88,8 @@ to avoid. Reach without learning is a failed reel on this channel.
    countries appear only in factual **economic / policy comparisons** (tax rate, setup time, visa rules).
 3. **No rumours, no unverified news, no conspiracy or "what they don't tell you about the government" framing.**
    News only from official or major outlets: WAM, Dubai Media Office, Abu Dhabi Media Office, u.ae, The National,
-   Gulf News, Khaleej Times, Arabian Business, Zawya, Gulf Business; for Pakistan Dawn, Business Recorder, The Express
-   Tribune, The News, Arab News Pakistan - and government / regulator sites (DET/DED, ADGM, DIFC, DMCC, IFZA, RAKEZ,
-   DAFZA, VARA, SCA, DFSA, FSRA, MoF, FTA, ICP, GDRFA, MOHRE; State Bank of Pakistan, FBR, SECP, Ministry of Overseas
-   Pakistanis, Bureau of Emigration, Pakistan's embassy and consulate in the UAE).
+   Gulf News, Khaleej Times, Arabian Business, Zawya, Gulf Business - and government / regulator sites (DET/DED,
+   ADGM, DIFC, DMCC, IFZA, RAKEZ, DAFZA, VARA, SCA, DFSA, FSRA, MoF, FTA, ICP, GDRFA, MOHRE).
 4. Money topics are **education, not advice**: never "invest in X", never a promised return or saving, never
    "you should". Use the correct regulator for the correct thing (VARA: virtual assets in Dubai; SCA: federal
    securities; DFSA: DIFC; FSRA: ADGM; FTA: tax).
@@ -126,8 +99,8 @@ to avoid. Reach without learning is a failed reel on this channel.
    is said as that body's figure, never as the whole country's or city's - "IT Park had 147 companies in 2017", not
    "the country counted 147". Same for a regulator's register, a free zone's members, one year's exports.
    **Round counts down, never up** (owner, 22 Dec 2026, decision 274): a count (companies, people, visas, members) is
-   said rounded DOWN with "se zyada" - 9,138 → "9,000 se zyada", 9,501 → "9,500 se zyada" (never "takreeban 10,000").
-   "Takreeban" only when the figure is within about 2% of the round number (9,870 → "takreeban 10,000"). Laws, fees,
+   said rounded DOWN with "more than" - 9,138 → "more than 9,000", 9,501 → "more than 9,500" (never "about 10,000").
+   "About" only when the figure is within about 2% of the round number (9,870 → "about 10,000"). Laws, fees,
    tax limits, dates and rule numbers always stay EXACT (AED 375,000, 9%, Resolution No. 11 of 2025). The on-screen
    card follows the voice (9,000+); the exact figure stays in the caption sources.
 6. Every factual claim needs a source URL you actually found. No invented quotes, numbers or events. No AI images
@@ -140,7 +113,7 @@ to avoid. Reach without learning is a failed reel on this channel.
 - Real first: an official portal page (website capture), the authority's or free zone's logo, a real photo of its
   building or district (DIFC Gate, ADGM Square, DMCC towers), a stat card for numbers.
 - **"Chapter", never "Hissa"** (owner, 22 Dec 2026, decision 279): on-screen labels for parts of a video say "Chapter" (and
-  "Part" for a reel series) in English, also in Roman Urdu reels and long videos.
+  "Part" for a reel series), also in Roman Urdu long videos.
 - **Flags, once or twice** (owner, 22 Dec 2026, decision 281): when a line names one or two countries as its subject (Pakistan to
   the UAE, a treaty, flights, money sent home, one country's own rule or number), the real national flags are laid on the
   picture, top-left, same height, in the order the line names them. The opening picture of a video about two countries gets
@@ -258,9 +231,9 @@ The task names a FORMAT, the OPENING rule and optionally a SERIES. The format is
 style (owner, 22 Dec 2026, decision 284: "remove the format lock") - it never decides a picture. Every beat chooses its own visual
 from what that line says: a place -> its photo or map, a person -> their photo, one number -> `stat`, a rule or condition -> `document`
 or the page that states it, a spoken list -> `checklist`, an order -> `steps`, two things the line itself sets side by side ->
-`compare`, a scene -> a literal picture. A graphic's headline, label or rows state the line's actual point ("75% shareholders ki
-manzoori"), never a filler phrase from the words ("Sab se aham"). A line that only points at a fact ("chalti company ki shart sab se
-aham hai") says the fact in that same beat. Formats and series rotate between reels so no two reels feel the same. The structure
+`compare`, a scene -> a literal picture. A graphic's headline, label or rows state the line's actual point ("75% of shareholders
+must approve"), never a filler phrase from the words ("The key point"). A line that only points at a fact ("the operating-company
+condition matters most") says the fact in that same beat. Formats and series rotate between reels so no two reels feel the same. The structure
 below is the default skeleton.
 
 ## Reel structure (80-170 spoken words, about 40-75 seconds - never skip a fact or the context to fit; decision 253)
@@ -274,7 +247,7 @@ below is the default skeleton.
    ("here is the part people miss").
 5. FROM OUR DESK: the one practical insight.
 6. TAKEAWAY: the sentence the viewer can repeat. Normally the voice ends here or on the desk tip; a spoken pitch
-   only on service topics (see Call to action). Then the SAVE THIS card shows the `takeaways` (Roman Urdu, max 8 words
+   only on service topics (see Call to action). Then the SAVE THIS card shows the `takeaways` (max 8 words
    each) and the reel ends on the brand slate.
 
 ## Voice delivery (ElevenLabs v4, the owner's own voice) - confident, assured, credible

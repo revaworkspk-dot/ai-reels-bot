@@ -155,7 +155,7 @@ def script(s: dict, critic: dict, problems: list[str]) -> None:
     fmt = format_lines(s)  # channels with hook options / poll / parts (decision 239); "" for AI and Shortlist
     desc = (f"**{badge}**\n{style}" + fmt + (f"\n💬 **My take:** {tag.sub('', take).strip()}" if take else "\n💬 ⚠️ no my-take line") + (f"\n_{note[:200]}_" if note and ver != "confirmed" else "") + f"\n\n{narration}\n\n"
             f"**Caption:**\n{s.get('caption_full', s.get('caption', ''))[:500]}\n\n"
-            + (f"📍 **Location tag:** {s['location']['city']}, {s['location'].get('region') or s['location']['country']}\n"
+            + (f"📍 **Location tag:** {s['location']['city']}, {_place_area(s['location'])}\n"
                if s.get("location") else "📍 No location tag\n")
             + f"**Shots:** {shots}\n**Words:** {words} (~{round(words / 2)}s) · **Critic:** {critic.get('verdict')}"
             f"\n\n**Sources**\n{srcs}")
@@ -210,12 +210,18 @@ def voice(title: str, path, duration: float, credits: int, style: str, note: str
          + ([_btn("⏪ Use the previous take → make video", f"voiceok|{prev}|prev")] if prev else []))
 
 
+def _place_area(loc: dict) -> str:
+    """Region, or the country when the region is the city itself ("Dubai, United Arab Emirates", not "Dubai, Dubai")."""
+    r = loc.get("region") or ""
+    return r if r and r.lower() != str(loc.get("city", "")).lower() else loc.get("country", "")
+
+
 def reel(title: str, video_url: str, duration: float, credits: int, location: dict | None = None,
          covers: list[str] | None = None, qa: list[str] | None = None) -> None:
     rid = run_id()
     desk.note("reel", title=title, video="reel.mp4", duration=round(duration, 1), credits=credits, location=location, covers=covers or [], qa=qa or [],
               slots={k: v.get("label") or k for k, v in (PROFILE.get("slots") or {}).items()})
-    loc = f"\n📍 {location['city']}, {location.get('region') or location['country']}" if location else ""
+    loc = f"\n📍 {location['city']}, {_place_area(location)}" if location else ""
     covers = covers or []
     # covers are attached as small JPEGs (a link alone sometimes shows as an empty card in Discord)
     files, embeds = [], []

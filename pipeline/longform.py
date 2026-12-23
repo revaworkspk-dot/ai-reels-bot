@@ -152,12 +152,16 @@ def voice_chapters(spec: dict, reuse: str = "") -> list[dict]:
                 el, style = ElevenLabs(), MR.VOICE_STYLES["default"]
             from pipeline import urdu_voice as UV
             text = chapter_text(ch)
-            if profile.load().get("tts_language") == "ur":
-                audio, words, sent = UV.speak(el, text, os.environ["ELEVENLABS_VOICE_ID"], style,
+            # a script file may carry its own voice (decision 293: the Roman Urdu pilot keeps the Urdu voice while
+            # Shortlist reels are English again): "voice": {"voice_id": "...", "tts_language": "ur"}
+            vo = spec.get("voice") or {}
+            vid = vo.get("voice_id") or os.environ["ELEVENLABS_VOICE_ID"]
+            if (vo.get("tts_language") or profile.load().get("tts_language")) == "ur":
+                audio, words, sent = UV.speak(el, text, vid, style,
                                               profile.load().get("pronunciation_ur"), language="ur", display=text.split())
                 (WORK / f"ch{n}_ur.txt").write_text(sent)
             else:
-                audio, words = el.tts_with_timestamps(text, os.environ["ELEVENLABS_VOICE_ID"], **style)
+                audio, words = el.tts_with_timestamps(text, vid, **style)
             mp3.write_bytes(audio)
             wj.write_text(json.dumps([w.__dict__ for w in words], ensure_ascii=False))
             print(f"chapter {n}: voiced {len(text)} characters, {len(words)} words")

@@ -31,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import desk, discord  # noqa: E402
 from pipeline import topics as T  # noqa: E402
 from pipeline import profile  # noqa: E402
+from pipeline import location as LOC  # noqa: E402
 from pipeline import schedule as S  # noqa: E402
 
 MEDIA = discord.MEDIA
@@ -57,7 +58,8 @@ def reel_meta(run: str) -> dict:
     caption = script.get("caption_full") or f"{script.get('caption', '')}\n\n{' '.join(script.get('hashtags', []))}"
     return {"video_url": f"{base}/reel.mp4", "cover_url": cover, "title": script["title"], "caption": caption,
             "topic_id": script.get("topic_id"),
-            "hashtags": script.get("hashtags", []), "location": script.get("location"), "pillar": script.get("pillar")}
+            "hashtags": script.get("hashtags", []), "pillar": script.get("pillar"),
+            "location": LOC.fix(dict(script), PROFILE).get("location")}  # channel default tag also for older scripts (decision 293)
 
 
 def _with_site_link(caption: str, cap: dict, meta: dict, platform: str) -> str:
@@ -118,7 +120,12 @@ def youtube(meta: dict) -> dict | None:
                     "tags": [t.lstrip("#") for t in meta["hashtags"]][:15]},
         "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True},
     }
-    init = requests.post("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+    loc = meta.get("location") or {}
+    parts = "snippet,status"
+    if loc.get("lat") is not None and loc.get("lng") is not None:  # recording location (decision 293: channel default tag)
+        body["recordingDetails"] = {"location": {"latitude": loc["lat"], "longitude": loc["lng"]}}
+        parts += ",recordingDetails"
+    init = requests.post(f"https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part={parts}",
                          headers={**h, "Content-Type": "application/json", "X-Upload-Content-Type": "video/mp4",
                                   "X-Upload-Content-Length": str(len(video))}, data=json.dumps(body), timeout=60)
     if init.status_code >= 300:
@@ -145,7 +152,8 @@ def location_id(loc: dict | None, token: str) -> str | None:
     if not loc:
         return None
     try:
-        q = f"{loc['city']}, {loc.get('region') or loc['country']}"
+        region = loc.get("region") if loc.get("region") and loc["region"].lower() != loc["city"].lower() else loc["country"]
+        q = f"{loc['city']}, {region}"  # "Dubai, United Arab Emirates", never "Dubai, Dubai"
         res = _graph("GET", "pages/search", params={"q": q, "fields": "id,name,location", "access_token": token})
         for p in res.get("data", []):
             if (p.get("location") or {}).get("city", "").lower() == loc["city"].lower():
@@ -189,8 +197,16 @@ def facebook(meta: dict) -> dict | None:
                        headers={"Authorization": f"OAuth {token}", "file_url": meta["video_url"]})
     if up.status_code >= 300:
         raise PublishError(f"Facebook upload {up.status_code}: {up.text[:300]}")
-    _graph("POST", f"{page}/video_reels", data={"upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED",
-                                               "description": caption_for(meta, "facebook")[:2200], "access_token": token})
+    finish = {"upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED",
+              "description": caption_for(meta, "facebook")[:2200], "access_token": token}
+    place = location_id(meta.get("location"), token)
+    try:
+        _graph("POST", f"{page}/video_reels", data={**finish, **({"place": place} if place else {})})
+    except PublishError as e:
+        if not place:
+            raise
+        print(f"facebook place tag refused, publishing without it: {str(e)[:150]}")
+        _graph("POST", f"{page}/video_reels", data=finish)
     if meta["cover_url"]:
         try:
             img = requests.get(meta["cover_url"], timeout=60).content
@@ -198,7 +214,7 @@ def facebook(meta: dict) -> dict | None:
                           files={"source": ("cover.png", img, "image/png")})
         except Exception as e:  # noqa: BLE001
             print(f"facebook cover skipped: {e}")
-    return {"platform": "Facebook Reels", "id": vid, "url": f"https://www.facebook.com/reel/{vid}"}
+    return {"platform": "Facebook Reels", "id": vid, "url": f"https://www.facebook.com/reel/{vid}", "location_tagged": bool(place)}
 
 
 # ------------------------------------------------------------------ orchestration

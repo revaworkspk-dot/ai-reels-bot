@@ -1972,3 +1972,23 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     for text on the picture, high quality and 2K) without asking about cost first; the cost is reported afterwards. Same spirit
     as decision 182. A paid call that fails is still fixed before it is run again. First use: the DIFC wills ad
     (`files/ads/dubai-wills-sharp.jpg`, father writing his will, text on the dark left side).
+293. **Shortlist back to English for the UAE; every reel tagged in the UAE** (owner, 23 Dec 2026, until further notice).
+    Undoes decisions 251 (Pakistan focus) and 252 (Roman Urdu in the Urdu voice) for Shortlist reels: `language: en`,
+    `voice_id` 7fG9SDkQA4X1OmQsITpL (the owner's English clone, as before 20 Dec), no `tts_language` (no Urdu-script voice
+    step), English caption CTAs and "📖 Full guide:" line; `scout.json` back to the UAE sources, keywords and exclusions of
+    before 20 Dec (the two Pakistan feeds removed) with a "UAE FOCUS" hint for founders, SMEs, investors, expats and
+    families in the UAE; bible sections "Pakistan focus" and "Language: Roman Urdu" replaced by "UAE focus, in English",
+    which keeps decision 254 (every reel leads to a shortlist.ae service, not a property channel). Roman Urdu examples in
+    the bible (rounding 274, per-line visuals 284, SAVE THIS) now in English; series `3 RAASTE` / `IS SAAL KI LIST` (273)
+    renamed `3 REAL OPTIONS` / `THIS YEAR'S LIST`. Posting slots were never changed by 251 (UAE lunch, UAE evening,
+    India/PK evening); UAE evening is the main slot again. Kept: speaker badge (282), per-line visuals (284), photo hunt
+    (272), flags (281), maps (276), "Pakistan lines show Pakistan" (277, only when a line is about Pakistan), the length
+    rules of 253 (80-170 words), WhatsApp number (266). Long form: a script file may carry its own `voice`
+    (`pipeline/longform.py`); the Roman Urdu pilot `longform/shortlist/pilot.json` keeps the Urdu voice.
+    **Location tag**: new profile setting `location_default` (`always: true`, Dubai, coordinates per emirate) and
+    `pipeline/location.py`: every Shortlist script gets `location` = the emirate the story names most, else Dubai,
+    United Arab Emirates (a writer's UAE place is kept, a place outside the UAE is replaced). It is set after the critic,
+    on owner edits, re-plans and re-edits, and again at publish (so older scripts are tagged too): script card 📍,
+    Instagram `location_id`, Facebook Reels `place` (published without it if Meta refuses the field) and YouTube
+    `recordingDetails.location`. Overrides the engine's genuine-place rule for Shortlist only. Brick & Mortar Global
+    (Roman Urdu) and the AI channel are unchanged (golden unchanged). Roll back: `git revert`.
