@@ -36,11 +36,13 @@ Primary text:
 > 🏠 Property Will: AED 12,500 (DIFC fee AED 7,500 + our fee AED 5,000). Covers up to 5 UAE properties.
 > 📄 Full Will: AED 15,000 (DIFC fee AED 10,000 + our fee AED 5,000). Covers everything you own in the UAE, plus guardians for your children.
 > Included: a call about your family and property, choosing the right will, drafting, and preparing your video-call registration with the DIFC.
+> Every will reviewed by a UAE-licensed lawyer before registration.
 > Free changes for 3 years. You only pay the DIFC's own AED 550 fee for each change.
 > For non-Muslims aged 18+. Message us on WhatsApp.
 
 Headline *DIFC Property Will: AED 12,500, all in* · Description *We reply the same working day* · Button *Send WhatsApp
 message* · Pre-filled message `Hi Shortlist, I saw your ad about DIFC wills and would like to ask about…`.
+Lawyer line: owner confirmed 23 Dec (quiz) that a UAE-licensed lawyer reviews every will under a written arrangement; never 'lawyer-approved' or 'approved by the DIFC', never name the lawyer without their written permission.
 Couples (mirror wills: DIFC AED 10,000 Property / AED 15,000 Full) are quoted in the chat.
 
 ## Reading the results
