@@ -16,6 +16,8 @@ The owner built it in Ads Manager with Claude guiding from screenshots. It diffe
   Jumeirah Golf Estates 1 km, Dubai Hills Estate 1 km, Al Barari 1 km, Tilal Al Ghaf 2 km, Arabian Ranches 2 km,
   DAMAC Hills 2 km (on its golf course, not "DAMAC Hills 2"). "Reach more people likely to respond" off. Estimate ~200-240k.
   Jumeirah Park and Victory Heights left out (neighbours' circles cover them).
+  Location type not checked (the new audience screen hid "People living in this location"; Meta's default is usually
+  "living in or recently in"). Owner, 23 Dec: leave it, villa areas get few visitors.
 - Age **30-65+ as a hard limit** ("Use as a suggestion" unticked), unknown-age WhatsApp people excluded, all genders,
   no detailed interests. Advantage+ placements.
 - Ad `Wills - Villas - static`: the picture above, primary text WITHOUT the lawyer line, headline and description as below.
