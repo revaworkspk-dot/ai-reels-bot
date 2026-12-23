@@ -56,8 +56,13 @@ const Card: React.FC<{p: Speaker; left: number; k: number; theme: Theme; levels:
 };
 
 /** Top strip: the host's question (red Q) or a guest fact card; fades in at the start of its turn. */
-const TopStrip: React.FC<{shot: Shot; t: number; theme: Theme}> = ({shot, t, theme}) => {
-  if (shot.turn === 'guest') return <FactPanel shot={shot} t={t} theme={theme} />;
+const TopStrip: React.FC<{shot: Shot; t: number; theme: Theme; middle: Middle; words: Word[]}> = ({shot, t, theme, middle, words}) => {
+  if (shot.turn === 'guest') {
+    if (middle === 'picture' && shot.src) return <PicturePanel shot={shot} t={t} theme={theme} />;
+    if (middle === 'words') return <WordsPanel shot={shot} t={t} theme={theme} words={words} />;
+    if (middle === 'open') return <FactChip shot={shot} t={t} theme={theme} />;
+    return <FactPanel shot={shot} t={t} theme={theme} />;
+  }
   const text = shot.question;
   if (!text) return null;
   const a = interpolate(t, [shot.start, shot.start + 0.25, shot.end - 0.15, shot.end], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
@@ -90,6 +95,53 @@ const FactPanel: React.FC<{shot: Shot; t: number; theme: Theme}> = ({shot, t, th
   );
 };
 
+type Middle = 'fact' | 'picture' | 'words' | 'open';
+const fadeOf = (shot: Shot, t: number) =>
+  interpolate(t, [shot.start, shot.start + 0.3, shot.end - 0.15, shot.end], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+
+/** Guest turn, picture mode: what the line is about (page, document, law article, logo) with a short headline. */
+const PicturePanel: React.FC<{shot: Shot; t: number; theme: Theme}> = ({shot, t, theme}) => {
+  const a = fadeOf(shot, t);
+  const zoom = interpolate(t, [shot.start, shot.end], [1, 1.06]);
+  return (
+    <div style={{position: 'absolute', left: 60, right: 60, top: 230, opacity: a, transform: `translateY(${interpolate(a, [0, 1], [24, 0])}px)`}}>
+      {shot.fact ? <div style={{display: 'inline-block', background: theme.accent, color: '#FFFFFF', fontFamily: DISPLAY_FONT, fontWeight: 600,
+        fontSize: 46, lineHeight: 1.15, padding: '14px 24px', marginBottom: 18, boxShadow: '0 14px 34px rgba(0,0,0,0.3)'}}>{shot.fact}</div> : null}
+      <div style={{background: '#FFFFFF', padding: 14, boxShadow: '0 24px 60px rgba(0,0,0,0.4)', overflow: 'hidden'}}>
+        <div style={{overflow: 'hidden', maxHeight: 560}}><Img src={asset(shot.src!)} style={{width: '100%', display: 'block', transform: `scale(${zoom})`, transformOrigin: '50% 60%'}} /></div>
+      </div>
+    </div>
+  );
+};
+
+/** Guest turn, words mode: the answer builds up large, the spoken word in red (last ~9 words). */
+const WordsPanel: React.FC<{shot: Shot; t: number; theme: Theme; words: Word[]}> = ({shot, t, theme, words}) => {
+  const said = words.filter((w) => w.start >= shot.start - 0.05 && w.start < shot.end && w.start <= t);
+  const show = said.slice(-9);
+  return (
+    <div style={{position: 'absolute', left: 70, right: 70, top: 330, fontFamily: DISPLAY_FONT, fontWeight: 600, fontSize: 92, lineHeight: 1.08,
+      color: '#FFFFFF', textShadow: '0 4px 24px rgba(0,0,0,0.55)'}}>
+      {show.map((w, i) => (
+        <span key={i} style={{color: i === show.length - 1 ? '#FFFFFF' : 'rgba(255,255,255,0.88)', background: i === show.length - 1 ? theme.accent : 'none',
+          padding: i === show.length - 1 ? '0 10px' : 0, marginRight: 18, display: 'inline-block'}}>{w.text}</span>
+      ))}
+    </div>
+  );
+};
+
+/** Guest turn, open mode: a small label chip at the top; the city carries the middle. */
+const FactChip: React.FC<{shot: Shot; t: number; theme: Theme}> = ({shot, t, theme}) => {
+  if (!shot.fact) return null;
+  const a = fadeOf(shot, t);
+  return (
+    <div style={{position: 'absolute', left: 60, top: 236, maxWidth: 820, opacity: a, display: 'flex', boxShadow: '0 12px 30px rgba(0,0,0,0.3)'}}>
+      <div style={{background: theme.accent, color: '#FFFFFF', fontFamily: BODY_FONT, fontWeight: 600, fontSize: 22, letterSpacing: 3,
+        textTransform: 'uppercase', padding: '14px 18px', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap'}}>{shot.factLabel ?? 'The rule'}</div>
+      <div style={{background: '#FFFFFF', fontFamily: BODY_FONT, fontWeight: 600, fontSize: 30, padding: '12px 20px', color: ink(theme)}}>{shot.fact}</div>
+    </div>
+  );
+};
+
 type Props = {edl: EDL; cfg: InterviewCfg; theme: Theme; words: Word[]};
 
 const Layer: React.FC<Props & {data: AudioData | null}> = ({edl, cfg, theme, words, data}) => {
@@ -108,7 +160,7 @@ const Layer: React.FC<Props & {data: AudioData | null}> = ({edl, cfg, theme, wor
   const fadeIn = interpolate(t, [first, first + 0.3], [0, 1], {extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{opacity: fadeIn}}>
-      {cur ? <TopStrip shot={cur} t={t} theme={theme} /> : null}
+      {cur ? <TopStrip shot={cur} t={t} theme={theme} middle={cfg.middle ?? 'fact'} words={words} /> : null}
       <Card p={cfg.host} left={x0} k={kHost} theme={theme} levels={levels} />
       <Card p={cfg.guest} left={x0 + CARD_W + GAP} k={kGuest} theme={theme} levels={levels} />
     </AbsoluteFill>

@@ -99,7 +99,9 @@ export type Sticker = {at: number; dur: number; src: string; cut?: boolean; slot
 export type Speaker = {photo: string; name?: string; title?: string; company?: string; label?: string; focus?: string};
 
 /** Interview reels: host (left) asks, guest (right) answers, over one background clip or still (bg). */
-export type Interview = {host: Speaker; guest: Speaker; bg?: string; bgFocus?: string};
+export type Interview = {host: Speaker; guest: Speaker; bg?: string; bgFocus?: string;
+  /** What fills the middle on guest turns: fact card (default), the beat's picture (shot.src), building words, or open city. */
+  middle?: 'fact' | 'picture' | 'words' | 'open'};
 
 export type SfxType = 'whoosh' | 'hit' | 'riser' | 'bass' | 'glitch' | 'stinger';
 
