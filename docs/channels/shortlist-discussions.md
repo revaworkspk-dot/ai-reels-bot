@@ -25,3 +25,8 @@ Its own engine, separate from reels. None of the reel rules apply (no 6-word ope
 3. Step `tone`: only the first `tone_turns` turns voiced (intro + one follow-up) in Fahad's and Sara's voices, posted
    to Discord - the owner sets the tone by ear before the full voice.
 4. Full voice and the vertical video (next to build, after the tone is approved).
+
+## How it must sound (owner, 23 Dec: "human beings don't speak like this")
+- Spoken English, the way two colleagues actually talk: contractions, "honestly", "yeah", "okay but here's the thing",
+  "so basically". Never written phrasing such as "three routes come up", "her contract matters too", "good place to start".
+- Pace: the script's `speed` (1.12 for the first one; reels stay at the channel's own speed).
