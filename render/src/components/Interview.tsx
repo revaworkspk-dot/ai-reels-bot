@@ -14,8 +14,8 @@ import {ink, isLight, line, muted} from '../light';
  *  card steps back. Host turns show the question as a red Q strip at the top; guest turns can show one fact card there.
  *  The beats are shots of type 'interview' with `turn` = host | guest (ShotView draws nothing for them). */
 
-const CARD_W = 420, CARD_H = 540, GAP = 64;
-const CARD_TOP = 560;
+const CARD_W = 250, CARD_H = 300, GAP = 150;
+const CARD_TOP = 1000; // the two people sit low, above the captions; the middle of the frame shows what is said
 const Q_TOP = 236;
 const EASE = 0.28; // seconds for the speaker change
 
@@ -39,16 +39,16 @@ const Card: React.FC<{p: Speaker; left: number; k: number; theme: Theme; levels:
   return (
     <div style={{position: 'absolute', left, top: CARD_TOP, width: CARD_W, transform: `scale(${scale})`, transformOrigin: '50% 40%'}}>
       <div style={{position: 'relative', width: CARD_W, height: CARD_H, background: '#0E1114', overflow: 'hidden',
-        boxShadow: `0 0 0 8px #FFFFFF, 0 0 0 ${8 + 6 * k}px ${k > 0.02 ? red : (L ? line(theme) : '#FFFFFF')}, 0 26px 60px rgba(0,0,0,0.38)`}}>
+        boxShadow: `0 0 0 6px #FFFFFF, 0 0 0 ${6 + 5 * k}px ${k > 0.02 ? red : (L ? line(theme) : '#FFFFFF')}, 0 26px 60px rgba(0,0,0,0.38)`}}>
         <Img src={asset(p.photo)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.focus ?? '50% 22%', display: 'block',
           filter: `grayscale(${interpolate(k, [0, 1], [0.6, 0])}) brightness(${interpolate(k, [0, 1], [0.62, 1])})`}} />
       </div>
-      <div style={{marginTop: 22, background: k > 0.5 ? '#FFFFFF' : '#E9EAEC', padding: '16px 20px 14px', boxShadow: '0 12px 30px rgba(0,0,0,0.25)'}}>
-        <div style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 34, color: L ? ink(theme) : '#111418', lineHeight: 1.1}}>{p.name}</div>
-        <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, height: 40}}>
-          <span style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 21, letterSpacing: 2.4, textTransform: 'uppercase',
+      <div style={{marginTop: 16, background: k > 0.5 ? '#FFFFFF' : '#E9EAEC', padding: '10px 14px 8px', boxShadow: '0 12px 30px rgba(0,0,0,0.25)'}}>
+        <div style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 26, color: L ? ink(theme) : '#111418', lineHeight: 1.1, whiteSpace: 'nowrap'}}>{p.name}</div>
+        <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, height: 30}}>
+          <span style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 16, letterSpacing: 2, textTransform: 'uppercase',
             color: k > 0.5 ? red : muted(theme)}}>{p.label ?? p.title ?? ''}</span>
-          <div style={{opacity: k}}><Bars levels={levels} color={red} height={40} bar={5} gap={4} /></div>
+          <div style={{opacity: k}}><Bars levels={levels} color={red} height={28} bar={4} gap={3} /></div>
         </div>
       </div>
     </div>
@@ -57,7 +57,8 @@ const Card: React.FC<{p: Speaker; left: number; k: number; theme: Theme; levels:
 
 /** Top strip: the host's question (red Q) or a guest fact card; fades in at the start of its turn. */
 const TopStrip: React.FC<{shot: Shot; t: number; theme: Theme}> = ({shot, t, theme}) => {
-  const text = shot.turn === 'host' ? shot.question : shot.fact;
+  if (shot.turn === 'guest') return <FactPanel shot={shot} t={t} theme={theme} />;
+  const text = shot.question;
   if (!text) return null;
   const a = interpolate(t, [shot.start, shot.start + 0.25, shot.end - 0.15, shot.end], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const red = theme.accent;
@@ -72,6 +73,19 @@ const TopStrip: React.FC<{shot: Shot; t: number; theme: Theme}> = ({shot, t, the
       </div>
       <div style={{flex: 1, background: '#FFFFFF', padding: '24px 30px', fontFamily: DISPLAY_FONT, fontWeight: 600,
         fontSize: text.length > 44 ? 46 : 54, lineHeight: 1.14, color: ink(theme)}}>{text}</div>
+    </div>
+  );
+};
+
+/** Guest turns: the point being made, large in the middle of the frame (the space the smaller portraits free up). */
+const FactPanel: React.FC<{shot: Shot; t: number; theme: Theme}> = ({shot, t, theme}) => {
+  if (!shot.fact) return null;
+  const a = interpolate(t, [shot.start, shot.start + 0.3, shot.end - 0.15, shot.end], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return (
+    <div style={{position: 'absolute', left: 80, right: 80, top: 300, opacity: a, transform: `translateY(${interpolate(a, [0, 1], [24, 0])}px)`,
+      background: '#FFFFFF', boxShadow: '0 24px 60px rgba(0,0,0,0.35)', padding: '40px 46px 46px', borderTop: `10px solid ${theme.accent}`}}>
+      <div style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 26, letterSpacing: 3, textTransform: 'uppercase', color: theme.accent}}>{shot.factLabel ?? 'The rule'}</div>
+      <div style={{fontFamily: DISPLAY_FONT, fontWeight: 600, fontSize: shot.fact.length > 60 ? 62 : 74, lineHeight: 1.12, color: ink(theme), marginTop: 18}}>{shot.fact}</div>
     </div>
   );
 };
