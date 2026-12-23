@@ -130,13 +130,13 @@ BG_QUERIES = ["Dubai skyline", "Dubai Marina", "Sheikh Zayed Road", "Downtown Du
               "online shopping laptop", "parcel delivery", "Dubai Creek", "Burj Khalifa", "Dubai business district"]
 
 
-def backdrops(total: float, every: float = 20.0) -> list[dict]:
+def backdrops(total: float, every: float = 20.0, t0: float = 0.0) -> list[dict]:
     """A different Pixabay clip about every 20 s (owner, 23 Dec 2026: "multiple videos in back ground, one video per
     20 seconds"); stock is allowed for this format only (decision 296). Same clip never twice."""
     import hashlib
     from pipeline import stock_place
     queries = (PROFILE["cast"].get("bg_queries") or BG_QUERIES)
-    n = max(1, round(total / every))
+    n = max(1, round((total - t0) / every))
     clips, seen = [], set()
     for q in queries:
         if len(clips) >= n:
@@ -153,8 +153,8 @@ def backdrops(total: float, every: float = 20.0) -> list[dict]:
         print(f"background {len(clips)}: {q}")
     if not clips:
         return []
-    step = total / len(clips)
-    return [{"src": c, "start": round(k * step, 3), "end": round((k + 1) * step, 3)} for k, c in enumerate(clips)]
+    step = (total - t0) / len(clips)
+    return [{"src": c, "start": round(t0 + k * step, 3), "end": round(t0 + (k + 1) * step, 3)} for k, c in enumerate(clips)]
 
 
 def video(spec: str) -> None:
@@ -194,7 +194,9 @@ def video(spec: str) -> None:
            "interview": {"host": {k: cast["host"][k] for k in keys if cast["host"].get(k)},
                          "guest": {k: cast["guest"][k] for k in keys if cast["guest"].get(k)},
                          "middle": "picture"}}
-    bgs = backdrops(edl["durationSec"])
+    # Fahad's first question sits on the white paper with the watermark; the clips start when Sara starts to answer
+    # (owner, 23 Dec 2026)
+    bgs = backdrops(edl["durationSec"], t0=starts[1] if len(starts) > 1 else 0.0)
     if bgs:
         edl["interview"]["bgs"] = bgs
     el = ElevenLabs()

@@ -33,6 +33,7 @@ Its own engine, separate from reels. None of the reel rules apply (no 6-word ope
   between speakers: a random pause in the range given (0.45-0.9 s), different at every change of speaker; reels keep the channel's own pace.
 
 ## Look (owner, 23 Dec, after the first video)
-- A different Pixabay clip about every 20 s behind the cards (Dubai and topic scenes, crossfaded; `cast.bg_queries`).
+- Fahad's first question on the white paper with the watermark; from Sara's first answer a different Pixabay clip about
+  every 20 s behind the cards (Dubai and topic scenes, crossfaded; `cast.bg_queries`).
 - The red Shortlist. tab top-left, as on the reels.
 - No web page shots: unreadable at this size. Sara's turns show their fact card.

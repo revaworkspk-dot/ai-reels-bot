@@ -186,13 +186,15 @@ export const InterviewBackdrop: React.FC<{edl: EDL; cfg: InterviewCfg}> = ({edl,
           const len = Math.max(1, Math.round((b.end + (i < cfg.bgs!.length - 1 ? 0.6 : 0)) * fps) - s0);
           return (
             <Sequence key={i} from={s0} durationInFrames={len} layout="absolute-fill">
-              <Fade first={i === 0} fps={fps}>
+              <Fade first={i === 0 && b.start < 0.05} fps={fps}>
                 {/\.(mp4|webm|mov)(\?|$)/i.test(b.src) ? <OffthreadVideo src={asset(b.src)} muted style={style} /> : <SlowStill src={b.src} style={style} dur={len} />}
               </Fade>
             </Sequence>
           );
         })}
-        {dim}
+        <Sequence from={Math.round(cfg.bgs[0].start * fps)} layout="absolute-fill">
+          <Fade first={false} fps={fps}>{dim}</Fade>
+        </Sequence>
       </AbsoluteFill>
     );
   }
