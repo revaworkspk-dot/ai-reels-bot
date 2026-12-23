@@ -22,28 +22,26 @@ interests (the pins do the work). Advantage+ placements. Exclude existing client
 Week 2, only if one set brings serious chats: add a *Towers* set (Downtown, Dubai Marina, JBR, Business Bay; many
 tenants and visitors there, so it is tested last).
 
-## Creative: two ads in each ad set
+## Creative (chosen 23 Dec 2026)
 
-1. **Static** 4:5: Dubai Marina picture number 3 (run 50615065905, chosen 20 Dec) - live from day 1.
-2. **Reel** 15 s 9:16, English, the owner's English cloned voice with big captions (most people watch muted), Dubai property
-   shots, WhatsApp end card - added when built and approved (does not hold up the static).
-   Lines: "Own property in Dubai?" / "No registered will? It may not go to the people you choose." / "A DIFC will: for
-   non-Muslims, 18 and over." / "AED 10,000, registered by video call." / "We prepare everything. Message us on WhatsApp."
+**Static 4:5, the owner's pick:** `files/ads/dubai-wills-el-text.jpg` (Seedream 5 Pro scene of a father writing his will,
+son and family behind him; text drawn by GPT Image 2 through ElevenLabs; real Shortlist. tab on top). Download:
+https://raw.githubusercontent.com/revaworkspk-dot/ai-reels-bot/main/files/ads/dubai-wills-el-text.jpg
+Alternative with our engine's text: `files/ads/dubai-wills-sharp.jpg`. Reel: parked (static first, decision in chat 23 Dec).
 
-## Copy (all three, Meta's multiple text options)
+## Copy (exact all-in prices, never "from"; no couples' prices in the ad)
 
-1. New year: "Start 2027 with your will in place. Own property in Dubai? Without a registered will, it may not pass to the
-   people you choose. The DIFC Wills Service is for non-Muslims aged 18 and over: AED 10,000 for one will, AED 15,000 for a
-   couple's mirror wills, registered by video call. We prepare everything. Message us on WhatsApp."
-2. Children: "Who would look after your children if something happened to you in the UAE? A DIFC will lets non-Muslim
-   residents name a guardian and choose who inherits. Registered by video call, with two witnesses. Message an adviser on
-   WhatsApp today."
-3. Plain: "DIFC will, done properly: registered by video call, AED 10,000 (AED 15,000 for mirror wills). For non-Muslims
-   aged 18+. Ask us anything on WhatsApp."
+Primary text:
+> DIFC wills for Dubai property owners. One price, all in.
+> 🏠 Property Will: AED 12,500 (DIFC fee AED 7,500 + our fee AED 5,000). Covers up to 5 UAE properties.
+> 📄 Full Will: AED 15,000 (DIFC fee AED 10,000 + our fee AED 5,000). Covers everything you own in the UAE, plus guardians for your children.
+> Included: a call about your family and property, choosing the right will, drafting, and preparing your video-call registration with the DIFC.
+> Free changes for 3 years. You only pay the DIFC's own AED 550 fee for each change.
+> For non-Muslims aged 18+. Message us on WhatsApp.
 
-Headline *Start 2027 with your DIFC will* · Description *We reply the same working day* · Button *Send WhatsApp message* ·
-Pre-filled message `Hi Shortlist, I saw your ad about DIFC wills and would like to ask about…` · Quick replies and rules:
-`shortlist-ads-jan-2027.md`. Re-check the DIFC fees on the DIFC Courts Wills Service page before publishing.
+Headline *DIFC Property Will: AED 12,500, all in* · Description *We reply the same working day* · Button *Send WhatsApp
+message* · Pre-filled message `Hi Shortlist, I saw your ad about DIFC wills and would like to ask about…`.
+Couples (mirror wills: DIFC AED 10,000 Property / AED 15,000 Full) are quoted in the chat.
 
 ## Reading the results
 
