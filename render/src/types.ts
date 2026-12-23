@@ -14,7 +14,9 @@ export type Word = {
 
 export type Shot = {
   type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage' | 'cover' | 'takeaway' | 'outro'
-    | 'checklist' | 'steps' | 'compare' | 'document';
+    | 'checklist' | 'steps' | 'compare' | 'document' | 'interview';
+  // interview beat (components/Interview.tsx): who speaks, the host's question strip, or a guest fact card
+  turn?: 'host' | 'guest'; question?: string; fact?: string; factLabel?: string;
   // designed graphics (components/Graphics.tsx): heading, items/steps/columns/document, reveal = seconds from shot start
   kicker?: string; title?: string; items?: string[]; steps?: {title: string; sub?: string}[];
   left?: {title: string; rows: string[]}; right?: {title: string; rows: string[]}; pick?: 'left' | 'right' | 'none';
@@ -96,6 +98,9 @@ export type Sticker = {at: number; dur: number; src: string; cut?: boolean; slot
 /** The channel's own person in a corner for the whole reel (look.json -> speaker, owner 22 Dec): still photo + live voice bars. */
 export type Speaker = {photo: string; name?: string; title?: string; company?: string; label?: string; focus?: string};
 
+/** Interview reels: host (left) asks, guest (right) answers, over one background clip or still (bg). */
+export type Interview = {host: Speaker; guest: Speaker; bg?: string; bgFocus?: string};
+
 export type SfxType = 'whoosh' | 'hit' | 'riser' | 'bass' | 'glitch' | 'stinger';
 
 export type SfxCue = {at: number; type: SfxType; volume?: number; src?: string};
@@ -150,6 +155,8 @@ export type EDL = {
   series?: string;
   /** Speaker badge, top-left for the whole reel except the cover and the end slate. */
   speaker?: Speaker;
+  /** Interview reel: two portrait cards over a skyline on the 'interview' beats (the speaker badge is off there). */
+  interview?: Interview;
 };
 
 // Fallback look (the AI channel: toxic green on black, lifted for phone screens). Each channel's real theme lives in

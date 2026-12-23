@@ -275,6 +275,7 @@ export const ShotView: React.FC<P> = (p) => {
     case 'steps': return <StepsShot shot={p.shot} theme={p.theme} dur={p.dur} />;
     case 'compare': return <CompareShot shot={p.shot} theme={p.theme} dur={p.dur} />;
     case 'document': return <DocumentShot shot={p.shot} theme={p.theme} dur={p.dur} />;
+    case 'interview': return null; // drawn as one continuous layer by Reel (components/Interview.tsx)
     case 'cover': return <CoverArt {...(p.shot.cover ?? {text: p.shot.text ?? ''})} theme={p.theme} animated />;
     default: return <ImageShot {...p} />;
   }

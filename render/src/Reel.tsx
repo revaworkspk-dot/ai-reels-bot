@@ -15,6 +15,7 @@ import {Stickers} from './components/Stickers';
 import {FlagPair} from './components/Flags';
 import {LogoBadge} from './components/LogoBadge';
 import {SpeakerBadge, SpeakerSafe, SPEAKER_SAFE_TOP} from './components/SpeakerBadge';
+import {InterviewBackdrop, InterviewLayer} from './components/Interview';
 
 const SFX_FILE: Record<SfxCue['type'], string> = {
   whoosh: 'sample/sfx/whoosh.wav', hit: 'sample/sfx/hit.wav', riser: 'sample/sfx/riser.wav',
@@ -28,7 +29,7 @@ const SFX_LEN: Record<SfxCue['type'], number> = {whoosh: 0.9, hit: 1.6, riser: 2
 const PAPER_SHOTS: string[] = ['document', 'screenshot', 'website'];
 
 // The speaker badge (decision 282): off on the cover (it has its own design) and the brand end slate; fades in and out.
-const SPEAKER_OFF: string[] = ['cover', 'outro', 'takeaway'];
+const SPEAKER_OFF: string[] = ['cover', 'outro', 'takeaway', 'interview'];
 
 const speakerVisible = (edl: EDL, f: number) => {
   const t = f / FPS;
@@ -105,6 +106,8 @@ export const Reel: React.FC<EDL> = (edl) => {
             </Sequence>
           );
         })}
+        {edl.interview ? <InterviewBackdrop edl={edl} cfg={edl.interview} /> : null}
+        {edl.interview ? <InterviewLayer edl={edl} cfg={edl.interview} theme={theme} words={edl.words} voice={edl.voiceover?.src} /> : null}
         {edl.stickers ? <Stickers stickers={edl.stickers} theme={theme} /> : null}
         <Captions words={edl.words} theme={theme} hidden={hiddenCaptions} variant={edl.captionStyle ?? 'block'} cuts={cuts}
           shift={(tt) => (edl.shots.some((s) => PAPER_SHOTS.includes(s.type) && tt >= s.start && tt < s.end)

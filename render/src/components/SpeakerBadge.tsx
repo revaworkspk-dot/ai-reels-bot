@@ -33,7 +33,7 @@ const rmsAt = (d: AudioData, t: number, win = WAVE_STEP) => {
   return Math.sqrt(s / Math.max(1, n));
 };
 
-const useVoice = (data: AudioData | null, words: Word[]) => {
+export const useVoice = (data: AudioData | null, words: Word[]) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = f / fps;
@@ -57,7 +57,7 @@ const useVoice = (data: AudioData | null, words: Word[]) => {
   return {wave, mini};
 };
 
-const Bars: React.FC<{levels: number[]; color: string; height: number; bar: number; gap: number}> = ({levels, color, height, bar, gap}) => (
+export const Bars: React.FC<{levels: number[]; color: string; height: number; bar: number; gap: number}> = ({levels, color, height, bar, gap}) => (
   <div style={{display: 'flex', alignItems: 'center', gap, height}}>
     {levels.map((v, i) => (
       <div key={i} style={{width: bar, height: Math.max(bar, v * height), background: color, borderRadius: bar / 2}} />
