@@ -122,7 +122,7 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
   named places (276), Pakistan lines show Pakistan (277).
   **The edit follows the voice** (decision 285): script shots carry `at` words, cards build on the spoken line (`on`, `side` pictures),
   `words` / `split` / `image` (AI illustration) shots; every build posts review sheets (`pipeline/longform_review.py`, R2 `<run>/review/`);
-  re-run with `reuse_voice` to keep voice, music and pictures. Shots may carry `logo` (real logo card, used freely - decision 286); illustrations show invented people as the shot needs. `stock` = Pixabay subject footage beside place `video` (decision 288: show what the line says, not skylines). Audit: `docs/channels/shortlist-longform-audit.md`.
+  re-run with `reuse_voice` to keep voice, music and pictures. Shots may carry `logo` (real logo card, used freely - decision 286); illustrations show invented people as the shot needs. `stock` = Pixabay subject footage beside place `video` (decision 288: show what the line says, not skylines). Words screens lie over a dimmed picture, never bare dark; logos the finder cannot get live in `brand/<channel>/logos/`, `plate` = name card where the logo is an emblem (decision 291). Audit: `docs/channels/shortlist-longform-audit.md`.
   `media.reva-works.com` IS reachable from Claude's sandbox for downloads (checked 22 Dec).
 - **Speaker badge** (decision 282, 22 Dec): **ON for Shortlist** - the founder's still photo (name on it, no title) at one fixed size
   top-left (206x267 at 40,150, 20% under the reference, owner 22 Dec) with a waveform of the voice's real loudness, all reel except cover, SAVE THIS and end slate; layouts start

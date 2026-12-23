@@ -831,7 +831,13 @@ class Finder:
             name = names[0]
             if name not in self.logos:
                 self.logos[name] = None
-                for n in names:
+                from pipeline import logo_overlay
+                kept = [f for n in names for f in sorted((ROOT / "brand" / profile.load()["id"] / "logos").glob(logo_overlay.slug(n) + ".*"))
+                        if f.suffix.lower() in (".svg", ".png")]
+                if kept:  # a mark kept in the repo (the finder cannot get it, or its full logo carries a state emblem)
+                    shutil.copyfile(kept[0], GEN / f"logo_{kept[0].name}")
+                    self.logos[name] = {"src": f"gen/long/logo_{kept[0].name}", "name": name}
+                for n in ([] if kept else names):
                     try:
                         from pipeline import logo_overlay
                         b = logo_overlay.badge_for(n, GEN, s.get("domain", ""))
@@ -842,6 +848,8 @@ class Finder:
                         self.logos[name] = {"src": f"gen/long/{Path(b['src']).name}", "name": name}  # GEN is public/gen/long
                         break
                 print(f"  {'✓' if self.logos[name] else '✗'} logo: {name}")
+                if not self.logos[name] and s.get("plate"):  # no usable logo (an emblem, a walled site): its name as a plate
+                    self.logos[name] = {"name": name, "plate": str(s["plate"])[:48]}
             if self.logos[name]:
                 got["logo"] = dict(self.logos[name])
         return got
@@ -991,6 +999,12 @@ def build(spec_path: str, reuse: str = "") -> dict:
         if s["type"] == "chapter":
             pic = next((x["src"] for x in shots if x["type"] == "photo" and x["start"] >= s["end"] - 0.01 and x.get("src")), None)
             s["chapter"].update({"total": len(titles), "all": titles, **({"photo": pic} if pic else {})})
+    for i, s in enumerate(shots):  # big words never sit on a bare dark screen: the nearest picture lies dimmed under them
+        if s["type"] == "words" and s.get("bg", "ink") != "paper":
+            near = sorted((x for x in shots if x["type"] == "photo" and x.get("src")),
+                          key=lambda x: min(abs(x["end"] - s["start"]), abs(x["start"] - s["end"])))
+            if near:
+                s["under"] = near[0]["src"]
     props = {"durationSec": total, "audio": "gen/long/mix.mp3", "words": words_all, "shots": shots, "end": end, "pops": pops,
              "chapters": [{"start": round(a0, 2), "title": c["title"]} for (a0, _), c in zip(ch_spans, spec["chapters"])]}
     (GEN / "long.json").write_text(json.dumps(props, ensure_ascii=False))

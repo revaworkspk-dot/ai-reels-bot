@@ -1961,3 +1961,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     voice-note reading. Files are still kept on the record. Settings: `whatsapp.lead_ai` (default off; "on" brings the lead AI
     back), `whatsapp.ack_text` (the wording), `whatsapp.ack_text_atc` (ATC leads get their own words: "Thank you for contacting Africa Trade Connect ... a member of our trade team will reply ...", never Shortlist's). Clients keep their Desk assistant. Code: `erp/src/leads.js` (`ACK`), test in
     `erp/test/whatsapp.test.mjs`. Live after an `erp-deploy.yml` run (mode secure).
+291. **Long videos: no bare dark words screens; logos the finder cannot get** (owner, 2026-12-23: "fix the dark words screens and
+     the missing logos"). Words screens on ink or red lie over the nearest picture (grey, dimmed under the colour) and show all
+     their words from the first frame, faint, each lighting up when spoken. A logo file kept in `brand/<channel>/logos/` is used
+     before any search. The Central Bank of the UAE's and Dubai Economy and Tourism's full logos carry the federal / Dubai
+     government emblem, which stays banned (decision 236): the Central Bank shows its own wordmark without the emblem, the
+     Department a plain name plate (`plate` on the shot). The logo card is larger and the mark fills it.

@@ -26,8 +26,8 @@ export type LongShot = {
   // decision 285 (the edit follows the voice): `reveal` = the seconds (video clock) at which a new thing lands inside the
   // shot - a card's next line, a page's zoom, a split's second half
   reveal?: number[];
-  side?: {src: string; at: number; ai?: boolean}[]; logo?: {src: string; name?: string};                 // card: real pictures beside it, changing with its lines
-  lines?: string[]; bg?: 'ink' | 'red' | 'paper'; kicker?: string; wordAt?: number[];   // words: big kinetic words, *red*
+  side?: {src: string; at: number; ai?: boolean}[]; logo?: {src?: string; name?: string; plate?: string};                 // card: real pictures beside it, changing with its lines
+  lines?: string[]; bg?: 'ink' | 'red' | 'paper'; kicker?: string; wordAt?: number[]; under?: string;   // words: big kinetic words, *red*
   halves?: {type: 'photo' | 'video'; src: string; label?: string; at: number; videoSeconds?: number; rate?: number}[];  // split
   punch?: number;           // video: a closer crop (a continued clip reads as a new shot)
   ai?: boolean;             // photo: an AI editorial picture (marked "Illustration")
@@ -306,6 +306,11 @@ const Words: React.FC<{s: LongShot}> = ({s}) => {
   return (
     <AbsoluteFill style={{background: bg === 'ink' ? C.ink : bg === 'red' ? C.red : C.paper, overflow: 'hidden'}}>
       {bg === 'paper' ? <MoneyPrint opacity={0.9} drift={f} /> : null}
+      {s.under && bg !== 'paper' ? <>
+        <Img src={asset(s.under)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover',
+          filter: 'grayscale(1) contrast(1.1) blur(3px)', transform: `scale(${1.08 + 0.08 * ease(Math.min(1, f / Math.max(1, durationInFrames)))})`}} />
+        <AbsoluteFill style={{background: bg === 'red' ? C.red : C.ink, opacity: bg === 'red' ? 0.86 : 0.8}} />
+      </> : null}
       <AbsoluteFill style={{padding: '0 140px 120px', justifyContent: 'center', transform: `scale(${1 + 0.05 * ease(Math.min(1, f / Math.max(1, durationInFrames)))})`}}>
         {s.kicker ? <div style={{fontFamily: SANS, fontWeight: 700, fontSize: 40, letterSpacing: 5, color: bg === 'red' ? C.paper : C.red,
           textTransform: 'uppercase', marginBottom: 26, opacity: show(f)}}>{s.kicker}</div> : null}
@@ -316,8 +321,10 @@ const Words: React.FC<{s: LongShot}> = ({s}) => {
               n += 1;
               const k = spring({frame: f - at, fps, config: {damping: 14, stiffness: 220, mass: 0.5}});
               const star = /^\*.*\*$/.test(w);
-              return <span key={wi} style={{display: 'inline-block', marginRight: '0.24em', opacity: f >= at ? Math.min(1, k * 1.6) : 0,
-                transform: `translateY(${(1 - k) * 40}px) scale(${0.86 + 0.14 * k})`, transformOrigin: '0% 100%', color: star ? hot : col}}>{w.replace(/\*/g, '')}</span>;
+              const lit = f >= at ? Math.min(1, k * 1.6) : 0;  // unspoken words wait faint, so the screen is never empty
+              return <span key={wi} style={{display: 'inline-block', marginRight: '0.24em', opacity: 0.32 * show(f) + 0.68 * lit,
+                transform: `translateY(${f >= at ? (1 - k) * 14 : 0}px) scale(${f >= at ? 0.94 + 0.06 * k : 1})`, transformOrigin: '0% 100%',
+                color: star && f >= at ? hot : col}}>{w.replace(/\*/g, '')}</span>;
             })}
           </div>
         ))}
@@ -556,14 +563,15 @@ const Pop: React.FC<{p: LongPop}> = ({p}) => {
 
 // The real logo of the body the line names (owner, 22 Dec): a white card that springs in top-right, under the chapter chip;
 // on a card with side pictures it sits at the top of the text column.
-const LogoCard: React.FC<{logo: {src: string; name?: string}; right: number}> = ({logo, right}) => {
+const LogoCard: React.FC<{logo: {src?: string; name?: string; plate?: string}; right: number}> = ({logo, right}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const k = spring({frame: f - 6, fps, config: {damping: 13, stiffness: 150}});
-  return <div style={{position: 'absolute', right, top: 96, width: 250, height: 150, background: '#fff', borderTop: `8px solid ${C.red}`,
-    boxShadow: '0 10px 34px rgba(0,0,0,0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, boxSizing: 'border-box',
+  return <div style={{position: 'absolute', right, top: 96, width: 310, height: 170, background: '#fff', borderTop: `8px solid ${C.red}`,
+    boxShadow: '0 10px 34px rgba(0,0,0,0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 22, boxSizing: 'border-box',
     opacity: Math.min(1, k * 1.4), transform: `scale(${0.7 + 0.3 * k}) rotate(${(1 - k) * -4}deg)`, transformOrigin: 'top right'}}>
-    <Img src={asset(logo.src)} style={{maxWidth: '100%', maxHeight: '100%', objectFit: 'contain'}} />
+    {logo.src ? <Img src={asset(logo.src)} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+      : <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 34, lineHeight: 1.12, color: C.ink, textAlign: 'center'}}>{logo.plate}</div>}
   </div>;
 };
 

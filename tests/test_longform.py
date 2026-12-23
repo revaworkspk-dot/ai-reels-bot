@@ -316,3 +316,13 @@ def test_long_form_real_logos_and_no_empty_words_screen():
 def test_long_form_waits_out_a_busy_image_service():
     src = (ROOT / "pipeline" / "longform.py").read_text() if "ROOT" in globals() else open("pipeline/longform.py").read()
     assert "def _make" in src and "image service busy" in src and '"timed out" in str(e)' in src
+
+
+def test_long_form_words_never_on_a_bare_dark_screen_and_repo_logos():
+    src = open("pipeline/longform.py").read()
+    tsx = open("render/src/Long.tsx").read()
+    assert 's["under"] = near[0]["src"]' in src and "s.under" in tsx and "0.32 * show(f)" in tsx
+    assert '"logos").glob(' in src and '"plate"' in src and "logo.plate" in tsx
+    import os
+    assert os.path.exists("brand/shortlist/logos/central-bank-of-the-uae.svg")
+    assert "United Arab Emirates" not in open("brand/shortlist/logos/central-bank-of-the-uae.svg").read()
