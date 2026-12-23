@@ -38,6 +38,8 @@ def place_video(query: str, out: Path, line: str = "", long_form: bool = False, 
             r = requests.get("https://pixabay.com/api/videos/", timeout=30, params={
                 "key": key, "q": q[:100], "per_page": 20, "safesearch": "true", "order": "popular"})
             hits = r.json().get("hits", []) if r.ok else []
+            if not r.ok:
+                print(f"  pixabay '{q}': search answered {r.status_code}")
         except Exception as e:  # noqa: BLE001
             print(f"  pixabay '{q}': failed ({type(e).__name__})")
             return None
@@ -61,6 +63,7 @@ def place_video(query: str, out: Path, line: str = "", long_form: bool = False, 
                 continue
             raw = R._get(v["url"], headers=R.UA, timeout=120)
             if not raw or len(raw.content) < 100_000:
+                print(f"  pixabay {h.get('id')}: download failed ({'no answer' if not raw else len(raw.content)})")
                 continue
             p = out.with_suffix(".mp4")
             p.write_bytes(raw.content)
@@ -68,5 +71,5 @@ def place_video(query: str, out: Path, line: str = "", long_form: bool = False, 
             print(f"  video '{query[:60]}': Pixabay {h.get('id')} ({tags[:60]})")
             return {"src": p.name, "landscape": int(v.get("width") or 16) > int(v.get("height") or 9),
                     "source": f"Pixabay · {h.get('user', '')} · {h.get('pageURL', '')}"}
-    print(f"  pixabay '{query}': no clip tagged '{place[0]}' passed the check")
+    print(f"  pixabay '{query}': no clip tagged '{place[0]}' passed the check ({len(hits)} found for the last search)")
     return None
