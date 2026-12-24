@@ -57,7 +57,7 @@ def reel_meta(run: str) -> dict:
             break
     caption = script.get("caption_full") or f"{script.get('caption', '')}\n\n{' '.join(script.get('hashtags', []))}"
     return {"video_url": f"{base}/reel.mp4", "cover_url": cover, "title": script["title"], "caption": caption,
-            "topic_id": script.get("topic_id"),
+            "topic_id": script.get("topic_id"), **({"duration": float(script["duration"])} if script.get("duration") else {}),
             "hashtags": script.get("hashtags", []), "pillar": script.get("pillar"),
             "location": LOC.fix(dict(script), PROFILE).get("location")}  # channel default tag also for older scripts (decision 293)
 
@@ -201,6 +201,12 @@ def facebook(meta: dict) -> dict | None:
     token, page = os.environ.get("META_PAGE_TOKEN"), os.environ.get("META_PAGE_ID")
     if not (token and page):
         return None
+    if meta.get("duration", 0) > 90:  # Facebook Reels take 3-90 s: a longer video (discussions) goes up as a page video
+        r = _graph("POST", f"{page}/videos", data={"file_url": meta["video_url"], "title": meta["title"][:250],
+                                                   "description": caption_for(meta, "facebook")[:5000], "access_token": token})
+        vid = r.get("id", "")
+        return {"platform": "Facebook (page video)", "id": vid, "url": f"https://www.facebook.com/{page}/videos/{vid}",
+                "location_tagged": False}
     start = _graph("POST", f"{page}/video_reels", data={"upload_phase": "start", "access_token": token})
     vid = start["video_id"]
     up = requests.post(start["upload_url"], timeout=300,

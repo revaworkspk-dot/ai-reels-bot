@@ -13,7 +13,7 @@ on:
         description: 'Script file'
         default: 'discussions/shortlist/employed-ecommerce.json'
       step:
-        description: 'card (no credits), tone (intro + first follow-up voiced), full (whole conversation voiced) or video'
+        description: 'card (no credits), tone (intro + first follow-up voiced), full (whole conversation voiced), video, or prep (hand a video run to publishing)'
         default: 'card'
       music_url:
         description: 'video: optional music.mp3 address of an earlier build to reuse (no new music credits)'
@@ -80,10 +80,22 @@ jobs:
           test -n "${{ inputs.voice_run }}" || { echo "::error::voice_run is needed for the video step"; exit 1; }
           gh run download "${{ inputs.voice_run }}" -n discussion -D work/discussion
           ls -la work/discussion
+      - name: Video to hand over (prep)
+        if: inputs.step == 'prep'
+        run: |
+          test -n "${{ inputs.voice_run }}" || { echo "::error::prep needs voice_run = the video build's run id"; exit 1; }
+          mkdir -p work/discussion/publish
+          B="https://media.reva-works.com/$R2_REELS/discussions/${{ inputs.voice_run }}"
+          curl -fsS -o work/discussion/publish/reel.mp4 "$B/discussion.mp4"
+          curl -fsS -o work/discussion/publish/cover.png "$B/still-150.png"
+          echo "VIDEO_SECONDS=$(ffprobe -v error -show_entries format=duration -of csv=p=0 work/discussion/publish/reel.mp4)" >> "$GITHUB_ENV"
       - name: Run
         env:
           MUSIC_URL: ${{ inputs.music_url }}
         run: python -m pipeline.discussion "${{ inputs.step }}" "${{ inputs.spec }}"
+      - name: Upload for publishing (prep)
+        if: inputs.step == 'prep'
+        run: R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/${{ inputs.voice_run }}" work/discussion/publish/reel.mp4 work/discussion/publish/cover.png work/discussion/publish/script.json
       - name: Render (9:16)
         if: inputs.step == 'video'
         working-directory: render

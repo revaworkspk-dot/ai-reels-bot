@@ -93,14 +93,33 @@ def tone(spec: str, whole: bool = False) -> None:
     print(f"spans: {spans}")
 
 
+def prep(spec: str) -> None:
+    """Hand a finished discussion video to the normal publishing step (pipeline/publish.py reads
+    <reels>/<run>/reel.mp4, script.json and cover.png): writes work/discussion/publish/script.json; the workflow copies
+    the video and a cover still next to it. Run id = the video build's run (env VIDEO_RUN)."""
+    from pipeline import location as LOC, make_reel as MR
+    d = load(spec)
+    secs = float(os.environ.get("VIDEO_SECONDS") or 0)
+    script = {"title": d["title"], "caption": d["caption"], "takeaways": d.get("takeaways") or [],
+              "share_line": d.get("share_line", ""), "comment_prompt": d.get("comment_prompt", ""),
+              "hashtags": d.get("hashtags") or [], "sources": d.get("sources") or [], "pillar": d.get("pillar", ""),
+              "format": "discussion", "duration": secs, "narration": " ".join(t["text"] for t in d["turns"])}
+    LOC.fix(script, PROFILE)
+    script["caption_full"] = MR.full_caption(script)
+    out = WORK / "publish"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "script.json").write_text(json.dumps(script, indent=1, ensure_ascii=False))
+    print(script["caption_full"])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["card", "tone", "full", "video"])
+    ap.add_argument("cmd", choices=["card", "tone", "full", "video", "prep"])
     ap.add_argument("spec")
     a = ap.parse_args()
     if not PROFILE.get("cast"):
         raise SystemExit(f"channel {os.environ.get('CHANNEL', 'ai')} has no cast")
-    {"card": card, "tone": tone, "full": full, "video": video}[a.cmd](a.spec)
+    {"card": card, "tone": tone, "full": full, "video": video, "prep": prep}[a.cmd](a.spec)
 
 
 
