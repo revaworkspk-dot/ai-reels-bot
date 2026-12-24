@@ -16,7 +16,9 @@ export type Shot = {
   type: 'hook' | 'image' | 'video' | 'screenshot' | 'cutout' | 'vs' | 'stat' | 'logo' | 'logovs' | 'website' | 'photo' | 'collage' | 'cover' | 'takeaway' | 'outro'
     | 'checklist' | 'steps' | 'compare' | 'document' | 'interview';
   // interview beat (components/Interview.tsx): who speaks, the host's question strip, or a guest fact card
-  turn?: 'host' | 'guest'; question?: string; fact?: string; factLabel?: string;
+  turn?: 'host' | 'guest';
+  /** interview guest turn: one big figure or name with a small label ("AED 2M" / "Company capital") */
+  big?: {value: string; label?: string}; question?: string; fact?: string; factLabel?: string;
   // designed graphics (components/Graphics.tsx): heading, items/steps/columns/document, reveal = seconds from shot start
   kicker?: string; title?: string; items?: string[]; steps?: {title: string; sub?: string}[];
   left?: {title: string; rows: string[]}; right?: {title: string; rows: string[]}; pick?: 'left' | 'right' | 'none';

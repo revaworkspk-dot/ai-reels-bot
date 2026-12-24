@@ -59,11 +59,14 @@ export const HookShot: React.FC<P> = ({shot, dur, theme}) => {
     // in the lower third over the picture (centred when there is none). The pipeline keeps the writer's capitals.
     const p = spring({frame: f, fps, config: {damping: 16}});
     const long = (shot.text ?? '').replace(/\*/g, '').length > 30;
+    // entry 'slam' (discussion opening card, owner 24 Dec 2026): lands with a punch-in on the boom
+    const slam = shot.entry === 'slam' ? interpolate(spring({frame: f, fps, config: {damping: 9, stiffness: 260}}), [0, 1], [1.18, 1]) : 1;
     return (
       <AbsoluteFill>
         {shot.src ? <ImageShot shot={{...shot, motion: shot.motion ?? 'punchIn'}} dur={dur} theme={theme} /> : null}
         <div style={{position: 'absolute', left: 60, right: 60, ...(shot.src ? {bottom: 430} : {top: 620}), background: paper(theme), borderTop: `10px solid ${theme.accent}`,
-          padding: '46px 54px 56px', boxShadow: shot.src ? softShadow : 'none', opacity: p, transform: `translateY(${(1 - p) * 40}px)`}}>
+          padding: '46px 54px 56px', boxShadow: shot.src || shot.entry === 'slam' ? softShadow : 'none', opacity: shot.entry === 'slam' ? 1 : p,
+          transform: shot.entry === 'slam' ? `scale(${slam})` : `translateY(${(1 - p) * 40}px)`}}>
           <div style={{font: `600 ${long ? 92 : 112}px ${DISPLAY_FONT}`, lineHeight: 1.08, color: ink(theme), textWrap: 'balance'} as React.CSSProperties}>
             {words.map((w, i) => <span key={i} style={{color: /\*/.test(w) ? theme.accent : undefined}}>{w.replace(/\*/g, '')}{' '}</span>)}
           </div>

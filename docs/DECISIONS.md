@@ -2035,3 +2035,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     script.json under `<reels>/<run>/`, then `publish.yml`. Facebook Reels take 3-90 s, so a longer video is posted as a
     Shortlist page video instead (`publish.facebook`, only when the script carries `duration` over 90). Instagram Reel and
     Facebook page video posted; no YouTube (no Shortlist YouTube key); location tag skipped (Meta refuses place search).
+299. **Second Shortlist Discussion: Golden Visa for the family, format tweaks** (owner, 24 Dec 2026, quiz). Question: a
+    company owner asks about Golden Visas for his wife, children and parents (facts from ICP's Golden Residency page and
+    u.ae, updated 28 Jul 2026). Tweaks: about 90 s; a 2.2 s opening card with the boom and punch-in shake from the reels
+    ("yes, on the hook card" only); the Q outside the box, larger and in red italic serif; big red figures (`big`) mixed
+    with fact cards. Script: `discussions/shortlist/golden-visa-family.json`.

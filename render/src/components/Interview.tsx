@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {useAudioData} from '@remotion/media-utils';
 import type {AudioData} from '@remotion/media-utils';
 import {EDL, Interview as InterviewCfg, Shot, Speaker, Theme, Word} from '../types';
@@ -58,6 +58,7 @@ const Card: React.FC<{p: Speaker; left: number; k: number; theme: Theme; levels:
 /** Top strip: the host's question (red Q) or a guest fact card; fades in at the start of its turn. */
 const TopStrip: React.FC<{shot: Shot; t: number; theme: Theme; middle: Middle; words: Word[]}> = ({shot, t, theme, middle, words}) => {
   if (shot.turn === 'guest') {
+    if (shot.big) return <BigPanel shot={shot} t={t} theme={theme} />;
     if (middle === 'picture' && shot.src) return <PicturePanel shot={shot} t={t} theme={theme} />;
     if (middle === 'words') return <WordsPanel shot={shot} t={t} theme={theme} words={words} />;
     if (middle === 'open') return <FactChip shot={shot} t={t} theme={theme} />;
@@ -68,13 +69,26 @@ const TopStrip: React.FC<{shot: Shot; t: number; theme: Theme; middle: Middle; w
   const a = interpolate(t, [shot.start, shot.start + 0.25, shot.end - 0.15, shot.end], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const red = theme.accent;
   const q = shot.turn === 'host';
+  if (q) {
+    // the Q stands outside the box, large, in red italic serif (owner, 24 Dec 2026: "outside the box, larger, more stylish")
+    return (
+      <div style={{position: 'absolute', left: 40, right: 60, top: Q_TOP - 40, opacity: a,
+        transform: `translateY(${interpolate(a, [0, 1], [-18, 0])}px)`}}>
+        <div style={{position: 'absolute', left: 0, top: -34, fontFamily: DISPLAY_FONT, fontStyle: 'italic', fontWeight: 600,
+          fontSize: 230, lineHeight: 1, color: red, textShadow: '0 10px 30px rgba(0,0,0,0.25)'}}>Q</div>
+        <div style={{marginLeft: 170, marginTop: 40, background: '#FFFFFF', padding: '26px 32px', borderLeft: `8px solid ${red}`,
+          boxShadow: '0 16px 40px rgba(0,0,0,0.3)', fontFamily: DISPLAY_FONT, fontWeight: 600,
+          fontSize: text.length > 44 ? 48 : 56, lineHeight: 1.14, color: ink(theme)}}>{text}</div>
+      </div>
+    );
+  }
   return (
     <div style={{position: 'absolute', left: 60, right: 60, top: Q_TOP, display: 'flex', alignItems: 'stretch', opacity: a,
       transform: `translateY(${interpolate(a, [0, 1], [-18, 0])}px)`, boxShadow: '0 16px 40px rgba(0,0,0,0.3)'}}>
-      <div style={{background: red, color: '#FFFFFF', fontFamily: DISPLAY_FONT, fontWeight: 600, fontSize: q ? 92 : 30,
-        width: q ? 118 : 'auto', padding: q ? 0 : '0 22px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        letterSpacing: q ? 0 : 3, textTransform: 'uppercase'}}>
-        {q ? 'Q' : <span style={{fontFamily: BODY_FONT, fontWeight: 600}}>{shot.factLabel ?? 'The rule'}</span>}
+      <div style={{background: red, color: '#FFFFFF', fontFamily: DISPLAY_FONT, fontWeight: 600, fontSize: 30,
+        width: 'auto', padding: '0 22px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        letterSpacing: 3, textTransform: 'uppercase'}}>
+        <span style={{fontFamily: BODY_FONT, fontWeight: 600}}>{shot.factLabel ?? 'The rule'}</span>
       </div>
       <div style={{flex: 1, background: '#FFFFFF', padding: '24px 30px', fontFamily: DISPLAY_FONT, fontWeight: 600,
         fontSize: text.length > 44 ? 46 : 54, lineHeight: 1.14, color: ink(theme)}}>{text}</div>
@@ -91,6 +105,23 @@ const FactPanel: React.FC<{shot: Shot; t: number; theme: Theme}> = ({shot, t, th
       background: '#FFFFFF', boxShadow: '0 24px 60px rgba(0,0,0,0.35)', padding: '40px 46px 46px', borderTop: `10px solid ${theme.accent}`}}>
       <div style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 26, letterSpacing: 3, textTransform: 'uppercase', color: theme.accent}}>{shot.factLabel ?? 'The rule'}</div>
       <div style={{fontFamily: DISPLAY_FONT, fontWeight: 600, fontSize: shot.fact.length > 60 ? 62 : 74, lineHeight: 1.12, color: ink(theme), marginTop: 18}}>{shot.fact}</div>
+    </div>
+  );
+};
+
+/** Guest turn: one big red figure (or a short name) with its label, and the fact line under it if there is one. */
+const BigPanel: React.FC<{shot: Shot; t: number; theme: Theme}> = ({shot, t, theme}) => {
+  const {fps} = useVideoConfig();
+  const a = interpolate(t, [shot.start, shot.start + 0.3, shot.end - 0.15, shot.end], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const pop = spring({frame: Math.max(0, Math.round((t - shot.start) * fps)), fps, config: {damping: 12, stiffness: 160}});
+  const v = shot.big!.value;
+  return (
+    <div style={{position: 'absolute', left: 80, right: 80, top: 280, opacity: a, background: '#FFFFFF', boxShadow: '0 24px 60px rgba(0,0,0,0.35)',
+      padding: '36px 46px 44px', borderTop: `10px solid ${theme.accent}`}}>
+      {shot.big!.label ? <div style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 26, letterSpacing: 3, textTransform: 'uppercase', color: theme.accent}}>{shot.big!.label}</div> : null}
+      <div style={{fontFamily: DISPLAY_FONT, fontWeight: 600, fontSize: v.length > 9 ? 120 : 170, lineHeight: 1.02, color: theme.accent, marginTop: 10,
+        transform: `scale(${interpolate(pop, [0, 1], [0.86, 1])})`, transformOrigin: '0% 60%'}}>{v}</div>
+      {shot.fact ? <div style={{fontFamily: DISPLAY_FONT, fontWeight: 600, fontSize: 46, lineHeight: 1.15, color: ink(theme), marginTop: 14}}>{shot.fact}</div> : null}
     </div>
   );
 };
@@ -152,7 +183,9 @@ const Layer: React.FC<Props & {data: AudioData | null}> = ({edl, cfg, theme, wor
   const {wave} = useVoice(data, words);
   if (!turns.length) return null;
   const first = turns[0].start, last = turns[turns.length - 1].end;
-  if (t < first || t >= last) return null;
+  const tab = theme.tab ? <Img src={asset(theme.tab)} style={{position: 'absolute', top: 0, left: 60, width: 300}} /> : null;
+  if (t >= last) return null;
+  if (t < first) return <AbsoluteFill>{tab}</AbsoluteFill>;  // the opening card: the tab only
   const cur = turns.find((s) => t >= s.start && t < s.end);
   const kHost = activeAt(turns, 'host', t), kGuest = activeAt(turns, 'guest', t);
   const levels = wave.slice(-9);
@@ -160,7 +193,7 @@ const Layer: React.FC<Props & {data: AudioData | null}> = ({edl, cfg, theme, wor
   const fadeIn = interpolate(t, [first, first + 0.3], [0, 1], {extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{opacity: fadeIn}}>
-      {theme.tab ? <Img src={asset(theme.tab)} style={{position: 'absolute', top: 0, left: 60, width: 300}} /> : null}
+      {tab}
       {cur ? <TopStrip shot={cur} t={t} theme={theme} middle={cfg.middle ?? 'fact'} words={words} /> : null}
       <Card p={cfg.host} left={x0} k={kHost} theme={theme} levels={levels} />
       <Card p={cfg.guest} left={x0 + CARD_W + GAP} k={kGuest} theme={theme} levels={levels} />

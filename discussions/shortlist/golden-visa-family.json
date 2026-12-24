@@ -1,0 +1,131 @@
+{
+  "title": "Golden Visa for my family: wife, kids and parents?",
+  "status": "draft - waiting for the owner's tone check before the full voice",
+  "query": "A company owner in the UAE asks whether he can get Golden Visas for his wife, children and parents, and what it takes. The lead is never identified.",
+  "tone_turns": 4,
+  "tempo": 1.1,
+  "gap": [
+    0.45,
+    0.9
+  ],
+  "hook": "Golden Visa for the *whole* *family?*",
+  "hook_seconds": 2.2,
+  "pillar": "personal_family",
+  "turns": [
+    {
+      "speaker": "host",
+      "q": "Company owner: Golden Visas for his wife, kids and parents?",
+      "text": "Hi Sara. Quick one today. Someone who owns a company here asked us, can I get Golden Visas for my wife, my kids and my parents? And what does it take?"
+    },
+    {
+      "speaker": "guest",
+      "text": "Short answer, yes. Once he has the Golden Visa himself, he can sponsor his wife, his children and his parents.",
+      "fact": "One Golden Visa covers spouse, children and parents",
+      "fact_label": "Family"
+    },
+    {
+      "speaker": "host",
+      "q": "Kids of any age? Even grown-up ones?",
+      "text": "Kids of any age? Even the grown-up ones?"
+    },
+    {
+      "speaker": "guest",
+      "text": "Any age. Even a twenty-five year old son can be on his visa. Most other visas don't allow that.",
+      "big": {
+        "value": "Any age",
+        "label": "Children"
+      },
+      "fact": "No age limit on the Golden Visa"
+    },
+    {
+      "speaker": "host",
+      "q": "How does a company owner get it?",
+      "text": "Okay. So how does a company owner get it in the first place?"
+    },
+    {
+      "speaker": "guest",
+      "text": "Through the investor route. His company needs at least two million dirhams in capital, or his share in it has to be worth two million.",
+      "big": {
+        "value": "AED 2M",
+        "label": "Company capital or his share"
+      }
+    },
+    {
+      "speaker": "host",
+      "q": "And if the capital is smaller?",
+      "text": "And if the company's capital is smaller?"
+    },
+    {
+      "speaker": "guest",
+      "text": "Then there's the tax route. If his company pays at least two hundred and fifty thousand dirhams a year in federal taxes, that works too.",
+      "big": {
+        "value": "AED 250K",
+        "label": "Federal tax a year"
+      }
+    },
+    {
+      "speaker": "host",
+      "q": "Can he borrow the money?",
+      "text": "Can he just borrow the money?"
+    },
+    {
+      "speaker": "guest",
+      "text": "No. The capital has to be his own, not a loan, and he has to show where it came from.",
+      "fact": "His own money, not a loan, source shown",
+      "fact_label": "The catch"
+    },
+    {
+      "speaker": "host",
+      "q": "Anything else for the family?",
+      "text": "Anything else for the family?"
+    },
+    {
+      "speaker": "guest",
+      "text": "Health insurance. Everyone on the visa needs proper cover when he applies.",
+      "fact": "Health insurance for everyone when he applies",
+      "fact_label": "Family"
+    },
+    {
+      "speaker": "host",
+      "q": "So to sum up...",
+      "text": "So basically, two million or the tax route, his own money, insurance, and the whole family's covered."
+    },
+    {
+      "speaker": "guest",
+      "text": "Exactly. From our desk: get the company's numbers in order first, then apply. And send us your question.",
+      "fact": "Company numbers first, then apply",
+      "fact_label": "From our desk"
+    }
+  ],
+  "takeaways": [
+    "Spouse, children of any age and parents",
+    "Company capital or share of AED 2 million",
+    "Or AED 250,000 a year in federal tax",
+    "Own money, not a loan; health insurance"
+  ],
+  "caption": "We received this question: I own a company in the UAE. Can I get Golden Visas for my wife, my kids and my parents? Fahad and Sara go through who's covered and the company owner's route (as of December 2026).",
+  "share_line": "Send this to a business owner who wants the whole family on one visa.",
+  "comment_prompt": "Got a question like this? Comment it and we'll answer it in the next discussion.",
+  "hashtags": [
+    "#GoldenVisa",
+    "#UAEGoldenVisa",
+    "#DubaiBusiness",
+    "#DubaiFamily",
+    "#UAEResidency",
+    "#AskShortlist"
+  ],
+  "sources": [
+    {
+      "title": "ICP - What is the UAE Golden Residency? (family benefits, investor requirements)",
+      "url": "https://icp.gov.ae/en/uae-golden-residency/"
+    },
+    {
+      "title": "u.ae - Golden visa (updated 28 Jul 2026)",
+      "url": "https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/golden-visa"
+    },
+    {
+      "title": "Shortlist guide - Golden visa family: children, parents, and if the holder dies",
+      "url": "https://shortlist.ae/guides/golden-visa-family-sponsorship-children-parents/"
+    }
+  ]
+}

@@ -188,8 +188,20 @@ def video(spec: str) -> None:
     data = json.loads((WORK / "words.json").read_text())
     words, spans = data["words"], data["spans"]
     GEN.mkdir(parents=True, exist_ok=True)
-    shutil.copy(WORK / "discussion_voice.mp3", GEN / "voice.mp3")
     starts = turn_times(d, words, spans)
+    # Opening card (owner, 24 Dec 2026): the question in big words lands with a boom and a punch-in, like the reels'
+    # opening, before Fahad speaks; the voice and everything after it move back by the card's length.
+    hook = float(d.get("hook_seconds") or 2.2) if d.get("hook") else 0.0
+    if hook:
+        import subprocess
+        ms = int(hook * 1000)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(WORK / "discussion_voice.mp3"), "-af",
+                        f"adelay={ms}|{ms}", "-b:a", "128k", str(GEN / "voice.mp3")], check=True)
+        words = [{**w, "start": round(w["start"] + hook, 3), "end": round(w["end"] + hook, 3)} for w in words]
+        spans = [{**sp, "start": round(sp["start"] + hook, 3), "end": round(sp["end"] + hook, 3)} for sp in spans]
+        starts = [round(x + hook, 3) for x in starts]
+    else:
+        shutil.copy(WORK / "discussion_voice.mp3", GEN / "voice.mp3")
     end_voice = spans[-1]["end"]
     shots = []
     for i, t in enumerate(d["turns"]):
@@ -203,7 +215,12 @@ def video(spec: str) -> None:
                 sh["fact"] = t["fact"]
             if t.get("fact_label"):
                 sh["factLabel"] = t["fact_label"]
+            if t.get("big"):  # one big red figure or name (owner: "mix the middle")
+                sh["big"] = t["big"]
         shots.append(sh)
+    if hook:
+        shots.insert(0, {"type": "hook", "start": 0.0, "end": hook, "text": d["hook"], "entry": "slam",
+                         "transitionIn": "none", "hideCaptions": True})
     look = json.loads((ROOT / "channels" / PROFILE["id"] / "look.json").read_text())
     cast = PROFILE["cast"]
     keys = ("photo", "name", "label", "title", "focus")
@@ -219,6 +236,15 @@ def video(spec: str) -> None:
     if bgs:
         edl["interview"]["bgs"] = bgs
     el = ElevenLabs()
+    if hook:  # the boom under the opening card; Reel.tsx shakes the frame on it
+        edl["sfx"] = [{"at": 0.05, "type": "bass", "volume": 0.85}]
+        try:
+            (GEN / "boom.mp3").write_bytes(el.sound_effect(
+                "one deep cinematic boom impact, sub bass hit with a short clean tail, premium news intro, no voice", 2.0,
+                prompt_influence=0.7))
+            edl["sfxFiles"] = {"bass": "gen/boom.mp3"}
+        except Exception as e:  # noqa: BLE001 - the bundled bass hit is the fallback
+            print(f"boom: generated sound failed ({str(e)[:120]}), bundled hit used")
     script = {"title": d["title"], "beats": d["turns"], "narration": " ".join(t["text"] for t in d["turns"]),
               "takeaways": d.get("takeaways") or [], "audio": {"energy": "curious", "styles": ["light", "warm", "unobtrusive"]}}
     tw = [TimedWord(**w) for w in words]
@@ -244,7 +270,7 @@ def video(spec: str) -> None:
         MR.GEN = GEN
         MR.add_outro(edl, {"cta_hook": d.get("cta", "")}, look["outro"], el)
     (GEN / "discussion.json").write_text(json.dumps(edl, indent=1))
-    print(f"shots: {len(shots)} turns, {len(bgs)} background clips, "
+    print(f"shots: {len(d['turns'])} turns{' + opening card' if hook else ''}, {len(bgs)} background clips, "
           f"music {'composed' if music else 'none'} ({credits} credits), {edl['durationSec']:.0f}s")
 
 

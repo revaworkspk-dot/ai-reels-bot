@@ -37,3 +37,10 @@ Its own engine, separate from reels. None of the reel rules apply (no 6-word ope
   every 20 s behind the cards (Dubai and topic scenes, crossfaded; `cast.bg_queries`).
 - The red Shortlist. tab top-left, as on the reels.
 - No web page shots: unreadable at this size. Sara's turns show their fact card.
+
+## Format tweaks (owner, 24 Dec, second discussion)
+- About 90 seconds (fits Facebook Reels).
+- Opening card: the question in big words (`hook`, `hook_seconds` 2.2) lands with a boom and a punch-in shake, like the
+  reels' opening; the voice starts after it. Only there - the conversation stays calm.
+- The Q stands outside the question box, large, red italic serif.
+- Mixed middle: Sara's turns may carry `big` (one big red figure or short name with a label) instead of a fact card.
