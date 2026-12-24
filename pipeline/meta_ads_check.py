@@ -115,6 +115,42 @@ def flag(found: list, text: str) -> None:
     p(f"   >>> {text}")
 
 
+def results(act: str, acc: dict) -> None:
+    """Results so far, account level, lifetime: counts only. Spend is shown only as a share of the account spending limit (no money in the log)."""
+    p("\n== Results so far (lifetime, whole account)")
+    f = "impressions,reach,frequency,clicks,inline_link_clicks,actions,spend"
+    tot = get(f"{act}/insights", date_preset="maximum", fields=f)
+    row = (tot.get("data") or [{}])[0] if "_error" not in tot else {}
+    if "_error" in tot:
+        p(f"   cannot read results: {tot['_error']}")
+        return
+    acts = {a.get("action_type"): int(float(a.get("value") or 0)) for a in row.get("actions") or []}
+    conv = acts.get("onsite_conversion.messaging_conversation_started_7d", 0)
+    spend = float(row.get("spend") or 0)
+    cap = int(acc.get("spend_cap") or 0) / 100
+    p(f"   impressions {row.get('impressions', 0)}, reach {row.get('reach', 0)}, frequency {row.get('frequency', '0')}, clicks {row.get('clicks', 0)}, "
+      f"link clicks {row.get('inline_link_clicks', 0)}")
+    p(f"   WhatsApp conversations started: {conv}; first replies: {acts.get('onsite_conversion.messaging_first_reply', 0)}; "
+      f"leads: {max([acts.get(k, 0) for k in ('lead', 'onsite_conversion.lead_grouped', 'leadgen_grouped')])}")
+    p(f"   spent anything: {'yes' if spend else 'no'}" + (f"; share of the account spending limit used: {100 * spend / cap:.1f}%" if cap else "")
+      + "; cost per conversation: see Ads Manager (money is not printed here)")
+    p(f"   all action types: {sorted(acts.items())}")
+    days = get(f"{act}/insights", date_preset="maximum", time_increment=1, fields="impressions,reach,clicks,actions")
+    for d in days.get("data") or []:
+        dc = max([int(float(a.get("value") or 0)) for a in d.get("actions") or [] if a.get("action_type") == "onsite_conversion.messaging_conversation_started_7d"] or [0])
+        p(f"   day {d.get('date_start')}: impressions {d.get('impressions')}, reach {d.get('reach')}, clicks {d.get('clicks')}, conversations {dc}")
+    for bd in ("age", "gender", "region", "publisher_platform"):
+        b = get(f"{act}/insights", date_preset="maximum", breakdowns=bd, fields="impressions,reach,clicks,actions")
+        if "_error" in b:
+            p(f"   by {bd}: cannot read ({b['_error']})")
+            continue
+        parts = []
+        for r in sorted(b.get("data") or [], key=lambda r: -int(r.get("impressions") or 0))[:15]:
+            c = max([int(float(a.get("value") or 0)) for a in r.get("actions") or [] if a.get("action_type") == "onsite_conversion.messaging_conversation_started_7d"] or [0])
+            parts.append(f"{r.get(bd)}: {r.get('impressions')} imp / {r.get('clicks')} clk / {c} conv")
+        p(f"   by {bd}: " + ("; ".join(parts) or "no rows"))
+
+
 def main() -> int:
     global TOKEN
     TOKEN = os.environ.get("ERP_META_ADS_TOKEN", "")
@@ -390,6 +426,8 @@ def main() -> int:
                   f"it is the profile's dataset: {'yes' if dataset in linked else 'no'}")
                 if linked and dataset not in linked:
                     flag(found, "The WhatsApp account's dataset is not meta_ads.dataset: WhatsApp events would go to the wrong place")
+
+    results(act, acc)
 
     p("\n== Summary of findings")
     for f in found or ["no blocking issue found in the API: likely still in Meta's first hours (delivery can take up to 24 h after approval)"]:
