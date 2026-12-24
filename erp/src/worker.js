@@ -14,7 +14,7 @@ import { dueReminders, sentReminder, reminderText, reminderFiles } from "./modul
 import { EmailMessage } from "cloudflare:email";
 import { claude } from "./ai.js";
 import { metaClient, hearer, signatureOk, challenge, takeHook, staffMap, nextDue, runWhatsApp, sendQuestions, sendReminderWa } from "./whatsapp.js";
-import { runLeads, sendStaffReplies, chaseHandoffs } from "./leads.js";
+import { runLeads, sendStaffReplies, chaseHandoffs, rescueAlerts, rescueDue } from "./leads.js";
 import { verifyGithubToken } from "./oidc.js";
 import { VIDEO, MAX_VIDEO } from "./modules/marketing-library.js";
 
@@ -59,7 +59,11 @@ export class ErpStore extends DurableObject {
   hook(name, body) { return this.guard((sql) => handleHook(sql, name, body, this.opts())); }
   /** The queue: Claude jobs, then anything waiting to be sent out. */
   async work() { await runJobs({ tx: this.tx, ai: claude(this.env), opts: this.opts() }); await runOutbox({ tx: this.tx, env: this.env }); await this.sendReminders();
-    try { await sendStaffReplies({ tx: this.tx, wa: metaClient(this.env) }); } catch (e) { console.error(e); } } // staff replies to WhatsApp leads
+    try { await sendStaffReplies({ tx: this.tx, wa: metaClient(this.env) }); } catch (e) { console.error(e); } // staff replies to WhatsApp leads
+    try { await rescueAlerts({ tx: this.tx, mail: this.mailer(), base: this.env.DESK_URL || "https://desk.shortlist.ae", opts: this.opts() }); } catch (e) { console.error(e); } } // lead alerts WhatsApp did not deliver: email + Desk task
+  /** A plain email from the Desk to a Desk person (Cloudflare Email Sending), or null when email is off or halted (decision 237). */
+  mailer() { if (!this.env.SEND_EMAIL || setEmailHalt(this.env)) return null; const from = this.env.REMINDER_FROM || "reminders@desk.shortlist.ae";
+    return (to, subject, text) => this.env.SEND_EMAIL.send(new EmailMessage(from, to, newMime({ from, to, subject, text }))); }
   /** Reminders that are due (src/modules/reminders.js), by email and / or WhatsApp. A channel that is not connected leaves its reminders waiting. */
   async sendReminders() {
     const halt = setEmailHalt(this.env), on = !!this.env.SEND_EMAIL && !halt, from = this.env.REMINDER_FROM || "reminders@desk.shortlist.ae", wa = metaClient(this.env);
@@ -90,7 +94,7 @@ export class ErpStore extends DurableObject {
     const seen = []; this.tx((sql) => { takeHook(sql, body, seen, staffMap(this.env.WHATSAPP_STAFF)); markHook(sql, "whatsapp.hook_ok"); });
     const wa = metaClient(this.env); // blue ticks and "typing…" straight away, while the Desk works
     if (wa) await Promise.all(seen.map((id) => wa.read(id).catch(() => {})));
-    const due = this.tx((sql) => nextDue(sql)), cur = await this.ctx.storage.getAlarm();
+    const due = this.tx((sql) => nextDue(sql) ?? (rescueDue(sql) ? Date.now() + 1000 : null)), cur = await this.ctx.storage.getAlarm(); // a lead alert Meta reports undelivered is rescued at once
     if (due && (!cur || cur > due)) await this.ctx.storage.setAlarm(due);
   }
   /** A webhook call whose signature did not match (decision 265: counted, so the WhatsApp check can tell a wrong app secret). */

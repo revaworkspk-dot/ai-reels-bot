@@ -714,3 +714,47 @@ test("decision 290: an ATC lead gets ATC's own acknowledgement, never Shortlist'
   assert.equal(lead.entity, "atc");
   assert.equal(toLead.length, 1); assert.equal(toLead[0].text.body, ACK_ATC); assert.doesNotMatch(toLead[0].text.body, /Shortlist/);
 });
+
+// ---------- 24 Dec: a lead from a Meta ad reached nobody: alerts name the ad, always reach someone, and fall back to email + a Desk task ----------
+import { rescueAlerts, rescueDue, alertPeople } from "../src/leads.js";
+const adMsg = (from, body) => ({ from, type: "text", text: { body }, referral: { source_type: "ad", source_id: "120000000000001", source_url: "https://fb.me/sample", headline: "Company setup in Dubai" } });
+
+test("a click-to-WhatsApp ad lead: the alert says which ad; a refused template and a person with no number fall back to email and a Desk task", async () => {
+  const s = setup(), { sql, owner } = s;
+  const sara = s.person("Sara"); // on the support list, but no WhatsApp number on her Desk record
+  s.call(owner, "PUT", "settings", { entity: "*", key: "whatsapp.support", value: [owner.id, sara.id] });
+  const sent = [], wa = { ...meta(), send: async (m) => { if (m.type === "template") throw new Error("WhatsApp refused (404, code 132001): (#132001) Template name does not exist in the translation"); sent.push(m); return `wamid.${sent.length}`; } };
+  takeHook(sql, leadHook(adMsg(LEAD, "Hello! Can I get more info on this?")));
+  await runLeads({ tx: s.tx, ai: null, wa, opts: s.opts, base: "https://desk.example.com", at: Date.now() + 60000 });
+  const lead = sql.all("SELECT * FROM wa_leads")[0];
+  assert.match(lead.source, /whatsapp ad: Company setup in Dubai/);
+  assert.equal(sent.filter((m) => m.to === LEAD).length, 1); // the acknowledgement
+  const out = sql.all("SELECT user_id, status, error, summary FROM wa_out WHERE kind = 'handoff' ORDER BY user_id");
+  assert.equal(out.length, 2); assert.ok(out.every((o) => o.status === "failed"));
+  assert.match(out.find((o) => o.user_id === sara.id).error, /No WhatsApp number/);
+  assert.match(out[0].summary, /Meta ad "Company setup in Dubai"/);
+  assert.ok(rescueDue(sql));
+  const mails = [];
+  assert.equal(await rescueAlerts({ tx: s.tx, mail: async (to, subject, text) => { mails.push({ to, subject, text }); }, base: "https://desk.example.com", opts: s.opts }), 2);
+  assert.deepEqual(mails.map((m) => m.to).sort(), [owner.email, sara.email].sort());
+  assert.match(mails[0].subject, /Meta ad/); assert.match(mails[0].text, /did not arrive/); assert.match(mails[0].text, /desk\.example\.com\/#\/sales\/WhatsApp\?id=/);
+  const tasks = sql.all("SELECT owner_id FROM tasks WHERE title LIKE '%alert did not reach you%'").map((t) => t.owner_id).sort();
+  assert.deepEqual(tasks, [owner.id, sara.id].sort());
+  assert.equal(sql.all("SELECT 1 FROM events WHERE action = 'alert-failed'").length, 2); // in the Desk history
+  assert.equal(rescueDue(sql), false); // each failed alert rescued once
+  assert.equal(await rescueAlerts({ tx: s.tx, mail: null, opts: s.opts }), 0);
+});
+
+test("an alert Meta accepts but later reports undelivered (131049) is rescued; nobody on the support list falls back to the owners", async () => {
+  const s = setup(), { sql, owner } = s;
+  assert.deepEqual(alertPeople(sql, "shortlist").map((u) => u.id), [owner.id]); // no support list: the owners
+  takeHook(sql, leadHook(text(LEAD, "Hi")));
+  await runLeads({ tx: s.tx, ai: null, wa: s.wa, opts: s.opts, base: "https://desk.example.com", at: Date.now() + 60000 });
+  const o = sql.all("SELECT * FROM wa_out WHERE kind = 'handoff'")[0];
+  assert.equal(o.status, "sent"); assert.equal(o.user_id, owner.id); assert.equal(rescueDue(sql), false);
+  const status = { object: "whatsapp_business_account", entry: [{ id: "0", changes: [{ field: "messages", value: { statuses: [{ id: o.wamid, status: "failed", errors: [{ code: 131049, title: "This message was not delivered to maintain healthy ecosystem engagement." }] }] } }] }] };
+  takeHook(sql, status);
+  assert.ok(rescueDue(sql));
+  assert.equal(await rescueAlerts({ tx: s.tx, mail: null, opts: s.opts }), 1);
+  assert.match(sql.all("SELECT notes FROM tasks WHERE owner_id = ? AND title LIKE '%alert did not reach you%'", owner.id)[0].notes, /131049[\s\S]*Email: not sent/);
+});

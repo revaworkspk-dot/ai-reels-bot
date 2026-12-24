@@ -54,7 +54,7 @@ for i, w in enumerate(sorted(wabas), 1):
     out.append(f"{tag}: subscribed apps {apps if 'error' not in before else 'refused (' + err(before) + ')'}")
     if has:
         t = g(f"{w}/message_templates?fields=name,status,language,category&limit=100")
-        names = sorted(f"{x.get('name')} ({x.get('language')}, {x.get('status')})" for x in t.get("data", []))
+        names = sorted(f"{x.get('name')} ({x.get('language')}, {x.get('status')}, {x.get('category')})" for x in t.get("data", []))
         out.append(f"  templates: {', '.join(names) if names else ('refused - ' + err(t) if 'error' in t else 'none')}")
         need = {"desk_handoff", "desk_reminder", "desk_question", "desk_document"} - {x.get("name") for x in t.get("data", []) if x.get("status") == "APPROVED"}
         if "error" not in t and need: out.append(f"  ::warning::Templates the Desk uses but Meta does not have approved: {', '.join(sorted(need))}")

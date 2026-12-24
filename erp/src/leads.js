@@ -89,20 +89,68 @@ export function supportPeople(sql, entity) {
   return sql.all("SELECT * FROM users WHERE active = 1 AND phone IS NOT NULL AND agent_key IS NULL").filter((u) => ids.includes(u.id) && u.entities.split(",").includes(entity));
 }
 const leadName = (l) => `${l.name || "A lead"} (+${l.phone})`;
+/** Who an alert goes to: the support list (Sales > WhatsApp) for that entity, numbers or not; when nobody on it works on that
+ *  entity, the entity's owners - an alert must always reach someone (24 Dec: a lead from an ad reached nobody). */
+export function alertPeople(sql, entity) {
+  const ids = setting(sql, "whatsapp.support", []), all = sql.all("SELECT * FROM users WHERE active = 1 AND agent_key IS NULL AND role <> 'agent' ORDER BY id").filter((u) => String(u.entities || "").split(",").includes(entity));
+  const list = all.filter((u) => ids.includes(u.id));
+  return list.length ? list : all.filter((u) => u.role === "owner");
+}
+/** The click-to-WhatsApp ad that brought this conversation (Meta's referral on a message of the last day), or null. */
+export function adOf(sql, lead) {
+  const r = sql.all("SELECT referral, at FROM wa_lead_msgs WHERE lead_id = ? AND dir = 'in' AND referral IS NOT NULL ORDER BY id DESC LIMIT 1", lead.id)[0];
+  if (!r || (lead.last_in_at && Date.parse(r.at) < Date.parse(lead.last_in_at) - NEW_CHAT_MS)) return null;
+  return parse(r.referral, null);
+}
+const adWords = (ad) => (ad ? `from a Meta ad${ad.headline ? ` "${cut(ad.headline, 60)}"` : ""}${ad.source_id ? ` (ad ${cut(ad.source_id, 30)})` : ""}` : "");
 export async function alertSupport({ tx, wa, lead, why, base }) {
-  const people = tx((sql) => supportPeople(sql, lead.entity)), link = `${base}/#/sales/WhatsApp?id=${lead.id}`;
+  const people = tx((sql) => alertPeople(sql, lead.entity)), link = `${base}/#/sales/WhatsApp?id=${lead.id}`, ad = tx((sql) => adOf(sql, lead));
   const head = /^new chat/.test(why || "") ? `💬 New WhatsApp chat from ${leadName(lead)}${why.length > 11 ? `:\n${why.slice(11)}` : ""}\nThe AI assistant keeps them company until one of you replies.` : /^qualified/.test(why || "") ? `✅ ${leadName(lead)} is qualified and ready for a consultant${why.length > 9 ? `:\n${why.slice(12)}` : ""}.` : `🔔 ${leadName(lead)} wants a person${why ? `: ${why}` : ""}.`;
-  const rest = `\nChat #${lead.id}: ${link}\nTap "I'll take it", then reply in the Desk or here as "#${lead.id} your message".`, text = head + rest;
+  const adLine = ad ? `\n📣 Came ${adWords(ad)}${ad.source_url ? `: ${ad.source_url}` : ""}` : "";
+  const rest = `\nChat #${lead.id}: ${link}\nTap "I'll take it", then reply in the Desk or here as "#${lead.id} your message".`, text = head + adLine + rest;
   let sent = 0;
   for (const u of people) {
+    if (!u.phone) { // no WhatsApp number on the Desk record (Admin > Team): logged as failed, so the email and Desk task fallback (rescueAlerts) reaches them
+      tx((sql) => sql.run("INSERT INTO wa_out (user_id, phone, kind, ref_type, ref_id, summary, status, error, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)", u.id, null, "handoff", "wa_lead", lead.id, cut(text, 300), "failed", "No WhatsApp number on this Desk person (Admin > Team)", now(), now()));
+      continue;
+    }
     const open = tx((sql) => windowOpen(sql, u));
     const r = open ? await sendTo({ tx, wa, user: u, kind: "handoff", ref_type: "wa_lead", ref_id: lead.id, summary: text,
       msg: { type: "interactive", interactive: { type: "button", body: { text: cut(text, LIMITS.body) }, action: { buttons: [{ type: "reply", reply: { id: `take:${lead.id}`, title: "I'll take it" } }] } } } })
-      : await notify({ tx, wa, user: u, kind: "handoff", ref_type: "wa_lead", ref_id: lead.id, text, template: "handoff", values: [`${leadName(lead)}${why ? ` - ${why}` : ""}`], button: `take:${lead.id}` });
+      : await notify({ tx, wa, user: u, kind: "handoff", ref_type: "wa_lead", ref_id: lead.id, text, template: "handoff", values: [`${leadName(lead)}${ad ? ` - ${adWords(ad)}` : ""}${why ? ` - ${why}` : ""}`], button: `take:${lead.id}` });
     if (r.ok) sent++;
   }
   tx((sql) => sql.run("UPDATE wa_leads SET alerts = alerts + 1, alerted_at = ?, updated_at = ? WHERE id = ?", now(), now(), lead.id));
   return sent;
+}
+/** WhatsApp messages that tell a Desk person about a lead. */
+export const ALERT_KINDS = ["handoff", "lead-message"];
+const RESCUE_SQL = `FROM wa_out WHERE kind IN (${ALERT_KINDS.map((k) => `'${k}'`).join(",")}) AND ref_type = 'wa_lead' AND status = 'failed' AND rescued_at IS NULL`;
+export const rescueDue = (sql) => sql.all(`SELECT COUNT(*) AS n ${RESCUE_SQL}`)[0].n > 0;
+/** An alert that did not reach its person - refused at once (e.g. a template Meta does not have), undelivered later (Meta's status
+ *  webhook, e.g. 131049), or no number on the record - becomes an email (when Desk email is on) and a task on that person's list,
+ *  logged in the Desk history. Each failed alert is rescued once. `mail(to, subject, text)` sends an email, or is null. */
+export async function rescueAlerts({ tx, mail = null, base = "https://desk.shortlist.ae", opts = {} }) {
+  const list = tx((sql) => { const rows = sql.all(`SELECT * ${RESCUE_SQL} ORDER BY id LIMIT 30`);
+    for (const r of rows) sql.run("UPDATE wa_out SET rescued_at = ? WHERE id = ?", now(), r.id); return rows; });
+  let n = 0;
+  for (const r of list) {
+    const got = tx((sql) => ({ lead: sql.all("SELECT * FROM wa_leads WHERE id = ?", r.ref_id)[0], user: sql.all("SELECT * FROM users WHERE id = ? AND active = 1", r.user_id || 0)[0] }));
+    const { lead, user } = got;
+    if (!lead || !user) continue;
+    const ad = tx((sql) => adOf(sql, lead)), link = `${base}/#/sales/WhatsApp?id=${lead.id}`, error = cut(String(r.error || "not delivered").replace(/\+?\d[\d\s-]{7,}\d/g, "[number]"), 200);
+    const subject = `WhatsApp lead waiting: ${leadName(lead)}${ad ? " (Meta ad)" : ""} - chat #${lead.id}`;
+    const body = `${r.summary || `${leadName(lead)} wrote on WhatsApp.`}\n${ad && !/Meta ad/.test(r.summary || "") ? `Came ${adWords(ad)}.\n` : ""}\nOpen the chat: ${link}\n\nThe WhatsApp alert to you did not arrive (${error}), so it comes by email and as a task in the Desk.`;
+    let emailed = false, mailError = null;
+    if (mail && user.email) { try { await mail(user.email, subject, body); emailed = true; } catch (e) { mailError = cut(String(e?.message || e), 200); } }
+    tx((sql) => { const kit = makeKit(sql, agentUser(sql), { ...opts, system: true }), title = cut(`Reply on WhatsApp to ${leadName(lead)} (chat #${lead.id}) - the WhatsApp alert did not reach you`, 200);
+      if (!sql.all("SELECT 1 FROM tasks WHERE owner_id = ? AND title = ? AND status = 'open'", user.id, title).length)
+        kit.create("tasks", { entity: lead.entity, title, due: kit.today, owner_id: user.id, ...(lead.deal_id ? { ref_type: "deal", ref_id: lead.deal_id } : {}), notes: `${body}\n\nEmail: ${emailed ? "sent" : mailError ? `failed (${mailError})` : "not sent (Desk email off or no address)"}.` });
+      kit.log("alert-failed", "wa_leads", lead.id, lead.entity, null, { to_user: user.id, kind: r.kind, error, emailed, mail_error: mailError, task: true }, "sales"); });
+    console.error(`Desk WhatsApp: alert for chat #${lead.id} to user ${user.id} failed (${error}); email ${emailed ? "sent" : "not sent"}, task made`);
+    n++;
+  }
+  return n;
 }
 /** A staff member takes a chat: the AI stops for it, the others are told. */
 export function takeOver(sql, user, leadId) {

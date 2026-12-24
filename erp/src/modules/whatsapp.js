@@ -1,7 +1,8 @@
 // WhatsApp to the Desk: the tables and screens' data. The work itself is in src/whatsapp.js (kept out of the module list so it can
 // use the assistant in jobs.js). The kernel keeps each person's WhatsApp number on users.phone (Admin > Team).
 // Leads (src/leads.js): wa_leads (one per outside number) and wa_lead_msgs (the chat), screen Sales > WhatsApp.
-import { takeOver, staffReply } from "../leads.js";
+import { takeOver, staffReply, alertPeople } from "../leads.js";
+import { windowOpen } from "../whatsapp.js";
 import { normPhone } from "../core.js";
 const LEVELS = ["off", "documents", "status", "full"];
 /** Give or change a client contact's WhatsApp access (clientwa.js). Owners and managers only; the person must have agreed (consent). */
@@ -105,8 +106,15 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
       return {
         keys: Object.fromEntries([...WA_ENV, "WHATSAPP_STAFF", "ANTHROPIC_API_KEY"].map((k) => [k, have.has(k)])),
         hooks: { ok: kit.setting("*", "whatsapp.hook_ok", null), rejected: kit.setting("*", "whatsapp.hook_rejected", null) },
-        settings: Object.fromEntries(["whatsapp.leads", "whatsapp.lead_ai", "whatsapp.ack_text", "whatsapp.ack_text_atc", "whatsapp.greeting", "whatsapp.lead_model", "whatsapp.lead_effort", "ai.model", "ai.effort", "whatsapp.questions"].map((k) => [k, kit.setting("*", k, null)])),
+        settings: Object.fromEntries(["whatsapp.leads", "whatsapp.lead_ai", "whatsapp.ack_text", "whatsapp.ack_text_atc", "whatsapp.greeting", "whatsapp.lead_model", "whatsapp.lead_effort", "ai.model", "ai.effort", "whatsapp.questions", "whatsapp.template.handoff", "whatsapp.template_lang"].map((k) => [k, kit.setting("*", k, null)])),
         support_list: (kit.setting("*", "whatsapp.support", []) || []).length,
+        // who lead alerts go to, per entity: role, last 4 digits, whether their 24-hour window is open (free text) or a template is needed, email on file
+        alert_people: Object.fromEntries(["shortlist", "atc"].map((e) => [e, alertPeople(kit.sql, e).map((u) => `${u.role} ${u.phone ? `...${String(u.phone).slice(-4)}` : "NO NUMBER"} ${u.phone ? (windowOpen(kit.sql, u) ? "window open" : "template") : ""} ${u.email ? "email" : "no email"}`.replace(/ +/g, " ").trim())])),
+        alerts_7d: group("SELECT kind || ':' || status || CASE WHEN rescued_at IS NOT NULL THEN ':rescued' ELSE '' END AS k, COUNT(*) AS n FROM wa_out WHERE kind IN ('handoff', 'lead-message') AND created_at > ? GROUP BY 1", since),
+        alert_last: one("SELECT MAX(created_at) AS t FROM wa_out WHERE kind = 'handoff'").t || null, alert_last_ok: one("SELECT MAX(created_at) AS t FROM wa_out WHERE kind = 'handoff' AND status NOT IN ('failed')").t || null,
+        leads_from_ads_7d: one("SELECT COUNT(DISTINCT lead_id) AS n FROM wa_lead_msgs WHERE referral IS NOT NULL AND at > ?", since).n,
+        alert_errors_7d: kit.sql.all("SELECT substr(error, 1, 120) AS error, COUNT(*) AS n, MAX(created_at) AS last FROM wa_out WHERE kind IN ('handoff', 'lead-message') AND error IS NOT NULL AND created_at > ? GROUP BY 1 ORDER BY n DESC LIMIT 5", since)
+          .map((r) => ({ n: r.n, last: r.last, error: String(r.error).replace(/\+?\d[\d\s-]{7,}\d/g, "[number]") })),
         staff_with_number: one("SELECT COUNT(*) AS n FROM users WHERE active = 1 AND phone IS NOT NULL AND agent_key IS NULL AND role <> 'agent'").n,
         staff_numbers: kit.sql.all("SELECT role, phone FROM users WHERE active = 1 AND phone IS NOT NULL AND agent_key IS NULL AND role <> 'agent' ORDER BY id").map((u) => `${u.role} ...${String(u.phone).slice(-4)}`), // last 4 digits only
         leads_on_staff_numbers: one("SELECT COUNT(*) AS n FROM wa_leads l JOIN users u ON u.phone = l.phone AND u.active = 1").n,
@@ -123,6 +131,6 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
   },
   // 9 Dec: clients on WhatsApp (src/clientwa.js) - the approved number and level on the person; a chat is a lead or a client
   columns: { wa_lead_msgs: { claimed_at: "TEXT", tries: "INTEGER NOT NULL DEFAULT 0" }, // 21 Dec: a reply cut off by a restart is taken up again
-    wa_leads: { kind: "TEXT NOT NULL DEFAULT 'lead'", choices: "TEXT" }, individuals: { wa_phone: "TEXT", wa_access: "TEXT NOT NULL DEFAULT 'off'", wa_consent_at: "TEXT", wa_approved_by: "INTEGER", wa_approved_at: "TEXT" } },
+    wa_leads: { kind: "TEXT NOT NULL DEFAULT 'lead'", choices: "TEXT" }, wa_out: { rescued_at: "TEXT" } /* 24 Dec: a failed lead alert goes by email + Desk task once */, individuals: { wa_phone: "TEXT", wa_access: "TEXT NOT NULL DEFAULT 'off'", wa_consent_at: "TEXT", wa_approved_by: "INTEGER", wa_approved_at: "TEXT" } },
   exportTables: ["wa_in", "wa_out", "wa_question_sends", "wa_leads", "wa_lead_msgs"],
 };
