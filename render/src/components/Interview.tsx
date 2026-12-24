@@ -32,8 +32,11 @@ const activeAt = (shots: Shot[], who: 'host' | 'guest', t: number) => {
   return interpolate(t, [cur.start, cur.start + EASE], [was, on], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 };
 
-const Card: React.FC<{p: Speaker; left: number; k: number; theme: Theme; levels: number[]}> = ({p, left, k, theme, levels}) => {
+const Card: React.FC<{p: Speaker; left: number; k: number; theme: Theme; levels: number[]; plain?: boolean}> = ({p, left, k: k0, theme, levels, plain}) => {
   const red = theme.accent;
+  // plain: the opening card - both people in full colour, no speaking rim (owner, 24 Dec 2026: the first frame shows
+  // both of us so an onlooker knows it is a conversation)
+  const k = plain ? 0 : k0;
   const L = isLight(theme);
   const scale = interpolate(k, [0, 1], [0.93, 1.03]);
   return (
@@ -41,13 +44,13 @@ const Card: React.FC<{p: Speaker; left: number; k: number; theme: Theme; levels:
       <div style={{position: 'relative', width: CARD_W, height: CARD_H, background: '#0E1114', overflow: 'hidden',
         boxShadow: `0 0 0 6px #FFFFFF, 0 0 0 ${6 + 5 * k}px ${k > 0.02 ? red : (L ? line(theme) : '#FFFFFF')}, 0 26px 60px rgba(0,0,0,0.38)`}}>
         <Img src={asset(p.photo)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.focus ?? '50% 22%', display: 'block',
-          filter: `grayscale(${interpolate(k, [0, 1], [0.6, 0])}) brightness(${interpolate(k, [0, 1], [0.62, 1])})`}} />
+          filter: plain ? 'none' : `grayscale(${interpolate(k, [0, 1], [0.6, 0])}) brightness(${interpolate(k, [0, 1], [0.62, 1])})`}} />
       </div>
-      <div style={{marginTop: 16, background: k > 0.5 ? '#FFFFFF' : '#E9EAEC', padding: '10px 14px 8px', boxShadow: '0 12px 30px rgba(0,0,0,0.25)'}}>
+      <div style={{marginTop: 16, background: k > 0.5 || plain ? '#FFFFFF' : '#E9EAEC', padding: '10px 14px 8px', boxShadow: '0 12px 30px rgba(0,0,0,0.25)'}}>
         <div style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 26, color: L ? ink(theme) : '#111418', lineHeight: 1.1, whiteSpace: 'nowrap'}}>{p.name}</div>
         <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, height: 30}}>
           <span style={{fontFamily: BODY_FONT, fontWeight: 600, fontSize: 16, letterSpacing: 2, textTransform: 'uppercase',
-            color: k > 0.5 ? red : muted(theme)}}>{p.label ?? p.title ?? ''}</span>
+            color: k > 0.5 || plain ? red : muted(theme)}}>{p.label ?? p.title ?? ''}</span>
           <div style={{opacity: k}}><Bars levels={levels} color={red} height={28} bar={4} gap={3} /></div>
         </div>
       </div>
@@ -74,9 +77,9 @@ const TopStrip: React.FC<{shot: Shot; t: number; theme: Theme; middle: Middle; w
     return (
       <div style={{position: 'absolute', left: 40, right: 60, top: Q_TOP - 40, opacity: a,
         transform: `translateY(${interpolate(a, [0, 1], [-18, 0])}px)`}}>
-        <div style={{position: 'absolute', left: 0, top: -34, fontFamily: DISPLAY_FONT, fontStyle: 'italic', fontWeight: 600,
-          fontSize: 230, lineHeight: 1, color: red, textShadow: '0 10px 30px rgba(0,0,0,0.25)'}}>Q</div>
-        <div style={{marginLeft: 170, marginTop: 40, background: '#FFFFFF', padding: '26px 32px', borderLeft: `8px solid ${red}`,
+        <div style={{position: 'absolute', left: -14, top: -30, fontFamily: DISPLAY_FONT, fontStyle: 'italic', fontWeight: 300,
+          fontSize: 230, lineHeight: 1, color: red, textShadow: '0 10px 30px rgba(0,0,0,0.2)'}}>Q</div>
+        <div style={{marginLeft: 190, marginTop: 40, background: '#FFFFFF', padding: '26px 32px', borderLeft: `8px solid ${red}`,
           boxShadow: '0 16px 40px rgba(0,0,0,0.3)', fontFamily: DISPLAY_FONT, fontWeight: 600,
           fontSize: text.length > 44 ? 48 : 56, lineHeight: 1.14, color: ink(theme)}}>{text}</div>
       </div>
@@ -185,11 +188,17 @@ const Layer: React.FC<Props & {data: AudioData | null}> = ({edl, cfg, theme, wor
   const first = turns[0].start, last = turns[turns.length - 1].end;
   const tab = theme.tab ? <Img src={asset(theme.tab)} style={{position: 'absolute', top: 0, left: 60, width: 300}} /> : null;
   if (t >= last) return null;
-  if (t < first) return <AbsoluteFill>{tab}</AbsoluteFill>;  // the opening card: the tab only
+  const x0 = (1080 - 2 * CARD_W - GAP) / 2;
+  if (t < first) return (  // the opening card: the tab and both people, nobody speaking yet
+    <AbsoluteFill>
+      {tab}
+      <Card p={cfg.host} left={x0} k={0} theme={theme} levels={[]} plain />
+      <Card p={cfg.guest} left={x0 + CARD_W + GAP} k={0} theme={theme} levels={[]} plain />
+    </AbsoluteFill>
+  );
   const cur = turns.find((s) => t >= s.start && t < s.end);
   const kHost = activeAt(turns, 'host', t), kGuest = activeAt(turns, 'guest', t);
   const levels = wave.slice(-9);
-  const x0 = (1080 - 2 * CARD_W - GAP) / 2;
   const fadeIn = interpolate(t, [first, first + 0.3], [0, 1], {extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{opacity: fadeIn}}>

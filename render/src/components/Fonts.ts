@@ -31,6 +31,8 @@ loadFont({family: 'Cormorant Garamond', url: staticFile('fonts/cormorant-garamon
 loadFont({family: 'Source Serif 4', url: staticFile('fonts/source-serif-4-latin-600-normal.woff2'), weight: '400'});
 loadFont({family: 'Source Serif 4', url: staticFile('fonts/source-serif-4-latin-600-normal.woff2'), weight: '600'});
 loadFont({family: 'Source Serif 4', url: staticFile('fonts/source-serif-4-latin-700-normal.woff2'), weight: '700'});
+// the large thin italic Q of the discussion question strip (owner, 24 Dec 2026: "thinner")
+loadFont({family: 'Source Serif 4', url: staticFile('fonts/source-serif-4-latin-300-italic.woff2'), weight: '300', style: 'italic'});
 loadFont({family: 'Source Sans 3', url: staticFile('fonts/source-sans-3-latin-400-normal.woff2'), weight: '400'});
 loadFont({family: 'Source Sans 3', url: staticFile('fonts/source-sans-3-latin-600-normal.woff2'), weight: '500'});
 loadFont({family: 'Source Sans 3', url: staticFile('fonts/source-sans-3-latin-600-normal.woff2'), weight: '600'});

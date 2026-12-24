@@ -42,5 +42,6 @@ Its own engine, separate from reels. None of the reel rules apply (no 6-word ope
 - About 90 seconds (fits Facebook Reels).
 - Opening card: the question in big words (`hook`, `hook_seconds` 2.2) lands with a boom and a punch-in shake, like the
   reels' opening; the voice starts after it. Only there - the conversation stays calm.
-- The Q stands outside the question box, large, red italic serif.
+- The Q stands outside the question box, large, thin red italic serif (Source Serif 4 light italic), clear of the box.
+- The opening card shows both portraits (full colour, nobody speaking) so it reads as a conversation from frame one.
 - Mixed middle: Sara's turns may carry `big` (one big red figure or short name with a label) instead of a fact card.
