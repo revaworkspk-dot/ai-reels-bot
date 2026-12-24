@@ -2040,3 +2040,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     u.ae, updated 28 Jul 2026). Tweaks: about 90 s; a 2.2 s opening card with the boom and punch-in shake from the reels
     ("yes, on the hook card" only); the Q outside the box, larger and in red italic serif; big red figures (`big`) mixed
     with fact cards. Script: `discussions/shortlist/golden-visa-family.json`.
+300. **Shortlist registered office (UAQ) on the site and the office sign** (owner, 24 Dec 2026: "Use UAQ address", "Commit UAQ sign",
+    "Add UAQ as registered"). The trade-licence address Al Shmookh Business Center, One UAQ, UAQ Free Trade Zone, Umm Al Quwain
+    is now public: footer and contact page show it as "Registered office" beside the X2 Tower, JLT office; schema.org lists both
+    addresses (office first). A4 landscape office sign with the UAQ address for Google Business Profile video verification:
+    `print/shortlist-office-sign-a4.pdf` (source `.html`). Partly replaces decision 250's "UAQ licence address stays hidden".

@@ -36,7 +36,7 @@ Perplexity, Google AI Overviews) when people ask about UAE company setup, free z
 Owner's choice (20 Dec 2026, decision 250, replacing Innovation One, DIFC used 15-20 Dec): the site, structured data
 and Google Business Profile show **Office No. 304-17, 3rd Floor, Jumeirah Bay, X2 Tower, Plot No. JLT-PH2-X2A,
 Jumeirah Lakes Towers (JLT), Dubai** (JLT is in the DMCC free zone). The site names the legal entity as Shortlist
-Consultancy FZE and never claims DMCC or DIFC registration; DIFC/ADGM stay the advisory focus. The UAQ licence address is not shown. Use this exact address, the name "Shortlist" and
+Consultancy FZE and never claims DMCC or DIFC registration; DIFC/ADGM stay the advisory focus. Since 24 Dec (decision 300) the licence address **Al Shmookh Business Center, One UAQ, UAQ Free Trade Zone, Umm Al Quwain** is shown as the "Registered office" (footer, contact page, schema); the Maps sign for UAQ is `print/shortlist-office-sign-a4.pdf`. Use this exact address, the name "Shortlist" and
 +971 50 566 3645 everywhere (Business Profile, Bing Places, directories, LinkedIn).
 
 Getting on Google Maps:

@@ -24,6 +24,8 @@ export const SITE = {
   },
   // Office address shown on the site, in search engines and on Google Maps (owner, 20 Dec 2026, decision 250). Use it identically everywhere.
   address: { street: "Office No. 304-17, 3rd Floor, Jumeirah Bay, X2 Tower, Plot No. JLT-PH2-X2A, Jumeirah Lakes Towers (JLT)", locality: "Dubai", country: "AE", short: "X2 Tower, JLT, Dubai", unit: "Office 304-17, 3rd Floor, Jumeirah Bay X2 Tower" },
+  // Registered office on the trade licence (owner, 24 Dec 2026, decision 300): shown as "Registered office" beside the JLT office.
+  registered: { street: "Al Shmookh Business Center, One UAQ, UAQ Free Trade Zone", locality: "Umm Al Quwain", country: "AE", short: "One UAQ, Umm Al Quwain" },
 };
 // Enquiry link tagged with the page it was clicked on, so the lead's source is recorded.
 export const enquiry = (page) => `${SITE.form}?utm_source=website&utm_content=${encodeURIComponent(page)}`;

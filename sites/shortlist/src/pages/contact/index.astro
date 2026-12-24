@@ -19,6 +19,7 @@ import { SITE, enquiry } from "../../site.js";
       <div class="card"><span class="tag">WhatsApp</span><h3>{SITE.waPhone}</h3><p>The fastest way to reach us during UAE working hours. To call: <a href={`tel:${SITE.phone.replace(/\s/g, "")}`}>{SITE.phone}</a>.</p><a class="go" href={SITE.whatsapp}>Open WhatsApp →</a></div>
       <div class="card"><span class="tag">Email</span><h3 style="font-size:1.3rem">enquiries@shortlist.ae</h3><p>For longer messages. Please do not attach identity or financial documents.</p><a class="go" href="mailto:enquiries@shortlist.ae">Write to us →</a></div>
       <div class="card"><span class="tag">Office</span><h3 style="font-size:1.3rem">{SITE.address.short}</h3><p>{SITE.address.street}, Dubai, United Arab Emirates. Meetings by appointment.</p></div>
+      {SITE.registered && <div class="card"><span class="tag">Registered office</span><h3 style="font-size:1.3rem">{SITE.registered.short}</h3><p>{SITE.legal}, {SITE.registered.street}, {SITE.registered.locality}, United Arab Emirates.</p></div>}
     </div>
     <p class="note">Please do not send passports, financial statements or legal documents through the form or by email. Once we have spoken, we share a secure way to send documents.</p>
   </div></section>
