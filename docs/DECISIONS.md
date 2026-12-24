@@ -2030,3 +2030,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     whole audios and wasting credits"): `discussion.yml` step `tone` voices only `tone_turns` turns. Rules:
     `docs/channels/shortlist-discussions.md`; code `pipeline/discussion.py`, shared two-voice step `pipeline/two_voice.py`
     (also used by interview reels, decision 296). First script: `discussions/shortlist/employed-ecommerce.json`.
+298. **First Shortlist Discussion published** (owner, 24 Dec 2026: "lets publish it now"). The 2:46 video (build run
+    51453421055) went out through the normal publishing step: `discussion.yml` step `prep` puts reel.mp4, cover.png and
+    script.json under `<reels>/<run>/`, then `publish.yml`. Facebook Reels take 3-90 s, so a longer video is posted as a
+    Shortlist page video instead (`publish.facebook`, only when the script carries `duration` over 90). Instagram Reel and
+    Facebook page video posted; no YouTube (no Shortlist YouTube key); location tag skipped (Meta refuses place search).
