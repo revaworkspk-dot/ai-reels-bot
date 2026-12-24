@@ -78,7 +78,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test -n "${{ inputs.voice_run }}" || { echo "::error::voice_run is needed for the video step"; exit 1; }
-          gh run download "${{ inputs.voice_run }}" -n discussion -D work/discussion
+          gh run download "${{ inputs.voice_run }}" -n discussion -D voice-dl
+          mkdir -p work/discussion
+          # the saved files sit either at the top of the download or under work/discussion/, depending on the run
+          cp "$(find voice-dl -name discussion_voice.mp3 | head -1)" "$(find voice-dl -name words.json | head -1)" work/discussion/
           ls -la work/discussion
       - name: Video to hand over (prep)
         if: inputs.step == 'prep'
