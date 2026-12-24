@@ -10,6 +10,8 @@ takeaways:
   - "A non-compete can last up to two years, in the same line of work."
 updated: 2026-12-24
 published: 2026-12-24
+reviewed_by: sara
+reviewed: 2026-12-24
 faqs:
   - q: "Does UAE labour law require an NOC from my employer to own a business?"
     a: "No. Federal Decree-Law No. 33 of 2021 has no rule saying an employee needs an NOC just to own a business. Whether you need one depends on the licensing authority you apply to and on your employment contract."
