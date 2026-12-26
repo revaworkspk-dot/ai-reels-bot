@@ -111,7 +111,10 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
   const steps = shot.steps ?? [];
   const lit = steps.filter((_, k) => f >= (shot.reveal?.[k] ?? 0.5 + k * 0.8) * fps).length;
   // few steps: taller rows and larger type, so two steps fill the space three would (decision 197)
-  const B = BIG(theme), few = B && steps.length <= 2, row = B ? (few ? 370 : 290) : 212, dot = B ? (few ? 170 : 150) : 122;
+  const B = BIG(theme), few = B && steps.length <= 2;
+  // with the speaker badge on, 3+ steps start lower: tighter rows so the last step clears the caption strip (frame review 26 Dec)
+  const tight = B && safeTop > 150 && steps.length >= 3;
+  const row = B ? (few ? 370 : tight ? 180 : 290) : 212, dot = B ? (few ? 170 : tight ? 104 : 150) : 122;
   return (
     <AbsoluteFill style={B ? {padding: `${safeTop}px 64px ${BELOW}px`, justifyContent: safeTop > 150 ? 'flex-start' : 'center'} : {padding: `${Math.max(230, safeTop)}px 90px 0`}}>
       <PaperGrid theme={theme} />
@@ -126,13 +129,13 @@ export const StepsShot: React.FC<P> = ({shot, theme}) => {
           return (
             <div key={k} style={{position: 'relative', display: 'flex', gap: 44, alignItems: 'flex-start', height: row}}>
               <div style={{width: dot, height: dot, borderRadius: dot / 2, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                font: `${B ? 600 : 900} ${B ? 66 : 56}px ${BODY_FONT}`, background: on ? theme.primary : isLight(theme) ? paper(theme) : theme.bgBottom ?? '#22345E',
+                font: `${B ? 600 : 900} ${B ? (tight ? 50 : 66) : 56}px ${BODY_FONT}`, background: on ? theme.primary : isLight(theme) ? paper(theme) : theme.bgBottom ?? '#22345E',
                 color: on ? (isLight(theme) ? paper(theme) : theme.bgBottom ?? '#22345E') : theme.primary,
                 border: `5px solid ${on ? theme.primary : theme.primary + '88'}`, transform: `scale(${on ? 0.9 + 0.1 * p : 0.9})`,
                 boxShadow: on && !B ? `0 0 0 10px ${theme.primary}33` : 'none'}}>{k + 1}</div>
               <div style={{opacity: on ? 0.4 + 0.6 * p : 0.4, paddingTop: 8}}>
-                <div style={{font: theme.headFont === 'body' ? `800 ${B ? 70 : 56}px ${BODY_FONT}` : `${B ? 600 : 700} ${B ? (few ? 96 : 80) : 62}px ${DISPLAY_FONT}`, color: textOn(theme), lineHeight: B ? 1.1 : 1.05}}>{s.title}</div>
-                {s.sub ? <div style={{font: `${B ? 400 : 500} ${B ? (few ? 58 : 50) : 38}px ${BODY_FONT}`, color: isLight(theme) ? muted(theme) : `${theme.primary}cc`, marginTop: 10}}>{s.sub}</div> : null}
+                <div style={{font: theme.headFont === 'body' ? `800 ${B ? 70 : 56}px ${BODY_FONT}` : `${B ? 600 : 700} ${B ? (few ? 96 : tight ? 60 : 80) : 62}px ${DISPLAY_FONT}`, color: textOn(theme), lineHeight: B ? 1.1 : 1.05}}>{s.title}</div>
+                {s.sub ? <div style={{font: `${B ? 400 : 500} ${B ? (few ? 58 : tight ? 42 : 50) : 38}px ${BODY_FONT}`, color: isLight(theme) ? muted(theme) : `${theme.primary}cc`, marginTop: 10}}>{s.sub}</div> : null}
               </div>
             </div>
           );
