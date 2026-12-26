@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/dubai-company-first-year-costs/", "words": ["year one cost", "dubai company cost", "free zone licence quote", "establishment card", "residence visa steps", "health insurance visa", "flexi desk visa quota", "office visa quota", "corporate tax free zone", "renewal costs"]},
         {"path": "/guides/uae-end-of-service-gratuity-calculation/", "words": ["end of service gratuity", "gratuity calculation", "basic salary", "uae labour law", "article 51", "mohre savings scheme", "difc dews", "final settlement", "unpaid leave gratuity", "two years' wages cap"]},
         {"path": "/guides/uae-investor-visa-family-sponsorship-steps/", "words": ["investor visa", "partner visa", "family visa", "sponsor spouse and children", "establishment card", "entry permit", "emirates id", "attested marriage certificate", "family sponsorship salary", "gdrfa dubai"]},
         {"path": "/guides/golden-visa-company-owner-family-wife-kids/", "words": ["golden visa family", "sponsor parents golden visa", "golden visa children any age", "company owner golden visa", "investor golden visa capital", "golden visa tax route", "golden visa loan rule", "golden visa health insurance"]},
