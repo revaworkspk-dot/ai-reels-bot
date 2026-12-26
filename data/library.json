@@ -663,7 +663,9 @@
    "look": "any",
    "added": "2026-12-10",
    "run": "48633448476",
-   "used_in": [],
+   "used_in": [
+    "51974968279"
+   ],
    "source": "",
    "rights": "own",
    "licence": "",
@@ -2545,7 +2547,8 @@
    "used_in": [
     "49510089391",
     "50644589772",
-    "51918421708"
+    "51918421708",
+    "51974968279"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Dubai_International_Airport_124150.jpg"
@@ -8609,7 +8612,8 @@
    "added": "2026-12-26",
    "run": "51918421708",
    "used_in": [
-    "51918421708"
+    "51918421708",
+    "51974968279"
    ],
    "source": "Kgbo · CC BY-SA 4.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/1/14/Dubai_International_Airport_interior_of_Terminal_3%2C_2019%2C_12.jpg"
@@ -8680,6 +8684,45 @@
    ],
    "source": "Vimal Roy · CC CC0 1.0",
    "img": "https://pd.w.org/2023/11/468654c9a00d629d9.24587960-1536x2048.jpeg"
+  },
+  {
+   "id": "9dd406ad7e70",
+   "kind": "image",
+   "path": "library/shared/image/9dd406ad7e70.png",
+   "text": "Close detail shot of one hand resting on a pale cream marble counter in a modern Dubai bank branch, placing a closed navy leather document folder beside a plain white plastic card lying face down. The hand belongs to a person in a light grey suit sleeve with a slim plain watch; a black pen lies parallel to the folder. Behind the counter the branch is softly blurred: warm oak panels, a frosted glass partition and a tall window full of bright midday daylight. Vertical frame, the hand, folder and card in the upper middle, clean empty marble in the lower third for the captions. 85mm lens, shallow depth of field, true-to-life restrained colour, fine texture on the marble and the grained leather. | for: A company account can be opened before you take residency. Some local banking services still need a visa. | shows: Hand placing navy folder, white card, pen on marble bank counter",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51974968279",
+   "used_in": [
+    "51974968279"
+   ]
+  },
+  {
+   "id": "b9e5c8d66de4",
+   "kind": "image",
+   "path": "library/shared/image/b9e5c8d66de4.png",
+   "text": "Close detail shot of one hand resting on a pale cream marble counter in a modern Dubai bank branch, placing a closed navy leather document folder beside a plain white plastic card lying face down. The hand belongs to a person in a light grey suit sleeve with a slim plain watch; a black pen lies parallel to the folder. Behind the counter the branch is softly blurred: warm oak panels, a frosted glass partition and a tall window full of bright midday daylight. Vertical frame, the hand, folder and card in the upper middle, clean empty marble in the lower third for the captions. 85mm lens, shallow depth of field, true-to-life restrained colour, fine texture on the marble and the grained leather. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same fa",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51974968279",
+   "used_in": [
+    "51974968279"
+   ]
+  },
+  {
+   "id": "a38cf8fea1ee",
+   "kind": "image",
+   "path": "library/shared/image/a38cf8fea1ee.png",
+   "text": "Wide shot of a modern free-zone business park in Dubai Silicon Oasis on a clear weekday morning: a tall glass-and-white office tower with a sculpted crown rises behind a broad paved forecourt lined with young date palms and low clipped hedges. One professional in a light shirt walks across the forecourt towards the glass entrance, small in the frame, seen from behind. Low-rise office blocks sit on either side in soft sunlight. Vertical frame, the tower and the walking figure in the upper two thirds, pale sunlit paving filling the calm lower third for captions. 35mm lens, deep focus, bright natural daylight, true-to-life restrained colour, crisp editorial finish. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: But the zero percent free-zone rate needs core work done ",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51974968279",
+   "used_in": [
+    "51974968279"
+   ]
   }
  ],
  "banned": [
