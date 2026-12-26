@@ -4345,7 +4345,8 @@
    "used_in": [
     "50595844194",
     "50635803838",
-    "51022084628"
+    "51022084628",
+    "51936996231"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/96/Dubai_-_Business_Bay_-_Swiss_Cheese_tower_-_Al_Sayyah_Bay_Tower_-_The_U-Bora_Towers_-_%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC_%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A_-_%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D8%AC%D8%A8%D9%86_%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3%D8%B1%D9%8A_-_%D8%A2%D9%84_%D8%B5%D9%8A%D8%A7%D8%AD_%D8%A8%D8%B1%D8%AC_%D8%A8%D8%A7%D9%8A_-_%D8%A3%D8%A8%D8%B1%D8%A7%D8%AC_U-%D8%A8%D9%88%D8%B1%D8%A7_-_panoramio.jpg"
@@ -4399,7 +4400,8 @@
    "added": "2026-12-20",
    "run": "50595844194",
    "used_in": [
-    "50595844194"
+    "50595844194",
+    "51936996231"
    ],
    "source": "mohre.gov.ae",
    "img": "https://mohre.gov.ae/images/9fb5cbaf-4302-4b3d-b1c6-91309c3df1dd/full/jpg.aspx"
@@ -4429,7 +4431,8 @@
    "used_in": [
     "50595844194",
     "50635803838",
-    "51022084628"
+    "51022084628",
+    "51936996231"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Downtown_Burj_Dubai_and_Business_Bay,_seen_from_Safa_Park.jpg"
@@ -8610,6 +8613,73 @@
    ],
    "source": "Kgbo · CC BY-SA 4.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/1/14/Dubai_International_Airport_interior_of_Terminal_3%2C_2019%2C_12.jpg"
+  },
+  {
+   "id": "9dc66c06c82f",
+   "kind": "image",
+   "path": "library/shared/image/9dc66c06c82f.png",
+   "text": "Medium shot of office commuters on the platform of an elevated Dubai Metro station on a weekday morning: a woman in a navy blazer and a man in a white shirt walking towards the open train doors, seen from slightly behind. Clean glass and steel station canopy, the sleek driverless train on the right, Sheikh Zayed Road towers softly blurred beyond. Vertical frame, the two figures in the upper middle, the bright platform floor in the lower third. 35mm lens, natural morning light, true-to-life colour. | for: Many employees expect it on their full package, but the Labour Law disagrees. | shows: Commuters walking to driverless Dubai Metro train, towers behind; faint garbled floor text",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51936996231",
+   "used_in": [
+    "51936996231"
+   ]
+  },
+  {
+   "id": "1f516ac669b0",
+   "kind": "image",
+   "path": "library/shared/image/1f516ac669b0.png",
+   "text": "Wide shot of the low glass office buildings of Dubai Internet City on a clear weekday morning, palm-lined paths and a calm lake in front, a few small figures of employees walking to work with bags on their shoulders. Vertical frame, the buildings and palms in the upper two thirds, the pale paths and still water in the lower third. 35mm lens, deep focus, bright early daylight, calm true-to-life colour. | for: To qualify, an expat employee needs at least one year of continuous service. | shows: Low glass office blocks, palms, lake, employees walking with bags",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51936996231",
+   "used_in": [
+    "51936996231"
+   ]
+  },
+  {
+   "id": "eb9fb7b85013",
+   "kind": "image",
+   "path": "library/shared/image/eb9fb7b85013.png",
+   "text": "Medium shot of one empty workstation in a bright open-plan office in Dubai: a desk chair pushed neatly in, a dark monitor turned slightly away, a closed laptop and a small plant on the desk, while colleagues' desks beyond are softly blurred and occupied. Morning light through floor-to-ceiling windows, Dubai towers pale in the distance. Vertical frame, the empty desk and chair in the upper middle, grey carpet in the lower third. 35mm lens, natural daylight, restrained true-to-life colour. | for: Days of unpaid absence don't count towards your years of service. | shows: Empty desk and chair in a bright Dubai office, colleagues blurred behind",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51936996231",
+   "used_in": [
+    "51936996231"
+   ]
+  },
+  {
+   "id": "da829832120a",
+   "kind": "image",
+   "path": "library/shared/image/da829832120a.png",
+   "text": "Close shot of a man's hands resting on a printed employment contract laid on a pale wooden kitchen table at home in a Dubai apartment, one finger running along a line of the page, a pen beside it; the page is plain and turned slightly away so no writing shows. Soft late-afternoon daylight from a balcony door on the right, a glass of water softly blurred behind. Vertical frame, hands and paper in the upper middle, calm tabletop in the lower third. 85mm lens, shallow depth of field, true-to-life colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: check the basic salary in your contract, not just the package. | shows: Man's hands on \"Employment Contract\" page, pen, water glass, wooden table",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51936996231",
+   "used_in": [
+    "51936996231"
+   ]
+  },
+  {
+   "id": "c7990ef10600",
+   "kind": "photo",
+   "path": "library/shared/photo/c7990ef10600.jpg",
+   "text": "Business Bay Dubai daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51936996231",
+   "used_in": [
+    "51936996231"
+   ],
+   "source": "Vimal Roy · CC CC0 1.0",
+   "img": "https://pd.w.org/2023/11/468654c9a00d629d9.24587960-1536x2048.jpeg"
   }
  ],
  "banned": [
