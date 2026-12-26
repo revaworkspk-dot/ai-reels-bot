@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/uae-investor-visa-family-sponsorship-steps/", "words": ["investor visa", "partner visa", "family visa", "sponsor spouse and children", "establishment card", "entry permit", "emirates id", "attested marriage certificate", "family sponsorship salary", "gdrfa dubai"]},
         {"path": "/guides/golden-visa-company-owner-family-wife-kids/", "words": ["golden visa family", "sponsor parents golden visa", "golden visa children any age", "company owner golden visa", "investor golden visa capital", "golden visa tax route", "golden visa loan rule", "golden visa health insurance"]},
         {"path": "/guides/start-online-store-while-employed-dubai-noc/", "words": ["employer noc", "online store dubai", "e-trader licence", "side business while employed", "non-compete clause", "free zone without noc", "e-commerce licence uae", "employment visa business", "meydan free zone", "sell to mainland customers"]},
         {"path": "/guides/uae-llc-share-classes-75-percent-approval/", "words": ["share classes", "multi-class shares", "llc share classes", "preferred shares uae", "voting rights founders", "private joint stock company", "75 percent capital approval", "commercial companies law", "investor term sheet", "general assembly resolution"]},
