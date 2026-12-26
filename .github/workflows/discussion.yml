@@ -104,7 +104,9 @@ jobs:
         working-directory: render
         run: |
           npx remotion render Reel out/discussion.mp4 --props=public/gen/discussion.json --concurrency=$(nproc) --timeout=120000
-          for f in 150 1000 2700; do npx remotion still Reel out/still-$f.png --props=public/gen/discussion.json --frame=$f; done
+          # stills at 5 s, a third and two thirds of the way in (the names stay still-150/1000/2700 for the Discord card)
+          N=$(python3 -c "import json;print(int(json.load(open('public/gen/discussion.json'))['durationSec']*30))")
+          for p in "150:150" "1000:$((N/3))" "2700:$((N*2/3))"; do npx remotion still Reel out/still-${p%%:*}.png --props=public/gen/discussion.json --frame=${p##*:}; done
       - name: Upload and post to Discord
         if: inputs.step == 'video'
         run: |
@@ -128,4 +130,5 @@ jobs:
             work/discussion/words.json
             render/out/discussion.mp4
             render/out/still-*.png
+            render/public/gen/music.mp3
           if-no-files-found: ignore
