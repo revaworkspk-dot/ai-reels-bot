@@ -1,0 +1,44 @@
+{
+  "title": "What does a Dubai company really cost in year one?",
+  "status": "draft - owner waived review for this one; built one at a time (26 Dec)",
+  "query": "Someone planning a free-zone company asks what year one will really cost beyond the licence price they were quoted. The person is never identified.",
+  "tone_turns": 4,
+  "tempo": 1.1,
+  "gap": [0.45, 0.9],
+  "hook": "Year one: the *real* *cost*",
+  "hook_seconds": 2.2,
+  "pillar": "setup_nuances",
+  "turns": [
+    {"speaker": "host", "q": "The licence price: is that the real cost?", "text": "Hi Sara. So someone asked us, I've got a quote for a free-zone licence. Is that what the company costs me in year one?"},
+    {"speaker": "guest", "text": "Honestly, no. The licence is just the first line. Year one has a few more, and that's where people get caught out.", "fact": "The licence is only the first line", "fact_label": "Year one"},
+    {"speaker": "host", "q": "Okay, so what's the biggest extra?", "text": "Okay, so what's the biggest extra?"},
+    {"speaker": "guest", "text": "Usually the visas. First the establishment card, that's the company's immigration file. Then for each visa, an entry permit, a medical test and the Emirates ID.", "fact": "Establishment card, entry permit, medical, Emirates ID", "fact_label": "For every visa"},
+    {"speaker": "host", "q": "And insurance?", "text": "And insurance on top of that?"},
+    {"speaker": "guest", "text": "Yeah. In Dubai and Abu Dhabi, health insurance is required before a residence visa is issued. So budget it per person.", "big": {"value": "Per person", "label": "Health insurance in Dubai and Abu Dhabi"}},
+    {"speaker": "host", "q": "What about the office?", "text": "What about the office? The quote says flexi-desk."},
+    {"speaker": "guest", "text": "Fine to start. But here's the thing: in many zones the office type sets how many visas you can hold. Need three people? You might need a bigger office.", "fact": "Office type can set your visa quota", "fact_label": "The catch"},
+    {"speaker": "host", "q": "And tax? Free zone means no tax, right?", "text": "And tax? Free zone means no tax, right?"},
+    {"speaker": "guest", "text": "Not quite. Every company, free zone included, has to register for corporate tax. It's zero per cent up to three hundred and seventy-five thousand dirhams of profit, nine above. And the return is due within nine months of your year end.", "big": {"value": "0% to AED 375K", "label": "Corporate tax, then 9%"}},
+    {"speaker": "host", "q": "So to sum up...", "text": "So basically, licence, visas, insurance, the right office, and an accountant for the tax side. And then it renews."},
+    {"speaker": "guest", "text": "Exactly. From our desk: ask the zone for a written quote with every line, and price years two and three too. Send us your question.", "fact": "Get every line in writing, price three years", "fact_label": "From our desk"}
+  ],
+  "takeaways": [
+    "Licence is only the first line",
+    "Every visa: card, permit, medical, Emirates ID",
+    "Health insurance per person in Dubai and Abu Dhabi",
+    "Register for corporate tax: 0% to AED 375K, then 9%"
+  ],
+  "caption": "We received this question: I have a free-zone licence quote. Is that what my company costs in year one? Fahad and Sara go through the lines that come after the licence: visas, health insurance, the office and corporate tax (as of December 2026). Prices differ by zone and change, so ask for a written quote.",
+  "share_line": "Send this to a friend who's comparing free-zone packages.",
+  "comment_prompt": "Got a question like this? Comment it and we'll answer it in the next discussion.",
+  "hashtags": ["#DubaiBusinessSetup", "#FreeZone", "#UAECorporateTax", "#DubaiCompany", "#StartupUAE", "#AskShortlist"],
+  "sources": [
+    {"title": "u.ae - Corporate tax (0% up to AED 375,000, 9% above)", "url": "https://u.ae/en/information-and-services/finance-and-investment/taxation/corporate-tax"},
+    {"title": "Ministry of Finance - Corporate tax (all taxable persons incl. free zone persons register; return within 9 months)", "url": "https://mof.gov.ae/en/public-finance/tax/corporate-tax/"},
+    {"title": "u.ae - Getting health insurance (required for residency in Abu Dhabi and Dubai)", "url": "https://u.ae/en/information-and-services/health-and-fitness/Healthcare-access-and-insurance/getting-a-health-insurance"},
+    {"title": "GDRFA Dubai - Establishment card for private sector / free zone", "url": "https://www.gdrfad.gov.ae/en/node/13981"},
+    {"title": "DMCC - Applying for Dubai free zone visas (entry permit, medical, Emirates ID)", "url": "https://dmcc.ae/blog/applying-for-dubai-free-zone-visas-guide"},
+    {"title": "Shortlist guide - What does a UAE free-zone company really cost?", "url": "https://shortlist.ae/guides/uae-free-zone-company-cost/"}
+  ],
+  "bg_queries": ["Dubai skyline", "business meeting office", "Dubai Marina", "laptop calculator desk", "Downtown Dubai night", "coworking office"]
+}
