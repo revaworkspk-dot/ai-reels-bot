@@ -664,7 +664,8 @@
    "added": "2026-12-10",
    "run": "48633448476",
    "used_in": [
-    "51974968279"
+    "51974968279",
+    "51988050714"
    ],
    "source": "",
    "rights": "own",
@@ -2707,7 +2708,8 @@
    "used_in": [
     "49510119934",
     "50817801441",
-    "51022084628"
+    "51022084628",
+    "51988050714"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Sheikh_Zayed_Road_9.jpg"
@@ -4349,7 +4351,8 @@
     "50595844194",
     "50635803838",
     "51022084628",
-    "51936996231"
+    "51936996231",
+    "51988050714"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/96/Dubai_-_Business_Bay_-_Swiss_Cheese_tower_-_Al_Sayyah_Bay_Tower_-_The_U-Bora_Towers_-_%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC_%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A_-_%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D8%AC%D8%A8%D9%86_%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3%D8%B1%D9%8A_-_%D8%A2%D9%84_%D8%B5%D9%8A%D8%A7%D8%AD_%D8%A8%D8%B1%D8%AC_%D8%A8%D8%A7%D9%8A_-_%D8%A3%D8%A8%D8%B1%D8%A7%D8%AC_U-%D8%A8%D9%88%D8%B1%D8%A7_-_panoramio.jpg"
@@ -4435,7 +4438,8 @@
     "50595844194",
     "50635803838",
     "51022084628",
-    "51936996231"
+    "51936996231",
+    "51988050714"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Downtown_Burj_Dubai_and_Business_Bay,_seen_from_Safa_Park.jpg"
@@ -8722,6 +8726,84 @@
    "run": "51974968279",
    "used_in": [
     "51974968279"
+   ]
+  },
+  {
+   "id": "f26393069d04",
+   "kind": "image",
+   "path": "library/shared/image/f26393069d04.png",
+   "text": "Wide shot of the glass office towers of Business Bay in Dubai seen from the Dubai Water Canal promenade in early morning, a single small figure in a light shirt walking along the waterfront with a slim document folder under one arm. Vertical frame, the towers filling the upper two thirds, calm water and pale paving in the lower third for the headline and captions. Soft early sunlight from the left, clear pale sky. 35mm lens, deep focus, true-to-life restrained colour, crisp architectural detail. | for:  Corporate tax: file within nine months. | shows: Dubai towers, canal walker; bottom fifth blank white, white border",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51988050714",
+   "used_in": [
+    "51988050714"
+   ]
+  },
+  {
+   "id": "644497300ac0",
+   "kind": "image",
+   "path": "library/shared/image/644497300ac0.png",
+   "text": "Close shot of a woman's hands at a light oak desk, her right index finger pressing the trackpad of an open silver laptop whose screen faces away from the camera, a closed grey box file and a ceramic cup of coffee beside it. A quiet finance office high in a Dubai tower, soft morning daylight from a tall window on the left, the city only a pale blur behind. Vertical frame, the hands and laptop in the upper middle, empty desk surface in the lower third for captions. 85mm lens, shallow depth of field, true-to-life colour, fine skin and wood texture. | for: It's waived if the first return is filed within seven months of year end.",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51988050714",
+   "used_in": [
+    "51988050714"
+   ]
+  },
+  {
+   "id": "8591a28ff6ee",
+   "kind": "image",
+   "path": "library/shared/image/8591a28ff6ee.png",
+   "text": "Medium shot of a small independent flower shop in a Dubai neighbourhood on Al Wasl Road: the owner, a woman in her thirties with dark hair tied back, in a plain linen apron, stands behind a wooden counter looking down at a tablet held in both hands, its screen turned towards her and away from the camera, buckets of fresh white and green flowers around her. Vertical frame, the owner in the upper middle, the clean counter front in the lower third for captions. Soft late-afternoon daylight through the shop window on the right. 35mm lens, gentle depth of field, true-to-life restrained colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Even with no tax due, a late return costs five hundred dirhams a month.",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51988050714",
+   "used_in": [
+    "51988050714"
+   ]
+  },
+  {
+   "id": "09af0a10d736",
+   "kind": "image",
+   "path": "library/shared/image/09af0a10d736.png",
+   "text": "Close detail shot of one single United Arab Emirates one-thousand-dirham banknote lying flat on a pale limestone desk: a rectangular note in its real colours, finely printed guilloche patterns and a portrait panel, its numerals small at the corners, the paper crisp and unfolded, not a stack and not a fan of notes. A calm finance office, soft even daylight from above. Vertical frame, the note in the upper middle at a slight angle, plain stone surface in the lower third for captions. 85mm lens, shallow depth of field, true-to-life colour, crisp print texture. | for: From the thirteenth month, it rises to a thousand dirhams a month. Unpaid tax also carries a penalty of fourteen percent a year.",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51988050714",
+   "used_in": [
+    "51988050714"
+   ]
+  },
+  {
+   "id": "7715ea815733",
+   "kind": "image",
+   "path": "library/shared/image/7715ea815733.png",
+   "text": "Close detail shot of one single United Arab Emirates one-thousand-dirham banknote lying flat on a pale limestone desk: a rectangular note in its real colours, finely printed guilloche patterns and a portrait panel, its numerals small at the corners, the paper crisp and unfolded, not a stack and not a fan of notes. A calm finance office, soft even daylight from above. Vertical frame, the note in the upper middle at a slight angle, plain stone surface in the lower third for captions. 85mm lens, shallow depth of field, true-to-life colour, crisp print texture. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: From the thirt",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51988050714",
+   "used_in": [
+    "51988050714"
+   ]
+  },
+  {
+   "id": "8ae386a65664",
+   "kind": "image",
+   "path": "library/shared/image/8ae386a65664.png",
+   "text": "Close detail shot of a man's hand closing a thick navy ring binder of printed accounts on a walnut desk, the cover blank, a silver pen and a small desk calendar with a blank face resting beside it. A calm finance office in a Dubai tower, soft morning daylight falling from the right, a window with a pale blurred skyline far behind. Vertical frame, the binder and hand in the upper middle, empty walnut surface in the lower third for captions. 85mm lens, shallow depth of field, true-to-life colour, fine wood and paper texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: close the books by month six, so filing is never rushed.",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "51988050714",
+   "used_in": [
+    "51988050714"
    ]
   }
  ],
