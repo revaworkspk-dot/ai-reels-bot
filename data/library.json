@@ -665,7 +665,8 @@
    "run": "48633448476",
    "used_in": [
     "51974968279",
-    "51988050714"
+    "51988050714",
+    "52019289318"
    ],
    "source": "",
    "rights": "own",
@@ -5734,7 +5735,8 @@
    "added": "2026-12-20",
    "run": "50640847490",
    "used_in": [
-    "50640847490"
+    "50640847490",
+    "52019289318"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Jebel_Ali_Port_1_Imresolt.jpg"
@@ -5749,7 +5751,8 @@
    "added": "2026-12-20",
    "run": "50640847490",
    "used_in": [
-    "50640847490"
+    "50640847490",
+    "52019289318"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Port_Jebel_Ali_on_1_May_2007_Pict_1.jpg"
@@ -6179,7 +6182,8 @@
    "added": "2026-12-20",
    "run": "50649002859",
    "used_in": [
-    "50649002859"
+    "50649002859",
+    "52019289318"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Water_bus_in_Dubai_Creek.jpg"
@@ -8804,6 +8808,45 @@
    "run": "51988050714",
    "used_in": [
     "51988050714"
+   ]
+  },
+  {
+   "id": "89e015ae52ce",
+   "kind": "image",
+   "path": "library/shared/image/89e015ae52ce.png",
+   "text": "Close detail shot of a hand tapping a plain grey bank card on a small black card payment terminal resting on a wooden shop counter in a Dubai neighbourhood store. The terminal's screen is dark and turned slightly away, a short curl of blank white receipt paper rising from its top. Shelves of boxed goods sit softly blurred in the background. Vertical frame, the hand and terminal in the upper middle, calm empty counter wood in the lower third for the captions. Bright late-morning daylight from the open shopfront on the right. 85mm lens, shallow depth of field, true-to-life restrained colour, fine texture on the wood and the card. | for:  VAT: 375,000 dirhams. | shows: Hand tapping grey card on black terminal, shop counter",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "52019289318",
+   "used_in": [
+    "52019289318"
+   ]
+  },
+  {
+   "id": "f7233b1498e2",
+   "kind": "image",
+   "path": "library/shared/image/f7233b1498e2.png",
+   "text": "Medium shot of a woman in her thirties with dark hair tied back, wearing a sand-coloured linen shirt, sitting alone at the counter of her small specialty coffee shop in Jumeirah, Dubai, after closing time, running a pen down a printed monthly sales summary while a closed laptop rests beside her elbow. Chairs are stacked on tables softly blurred behind her. Vertical frame, the woman and the sheet in the upper middle, clean marble counter in the lower third for captions. Warm late-afternoon light from the glass shopfront on the left. 50mm lens, shallow depth of field, true-to-life colour; the sheet is turned so no writing can be read. | for:  From our desk: add up your last twelve months every month, not once a year. | shows: Woman in linen shirt reviewing sales sheet at café counter",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "52019289318",
+   "used_in": [
+    "52019289318"
+   ]
+  },
+  {
+   "id": "2d02f0378184",
+   "kind": "image",
+   "path": "library/shared/image/2d02f0378184.png",
+   "text": "Wide daylight shot of wooden trading dhows moored along the Deira wharf on Dubai Creek: weathered brown hulls, cargo of cartons and sacks piled high on deck and on the quayside, a lone worker wheeling a hand trolley of boxes along the edge. The calm green-blue water of the creek and the low Bur Dubai skyline lie softly behind. Vertical frame, the dhows filling the upper two thirds, the open stone quay in the lower third for captions. Clear bright morning sun. 35mm lens, deep focus, true-to-life restrained colour, crisp editorial finish. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Cross 375,000 dirhams, and you have thirty days to apply. | shows: Cargo dhows at Dubai Creek wharf, worker wheeling boxes on quay",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-26",
+   "run": "52019289318",
+   "used_in": [
+    "52019289318"
    ]
   }
  ],
