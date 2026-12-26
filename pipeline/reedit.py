@@ -1509,8 +1509,6 @@ def main() -> int:
             edl["shots"][i]["src"] = f"gen/{r['src']}"
             notes.append(f"{t:.0f}s: picture regenerated (~{mr.IMAGE_CREDITS} credits)")
 
-    keep_interview(edl, _iv)
-
     if os.environ.get("REVOICE", "").lower() in ("1", "true", "yes"):
         notes.append(revoice(edl, script))
 
@@ -1583,6 +1581,8 @@ def main() -> int:
             sh.update(type="photo", src=f"gen/{r['src']}", cut=r.get("cut", False))
             notes.append(f"{t:.0f}s: real photo of '{text}'")
         twin_cuts(edl, i, old_src)
+
+    keep_interview(edl, _iv)
 
     if os.environ.get("SHOT"):  # storyboard: change one shot by index (no render follows)
         (WORK / "attempt.json").unlink(missing_ok=True)  # the resumed run's record is not this change's
