@@ -1,0 +1,159 @@
+{
+  "title": "Hiring my first employee in the UAE: what do I need?",
+  "status": "draft - built one at a time (26 Dec); facts from the fact-checked script run 52014635528 (u.ae, MoHRE, ILOE, checked 26 Dec 2026)",
+  "query": "A company owner in the UAE asks what he needs before hiring his first employee. The person is never identified.",
+  "tone_turns": 4,
+  "tempo": 1.1,
+  "gap": [
+    0.45,
+    0.9
+  ],
+  "hook": "Your *first* *hire*",
+  "hook_seconds": 2.2,
+  "pillar": "setup_nuances",
+  "turns": [
+    {
+      "speaker": "host",
+      "q": "Hiring my first employee: where do I start?",
+      "text": "Hi Sara. Someone asked us, I'm about to hire my first employee. Where do I even start?"
+    },
+    {
+      "speaker": "guest",
+      "text": "With the permit. On the mainland, the Human Resources Ministry issues the work permit first, then the residence visa follows. In a free zone, the zone's authority handles both.",
+      "fact": "Mainland: ministry permit, then visa. Free zone: the zone",
+      "fact_label": "Step one"
+    },
+    {
+      "speaker": "host",
+      "q": "And the contract?",
+      "text": "And the contract? Do I just write one?"
+    },
+    {
+      "speaker": "guest",
+      "text": "On the mainland, the signed job offer becomes the registered contract, and it has to reach the ministry within fourteen days of the employee's arrival.",
+      "big": {
+        "value": "14 days",
+        "label": "Contract registered after arrival"
+      }
+    },
+    {
+      "speaker": "host",
+      "q": "How do I pay the salary?",
+      "text": "Okay. How do I actually pay the salary?"
+    },
+    {
+      "speaker": "guest",
+      "text": "On the mainland, through the Wage Protection System. Last month's pay is due on the first of each month.",
+      "big": {
+        "value": "WPS",
+        "label": "Last month's pay due on the 1st"
+      }
+    },
+    {
+      "speaker": "host",
+      "q": "Insurance: who pays?",
+      "text": "And insurance? Who pays for what?"
+    },
+    {
+      "speaker": "guest",
+      "text": "Health insurance is the employer's cost. Unemployment insurance is the employee's own subscription.",
+      "fact": "Health: employer. Unemployment: employee",
+      "fact_label": "Insurance"
+    },
+    {
+      "speaker": "host",
+      "q": "Probation and notice?",
+      "text": "What about probation and notice?"
+    },
+    {
+      "speaker": "guest",
+      "text": "Probation is six months at most, and it can't be extended. After probation, notice runs thirty to ninety days.",
+      "big": {
+        "value": "6 months",
+        "label": "Probation at most, no extension"
+      }
+    },
+    {
+      "speaker": "host",
+      "q": "So to sum up...",
+      "text": "So basically, permit, registered contract, WPS, insurance, and then gratuity down the line."
+    },
+    {
+      "speaker": "guest",
+      "text": "Exactly. Gratuity starts after one year, twenty-one days' basic salary a year for the first five. From our desk: set it aside every month, so the final settlement is ready. Send us your question.",
+      "fact": "Set gratuity aside every month",
+      "fact_label": "From our desk"
+    }
+  ],
+  "takeaways": [
+    "Mainland: ministry permit, then visa; free zone: the zone",
+    "Salaries through WPS, due on the 1st",
+    "Probation six months at most, no extension",
+    "Gratuity: 21 days' basic a year, years 1-5"
+  ],
+  "caption": "We received this question: I'm hiring my first employee in the UAE. What do I need? Fahad and Sara go through the permit, the registered contract, paying through WPS, insurance, probation, notice and gratuity (as of December 2026).",
+  "share_line": "Send this to a founder about to make their first hire.",
+  "comment_prompt": "Got a question like this? Comment it and we'll answer it in the next discussion.",
+  "hashtags": [
+    "#UAELabourLaw",
+    "#DubaiBusiness",
+    "#HiringUAE",
+    "#WPS",
+    "#StartupUAE",
+    "#AskShortlist"
+  ],
+  "sources": [
+    {
+      "title": "u.ae - Recruiting on the mainland (MoHRE work permit, then residence visa)",
+      "url": "https://u.ae/en/information-and-services/business/doing-business/doing-business-on-the-mainland/recruiting-on-the-mainland-"
+    },
+    {
+      "title": "u.ae - Recruiting in free zones (permit and visa via the free zone authority)",
+      "url": "https://u.ae/en/information-and-services/business/doing-business/doing-business-in-free-zones/recruiting-in-free-zones"
+    },
+    {
+      "title": "u.ae - Job offers and the employment process (signed offer registered with MoHRE within 14 days of arrival)",
+      "url": "https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/job-offers-and-the-employment-process"
+    },
+    {
+      "title": "u.ae - Employment contracts: duration and models (probation max six months, no extension, 14 days' notice)",
+      "url": "https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/employment-contracts-duration-and-models-in-the-private-sector"
+    },
+    {
+      "title": "u.ae - Payment of wages (WPS, Ministerial Resolution No. 340 of 2026, previous month's salaries due on the first)",
+      "url": "https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/payment-of-wages"
+    },
+    {
+      "title": "MoHRE - Health insurance scheme (employers pay, from 1 January 2025)",
+      "url": "https://mohre.gov.ae/en/media-center/awareness-and-guidance/health-insurance-scheme.aspx"
+    },
+    {
+      "title": "Gulf News - UAE's mandatory health insurance for workers begins",
+      "url": "https://gulfnews.com/living-in-uae/health/uaes-mandatory-health-insurance-for-workers-starts-today-everything-you-need-to-know-1.500009608"
+    },
+    {
+      "title": "u.ae - Unemployment insurance scheme (the worker pays the premium)",
+      "url": "https://u.ae/en/information-and-services/jobs/workplace-regulations/insurance/unemployment-insurance-scheme"
+    },
+    {
+      "title": "ILOE - Unemployment insurance FAQ",
+      "url": "https://iloe.ae/Faq.aspx"
+    },
+    {
+      "title": "u.ae - Terminating employment contracts (notice 30-90 days, Article 43)",
+      "url": "https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/terminating-employment-contracts"
+    },
+    {
+      "title": "u.ae - End of service benefits in the private sector (1 year minimum, 21 days per year for first five years, 30 after, basic salary, two-year cap)",
+      "url": "https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/end-of-service-benefits-for-employees-in-the-private-sector"
+    }
+  ],
+  "bg_queries": [
+    "Dubai skyline",
+    "business meeting office",
+    "Dubai Marina",
+    "job interview office",
+    "Downtown Dubai night",
+    "coworking office"
+  ]
+}
