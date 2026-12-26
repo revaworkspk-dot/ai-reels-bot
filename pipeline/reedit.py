@@ -241,6 +241,9 @@ def split_now(edl: dict, look: dict) -> int:
 def keep_interview(edl: dict, before: dict) -> None:
     """An interview shot that a FIX turned into a picture shot goes back to the interview layout (portrait cards, the
     host's question or the guest's fact), with the new picture in the middle (decision 296; frame review 26 Dec)."""
+    for sh in edl["shots"]:  # pictures an earlier fix brought (beat<i>_fix.*) are photos or AI pictures, never pages
+        if sh.get("type") == "interview" and "_fix." in str(sh.get("src", "")) and not sh.get("fit"):
+            sh["fit"] = "center"
     for k, old in before.items():
         sh = edl["shots"][k]
         if sh.get("type") == "interview":
@@ -249,6 +252,7 @@ def keep_interview(edl: dict, before: dict) -> None:
         new = dict(old)
         if src.endswith((".png", ".jpg", ".jpeg", ".webp")):
             new["src"] = src
+            new["fit"] = "center"  # a fix brings a photo or AI picture, never a page
         edl["shots"][k] = new
 
 

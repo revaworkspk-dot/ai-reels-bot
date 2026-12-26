@@ -142,7 +142,15 @@ const PicturePanel: React.FC<{shot: Shot; t: number; theme: Theme}> = ({shot, t,
       {shot.fact ? <div style={{display: 'inline-block', background: theme.accent, color: '#FFFFFF', fontFamily: DISPLAY_FONT, fontWeight: 600,
         fontSize: 46, lineHeight: 1.15, padding: '14px 24px', marginBottom: 18, boxShadow: '0 14px 34px rgba(0,0,0,0.3)'}}>{shot.fact}</div> : null}
       <div style={{background: '#FFFFFF', padding: 14, boxShadow: '0 24px 60px rgba(0,0,0,0.4)', overflow: 'hidden'}}>
-        <div style={{overflow: 'hidden', maxHeight: 560}}><Img src={asset(shot.src!)} style={{width: '100%', display: 'block', transform: `scale(${zoom})`, transformOrigin: '50% 60%'}} /></div>
+        {shot.fit === 'center' ? (
+          // a photo or AI picture: fill a fixed frame around its middle - a tall picture cut at the top showed only
+          // ceiling or wall (frame review 26 Dec)
+          <div style={{overflow: 'hidden', height: 560}}><Img src={asset(shot.src!)} style={{width: '100%', height: '100%', objectFit: 'cover',
+            objectPosition: '50% 45%', display: 'block', transform: `scale(${zoom})`, transformOrigin: '50% 50%'}} /></div>
+        ) : (
+          // a page, document or law article: its top (headline) stays in view
+          <div style={{overflow: 'hidden', maxHeight: 560}}><Img src={asset(shot.src!)} style={{width: '100%', display: 'block', transform: `scale(${zoom})`, transformOrigin: '50% 60%'}} /></div>
+        )}
       </div>
     </div>
   );

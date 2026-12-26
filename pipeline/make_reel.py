@@ -765,6 +765,8 @@ def apply_interview(edl: dict, script: dict, words: list) -> None:
                 new["fact"] = no_tags(b["fact"]).strip()[:90]
             if sh["type"] in PICTURE_SHOTS and str(sh.get("src", "")).endswith((".png", ".jpg", ".jpeg", ".webp")):
                 new["src"] = sh["src"]
+                if sh["type"] in ("image", "photo", "cutout", "hook"):  # pictures fill the frame around their middle
+                    new["fit"] = "center"
         edl["shots"][i] = new
     keys = ("photo", "name", "label", "title", "focus")
     edl["interview"] = {"host": {k: cast["host"][k] for k in keys if cast["host"].get(k)},
