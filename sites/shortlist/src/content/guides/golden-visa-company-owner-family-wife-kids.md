@@ -10,6 +10,8 @@ takeaways:
   - "Capital must be your own money, not a loan, and everyone needs health insurance"
 updated: 2026-12-26
 published: 2026-12-26
+reviewed_by: sara
+reviewed: 2026-12-26
 faqs:
   - q: "Can a golden visa holder sponsor a son or daughter over 18?"
     a: "Yes. The Federal Authority for Identity, Citizenship, Customs and Port Security (ICP) says holders can get residence permits for spouses and children \"regardless of their age\". An adult son or daughter can be sponsored on the holder's golden visa."
