@@ -1,0 +1,40 @@
+{
+  "title": "Why did the bank reject my company's account?",
+  "status": "draft - built one at a time (26 Dec); facts from the Sara-reviewed banking guide",
+  "query": "A new company owner in the UAE asks why the bank turned down his business account and what to do before applying again. The person is never identified.",
+  "tone_turns": 4,
+  "tempo": 1.1,
+  "gap": [0.45, 0.9],
+  "hook": "Bank said *no?* Here's *why*",
+  "hook_seconds": 2.2,
+  "pillar": "setup_nuances",
+  "turns": [
+    {"speaker": "host", "q": "The bank rejected the company account. Why?", "text": "Hi Sara. Someone wrote in, licence done in a week, but the bank turned down the company account. Why does that happen?"},
+    {"speaker": "guest", "text": "Because the bank isn't ticking a list. It's doing its own risk review, and if it can't understand the business quickly, it says no.", "fact": "Banks review risk, not a checklist", "fact_label": "The reason"},
+    {"speaker": "host", "q": "What do they get stuck on?", "text": "So what do they usually get stuck on?"},
+    {"speaker": "guest", "text": "Four things. A vague activity, like general trading with no detail. A money trail that's hard to show. A structure they can't follow. And countries they see as higher risk.", "fact": "Vague activity, unclear money, messy structure, risky countries", "fact_label": "Why it stalls"},
+    {"speaker": "host", "q": "What does 'money trail' mean here?", "text": "What do you mean by the money trail?"},
+    {"speaker": "guest", "text": "Where your starting capital came from, and what money will come in and go out each month, from which countries.", "big": {"value": "Source of funds", "label": "Where the money comes from and goes"}},
+    {"speaker": "host", "q": "And the structure part?", "text": "And the structure part?"},
+    {"speaker": "guest", "text": "If there are companies above yours, the bank wants papers for each one, right up to the actual people who own it. A one-page ownership chart saves weeks.", "fact": "One-page ownership chart, down to the people", "fact_label": "Saves weeks"},
+    {"speaker": "host", "q": "Does one no mean every bank says no?", "text": "Does one rejection mean every bank will say no?"},
+    {"speaker": "guest", "text": "No. Each bank decides for itself. The trick is picking banks that serve your activity and your countries, not applying everywhere at once.", "big": {"value": "Each bank decides", "label": "One no isn't every no"}},
+    {"speaker": "host", "q": "So before applying again...", "text": "So before trying again, ownership chart, a clear profile, and every document ready."},
+    {"speaker": "guest", "text": "Exactly. From our desk: write one page with real numbers, customers, countries, monthly volumes. Banks open accounts for businesses they understand. Send us your question.", "fact": "One page with real numbers", "fact_label": "From our desk"}
+  ],
+  "takeaways": [
+    "Banks do a risk review, not a checklist",
+    "Explain where the money comes from and goes",
+    "One-page ownership chart down to the people",
+    "Each bank decides; pick ones that fit your activity"
+  ],
+  "caption": "We received this question: my licence came through, but the bank rejected my company account. Why? Fahad and Sara go through what banks get stuck on and how to prepare before applying again (as of December 2026). Each bank sets its own list.",
+  "share_line": "Send this to a founder still waiting on a UAE bank account.",
+  "comment_prompt": "Got a question like this? Comment it and we'll answer it in the next discussion.",
+  "hashtags": ["#UAEBanking", "#DubaiBusinessSetup", "#BusinessBankAccount", "#DubaiCompany", "#StartupUAE", "#AskShortlist"],
+  "sources": [
+    {"title": "Shortlist guide - Opening a UAE business bank account: the documents banks ask for (reviewed by Sara, 19 Dec 2026)", "url": "https://shortlist.ae/guides/uae-business-bank-account-documents/"},
+    {"title": "Central Bank of the UAE (banks' customer checks follow its anti-money-laundering rules)", "url": "https://www.centralbank.ae/en/"}
+  ],
+  "bg_queries": ["Dubai skyline", "business meeting office", "Dubai Marina", "laptop documents desk", "Downtown Dubai night", "DIFC"]
+}
