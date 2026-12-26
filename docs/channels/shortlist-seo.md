@@ -16,7 +16,7 @@ Perplexity, Google AI Overviews) when people ask about UAE company setup, free z
 | Speed (phone, home) | 5.75 MB, 5 MB of it the film | 2.85 MB (phone-size film `hero-sm.mp4`), poster preloaded, CLS 0 |
 | 301s from old site | 23 rules in `public/_redirects`, working (checked /about.html) | Unchanged |
 | Prices, timelines | None on any page | Waiting for the owner's figures |
-| Address | "Dubai, United Arab Emirates" only | X2 Tower, JLT on contact page, footer and structured data (Innovation One, DIFC 15-20 Dec) |
+| Address | "Dubai, United Arab Emirates" only | One address, the UAQ registered office, on contact page, footer and structured data (decision 301; Innovation One, DIFC 15-20 Dec; X2 Tower, JLT 20-26 Dec) |
 
 ## Owner steps (direct links)
 
@@ -33,18 +33,19 @@ Perplexity, Google AI Overviews) when people ask about UAE company setup, free z
 
 ## Address and Google Maps (owner, 15 Dec 2026)
 
-Owner's choice (20 Dec 2026, decision 250, replacing Innovation One, DIFC used 15-20 Dec): the site, structured data
-and Google Business Profile show **Office No. 304-17, 3rd Floor, Jumeirah Bay, X2 Tower, Plot No. JLT-PH2-X2A,
-Jumeirah Lakes Towers (JLT), Dubai** (JLT is in the DMCC free zone). The site names the legal entity as Shortlist
-Consultancy FZE and never claims DMCC or DIFC registration; DIFC/ADGM stay the advisory focus. Since 24 Dec (decision 300) the licence address **Al Shmookh Business Center, One UAQ, UAQ Free Trade Zone, Umm Al Quwain** is shown as the "Registered office" (footer, contact page, schema); the Maps sign for UAQ is `print/shortlist-office-sign-a4.pdf`. Use this exact address, the name "Shortlist" and
+Owner's choice (26 Dec 2026, decision 301, replacing X2 Tower, JLT of decision 250 and Innovation One, DIFC before it): the site,
+structured data and Google Business Profile show one address, the registered office on the trade licence:
+**Al Shmookh Business Center, One UAQ, UAQ Free Trade Zone, Umm Al Quwain**, labelled "Registered office". The site names
+the legal entity as Shortlist Consultancy FZE and never claims DMCC or DIFC registration; DIFC/ADGM stay the advisory focus.
+The Maps sign is `print/shortlist-office-sign-a4.pdf`. Use this exact address, the name "Shortlist" and
 +971 50 566 3645 everywhere (Business Profile, Bing Places, directories, LinkedIn).
 
 Getting on Google Maps:
 1. Open https://business.google.com/create , business name **Shortlist** (no extra keywords), category
    "Business management consultant" (secondary: "Corporate office", "Business to business service"),
-   "Yes, I have a location customers can visit", enter the JLT address, phone, website https://shortlist.ae .
+   "Yes, I have a location customers can visit", enter the UAQ registered office address, phone, website https://shortlist.ae .
 2. Verification: Google usually asks for a **video** recorded on the spot in one continuous take: the street or
-   tower outside, the way in to office 304-17 on the 3rd floor, a **Shortlist sign or plaque** at the office, and something only the
+   tower outside, the way in to the office, a **Shortlist sign or plaque** at the office, and something only the
    business holds (keys to the office, a Shortlist document or the work area). Without a Shortlist sign at the door
    verification usually fails, so put up a plaque first.
 3. Hours: only hours when someone from Shortlist is really there (or "by appointment" by keeping hours short).

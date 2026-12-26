@@ -2045,3 +2045,9 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     is now public: footer and contact page show it as "Registered office" beside the X2 Tower, JLT office; schema.org lists both
     addresses (office first). A4 landscape office sign with the UAQ address for Google Business Profile video verification:
     `print/shortlist-office-sign-a4.pdf` (source `.html`). Partly replaces decision 250's "UAQ licence address stays hidden".
+301. **One address on the Shortlist website: the UAQ registered office; JLT removed** (owner, 26 Dec 2026). The X2 Tower, JLT
+    office (decision 250) is gone from shortlist.ae everywhere: footer, contact page and the schema.org graph now carry a single
+    PostalAddress, "Registered office: Al Shmookh Business Center, One UAQ, UAQ Free Trade Zone, Umm Al Quwain" (`SITE.address`
+    in `sites/shortlist/src/site.js`; `SITE.registered` dropped). Also updated: the backlinks and LinkedIn prompts, the free
+    consultation ad's photo search (Dubai skyline instead of JLT towers), listings / SEO / backlinks docs. Replaces decision 250
+    and the "beside the JLT office" part of decision 300.

@@ -68,7 +68,7 @@ something it is not (for example a DIFC- or ADGM-licensed CSP list, unless Short
 | # | Where | Link to start | Status | Notes |
 |---|---|---|---|---|
 | 1 | LinkedIn company page | https://www.linkedin.com/company/shortlist-consultancy-fze/admin/page/edit/ | in progress | Page exists; fill tagline, About, specialties, logo, cover (listing pack section 1) |
-| 2 | Google Business Profile | https://business.google.com/create | todo | Needs a Shortlist sign at X2 Tower 304-17 before the video verification (`shortlist-seo.md`) |
+| 2 | Google Business Profile | https://business.google.com/create | todo | Needs the Shortlist sign at the UAQ registered office before the video verification (`shortlist-seo.md`) |
 | 3 | Bing Places | https://www.bingplaces.com | todo | Import from Google once verified |
 | 4 | Apple Business Connect | https://businessconnect.apple.com | todo | Same NAP; needs the verified address |
 | 5 | Google Search Console + Bing Webmaster | https://search.google.com/search-console/welcome | todo | Owner steps 2-3 in `shortlist-seo.md` |
@@ -97,7 +97,7 @@ When a listing is **live**, paste its link in the row and send it to Claude: it 
 | Phone | +971 50 566 3645 |
 | WhatsApp (website leads, decision 266) | +971 50 566 3645 |
 | Email | enquiries@shortlist.ae |
-| Address (decision 250) | Office No. 304-17, 3rd Floor, Jumeirah Bay, X2 Tower, Plot No. JLT-PH2-X2A, Jumeirah Lakes Towers (JLT), Dubai, United Arab Emirates |
+| Address (registered office, decision 301) | Al Shmookh Business Center, One UAQ, UAQ Free Trade Zone, Umm Al Quwain, United Arab Emirates |
 | Logo | https://shortlist.ae/brand/icon-512.png (square) · https://shortlist.ae/brand/og.png (wide) |
 | Category | Business management consultant (secondary: corporate office, business to business service) |
 
@@ -112,5 +112,5 @@ When a listing is **live**, paste its link in the row and send it to Claude: it 
 **Long** (LinkedIn About and directories with a long field): use the "Long" text in `shortlist-listings.md`.
 **Services**: the services list in `shortlist-listings.md` (DIFC foundations first).
 
-Note: the short text in `shortlist-listings.md` still says "in DIFC, Dubai"; since decision 250 the office is X2 Tower,
-JLT, so the version above says "in Dubai". Fill **[you]** fields (founded year, team size, rates) only with real facts.
+Note: the short text in `shortlist-listings.md` still says "in DIFC, Dubai"; the only address is now the UAQ
+registered office (decision 301), so the version above says "in Dubai" without a building. Fill **[you]** fields (founded year, team size, rates) only with real facts.

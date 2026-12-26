@@ -2,7 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import { SITE, enquiry } from "../../site.js";
 ---
-<Base title="Contact Shortlist, JLT Dubai" enquire={enquiry("/contact/")} description="Talk to Shortlist in JLT, Dubai: send a one-minute enquiry, message us on WhatsApp or email. An adviser replies the same working day." crumbs={[{ label: "Contact" }]}>
+<Base title="Contact Shortlist, UAE" enquire={enquiry("/contact/")} description="Talk to Shortlist in the UAE: send a one-minute enquiry, message us on WhatsApp or email. An adviser replies the same working day." crumbs={[{ label: "Contact" }]}>
   <section class="hero pic" style="--img:url(/media/still-place.jpg)"><div class="wrap">
     <p class="crumbs"><a href="/">Home</a> / Contact</p>
     <p class="eyebrow">Contact</p>
@@ -18,8 +18,7 @@ import { SITE, enquiry } from "../../site.js";
       <div class="card"><span class="tag">Enquiry form</span><h3>One minute, recorded properly</h3><p>Your enquiry reaches the right adviser with the details already in front of them.</p><a class="go" href={enquiry("/contact/")}>Open the form →</a></div>
       <div class="card"><span class="tag">WhatsApp</span><h3>{SITE.waPhone}</h3><p>The fastest way to reach us during UAE working hours. To call: <a href={`tel:${SITE.phone.replace(/\s/g, "")}`}>{SITE.phone}</a>.</p><a class="go" href={SITE.whatsapp}>Open WhatsApp →</a></div>
       <div class="card"><span class="tag">Email</span><h3 style="font-size:1.3rem">enquiries@shortlist.ae</h3><p>For longer messages. Please do not attach identity or financial documents.</p><a class="go" href="mailto:enquiries@shortlist.ae">Write to us →</a></div>
-      <div class="card"><span class="tag">Office</span><h3 style="font-size:1.3rem">{SITE.address.short}</h3><p>{SITE.address.street}, Dubai, United Arab Emirates. Meetings by appointment.</p></div>
-      {SITE.registered && <div class="card"><span class="tag">Registered office</span><h3 style="font-size:1.3rem">{SITE.registered.short}</h3><p>{SITE.legal}, {SITE.registered.street}, {SITE.registered.locality}, United Arab Emirates.</p></div>}
+      <div class="card"><span class="tag">{SITE.address.label}</span><h3 style="font-size:1.3rem">{SITE.address.short}</h3><p>{SITE.legal}, {SITE.address.street}, {SITE.address.locality}, United Arab Emirates. Meetings by appointment.</p></div>
     </div>
     <p class="note">Please do not send passports, financial statements or legal documents through the form or by email. Once we have spoken, we share a secure way to send documents.</p>
   </div></section>

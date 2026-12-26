@@ -1,7 +1,7 @@
 # Shortlist ad: free UAE business setup consultation
 
 Prepared 21 Dec 2026 for the owner (quiz the same day): 4:5 feed, Pakistan-angled line, opens WhatsApp on
-+971 50 566 3645 (the Meta number with the Desk bot, decision 266), JLT towers photo (our office is in X2 Tower, JLT).
++971 50 566 3645 (the Meta number with the Desk bot, decision 266), JLT towers photo (the spec now asks for a Dubai skyline: JLT is no longer Shortlist's address, decision 301).
 Spec: `channels/shortlist/ads/free-consultation.json`, made by `ad-make.yml`. Nothing is spent until you publish it in
 Ads Manager.
 
