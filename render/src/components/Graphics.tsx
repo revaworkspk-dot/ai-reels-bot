@@ -73,6 +73,8 @@ export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
   const f = useF(shot);
   const {fps} = useVideoConfig();
   const items = shot.items ?? [];
+  // with the speaker badge on, the list starts lower: 3+ rows go compact so the last one clears the caption strip (frame review 26 Dec)
+  const tight = BIG(theme) && safeTop > 150 && items.length >= 3;
   return (
     // centred in the frame above the captions (owner, 11 Dec: the checker saw the bottom 40% blank)
     <AbsoluteFill style={{padding: BIG(theme) ? `${safeTop}px 64px ${BELOW}px` : `${Math.max(160, safeTop)}px 90px 420px`, justifyContent: safeTop > 150 ? 'flex-start' : 'center'}}>
@@ -83,8 +85,8 @@ export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
         const p = spring({frame: f - at, fps, config: {damping: 14, stiffness: 160}});
         const on = f >= at;
         return (
-          <div key={k} style={{display: 'flex', alignItems: 'center', gap: 34, padding: BIG(theme) ? (items.length > 3 ? '32px 36px' : '46px 40px') : '28px 34px', marginBottom: BIG(theme) ? 28 : 24, borderRadius: isLight(theme) ? 6 : 22,
-            font: `${BIG(theme) ? 400 : 600} ${BIG(theme) ? (items.length > 3 ? 58 : 68) : items.length > 4 ? 44 : 50}px ${BODY_FONT}`,
+          <div key={k} style={{display: 'flex', alignItems: 'center', gap: 34, padding: BIG(theme) ? (tight ? '24px 34px' : items.length > 3 ? '32px 36px' : '46px 40px') : '28px 34px', marginBottom: BIG(theme) ? (tight ? 16 : 28) : 24, borderRadius: isLight(theme) ? 6 : 22,
+            font: `${BIG(theme) ? 400 : 600} ${BIG(theme) ? (tight ? (items.length > 3 ? 50 : 54) : items.length > 3 ? 58 : 68) : items.length > 4 ? 44 : 50}px ${BODY_FONT}`,
             ...(isLight(theme)
               ? {background: card(theme), color: on ? ink(theme) : muted(theme), opacity: on ? 1 : 0.45,
                  border: 'none', borderLeft: `12px solid ${on ? theme.primary : line(theme)}`, boxShadow: 'none'}
