@@ -145,22 +145,22 @@ def turn_times(d: dict, words: list, spans: list) -> list[float]:
     return starts
 
 
-BG_QUERIES = ["Dubai skyline", "business meeting office", "Dubai Marina", "online shopping laptop", "Sheikh Zayed Road",
+BG_QUERIES = ["Dubai skyline", "business meeting office", "Dubai Marina", "Sheikh Zayed Road",
               "warehouse packing boxes", "Downtown Dubai night", "Burj Khalifa", "Dubai business district"]
 
 
-def backdrops(total: float, every: float = 20.0, t0: float = 0.0) -> list[dict]:
+def backdrops(total: float, every: float = 20.0, t0: float = 0.0, queries: list | None = None) -> list[dict]:
     """A different Pixabay clip about every 20 s (owner, 23 Dec 2026: "multiple videos in back ground, one video per
     20 seconds"); stock is allowed for this format only (decision 296). Same clip never twice."""
     import hashlib
     from pipeline import stock_place
-    queries = (PROFILE["cast"].get("bg_queries") or BG_QUERIES)
+    queries = queries or PROFILE["cast"].get("bg_queries") or BG_QUERIES  # a script's own `bg_queries` first
     n = max(1, round((total - t0) / every))
     clips, seen = [], set()
     for q in queries:
         if len(clips) >= n:
             break
-        r = stock_place.place_video(q, GEN / f"disc_bg{len(clips)}", line=f"{q}, background of a business conversation (no Christmas or other holiday scenes)", allow=True)
+        r = stock_place.place_video(q, GEN / f"disc_bg{len(clips)}", line=f"{q}, background of a business conversation (no Christmas or other holiday scenes, no printed sale or advert text)", allow=True)
         if not r or not r.get("src"):
             print(f"background: nothing for {q!r}")
             continue
@@ -232,7 +232,7 @@ def video(spec: str) -> None:
                          "middle": "picture"}}
     # Fahad's first question sits on the white paper with the watermark; the clips start when Sara starts to answer
     # (owner, 23 Dec 2026)
-    bgs = backdrops(edl["durationSec"], t0=starts[1] if len(starts) > 1 else 0.0)
+    bgs = backdrops(edl["durationSec"], t0=starts[1] if len(starts) > 1 else 0.0, queries=d.get("bg_queries"))
     if bgs:
         edl["interview"]["bgs"] = bgs
     el = ElevenLabs()
