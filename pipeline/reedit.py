@@ -238,6 +238,20 @@ def split_now(edl: dict, look: dict) -> int:
     return split_long_shots(edl["shots"], [w["start"] for w in edl.get("words") or []], look)
 
 
+def keep_interview(edl: dict, before: dict) -> None:
+    """An interview shot that a FIX turned into a picture shot goes back to the interview layout (portrait cards, the
+    host's question or the guest's fact), with the new picture in the middle (decision 296; frame review 26 Dec)."""
+    for k, old in before.items():
+        sh = edl["shots"][k]
+        if sh.get("type") == "interview":
+            continue
+        src = str(sh.get("src") or "")
+        new = dict(old)
+        if src.endswith((".png", ".jpg", ".jpeg", ".webp")):
+            new["src"] = src
+        edl["shots"][k] = new
+
+
 def _set_picture(edl: dict, i: int, new: dict) -> None:
     sh, old_src = edl["shots"][i], edl["shots"][i].get("src")
     _keep_beat(sh)
@@ -1495,12 +1509,16 @@ def main() -> int:
             edl["shots"][i]["src"] = f"gen/{r['src']}"
             notes.append(f"{t:.0f}s: picture regenerated (~{mr.IMAGE_CREDITS} credits)")
 
+    keep_interview(edl, _iv)
+
     if os.environ.get("REVOICE", "").lower() in ("1", "true", "yes"):
         notes.append(revoice(edl, script))
 
     if os.environ.get("RECAPTURE", "").lower() in ("1", "true", "yes"):
         notes.append(recapture_pages(edl, script))
 
+    # interview reels (decision 296): a fixed shot keeps its interview layout - only the middle picture changes
+    _iv = {k: dict(sh) for k, sh in enumerate(edl["shots"]) if sh.get("type") == "interview"}
     for item in [x for x in os.environ.get("FIX", "").split(";") if "=" in x and ":" in x]:
         when, rest = item.split("=", 1)
         kind, text = rest.split(":", 1)
