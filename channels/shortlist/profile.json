@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/uae-vat-credit-five-year-expiry-deadline/", "words": ["vat credit", "vat refund", "emaratax", "excess recoverable tax", "five-year limit", "tax procedures law", "federal tax authority", "31 december 2026", "voluntary disclosure", "vat offset penalties"]},
         {"path": "/guides/uae-small-business-relief-2029-corporate-tax/", "words": ["small business relief", "sbr", "three million dirhams", "simplified corporate tax return", "corporate tax relief 2029", "ministerial decision no. 131", "qualifying free zone person", "emaratax", "revenue test", "tax losses carried forward"]},
         {"path": "/guides/close-uae-company-licence-staff-tax-deregistration/", "words": ["close a uae company", "company liquidation", "adgm strike-off", "tax deregistration", "vat deregistration", "corporate tax deregistration", "cancel trade licence", "work permit cancellation", "liquidator", "emaratax"]},
         {"path": "/guides/close-uae-company-investor-visa-cancellation-grace/", "words": ["investor visa cancellation", "partner visa", "close uae company", "licence cancellation certificate", "grace period", "visa cancellation form", "family visa cancellation", "switch visa", "overstay fine", "company liquidation visa"]},
