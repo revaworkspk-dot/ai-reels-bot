@@ -4,14 +4,16 @@ import pytest
 from pipeline import logo_overlay as L
 
 
-@pytest.mark.parametrize("name", ["DIFC", "Abu Dhabi Global Market", "Federal Tax Authority", "Emirates", "Dubai Chamber of Commerce"])
+@pytest.mark.parametrize("name", ["DIFC", "Abu Dhabi Global Market", "Federal Tax Authority", "Emirates", "Dubai Chamber of Commerce",
+                                  "Government of Dubai", "Ministry of Finance (United Arab Emirates)", "UAE Government",
+                                  "Dubai Land Department"])  # authority logos, falcon included (decision 304)
 def test_organisations_are_allowed(name):
     assert L.allowed(name)
 
 
-@pytest.mark.parametrize("name", ["UAE federal emblem", "Emblem of Dubai", "Government of Dubai", "Government of the UAE",
+@pytest.mark.parametrize("name", ["UAE federal emblem", "Emblem of Dubai",
                                   "Abu Dhabi Crown Prince Court", "Ruler's Court", "Sheikh Mohammed", "Royal Diwan",
-                                  "Coat of arms of Sharjah", "Flag of the UAE", "UAE Government", ""])
+                                  "Coat of arms of Sharjah", "Flag of the UAE", ""])
 def test_state_emirate_and_royal_marks_are_refused(name):
     assert not L.allowed(name)
 

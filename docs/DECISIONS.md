@@ -2068,3 +2068,19 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     "© OpenStreetMap contributors · OpenFreeMap" on the clip and in the sources. Rendered at pixelRatio 0.75 (about 7 min for
     8 s on 4 cores at full resolution in the first test). Code: `toyStyle` in `mapshot/src/styles.ts`, `toy` / `trees` /
     outline `wall` in `MapFlight.tsx`, `_toy` + `map_style()` in `pipeline/mapshot.py` (reels, long form and /fix maps).
+
+304. **Authority and ministry logos are fine, the UAE falcon included; drawn documents may carry a real authority's name**
+    (owner, 27 Dec 2026: "i want more logos on documents its ok its clearly educational"; quiz: allow "Ministry and authority
+    logos" + "AI-drawn documents", not "Banknotes with rulers' faces"). Undoes the emblem part of decision 236 for authority
+    logos: a ministry's, authority's or free zone's own logo (MoF, MoHRE, FTA, Dubai Land Department, Government of Dubai
+    bodies) may be a logo card or an overlay badge even when it carries the falcon or an emirate emblem. Drawn papers (decision
+    196) keep the SPECIMEN mark and placeholder people but may show the real authority name and logo. Still refused: a bare
+    state emblem or coat of arms on its own, rulers' faces, banknotes with rulers, royal courts and flags. Code:
+    `EMBLEM` in `pipeline/logo_overlay.py`, `DOCS_OK` in `pipeline/frame_review.py`, `LOGO_RULES` in `pipeline/profile.py`.
+
+305. **Rulers and banknotes: real photos only** (owner, 27 Dec 2026, asked "why cant we show bank notes and rulers faces";
+    quiz: "Real photos only"). UAE rulers and ruling-family members appear only in real official or news photos, never AI
+    (AI faces come out slightly wrong, which can read as disrespect). Cash is a real photo of dirhams in use, never AI-drawn
+    notes (looks like copied money; the Central Bank limits banknote reproduction). The frame check flags only the AI-drawn
+    kind. The Shortlist cover texture "dirhams" became a wallet and card. Code: `channels/shortlist/bible.md` (Visuals),
+    `DOCS_OK` in `pipeline/frame_review.py`, `channels/shortlist/look.json`.

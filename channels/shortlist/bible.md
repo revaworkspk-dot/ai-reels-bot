@@ -112,6 +112,12 @@ to avoid. Reach without learning is a failed reel on this channel.
 ## Visuals for this channel
 - Real first: an official portal page (website capture), the authority's or free zone's logo, a real photo of its
   building or district (DIFC Gate, ADGM Square, DMCC towers), a stat card for numbers.
+- **Rulers and money: real photos only** (owner, 27 Dec 2026, decision 305). A UAE ruler or a member of a ruling family
+  appears only in a real official or news photo (a `photo` beat naming the person), shown respectfully, never in an AI
+  picture, sticker or illustration. Cash is a real photo of dirhams in use (hands at a counter, a wallet), never an AI
+  `visual_prompt` with banknotes or notes: for money in an AI picture show a card terminal, an invoice, a bank app or a
+  ledger instead. Authority and ministry logos (the falcon included) and drawn papers with a real authority name are fine
+  (decision 304).
 - **"Chapter", never "Hissa"** (owner, 22 Dec 2026, decision 279): on-screen labels for parts of a video say "Chapter" (and
   "Part" for a reel series), also in Roman Urdu long videos.
 - **Flags, once or twice** (owner, 22 Dec 2026, decision 281): when a line names one or two countries as its subject (Pakistan to

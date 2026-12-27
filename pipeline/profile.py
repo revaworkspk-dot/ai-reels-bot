@@ -147,10 +147,11 @@ LOGO_RULES = {False: {"logo_overlay_rule": "", "critic_logo_rule": ""}, True: {
     "logo_overlay_rule": (" LOGO OVERLAY: when the line is about one named organisation (a company, free zone, regulator or "
                           "authority) and the beat is an AI picture, you may set `logo_overlay` to its exact name: the real logo is "
                           "laid on top of the picture as a small card - never written into `visual_prompt`, which still has no "
-                          "logos. Never for the UAE federal emblem, an emirate's emblem, a ruler, a royal court or a government "
-                          "coat of arms. At most 3 per reel."),
+                          "logos. Ministries and authorities are fine, their logo carrying the UAE falcon included; never a bare "
+                          "state emblem or coat of arms, a ruler or a royal court. At most 3 per reel."),
     "critic_logo_rule": (" a `logo_overlay` must name exactly the organisation the line is about (never its parent or a similar "
-                         "name), only on an AI-picture beat, never a state, emirate, royal or ruler emblem, at most 3 per reel - "
+                         "name), only on an AI-picture beat, never a bare state emblem, a royal or ruler mark (an authority's own "
+                         "logo with the falcon is fine), at most 3 per reel - "
                          "otherwise remove it;")}}
 
 

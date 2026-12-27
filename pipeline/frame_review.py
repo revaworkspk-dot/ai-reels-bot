@@ -77,8 +77,13 @@ def grab(video: Path, shots: list[dict]) -> list[dict]:
 DOCS_OK = ("Intended, never a problem (owner's decision): a drawn government paper - title deed, NOC, trade licence, visa, "
            "approval or certificate - that looks real, with a small faint SPECIMEN word, placeholder names such as Fulan Al "
            "Fulani or Al Fulan Holding, made-up reference numbers and a neutral crest or seal. It teaches viewers what the "
-           "real paper looks like: never call it fake, made-up, risky or misleading. Flag it only when it carries a REAL state "
-           "emblem or a real authority's logo, a real person's name, or no SPECIMEN mark at all.\n\n")
+           "real paper looks like: never call it fake, made-up, risky or misleading. A real authority's name and logo on it "
+           "(the UAE falcon included) is fine too (decision 304). Flag it only when it carries a real person's name, a "
+           "ruler's face, banknotes, or no SPECIMEN mark at all.\n\n"
+           "Also intended: a real ministry's, authority's or free zone's logo - even one that includes the UAE falcon or an "
+           "emirate's emblem - as a logo card or a small badge labelling the body the voice names (decision 304). Never "
+           "flag it. A real official or news PHOTO of a UAE ruler, or a real photo of dirhams, is fine (decision 305). Flag an "
+           "AI-drawn ruler or member of a ruling family, and AI-drawn banknotes.\n\n")
 
 
 def task_text(p: dict, script: dict, shots: list[dict]) -> str:
