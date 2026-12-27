@@ -10,6 +10,8 @@ takeaways:
   - "Go over that limit and the 0% regime is lost for five tax years."
 updated: 2026-12-27
 published: 2026-12-27
+reviewed_by: sara
+reviewed: 2026-12-27
 image:
   src: "/guides/free-zone-tax-mainland-customers-de-minimis/listing-customers-notebook-dubai-office.webp"
   alt: "Hand writing a numbered list in a notebook at a desk overlooking Dubai towers"
