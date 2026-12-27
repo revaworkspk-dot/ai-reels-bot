@@ -31,7 +31,7 @@ print(json.dumps({'on': se.interview_topic({'title': 'Interview: Employed in Dub
 """)
     assert out["on"] and not out["off"]
     assert "interview" not in out["rotation"]
-    assert "Fahad Mehmood" in out["brief"] and "Sara Fahad" in out["brief"] and "From our desk" in out["brief"]
+    assert "Fahad M" in out["brief"] and "Sara F" in out["brief"] and "From our desk" in out["brief"]
 
 
 def test_the_ai_channel_has_no_interview():
@@ -98,7 +98,7 @@ print(json.dumps(edl))
     host, guest = out["shots"][1], out["shots"][2]
     assert host["turn"] == "host" and host["question"] == "And my contract?"
     assert guest["turn"] == "guest" and guest["src"] == "gen/beat1.png" and guest["fact"] == "Non-compete: up to 2 years"
-    assert out["interview"]["guest"]["name"] == "Sara Fahad" and out["interview"]["bg"] == "gen/interview_bg.mp4"
+    assert out["interview"]["guest"]["name"] == "Sara F" and out["interview"]["bg"] == "gen/interview_bg.mp4"
     assert "speaker" not in out
 
 
