@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/free-zone-tax-mainland-customers-de-minimis/", "words": ["mainland or free zone", "qualifying income", "de minimis", "qualifying free zone person", "free zone corporate tax", "mainland customers", "non-qualifying income", "free zone 0% tax", "mainland distributor", "flexi desk visas"]},
         {"path": "/guides/dubai-property-transfer-fee-buyer-costs/", "words": ["dubai land department transfer fee", "4% transfer fee", "registration trustee office", "title deed fee", "mortgage registration fee", "service charge index", "dubai rest app", "buying property in dubai", "developer noc", "will for dubai property"]},
         {"path": "/guides/uae-freelance-permit-vs-company/", "words": ["freelance permit", "freelance visa", "gofreelance", "freelancer corporate tax", "sponsor staff", "trade name", "family sponsorship", "natural persons corporate tax", "self-employed uae"]},
         {"path": "/guides/uae-bank-rejected-company-account-reasons/", "words": ["bank rejected company account", "uae business bank account", "bank account refused", "source of funds", "ownership chart", "money trail", "bank risk review", "know your customer", "general trading licence bank", "ultimate beneficial owner"]},
