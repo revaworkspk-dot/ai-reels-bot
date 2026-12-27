@@ -84,3 +84,38 @@ export const satelliteStyle = (b: Brand, tileBase?: string): StyleSpecification 
       paint: {'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 2.5}},
   ],
 } as unknown as StyleSpecification);
+
+
+// "Toy 3D" look (27 Dec test, owner saw a DIFC reel with clay-like 3D buildings): light paper ground, OSM buildings
+// extruded in soft grey/beige with one warm light, green parks, white streets, no labels (the reel's captions do that).
+// OpenStreetMap only (decision 242): OpenFreeMap vector tiles, no satellite, no Google tiles. Toy trees are drawn in
+// MapFlight from the street lines.
+export const TOY: Brand = {name: 'toy', bg: '#e8e2d6', water: '#a8cdd6', land: '#ece6da', road: '#fbfaf6', roadMajor: '#ffffff',
+  building: '#d8d2c6', boundary: '#ffd21f', label: '#1c1c1c', labelHalo: '#ffffff', accent: '#ffd21f', glow: '#ffe873'};
+// the same look in the Shortlist house red (decision 163)
+export const TOY_SHORTLIST: Brand = {...TOY, name: 'toy-shortlist', boundary: '#C8001E', accent: '#C8001E', glow: '#ff5a6e'};
+
+export const toyStyle = (b: Brand, tileBase?: string): StyleSpecification => ({
+  version: 8,
+  glyphs: tileBase ? `${tileBase}/ofm/fonts/{fontstack}/{range}.pbf` : 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  sources: {omt: {type: 'vector', url: tileBase ? `${tileBase}/ofm/planet` : 'https://tiles.openfreemap.org/planet'}},
+  light: {anchor: 'map', position: [1.3, 210, 35], color: '#fff6e8', intensity: 0.42},
+  layers: [
+    {id: 'bg', type: 'background', paint: {'background-color': b.land}},
+    {id: 'landcover', type: 'fill', source: 'omt', 'source-layer': 'landcover', filter: ['in', ['get', 'class'], ['literal', ['grass', 'wood', 'farmland']]],
+      paint: {'fill-color': '#bcd99c', 'fill-opacity': 0.9}},
+    {id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', paint: {'fill-color': '#b6d696'}},
+    {id: 'landuse', type: 'fill', source: 'omt', 'source-layer': 'landuse', filter: ['in', ['get', 'class'], ['literal', ['grass', 'park', 'cemetery', 'pitch']]],
+      paint: {'fill-color': '#bcd99c'}},
+    {id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: {'fill-color': b.water}},
+    {id: 'roads-case', type: 'line', source: 'omt', 'source-layer': 'transportation', filter: ['!=', ['get', 'class'], 'path'],
+      paint: {'line-color': '#d9d2c4', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12, 1.5, 15, 8, 17, 26]}},
+    {id: 'roads', type: 'line', source: 'omt', 'source-layer': 'transportation', filter: ['!=', ['get', 'class'], 'path'],
+      layout: {'line-cap': 'round', 'line-join': 'round'},
+      paint: {'line-color': b.road, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12, 1, 15, 6, 17, 22]}},
+    {id: 'buildings', type: 'fill-extrusion', source: 'omt', 'source-layer': 'building',
+      paint: {'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 8], 0, '#e4ded2', 80, b.building, 300, '#c9c4bb'],
+        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+        'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true}},
+  ],
+} as unknown as StyleSpecification);

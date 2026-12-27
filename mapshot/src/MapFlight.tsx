@@ -6,20 +6,21 @@ type MLMap = maplibregl.Map;
 maplibregl.setWorkerUrl(staticFile('maplibre-gl-worker.mjs'));
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {interpolateZoom} from 'd3-interpolate';
-import {Brand, SAT_CREDIT, satelliteStyle, styleFor} from './styles';
+import {Brand, SAT_CREDIT, satelliteStyle, styleFor, toyStyle} from './styles';
 
 export type Cam = {lng: number; lat: number; zoom: number; pitch?: number; bearing?: number};
 export type Pin = {lng: number; lat: number; label: string; at?: number; below?: boolean}; // at = 0..1 of the flight when it pops in; below = label hangs under the point
 type LL = [number, number];
 // Shapes drawn over the flight; draw/fill windows are fractions (0..1) of the whole clip.
-export type Outline = {coords: LL[]; draw: [number, number]; fill?: [number, number]};   // an area boundary that draws itself, then fills
+export type Outline = {coords: LL[]; draw: [number, number]; fill?: [number, number]; wall?: number};   // wall = a glowing see-through fence this many metres high (toy look)   // an area boundary that draws itself, then fills
 export type Path = {coords: LL[]; draw: [number, number]};                                // a real road route that draws from A to B
 export type Reveal = {segments: [number, number, number][][]; draw: [number, number]};   // many road pieces, each point with its 0..1 order
 export type Badge = {text: string; at: number; y?: number};                               // a stat card that pops in (at = 0..1 of the clip)
 export type Ring = {lng: number; lat: number; km: number; draw: [number, number]};          // a glowing circle drawn around the spot
 export type FlightProps = {brand: Brand; from: Cam; to: Cam; pins?: Pin[]; route?: {a: [number, number]; b: [number, number]};
   globe?: boolean; title?: string; subtitle?: string; outline?: Outline; path?: Path; reveal?: Reveal; badges?: Badge[];
-  satellite?: boolean; ring?: Ring; orbit?: number; pullout?: number; tileBase?: string; terrain?: boolean; pixelRatio?: number; vectors?: boolean};  // Earth Studio look: satellite + terrain, slow orbit, zoom back out
+  satellite?: boolean; ring?: Ring; orbit?: number; pullout?: number; tileBase?: string; terrain?: boolean; pixelRatio?: number; vectors?: boolean;
+  toy?: boolean; trees?: boolean};  // toy 3D look: clay buildings + toy trees along the streets (27 Dec test)  // Earth Studio look: satellite + terrain, slow orbit, zoom back out
 
 const labelW = (t: string) => t.length * 25 + 36 + 2 * Math.max(0, t.length - 1);  // ~ width of a pin label at 34 px, 900 weight, spacing 2
 const win = (f: number, n: number, w: [number, number]) =>
@@ -29,6 +30,38 @@ const circle = (lng: number, lat: number, km: number, n = 180): LL[] => Array.fr
   const a = (i / n) * 2 * Math.PI - Math.PI / 2;
   return [lng + (km / (111.32 * Math.cos((lat * Math.PI) / 180))) * Math.cos(a), lat + (km / 110.57) * Math.sin(a)] as LL;
 });
+// metres -> degrees near a latitude
+const mx = (lat: number) => 1 / (111320 * Math.cos((lat * Math.PI) / 180)), my = 1 / 110570;
+const poly = (ring: LL[]) => ({type: 'Feature' as const, properties: {}, geometry: {type: 'Polygon' as const, coordinates: [ring]}});
+// a small round blob (n-gon) of radius r metres: a toy tree crown or trunk
+const blob = (lng: number, lat: number, r: number, n = 7): LL[] =>
+  Array.from({length: n + 1}, (_, i) => [lng + r * mx(lat) * Math.cos((i / n) * 2 * Math.PI), lat + r * my * Math.sin((i / n) * 2 * Math.PI)] as LL);
+// the boundary as a band of thin quads, one per segment (extruded into a glowing fence)
+const band = (pts: LL[], w = 5) => pts.slice(1).map((b, i) => {
+  const a = pts[i], dx = (b[0] - a[0]) / mx(a[1]), dy = (b[1] - a[1]) / my, L = Math.hypot(dx, dy) || 1;
+  const ox = (-dy / L) * w * mx(a[1]) / 2, oy = (dx / L) * w * my / 2;
+  return poly([[a[0] + ox, a[1] + oy], [b[0] + ox, b[1] + oy], [b[0] - ox, b[1] - oy], [a[0] - ox, a[1] - oy], [a[0] + ox, a[1] + oy]]);
+});
+// toy trees every ~28 m along both sides of the streets loaded on screen (not motorways), deterministic
+const streetTrees = (m: MLMap) => {
+  const seen = new Set<string>(); const out: LL[] = [];
+  const feats = m.querySourceFeatures('omt', {sourceLayer: 'transportation'});
+  for (const ft of feats) {
+    const cls = String(ft.properties?.class ?? '');
+    if (!['primary', 'secondary', 'tertiary', 'trunk'].includes(cls)) continue;  // main streets only: a hedge on every lane looked busy
+    const off = ['primary', 'trunk'].includes(cls) ? 16 : cls === 'secondary' ? 12 : 8;
+    const g = ft.geometry; const lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+    for (const ln of lines as LL[][]) for (let i = 1; i < ln.length; i++) {
+      const a = ln[i - 1], b = ln[i], dx = (b[0] - a[0]) / mx(a[1]), dy = (b[1] - a[1]) / my, L = Math.hypot(dx, dy);
+      for (let d = 14; d < L; d += 28) for (const side of [1, -1]) {
+        const p: LL = [a[0] + (b[0] - a[0]) * d / L + side * (-dy / L) * off * mx(a[1]), a[1] + (b[1] - a[1]) * d / L + side * (dx / L) * off * my];
+        const k = `${Math.round(p[0] / (12 * mx(p[1])))}:${Math.round(p[1] / (12 * my))}`;
+        if (!seen.has(k)) { seen.add(k); out.push(p); }
+      }
+    }
+  }
+  return out;
+};
 const line = (coordinates: LL[]) => ({type: 'Feature' as const, properties: {}, geometry: {type: 'LineString' as const, coordinates}});
 
 // Web-mercator helpers so the camera follows a smooth zoom-out-pan-zoom-in arc (van Wijk & Nuij, d3.interpolateZoom).
@@ -50,7 +83,7 @@ const greatCircle = (a: [number, number], b: [number, number], n = 128): [number
 };
 
 export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], route, globe, title, subtitle, outline, path, reveal, badges = [],
-  satellite, ring, orbit = 0, pullout = 0, tileBase, terrain = false, pixelRatio, vectors = true}) => {
+  satellite, ring, orbit = 0, pullout = 0, tileBase, terrain = false, pixelRatio, vectors = true, toy, trees = true}) => {
   const f = useCurrentFrame();
   const {fps, durationInFrames, width, height} = useVideoConfig();
   const ref = useRef<HTMLDivElement>(null);
@@ -68,7 +101,7 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
     {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.quad)}) : 0;
 
   useEffect(() => {
-    const style = satellite ? satelliteStyle(brand, tileBase) : styleFor(brand);
+    const style = toy ? toyStyle(brand, tileBase) : satellite ? satelliteStyle(brand, tileBase) : styleFor(brand);
     // flat by default (21 Dec timings, 30 frames on 4 cores: 3D terrain 121 s, flat 21 s; flat hill shading was as slow
     // as terrain) - the satellite photo carries its own light and shadow; terrain: true only where relief is the story
     if (satellite && !terrain) {
@@ -99,10 +132,24 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
         m.addLayer({id: `${id}-glow`, type: 'line', source: id, paint: {'line-color': brand.glow, 'line-width': 18, 'line-blur': 12, 'line-opacity': 0.5}});
         m.addLayer({id, type: 'line', source: id, layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': brand.accent, 'line-width': 6}});
       };
+      if (toy && trees) {
+        const pts = streetTrees(m);
+        const h = (p: LL) => Math.abs(Math.sin(p[0] * 9e5 + p[1] * 7e5));  // a little size variety per tree
+        m.addSource('trunks', {type: 'geojson', data: {type: 'FeatureCollection', features: pts.map((p) => poly(blob(p[0], p[1], 0.9, 5)))}});
+        m.addSource('crowns', {type: 'geojson', data: {type: 'FeatureCollection', features: pts.map((p) => ({...poly(blob(p[0], p[1], 3.4 + 1.4 * h(p))), properties: {h: 9 + 4 * h(p)}}))}});
+        m.addLayer({id: 'trunks', type: 'fill-extrusion', source: 'trunks', paint: {'fill-extrusion-color': '#9b8a72', 'fill-extrusion-height': 4}});
+        m.addLayer({id: 'crowns', type: 'fill-extrusion', source: 'crowns', paint: {'fill-extrusion-color': '#7fb85e', 'fill-extrusion-base': 3.5,
+          'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-vertical-gradient': true}});
+      }
       if (outline) {
         m.addSource('area', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'Polygon', coordinates: [outline.coords]}}});
         m.addLayer({id: 'area-fill', type: 'fill', source: 'area', paint: {'fill-color': brand.accent, 'fill-opacity': 0}});
         glowLine('outline');
+        if (outline.wall) {
+          m.addSource('wall', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+          m.addLayer({id: 'wall', type: 'fill-extrusion', source: 'wall', paint: {'fill-extrusion-color': brand.glow, 'fill-extrusion-height': outline.wall,
+            'fill-extrusion-opacity': 0.7, 'fill-extrusion-vertical-gradient': false}});
+        }
       }
       if (path) glowLine('path');
       if (ring) {
@@ -143,7 +190,9 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
       (map.getSource('outline') as maplibregl.GeoJSONSource).setData(line(outline.coords.slice(0, Math.max(k, 2))));
       map.setPaintProperty('outline', 'line-opacity', k < 2 ? 0 : 1);
       map.setPaintProperty('outline-glow', 'line-opacity', k < 2 ? 0 : 0.5);
-      map.setPaintProperty('area-fill', 'fill-opacity', outline.fill ? 0.22 * win(f, n, outline.fill) : 0);
+      map.setPaintProperty('area-fill', 'fill-opacity', outline.fill ? (toy ? 0.14 : 0.22) * win(f, n, outline.fill) : 0);
+      if (outline.wall) (map.getSource('wall') as maplibregl.GeoJSONSource).setData({type: 'FeatureCollection',
+        features: k < 2 ? [] : band(outline.coords.slice(0, k))});
     }
     if (ring) {
       const pts = circle(ring.lng, ring.lat, ring.km);
@@ -182,10 +231,10 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
   return (
     <AbsoluteFill style={{background: brand.bg}}>
       <div ref={ref} style={{position: 'absolute', inset: 0, width, height}} />
-      <AbsoluteFill style={{background: `radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%)`, pointerEvents: 'none'}} />
+      <AbsoluteFill style={{background: toy ? 'radial-gradient(ellipse at center, transparent 60%, rgba(60,50,30,0.18) 100%)' : `radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%)`, pointerEvents: 'none'}} />
       {/* soft edges (20 Dec checker: "a stray 'B' label is cut off at the left edge"): a place name the map engine puts
           across the frame edge fades out into the map's own background instead of being sliced in half */}
-      {satellite ? null : <AbsoluteFill style={{pointerEvents: 'none', background: [
+      {satellite || toy ? null : <AbsoluteFill style={{pointerEvents: 'none', background: [
         `linear-gradient(90deg, ${brand.bg} 0px, ${brand.bg}00 120px)`,
         `linear-gradient(270deg, ${brand.bg} 0px, ${brand.bg}00 120px)`,
         `linear-gradient(180deg, ${brand.bg} 0px, ${brand.bg}00 110px)`,
@@ -197,7 +246,7 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
         return (
           <div key={i} style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, ${p.below ? '-13px' : '-100%'}) scale(${s})`, opacity: s,
             display: 'flex', flexDirection: p.below ? 'column-reverse' : 'column', alignItems: 'center'}}>
-            <div style={{fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, fontSize: 34, letterSpacing: 2, color: brand.bg,
+            <div style={{fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, fontSize: 34, letterSpacing: 2, color: toy ? '#1c1c1c' : brand.bg,
               background: brand.accent, padding: '8px 18px', borderRadius: 10, boxShadow: `0 0 30px ${brand.glow}`, whiteSpace: 'nowrap',
               // keep the label inside the frame: a pin near the edge moves its label inwards (the stem stays on the place)
               transform: `translateX(${Math.round(Math.min(Math.max(x, 24 + labelW(p.label) / 2), width - 24 - labelW(p.label) / 2) - x)}px)`}}>{p.label}</div>
@@ -215,10 +264,10 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
         </div>;
       })}
       {subtitle ? <div style={{position: 'absolute', top: 210, left: 60, right: 60, textAlign: 'center', fontFamily: 'Inter, Arial, sans-serif',
-        fontWeight: 700, fontSize: 38, color: brand.label, opacity: 0.9, textShadow: '0 3px 0 #000'}}>{subtitle}</div> : null}
+        fontWeight: 700, fontSize: 38, color: brand.label, opacity: 0.9, textShadow: toy ? '0 2px 0 #fff' : '0 3px 0 #000'}}>{subtitle}</div> : null}
       {title ? <div style={{position: 'absolute', top: 120, left: 0, right: 0, textAlign: 'center', fontFamily: 'Inter, Arial, sans-serif',
-        fontWeight: 900, fontSize: 64, color: brand.label, textShadow: `0 4px 0 #000, 0 0 30px ${brand.glow}`}}>{title}</div> : null}
-      <div style={{position: 'absolute', bottom: 40, left: 40, right: 40, textAlign: 'right', fontFamily: 'Inter, Arial, sans-serif', fontSize: 22, color: '#ffffffaa', textShadow: '0 1px 3px #000'}}>
+        fontWeight: 900, fontSize: 64, color: brand.label, textShadow: toy ? '0 3px 0 #fff' : `0 4px 0 #000, 0 0 30px ${brand.glow}`}}>{title}</div> : null}
+      <div style={{position: 'absolute', bottom: 40, left: 40, right: 40, textAlign: 'right', fontFamily: 'Inter, Arial, sans-serif', fontSize: 22, color: toy ? '#00000088' : '#ffffffaa', textShadow: toy ? 'none' : '0 1px 3px #000'}}>
         {satellite ? SAT_CREDIT : <>© OpenStreetMap contributors · OpenFreeMap{globe ? ' · Sentinel-2 cloudless 2016 by EOX' : ''}</>}
       </div>
     </AbsoluteFill>

@@ -1,8 +1,9 @@
 import React from 'react';
 import {CalculateMetadataFunction, Composition} from 'remotion';
 import {MapFlight, FlightProps} from './MapFlight';
-import {AI, BMG, SHORTLIST} from './styles';
+import {AI, BMG, SHORTLIST, TOY, TOY_SHORTLIST} from './styles';
 import bmg from './data/bmg.json';
+import difc from './data/difc.json';
 
 type LL = [number, number];
 const P = bmg.places as unknown as Record<string, LL>;
@@ -67,5 +68,14 @@ export const Root: React.FC = () => (
     {C('SatIslamabadOutline', {brand: BMG, satellite: true, from: {lng: 70.5, lat: 30.2, zoom: 4.6}, to: {lng: 73.02, lat: 33.72, zoom: 9.4, pitch: 45, bearing: -10},
       orbit: 10, outline: {coords: bmg.ict_outline as LL[], draw: [0.5, 0.75], fill: [0.72, 0.84]},
       pins: [at('rawalpindi', 'RAWALPINDI', 0.92, true)]}, 8)}
+    {/* Toy 3D look (27 Dec test): OSM buildings as clay blocks, toy trees, DIFC's real OSM boundary as a glowing fence, slow drone orbit */}
+    {C('ToyDIFC', {brand: TOY, toy: true, from: {lng: 55.2795, lat: 25.2085, zoom: 15.0, pitch: 52, bearing: -35},
+      to: {lng: 55.2811, lat: 25.2135, zoom: 16.2, pitch: 54, bearing: 10}, orbit: 18,
+      outline: {coords: difc.difc_outline as LL[], draw: [0.2, 0.6], fill: [0.55, 0.7], wall: 40}, title: 'DIFC', subtitle: 'Dubai International Financial Centre',
+      pins: [{lng: 55.2817, lat: 25.2133, label: 'DIFC', at: 0.85}]}, 8)}
+    {C('ToyDIFCRed', {brand: TOY_SHORTLIST, toy: true, from: {lng: 55.2795, lat: 25.2085, zoom: 15.0, pitch: 52, bearing: -35},
+      to: {lng: 55.2811, lat: 25.2135, zoom: 16.2, pitch: 54, bearing: 10}, orbit: 18,
+      outline: {coords: difc.difc_outline as LL[], draw: [0.2, 0.6], fill: [0.55, 0.7], wall: 40},
+      pins: [{lng: 55.2817, lat: 25.2133, label: 'DIFC', at: 0.85}]}, 8)}
   </>
 );

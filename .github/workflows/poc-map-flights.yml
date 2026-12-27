@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       set:
-        description: 'Which flights: bmg (Brick & Mortar Global, posted to #brickandmortarglobal), sat (Earth Studio look: satellite + terrain, ring, orbit; #brickandmortarglobal) or dubai (the first 3, posted to #reels)'
+        description: 'Which flights: bmg (Brick & Mortar Global, posted to #brickandmortarglobal), sat (Earth Studio look: satellite + terrain, ring, orbit; #brickandmortarglobal) dubai (the first 3, posted to #reels) or toy (toy 3D look: clay OSM buildings, toy trees, glowing DIFC fence; #shortlist)'
         default: bmg
 
 jobs:
@@ -30,6 +30,7 @@ jobs:
           extra=""; [ "${{ inputs.set }}" = "sat" ] && extra='--props={"tileBase":"http://127.0.0.1:8735","pixelRatio":0.5}'
           if [ "${{ inputs.set }}" = "dubai" ]; then list="GlobeToMarina DubaiSingapore AbuDhabiZones"
           elif [ "${{ inputs.set }}" = "sat" ]; then list="SatIslamabadAirport SatGwadarPort SatIslamabadOutline"
+          elif [ "${{ inputs.set }}" = "toy" ]; then list="ToyDIFC ToyDIFCRed"
           else list="BmgIslamabadOutline BmgAirportCorridor BmgRingRoad"; fi
           for c in $list; do
             s=$(date +%s)
@@ -74,8 +75,13 @@ jobs:
                            "SatGwadarPort": "2️⃣ Satellite: fly in to Gwadar Port, ring, slow orbit",
                            "SatIslamabadOutline": "3️⃣ Satellite + terrain: Islamabad's boundary draws itself and fills"}
               channel = json.load(open("channels/brickandmortarglobal/profile.json"))["discord_channel_id"]
+              if os.environ.get("SET") == "toy":
+                  names = {"ToyDIFC": "1️⃣ Toy 3D: DIFC's real OSM boundary draws as a glowing yellow fence, clay buildings, toy trees, slow drone orbit",
+                           "ToyDIFCRed": "2️⃣ The same in the Shortlist house red, no title (the reel's own captions go on top)"}
+                  channel = json.load(open("channels/shortlist/profile.json"))["discord_channel_id"]
           lines = [f"{v}\n{base}/{k}.mp4" for k, v in names.items() if pathlib.Path(f"mapshot/out/{k}.mp4").exists()]
-          msg = (("🛰️ **Earth Studio look - test** (free satellite EOxCloudless 2016 + terrain, no paid keys)\n" if os.environ.get("SET") == "sat"
+          msg = (("🧸 **Toy 3D map look - test only, not in reels** (OpenStreetMap buildings + boundary, no AI, no paid keys)\n" if os.environ.get("SET") == "toy"
+                  else "🛰️ **Earth Studio look - test** (free satellite EOxCloudless 2016 + terrain, no paid keys)\n" if os.environ.get("SET") == "sat"
                   else "🗺️ **Map flights - proof of concept** (OpenStreetMap, no paid keys)\n") +
                  "Judge: smooth? no blank/popping tiles? sharp labels? on-brand?\n\n" + "\n\n".join(lines) +
                  f"\n\n⏱️ Render times:\n```\n{times}\n```\nReply in chat with approve / changes / drop.")
