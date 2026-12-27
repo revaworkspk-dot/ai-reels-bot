@@ -10,6 +10,8 @@ takeaways:
   - "Freelancers register for corporate tax once business turnover passes 1 million dirhams in a calendar year."
 updated: 2026-12-27
 published: 2026-12-27
+reviewed_by: sara
+reviewed: 2026-12-27
 faqs:
   - q: "Can I hire staff on a UAE freelance permit?"
     a: "No. Dubai's GoFreelance permit states that it does not allow you to hire or sponsor staff, and GDRFA Dubai has said freelance visa holders cannot sponsor others for work. Once you need employees, you need a company licence."
