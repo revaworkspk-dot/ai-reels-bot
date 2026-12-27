@@ -67,7 +67,8 @@
     "49488791592",
     "50606641779",
     "52134290165",
-    "52161377721"
+    "52161377721",
+    "52168938433"
    ],
    "source": "dubailand.gov.ae",
    "img": "https://dubailand.gov.ae/media/e22hfs34/dld-picture.jpg"
@@ -773,7 +774,8 @@
     "52155216313",
     "52160507883",
     "52161377721",
-    "52163988437"
+    "52163988437",
+    "52168938433"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Beach_@_Jumeirah_Beach_Residence_@_Dubai_Marina_(15664871700).jpg"
@@ -801,7 +803,8 @@
     "52155216313",
     "52160507883",
     "52161377721",
-    "52163988437"
+    "52163988437",
+    "52168938433"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
@@ -9230,7 +9233,8 @@
    "run": "52067812645",
    "used_in": [
     "52067812645",
-    "52163988437"
+    "52163988437",
+    "52168938433"
    ],
    "source": "Bharat Kambariya · CC CC0 1.0",
    "img": "https://pd.w.org/2022/05/546290c19838ab41.70066650-1536x2048.jpg"
@@ -11754,6 +11758,58 @@
    "run": "52167219898",
    "used_in": [
     "52167219898"
+   ]
+  },
+  {
+   "id": "4ffe11bc16e5",
+   "kind": "image",
+   "path": "library/shared/image/4ffe11bc16e5.png",
+   "text": "Close medium shot of the front door of an apartment in a modern Dubai residential building: a smooth pale oak door with a slim brushed-steel handle, a set of three silver keys on a plain ring hanging from the lock, the door standing just ajar with soft daylight spilling through the gap onto a light marble corridor floor. A small plain brass number plate sits above the handle, turned slightly away so nothing on it can be read. Vertical frame, the handle and hanging keys in the upper middle, the calm marble floor in the lower third left clear for the headline. 50mm lens, gentle shallow focus on the keys, bright soft morning light from the corridor window on the left, true-to-life colour, clean and restrained. | for:  Dubai rent: ten percent, ninety days. | shows: Oak apartment door ajar, keys in lock, marble corridor floor",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52168938433",
+   "used_in": [
+    "52168938433"
+   ]
+  },
+  {
+   "id": "578bd9381f71",
+   "kind": "image",
+   "path": "library/shared/image/578bd9381f71.png",
+   "text": "Wide daytime shot of a row of mid-rise residential apartment buildings in a Dubai community, sand-coloured and white facades with repeated balconies of the same size, a landscaped walkway with young palm trees and a few parked cars at street level, a clear pale blue sky. Vertical frame, the matching buildings stacked through the upper two thirds to show similar homes side by side, the shaded walkway in the lower third kept calm for captions. 35mm lens, deep focus, soft late-morning sunlight, bright true-to-life colour, editorial documentary look. | for: Decree 43 of 2013 links rent increases to the average for similar homes. | shows: Matching sand-white Dubai apartment blocks, palm walkway, parked cars",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52168938433",
+   "used_in": [
+    "52168938433"
+   ]
+  },
+  {
+   "id": "31417193623c",
+   "kind": "image",
+   "path": "library/shared/image/31417193623c.png",
+   "text": "Medium shot of a man in his forties sitting at a white kitchen counter in a bright Dubai apartment, reading a single folded sheet of paper held in both hands, his head tilted down towards it and his face partly turned away from the camera. He wears a light blue short-sleeved shirt; a ceramic mug and a set of apartment keys rest on the counter beside him, and the back of the sheet faces the camera, plain and blank. A tall window behind him shows pale towers softly out of focus. Vertical frame, the man in the upper middle, clean counter surface in the lower third for captions. 50mm lens, soft daylight from the window, true-to-life colour, calm domestic mood. | for: At fifteen percent below, the most your landlord can add is five percent. | shows: Man in blue shirt reads blank sheet at counter, towers behind",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52168938433",
+   "used_in": [
+    "52168938433"
+   ]
+  },
+  {
+   "id": "a711eccfffe8",
+   "kind": "image",
+   "path": "library/shared/image/a711eccfffe8.png",
+   "text": "Close shot of a man's hand sliding a sealed plain white envelope into the narrow slot of a brushed brass mailbox, one of a neat wall of plain brass mailboxes in the pale marble lobby of a Dubai residential building. The envelope is blank on both sides, held between thumb and two fingers, halfway into the slot; the cuff of a navy shirt sleeve shows at the edge of the frame. Vertical frame, hand and slot in the upper middle, smooth pale marble wall in the lower third for captions. 85mm lens, shallow depth of field, soft warm lobby light, true-to-life colour with fine metal and paper texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Miss that window, and no increase applies, even if the index allows one. | shows: Hand holding blank envelope at brass mailboxes, m",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52168938433",
+   "used_in": [
+    "52168938433"
    ]
   }
  ],
