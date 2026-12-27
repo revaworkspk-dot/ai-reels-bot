@@ -2096,3 +2096,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     readable (`interview.bgBlur`, discussions only; interview reels unchanged). Pixabay stays allowed for this format only
     (decision 296); Envato is never downloaded by the bot (decision 140). Code: `bg_stretches` / `bg_words` /
     `backdrops` in `pipeline/discussion.py`, `bgBlur` in `render/src/components/Interview.tsx`.
+
+306. **Shortlist reels are booked without asking** (owner, 27 Dec 2026: "keep booking the reels as well dont ask me just keep
+    booking on the schedule"). Once Claude has checked a finished reel's frames and fixed any rule break, it books it into the
+    next free slot of the schedule (1 PM and 9 PM Dubai daily, decision of 26 Dec) and tells the owner afterwards with the link.
+    The owner can still move or cancel any booking with `/scheduled`.
