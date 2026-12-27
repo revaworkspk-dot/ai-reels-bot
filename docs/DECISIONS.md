@@ -2051,3 +2051,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     in `sites/shortlist/src/site.js`; `SITE.registered` dropped). Also updated: the backlinks and LinkedIn prompts, the free
     consultation ad's photo search (Dubai skyline instead of JLT towers), listings / SEO / backlinks docs. Replaces decision 250
     and the "beside the JLT office" part of decision 300.
+302. **Short names on screen: "Fahad M" and "Sara F"** (owner, 27 Dec 2026: "can we just mention fahad M and sara F instead
+    of full names"). The name strips in reels, interviews and discussions (speaker badge `look.json -> speaker.name`, the
+    portrait cards `profile.json -> cast`) show the first name and initial only. Spoken lines already use first names. Reels
+    already rendered keep their old strips until rebuilt; LinkedIn posts Sara writes herself and the website's "Reviewed by" are unchanged.
