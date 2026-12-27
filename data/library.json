@@ -676,7 +676,8 @@
     "52064425909",
     "52076520007",
     "52077489611",
-    "52092551753"
+    "52092551753",
+    "52149041037"
    ],
    "source": "",
    "rights": "own",
@@ -5771,7 +5772,8 @@
    "used_in": [
     "50640847490",
     "52019289318",
-    "52136156393"
+    "52136156393",
+    "52149041037"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Jebel_Ali_Port_1_Imresolt.jpg"
@@ -5788,7 +5790,8 @@
    "used_in": [
     "50640847490",
     "52019289318",
-    "52136156393"
+    "52136156393",
+    "52149041037"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Port_Jebel_Ali_on_1_May_2007_Pict_1.jpg"
@@ -9916,7 +9919,8 @@
    "added": "2026-12-27",
    "run": "52136156393",
    "used_in": [
-    "52136156393"
+    "52136156393",
+    "52149041037"
    ],
    "source": "Imre Solt · CC BY-SA 3.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Jebel_Ali_Port_2_Imresolt.jpg"
@@ -9971,6 +9975,84 @@
    "run": "52136947305",
    "used_in": [
     "52136947305"
+   ]
+  },
+  {
+   "id": "ad350511f8da",
+   "kind": "image",
+   "path": "library/shared/image/ad350511f8da.png",
+   "text": "Medium shot at the open dock door of a trading company's warehouse in Al Quoz, Dubai: a delivery driver in a navy polo shirt hands a single folded white invoice to a warehouse manager in a light grey shirt, who reaches out to take it while a wrapped pallet of cardboard cartons stands beside them. The paper is folded so no writing shows. Steel racking fades softly into the cool interior behind. Vertical frame, the two hands and the folded invoice in the upper middle, pale concrete floor in the lower third. Warm late-morning daylight through the dock door, 35mm lens, moderate depth of field, true-to-life restrained colour, fine cardboard and fabric texture. | for: Many think a valid tax invoice is enough. | shows: Warehouse dock: navy-polo driver hands blank paper to grey-shirt manager",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52149041037",
+   "used_in": [
+    "52149041037"
+   ]
+  },
+  {
+   "id": "4a25af5df7e8",
+   "kind": "image",
+   "path": "library/shared/image/4a25af5df7e8.png",
+   "text": "Close shot of a finance clerk's hand on a pale oak desk in a Dubai office, lifting one sheet away from a neat stack of supplier invoices and setting it apart to the side, as if pulling one claim out of the batch. Every sheet lies face down or shows a blank back. A closed laptop and a grey calculator sit softly out of focus behind. Vertical frame, the hand and the single separated sheet in the upper middle, clear desk surface in the lower third. Soft window light from the left, 85mm lens, shallow depth of field, true-to-life colour, fine paper and skin texture. | for:  A supply tied to tax evasion can cost you its input tax. | shows: Hand lifting one blank sheet off a paper stack, office desk",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52149041037",
+   "used_in": [
+    "52149041037"
+   ]
+  },
+  {
+   "id": "68b1da3a5908",
+   "kind": "image",
+   "path": "library/shared/image/68b1da3a5908.png",
+   "text": "Wide shot of a lane of small wholesale shops in Deira, Dubai, in the morning: open shopfronts stacked with boxed household goods and rolled textiles, a porter pushing a hand trolley of cartons down the middle of the lane, shopkeepers standing at a distance in their doorways. Vertical frame, the lane receding into the upper third, the porter and trolley in the middle, shaded paving in the lower third. Bright morning daylight with soft shade, 35mm lens, deep focus, true-to-life warm restrained colour. | for: Supplies under 10,000 dirhams each skip the checks. That ends once one supplier passes 100,000 dirhams in twelve months. | shows: Deira wholesale lane, boxed goods, textiles, porter pushing carton trolley",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52149041037",
+   "used_in": [
+    "52149041037"
+   ]
+  },
+  {
+   "id": "0322380380ee",
+   "kind": "image",
+   "path": "library/shared/image/0322380380ee.png",
+   "text": "Wide shot of a lane of small wholesale shops in Deira, Dubai, in the morning: open shopfronts stacked with boxed household goods and rolled textiles, a porter pushing a hand trolley of cartons down the middle of the lane, shopkeepers standing at a distance in their doorways. Vertical frame, the lane receding into the upper third, the porter and trolley in the middle, shaded paving in the lower third. Bright morning daylight with soft shade, 35mm lens, deep focus, true-to-life warm restrained colour. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Supplies under 10,000 dirhams each skip the checks. That ends once one su",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52149041037",
+   "used_in": [
+    "52149041037"
+   ]
+  },
+  {
+   "id": "32374d748e9a",
+   "kind": "image",
+   "path": "library/shared/image/32374d748e9a.png",
+   "text": "Medium shot of one finance manager, a woman in her forties in a dark blazer, standing at a tall desk in a glass-walled office in Business Bay, Dubai, signing the last page of a thin bound document with a black pen. The pages face away from the camera and show only blank backs. Through the glass behind her, office towers sit as a pale soft blur. Vertical frame, her hands and the document in the upper middle, the desk edge and floor in the lower third. Bright soft daylight, 35mm lens, moderate depth of field, true-to-life colour, restrained finish. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Document every check, and keep a written policy naming who runs and supervises them. | shows: Man in blazer signing document at tall desk, Dubai office",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52149041037",
+   "used_in": [
+    "52149041037"
+   ]
+  },
+  {
+   "id": "05bd516ba547",
+   "kind": "image",
+   "path": "library/shared/image/05bd516ba547.png",
+   "text": "Wide shot of a supplier's single-storey warehouse frontage in an industrial area of Dubai Investments Park on a bright morning: a pale sand-coloured building with a closed grey roller shutter and a plain blank panel above the door, a small loading bay with two wrapped pallets. One visitor in a light blue shirt and dark trousers stands at a distance on the forecourt, holding up a phone to photograph the frontage, seen from behind at a three-quarter angle, a slim folder tucked under one arm. Vertical frame, the building and the visitor in the upper two thirds, clean pale forecourt paving in the lower third. Clear soft sunlight, 35mm lens, deep focus, true-to-life restrained colour, crisp detail on concrete and metal. | for:  From our desk: build each supplier file at onboarding, not when the Authority asks. | shows: Man in blue shirt photographing warehouse roller shutter with pallets",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52149041037",
+   "used_in": [
+    "52149041037"
    ]
   }
  ],
