@@ -179,7 +179,7 @@ def beat_index(shot: dict) -> int | None:
 
 
 GRAPHICS = ("checklist", "steps", "compare", "document")
-NOT_LIST = re.compile(r"\b(never|cannot|can't|not allowed|not eligible|excluded|exempt|ineligible|banned|avoid|don't|do not|won't|outside|out of|not covered|left out)\b", re.I)
+NOT_LIST = re.compile(r"\b(never|cannot|can't|not allowed|not eligible|excluded|exempt|ineligible|banned|avoid|don't|do not|won't|outside|out of|not covered|left out|needs? (?:another|a separate|its own)|requires? (?:another|a separate))\b", re.I)
 try:  # the desk photo document shots lie on (channel profile `document_desk`, a file under render/public/)
     from pipeline import profile as _prof
     DESK = str(_prof.load().get("document_desk") or "")
