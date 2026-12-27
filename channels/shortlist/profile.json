@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/dubai-clinic-licence-dha-inactive-activation/", "words": ["clinic licence dubai", "dha facility licence", "sheryan portal", "inactive facility licence", "final inspection dha", "medical director", "healthcare business setup", "det trade licence", "open a clinic", "facility category"]},
         {"path": "/guides/fta-penalty-settlement-court-dispute-uae/", "words": ["fta penalty settlement", "tax procedures law amendment", "disputed tax penalty", "administrative penalties court", "final judgment", "five business days payment order", "cabinet decision tax penalties", "penalty waiver or refund", "fta director-general", "tax penalty instalments"]},
         {"path": "/guides/uae-ecommerce-licence-tdra-noc-ae-domain/", "words": ["e-commerce licence", "tdra noc", "tdra approval", ".ae domain", "sell on instagram", "online store licence", "e-activity certificate", "uae pass", "etrader licence", "social media selling"]},
         {"path": "/guides/uae-fictitious-company-fine-labour-law/", "words": ["fictitious company", "fictitious establishment", "fake company fine", "labour law amendment", "dormant company visas", "1 million dirhams fine", "close a company properly", "mohre licensing authority", "visa-only company"]},
