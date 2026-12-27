@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/dubai-restaurant-kitchen-layout-approval-food-permit/", "words": ["restaurant licence dubai", "kitchen layout approval", "dubai municipality food permit", "food code", "foodwatch", "fit-out", "food establishment inspection", "cafe licence dubai", "food safety department", "one-way food flow"]},
         {"path": "/guides/corporate-tax-late-registration-penalty-waiver/", "words": ["corporate tax registration", "late registration penalty", "10,000-dirham fine", "penalty waiver", "emaratax", "first tax period", "seven months", "fta decision no. 3 of 2024", "new company tax deadline", "corporate tax return"]},
         {"path": "/guides/sell-dubai-home-online-digital-sale/", "words": ["digital sale", "dubai land department", "dubai rest", "uae pass", "sell property online dubai", "title deed", "freehold area", "mortgage-free", "single owner", "property transfer"]},
         {"path": "/guides/adgm-global-family-office-programme-2027/", "words": ["adgm family office", "global family office programme", "single family office", "multi-family office", "adgm foundation", "family office fee waiver", "usd 10 million net assets", "family wealth structuring", "abu dhabi finance week"]},
