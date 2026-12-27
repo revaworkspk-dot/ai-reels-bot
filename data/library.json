@@ -2563,7 +2563,8 @@
     "49510089391",
     "50644589772",
     "51918421708",
-    "51974968279"
+    "51974968279",
+    "52136947305"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Dubai_International_Airport_124150.jpg"
@@ -8660,7 +8661,8 @@
    "run": "51918421708",
    "used_in": [
     "51918421708",
-    "51974968279"
+    "51974968279",
+    "52136947305"
    ],
    "source": "Kgbo · CC BY-SA 4.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/1/14/Dubai_International_Airport_interior_of_Terminal_3%2C_2019%2C_12.jpg"
@@ -9918,6 +9920,58 @@
    ],
    "source": "Imre Solt · CC BY-SA 3.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Jebel_Ali_Port_2_Imresolt.jpg"
+  },
+  {
+   "id": "f8dd0f70c95f",
+   "kind": "image",
+   "path": "library/shared/image/f8dd0f70c95f.png",
+   "text": "Close detail shot of two closed passports lying side by side on a light oak console table in the entrance hallway of a Dubai apartment: one newer passport with a crisp dark cover, the other older, its cover softened and slightly worn at the corners, a pair of reading glasses folded beside it. A set of house keys rests near the edge. Soft afternoon daylight from a window on the right, a pale wall behind softly out of focus. Vertical frame, the passports in the upper middle, empty table surface in the lower third. 85mm lens, shallow depth of field, true-to-life colour, fine leather and paper texture, covers closed and blank. | for: Unless you hold a golden visa, it won't match the length of your own. | shows: Passport covers read garbled \"REPUBLIC OF DUBAI\" text, fake emblem",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136947305",
+   "used_in": [
+    "52136947305"
+   ]
+  },
+  {
+   "id": "8f40b46121c4",
+   "kind": "image",
+   "path": "library/shared/image/8f40b46121c4.png",
+   "text": "Close shot of a man's right hand in a white shirt cuff signing a single sheet of paper with a dark blue ballpoint pen on the grey stone counter of a consular service window in Dubai. The sheet lies face down except for the signature strip, its text not visible, a small round rubber stamp and an ink pad resting beside it. Behind the counter glass a clerk's hands wait, softly out of focus. Bright, even daylight from high windows. Vertical frame, the hand and pen in the upper middle, plain stone counter in the lower third. 85mm lens, shallow depth of field, true-to-life colour, crisp paper and skin texture. | for: You also need an affidavit from your consulate confirming you are responsible for them. | shows: Hand signing paper at granite consular counter, stamp, clerk behind glass",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136947305",
+   "used_in": [
+    "52136947305"
+   ]
+  },
+  {
+   "id": "895173c46246",
+   "kind": "image",
+   "path": "library/shared/image/895173c46246.png",
+   "text": "Medium shot inside a bright medical fitness centre in Dubai: a man in his late sixties with short grey hair, wearing a simple light-blue hospital gown over his trousers, stands at a chest X-ray panel while a female radiographer in navy scrubs adjusts the plate beside his shoulder. Clean white walls, pale grey floor, a waiting-area screen turned away in the background. Vertical frame, the two figures in the upper middle, empty floor in the lower third. 35mm lens, soft even clinic lighting with daylight from a corridor, true-to-life restrained colour, calm and orderly. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: To renew each year, the same conditions apply again, with a new medical test. | shows: Older man in blue gown at chest X-ray panel, radiographer adjusting",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136947305",
+   "used_in": [
+    "52136947305"
+   ]
+  },
+  {
+   "id": "89a0119c3813",
+   "kind": "image",
+   "path": "library/shared/image/89a0119c3813.png",
+   "text": "Wide shot of a quiet residential street in a Dubai neighbourhood on a clear late afternoon: low mid-rise apartment buildings in pale sand and white tones with small balconies, a row of date palms along a clean pavement, and one older couple in their late sixties seen from behind walking slowly side by side, the woman's hand resting on the man's arm. Vertical frame, the buildings filling the upper two thirds, the couple small in the middle distance, open pale pavement in the lower third. 35mm lens, deep focus, warm late-afternoon sunlight, true-to-life restrained colour, settled and peaceful mood. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Every year, your salary, home and insurance must qualify again. | shows: Blank beige slab fills lower third, cutting the cou",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136947305",
+   "used_in": [
+    "52136947305"
+   ]
   }
  ],
  "banned": [
