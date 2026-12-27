@@ -763,7 +763,8 @@
     "49488791592",
     "49510089391",
     "49745585877",
-    "52067812645"
+    "52067812645",
+    "52155216313"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Beach_@_Jumeirah_Beach_Residence_@_Dubai_Marina_(15664871700).jpg"
@@ -787,7 +788,8 @@
     "49745585877",
     "50606641779",
     "52067812645",
-    "52134290165"
+    "52134290165",
+    "52155216313"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
@@ -8819,7 +8821,8 @@
    "added": "2026-12-26",
    "run": "51988050714",
    "used_in": [
-    "51988050714"
+    "51988050714",
+    "52155216313"
    ]
   },
   {
@@ -10509,6 +10512,72 @@
    "used_in": [
     "52154714194"
    ]
+  },
+  {
+   "id": "1e7bcaec019d",
+   "kind": "image",
+   "path": "library/shared/image/1e7bcaec019d.png",
+   "text": "Wide shot of a white delivery van parked on a quiet, sunlit street in a Dubai villa community such as Arabian Ranches, low sand-coloured villas with palm trees and bougainvillea behind garden walls. A single courier in a plain grey polo shirt walks away from the van towards a villa gate, carrying one brown cardboard parcel in both hands, seen from behind at a distance. Vertical frame, the van and courier in the upper half, clean pale pavement filling the lower third for captions. Bright mid-morning daylight, soft shadows. 35mm lens, deep focus, calm true-to-life colour, fine natural texture. | for:  Every e-commerce licence needs telecom approval. | shows: White van, courier carrying parcel to gate, sandy Dubai villas",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52155216313",
+   "used_in": [
+    "52155216313"
+   ]
+  },
+  {
+   "id": "a791cc3b32d9",
+   "kind": "image",
+   "path": "library/shared/image/a791cc3b32d9.png",
+   "text": "Medium shot of a woman in her early thirties with dark hair tied back, wearing a cream linen shirt, sitting at a small white desk by the window of a modern Dubai Marina apartment. She holds a smartphone in both hands at chest height, its screen facing her and away from the camera, her thumb about to tap, with a closed beige folder lying flat on the desk beside her. Vertical frame, the woman in the upper two thirds slightly left of centre, the clean desk surface in the lower third. Bright soft daylight from the window, the marina towers a pale blur outside. 35mm lens, moderate depth of field, restrained true-to-life colour. | for: You apply online with UAE Pass, attaching your trade licence if you have one. | shows: Woman in linen shirt using phone at desk, marina towers, beige folder",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52155216313",
+   "used_in": [
+    "52155216313"
+   ]
+  },
+  {
+   "id": "0563ed63239d",
+   "kind": "image",
+   "path": "library/shared/image/0563ed63239d.png",
+   "text": "Close detail shot of one hand lifting a small sealed white cardboard box of skincare jars from a neat row of identical boxes on a pale metal shelf in a bright, tidy storage room of a home-based shop in Dubai. The boxes are plain white with no printing, edges crisp, a strip of clear tape across each lid. Vertical frame, the hand and the lifted box in the upper middle, the soft-focus row of boxes running into the lower third. Even cool daylight from a high window. 85mm lens, shallow depth of field, true-to-life colour, fine card and skin texture. | for: For a restricted activity, you also attach approval from its own regulator. | shows: Hand lifting taped white box from row on metal shelf",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52155216313",
+   "used_in": [
+    "52155216313"
+   ]
+  },
+  {
+   "id": "f66a940e2498",
+   "kind": "image",
+   "path": "library/shared/image/f66a940e2498.png",
+   "text": "Medium shot of a man in his late twenties in a navy t-shirt standing at a tall packing counter in a bright home studio in a Dubai townhouse, pressing a strip of brown tape across the top of a single kraft parcel with both hands. Shelves of folded tissue paper and empty boxes sit softly behind him, a large window letting in daylight on the left. Vertical frame, the man and parcel in the upper two thirds, the clean counter edge in the lower third. Warm late-afternoon light. 35mm lens, moderate depth of field, calm true-to-life colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: lock in the dot ae domain and your account names before you apply. | shows: Shows a woman taping a box, not the requested man",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52155216313",
+   "used_in": [
+    "52155216313"
+   ]
+  },
+  {
+   "id": "dec64009b0a4",
+   "kind": "logo",
+   "path": "library/shared/logo/dec64009b0a4.svg",
+   "text": "Telecommunications and Digital Government Regulatory Authority",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52155216313",
+   "used_in": [
+    "52155216313"
+   ],
+   "name": "telecommunications-and-digital-government-regulatory-authori"
   }
  ],
  "banned": [
