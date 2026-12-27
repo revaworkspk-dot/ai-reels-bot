@@ -10,6 +10,8 @@ takeaways:
   - "Gratuity starts after one year: 21 days' basic pay per year for the first five."
 updated: 2026-12-27
 published: 2026-12-27
+reviewed_by: sara
+reviewed: 2026-12-27
 faqs:
   - q: "Who issues the work permit for my first employee in the UAE?"
     a: "On the mainland, the Ministry of Human Resources and Emiratisation (MoHRE) issues the work permit, and the residence visa follows. In a free zone, you apply for both the work permit and the residence visa through that free zone's authority."
