@@ -7265,7 +7265,8 @@
    "added": "2026-12-21",
    "run": "50742215881",
    "used_in": [
-    "50742215881"
+    "50742215881",
+    "52155516701"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/c/cd/One_of_the_shops_on_the_Textile_Souk_in_Bur_Dubai.jpg"
@@ -7280,7 +7281,8 @@
    "added": "2026-12-21",
    "run": "50742215881",
    "used_in": [
-    "50742215881"
+    "50742215881",
+    "52155516701"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/82/Dubai_Textile_Souk_Sikka_(Alleyway).jpg"
@@ -10578,6 +10580,62 @@
     "52155216313"
    ],
    "name": "telecommunications-and-digital-government-regulatory-authori"
+  },
+  {
+   "id": "9397d39c09cd",
+   "kind": "image",
+   "path": "library/shared/image/9397d39c09cd.png",
+   "text": "Medium shot of a single shopfront in an older Deira commercial street at midday with its grey corrugated metal shutter pulled fully down to the pavement and a padlock fastened at the bottom rail. The neighbouring shops on either side stand open and softly out of focus, with goods on display. Bright Dubai sunlight, a sharp shadow line from the arcade above across the shutter. Vertical frame, the closed shutter centred in the upper two thirds, clean pale pavement in the lower third. 35mm lens, moderate depth of field, true-to-life restrained colour, fine metal texture. | for: The Department can also close the business. It can cancel the licence too. | shows: Padlocked grey shutter between open shops, sunny pale pavement",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52155516701",
+   "used_in": [
+    "52155516701"
+   ]
+  },
+  {
+   "id": "c443ec5d9f35",
+   "kind": "image",
+   "path": "library/shared/image/c443ec5d9f35.png",
+   "text": "Medium shot from behind of a woman in her forties, dark hair tied back, wearing a long sand-coloured cardigan over a plain blouse and dark trousers, turning a key in the lock of a small shop's glass door in Al Karama, Dubai, in the early evening. Inside, the shop is dark and its shelves stand empty. Soft warm late sun from the left, long shadows on the tiled walkway. Vertical frame, her hand and the lock in the upper middle, the clean tiled walkway in the lower third. 35mm lens, gentle depth of field, true-to-life restrained colour, fine glass and metal texture. | for: A business that stopped trading can ask the Department to suspend its licence. | shows: Woman in cardigan locking glass shop door, empty shelves, tiled walkway",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52155516701",
+   "used_in": [
+    "52155516701"
+   ]
+  },
+  {
+   "id": "d7024de3b7bb",
+   "kind": "photo",
+   "path": "library/shared/photo/d7024de3b7bb.jpg",
+   "text": "Jebel Ali Free Zone Dubai",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52155516701",
+   "used_in": [
+    "52155516701"
+   ],
+   "source": "Bjoertvedt · CC BY-SA 3.0",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Jebel_Ali_Free_Zone_04.jpg"
+  },
+  {
+   "id": "04142a194006",
+   "kind": "photo",
+   "path": "library/shared/photo/04142a194006.jpg",
+   "text": "Jebel Ali Free Zone Dubai",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52155516701",
+   "used_in": [
+    "52155516701"
+   ],
+   "source": "Bjoertvedt · CC BY-SA 3.0",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Jebel_Ali_Free_Zone_01.jpg"
   }
  ],
  "banned": [
