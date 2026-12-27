@@ -1057,7 +1057,7 @@ def map_shots(shots: list[dict]) -> list[str]:
         dur = s["end"] - s["start"]
         secs = dur if s["type"] == "maponly" or dur < MAP_SECONDS + 2.5 else MAP_SECONDS
         try:
-            props, why = M.build(s["map"], secs + 0.3, theme, satellite=M.satellite_on())
+            props, why = M.build(s["map"], secs + 0.3, theme, style=M.map_style())
         except M.MapError as e:
             notes.append(f"map left out ({e})")
             s["drop"] = s["type"] == "maponly"

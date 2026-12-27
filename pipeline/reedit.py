@@ -1099,7 +1099,7 @@ def map_shot(edl: dict, i: int, spec: dict) -> dict:
     room = W.make_room(edl, i, M.MIN_SECONDS)
     try:
         props, why = M.build(spec, _span(edl, i) + 0.4 + _absorbed_span(edl, room), mr.PROFILE["look"]["theme"],
-                             mr.PROFILE.get("map_country", ""), satellite=M.satellite_on())
+                             mr.PROFILE.get("map_country", ""), style=M.map_style())
     except M.MapError as e:
         W.put_back(edl, room)
         return {"_note": f"no map ({e}) - nothing changed. Name the place as OpenStreetMap knows it, with its city."}

@@ -542,7 +542,7 @@
   "logo_overlays": true,
   "flags": true,
   "map_shots": true,
-  "map_style": "satellite",
+  "map_style": "toy",
   "photo_hunt": {
     "enabled": true, "checks": 12, "commons": 12, "openverse": 15, "alternatives": 6, "alt_pages": 1, "pages": 3,
     "press_domains": ["mediaoffice.ae", "wam.ae", "u.ae", "difc.ae", "adgm.com", "difccourts.ae", "mof.gov.ae", "tax.gov.ae", "icp.gov.ae", "dubaichamber.com", "pid.gov.pk", "mofa.gov.pk"],

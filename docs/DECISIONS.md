@@ -2055,3 +2055,16 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     of full names"). The name strips in reels, interviews and discussions (speaker badge `look.json -> speaker.name`, the
     portrait cards `profile.json -> cast`) show the first name and initial only. Spoken lines already use first names. Reels
     already rendered keep their old strips until rebuilt; LinkedIn posts Sara writes herself and the website's "Reviewed by" are unchanged.
+303. **Toy 3D look for map shots on Shortlist and Brick & Mortar Global** (owner, 2026-12-27, quiz: "Shortlist + B&M", after
+    the DIFC test clips from `poc-map-flights.yml` set `toy`). The owner had seen a reel with a clay-like 3D aerial of DIFC.
+    That look comes from a 3D map renderer (OpenStreetMap building blocks, a glow line, toy trees), not an AI video model: the
+    buildings and the boundary match the real place, which AI video can't do. Profile `"map_style": "toy"` (both channels,
+    replacing `"satellite"`): one place, several close places or a small area lands close (zoom 14+) on OpenStreetMap
+    buildings extruded as soft beige/grey blocks with a warm light, green parks, white streets, toy trees along the streets
+    (the 6000 nearest the landing spot), and a slow glide that ends tilted at 55 degrees and orbiting. A single pinned district
+    gets its own OSM boundary (Nominatim polygon, under ~4 km across) as a glowing see-through fence in the channel's colour
+    (Shortlist red, B&M brick). Wide areas (fit zoom under 14, where the tiles have no buildings) and routes keep the
+    decision 264 satellite fly-in. OpenStreetMap only (decision 242 holds; no Google tiles, no AI, no credits); credit
+    "© OpenStreetMap contributors · OpenFreeMap" on the clip and in the sources. Rendered at pixelRatio 0.75 (about 7 min for
+    8 s on 4 cores at full resolution in the first test). Code: `toyStyle` in `mapshot/src/styles.ts`, `toy` / `trees` /
+    outline `wall` in `MapFlight.tsx`, `_toy` + `map_style()` in `pipeline/mapshot.py` (reels, long form and /fix maps).

@@ -127,8 +127,8 @@ to avoid. Reach without learning is a failed reel on this channel.
   that moves from Pakistan to the UAE can show both, in that order. Name the city in `query` ("Karachi skyline at night").
 - **Map fly-ins for named places** (owner, 22 Dec 2026, decision 276): when a line names a specific area, free zone,
   district or building (DIFC, ADGM on Al Maryah Island, Jebel Ali Free Zone, Business Bay, JLT/DMCC, Deira, the State
-  Bank in Karachi), give that `photo` beat a `map` - a satellite fly-in with a ring and a name label on the place; the
-  photo is the fallback. `{"kind": "pins", "pins": [{"place": "Dubai International Financial Centre, Dubai", "label":
+  Bank in Karachi), give that `photo` beat a `map` - a toy 3D drone glide over the district (clay buildings, the boundary as a red
+  fence, decision 303; wide areas fly in by satellite) with a name label on the place; the photo is the fallback. `{"kind": "pins", "pins": [{"place": "Dubai International Financial Centre, Dubai", "label":
   "DIFC"}]}`; two places compared (DIFC vs ADGM, a zone and its mainland neighbour) = two pins in one map. `place` is
   searchable on OpenStreetMap with its city; pin only places you checked. 1-2 map beats in a reel, one per named place
   in a long video. A free zone's outline only with `{"kind": "outline", "area": ...}` when OpenStreetMap has its boundary.
@@ -368,7 +368,7 @@ Two formats, two rule sets. A rule written for one never changes the other; when
 | Pictures | photo in a large straight frame on the money print (decisions 190, 280), collages allowed (straight grid) | full-bleed 16:9 photos, no frame, no collage (decision 271); photos at least 1600 px wide and landscape |
 | Stock | none (decision 178) | Pixabay real-place footage, landscape, at least 1920 px wide (decision 270) |
 | Graphic background | Shortlist money print (guilloche) on white, still (decision 280; was squared paper, 192) | Shortlist money print on white, slow drift (decision 279) |
-| Maps | satellite fly-in with ring, 1-2 per reel | satellite fly-in with ring, one per named place |
+| Maps | toy 3D glide (satellite for wide areas), 1-2 per reel | toy 3D glide (satellite for wide areas), one per named place |
 | Parts | "Part n/N" for a series | "Chapter n of N"; each chapter also its own clip |
 | Pace and energy | reel edit styles | no still over 5.5 s, no clip over 5 s (clips continue, never loop, 1.2x), eased push/pan/close-up on every still, hard cuts, glitch cuts into chapters and every 4th picture cut, stickers and number callouts on the spoken word, whoosh/pop/glitch sounds (decision 283) |
 | Edit and the voice | reel edit styles, writer's beats | every shot starts on a spoken word (`at`), cards build line by line on the voice with pictures beside them, big kinetic words, split screens, pages push into the highlighted line, progress line; nothing holds over 5.9 s (picture) or 7 s (card, page) without something new (decision 285) |

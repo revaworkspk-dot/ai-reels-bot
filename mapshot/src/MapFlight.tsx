@@ -22,6 +22,7 @@ export type FlightProps = {brand: Brand; from: Cam; to: Cam; pins?: Pin[]; route
   satellite?: boolean; ring?: Ring; orbit?: number; pullout?: number; tileBase?: string; terrain?: boolean; pixelRatio?: number; vectors?: boolean;
   toy?: boolean; trees?: boolean};  // toy 3D look: clay buildings + toy trees along the streets (27 Dec test)  // Earth Studio look: satellite + terrain, slow orbit, zoom back out
 
+const lum = (hex: string) => { const n = parseInt(hex.slice(1, 7), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 const labelW = (t: string) => t.length * 25 + 36 + 2 * Math.max(0, t.length - 1);  // ~ width of a pin label at 34 px, 900 weight, spacing 2
 const win = (f: number, n: number, w: [number, number]) =>
   interpolate(f, [w[0] * n, w[1] * n], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.quad)});
@@ -43,17 +44,17 @@ const band = (pts: LL[], w = 5) => pts.slice(1).map((b, i) => {
   return poly([[a[0] + ox, a[1] + oy], [b[0] + ox, b[1] + oy], [b[0] - ox, b[1] - oy], [a[0] - ox, a[1] - oy], [a[0] + ox, a[1] + oy]]);
 });
 // toy trees every ~28 m along both sides of the streets loaded on screen (not motorways), deterministic
-const streetTrees = (m: MLMap) => {
-  const seen = new Set<string>(); const out: LL[] = [];
+const streetTrees = (m: MLMap, seen = new Set<string>(), out: LL[] = []) => {
   const feats = m.querySourceFeatures('omt', {sourceLayer: 'transportation'});
   for (const ft of feats) {
     const cls = String(ft.properties?.class ?? '');
-    if (!['primary', 'secondary', 'tertiary', 'trunk'].includes(cls)) continue;  // main streets only: a hedge on every lane looked busy
+    if (!['primary', 'secondary', 'tertiary', 'trunk', 'minor'].includes(cls)) continue;  // not service lanes: a hedge on every lane looked busy
     const off = ['primary', 'trunk'].includes(cls) ? 16 : cls === 'secondary' ? 12 : 8;
     const g = ft.geometry; const lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
     for (const ln of lines as LL[][]) for (let i = 1; i < ln.length; i++) {
       const a = ln[i - 1], b = ln[i], dx = (b[0] - a[0]) / mx(a[1]), dy = (b[1] - a[1]) / my, L = Math.hypot(dx, dy);
-      for (let d = 14; d < L; d += 28) for (const side of [1, -1]) {
+      const gap = cls === 'minor' ? 42 : 28;
+      for (let d = 14; d < L; d += gap) for (const side of [1, -1]) {
         const p: LL = [a[0] + (b[0] - a[0]) * d / L + side * (-dy / L) * off * mx(a[1]), a[1] + (b[1] - a[1]) * d / L + side * (dx / L) * off * my];
         const k = `${Math.round(p[0] / (12 * mx(p[1])))}:${Math.round(p[1] / (12 * my))}`;
         if (!seen.has(k)) { seen.add(k); out.push(p); }
@@ -133,10 +134,8 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
         m.addLayer({id, type: 'line', source: id, layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': brand.accent, 'line-width': 6}});
       };
       if (toy && trees) {
-        const pts = streetTrees(m);
-        const h = (p: LL) => Math.abs(Math.sin(p[0] * 9e5 + p[1] * 7e5));  // a little size variety per tree
-        m.addSource('trunks', {type: 'geojson', data: {type: 'FeatureCollection', features: pts.map((p) => poly(blob(p[0], p[1], 0.9, 5)))}});
-        m.addSource('crowns', {type: 'geojson', data: {type: 'FeatureCollection', features: pts.map((p) => ({...poly(blob(p[0], p[1], 3.4 + 1.4 * h(p))), properties: {h: 9 + 4 * h(p)}}))}});
+        m.addSource('trunks', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+        m.addSource('crowns', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
         m.addLayer({id: 'trunks', type: 'fill-extrusion', source: 'trunks', paint: {'fill-extrusion-color': '#9b8a72', 'fill-extrusion-height': 4}});
         m.addLayer({id: 'crowns', type: 'fill-extrusion', source: 'crowns', paint: {'fill-extrusion-color': '#7fb85e', 'fill-extrusion-base': 3.5,
           'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-vertical-gradient': true}});
@@ -162,8 +161,29 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
         m.addLayer({id: 'reveal-glow', type: 'line', source: 'reveal', paint: {'line-color': brand.glow, 'line-width': 18, 'line-blur': 12, 'line-opacity': 0.5}});
         m.addLayer({id: 'reveal', type: 'line', source: 'reveal', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': brand.accent, 'line-width': 6}});
       }
-      setMap(m);
-      m.once('idle', () => continueRender(loadHandle));
+      if (!(toy && trees)) { setMap(m); m.once('idle', () => continueRender(loadHandle)); return; }
+      // toy trees: read the streets where the flight starts AND where it lands (tiles load per view), then plant them
+      m.once('idle', () => {
+        const seen = new Set<string>(), pts = streetTrees(m, seen);
+        m.jumpTo({center: [to.lng, to.lat], zoom: to.zoom, pitch: to.pitch ?? 0, bearing: to.bearing ?? 0});
+        // 'idle' can come before the new view's tiles are even asked for: wait until they are in (at most 15 s)
+        const ready = (go: () => void, t0 = Date.now()) => setTimeout(() =>
+          (Date.now() - t0 > 400 && m.loaded() && m.areTilesLoaded()) || Date.now() - t0 > 15000 ? go() : ready(go, t0), 150);
+        m.triggerRepaint();
+        ready(() => {
+          streetTrees(m, seen, pts);
+          // a cap, so a wide tilted view can't stall the render: the 6000 nearest the landing spot
+          const d2 = (p: LL) => ((p[0] - to.lng) / mx(to.lat) * my) ** 2 + (p[1] - to.lat) ** 2;
+          const all = pts.length > 6000 ? [...pts].sort((a, b) => d2(a) - d2(b)).slice(0, 6000) : pts;
+          const h = (p: LL) => Math.abs(Math.sin(p[0] * 9e5 + p[1] * 7e5));  // a little size variety per tree
+          (m.getSource('trunks') as maplibregl.GeoJSONSource).setData({type: 'FeatureCollection', features: all.map((p) => poly(blob(p[0], p[1], 0.9, 5)))});
+          (m.getSource('crowns') as maplibregl.GeoJSONSource).setData({type: 'FeatureCollection',
+            features: all.map((p) => ({...poly(blob(p[0], p[1], 3.4 + 1.4 * h(p))), properties: {h: 9 + 4 * h(p)}}))});
+          m.jumpTo({center: [from.lng, from.lat], zoom: from.zoom, pitch: from.pitch ?? 0, bearing: from.bearing ?? 0});
+          setMap(m);  // only now: the frames must not move the camera while the trees are read
+          m.once('idle', () => continueRender(loadHandle));
+        });
+      });
     });
     return () => m.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -246,7 +266,7 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
         return (
           <div key={i} style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, ${p.below ? '-13px' : '-100%'}) scale(${s})`, opacity: s,
             display: 'flex', flexDirection: p.below ? 'column-reverse' : 'column', alignItems: 'center'}}>
-            <div style={{fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, fontSize: 34, letterSpacing: 2, color: toy ? '#1c1c1c' : brand.bg,
+            <div style={{fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, fontSize: 34, letterSpacing: 2, color: toy ? (lum(brand.accent) < 0.5 ? '#ffffff' : '#1c1c1c') : brand.bg,
               background: brand.accent, padding: '8px 18px', borderRadius: 10, boxShadow: `0 0 30px ${brand.glow}`, whiteSpace: 'nowrap',
               // keep the label inside the frame: a pin near the edge moves its label inwards (the stem stays on the place)
               transform: `translateX(${Math.round(Math.min(Math.max(x, 24 + labelW(p.label) / 2), width - 24 - labelW(p.label) / 2) - x)}px)`}}>{p.label}</div>
@@ -259,7 +279,7 @@ export const MapFlight: React.FC<FlightProps> = ({brand, from, to, pins = [], ro
         const s = spring({frame: f - b.at * durationInFrames, fps, config: {damping: 12, stiffness: 180}});
         return <div key={`b${i}`} style={{position: 'absolute', left: 0, right: 0, top: b.y ?? 1480, display: 'flex', justifyContent: 'center',
           opacity: s, transform: `scale(${0.6 + 0.4 * s})`}}>
-          <div style={{fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, fontSize: 60, color: '#fff', background: brand.bg + 'e6',
+          <div style={{fontFamily: 'Inter, Arial, sans-serif', fontWeight: 900, fontSize: 60, color: toy ? '#1c1c1c' : '#fff', background: toy ? '#ffffffe6' : brand.bg + 'e6',
             border: `4px solid ${brand.accent}`, borderRadius: 18, padding: '18px 36px', boxShadow: `0 0 40px ${brand.glow}55`}}>{b.text}</div>
         </div>;
       })}

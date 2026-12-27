@@ -38,6 +38,27 @@ jobs:
               && echo "$c $(( $(date +%s) - s ))s" >> times.txt || echo "$c FAILED after $(( $(date +%s) - s ))s" >> times.txt
           done
           cat times.txt
+      - name: Toy look through the real pipeline (mapshot.build + render, as a reel would)
+        if: inputs.set == 'toy'
+        working-directory: .
+        run: |
+          pip install -q requests
+          python - <<'PY2'
+          import json, time
+          from pathlib import Path
+          from pipeline import mapshot as M
+          out = Path("mapshot/out"); jobs = []
+          for name, ch, spec in (("PipeDIFC", "shortlist", {"kind": "pins", "pins": [{"place": "Dubai International Financial Centre, Dubai", "label": "DIFC"}]}),
+                                 ("PipeBlueArea", "brickandmortarglobal", {"kind": "pins", "pins": [{"place": "Blue Area, Islamabad", "label": "BLUE AREA"}]})):
+              theme = json.load(open(f"channels/{ch}/look.json"))["theme"]
+              props, notes = M.build(spec, 5.5, theme, style="toy")
+              print(name, "toy" if props.get("toy") else "satellite", "outline" in props, notes)
+              jobs.append((props, out / f"{name}.mp4"))
+          t = time.time(); errors = M.render(jobs)
+          with open("mapshot/times.txt", "a") as f:
+              for _, o in jobs: f.write(f"{o.stem} {'FAILED ' + errors[o][:80] if o in errors else 'ok'} (both together {round(time.time() - t)}s)\n")
+          PY2
+          cat mapshot/times.txt
       - name: Publish to R2
         if: always()
         working-directory: .
@@ -77,7 +98,9 @@ jobs:
               channel = json.load(open("channels/brickandmortarglobal/profile.json"))["discord_channel_id"]
               if os.environ.get("SET") == "toy":
                   names = {"ToyDIFC": "1️⃣ Toy 3D: DIFC's real OSM boundary draws as a glowing yellow fence, clay buildings, toy trees, slow drone orbit",
-                           "ToyDIFCRed": "2️⃣ The same in the Shortlist house red, no title (the reel's own captions go on top)"}
+                           "ToyDIFCRed": "2️⃣ The same in the Shortlist house red, no title (the reel's own captions go on top)",
+                           "PipeDIFC": "3️⃣ Through the real reel pipeline: Shortlist pin on DIFC (its OSM boundary found automatically), 5.5 s",
+                           "PipeBlueArea": "4️⃣ Through the real reel pipeline: Brick & Mortar pin on Blue Area, Islamabad, 5.5 s"}
                   channel = json.load(open("channels/shortlist/profile.json"))["discord_channel_id"]
           lines = [f"{v}\n{base}/{k}.mp4" for k, v in names.items() if pathlib.Path(f"mapshot/out/{k}.mp4").exists()]
           msg = (("🧸 **Toy 3D map look - test only, not in reels** (OpenStreetMap buildings + boundary, no AI, no paid keys)\n" if os.environ.get("SET") == "toy"

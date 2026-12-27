@@ -80,7 +80,7 @@ def test_shortlist_rules_in_the_bible():
     bible = (ROOT / "channels/shortlist/bible.md").read_text()
     assert "Round counts down" in bible and "Pakistan lines show Pakistan" in bible and "Map fly-ins for named places" in bible
     prof = json.loads((ROOT / "channels/shortlist/profile.json").read_text())
-    assert prof["map_shots"] is True and prof["map_style"] == "satellite"
+    assert prof["map_shots"] is True and prof["map_style"] == "toy"
 
 
 def test_long_form_photos_must_fill_16_9_without_blowing_up(tmp_path):

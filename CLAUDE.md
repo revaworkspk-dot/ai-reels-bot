@@ -142,6 +142,9 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
   **Earth Studio look** (decision 264, 21 Dec): profile `"map_style": "satellite"` (Brick & Mortar on) - satellite fly-in from high up,
   tilt + slow orbit, glowing ring round the place, flat + half resolution + local tile cache (`mapshot/tile-cache.mjs`), ~3 min a clip;
   test set `sat` in `poc-map-flights.yml`. EOX licence for commercial use still to confirm.
+  **Toy 3D look** (decision 303, 27 Dec, owner chose it for Shortlist + Brick & Mortar): profile `"map_style": "toy"` - close shots land on
+  OSM buildings as clay blocks, toy trees, the district's OSM boundary as a glowing fence in the channel colour, slow tilted orbit;
+  wide areas and routes still fly in by satellite; test set `toy` in `poc-map-flights.yml`.
 - Parked: multilingual channels (Hindi/Urdu + Spanish first), public "engine" repo, analytics loop, TikTok.
 
 ## Conventions

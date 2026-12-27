@@ -86,3 +86,31 @@ def test_satellite_look_flies_in_and_rings_the_place():
     assert props["ring"]["lng"] == props["pins"][0]["lng"] and 0.4 <= props["ring"]["km"] <= 6
     plain, _ = M.build({"kind": "pins", "pins": [{"place": first, "label": "X"}]}, 6, {"primary": "#E2552F"})
     assert "satellite" not in plain and "ring" not in plain
+
+
+def test_toy_look_for_close_shots_satellite_for_wide_ones(monkeypatch):
+    """Decision 303: map_style "toy" - one place or a small area lands close in clay 3D with toy trees and the channel's
+    colour; a wide area (no buildings at that zoom) and a route fly in by satellite instead."""
+    first = next(iter(PLACES))
+    props, _ = M.build({"kind": "pins", "pins": [{"place": first, "label": "X"}]}, 6, {"primary": "#C8001E"}, style="toy")
+    assert props["toy"] and props["trees"] and not props.get("satellite") and props["to"]["zoom"] >= M.TOY_MIN_ZOOM
+    assert props["brand"]["accent"] == "#C8001E" and props["brand"]["label"] == "#1c1c1c" and props["orbit"] > 0
+    small = [[73.06, 33.69], [73.066, 33.69], [73.066, 33.695], [73.06, 33.695], [73.06, 33.69]]
+    monkeypatch.setattr(M, "area", lambda n, country="": small)
+    area, _ = M.build({"kind": "outline", "area": "Blue Area"}, 6, {"primary": "#C8001E"}, style="toy")
+    assert area["toy"] and area["outline"]["wall"] > 0
+    monkeypatch.setattr(M, "area", lambda n, country="": RING)
+    wide, _ = M.build({"kind": "outline", "area": "Islamabad Capital Territory"}, 6, {"primary": "#E2552F"}, style="toy")
+    assert wide.get("satellite") and not wide.get("toy")
+    rt, _ = M.build({"kind": "route", "from": "Zero Point, Islamabad", "to": "Islamabad International Airport"}, 6,
+                    {"primary": "#E2552F"}, style="toy")
+    assert rt.get("satellite") and not rt.get("toy")
+
+
+def test_toy_pin_gets_the_districts_own_boundary(monkeypatch):
+    small = [[73.06, 33.69], [73.066, 33.69], [73.066, 33.695], [73.06, 33.695], [73.06, 33.69]]
+    monkeypatch.setattr(M, "area", lambda n, country="": small if n == "Zero Point, Islamabad" else None)
+    props, _ = M.build({"kind": "pins", "pins": [{"place": "Zero Point, Islamabad", "label": "X"}]}, 6, {"primary": "#C8001E"}, style="toy")
+    assert props["toy"] and props["outline"]["coords"] == small and props["outline"]["wall"] > 0
+    flat, _ = M.build({"kind": "pins", "pins": [{"place": "Zero Point, Islamabad", "label": "X"}]}, 6, {"primary": "#C8001E"})
+    assert "outline" not in flat

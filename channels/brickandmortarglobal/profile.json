@@ -49,7 +49,7 @@
   "graphic_kind_max": 2,
   "flags": true,
   "map_shots": true,
-  "map_style": "satellite",
+  "map_style": "toy",
   "stock_video": "pixabay",
   "map_country": "pk",
   "map_note": "Owner approved the map clips 17 Dec (decision 242): photo beats may carry a `map` (outline / route / pins), rendered with OpenStreetMap in mapshot/.",

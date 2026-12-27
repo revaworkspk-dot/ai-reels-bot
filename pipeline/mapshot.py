@@ -144,8 +144,11 @@ def _mix(a: str, b: str, k: float) -> str:
     return "#" + "".join(f"{round(x * k + y * (1 - k)):02x}" for x, y in zip(pa, pb))
 
 
-def build(spec: dict, seconds: float, theme: dict, country: str = "", satellite: bool = False) -> tuple[dict, list[str]]:
-    """Props for the MapShot composition + notes (what was left out). Raises MapError when nothing was found."""
+def build(spec: dict, seconds: float, theme: dict, country: str = "", satellite: bool = False,
+          style: str = "") -> tuple[dict, list[str]]:
+    """Props for the MapShot composition + notes (what was left out). Raises MapError when nothing was found.
+    style = the channel's profile map_style ("satellite", "toy" or "" for the flat dark map); satellite=True is the old
+    switch for "satellite"."""
     notes, pts, props = [], [], {"seconds": round(max(seconds, MIN_SECONDS), 2), "brand": brand(theme)}
     kind = spec.get("kind") or "pins"
     if kind == "outline" and spec.get("area"):
@@ -177,6 +180,12 @@ def build(spec: dict, seconds: float, theme: dict, country: str = "", satellite:
         pts.append(ll)
     if pins:
         props["pins"] = pins
+    if style == "toy" and kind == "pins" and len(pins) == 1 and not props.get("outline"):
+        # toy look: one named district (DIFC, a free zone) gets its own OpenStreetMap boundary as the glowing fence
+        ring = area(spec["pins"][0].get("place") or "", country)
+        if ring and max(p[0] for p in ring) - min(p[0] for p in ring) < 0.04 and max(p[1] for p in ring) - min(p[1] for p in ring) < 0.04:
+            props["outline"] = {"coords": ring, "draw": [0.3, 0.7], "fill": [0.62, 0.78]}
+            pts += [tuple(p) for p in ring]
     if not pts:
         raise MapError("; ".join(notes) or "nothing to show on the map")
     if spec.get("stat"):
@@ -186,9 +195,45 @@ def build(spec: dict, seconds: float, theme: dict, country: str = "", satellite:
     end = fit(pts)
     props["to"] = end
     props["from"] = {"lng": end["lng"], "lat": end["lat"], "zoom": round(max(end["zoom"] - 3.2, 3.5), 2)}  # fly in to the place
-    if satellite:
+    if style == "toy" and kind != "route" and _toy_zoom(end, len(pts)) >= TOY_MIN_ZOOM:
+        _toy(props, theme, len(pts))
+    elif satellite or style in ("satellite", "toy"):  # toy: wide areas and routes (no buildings that far out) fly in by satellite
         _earth_studio(props, pins, kind)
     return props, notes
+
+
+TOY_MIN_ZOOM = 14.0  # buildings only come in the tiles from zoom 13; under 14 the toy look is an empty beige map
+
+
+def _toy_zoom(end: dict, points: int) -> float:
+    """Where a toy shot lands: one place = a close street view; several places or an area = their fit plus a little."""
+    return 15.6 if points == 1 else end["zoom"] + 0.4
+
+
+def _toy(props: dict, theme: dict, points: int) -> None:
+    """Toy 3D look (owner, 27 Dec: chose it for Shortlist + Brick & Mortar after the DIFC test): OpenStreetMap buildings
+    as soft clay blocks on light paper, green parks, white streets, toy trees along the main streets, the boundary as a
+    glowing see-through fence in the channel's colour, a slow drone glide that ends tilted and orbiting. OpenStreetMap
+    only (decision 242), no satellite, no AI. Credit: OpenStreetMap contributors · OpenFreeMap."""
+    end = props["to"]
+    acc = theme.get("primary") or theme.get("accent") or "#E2552F"
+    props["brand"] = {"name": "toy", "bg": "#e8e2d6", "water": "#a8cdd6", "land": "#ece6da", "road": "#fbfaf6",
+                      "roadMajor": "#ffffff", "building": "#d8d2c6", "boundary": acc, "label": "#1c1c1c",
+                      "labelHalo": "#ffffff", "accent": acc, "glow": _mix(acc, "#ffffff", 0.6)}
+    z = round(min(_toy_zoom(end, points), 16.4), 2)
+    props.update(toy=True, orbit=16, pixelRatio=0.75)
+    props["to"] = {**end, "zoom": z, "pitch": 55, "bearing": 10}
+    props["from"] = {"lng": end["lng"], "lat": round(end["lat"] - 0.004 * 2 ** (15.6 - z), 5), "zoom": round(max(z - 1.0, 13.6), 2),
+                     "pitch": 48, "bearing": -30}
+    if props.get("outline"):
+        props["outline"].update(wall=40 if z >= 15 else 80, draw=[0.2, 0.62], fill=[0.55, 0.72])
+    props["trees"] = z >= 14.6
+
+
+def map_style() -> str:
+    """The channel's profile map_style: "toy" (decision 303), "satellite" (decision 264) or "" (flat dark map)."""
+    from pipeline import profile
+    return str(profile.load().get("map_style") or "")
 
 
 def _earth_studio(props: dict, pins: list[dict], kind: str) -> None:
@@ -209,7 +254,7 @@ def _earth_studio(props: dict, pins: list[dict], kind: str) -> None:
 def satellite_on() -> bool:
     """Channels with profile "map_style": "satellite" get the Earth Studio look (decision 264)."""
     from pipeline import profile
-    return profile.load().get("map_style") == "satellite"
+    return profile.load().get("map_style") in ("satellite", "toy")  # toy falls back to satellite for wide areas
 
 
 TILE_PORT = 8735
@@ -296,7 +341,7 @@ def auto_maps(edl: dict, script: dict, gen: Path, theme: dict, country: str = ""
                        [int(j) for j in (room.get("absorbed") or {})]))
         span = max(edl["shots"][j]["end"] for j in g) - min(edl["shots"][j]["start"] for j in g)
         try:
-            props, why = build(b["map"], span + 0.4, theme, country, satellite=satellite_on())
+            props, why = build(b["map"], span + 0.4, theme, country, style=map_style())
         except MapError as e:
             webrec.put_back(edl, room)
             notes.append(f"shot {i}: no map ({e}) - the photo stays")
