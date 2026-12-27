@@ -10,6 +10,8 @@ takeaways:
   - "Each bank decides for itself, so apply to the ones that serve your activity and countries."
 updated: 2026-12-27
 published: 2026-12-27
+reviewed_by: sara
+reviewed: 2026-12-27
 faqs:
   - q: "Why would a UAE bank reject a company account when the licence is valid?"
     a: "A trade licence is the authority's permission to trade. The bank account is a separate decision based on the bank's own anti-money-laundering checks. If the bank cannot quickly understand the activity, the money flows, the ownership or the countries involved, it can refuse."
