@@ -333,7 +333,12 @@ def load_voice(voice_run: str) -> list:
     if m.status_code == 200 and len(m.content) > 10000:
         (GEN / "music.mp3").write_bytes(m.content)
         sound.even_out(GEN / "music.mp3")  # also fixes tracks composed before the loudness fix
-    return [TimedWord(**w) for w in requests.get(f"{base}/words.json", timeout=30).json()]
+    r = requests.get(f"{base}/words.json", timeout=30)
+    if r.status_code != 200:  # interview reels (two voices) keep their word times only in the EDL (27 Dec)
+        r = requests.get(f"{base}/edl.json", timeout=30)
+        r.raise_for_status()
+        return [TimedWord(text=w["text"], start=w["start"], end=w["end"]) for w in r.json().get("words") or []]
+    return [TimedWord(**w) for w in r.json()]
 
 
 # Per-item ElevenLabs credit costs (measured): reading the shared balance double-counts when reels run in parallel.
