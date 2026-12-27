@@ -623,12 +623,12 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                                                                           "cover": {**{k: v for k, v in cover.items() if k != "texture_b"}, "layout": "left"},
                                                                           # kept so a long opening can cut to it (split_long_shots)
                                                                           **({"beatShot": first} if first.get("src") and look.get("hook_seconds") else {})}
-    if PROFILE.get("website_clips") and any(b.get("clip") for b in script.get("beats") or []):  # decision 233
+    if PROFILE.get("website_clips") and any(b.get("clip") for b in script.get("beats") or []) and not se.is_interview(script):  # interview layout: a clip there left an empty frame (26 Dec)
         from pipeline import webrec
         for note in webrec.auto_clips(edl, script, GEN, light=LIGHT):
             print(note)
             summary(f"- {note}\n")
-    if PROFILE.get("map_shots") and any(isinstance(b.get("map"), dict) for b in script.get("beats") or []):  # decision 242
+    if PROFILE.get("map_shots") and any(isinstance(b.get("map"), dict) for b in script.get("beats") or []) and not se.is_interview(script):  # interview layout: a clip there left an empty frame (26 Dec)
         from pipeline import mapshot
         for note in mapshot.auto_maps(edl, script, GEN, look["theme"], country=PROFILE.get("map_country", "")):
             print(note)

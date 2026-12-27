@@ -1,0 +1,248 @@
+{
+ "title": "Freelance permit or your own company in the UAE?",
+ "format": "interview",
+ "hook_style": "plain_topic",
+ "series": "",
+ "pillar": "setup_nuances",
+ "audience": "UAE freelancers and solo professionals",
+ "narration": "[confident] Freelance permit or your own company? A freelance permit lets you work for yourself, with no employer sponsor. Dubai's GoFreelance covers tech, media, education and design, in your own name only. What if I need to hire help? [serious] That's the limit: a freelance licence can't hire or sponsor staff. What about sponsoring my family? Your residence visa lets you sponsor your spouse and children. Your income must be at least four thousand dirhams a month. A company fits once you need staff, a brand name, or other activities. Tell me about corporate tax for freelancers. A freelancer registers once turnover passes one million dirhams in a calendar year. A new company registers within three months of incorporation. Both pay nine percent on taxable income above 375,000 dirhams. [warm] From our desk: price both routes over three years, visas included, not just year one.",
+ "beats": [
+  {
+   "speaker": "host",
+   "text": "[confident] Freelance permit or your own company?",
+   "shot": "hook",
+   "headline": "FREELANCE PERMIT OR *COMPANY*?",
+   "real": true
+  },
+  {
+   "speaker": "guest",
+   "text": "A freelance permit lets you work for yourself, with no employer sponsor.",
+   "shot": "logo",
+   "brand": "Ministry of Human Resources and Emiratisation",
+   "domain": "mohre.gov.ae",
+   "fact": "Freelance permit: self-employed, no employer sponsor",
+   "real": true
+  },
+  {
+   "speaker": "guest",
+   "text": "Dubai's GoFreelance covers tech, media, education and design, in your own name only.",
+   "shot": "photo",
+   "fact": "GoFreelance: tech, media, education, design - your name only",
+   "query": "Dubai Internet City buildings daytime",
+   "label": "Dubai Internet City",
+   "real": true,
+   "map": {
+    "kind": "pins",
+    "title": "GOFREELANCE ZONES",
+    "pins": [
+     {
+      "place": "Dubai Internet City, Dubai",
+      "label": "INTERNET CITY"
+     },
+     {
+      "place": "Dubai Media City, Dubai",
+      "label": "MEDIA CITY",
+      "below": true
+     },
+     {
+      "place": "Dubai Knowledge Park, Dubai",
+      "label": "KNOWLEDGE PARK"
+     },
+     {
+      "place": "Dubai Design District, Dubai",
+      "label": "D3",
+      "below": true
+     }
+    ]
+   },
+   "visual_prompt": "Wide shot of the low glass and sand-coloured office buildings of Dubai Internet City seen from the landscaped walkway on a clear weekday morning, palm trees lining the path, one small figure in light business clothes walking towards an entrance with a laptop bag. Vertical frame, the buildings filling the upper two thirds, pale paving and lawn in the lower third for captions. Bright soft sunlight from the left, clean blue sky. 35mm lens, deep focus, calm true-to-life colour, fine architectural detail."
+  },
+  {
+   "speaker": "host",
+   "text": "What if I need to hire help?",
+   "shot": "hook",
+   "headline": "WHAT IF I NEED TO *HIRE*?",
+   "real": true
+  },
+  {
+   "speaker": "guest",
+   "text": "[serious] That's the limit: a freelance licence can't hire or sponsor staff.",
+   "shot": "website",
+   "url": "https://www.gofreelance.ae/",
+   "highlight_text": "your freelance license does not allow you to hire or sponsor staff",
+   "fact": "A freelance licence cannot hire or sponsor staff",
+   "real": true
+  },
+  {
+   "speaker": "host",
+   "text": "What about sponsoring my family?",
+   "shot": "hook",
+   "headline": "AND MY *FAMILY*?",
+   "real": true
+  },
+  {
+   "speaker": "guest",
+   "text": "Your residence visa lets you sponsor your spouse and children. Your income must be at least four thousand dirhams a month.",
+   "shot": "photo",
+   "fact": "Family visa: income of at least 4,000 dirhams a month",
+   "query": "GDRFA Dubai General Directorate of Residency and Foreigners Affairs building Al Jafiliya",
+   "label": "GDRFA Dubai",
+   "real": true,
+   "visual_prompt": "Medium shot of a woman in her thirties in a light cardigan standing at a bright residency services counter in Dubai, sliding a clear plastic folder holding three closed passports and a closed tenancy contract across the white counter towards an unseen clerk, her young son of about six holding her other hand and looking up at the counter. Clean modern government service hall with pale stone floor and soft overhead lighting, queue number screens turned away and out of focus. Vertical frame, the mother and child in the upper middle, empty polished counter surface in the lower third. Even daylight-balanced light. 35mm lens, moderate depth of field, true-to-life restrained colour, natural skin and fabric texture."
+  },
+  {
+   "speaker": "guest",
+   "text": "A company fits once you need staff, a brand name, or other activities.",
+   "shot": "checklist",
+   "fact": "Company needed for staff, brand name, other activities",
+   "headline": "When a company fits",
+   "kicker": "Beyond a freelance permit",
+   "items": [
+    "Staff",
+    "Brand name",
+    "Other activities"
+   ]
+  },
+  {
+   "speaker": "host",
+   "text": "Tell me about corporate tax for freelancers.",
+   "shot": "hook",
+   "headline": "CORPORATE TAX FOR *FREELANCERS*",
+   "real": true
+  },
+  {
+   "speaker": "guest",
+   "text": "A freelancer registers once turnover passes one million dirhams in a calendar year.",
+   "shot": "logo",
+   "brand": "Federal Tax Authority",
+   "domain": "tax.gov.ae",
+   "fact": "Freelancers register above 1 million dirhams turnover a year",
+   "real": true
+  },
+  {
+   "speaker": "guest",
+   "text": "A new company registers within three months of incorporation. Both pay nine percent on taxable income above 375,000 dirhams.",
+   "shot": "compare",
+   "fact": "Companies register within 3 months; both pay 9%",
+   "headline": "Who registers for corporate tax",
+   "kicker": "Freelancer vs company",
+   "left": {
+    "title": "Freelancer",
+    "rows": [
+     "Turnover over 1M dirhams",
+     "Register by 31 March next year",
+     "9% above 375,000 dirhams"
+    ]
+   },
+   "right": {
+    "title": "Company",
+    "rows": [
+     "Any turnover",
+     "Within 3 months of setup",
+     "9% above 375,000 dirhams"
+    ]
+   },
+   "pick": "none"
+  },
+  {
+   "speaker": "guest",
+   "text": "[warm] From our desk: price both routes over three years, visas included, not just year one.",
+   "shot": "image",
+   "my_take": true,
+   "fact": "Price both routes over three years",
+   "visual_prompt": "Close detail shot of a woman's hand holding a pen over a blank lined notepad with three empty ruled columns, a plain grey desk calculator and a closed passport resting beside it on a light oak desk in a Dubai apartment. Through the window behind, the towers and water of Dubai Marina appear only as a soft pale blur. Vertical frame, the hand and pen in the upper middle, clean desk surface in the lower third. Soft late-morning daylight from the right. 85mm lens, shallow depth of field, true-to-life restrained colour, fine paper and wood grain texture."
+  }
+ ],
+ "emphasis_words": [
+  "staff",
+  "family",
+  "company",
+  "million",
+  "nine"
+ ],
+ "lesson": "A freelance permit is issued in your own name and cannot hire or sponsor staff - once you need employees, a brand name or other activities you need a company, and corporate tax reaches both.",
+ "takeaways": [
+  "Freelance permit: your name, no staff",
+  "Staff or a brand name? Company.",
+  "Freelancers can sponsor spouse and children",
+  "Freelancer tax: above 1 million dirhams turnover"
+ ],
+ "caption": "Freelance permit or company? Staff, family visas and corporate tax, side by side - rules as of December 2026. Which one are you on today?",
+ "hashtags": [
+  "#DubaiFreelance",
+  "#UAEBusiness",
+  "#FreelanceVisa",
+  "#CompanySetupUAE",
+  "#UAECorporateTax",
+  "#DubaiLife"
+ ],
+ "share_line": "Send this to the friend freelancing in Dubai who wants to hire their first person.",
+ "comment_prompt": "Are you on a freelance permit now - what would make you switch to a company?",
+ "cta_hook": "Outgrowing your freelance permit in Dubai?",
+ "cover": {
+  "text": "FREELANCE OR *COMPANY*?",
+  "texture": "skyline",
+  "place": "Dubai Internet City",
+  "object": "UAE trade licence document"
+ },
+ "audio": {
+  "energy": "curious",
+  "genre": "lo-fi electronic",
+  "mood": "warm, clear, conversational, assured",
+  "sfx_style": "soft paper and digital ticks",
+  "styles": [
+   "88 bpm",
+   "soft rhodes chords",
+   "light brushed drums",
+   "warm sub bass"
+  ],
+  "stingers": []
+ },
+ "location": {
+  "city": "Dubai",
+  "region": "Dubai",
+  "country": "United Arab Emirates",
+  "why": "GoFreelance permits are issued in Dubai's Internet City, Media City, Knowledge Park and Design District",
+  "lat": 25.2048,
+  "lng": 55.2708
+ },
+ "sources": [
+  {
+   "title": "Gulf News - UAE work permits: 13 types and eligibility rules (MOHRE freelance permit)",
+   "url": "https://gulfnews.com/living-in-uae/ask-us/uae-work-permits-13-types-eligibility-rules-1.1646663995436"
+  },
+  {
+   "title": "GoFreelance - activities, own-name rule, staff FAQ",
+   "url": "https://www.gofreelance.ae/"
+  },
+  {
+   "title": "Gulf News - freelance visa holders cannot sponsor others (7 Nov 2025)",
+   "url": "https://gulfnews.com/uae/government/uae-freelance-visa-gdrfa-denies-suspension-rumours-1.500338112"
+  },
+  {
+   "title": "Khaleej Times - UAE freelance visa: key rules and family sponsorship (28 Jun 2026)",
+   "url": "https://www.khaleejtimes.com/uae/legal/freelance-visa-explained-key-rules-family-sponsorship"
+  },
+  {
+   "title": "GDRFA Dubai - family sponsorship entry permit (salary 4,000 or 3,000 dirhams)",
+   "url": "https://gdrfad.gov.ae/en/node/13899"
+  },
+  {
+   "title": "FTA via Zawya - natural persons corporate tax registration (turnover above 1 million dirhams)",
+   "url": "https://www.zawya.com/en/press-release/government-news/fta-urges-natural-persons-to-register-for-corporate-tax-before-end-of-march-2025-r4kjsagi"
+  },
+  {
+   "title": "Federal Tax Authority - natural persons must register for corporate tax",
+   "url": "https://tax.gov.ae/en/media.centre/news/fta.urges.natural.persons.to.promptly.register.for.corporate.tax.before.the.end.of.march.2025.aspx"
+  },
+  {
+   "title": "Gulf News - UAE corporate tax: deadlines, thresholds and filing rules (9 Sep 2026)",
+   "url": "https://gulfnews.com/business/uae-corporate-tax-key-deadlines-thresholds-and-filing-rules-businesses-need-to-know-1.500668857"
+  }
+ ],
+ "caption_style": "lower",
+ "topic_id": null,
+ "verification": "confirmed",
+ "verification_note": "Every core rule comes from an official page or a major outlet: the MOHRE freelance permit (via Gulf News), the GoFreelance FAQ on staff, own name and the four fields, the FTA's AED 1 million rule for natural persons, the three-month registration for companies and 9% above 375,000. The 3,000-dirham family route is cut because it assumes housing from an employer.",
+ "caption_full": "Freelance permit or company? Staff, family visas and corporate tax, side by side - rules as of December 2026. Which one are you on today?\n\n🔖 Save this:\n✅ Freelance permit: your name, no staff\n✅ Staff or a brand name? Company.\n✅ Freelancers can sponsor spouse and children\n✅ Freelancer tax: above 1 million dirhams turnover\n\nSend this to the friend freelancing in Dubai who wants to hire their first person.\n\n💬 Are you on a freelance permit now - what would make you switch to a company?\n\n📞 Questions about this? Talk to Shortlist: shortlist.ae\n\n📱 WhatsApp / Call: +971 50 566 3645\n\n#DubaiFreelance #UAEBusiness #FreelanceVisa #CompanySetupUAE #UAECorporateTax #DubaiLife\n\nSources: Gulf News - UAE work permits, gofreelance.ae, gulfnews.com, Khaleej Times - UAE freelance visa, gdrfad.gov.ae\n\nFees and rules change - confirm on the official portal. Educational content, not legal advice."
+}
