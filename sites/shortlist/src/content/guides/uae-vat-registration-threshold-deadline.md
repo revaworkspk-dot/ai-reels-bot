@@ -10,6 +10,8 @@ takeaways:
   - "Late registration costs a fixed 10,000 dirhams, and back VAT is still due."
 updated: 2026-12-27
 published: 2026-12-27
+reviewed_by: sara
+reviewed: 2026-12-27
 image:
   src: "/guides/uae-vat-registration-threshold-deadline/deira-souk-traders-dubai.webp"
   alt: "Shoppers walk past stacked textile goods under the wooden arcade of Deira Souk, Dubai"
