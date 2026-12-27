@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/dubai-rental-disputes-centre-judges-2027/", "words": ["rental disputes centre", "dubai rental dispute", "lease registration", "ejari", "unregistered lease", "eviction notice", "landlord and tenant", "dubai judicial council", "tenancy contract", "free zone office lease"]},
         {"path": "/guides/dubai-wedding-photography-permit-2027/", "words": ["wedding photography permit", "dubai media council", "event photography dubai", "photography trade licence", "host written consent", "national media authority guidelines", "filming children consent", "advertiser permit", "social event filming rules"]},
         {"path": "/guides/decree-law-6-2026-financial-free-zones/", "words": ["decree-law no. 6 of 2026", "financial free zones law", "difc firms mainland", "adgm firms mainland", "no mainland office", "passporting", "dfsa licence onshore", "fsra licence onshore", "capital market authority", "free zone to mainland"]},
         {"path": "/guides/uae-vat-credit-five-year-expiry-deadline/", "words": ["vat credit", "vat refund", "emaratax", "excess recoverable tax", "five-year limit", "tax procedures law", "federal tax authority", "31 december 2026", "voluntary disclosure", "vat offset penalties"]},
