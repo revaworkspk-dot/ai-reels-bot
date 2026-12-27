@@ -677,7 +677,8 @@
     "52076520007",
     "52077489611",
     "52092551753",
-    "52149041037"
+    "52149041037",
+    "52151285858"
    ],
    "source": "",
    "rights": "own",
@@ -5755,7 +5756,8 @@
    "run": "50640847490",
    "used_in": [
     "50640847490",
-    "50649002859"
+    "50649002859",
+    "52151285858"
    ],
    "source": "dm.gov.ae",
    "img": "https://dmpmedia.dm.gov.ae/uploads/2020/04/DM-Building-at-Al-Garhoud1.jpg"
@@ -6222,7 +6224,8 @@
    "run": "50649002859",
    "used_in": [
     "50649002859",
-    "52019289318"
+    "52019289318",
+    "52151285858"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Water_bus_in_Dubai_Creek.jpg"
@@ -8451,7 +8454,8 @@
    "added": "2026-12-22",
    "run": "51038980306",
    "used_in": [
-    "51038980306"
+    "51038980306",
+    "52151285858"
    ]
   },
   {
@@ -10053,6 +10057,71 @@
    "run": "52149041037",
    "used_in": [
     "52149041037"
+   ]
+  },
+  {
+   "id": "f981b1a28445",
+   "kind": "image",
+   "path": "library/shared/image/f981b1a28445.png",
+   "text": "Wide shot of a busy building-materials supplier's yard in Al Quoz Industrial Area, Dubai, on a bright morning: stacked pallets of cement bags, bundled steel bars and timber under a high corrugated steel canopy, a single delivery truck backed up to the loading bay with its tailgate down. One worker in a high-visibility vest and hard hat stands small in the middle distance beside a forklift. Vertical frame, the canopy and truck filling the upper two thirds, clean pale concrete floor in the lower third for the headline. 35mm lens, deep focus, clear early sunlight, true-to-life restrained colour, fine dust and metal texture. | for:  Big cash payments lose VAT recovery. | shows: Building-materials yard, canopy, open truck, worker by forklift, no text",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52151285858",
+   "used_in": [
+    "52151285858"
+   ]
+  },
+  {
+   "id": "9b15908b0df4",
+   "kind": "image",
+   "path": "library/shared/image/9b15908b0df4.png",
+   "text": "Medium shot inside a long, narrow spare-parts trading shop in the Deira trading district of Dubai at midday: a delivery man in a grey uniform sets a single sealed cardboard carton onto the glass counter while the shopkeeper, seen from behind in a blue shirt, reaches to receive it. Rows of small drawers and boxed parts line both walls, receding into the shop, more sealed cartons stacked by the counter. Vertical frame, the carton and two figures in the upper middle, clean glass counter in the lower third for captions. 35mm lens, moderate depth of field, bright even shop lighting mixed with daylight from the street door, true-to-life restrained colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: A second limit adds up all your cash-paid supplies. | shows: Delivery ",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52151285858",
+   "used_in": [
+    "52151285858"
+   ]
+  },
+  {
+   "id": "0bf76acf98b1",
+   "kind": "image",
+   "path": "library/shared/image/0bf76acf98b1.png",
+   "text": "Close overhead shot of a tidy accountant's desk in a small Dubai office: one hand fans out three separate blank white invoice sheets side by side, each with a silver paper clip at the top corner, a closed black ring binder and a pen beside them. The sheets are turned so nothing on them can be read. Vertical frame, the three sheets in the upper two thirds, plain light desk surface in the lower third for captions. 85mm lens, shallow depth of field, soft daylight from a window on the left, true-to-life colour, fine paper texture. | for: Splitting a purchase into several invoices to stay under the limit isn't allowed. | shows: Hand fanning three blank clipped sheets, binder and pens on desk",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52151285858",
+   "used_in": [
+    "52151285858"
+   ]
+  },
+  {
+   "id": "18f8cc97aff8",
+   "kind": "image",
+   "path": "library/shared/image/18f8cc97aff8.png",
+   "text": "Wide shot of neatly stacked bundles of ribbed steel reinforcing bars on timber sleepers at a construction yard in Dubai Industrial City on a clear afternoon, a yellow crawler crane and the concrete frame of a half-built warehouse behind them. One small figure in a hard hat and orange vest checks a bundle tag at the far end. Vertical frame, the steel bundles leading diagonally into the upper two thirds, sandy ground in the lower third. 35mm lens, deep focus, bright sunlight with crisp shadows, true-to-life restrained colour, fine rust and metal texture. | for: Take a contractor paying 150,000 dirhams cash for steel in February. The VAT on that steel can't be recovered. | shows: Rebar bundles on timber, worker checking tag, crane, half-built concrete frame",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52151285858",
+   "used_in": [
+    "52151285858"
+   ]
+  },
+  {
+   "id": "29306352cee3",
+   "kind": "image",
+   "path": "library/shared/image/29306352cee3.png",
+   "text": "Wide shot of neatly stacked bundles of ribbed steel reinforcing bars on timber sleepers at a construction yard in Dubai Industrial City on a clear afternoon, a yellow crawler crane and the concrete frame of a half-built warehouse behind them. One small figure in a hard hat and orange vest checks a bundle tag at the far end. Vertical frame, the steel bundles leading diagonally into the upper two thirds, sandy ground in the lower third. 35mm lens, deep focus, bright sunlight with crisp shadows, true-to-life restrained colour, fine rust and metal texture. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Take a contractor p",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52151285858",
+   "used_in": [
+    "52151285858"
    ]
   }
  ],
