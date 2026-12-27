@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/uae-input-vat-cash-payment-limit-2027/", "words": ["cash payments vat", "input vat recovery", "100,000 dirhams cash", "ministerial decision 256 of 2026", "cash threshold vat", "vat recoverable", "bank transfer proof", "federal tax authority", "splitting invoices"]},
         {"path": "/guides/uae-input-vat-supplier-checks-fta-decision/", "words": ["input vat", "supplier verification", "fta decision 13", "article 54 bis", "should have known", "vat due diligence", "input tax deduction", "bank confirmation letter", "vat records", "tax evasion supply chain"]},
         {"path": "/guides/dubai-customs-code-trading-company-registration/", "words": ["dubai customs code", "customs client code", "dubai trade portal", "request business registration", "import goods dubai", "trading company dubai", "licence activities", "customs code renewal", "general trading licence", "clear goods dubai"]},
         {"path": "/guides/dubai-parents-visa-one-year-renewal-salary/", "words": ["parents visa dubai", "sponsor parents", "parents residence permit", "gdrfa humanitarian residence", "family visa renewal", "minimum salary to sponsor parents", "consulate affidavit", "parents health insurance dubai"]},
