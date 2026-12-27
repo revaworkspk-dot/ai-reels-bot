@@ -200,7 +200,8 @@
     "50586305745",
     "50644589772",
     "52108776363",
-    "52111205234"
+    "52111205234",
+    "52158539598"
    ],
    "source": "",
    "rights": "bought",
@@ -4394,7 +4395,8 @@
     "52134290165",
     "52151269404",
     "52152455553",
-    "52157522905"
+    "52157522905",
+    "52158539598"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/96/Dubai_-_Business_Bay_-_Swiss_Cheese_tower_-_Al_Sayyah_Bay_Tower_-_The_U-Bora_Towers_-_%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC_%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A_-_%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D8%AC%D8%A8%D9%86_%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3%D8%B1%D9%8A_-_%D8%A2%D9%84_%D8%B5%D9%8A%D8%A7%D8%AD_%D8%A8%D8%B1%D8%AC_%D8%A8%D8%A7%D9%8A_-_%D8%A3%D8%A8%D8%B1%D8%A7%D8%AC_U-%D8%A8%D9%88%D8%B1%D8%A7_-_panoramio.jpg"
@@ -4454,7 +4456,8 @@
     "52064425909",
     "52075006509",
     "52152455553",
-    "52157522905"
+    "52157522905",
+    "52158539598"
    ],
    "source": "mohre.gov.ae",
    "img": "https://mohre.gov.ae/images/9fb5cbaf-4302-4b3d-b1c6-91309c3df1dd/full/jpg.aspx"
@@ -4493,7 +4496,8 @@
     "52092551753",
     "52151269404",
     "52152455553",
-    "52157522905"
+    "52157522905",
+    "52158539598"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Downtown_Burj_Dubai_and_Business_Bay,_seen_from_Safa_Park.jpg"
@@ -8767,7 +8771,8 @@
     "52075843227",
     "52077818705",
     "52151269404",
-    "52152455553"
+    "52152455553",
+    "52158539598"
    ],
    "source": "Vimal Roy · CC CC0 1.0",
    "img": "https://pd.w.org/2023/11/468654c9a00d629d9.24587960-1536x2048.jpeg"
@@ -10858,6 +10863,84 @@
    "run": "52158556042",
    "used_in": [
     "52158556042"
+   ]
+  },
+  {
+   "id": "d3901582b876",
+   "kind": "image",
+   "path": "library/shared/image/d3901582b876.png",
+   "text": "Medium shot of a woman in her thirties in a navy blouse standing by the floor-to-ceiling window of an office corridor in Business Bay, Dubai, reading a single printed letter held in both hands; the page faces her, its back plain and blank towards the camera. Morning daylight comes from the window on the right, the towers outside only a soft pale blur. Vertical frame, the woman in the upper middle, a plain light floor in the lower third left calm for the captions. 50mm lens, gentle shallow focus, bright true-to-life colour, restrained editorial finish. | for:  Contract changes need your written consent. | shows: Woman in navy blouse reading blank letter by office window",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52158539598",
+   "used_in": [
+    "52158539598"
+   ]
+  },
+  {
+   "id": "be2df4578664",
+   "kind": "image",
+   "path": "library/shared/image/be2df4578664.png",
+   "text": "Close shot of one man's right hand signing at the foot of a single white A4 page on a pale oak desk, a black ballpoint pen caught mid-stroke; the printed lines on the page are soft and unreadable. A second sheet lies beside it face down. A bright office in Dubai, soft daylight from a window on the left, the background a warm blur. Vertical frame, the hand and pen in the upper middle, clear desk surface in the lower third for captions. 85mm lens, shallow depth of field, true-to-life colour, fine paper and skin texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: And a signature alone still doesn't make the change official. | shows: Woman signing a page, not the man asked for",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52158539598",
+   "used_in": [
+    "52158539598"
+   ]
+  },
+  {
+   "id": "df5bf3d7f69e",
+   "kind": "image",
+   "path": "library/shared/image/df5bf3d7f69e.png",
+   "text": "Medium shot of a man in his forties in a white shirt sitting alone at a small dining table in a bright Dubai apartment, holding a two-page stapled document and reading it closely, a capped pen lying unused beside his coffee cup. Behind him a glass balcony door shows the soft outline of residential towers. Vertical frame, the man in the upper half, the clear table top in the lower third for captions. 35mm lens, moderate depth of field, soft afternoon daylight, calm true-to-life colour; the pages face him and their backs are blank. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Even with your signature, a change that cuts your minimum legal rights is void. | shows: Man reading document at table, Dubai towers behind; text faces camera",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52158539598",
+   "used_in": [
+    "52158539598"
+   ]
+  },
+  {
+   "id": "1ceecddbb515",
+   "kind": "image",
+   "path": "library/shared/image/1ceecddbb515.png",
+   "text": "Wide shot inside a large logistics warehouse in Jebel Ali, Dubai: tall orange and blue pallet racking stretches into the distance and a forklift stands parked to one side. In the middle of the aisle one man in a pressed pale office shirt and tie holds a laptop bag and looks up at the racks, clearly out of place, while two workers in hi-vis vests move boxes far behind him. Vertical frame, the man small in the centre third, bright polished concrete floor in the lower third for captions. 35mm lens, deep focus, clean high daylight from skylights, true-to-life colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Say you're moved to substantially different work without your written consent. Outside an emergency, you can resign without notice and keep all your end-of-se",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52158539598",
+   "used_in": [
+    "52158539598"
+   ]
+  },
+  {
+   "id": "6d365642857f",
+   "kind": "image",
+   "path": "library/shared/image/6d365642857f.png",
+   "text": "Wide shot inside a large logistics warehouse in Jebel Ali, Dubai: tall orange and blue pallet racking stretches into the distance and a forklift stands parked to one side. In the middle of the aisle one man in a pressed pale office shirt and tie holds a laptop bag and looks up at the racks, clearly out of place, while two workers in hi-vis vests move boxes far behind him. Vertical frame, the man small in the centre third, bright polished concrete floor in the lower third for captions. 35mm lens, deep focus, clean high daylight from skylights, true-to-life colour. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Say you'",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52158539598",
+   "used_in": [
+    "52158539598"
+   ]
+  },
+  {
+   "id": "ebe2a91cf895",
+   "kind": "image",
+   "path": "library/shared/image/ebe2a91cf895.png",
+   "text": "Wide shot of Abu Dhabi Global Market Square on Al Maryah Island, Abu Dhabi, on a bright clear afternoon: a cluster of four tall pale glass office towers with slim vertical fins rising around a low glass-fronted headquarters building, a wide paved waterfront promenade with young palm trees in front and the calm blue channel water beside it, two small distant figures walking. Vertical frame, the towers filling the upper two thirds, the pale promenade in the lower third left clear for captions. 35mm lens, deep focus, soft high daylight, calm true-to-life colour, restrained editorial finish. | for: In ADGM, the ADGM Employment Regulations apply. | shows: Four glass towers, low glass building, palm-lined waterfront promenade, two walkers",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52158539598",
+   "used_in": [
+    "52158539598"
    ]
   }
  ],
