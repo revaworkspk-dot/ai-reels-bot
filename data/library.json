@@ -681,7 +681,8 @@
     "52092551753",
     "52149041037",
     "52151285858",
-    "52154714194"
+    "52154714194",
+    "52163372644"
    ],
    "source": "",
    "rights": "own",
@@ -2711,7 +2712,8 @@
    "added": "2026-12-15",
    "run": "49510119934",
    "used_in": [
-    "49510119934"
+    "49510119934",
+    "52163372644"
    ]
   },
   {
@@ -2744,7 +2746,8 @@
     "52092551753",
     "52134290165",
     "52152316314",
-    "52154714194"
+    "52154714194",
+    "52163372644"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Sheikh_Zayed_Road_9.jpg"
@@ -4402,7 +4405,8 @@
     "52151269404",
     "52152455553",
     "52157522905",
-    "52158539598"
+    "52158539598",
+    "52163372644"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/96/Dubai_-_Business_Bay_-_Swiss_Cheese_tower_-_Al_Sayyah_Bay_Tower_-_The_U-Bora_Towers_-_%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC_%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A_-_%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D8%AC%D8%A8%D9%86_%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3%D8%B1%D9%8A_-_%D8%A2%D9%84_%D8%B5%D9%8A%D8%A7%D8%AD_%D8%A8%D8%B1%D8%AC_%D8%A8%D8%A7%D9%8A_-_%D8%A3%D8%A8%D8%B1%D8%A7%D8%AC_U-%D8%A8%D9%88%D8%B1%D8%A7_-_panoramio.jpg"
@@ -4503,7 +4507,8 @@
     "52151269404",
     "52152455553",
     "52157522905",
-    "52158539598"
+    "52158539598",
+    "52163372644"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Downtown_Burj_Dubai_and_Business_Bay,_seen_from_Safa_Park.jpg"
@@ -8492,7 +8497,8 @@
    "run": "51038980306",
    "used_in": [
     "51038980306",
-    "52151285858"
+    "52151285858",
+    "52163372644"
    ]
   },
   {
@@ -8779,7 +8785,8 @@
     "52077818705",
     "52151269404",
     "52152455553",
-    "52158539598"
+    "52158539598",
+    "52163372644"
    ],
    "source": "Vimal Roy · CC CC0 1.0",
    "img": "https://pd.w.org/2023/11/468654c9a00d629d9.24587960-1536x2048.jpeg"
@@ -11079,6 +11086,71 @@
    "run": "52161377721",
    "used_in": [
     "52161377721"
+   ]
+  },
+  {
+   "id": "21c3d22ae95d",
+   "kind": "image",
+   "path": "library/shared/image/21c3d22ae95d.png",
+   "text": "Medium shot of a newly fitted small company office in a Dubai business tower on its very first morning: a pale oak desk, still almost empty, holds one new trade licence in a clear plastic sleeve lying face down, a single set of office keys beside it and a small potted green plant; an office chair is pushed in and one unopened cardboard moving box sits on the floor next to the desk. Through a tall window behind, the glass towers of Business Bay glow softly in daylight, out of focus. Vertical frame, the desk and licence in the upper middle, calm empty floor and desk edge across the lower third for captions. 35mm lens, gentle depth of field, soft natural window light from the left, true-to-life restrained colour, clean editorial finish. | for:  Late tax registration: ten thousand dirhams. | shows: Bare new Dubai office: oak desk, plant, keys, papers, box, towers",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52163372644",
+   "used_in": [
+    "52163372644"
+   ]
+  },
+  {
+   "id": "e962ee9f98dc",
+   "kind": "image",
+   "path": "library/shared/image/e962ee9f98dc.png",
+   "text": "Close shot of a man's two hands resting on the trackpad and keyboard of a slim silver laptop on a light wooden dining table in a Dubai apartment, the laptop screen turned away from the camera, a white shirt cuff visible at one wrist. Behind, a window shows a soft daylight blur of residential towers. Vertical frame, the hands and laptop edge in the upper middle, plain table top in the lower third. 85mm lens, shallow depth of field, bright natural morning light from the side, true-to-life colour, fine skin and metal texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: The waiver covers the first tax period only. A fine already paid is credited back to the company's EmaraTax account. | shows: Man's hands on silver laptop trackpad, wooden table, towers behind",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52163372644",
+   "used_in": [
+    "52163372644"
+   ]
+  },
+  {
+   "id": "da91a9c07f09",
+   "kind": "image",
+   "path": "library/shared/image/da91a9c07f09.png",
+   "text": "Close shot of a man's two hands resting on the trackpad and keyboard of a slim silver laptop on a light wooden dining table in a Dubai apartment, the laptop screen turned away from the camera, a white shirt cuff visible at one wrist. Behind, a window shows a soft daylight blur of residential towers. Vertical frame, the hands and laptop edge in the upper middle, plain table top in the lower third. 85mm lens, shallow depth of field, bright natural morning light from the side, true-to-life colour, fine skin and metal texture. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: The waiver covers the first tax period only. A fi",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52163372644",
+   "used_in": [
+    "52163372644"
+   ]
+  },
+  {
+   "id": "37e0c5f86e44",
+   "kind": "image",
+   "path": "library/shared/image/37e0c5f86e44.png",
+   "text": "Medium shot at a bright government service counter in Dubai: across a clean white counter, a clerk's hand in a dark sleeve passes a new trade licence in a clear plastic sleeve, the paper face down, to a woman in her late twenties wearing a navy blazer, seen from behind over her shoulder as she reaches to take it. Soft overhead daylight panels, a pale waiting area blurred behind. Vertical frame, the handover in the upper middle, the plain counter edge in the lower third. 35mm lens, moderate depth of field, true-to-life restrained colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: register on EmaraTax the week the licence is issued, not when revenue starts. | shows: Licence faces viewer, misspelled \"TRAOE LICENCE\" and garbled header text",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52163372644",
+   "used_in": [
+    "52163372644"
+   ]
+  },
+  {
+   "id": "b00db656cccc",
+   "kind": "image",
+   "path": "library/shared/image/b00db656cccc.png",
+   "text": "Medium shot at a bright government service counter in Dubai: across a clean white counter, a clerk's hand in a dark sleeve passes a new trade licence in a clear plastic sleeve, the paper face down, to a woman in her late twenties wearing a navy blazer, seen from behind over her shoulder as she reaches to take it. Soft overhead daylight panels, a pale waiting area blurred behind. Vertical frame, the handover in the upper middle, the plain counter edge in the lower third. 35mm lens, moderate depth of field, true-to-life restrained colour. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: register on EmaraTa",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52163372644",
+   "used_in": [
+    "52163372644"
    ]
   }
  ],
