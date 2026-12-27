@@ -534,7 +534,13 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
                     b["_fallback"] = f"{kind} not available - used the team's own video"
                 elif res is None and kind not in ("stat", "checklist", "steps", "compare", "document"):
                     prompt = b.get("visual_prompt") or literal_prompt(b)
-                    if kind != "hook" or b.get("visual_prompt"):
+                    if kind in ("person", "versus"):  # a real person with no real photo is never drawn by AI (27 Dec: an AI
+                        # 'FTA Director-General'): the place the line is about, no face, and no name label
+                        prompt = (f"The setting of this line, shown without any identifiable person: {se.TAG.sub('', b.get('text', ''))}. "
+                                  "An office, building, desk or documents that fit it; people only from behind or out of focus, no portrait.")
+                        for k in ("person_name", "person_name_b", "role", "label_a", "label_b"):
+                            b.pop(k, None)
+                    if kind != "hook" or b.get("visual_prompt") or kind in ("person", "versus"):
                         line = se.TAG.sub("", b["text"])
                         rf, more = reel_refs.for_shot(prompt, line, GEN) if PROFILE.get("image_refs") else ([], "")
                         res = A.ai_image(el, prompt + more, out, dark=sound.profile_for(script) in sound.DARK, line=line, refs=rf)
