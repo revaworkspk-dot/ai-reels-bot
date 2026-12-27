@@ -2084,3 +2084,15 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     notes (looks like copied money; the Central Bank limits banknote reproduction). The frame check flags only the AI-drawn
     kind. The Shortlist cover texture "dirhams" became a wallet and card. Code: `channels/shortlist/bible.md` (Visuals),
     `DOCS_OK` in `pipeline/frame_review.py`, `channels/shortlist/look.json`.
+
+306. **Discussion backgrounds match what is said and never repeat** (owner, 27 Dec 2026, quiz: "Core fix", not Library-first,
+    toy maps or AI video). The backgrounds repeated because every script started with the same generic searches (Dubai
+    skyline, office, Marina, night), Pixabay's most popular clip won each time, and "never twice" only held inside one
+    video. Now: the background changes at each Fahad question (a long stretch, over 22 s, gets a second picture); its
+    searches come from that stretch (a turn's own `bg`, else Claude reads the stretch - no credits - else the script's
+    `bg_queries` as the last try); a Pixabay clip used by any earlier Discussion is skipped (last 400 ids in R2
+    `state/<ch>/disc_bg_used.json`); with no clip, a slow zoom over a real licence-checked photo (shared library,
+    official sites, Commons, Openverse); a soft 6 px blur and a deeper dim keep the cards, question and captions
+    readable (`interview.bgBlur`, discussions only; interview reels unchanged). Pixabay stays allowed for this format only
+    (decision 296); Envato is never downloaded by the bot (decision 140). Code: `bg_stretches` / `bg_words` /
+    `backdrops` in `pipeline/discussion.py`, `bgBlur` in `render/src/components/Interview.tsx`.

@@ -225,10 +225,15 @@ export const InterviewBackdrop: React.FC<{edl: EDL; cfg: InterviewCfg}> = ({edl,
   const {fps} = useVideoConfig();
   const turns = edl.shots.filter(isTurn);
   if (!turns.length || (!cfg.bg && !cfg.bgs?.length)) return null;
-  const dim = <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(10,12,16,0.55) 0%, rgba(10,12,16,0.25) 38%, rgba(10,12,16,0.35) 62%, rgba(10,12,16,0.7) 100%)'}} />;
+  const blur = cfg.bgBlur ?? 0;
+  const dim = <AbsoluteFill style={{background: blur
+    ? 'linear-gradient(180deg, rgba(10,12,16,0.62) 0%, rgba(10,12,16,0.34) 38%, rgba(10,12,16,0.42) 62%, rgba(10,12,16,0.78) 100%)'
+    : 'linear-gradient(180deg, rgba(10,12,16,0.55) 0%, rgba(10,12,16,0.25) 38%, rgba(10,12,16,0.35) 62%, rgba(10,12,16,0.7) 100%)'}} />;
   if (cfg.bgs?.length) {
-    // one clip after another; each fades in over the one before (0.6 s), so the change never jumps
-    const style: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover'};
+    // one clip after another; each fades in over the one before (0.6 s), so the change never jumps.
+    // bgBlur: a soft blur (scaled up a little so the blurred edge never shows)
+    const style: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover',
+      ...(blur ? {filter: `blur(${blur}px)`, transform: 'scale(1.06)'} : {})};
     return (
       <AbsoluteFill>
         {cfg.bgs.map((b, i) => {

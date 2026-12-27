@@ -147,38 +147,136 @@ def turn_times(d: dict, words: list, spans: list) -> list[float]:
 
 BG_QUERIES = ["Dubai skyline", "business meeting office", "Dubai Marina", "Sheikh Zayed Road",
               "warehouse packing boxes", "Downtown Dubai night", "Burj Khalifa", "Dubai business district"]
+BG_LONG = 22.0  # a stretch longer than this gets a second picture
+BG_KEEP = 400   # clips remembered across videos (state/<channel>/disc_bg_used.json)
+BG_SCHEMA = {"type": "object", "required": ["stretches"], "properties": {"stretches": {"type": "array", "items": {
+    "type": "object", "required": ["queries"], "properties": {"queries": {"type": "array", "items": {"type": "string"}}}}}}}
+BG_SYSTEM = ("You choose background footage for a vertical video where two advisers talk about UAE business rules. For each "
+             "stretch of the conversation give 3 short stock-footage searches (2-4 words, English) for real footage that "
+             "shows what is being said: the place, the people or the thing (e.g. 'DIFC Gate building', 'family airport "
+             "arrivals', 'parcels laptop online shop', 'Abu Dhabi Al Maryah Island', 'free zone office desk'). The FIRST "
+             "word must be the concrete subject a footage tag would carry (a place name or a noun like family, laptop, "
+             "passport, warehouse, office). No generic city skylines unless the stretch is about the city itself; no "
+             "text, logos, holidays or adverts. Different stretches get different searches.")
 
 
-def backdrops(total: float, every: float = 20.0, t0: float = 0.0, queries: list | None = None) -> list[dict]:
-    """A different Pixabay clip about every 20 s (owner, 23 Dec 2026: "multiple videos in back ground, one video per
-    20 seconds"); stock is allowed for this format only (decision 296). Same clip never twice."""
-    import hashlib
-    from pipeline import stock_place
-    queries = queries or PROFILE["cast"].get("bg_queries") or BG_QUERIES  # a script's own `bg_queries` first
-    n = max(1, round((total - t0) / every))
-    clips, seen = [], set()
-    for q in queries:
-        if len(clips) >= n:
-            break
-        r = stock_place.place_video(q, GEN / f"disc_bg{len(clips)}", line=f"{q}, background of a business conversation (no Christmas or other holiday scenes, no printed sale or advert text)", allow=True)
-        if not r or not r.get("src"):
-            print(f"background: nothing for {q!r}")
+def bg_stretches(d: dict, starts: list[float], t0: float, total: float) -> list[dict]:
+    """The background changes at each question (owner, 27 Dec 2026): a stretch runs from one Fahad question to the
+    next (the first from Sara's first answer), and its words are that question and the answers in it. A long stretch is
+    split in two so it gets a second picture."""
+    turns = d["turns"]
+    cuts = [t0] + [starts[i] for i, t in enumerate(turns) if t["speaker"] == "host" and starts[i] > t0 + 0.5] + [total]
+    out = []
+    for a, b in zip(cuts, cuts[1:]):
+        if b - a < 0.5:
             continue
-        h = hashlib.md5((GEN / r["src"]).read_bytes()).hexdigest()
-        if h in seen:
-            continue
-        seen.add(h)
-        clips.append(f"gen/{r['src']}")
-        print(f"background {len(clips)}: {q}")
-    if not clips:
+        idx = [i for i in range(len(turns)) if a - 0.05 <= starts[i] < b - 0.05]
+        text = " ".join(turns[i]["text"] for i in idx)
+        own = [q for i in idx for q in ([turns[i]["bg"]] if isinstance(turns[i].get("bg"), str) else turns[i].get("bg") or [])]
+        n = 2 if b - a > BG_LONG else 1
+        for k in range(n):
+            out.append({"start": round(a + k * (b - a) / n, 3), "end": round(a + (k + 1) * (b - a) / n, 3),
+                        "text": text, "queries": list(own), "part": k})
+    return out
+
+
+def bg_words(d: dict, stretches: list[dict]) -> None:
+    """Search words per stretch: a turn's own `bg` (string or list) first, else Claude reads the stretch (no credits),
+    else the script's `bg_queries`. The script-wide list is always the last resort."""
+    need = [s for s in stretches if not s["queries"]]
+    if need:
+        try:
+            from pipeline import claude_cli
+            task = (f"Discussion: {d['title']}\n\n" + "\n".join(f"Stretch {k + 1}: {s['text']}" for k, s in enumerate(need))
+                    + f"\n\nReturn exactly {len(need)} stretches in this order.")
+            got = claude_cli.run_agent("helper", task, BG_SCHEMA, tools="", timeout=300, system=BG_SYSTEM, max_turns=3)
+            for s, g in zip(need, got.get("stretches") or []):
+                s["queries"] = [q.strip() for q in g.get("queries") or [] if q.strip()][:3]
+        except Exception as e:  # noqa: BLE001 - the script's own list is the fallback
+            print(f"background words: Claude failed ({str(e)[:120]}), script list used")
+    generic = d.get("bg_queries") or PROFILE["cast"].get("bg_queries") or BG_QUERIES
+    for k, s in enumerate(stretches):
+        if s["part"]:  # the second half of a long stretch starts with its next search
+            s["queries"] = s["queries"][1:] + s["queries"][:1]
+        s["queries"] = s["queries"] + [generic[k % len(generic)]]
+
+
+def _used_url() -> str:
+    media = os.environ.get("R2_PUBLIC_BASE", "https://media.reva-works.com")
+    return f"{media}/{profile.state_prefix(PROFILE)}/disc_bg_used.json"
+
+
+def used_clips() -> list[str]:
+    """Pixabay clips used by earlier Discussions, so no video repeats one (owner, 27 Dec 2026)."""
+    import requests
+    try:
+        r = requests.get(_used_url(), timeout=20)
+        return list(r.json().get("ids") or []) if r.ok else []
+    except Exception:  # noqa: BLE001 - first video, or R2 not reachable
         return []
-    step = (total - t0) / len(clips)
-    return [{"src": c, "start": round(t0 + k * step, 3), "end": round(t0 + (k + 1) * step, 3)} for k, c in enumerate(clips)]
+
+
+def save_used(ids: list[str]) -> None:
+    import subprocess
+    p = WORK / "disc_bg_used.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"ids": ids[-BG_KEEP:]}))
+    subprocess.run(["scripts/publish-to-r2.sh", profile.state_prefix(PROFILE), str(p)], check=False, stdout=subprocess.DEVNULL,
+                   env={**os.environ, "R2_NO_STAMP": "1", "GITHUB_STEP_SUMMARY": "/dev/null"}, cwd=ROOT)
+
+
+def backdrops(d: dict, starts: list[float], total: float, t0: float = 0.0) -> list[dict]:
+    """One background per question (a second one for a long stretch), found with words from what is said: a Pixabay
+    clip (stock is allowed for this format only, decision 296) not used in any earlier Discussion, else a slow pan over a
+    real photo (Library, official sites, Commons, Openverse), else the script's general searches. Decision 306."""
+    from pipeline import real_assets as R, stock_place
+    stretches = bg_stretches(d, starts, t0, total)
+    if not stretches:
+        return []
+    bg_words(d, stretches)
+    before = used_clips()
+    stock_place._PIXABAY_USED.update(before)
+    new_ids: list[str] = []
+    photos: set = set()
+    out = []
+    for k, s in enumerate(stretches):
+        line = f"background of a business conversation about: {s['text'][:300]} (no Christmas or other holiday scenes, no printed sale or advert text)"
+        pick = None
+        for q in s["queries"]:
+            had = set(stock_place._PIXABAY_USED)
+            r = stock_place.place_video(q, GEN / f"disc_bg{k}", line=f"{q}, {line}", allow=True)
+            if r and r.get("src"):
+                new_ids += sorted(stock_place._PIXABAY_USED - had)
+                pick = {"src": f"gen/{r['src']}", "query": q, "kind": "clip", "source": r.get("source", "")}
+                break
+            ph = None
+            try:
+                ph = R.real_photo(q, "", GEN / f"disc_bgp{k}", cut=False, used=photos, line=f"{q}, {line}", tall=True)
+            except Exception as e:  # noqa: BLE001
+                print(f"background photo '{q}': failed ({str(e)[:100]})")
+            if ph and ph.get("src"):
+                photos.add(ph.get("img"))
+                pick = {"src": f"gen/{ph['src']}", "query": q, "kind": "photo", "source": ph.get("source", "")}
+                break
+        if not pick:
+            if out:  # nothing at all: the picture before runs on
+                out[-1]["end"] = s["end"]
+                print(f"background {k + 1}: nothing found, previous picture runs on")
+            continue
+        print(f"background {k + 1} ({s['start']:.1f}-{s['end']:.1f}s): {pick['kind']} for {pick['query']!r}")
+        out.append({"src": pick["src"], "start": s["start"], "end": s["end"], "query": pick["query"],
+                    "kind": pick["kind"], "source": pick["source"]})
+    if out:
+        out[0]["start"] = round(t0, 3)
+    (GEN / "backgrounds.json").write_text(json.dumps(out, indent=1))
+    if new_ids:
+        save_used(before + new_ids)
+    return out
 
 
 def video(spec: str) -> None:
     """Shot list for the renderer from the voiced discussion (work/discussion/words.json + discussion_voice.mp3):
-    one interview beat per turn, the two portrait cards over Dubai clips that change about every 20 s, the Shortlist tab
+    one interview beat per turn, the two portrait cards over a background that changes at each question, the Shortlist tab
     top-left, Fahad's question strip, Sara's fact card, captions, composed music, SAVE THIS card and the end slate.
     No web page shots (owner: unreadable at this size)."""
     import shutil
@@ -232,9 +330,10 @@ def video(spec: str) -> None:
                          "middle": "picture"}}
     # Fahad's first question sits on the white paper with the watermark; the clips start when Sara starts to answer
     # (owner, 23 Dec 2026)
-    bgs = backdrops(edl["durationSec"], t0=starts[1] if len(starts) > 1 else 0.0, queries=d.get("bg_queries"))
+    bgs = backdrops(d, starts, edl["durationSec"], t0=starts[1] if len(starts) > 1 else 0.0)
     if bgs:
-        edl["interview"]["bgs"] = bgs
+        edl["interview"]["bgs"] = [{k: b[k] for k in ("src", "start", "end")} for b in bgs]
+        edl["interview"]["bgBlur"] = 6  # soft, so the cards, the question and the captions stay easy to read
     el = ElevenLabs()
     if hook:  # the boom under the opening card; Reel.tsx shakes the frame on it
         edl["sfx"] = [{"at": 0.05, "type": "bass", "volume": 0.85}]

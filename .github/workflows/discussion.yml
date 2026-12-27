@@ -40,7 +40,8 @@ jobs:
       DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
       DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}  # the skyline behind the cards only (decision 296)
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}  # the clips behind the cards only (decisions 296, 306)
+      BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}  # real-photo fallback behind the cards (decision 306)
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -110,7 +111,7 @@ jobs:
       - name: Upload and post to Discord
         if: inputs.step == 'video'
         run: |
-          R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/discussions/${{ github.run_id }}" render/out/discussion.mp4 render/out/still-*.png render/public/gen/discussion.json render/public/gen/music.mp3 > /dev/null
+          R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/discussions/${{ github.run_id }}" render/out/discussion.mp4 render/out/still-*.png render/public/gen/discussion.json render/public/gen/backgrounds.json render/public/gen/music.mp3 > /dev/null
           python - <<'PY'
           import os
           from pipeline import discord

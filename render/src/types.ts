@@ -104,8 +104,10 @@ export type Speaker = {photo: string; name?: string; title?: string; company?: s
 export type Interview = {host: Speaker; guest: Speaker; bg?: string; bgFocus?: string;
   /** What fills the middle on guest turns: fact card (default), the beat's picture (shot.src), building words, or open city. */
   middle?: 'fact' | 'picture' | 'words' | 'open'
-  /** Several background clips, one after another with a short crossfade (discussions: a new clip every ~20 s). */
+  /** Several background clips or stills, one after another with a short crossfade (discussions: a new one at each question). */
   bgs?: {src: string; start: number; end: number}[];
+  /** Soft blur on the background in px (discussions: 6) with a slightly deeper dim, so cards and captions stay readable. */
+  bgBlur?: number;
 };
 
 export type SfxType = 'whoosh' | 'hit' | 'riser' | 'bass' | 'glitch' | 'stinger';

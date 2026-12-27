@@ -33,8 +33,11 @@ Its own engine, separate from reels. None of the reel rules apply (no 6-word ope
   between speakers: a random pause in the range given (0.45-0.9 s), different at every change of speaker; reels keep the channel's own pace.
 
 ## Look (owner, 23 Dec, after the first video)
-- Fahad's first question on the white paper with the watermark; from Sara's first answer a different Pixabay clip about
-  every 20 s behind the cards (Dubai and topic scenes, crossfaded; `cast.bg_queries`).
+- Fahad's first question on the white paper with the watermark; from Sara's first answer a new background at each
+  question (a second one when a stretch runs over 22 s), matched to what is said (decision 306): a turn's own `bg`
+  words, else Claude's searches from the stretch, else the script's `bg_queries`. A Pixabay clip never used in an
+  earlier Discussion (R2 `state/shortlist/disc_bg_used.json`), else a slow zoom on a real photo; soft 6 px blur and a
+  deeper dim. The run saves `gen/backgrounds.json` (words, clip or photo, source) for the caption credits.
 - The red Shortlist. tab top-left, as on the reels.
 - No web page shots: unreadable at this size. Sara's turns show their fact card.
 
