@@ -765,7 +765,8 @@
     "49510089391",
     "49745585877",
     "52067812645",
-    "52155216313"
+    "52155216313",
+    "52160507883"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Beach_@_Jumeirah_Beach_Residence_@_Dubai_Marina_(15664871700).jpg"
@@ -790,7 +791,8 @@
     "50606641779",
     "52067812645",
     "52134290165",
-    "52155216313"
+    "52155216313",
+    "52160507883"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
@@ -5779,7 +5781,8 @@
    "used_in": [
     "50640847490",
     "50649002859",
-    "52151285858"
+    "52151285858",
+    "52160507883"
    ],
    "source": "dm.gov.ae",
    "img": "https://dmpmedia.dm.gov.ae/uploads/2020/04/DM-Building-at-Al-Garhoud1.jpg"
@@ -10941,6 +10944,97 @@
    "run": "52158539598",
    "used_in": [
     "52158539598"
+   ]
+  },
+  {
+   "id": "1f77d0b73cd5",
+   "kind": "image",
+   "path": "library/shared/image/1f77d0b73cd5.png",
+   "text": "Wide exterior shot of an ordinary mid-rise residential apartment block in a Dubai neighbourhood like Al Nahda, eight storeys of sand-coloured concrete with rows of small balconies, a few holding potted plants and folded chairs, air-conditioning units set neatly under the windows. Late-afternoon sun falls warmly across the facade from the left, a few palm tops along the street below. Vertical frame, the building rising through the upper two thirds, a calm pale pavement and parked cars soft in the lower third for captions. 35mm lens, deep focus, bright true-to-life daylight colour, restrained editorial finish. | for:  Shared housing in Dubai needs permits. | shows: Sand-coloured Dubai apartment block, balconies, AC units, palms, parked cars",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52160507883",
+   "used_in": [
+    "52160507883"
+   ]
+  },
+  {
+   "id": "2a369f4f1f45",
+   "kind": "image",
+   "path": "library/shared/image/2a369f4f1f45.png",
+   "text": "Medium side shot at the open front door of a Dubai apartment: a young man in a plain grey T-shirt, seen from the shoulder down, holds out a single silver flat key on a plain ring to a second young man standing in the corridor with a backpack on one shoulder, his hand reaching for it. The key between their hands is the subject. Behind them a clean, beige-tiled residential corridor with a row of identical wooden doors. Vertical frame, the two hands and the key in the upper middle, the tiled floor quiet in the lower third. Soft daylight from a window at the corridor's end. 50mm lens, shallow focus on the key, faces out of frame, true-to-life colour. | for: And renting out a spare room is no longer a private deal. | shows: Hard seam: both men and door cut off by straight line",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52160507883",
+   "used_in": [
+    "52160507883"
+   ]
+  },
+  {
+   "id": "b4cef70043f8",
+   "kind": "image",
+   "path": "library/shared/image/b4cef70043f8.png",
+   "text": "Close detail shot of a white bedroom door inside a shared Dubai apartment: a brushed-steel lever handle with a small plain black keypad lock above it, sharp in the foreground at the right edge of the frame. Beyond the door, softly out of focus at the end of a short hallway, a small bright shared kitchen with a white fridge, a kettle and a few mugs on a pale stone counter, daylight pouring in from the kitchen window. Vertical frame, the handle and lock in the upper middle, the soft grey floor tiles calm in the lower third. 85mm lens, shallow depth of field so the private door is crisp and the shared kitchen glows behind it, bright natural light, true-to-life restrained colour, fine metal and paint texture. | for: It covers homes where residents rent their own space but share the kitchen. | shows: White door, steel lever and keypad lock; blurred shared kitchen behind",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52160507883",
+   "used_in": [
+    "52160507883"
+   ]
+  },
+  {
+   "id": "1a1430e186f5",
+   "kind": "image",
+   "path": "library/shared/image/1a1430e186f5.png",
+   "text": "Wide shot of a quiet residential street in a Dubai villa community on a clear morning: a row of matching two-storey sand-coloured villas with flat roofs, low boundary walls and dark wooden gates, young palm trees along a clean pavement. In the middle distance a small family of three, a father, a mother and a child, walks towards one gate with their backs to the camera. Vertical frame, the villas and sky in the upper two thirds, empty pale paving in the lower third. 35mm lens, deep focus, soft early sunlight, calm true-to-life colour. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: A Municipality circular adds: each unit houses families or individuals, never both. | shows: Family of three walking past sand-coloured Dubai villas, palms",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52160507883",
+   "used_in": [
+    "52160507883"
+   ]
+  },
+  {
+   "id": "e2c51ff467e0",
+   "kind": "image",
+   "path": "library/shared/image/e2c51ff467e0.png",
+   "text": "Wide shot of a quiet residential street in a Dubai villa community on a clear morning: a row of matching two-storey sand-coloured villas with flat roofs, low boundary walls and dark wooden gates, young palm trees along a clean pavement. In the middle distance a small family of three, a father, a mother and a child, walks towards one gate with their backs to the camera. Vertical frame, the villas and sky in the upper two thirds, empty pale paving in the lower third. 35mm lens, deep focus, soft early sunlight, calm true-to-life colour. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: A Municipality circular adds: each uni",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52160507883",
+   "used_in": [
+    "52160507883"
+   ]
+  },
+  {
+   "id": "794e8e8108b7",
+   "kind": "image",
+   "path": "library/shared/image/794e8e8108b7.png",
+   "text": "Medium-wide street view of a row of older four- and five-storey residential apartment blocks in a central Dubai neighbourhood like Al Karama on a bright morning: cream and pale-ochre facades, small balconies with drying racks and potted plants, air-conditioning units under each window, shaded ground-floor shopfronts with plain closed shutters, a few neem trees along the pavement. Vertical frame, the buildings in the upper two thirds, a quiet clean pavement in the lower third. 35mm lens, deep focus, clear daylight, true-to-life restrained colour, editorial documentary finish. | for: Owners already running shared units get one year to comply, extendable once. | shows: Cream older Dubai apartment blocks, balconies, AC units, closed shutters",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52160507883",
+   "used_in": [
+    "52160507883"
+   ]
+  },
+  {
+   "id": "c89901d0fe6b",
+   "kind": "image",
+   "path": "library/shared/image/c89901d0fe6b.png",
+   "text": "Wide daytime view of a cluster of Dubai residential apartment towers, mid-height cream and glass buildings with balconies, standing beside a landscaped park with green lawn and young palms, a single resident walking along a path at a distance. Clear blue sky with thin high cloud. Vertical frame, the towers in the upper two thirds, the green park and path calm in the lower third. 35mm lens, deep focus, bright midday light, true-to-life restrained colour. | for: Shared housing needs a permit, and tenants cannot sublet. | shows: Cream Dubai apartment towers beside palm park, one walker on path",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52160507883",
+   "used_in": [
+    "52160507883"
    ]
   }
  ],
