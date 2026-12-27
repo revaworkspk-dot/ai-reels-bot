@@ -10,6 +10,8 @@ takeaways:
   - "No register: a written warning, then fines of 50,000 and 100,000 dirhams."
 updated: 2026-12-27
 published: 2026-12-27
+reviewed_by: sara
+reviewed: 2026-12-27
 image:
   src: "/guides/uae-ubo-register-deadlines-penalties/company-records-shelf-ubo-register.webp"
   alt: "Man in a light blue shirt placing a grey file on a shelf of company records in an office"
