@@ -156,7 +156,8 @@ BG_SYSTEM = ("You choose background footage for a vertical video where two advis
              "shows what is being said: the place, the people or the thing (e.g. 'DIFC Gate building', 'family airport "
              "arrivals', 'parcels laptop online shop', 'Abu Dhabi Al Maryah Island', 'free zone office desk'). The FIRST "
              "word must be the concrete subject a footage tag would carry (a place name or a noun like family, laptop, "
-             "passport, warehouse, office). No generic city skylines unless the stretch is about the city itself; no "
+             "passport, warehouse, office). Outdoor scenes name Dubai or Abu Dhabi after the subject "
+             "('family Dubai Mall', 'traffic Dubai road'). No generic city skylines unless the stretch is about the city itself; no "
              "text, logos, holidays or adverts. Different stretches get different searches.")
 
 
@@ -240,15 +241,19 @@ def backdrops(d: dict, starts: list[float], total: float, t0: float = 0.0) -> li
     photos: set = set()
     out = []
     for k, s in enumerate(stretches):
-        line = f"background of a business conversation about: {s['text'][:300]} (no Christmas or other holiday scenes, no printed sale or advert text)"
+        line = (f"background of a UAE business conversation about: {s['text'][:300]}. Reject footage that clearly shows "
+                "another country or city (European old towns, snow, other skylines), people doing something else than "
+                "the search says (sleeping, partying), Christmas or other holiday scenes, printed sale or advert text")
         pick = None
-        for q in s["queries"]:
+        for q in s["queries"]:  # clips first, for every search
             had = set(stock_place._PIXABAY_USED)
             r = stock_place.place_video(q, GEN / f"disc_bg{k}", line=f"{q}, {line}", allow=True)
             if r and r.get("src"):
                 new_ids += sorted(stock_place._PIXABAY_USED - had)
                 pick = {"src": f"gen/{r['src']}", "query": q, "kind": "clip", "source": r.get("source", "")}
                 break
+        if not pick:  # then one real photo, for the stretch's first search only (each photo search costs many checks)
+            q = s["queries"][0]
             ph = None
             try:
                 ph = R.real_photo(q, "", GEN / f"disc_bgp{k}", cut=False, used=photos, line=f"{q}, {line}", tall=True)
@@ -257,7 +262,6 @@ def backdrops(d: dict, starts: list[float], total: float, t0: float = 0.0) -> li
             if ph and ph.get("src"):
                 photos.add(ph.get("img"))
                 pick = {"src": f"gen/{ph['src']}", "query": q, "kind": "photo", "source": ph.get("source", "")}
-                break
         if not pick:
             if out:  # nothing at all: the picture before runs on
                 out[-1]["end"] = s["end"]

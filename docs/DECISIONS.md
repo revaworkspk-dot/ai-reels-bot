@@ -2091,7 +2091,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     video. Now: the background changes at each Fahad question (a long stretch, over 22 s, gets a second picture); its
     searches come from that stretch (a turn's own `bg`, else Claude reads the stretch - no credits - else the script's
     `bg_queries` as the last try); a Pixabay clip used by any earlier Discussion is skipped (last 400 ids in R2
-    `state/<ch>/disc_bg_used.json`); with no clip, a slow zoom over a real licence-checked photo (shared library,
+    `state/<ch>/disc_bg_used.json`); with no clip for any of the stretch's searches, a slow zoom over one real licence-checked photo (first search only) (shared library,
     official sites, Commons, Openverse); a soft 6 px blur and a deeper dim keep the cards, question and captions
     readable (`interview.bgBlur`, discussions only; interview reels unchanged). Pixabay stays allowed for this format only
     (decision 296); Envato is never downloaded by the bot (decision 140). Code: `bg_stretches` / `bg_words` /
