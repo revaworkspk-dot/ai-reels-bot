@@ -4362,7 +4362,8 @@
     "51936996231",
     "51988050714",
     "52071074915",
-    "52075843227"
+    "52075843227",
+    "52077818705"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/96/Dubai_-_Business_Bay_-_Swiss_Cheese_tower_-_Al_Sayyah_Bay_Tower_-_The_U-Bora_Towers_-_%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC_%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A_-_%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D8%AC%D8%A8%D9%86_%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3%D8%B1%D9%8A_-_%D8%A2%D9%84_%D8%B5%D9%8A%D8%A7%D8%AD_%D8%A8%D8%B1%D8%AC_%D8%A8%D8%A7%D9%8A_-_%D8%A3%D8%A8%D8%B1%D8%A7%D8%AC_U-%D8%A8%D9%88%D8%B1%D8%A7_-_panoramio.jpg"
@@ -4453,7 +4454,8 @@
     "51022084628",
     "51936996231",
     "51988050714",
-    "52075843227"
+    "52075843227",
+    "52077818705"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Downtown_Burj_Dubai_and_Business_Bay,_seen_from_Safa_Park.jpg"
@@ -8704,7 +8706,8 @@
    "run": "51936996231",
    "used_in": [
     "51936996231",
-    "52075843227"
+    "52075843227",
+    "52077818705"
    ],
    "source": "Vimal Roy · CC CC0 1.0",
    "img": "https://pd.w.org/2023/11/468654c9a00d629d9.24587960-1536x2048.jpeg"
@@ -9417,6 +9420,21 @@
    "used_in": [
     "52076520007"
    ]
+  },
+  {
+   "id": "7160701f6073",
+   "kind": "photo",
+   "path": "library/shared/photo/7160701f6073.jpg",
+   "text": "Business Bay Dubai daytime",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52077818705",
+   "used_in": [
+    "52077818705"
+   ],
+   "source": "Lxs · CC BY 4.0",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/1/17/Dubai_Skyline_from_Business_Bay_-_Dubai%2C_UAE.jpg"
   }
  ],
  "banned": [
