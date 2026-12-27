@@ -179,6 +179,7 @@ def beat_index(shot: dict) -> int | None:
 
 
 GRAPHICS = ("checklist", "steps", "compare", "document")
+NOT_LIST = re.compile(r"\b(never|cannot|can't|not allowed|not eligible|excluded|ineligible|banned|avoid|don't|do not|won't)\b", re.I)
 try:  # the desk photo document shots lie on (channel profile `document_desk`, a file under render/public/)
     from pipeline import profile as _prof
     DESK = str(_prof.load().get("document_desk") or "")
@@ -288,6 +289,8 @@ def graphic(b: dict, kind: str, beat_words: list, start: float) -> dict:
     if kind == "checklist":
         g["items"] = [str(x)[:40] for x in b["items"][:5]]
         g["reveal"] = reveal_times(g["items"], beat_words, start)
+        if NOT_LIST.search(f"{b.get('headline', '')} {b.get('kicker', '')}"):  # "who can never..." lists get a cross, not a tick
+            g["mark"] = "cross"
     elif kind == "steps":
         g["steps"] = [{"title": str(x.get("title", ""))[:40], **({"sub": str(x["sub"])[:60]} if x.get("sub") else {})} for x in b["steps"][:3]]
         g["reveal"] = reveal_times([x["title"] for x in g["steps"]], beat_words, start)

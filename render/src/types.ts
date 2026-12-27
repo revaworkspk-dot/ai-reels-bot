@@ -20,7 +20,7 @@ export type Shot = {
   /** interview guest turn: one big figure or name with a small label ("AED 2M" / "Company capital") */
   big?: {value: string; label?: string}; question?: string; fit?: "center" | "top"; fact?: string; factLabel?: string;
   // designed graphics (components/Graphics.tsx): heading, items/steps/columns/document, reveal = seconds from shot start
-  kicker?: string; title?: string; items?: string[]; steps?: {title: string; sub?: string}[];
+  kicker?: string; title?: string; items?: string[]; mark?: 'check' | 'cross'; steps?: {title: string; sub?: string}[];
   left?: {title: string; rows: string[]}; right?: {title: string; rows: string[]}; pick?: 'left' | 'right' | 'none';
   docTitle?: string; stamp?: string; seal?: string; docBody?: string; docFields?: string[]; docKind?: string; docSeed?: string; deskSrc?: string; reveal?: number[];
   offset?: number; // graphics: seconds already played (the 2nd half of a split shot continues the animation)

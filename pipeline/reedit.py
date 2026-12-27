@@ -1587,6 +1587,10 @@ def main() -> int:
         twin_cuts(edl, i, old_src)
 
     keep_interview(edl, _iv)
+    from pipeline.build_edl import NOT_LIST
+    for sh in edl["shots"]:  # "who can never..." checklists get a cross, also on reels built before the rule (27 Dec)
+        if sh.get("type") == "checklist" and not sh.get("mark") and NOT_LIST.search(f"{sh.get('title', '')} {sh.get('kicker', '')}"):
+            sh["mark"] = "cross"
 
     if os.environ.get("SHOT"):  # storyboard: change one shot by index (no render follows)
         (WORK / "attempt.json").unlink(missing_ok=True)  # the resumed run's record is not this change's

@@ -48,6 +48,7 @@ const ICONS: Record<string, string> = {
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
   shield: 'M12 3l7 3v6c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z',
   check: 'M4 12.5l5 5L20 6.5',
+  cross: 'M6 6l12 12M18 6L6 18',
 };
 // a word in the item picks its icon; anything else gets a neutral check
 const iconFor = (t: string) => {
@@ -95,7 +96,7 @@ export const ChecklistShot: React.FC<P> = ({shot, theme}) => {
             transform: `scale(${on ? 0.96 + 0.04 * p : 0.97})`}}>
             {iconFor(it) !== ICONS.check ? <Icon d={iconFor(it)} /> : null /* the tick at the end is enough: never two ticks */}
             <span style={{flex: 1}}>{it}</span>
-            <span style={{opacity: p, transform: `scale(${p})`, display: 'flex'}}><Icon d={ICONS.check} size={BIG(theme) ? 80 : 60} /></span>
+            <span style={{opacity: p, transform: `scale(${p})`, display: 'flex'}}><Icon d={shot.mark === 'cross' ? ICONS.cross : ICONS.check} size={BIG(theme) ? 80 : 60} /></span>
           </div>
         );
       })}
