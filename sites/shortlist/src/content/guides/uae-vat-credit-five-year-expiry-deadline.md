@@ -10,6 +10,8 @@ takeaways:
   - "The Federal Tax Authority has two years from the date of a transitional claim to audit it."
 updated: 2026-12-27
 published: 2026-12-27
+reviewed_by: sara
+reviewed: 2026-12-27
 image:
   src: "/guides/uae-vat-credit-five-year-expiry-deadline/reviewing-old-vat-records-dubai-office.webp"
   alt: "Finance professional at a laptop in a Dubai office beside a stack of older paper records"
