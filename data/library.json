@@ -65,7 +65,8 @@
     "48730299882",
     "48856491999",
     "49488791592",
-    "50606641779"
+    "50606641779",
+    "52134290165"
    ],
    "source": "dubailand.gov.ae",
    "img": "https://dubailand.gov.ae/media/e22hfs34/dld-picture.jpg"
@@ -782,7 +783,8 @@
     "49510089391",
     "49745585877",
     "50606641779",
-    "52067812645"
+    "52067812645",
+    "52134290165"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
@@ -2723,7 +2725,8 @@
     "50817801441",
     "51022084628",
     "51988050714",
-    "52092551753"
+    "52092551753",
+    "52134290165"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Sheikh_Zayed_Road_9.jpg"
@@ -2858,7 +2861,8 @@
    "added": "2026-12-16",
    "run": "49745585877",
    "used_in": [
-    "49745585877"
+    "49745585877",
+    "52134290165"
    ]
   },
   {
@@ -4373,7 +4377,8 @@
     "52077818705",
     "52077489611",
     "52092551753",
-    "52108776363"
+    "52108776363",
+    "52134290165"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/96/Dubai_-_Business_Bay_-_Swiss_Cheese_tower_-_Al_Sayyah_Bay_Tower_-_The_U-Bora_Towers_-_%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC_%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A_-_%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D8%AC%D8%A8%D9%86_%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3%D8%B1%D9%8A_-_%D8%A2%D9%84_%D8%B5%D9%8A%D8%A7%D8%AD_%D8%A8%D8%B1%D8%AC_%D8%A8%D8%A7%D9%8A_-_%D8%A3%D8%A8%D8%B1%D8%A7%D8%AC_U-%D8%A8%D9%88%D8%B1%D8%A7_-_panoramio.jpg"
@@ -9194,7 +9199,8 @@
    "added": "2026-12-27",
    "run": "52071074915",
    "used_in": [
-    "52071074915"
+    "52071074915",
+    "52134290165"
    ],
    "source": "Dmcccomms · CC BY-SA 3.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Aerial_View_of_Jumeirah_Lakes_Towers.jpg"
@@ -9762,6 +9768,45 @@
    "run": "52134372336",
    "used_in": [
     "52134372336"
+   ]
+  },
+  {
+   "id": "9f9cefd05511",
+   "kind": "image",
+   "path": "library/shared/image/9f9cefd05511.png",
+   "text": "Realistic editorial photograph of The centre moves from the Dubai Land Department to the Dubai Judicial Council., exactly as this real place or thing looks today, shown literally for the narrated line \"The centre moves from the Dubai Land Department to the Dubai Judicial Council.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: The centre moves from the Dubai Land Department to the Dubai Judicial Council. | shows: Generic stone-and-glass gove",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52134290165",
+   "used_in": [
+    "52134290165"
+   ]
+  },
+  {
+   "id": "19d8acdbe24f",
+   "kind": "image",
+   "path": "library/shared/image/19d8acdbe24f.png",
+   "text": "Medium shot of a modern hearing room in a Dubai judicial building: a judge in a dark robe, seen from behind and slightly to the side, sits at a raised pale-oak bench, one hand resting on a closed case file. Below the bench, a single man in a light shirt stands at a small lectern, seen from the back, waiting. Clean white walls, a tall window with soft daylight from the right. Vertical frame, the bench in the upper middle, the polished floor calm in the lower third for the captions. 35mm lens, moderate depth of field, true-to-life restrained colour, quiet and orderly mood. | for:  Every case will be decided by judges, not other government employees. | shows: Bright courtroom: robed judge at oak bench, man at lectern from behind",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52134290165",
+   "used_in": [
+    "52134290165"
+   ]
+  },
+  {
+   "id": "17bcd4c5e61f",
+   "kind": "image",
+   "path": "library/shared/image/17bcd4c5e61f.png",
+   "text": "Close shot of a woman's hands at a service counter in a Dubai government service centre, sliding a thin stapled lease annex, its pages blank and face down, across a white counter towards a clerk's hand in a crisp white kandura sleeve. A closed blue document folder and a small numbered queue ticket lie beside it. Vertical frame, the hands and papers in the upper middle, the clean counter surface calm in the lower third for captions. Soft even daylight from high windows, 85mm lens, shallow depth of field, true-to-life colour, fine paper and fabric texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: register every annex and renewal, not only the first contract. | shows: Hands passing papers across Dubai Government service counter, folder, ticket",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52134290165",
+   "used_in": [
+    "52134290165"
    ]
   }
  ],
