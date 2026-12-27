@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/fta-penalty-settlement-court-dispute-uae/", "words": ["fta penalty settlement", "tax procedures law amendment", "disputed tax penalty", "administrative penalties court", "final judgment", "five business days payment order", "cabinet decision tax penalties", "penalty waiver or refund", "fta director-general", "tax penalty instalments"]},
         {"path": "/guides/uae-ecommerce-licence-tdra-noc-ae-domain/", "words": ["e-commerce licence", "tdra noc", "tdra approval", ".ae domain", "sell on instagram", "online store licence", "e-activity certificate", "uae pass", "etrader licence", "social media selling"]},
         {"path": "/guides/uae-fictitious-company-fine-labour-law/", "words": ["fictitious company", "fictitious establishment", "fake company fine", "labour law amendment", "dormant company visas", "1 million dirhams fine", "close a company properly", "mohre licensing authority", "visa-only company"]},
         {"path": "/guides/uae-driving-licence-validity-rules-2027/", "words": ["uae driving licence", "driving licence validity", "licence renewal", "cabinet decision 174 of 2026", "expired driving licence", "emirates id renewal", "rta renewal", "federal traffic law"]},
