@@ -66,7 +66,8 @@
     "48856491999",
     "49488791592",
     "50606641779",
-    "52134290165"
+    "52134290165",
+    "52161377721"
    ],
    "source": "dubailand.gov.ae",
    "img": "https://dubailand.gov.ae/media/e22hfs34/dld-picture.jpg"
@@ -766,7 +767,8 @@
     "49745585877",
     "52067812645",
     "52155216313",
-    "52160507883"
+    "52160507883",
+    "52161377721"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Beach_@_Jumeirah_Beach_Residence_@_Dubai_Marina_(15664871700).jpg"
@@ -792,7 +794,8 @@
     "52067812645",
     "52134290165",
     "52155216313",
-    "52160507883"
+    "52160507883",
+    "52161377721"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dubai_Marina_Skyline.jpg"
@@ -3019,7 +3022,8 @@
    "used_in": [
     "49772399071",
     "50644589772",
-    "52134372336"
+    "52134372336",
+    "52161377721"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Dubai_-_Palm_Jumeirah_und_Dubai_Marina_-_%D8%A7%D9%84%D9%86%D8%AE%D9%84%D8%A9_%D8%AC%D9%85%D9%8A%D8%B1%D8%A7_%D9%88%D9%85%D8%B1%D8%B3%D9%89_%D8%AF%D8%A8%D9%8A_-_panoramio.jpg"
@@ -9250,7 +9254,8 @@
    "run": "52071074915",
    "used_in": [
     "52071074915",
-    "52134290165"
+    "52134290165",
+    "52161377721"
    ],
    "source": "Dmcccomms · CC BY-SA 3.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Aerial_View_of_Jumeirah_Lakes_Towers.jpg"
@@ -11035,6 +11040,45 @@
    "run": "52160507883",
    "used_in": [
     "52160507883"
+   ]
+  },
+  {
+   "id": "753c85cb1f9f",
+   "kind": "image",
+   "path": "library/shared/image/753c85cb1f9f.png",
+   "text": "Wide shot of a modern residential apartment tower in Dubai Marina on a bright, clear morning, its glass balconies catching soft sunlight, palm trees and the calm marina water at its base. A single small figure walks along the promenade towards the entrance. Vertical frame, the tower rising through the upper two thirds, pale promenade paving and water in the lower third left calm for the headline. 35mm lens, deep focus, soft early daylight, true-to-life restrained colour, crisp architectural detail. | for:  Selling a Dubai home, fully online. | shows: Glass tower on Dubai Marina promenade, palms, boats, lone walker",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52161377721",
+   "used_in": [
+    "52161377721"
+   ]
+  },
+  {
+   "id": "c52b5c23cd7e",
+   "kind": "image",
+   "path": "library/shared/image/c52b5c23cd7e.png",
+   "text": "Close shot of a woman's right hand holding a smartphone, her thumb pressing the screen to confirm a signature; the screen is turned slightly away from the camera and shows only a soft white glow. She stands beside the floor-to-ceiling window of a bright apartment high in a Dubai residential tower, the neighbouring towers a pale blur behind the glass. Vertical frame, hand and phone in the upper middle of the picture, the plain window ledge filling the calm lower third. Soft morning daylight from the left, 85mm lens with shallow depth of field, true-to-life colour, fine skin texture and the brushed metal edge of the phone in sharp focus. | for: Buyer and seller each sign the documents with UAE PASS, wherever they are. | shows: Hand thumbing blank-screen smartphone by tower window, blurred high-rises behind",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52161377721",
+   "used_in": [
+    "52161377721"
+   ]
+  },
+  {
+   "id": "06488a5cbf8b",
+   "kind": "image",
+   "path": "library/shared/image/06488a5cbf8b.png",
+   "text": "Medium shot at the counter of a bright, modern bank branch in Dubai: a man in his forties with short dark hair, wearing a pale blue open-collar shirt, reaches across a light stone counter to take a single cheque from a teller whose hands and sleeve are just visible. The cheque is one flat, oblong slip of pale blue security paper about the length of a hand, with faint printed guilloche lines and a blank signature line, its face tilted away so no writing can be read; it is a cheque, not a banknote and not an envelope. Behind him, a softly blurred waiting area with grey seating and tall windows of daylight. Vertical frame, the cheque and the two hands meeting in the upper middle, the smooth counter front in the calm lower third. 35mm lens, natural daylight mixed with soft ceiling light, true-to-life restrained colour, calm and orderly mood. Use the person in the reference image: the same fa",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52161377721",
+   "used_in": [
+    "52161377721"
    ]
   }
  ],
