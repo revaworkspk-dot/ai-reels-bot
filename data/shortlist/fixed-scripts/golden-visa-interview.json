@@ -1,0 +1,254 @@
+{
+ "title": "Golden Visa without 2 million dirhams: the other routes",
+ "format": "interview",
+ "hook_style": "plain_topic",
+ "series": "",
+ "pillar": "personal_family",
+ "audience": "UAE residents eyeing a Golden Visa",
+ "narration": "Golden Visa without two million dirhams? [confident] Yes. Two million dirhams is the investor and property route. Does an off-plan flat count? It does: two million dirhams in total, bought from an approved developer. Say I only have a good salary. [serious] Then you need thirty thousand dirhams a month and a bachelor's degree. Now say I run my own project in Dubai. Your project needs a million dirhams yearly income, and a Dubai Future Foundation nomination. And for artists, inventors or top students. Artists need a culture authority's nomination; inventors, one from the Economy Ministry. Top students need ninety-five percent at school, or a three point five GPA from a top university. [warm] From our desk: check your job's skill level with the Human Resources Ministry. Only levels one and two qualify.",
+ "beats": [
+  {
+   "speaker": "host",
+   "text": "Golden Visa without two million dirhams?",
+   "shot": "hook",
+   "headline": "GOLDEN VISA WITHOUT *2M DIRHAMS*?",
+   "real": true,
+   "stickers": []
+  },
+  {
+   "speaker": "guest",
+   "text": "[confident] Yes. Two million dirhams is the investor and property route.",
+   "shot": "website",
+   "url": "https://icp.gov.ae/en/uae-golden-residency/",
+   "clip": true,
+   "focus": "Investors in Public Investments or Real Estate",
+   "highlight_text": "Investors in Public Investments or Real Estate",
+   "fact": "2 million dirhams: the investor and property route",
+   "real": true,
+   "stickers": []
+  },
+  {
+   "speaker": "host",
+   "text": "Does an off-plan flat count?",
+   "shot": "hook",
+   "headline": "DOES *OFF-PLAN* COUNT?",
+   "real": true,
+   "stickers": []
+  },
+  {
+   "speaker": "guest",
+   "text": "It does: two million dirhams in total, bought from an approved developer.",
+   "shot": "photo",
+   "query": "Dubai residential tower under construction crane",
+   "label": "Off-plan tower, Dubai",
+   "fact": "Off-plan counts: 2 million dirhams, approved developer",
+   "real": true,
+   "visual_prompt": "Medium-wide shot of a residential tower under construction in Dubai, its upper floors still bare grey concrete with open window bays, a tall yellow tower crane standing beside it and two workers in orange safety vests small on a scaffold deck near the top. A finished glass residential tower stands softly out of focus behind it. Vertical frame, the unfinished tower rising through the upper two thirds, a calm strip of pale site hoarding and paved road in the lower third for captions. Bright, clear morning sunlight from the left, a light blue sky. 35mm lens feel, deep focus, true-to-life restrained colour, fine concrete and steel texture.",
+   "stickers": []
+  },
+  {
+   "speaker": "host",
+   "text": "Say I only have a good salary.",
+   "shot": "hook",
+   "headline": "ONLY A GOOD *SALARY*",
+   "real": true,
+   "stickers": []
+  },
+  {
+   "speaker": "guest",
+   "text": "[serious] Then you need thirty thousand dirhams a month and a bachelor's degree.",
+   "shot": "stat",
+   "value": 30000,
+   "suffix": " dirhams",
+   "label": "A month, plus a bachelor's degree",
+   "fact": "30,000 dirhams a month plus a bachelor's degree",
+   "real": false,
+   "stickers": []
+  },
+  {
+   "speaker": "host",
+   "text": "Now say I run my own project in Dubai.",
+   "shot": "hook",
+   "headline": "MY OWN *PROJECT* IN DUBAI",
+   "real": true,
+   "stickers": []
+  },
+  {
+   "speaker": "guest",
+   "text": "Your project needs a million dirhams yearly income, and a Dubai Future Foundation nomination.",
+   "shot": "logo",
+   "brand": "Dubai Future Foundation",
+   "domain": "dubaifuture.ae",
+   "fact": "Project income 1 million dirhams yearly, plus DFF nomination",
+   "real": true,
+   "stickers": []
+  },
+  {
+   "speaker": "host",
+   "text": "And for artists, inventors or top students.",
+   "shot": "hook",
+   "headline": "ARTISTS, INVENTORS, *STUDENTS*",
+   "real": true,
+   "stickers": []
+  },
+  {
+   "speaker": "guest",
+   "text": "Artists need a culture authority's nomination; inventors, one from the Economy Ministry.",
+   "shot": "collage",
+   "elements": [
+    {
+     "kind": "logo",
+     "name": "Ministry of Culture (United Arab Emirates)",
+     "label": "Artists"
+    },
+    {
+     "kind": "logo",
+     "name": "Dubai Culture and Arts Authority",
+     "domain": "dubaiculture.gov.ae",
+     "label": "Artists"
+    },
+    {
+     "kind": "logo",
+     "name": "Ministry of Economy (United Arab Emirates)",
+     "domain": "moec.gov.ae",
+     "label": "Inventors"
+    }
+   ],
+   "fact": "Artists: culture authority nomination. Inventors: Economy Ministry",
+   "real": true,
+   "stickers": []
+  },
+  {
+   "speaker": "guest",
+   "text": "Top students need ninety-five percent at school, or a three point five GPA from a top university.",
+   "shot": "compare",
+   "kicker": "Golden Visa for students",
+   "headline": "95% at school or GPA 3.5",
+   "left": {
+    "title": "School leavers",
+    "rows": [
+     "95% or higher",
+     "Public or private school",
+     "Diploma attested by ministry"
+    ]
+   },
+   "right": {
+    "title": "University graduates",
+    "rows": [
+     "UAE Category A: GPA 3.5",
+     "UAE Category B: GPA 3.8",
+     "Top-100 global: GPA 3.5",
+     "Apply within 2 years"
+    ]
+   },
+   "pick": "none",
+   "fact": "95% at school, or GPA 3.5 from a top university",
+   "real": false,
+   "stickers": []
+  },
+  {
+   "speaker": "guest",
+   "text": "[warm] From our desk: check your job's skill level with the Human Resources Ministry. Only levels one and two qualify.",
+   "shot": "logo",
+   "brand": "Ministry of Human Resources and Emiratisation",
+   "domain": "mohre.gov.ae",
+   "my_take": true,
+   "fact": "Salary route: MOHRE skill level 1 or 2 only",
+   "real": true,
+   "stickers": []
+  }
+ ],
+ "emphasis_words": [
+  "investor",
+  "off-plan",
+  "thirty thousand",
+  "nomination",
+  "ninety-five percent",
+  "levels one and two"
+ ],
+ "lesson": "Only the investor and property routes need 2 million dirhams; skilled professionals qualify on a 30,000-dirham monthly salary and a degree, project owners and talents on an official nomination, and top students on grades.",
+ "takeaways": [
+  "Investors and property: 2 million dirhams minimum",
+  "Skilled: 30,000 dirhams monthly, bachelor's degree",
+  "Projects and talents need an official nomination",
+  "Students: 95% at school or GPA 3.5"
+ ],
+ "caption": "Golden Visa without 2 million dirhams? That figure is the investor and property route. Salary, your own project, talent and grades are routes too.\n\nSkilled professionals: 30,000 dirhams a month, a bachelor's degree and a MOHRE skill level of one or two. A Dubai project with 1 million dirhams yearly income: Dubai Future Foundation nomination. Artists and inventors: a culture authority or Ministry of Economy nomination. Students: 95% at school, or GPA 3.5 at university, within two years of graduating.\n\nRules as of December 2026. Sources: ICP (icp.gov.ae), GDRFA Dubai (gdrfad.gov.ae), u.ae.",
+ "hashtags": [
+  "#UAEGoldenVisa",
+  "#GoldenVisa",
+  "#UAEVisa",
+  "#DubaiResidents",
+  "#ExpatsInUAE",
+  "#DubaiLife"
+ ],
+ "share_line": "Send this to a friend in the UAE who thinks the Golden Visa needs 2 million dirhams.",
+ "comment_prompt": "Which route are you closest to: salary, your own project, talent or grades?",
+ "cta_hook": "Which Golden Visa route fits your situation?",
+ "cover": {
+  "text": "GOLDEN VISA: OTHER *ROUTES*",
+  "texture": "passports",
+  "object": "passport with UAE residence visa",
+  "place": "Dubai skyline with Burj Khalifa daytime"
+ },
+ "audio": {
+  "energy": "curious",
+  "genre": "lo-fi electronic",
+  "mood": "warm, clear, assured, conversational",
+  "sfx_style": "soft paper and digital ticks",
+  "styles": [
+   "88 bpm",
+   "warm Rhodes chords",
+   "soft brushed drums",
+   "light sub bass"
+  ],
+  "stingers": []
+ },
+ "location": {
+  "city": "Dubai",
+  "region": "Dubai",
+  "country": "United Arab Emirates",
+  "why": "Golden Visa routes as applied by GDRFA Dubai and ICP",
+  "lat": 25.2048,
+  "lng": 55.2708
+ },
+ "sources": [
+  {
+   "title": "ICP - What is the UAE Golden Residency? (investor, property and off-plan 2,000,000 dirhams; skilled; students)",
+   "url": "https://icp.gov.ae/en/uae-golden-residency/"
+  },
+  {
+   "title": "u.ae - Golden visa",
+   "url": "https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/golden-visa"
+  },
+  {
+   "title": "GDRFA Dubai - Golden residence permit, skilled workers (30,000 dirhams, bachelor's degree, MOHRE level 1 or 2)",
+   "url": "https://www.gdrfad.gov.ae/en/node/13916"
+  },
+  {
+   "title": "GDRFA Dubai - Golden residence permit, entrepreneurs (Dubai Future Foundation nomination, 1 million dirhams annual income)",
+   "url": "https://www.gdrfad.gov.ae/en/node/13915"
+  },
+  {
+   "title": "GDRFA Dubai - Golden residence permit, top students and graduates (95%, GPA 3.5 / 3.8)",
+   "url": "https://gdrfad.gov.ae/en/node/13917"
+  },
+  {
+   "title": "GDRFA Dubai - Golden residence permit, talents (Ministry of Culture, Dubai Culture, Ministry of Economy nominations)",
+   "url": "https://www.gdrfad.gov.ae/en/node/13913"
+  },
+  {
+   "title": "Gulf News - ICP 8-step Golden Visa guide for property owners",
+   "url": "https://gulfnews.com/uae/uae-golden-visa-without-a-sponsor-icp-reveals-8-step-guide-for-property-owners-1.500212534"
+  },
+  {
+   "title": "Vialto Partners - updated eligibility criteria for UAE Golden Visa (Dec 2025, checked for newer changes)",
+   "url": "https://vialtopartners.com/regional-alerts/uae-immigration-navigating-changes-updated-eligibility-criteria-for-uae-golden-visa"
+  }
+ ],
+ "caption_style": "lower",
+ "topic_id": null,
+ "verification": "confirmed",
+ "verification_note": "Every route, number and nominating body checked today (26 Dec 2026) against ICP's Golden Residency page and GDRFA Dubai's category pages (skilled, entrepreneurs, students, talents). Nothing newer contradicts them.",
+ "caption_full": "Golden Visa without 2 million dirhams? That figure is the investor and property route. Salary, your own project, talent and grades are routes too.\n\nSkilled professionals: 30,000 dirhams a month, a bachelor's degree and a MOHRE skill level of one or two. A Dubai project with 1 million dirhams yearly income: Dubai Future Foundation nomination. Artists and inventors: a culture authority or Ministry of Economy nomination. Students: 95% at school, or GPA 3.5 at university, within two years of graduating.\n\nRules as of December 2026. Sources: ICP (icp.gov.ae), GDRFA Dubai (gdrfad.gov.ae), u.ae.\n\n🔖 Save this:\n✅ Investors and property: 2 million dirhams minimum\n✅ Skilled: 30,000 dirhams monthly, bachelor's degree\n✅ Projects and talents need an official nomination\n✅ Students: 95% at school or GPA 3.5\n\nSend this to a friend in the UAE who thinks the Golden Visa needs 2 million dirhams.\n\n💬 Which route are you closest to: salary, your own project, talent or grades?\n\n📘 Free first consultation at shortlist.ae\n\n📱 WhatsApp / Call: +971 50 566 3645\n\n#UAEGoldenVisa #GoldenVisa #UAEVisa #DubaiResidents #ExpatsInUAE #DubaiLife\n\nSources: icp.gov.ae, u.ae, gdrfad.gov.ae, gulfnews.com, vialtopartners.com\n\nEducational content, not legal advice. Rules differ by emirate and personal situation - confirm with the official authority."
+}
