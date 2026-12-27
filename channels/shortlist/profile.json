@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/dubai-shared-housing-permit-subletting-law/", "words": ["shared housing", "subletting", "sublease", "renting a room", "dubai municipality permit", "law no. 4 of 2026", "dubai land department register", "dubai building platform", "bed space", "authorised operator"]},
         {"path": "/guides/uae-employment-contract-change-written-consent/", "words": ["employment contract change", "written consent", "salary change uae", "job title change", "mohre contract amendment", "modification of work permit", "labour law article 45", "basic salary gratuity", "resign without notice", "decree-law 33 of 2021"]},
         {"path": "/guides/uae-probation-job-change-notice-recruitment-costs/", "words": ["probation", "resign during probation", "notice period", "recruitment costs", "job change", "work permit", "mohre", "labour law", "visa costs", "labour ban"]},
         {"path": "/guides/dubai-trade-licence-renewal-expired-fines/", "words": ["trade licence renewal", "expired trade licence", "dubai economy and tourism", "law no. 13 of 2011", "invest in dubai portal", "renew licence sms 6969", "licence suspension", "mainland licence fines", "jafza licence renewal"]},
