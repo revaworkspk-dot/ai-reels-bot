@@ -667,7 +667,8 @@
     "51974968279",
     "51988050714",
     "52019289318",
-    "52061131534"
+    "52061131534",
+    "52064425909"
    ],
    "source": "",
    "rights": "own",
@@ -4410,7 +4411,8 @@
    "used_in": [
     "50595844194",
     "51936996231",
-    "52061131534"
+    "52061131534",
+    "52064425909"
    ],
    "source": "mohre.gov.ae",
    "img": "https://mohre.gov.ae/images/9fb5cbaf-4302-4b3d-b1c6-91309c3df1dd/full/jpg.aspx"
@@ -8861,7 +8863,8 @@
    "added": "2026-12-27",
    "run": "52061131534",
    "used_in": [
-    "52061131534"
+    "52061131534",
+    "52064425909"
    ],
    "source": "Shwetasarvesh · CC BY-SA 3.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Dubai%27s_Internet_City.JPG"
@@ -8876,7 +8879,8 @@
    "added": "2026-12-27",
    "run": "52061131534",
    "used_in": [
-    "52061131534"
+    "52061131534",
+    "52064425909"
    ],
    "source": "Nowitscorrect · CC BY-SA 4.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/4/48/IBM_building_in_the_Dubai_Internet_City.jpg"
@@ -8891,7 +8895,8 @@
    "added": "2026-12-27",
    "run": "52061131534",
    "used_in": [
-    "52061131534"
+    "52061131534",
+    "52064425909"
    ]
   },
   {
@@ -8943,7 +8948,8 @@
    "added": "2026-12-27",
    "run": "52061131534",
    "used_in": [
-    "52061131534"
+    "52061131534",
+    "52064425909"
    ],
    "source": "Nowitscorrect · CC BY-SA 4.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Dubai_Internet_City_Sign.jpg"
@@ -8958,10 +8964,50 @@
    "added": "2026-12-27",
    "run": "52061131534",
    "used_in": [
-    "52061131534"
+    "52061131534",
+    "52064425909"
    ],
    "source": "Nowitscorrect · CC BY-SA 4.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Dubai_Internet_City_Amphitheater.jpg"
+  },
+  {
+   "id": "027cc231eaf8",
+   "kind": "image",
+   "path": "library/shared/image/027cc231eaf8.png",
+   "text": "Medium shot of a woman in her thirties in a light cardigan standing at a bright residency services counter in Dubai, sliding a clear plastic folder holding three closed passports and a closed tenancy contract across the white counter towards an unseen clerk, her young son of about six holding her other hand and looking up at the counter. Clean modern government service hall with pale stone floor and soft overhead lighting, queue number screens turned away and out of focus. Vertical frame, the mother and child in the upper middle, empty polished counter surface in the lower third. Even daylight-balanced light. 35mm lens, moderate depth of field, true-to-life restrained colour, natural skin and fabric texture. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference ",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52064425909",
+   "used_in": [
+    "52064425909"
+   ]
+  },
+  {
+   "id": "0aba43d946ec",
+   "kind": "image",
+   "path": "library/shared/image/0aba43d946ec.png",
+   "text": "Close detail shot of a woman's hand holding a pen over a blank lined notepad with three empty ruled columns, a plain grey desk calculator and a closed passport resting beside it on a light oak desk in a Dubai apartment. Through the window behind, the towers and water of Dubai Marina appear only as a soft pale blur. Vertical frame, the hand and pen in the upper middle, clean desk surface in the lower third. Soft late-morning daylight from the right. 85mm lens, shallow depth of field, true-to-life restrained colour, fine paper and wood grain texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: price both routes over three years, visas included, not just year one. | shows: Woman writing on ruled notepad, calculator, passport, Dubai Marina window",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52064425909",
+   "used_in": [
+    "52064425909"
+   ]
+  },
+  {
+   "id": "46b638ba2585",
+   "kind": "image",
+   "path": "library/shared/image/46b638ba2585.png",
+   "text": "Close detail shot of a woman's hand holding a pen over a blank lined notepad with three empty ruled columns, a plain grey desk calculator and a closed passport resting beside it on a light oak desk in a Dubai apartment. Through the window behind, the towers and water of Dubai Marina appear only as a soft pale blur. Vertical frame, the hand and pen in the upper middle, clean desk surface in the lower third. Soft late-morning daylight from the right. 85mm lens, shallow depth of field, true-to-life restrained colour, fine paper and wood grain texture. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: price b",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52064425909",
+   "used_in": [
+    "52064425909"
+   ]
   }
  ],
  "banned": [
