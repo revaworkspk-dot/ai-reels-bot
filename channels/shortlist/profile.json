@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/uae-golden-visa-without-2-million-routes/", "words": ["golden visa", "golden residency", "skilled professional golden visa", "30,000 dirhams salary", "mohre skill level", "off-plan golden visa", "dubai future foundation nomination", "student golden visa", "talent golden visa", "10-year residence"]},
         {"path": "/guides/hire-first-employee-uae-permit-contract-wps/", "words": ["first employee", "hiring in the uae", "work permit", "wage protection system", "wps", "employment contract", "probation period", "notice period", "unemployment insurance", "gratuity"]},
         {"path": "/guides/free-zone-tax-mainland-customers-de-minimis/", "words": ["mainland or free zone", "qualifying income", "de minimis", "qualifying free zone person", "free zone corporate tax", "mainland customers", "non-qualifying income", "free zone 0% tax", "mainland distributor", "flexi desk visas"]},
         {"path": "/guides/dubai-property-transfer-fee-buyer-costs/", "words": ["dubai land department transfer fee", "4% transfer fee", "registration trustee office", "title deed fee", "mortgage registration fee", "service charge index", "dubai rest app", "buying property in dubai", "developer noc", "will for dubai property"]},
