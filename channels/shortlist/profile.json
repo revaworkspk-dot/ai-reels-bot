@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/decree-law-6-2026-financial-free-zones/", "words": ["decree-law no. 6 of 2026", "financial free zones law", "difc firms mainland", "adgm firms mainland", "no mainland office", "passporting", "dfsa licence onshore", "fsra licence onshore", "capital market authority", "free zone to mainland"]},
         {"path": "/guides/uae-vat-credit-five-year-expiry-deadline/", "words": ["vat credit", "vat refund", "emaratax", "excess recoverable tax", "five-year limit", "tax procedures law", "federal tax authority", "31 december 2026", "voluntary disclosure", "vat offset penalties"]},
         {"path": "/guides/uae-small-business-relief-2029-corporate-tax/", "words": ["small business relief", "sbr", "three million dirhams", "simplified corporate tax return", "corporate tax relief 2029", "ministerial decision no. 131", "qualifying free zone person", "emaratax", "revenue test", "tax losses carried forward"]},
         {"path": "/guides/close-uae-company-licence-staff-tax-deregistration/", "words": ["close a uae company", "company liquidation", "adgm strike-off", "tax deregistration", "vat deregistration", "corporate tax deregistration", "cancel trade licence", "work permit cancellation", "liquidator", "emaratax"]},
