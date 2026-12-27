@@ -10,6 +10,8 @@ takeaways:
   - "Qualifying free zone persons and large multinational groups cannot elect it"
 updated: 2026-12-27
 published: 2026-12-27
+reviewed_by: sara
+reviewed: 2026-12-27
 image:
   src: "/guides/uae-small-business-relief-2029-corporate-tax/small-shop-owner-opening-shutter-uae.webp"
   alt: "Shopkeeper raising the metal roller shutter of a small corner shop on a quiet street"
