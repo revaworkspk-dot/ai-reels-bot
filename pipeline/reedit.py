@@ -1548,7 +1548,7 @@ def main() -> int:
             data, mime = ElevenLabs().image(text + base)
             p = GEN / f"beat{i}_fix.{'png' if 'png' in mime else 'jpg'}"
             p.write_bytes(data)
-            for k in ("cut", "elements", "name", "role", "url", "highlight", "captured", "via", "entry"):
+            for k in ("cut", "elements", "name", "role", "url", "highlight", "captured", "via", "entry", "badge"):  # badge: the old picture's logo overlay
                 sh.pop(k, None)
             sh.update(type="image", src=f"gen/{p.name}", motion=sh.get("motion") or "kenBurns")
             notes.append(f"{t:.0f}s: new picture from your prompt (~{mr.IMAGE_CREDITS} credits)")

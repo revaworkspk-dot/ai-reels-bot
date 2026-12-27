@@ -17,7 +17,8 @@ from pipeline import real_assets as R
 EMBLEM = re.compile(r"\b(emblem|coat of arms|crest|seal of|state seal|national seal|royal|ruler|rulers|sheikh|shaikh|"
                     r"crown prince|emir|amir|diwan|court of|presidential|president of|federal government|"
                     r"government of (the )?(uae|united arab emirates|dubai|abu dhabi|sharjah|ajman|ras al khaimah|"
-                    r"fujairah|umm al quwain)|uae government|national flag|flag of)\b", re.I)
+                    r"fujairah|umm al quwain)|uae government|national flag|flag of|"
+                    r"ministry\b.*\b(uae|united arab emirates)|(uae|united arab emirates)\b.*\bministry)\b", re.I)  # federal ministry logos carry the state emblem (27 Dec)
 AI_BEATS = ("image", "ai_video", "hook")
 MOST = 3  # overlay logos per reel: a recurring mark, not wallpaper
 
