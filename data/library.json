@@ -4360,7 +4360,8 @@
     "51022084628",
     "51936996231",
     "51988050714",
-    "52071074915"
+    "52071074915",
+    "52075843227"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/96/Dubai_-_Business_Bay_-_Swiss_Cheese_tower_-_Al_Sayyah_Bay_Tower_-_The_U-Bora_Towers_-_%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC_%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A_-_%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D8%AC%D8%A8%D9%86_%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3%D8%B1%D9%8A_-_%D8%A2%D9%84_%D8%B5%D9%8A%D8%A7%D8%AD_%D8%A8%D8%B1%D8%AC_%D8%A8%D8%A7%D9%8A_-_%D8%A3%D8%A8%D8%B1%D8%A7%D8%AC_U-%D8%A8%D9%88%D8%B1%D8%A7_-_panoramio.jpg"
@@ -4450,7 +4451,8 @@
     "50635803838",
     "51022084628",
     "51936996231",
-    "51988050714"
+    "51988050714",
+    "52075843227"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Downtown_Burj_Dubai_and_Business_Bay,_seen_from_Safa_Park.jpg"
@@ -8700,7 +8702,8 @@
    "added": "2026-12-26",
    "run": "51936996231",
    "used_in": [
-    "51936996231"
+    "51936996231",
+    "52075843227"
    ],
    "source": "Vimal Roy · CC CC0 1.0",
    "img": "https://pd.w.org/2023/11/468654c9a00d629d9.24587960-1536x2048.jpeg"
@@ -9256,6 +9259,58 @@
    "run": "52075006509",
    "used_in": [
     "52075006509"
+   ]
+  },
+  {
+   "id": "b00b3d5c600b",
+   "kind": "image",
+   "path": "library/shared/image/b00b3d5c600b.png",
+   "text": "Wide shot of the Jumeirah Lakes Towers district in Dubai on a clear morning: glass office towers of different heights rise around a calm lake, and one small figure in a light shirt walks along the lakeside path towards an office entrance. Vertical frame, the towers filling the upper two thirds, pale lakeside paving and still water in the lower third, left calm for the headline. 35mm lens, deep focus, soft early sunlight from the left, calm true-to-life colour, crisp architectural detail on the glass and stone. | for:  UAE companies: the beneficial owner register. | shows: JLT towers by lake, man walking lakeside; \"Jumeirah Bay X3\" sign",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52075843227",
+   "used_in": [
+    "52075843227"
+   ]
+  },
+  {
+   "id": "1c389eca4f30",
+   "kind": "image",
+   "path": "library/shared/image/1c389eca4f30.png",
+   "text": "Medium shot of a man in a pale blue shirt, seen from behind at shoulder height, sliding one thin closed grey folder onto a high shelf of identical plain archive boxes in a quiet office storeroom in a Dubai business tower. He pushes it in among dozens of others, as if filing it away for good. Vertical frame, the shelf and his raised hand in the upper half, a plain light-grey floor in the lower third. Soft overhead office light mixed with daylight from a doorway on the right. 35mm lens, moderate depth of field, true-to-life restrained colour, the box spines plain and unlabelled. | for: Many treat it as a one-time form… the rule makes it a living record. | shows: Man in blue shirt shelving grey folder in office archive room",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52075843227",
+   "used_in": [
+    "52075843227"
+   ]
+  },
+  {
+   "id": "371dea3b74c1",
+   "kind": "image",
+   "path": "library/shared/image/371dea3b74c1.png",
+   "text": "Close shot across a polished oak boardroom table high in a Dubai office tower: one hand in a dark navy suit sleeve is raised in a vote above the table, while two closed leather folders and a glass of water sit softly out of focus in the foreground. Behind, floor-to-ceiling windows show the pale blur of the Dubai skyline in daylight. Vertical frame, the raised hand in the upper middle, the calm table surface in the lower third. 85mm lens, shallow depth of field, bright late-morning daylight from the windows, true-to-life colour, fine wood and fabric texture. | for: Control also counts, like the power to appoint or remove most directors. | shows: Raised hand in navy suit over boardroom table, Dubai skyline",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52075843227",
+   "used_in": [
+    "52075843227"
+   ]
+  },
+  {
+   "id": "c3468e11db89",
+   "kind": "image",
+   "path": "library/shared/image/c3468e11db89.png",
+   "text": "Close detail of a woman's hand signing a share transfer agreement with a dark fountain pen on a white desk in a bright Dubai office. The paper is one flat sheet of thick white A4, covered only in faint unreadable grey lines, with a signature line near the bottom where the nib touches. Beside it lies a second signed sheet, slightly fanned, and a small round company stamp lying on its side. Vertical frame, the pen and hand in the upper middle, clean white desk in the lower third. 85mm lens, shallow focus, soft window light from the left, true-to-life colour, crisp paper texture. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for: Any change, like a share sale, must be updated within fifteen days. | shows: Garbled readable heading \"SHAAZ TRANSFER AGREENT\"; man's hand, not ",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52075843227",
+   "used_in": [
+    "52075843227"
    ]
   }
  ],
