@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/uae-driving-licence-validity-rules-2027/", "words": ["uae driving licence", "driving licence validity", "licence renewal", "cabinet decision 174 of 2026", "expired driving licence", "emirates id renewal", "rta renewal", "federal traffic law"]},
         {"path": "/guides/dubai-consultancy-local-service-agent-legal-form/", "words": ["local service agent", "sole establishment", "civil company", "mainland llc", "dubai law 13 of 2011", "consultancy licence dubai", "legal form", "trade name reservation", "100% foreign ownership", "professional licence"]},
         {"path": "/guides/uae-input-vat-cash-payment-limit-2027/", "words": ["cash payments vat", "input vat recovery", "100,000 dirhams cash", "ministerial decision 256 of 2026", "cash threshold vat", "vat recoverable", "bank transfer proof", "federal tax authority", "splitting invoices"]},
         {"path": "/guides/uae-input-vat-supplier-checks-fta-decision/", "words": ["input vat", "supplier verification", "fta decision 13", "article 54 bis", "should have known", "vat due diligence", "input tax deduction", "bank confirmation letter", "vat records", "tax evasion supply chain"]},
