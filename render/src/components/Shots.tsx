@@ -227,6 +227,8 @@ export const VsShot: React.FC<P> = ({shot, theme}) => {
 };
 
 /** Big counting number with label and radiating rings. */
+// rough width of a line of serif text in ems: capitals wide, digits medium, spaces and punctuation narrow
+const emWidth = (t: string) => [...t].reduce((w, c) => w + (/[A-Z]/.test(c) ? 0.74 : /[a-z]/.test(c) ? 0.5 : /[0-9]/.test(c) ? 0.55 : /[ .,]/.test(c) ? 0.28 : 0.6), 0);
 export const StatShot: React.FC<P> = ({shot, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -250,7 +252,7 @@ export const StatShot: React.FC<P> = ({shot, theme}) => {
           maxWidth: 900, margin: '0 auto', padding: '0 20px', textAlign: 'center', lineHeight: 1.2, textWrap: 'balance'} as React.CSSProperties}>{shot.label}</div>
         <div style={{fontFamily: theme.numberFont === 'body' ? BODY_FONT : DISPLAY_FONT, fontWeight: theme.numberFont === 'body' ? 900 : undefined,
           // long numbers ('11,000+', '1.2B') shrink to fit the 1080 frame with a margin
-          fontSize: Math.min(theme.numberFont === 'body' ? 260 : 300, Math.floor(960 / Math.max(1, txt.length * (theme.numberFont === 'body' ? 0.62 : 0.5)))),
+          fontSize: Math.min(theme.numberFont === 'body' ? 260 : 300, Math.floor(900 / Math.max(1, emWidth(txt) * (theme.numberFont === 'body' ? 1.12 : 1))) /* capitals are wider than digits (27 Dec: '2 YEARS' ran off both edges) */),
           color: textOn(theme), lineHeight: 1.05, letterSpacing: isLight(theme) ? -6 : undefined, whiteSpace: 'nowrap', transform: `scale(${1 + land * 0.06 - (land > 0.99 ? 0 : 0)})`,
           ...(isLight(theme) ? {} : {WebkitTextStroke: '6px #031005', paintOrder: 'stroke fill', textShadow: `0 0 40px ${theme.primary}, 0 0 90px ${theme.secondary}aa`})}}>{txt}</div>
         {isLight(theme) ? <div style={{width: 220 * p, height: 6, background: theme.primary, margin: '46px auto 0'}} /> : null}
