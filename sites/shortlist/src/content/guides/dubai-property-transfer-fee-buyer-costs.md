@@ -10,6 +10,8 @@ takeaways:
   - "Service charges are yours every year after you buy. Check the approved rate in the Dubai REST app."
 updated: 2026-12-27
 published: 2026-12-27
+reviewed_by: sara
+reviewed: 2026-12-27
 image:
   src: "/guides/dubai-property-transfer-fee-buyer-costs/dubai-apartment-towers-pool-courtyard.webp"
   alt: "Illustration of cream residential apartment towers around a palm-lined pool courtyard in Dubai"
