@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/close-uae-company-licence-staff-tax-deregistration/", "words": ["close a uae company", "company liquidation", "adgm strike-off", "tax deregistration", "vat deregistration", "corporate tax deregistration", "cancel trade licence", "work permit cancellation", "liquidator", "emaratax"]},
         {"path": "/guides/close-uae-company-investor-visa-cancellation-grace/", "words": ["investor visa cancellation", "partner visa", "close uae company", "licence cancellation certificate", "grace period", "visa cancellation form", "family visa cancellation", "switch visa", "overstay fine", "company liquidation visa"]},
         {"path": "/guides/uae-ubo-register-deadlines-penalties/", "words": ["ubo register", "beneficial owner", "ultimate beneficial owner", "cabinet resolution 109 of 2023", "register of partners or shareholders", "ubo penalties", "share transfer", "nominee director", "beneficial ownership uae"]},
         {"path": "/guides/uae-golden-visa-without-2-million-routes/", "words": ["golden visa", "golden residency", "skilled professional golden visa", "30,000 dirhams salary", "mohre skill level", "off-plan golden visa", "dubai future foundation nomination", "student golden visa", "talent golden visa", "10-year residence"]},
