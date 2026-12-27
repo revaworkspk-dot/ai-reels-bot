@@ -594,7 +594,8 @@
     "48630081759",
     "49767703752",
     "50651743226",
-    "52071074915"
+    "52071074915",
+    "52075006509"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/90/Burj_Khalifa_(worlds_tallest_building)_and_the_Dubai_skyline_(25781049892).jpg"
@@ -4416,7 +4417,8 @@
     "50595844194",
     "51936996231",
     "52061131534",
-    "52064425909"
+    "52064425909",
+    "52075006509"
    ],
    "source": "mohre.gov.ae",
    "img": "https://mohre.gov.ae/images/9fb5cbaf-4302-4b3d-b1c6-91309c3df1dd/full/jpg.aspx"
@@ -5144,7 +5146,8 @@
    "added": "2026-12-20",
    "run": "50610979119",
    "used_in": [
-    "50610979119"
+    "50610979119",
+    "52075006509"
    ]
   },
   {
@@ -6222,7 +6225,8 @@
    "added": "2026-12-20",
    "run": "50651743226",
    "used_in": [
-    "50651743226"
+    "50651743226",
+    "52075006509"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/4/46/Dubai_Skyline_mit_Burj_Khalifa_(cropped).jpg"
@@ -9227,6 +9231,32 @@
     "52071074915"
    ],
    "name": "ministry-of-finance-united-arab-emirates"
+  },
+  {
+   "id": "5e28c426af16",
+   "kind": "image",
+   "path": "library/shared/image/5e28c426af16.png",
+   "text": "Realistic editorial photograph of Artists need a culture authority's nomination; inventors, one from the Economy Ministry., exactly as this real place or thing looks today, shown literally for the narrated line \"Artists need a culture authority's nomination; inventors, one from the Economy Ministry.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. | for: Artists need a culture authority's nomination; inventors, one from the Economy Ministry. | shows",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52075006509",
+   "used_in": [
+    "52075006509"
+   ]
+  },
+  {
+   "id": "49e38e4fe3e0",
+   "kind": "image",
+   "path": "library/shared/image/49e38e4fe3e0.png",
+   "text": "Realistic editorial photograph of Artists need a culture authority's nomination; inventors, one from the Economy Ministry., exactly as this real place or thing looks today, shown literally for the narrated line \"Artists need a culture authority's nomination; inventors, one from the Economy Ministry.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. A clearly different picture of the same story moment than a wide establishing view: a closer detail or ",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52075006509",
+   "used_in": [
+    "52075006509"
+   ]
   }
  ],
  "banned": [
