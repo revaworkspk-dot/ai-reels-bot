@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/dubai-speed-buffer-removed-march-2027/", "words": ["speed buffer", "dubai speed limits", "speed camera", "radar", "speeding fine", "rta dubai police", "emirates road", "sheikh zayed road", "school zone", "delivery motorcycles"]},
         {"path": "/guides/uae-e-scooter-permit-2027-minimum-age/", "words": ["e-scooter permit", "e-bike permit", "moped permit", "cabinet resolution 174 of 2026", "uae traffic rules 2027", "rta e-scooter", "minimum age 15", "personal mobility devices", "dubai now app"]},
         {"path": "/guides/dubai-etrader-licence-who-can-sell-goods/", "words": ["etrader licence", "e-trader licence", "home business dubai", "sell online from home", "dubai commercity", "e-commerce licence", "invest in dubai portal", "expat home business", "selling on instagram dubai", "commercial vs professional licence"]},
         {"path": "/guides/dubai-crypto-licence-vara-two-stages/", "words": ["vara licence", "crypto licence dubai", "approval to incorporate", "vasp licence", "virtual asset custody", "initial disclosure questionnaire", "virtual assets regulatory authority", "crypto company dubai"]},
