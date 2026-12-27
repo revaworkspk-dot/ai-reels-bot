@@ -10,6 +10,8 @@ takeaways:
   - "Top students need 95% at school, or a GPA of 3.5 from a top-100 or Category A university."
 updated: 2026-12-27
 published: 2026-12-27
+reviewed_by: sara
+reviewed: 2026-12-27
 faqs:
   - q: "Do I need 2 million dirhams for a UAE Golden Visa?"
     a: "Only on the investor and property routes. Skilled professionals, entrepreneurs, talents and outstanding students qualify on salary, nomination or grades instead, according to the Federal Authority for Identity, Citizenship, Customs and Port Security (ICP)."
