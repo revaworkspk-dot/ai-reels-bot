@@ -14,6 +14,7 @@ FIX (env, ';'-separated, times as seen in the video player):
   "35=image:<prompt>"   new AI picture for the shot on screen at 35 s, from exactly this prompt (~330 credits)
   "39=photo:<search>"   real photo instead (official site / Wikimedia / Openverse search, free)
   "36=person:<name>"    that person's own portrait (Wikipedia / Commons), cut out (free)
+  "43=logo:<name>"      that organisation's real logo card (free; authority logos with the falcon are fine, decision 304)
   "cover=person:<name>" the A/B covers get a cut-out of that person's real portrait (Wikipedia / Commons, free)
   "cover=place:<search>" the A/B covers get a real photo behind the words (free)
   "series=name:<SERIES>" the reel joins one of the channel's series: badge on the video and the covers (free)
@@ -1584,6 +1585,18 @@ def main() -> int:
                 sh.pop(k, None)
             sh.update(type="photo", src=f"gen/{r['src']}", cut=r.get("cut", False))
             notes.append(f"{t:.0f}s: real photo of '{text}'")
+        elif kind == "logo":  # "43=logo:Central Bank of the UAE" - the organisation's real logo card (free, decision 304)
+            lg = R.logo(text, GEN / f"beat{i}_fixlogo")
+            if not lg:
+                notes.append(f"{t:.0f}s: no logo found for '{text}' - kept the old shot")
+                continue
+            for k in ("elements", "name", "role", "url", "highlight", "captured", "via", "motion", "src", "srcB", "cut", "badge"):
+                sh.pop(k, None)
+            sh.update(type="logo", src=f"gen/{lg['src']}", name=lg.get("name") or text)
+            notes.append(f"{t:.0f}s: real logo of '{text}'")
+        else:
+            notes.append(f"{t:.0f}s: unknown change '{kind}' (image, photo, person or logo) - kept the old shot")
+            continue
         twin_cuts(edl, i, old_src)
 
     keep_interview(edl, _iv)
