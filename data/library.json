@@ -5769,7 +5769,8 @@
    "run": "50640847490",
    "used_in": [
     "50640847490",
-    "52019289318"
+    "52019289318",
+    "52136156393"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Jebel_Ali_Port_1_Imresolt.jpg"
@@ -5785,7 +5786,8 @@
    "run": "50640847490",
    "used_in": [
     "50640847490",
-    "52019289318"
+    "52019289318",
+    "52136156393"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Port_Jebel_Ali_on_1_May_2007_Pict_1.jpg"
@@ -9808,6 +9810,114 @@
    "used_in": [
     "52134290165"
    ]
+  },
+  {
+   "id": "a8ecdc89b113",
+   "kind": "image",
+   "path": "library/shared/image/a8ecdc89b113.png",
+   "text": "Medium shot of a single white prime-mover truck carrying one red forty-foot steel shipping container, stopped in front of a lowered red-and-white striped barrier arm at a port exit gate in Dubai on a bright clear morning. The driver's cab sits in shadow, the container doors face the camera, the gate canopy above is plain grey steel with no signs. Vertical frame, the container and barrier arm in the upper middle, empty pale asphalt lane in the lower third for the captions. Soft early daylight from the left, pale blue sky. 35mm lens, deep focus, true-to-life restrained colour, crisp industrial detail. | for:  Your trade licence doesn't clear goods. | shows: White truck with red container stopped at a port gate barrier",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136156393",
+   "used_in": [
+    "52136156393"
+   ]
+  },
+  {
+   "id": "68e780d5b038",
+   "kind": "photo",
+   "path": "library/shared/photo/68e780d5b038.jpg",
+   "text": "Dubai Customs inspector inspecting container Jebel Ali",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136156393",
+   "used_in": [
+    "52136156393"
+   ],
+   "source": "Dubaicustomswiki · CC BY-SA 4.0",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/f/fd/%D9%85%D9%81%D8%AA%D8%B4_%D8%AC%D9%85%D8%A7%D8%B1%D9%83_%D9%81%D9%8A_%D9%85%D8%B7%D8%A7%D8%B1_%D8%AF%D8%A8%D9%8A_%D9%8A%D8%B3%D8%AA%D8%AE%D8%AF%D9%85_%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9_%D8%A7%D9%84%D9%83%D8%A7%D8%B4%D9%81.jpg"
+  },
+  {
+   "id": "3dd3c8df8f34",
+   "kind": "image",
+   "path": "library/shared/image/3dd3c8df8f34.png",
+   "text": "Close shot of a smartphone lying face-up on a light oak desk in a small trading office in Deira, Dubai, its screen glowing softly but blurred and unreadable, a single notification light just lit. Beside it sits a sealed brown cardboard shipping carton with plain packing tape and a folded delivery slip turned face-down. Vertical frame, the phone in the upper middle at a slight angle, empty desk surface in the lower third. Warm late-morning daylight from a window on the right, 85mm lens, shallow depth of field, true-to-life restrained colour, fine wood and cardboard texture. | for: Once approved, the code arrives by email. | shows: Phone on oak office desk beside taped carton and delivery slip",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136156393",
+   "used_in": [
+    "52136156393"
+   ]
+  },
+  {
+   "id": "70553035d6a7",
+   "kind": "image",
+   "path": "library/shared/image/70553035d6a7.png",
+   "text": "Medium shot inside a clean, bright logistics warehouse in Jebel Ali Free Zone, Dubai: a wooden pallet stacked neatly with small identical plain white cardboard boxes of mobile phones, wrapped in clear plastic film, sits sharp in the foreground while one warehouse worker in a navy polo shirt checks the stack from the side. Softly out of focus behind it stand a few large flat-packed furniture cartons and a plastic-wrapped armchair on another pallet. Vertical frame, the phone pallet in the upper middle, polished grey concrete floor in the lower third. Even daylight from high skylights, 35mm lens, moderate depth of field, true-to-life colour. | for: So a company licensed for phones adds furniture to its licence before importing furniture. | shows: Warehouse worker scanning wrapped pallet of white boxes, wrapped armchair behind",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136156393",
+   "used_in": [
+    "52136156393"
+   ]
+  },
+  {
+   "id": "761f037e088c",
+   "kind": "image",
+   "path": "library/shared/image/761f037e088c.png",
+   "text": "Medium shot inside a clean, bright logistics warehouse in Jebel Ali Free Zone, Dubai: a wooden pallet stacked neatly with small identical plain white cardboard boxes of mobile phones, wrapped in clear plastic film, sits sharp in the foreground while one warehouse worker in a navy polo shirt checks the stack from the side. Softly out of focus behind it stand a few large flat-packed furniture cartons and a plastic-wrapped armchair on another pallet. Vertical frame, the phone pallet in the upper middle, polished grey concrete floor in the lower third. Even daylight from high skylights, 35mm lens, moderate depth of field, true-to-life colour. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may chang",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136156393",
+   "used_in": [
+    "52136156393"
+   ]
+  },
+  {
+   "id": "9979ec48016d",
+   "kind": "image",
+   "path": "library/shared/image/9979ec48016d.png",
+   "text": "Medium-wide shot of traditional wooden dhows moored along the Deira wharf on Dubai Creek, a worker in a light kurta carrying a plain cardboard carton down a wooden plank from one dhow onto the quay, sacks and boxed cargo stacked on the stone quay. Vertical frame, the dhow hull and worker in the upper middle, the quay edge and calm water in the lower third. Soft late-afternoon golden light, 35mm lens, deep focus, true-to-life warm colour, fine wood grain detail on the hull and plank. Use the person in the reference image: the same face, age, skin tone, hair and build (clothes may change to suit the scene). Do not copy the reference's background. | for:  From our desk: register the code before your first shipment lands, not after. | shows: Worker carries carton down plank from Creek dhow; tiny garbled cabin sign",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136156393",
+   "used_in": [
+    "52136156393"
+   ]
+  },
+  {
+   "id": "557e1243e3d7",
+   "kind": "image",
+   "path": "library/shared/image/557e1243e3d7.png",
+   "text": "Wide shot of a modern government office building beside Dubai Creek on a clear morning: a tall glass-and-stone block with a curved facade reflecting the pale sky, a wide paved forecourt with low palms in planters, and one small figure in a light shirt walking towards the entrance. Vertical frame, the building in the upper two thirds, pale paving in the lower third. 35mm lens, deep focus, soft early sunlight, calm true-to-life colour, crisp glass and stone texture. | for: Licence first, customs code second, and renew them together. | shows: Curved glass tower by creek, palm forecourt, one man walking",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136156393",
+   "used_in": [
+    "52136156393"
+   ]
+  },
+  {
+   "id": "671d16ea1a1a",
+   "kind": "photo",
+   "path": "library/shared/photo/671d16ea1a1a.jpg",
+   "text": "Jebel Ali Port",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52136156393",
+   "used_in": [
+    "52136156393"
+   ],
+   "source": "Imre Solt · CC BY-SA 3.0",
+   "img": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Jebel_Ali_Port_2_Imresolt.jpg"
   }
  ],
  "banned": [
