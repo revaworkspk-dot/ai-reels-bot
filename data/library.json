@@ -671,7 +671,8 @@
     "52019289318",
     "52061131534",
     "52064425909",
-    "52076520007"
+    "52076520007",
+    "52077489611"
    ],
    "source": "",
    "rights": "own",
@@ -4363,7 +4364,8 @@
     "51988050714",
     "52071074915",
     "52075843227",
-    "52077818705"
+    "52077818705",
+    "52077489611"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/9/96/Dubai_-_Business_Bay_-_Swiss_Cheese_tower_-_Al_Sayyah_Bay_Tower_-_The_U-Bora_Towers_-_%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC_%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A_-_%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D8%AC%D8%A8%D9%86_%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3%D8%B1%D9%8A_-_%D8%A2%D9%84_%D8%B5%D9%8A%D8%A7%D8%AD_%D8%A8%D8%B1%D8%AC_%D8%A8%D8%A7%D9%8A_-_%D8%A3%D8%A8%D8%B1%D8%A7%D8%AC_U-%D8%A8%D9%88%D8%B1%D8%A7_-_panoramio.jpg"
@@ -4455,7 +4457,8 @@
     "51936996231",
     "51988050714",
     "52075843227",
-    "52077818705"
+    "52077818705",
+    "52077489611"
    ],
    "source": "Wikimedia Commons",
    "img": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Downtown_Burj_Dubai_and_Business_Bay,_seen_from_Safa_Park.jpg"
@@ -7624,7 +7627,8 @@
    "added": "2026-12-21",
    "run": "50817801441",
    "used_in": [
-    "50817801441"
+    "50817801441",
+    "52077489611"
    ]
   },
   {
@@ -9249,7 +9253,8 @@
    "added": "2026-12-27",
    "run": "52075006509",
    "used_in": [
-    "52075006509"
+    "52075006509",
+    "52077489611"
    ]
   },
   {
@@ -9435,6 +9440,45 @@
    ],
    "source": "Lxs · CC BY 4.0",
    "img": "https://upload.wikimedia.org/wikipedia/commons/1/17/Dubai_Skyline_from_Business_Bay_-_Dubai%2C_UAE.jpg"
+  },
+  {
+   "id": "75c17ebbaf06",
+   "kind": "image",
+   "path": "library/shared/image/75c17ebbaf06.png",
+   "text": "Wide shot of the ADGM Square towers on Al Maryah Island in Abu Dhabi on a clear weekday morning, the four tall glass towers rising above a calm paved plaza with low palms, one small figure in a light suit walking away from the camera towards the entrance. Vertical frame, the towers filling the upper two thirds, pale sunlit paving and water edge in the lower third left calm for captions. 35mm lens, deep focus, soft early sunlight from the left, bright true-to-life colour, restrained editorial finish. A clearly different picture of the same story moment than a wide establishing view: a closer detail or another angle, same place and the same people. | for: An ADGM company that hasn't traded for three months can apply for strike-off. | shows: Man in light suit walking past glass office towers, waterside plaza",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52077489611",
+   "used_in": [
+    "52077489611"
+   ]
+  },
+  {
+   "id": "9aca77a34aeb",
+   "kind": "image",
+   "path": "library/shared/image/9aca77a34aeb.png",
+   "text": "Medium shot at the counter of a bright government service centre in Dubai: a man in a pale open-collared shirt, seen from behind and slightly to the side, slides a closed buff cardboard folder across a white counter towards a clerk whose hands receive it. A row of empty grey waiting chairs and soft ceiling lights fade into the background. Vertical frame, the folder and the two pairs of hands in the upper middle, the clean white counter front filling the calm lower third. 35mm lens, moderate depth of field, even cool daylight from tall windows, true-to-life restrained colour, fine texture on the cardboard and fabric. | for: Residence visas are cancelled next, then the company bank account is closed. | shows: Man hands cardboard folder to clerk at white service-centre counter",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52077489611",
+   "used_in": [
+    "52077489611"
+   ]
+  },
+  {
+   "id": "129a2bd4d833",
+   "kind": "image",
+   "path": "library/shared/image/129a2bd4d833.png",
+   "text": "Realistic editorial photograph of From our desk: count both tax deadlines from the day the business stops, not the licence date., exactly as this real place or thing looks today, shown literally for the narrated line \"From our desk: count both tax deadlines from the day the business stops, not the licence date.\". The real place is the whole subject: its actual buildings, materials, streets and surroundings in their true proportions, with at most one or two small passers-by far away and no posed group, meeting, cafe table or symbolic prop. Vertical frame, the subject filling the upper two thirds, calm open sky or paving in the lower third for the captions. Bright clear daylight, 35mm lens, deep focus, true-to-life restrained colour, fine architectural detail; signs and screens too far away to read. A clearly different picture of the same story moment than a wide establishing view: a close",
+   "channel": "shortlist",
+   "look": "light",
+   "added": "2026-12-27",
+   "run": "52077489611",
+   "used_in": [
+    "52077489611"
+   ]
   }
  ],
  "banned": [
