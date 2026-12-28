@@ -162,7 +162,7 @@ test("Send intro on my WhatsApp: the intro carries the first name, the press log
   const l = await s.chat(LEAD, "Hi, company in Dubai please", "Sample Founder"), id = l.deal_id;
   let sheet = call(owner, "GET", `sales-lead/${id}`);
   assert.match(sheet.intro, /^Hi Sample, thank you for getting in touch regarding business setup in the UAE\./);
-  assert.match(sheet.intro, /1\. What business activity/); assert.equal(sheet.picked, null);
+  assert.match(sheet.intro, /1\. What business activity/); assert.match(sheet.intro, /visit shortlist\.ae$/); assert.equal(sheet.picked, null);
   let list = call(owner, "GET", "sales-leads");
   assert.ok(list.leads.find((x) => x.id === id).intro);
   const sara = person("Sara", { areas: ["sales"], entities: ["shortlist"] });

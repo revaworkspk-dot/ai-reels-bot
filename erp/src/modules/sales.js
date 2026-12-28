@@ -230,7 +230,7 @@ function saveOutcome(kit, id, b = {}) {
 }
 // ---------- "Send intro on my WhatsApp" (owner, 28 Dec 2026) ----------
 /** The intro an adviser sends from their own WhatsApp. Shortlist has this default; another entity gets one only once its setting is filled in. */
-export const INTRO = "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. Kindly answer the following so the right adviser can be assigned to you:\n\n1. What business activity do you have in mind?\n2. Mainland, free zone, or not sure yet?\n3. How many visas will you need?\n4. When would you like to start?\n5. Your email address\n\nYou can answer all of them in one message.";
+export const INTRO = "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. Kindly answer the following so the right adviser can be assigned to you:\n\n1. What business activity do you have in mind?\n2. Mainland, free zone, or not sure yet?\n3. How many visas will you need?\n4. When would you like to start?\n5. Your email address\n\nYou can answer all of them in one message. To see how we work, visit shortlist.ae";
 function introFor(kit, d, c, cache = {}) {
   if (d.closed_at || !String(c?.phone || "").replace(/\D/g, "")) return null;
   const text = cache[d.entity] ??= kit.setting(d.entity, "sales.intro_text", null) || kit.setting("*", `sales.intro_text.${d.entity}`, null) || (d.entity === "shortlist" ? INTRO : "");
