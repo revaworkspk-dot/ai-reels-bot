@@ -1,6 +1,6 @@
-# Brick & Mortar Global: 1,000 UAE real-estate post ideas
+# Brick & Mortar Global: 1,150 UAE real-estate post ideas
 
-Feed posts for Instagram and Facebook: **543 carousels and 457 stills**. In English, for Pakistanis living in the UAE. Energetic, with plenty of emoji.
+Feed posts for Instagram and Facebook: **675 carousels and 475 stills**. In English, for Pakistanis living in the UAE. Energetic, with plenty of emoji.
 The owner's brief, 28 Dec 2026 (first written as Stories, changed to feed posts the same day). **Nothing here is posted automatically.**
 
 ## How to read a line
@@ -8,6 +8,7 @@ The owner's brief, 28 Dec 2026 (first written as Stories, changed to feed posts 
 
 - **Still**: one image. The words go on the image in large type, and the call to action goes in the caption.
 - **Carousel**: 5 to 7 slides. Slide 1 is the line as a headline, the middle slides carry one point each, and the last slide is the call to action. For a myth, slide 1 is the myth and slide 2 the fact. For a quiz, slide 1 is the question and the last slide the answer.
+- Section 12 (ideas 1001 to 1150) comes from real Google search suggestions about buying property in the UAE (collected 28 Dec 2026). The phrase in quotes is what people type: use it in the headline and the caption so the post is found in search.
 - The lines are topics with a headline. The middle slides and the caption are written when the post is made, and every fact in them follows the rules below.
 
 ## Rules before posting
@@ -1059,3 +1060,183 @@ The owner's brief, 28 Dec 2026 (first written as Stories, changed to feed posts 
 998. **Still** · 🇵🇰🇦🇪 Best areas for big desi families, according to our followers 👨‍👩‍👧‍👦 → *Tell us in the comments*
 999. **Still** · 📚 Series idea: "Pakistani Owners of the UAE" interviews (with consent) 🎙️ → *Follow for more*
 1000. **Still** · 🔔 Map of the Day is back tomorrow 🗺️👋 → *Follow so you don't miss it*
+
+## 12. Questions people type into Google (long-tail searches)
+
+
+### Who can buy, and from where
+
+1001. **Carousel** · ❓ "Can foreigners buy property in Dubai?" Yes, in freehold areas (source: Dubai Law No. 7 of 2006). Here's how it works 🔑 → *Save this post*
+1002. **Carousel** · ❓ "Can I buy property in Dubai on a tourist visa?" What you need and what you don't 🧳 ⚠️ check DLD buyer requirements before posting → *Save this post*
+1003. **Carousel** · ❓ "Can I buy property in Dubai without Emirates ID?" The papers a non-resident buyer uses 🪪 ⚠️ check DLD buyer requirements before posting → *Save this post*
+1004. **Carousel** · ❓ "Can you buy property in Dubai without living there?" Buying from abroad, step by step 🌍 ⚠️ check DLD process before posting → *Save this post*
+1005. **Carousel** · ❓ "How to buy property in Dubai as a non resident": the 6 steps 🧭 ⚠️ check DLD process before posting → *Save this post*
+1006. **Carousel** · ❓ "How to buy property in Dubai from Pakistan": money, papers, power of attorney 🇵🇰 ⚠️ check DLD and State Bank of Pakistan rules before posting → *Save this post*
+1007. **Carousel** · ❓ "How to buy property in Dubai online": what can be done remotely, what can't 💻 ⚠️ check DLD services before posting → *Save this post*
+1008. **Still** · ❓ "If I buy property in Dubai can I live there?" Owning a home and holding a visa are two different things 🛂 ⚠️ check ICP / GDRFA before posting → *Tell us in the comments*
+1009. **Carousel** · ❓ "Can we buy property in Dubai permanently?" What freehold really means 🔑 → *Save this post*
+1010. **Carousel** · ❓ "Where can foreigners buy property in UAE?" Emirate by emirate 🗺️ ⚠️ check each emirate's land department before posting → *Save this post*
+1011. **Carousel** · ❓ "Can foreigners buy property in Abu Dhabi?" Investment zones explained 🏝️ ⚠️ check ADREC before posting → *Save this post*
+1012. **Carousel** · ❓ "Can foreigners buy property in Sharjah?" What changed and where 🏘️ ⚠️ check Sharjah RERD before posting → *Save this post*
+1013. **Carousel** · ❓ "Buy freehold property in Sharjah": the areas and the rules ⚠️ check Sharjah RERD before posting → *Save this post*
+1014. **Carousel** · ❓ "Who can buy property in UAE?" Residents, non-residents, companies 👥 ⚠️ check DLD before posting → *Save this post*
+1015. **Still** · ❓ "Can residents buy property in UAE?" Yes, and it's the most common buyer of all 🙋 → *Like if you agree, comment if you don't*
+1016. **Carousel** · ❓ "Buying property in UAE for expats": the short guide 📘 → *Save this post*
+1017. **Carousel** · ❓ "How easy is it to buy property in Dubai?" Honest answer in 5 slides 🙂 → *Save this post*
+1018. **Carousel** · ❓ "How safe is it to buy property in Dubai?" Escrow, registration, title deed: the 3 protections 🛡️ (source: Dubai Law No. 8 of 2007; DLD) → *Save this post*
+1019. **Carousel** · ❓ "Things to know before buying property in Dubai": 10 things 🔟 → *Save this post*
+1020. **Still** · ❓ "Does buying property in Dubai give you a passport or a green card?" No. It can lead to a residence visa only 🛂 → *Send this to a friend*
+
+### Money, down payment and installments
+
+1021. **Carousel** · ❓ "How much does it cost to buy property in Dubai?" Price + fees, the full list 🧾 ⚠️ check DLD fees page before posting → *Save this post*
+1022. **Carousel** · ❓ "Buying house in Dubai cost": the costs after the price 💸 ⚠️ check DLD fees page before posting → *Save this post*
+1023. **Carousel** · ❓ "Buy property in Dubai with zero down payment": what these offers really are 🧐 ⚠️ check each offer's terms → *Save this post*
+1024. **Carousel** · ❓ "Buy a house in Dubai without down payment": possible or marketing? 🤔 ⚠️ check bank and developer terms → *Comment your pick*
+1025. **Carousel** · ❓ "Buy property in Dubai on installments": how developer plans work 📆 → *Save this post*
+1026. **Carousel** · ❓ "Buy apartment in Dubai monthly payment": plan vs mortgage 🧮 → *Save this post*
+1027. **Carousel** · ❓ "Property in UAE on installments": Dubai, Sharjah, Ajman, RAK compared 🗺️ ⚠️ check current developer plans → *Save this post*
+1028. **Carousel** · ❓ "Dubai real estate minimum investment": where the entry point is today ⚠️ check current listings and DLD data before quoting any price → *Save this post*
+1029. **Still** · ❓ "Dubai property down payment": how much do buyers usually put down? ⚠️ check CBUAE and bank rules before quoting → *Tell us in the comments*
+1030. **Carousel** · ❓ "Buying property in Dubai without interest": payment plans and Islamic finance 🕌 ⚠️ check bank's own page → *Save this post*
+1031. **Carousel** · ❓ "Is mortgage in Dubai halal?" How Islamic home finance is structured 🕌 ⚠️ check the bank's Sharia board page → *Save this post*
+1032. **Carousel** · ❓ "Buy property in Dubai with crypto": what's actually allowed 🪙 ⚠️ check DLD, VARA and the developer before posting → *Save this post*
+1033. **Still** · ❓ "Buy property in Dubai with USDT": 3 questions to ask first 🚩 ⚠️ check DLD and VARA before posting → *Agree? Tell us in the comments*
+1034. **Carousel** · ❓ "Dubai property for sale in pounds / dollars / rupees": prices are in AED, and the AED is pegged to the US dollar (source: Central Bank of the UAE) 💱 → *Save this post*
+1035. **Carousel** · ❓ "Dubai property under 50 lakhs": what that budget means in AED today ⚠️ check the day's exchange rate and current listings → *Save this post*
+1036. **Carousel** · ❓ "Dubai property for sale under 100k": dollars, pounds or dirhams? Read the ad twice 🔍 ⚠️ check current listings → *Save this post*
+1037. **Carousel** · ❓ "Dubai property for 1 million": what AED 1 million buys in 5 areas ⚠️ check current listings and DLD transactions → *Save this post*
+1038. **Carousel** · ❓ "Villa in Dubai under 2 million AED": where buyers look ⚠️ check current listings and DLD transactions → *Save this post*
+1039. **Carousel** · ❓ "Cheapest property in UAE to buy": the emirates and areas people start in ⚠️ check current listings → *Save this post*
+1040. **Carousel** · ❓ "How to buy cheap apartment in Dubai": 5 smart ways, 0 shortcuts 🧠 → *Save this post*
+1041. **Still** · ❓ "Buy property in Dubai cheap": cheap to buy isn't always cheap to own 🧾 → *Agree? Tell us in the comments*
+
+### Mortgages and home loans
+
+1042. **Carousel** · ❓ "Mortgage in Dubai for non residents": who lends and what they ask ⚠️ check banks' own pages before posting → *Save this post*
+1043. **Carousel** · ❓ "Mortgage rate in Dubai for non residents" ⚠️ check banks' own pages on the day → *Save this post*
+1044. **Carousel** · ❓ "Home loan for foreigners in Dubai": the basics 🏦 ⚠️ check CBUAE rules and bank pages → *Save this post*
+1045. **Carousel** · ❓ "Home loan in Dubai interest rate": fixed, variable and EIBOR in plain words 📉 ⚠️ check banks' own pages on the day → *Save this post*
+1046. **Carousel** · ❓ "How to qualify for mortgage in Dubai": salary, age, debts, documents 📑 ⚠️ check bank's own page → *Save this post*
+1047. **Carousel** · ❓ "Apply for mortgage in Dubai": the 4 stages ✅ → *Save this post*
+1048. **Carousel** · ❓ "Can you mortgage off plan property in Dubai?" ⚠️ check bank's own page and CBUAE rules → *Save this post*
+1049. **Carousel** · ❓ "How to finance off plan property in Dubai": plan, loan or both 🏗️ ⚠️ check bank's own page → *Save this post*
+1050. **Still** · ❓ "Can a Pakistani get a home loan in Dubai?" Residents and non-residents get different answers 🇵🇰 ⚠️ check banks' own pages → *Tell us in the comments*
+1051. **Carousel** · ❓ "Buying property in Dubai mortgage vs cash": what changes at transfer 🔄 → *Comment your pick*
+
+### Visa and residency
+
+1052. **Carousel** · ❓ "Can I get Golden Visa if I buy property in Dubai?" Yes, with property worth at least AED 2 million (source: u.ae / ICP) 🌟 → *Save this post*
+1053. **Carousel** · ❓ "Buy property in Dubai and get residency": the two visa routes ⚠️ check GDRFA / ICP before posting → *Save this post*
+1054. **Carousel** · ❓ "Dubai property investor visa rules" ⚠️ check GDRFA / DLD before posting → *Save this post*
+1055. **Carousel** · ❓ "Dubai Golden Visa joint property ownership": husband and wife buying together ⚠️ check ICP / DLD before posting → *Save this post*
+1056. **Carousel** · ❓ "Dubai Golden Visa property rules": mortgage, off-plan, several properties ⚠️ check ICP / DLD before posting → *Save this post*
+1057. **Still** · ❓ "Dubai Golden Visa real estate price": the number is AED 2 million (source: u.ae / ICP) 🌟 → *Send this to a friend*
+1058. **Carousel** · ❓ "Dubai 10 year Golden Visa property": what 10 years gives you (source: u.ae Golden Visa page) → *Save this post*
+1059. **Carousel** · ❓ "Property Golden Visa services Dubai": doing it yourself vs using a service ⚠️ check DLD / GDRFA service pages → *Comment your pick*
+1060. **Still** · ❓ "Buy property in UAE and get visa": is it the same in every emirate? ⚠️ check ICP before posting → *Tell us in the comments*
+1061. **Carousel** · ❓ "Dubai residency by property investment": 5 questions people ask us most 🛂 ⚠️ check ICP / GDRFA before posting → *Save this post*
+
+### Is it worth it?
+
+1062. **Carousel** · ❓ "Is buying property in Dubai a good investment?" How to judge it for yourself: yield, growth, costs, risk ⚖️ → *Save this post*
+1063. **Carousel** · ❓ "Is it worth buying property in Dubai?" 5 cases where it is, 3 where renting wins 🧠 → *Save this post*
+1064. **Still** · ❓ "Should I buy property in Dubai now?" Buy when your own numbers work, not when the internet shouts 📊 → *Agree? Tell us in the comments*
+1065. **Carousel** · ❓ "Dubai property investment worth it": the checklist before you say yes ✅ → *Save this post*
+1066. **Carousel** · ❓ "Dubai property return on investment": how to work out your own number 🧮 (no promised returns) → *Save this post*
+1067. **Carousel** · ❓ "Dubai real estate investment returns": gross, net and total return are three different things 📐 → *Save this post*
+1068. **Carousel** · ❓ "Dubai property for rental income": what makes a flat easy to rent 🔑 → *Save this post*
+1069. **Carousel** · ❓ "How to buy rental property in Dubai": 6 steps 🧭 → *Save this post*
+1070. **Carousel** · ❓ "Dubai rental yield": where to find real figures ⚠️ use DLD data or a named report, never an ad → *Save this post*
+1071. **Carousel** · ❓ "Is buying property in Dubai tax free?" What you don't pay and what you do ⚠️ check FTA and DLD before posting → *Save this post*
+1072. **Carousel** · ❓ "Dubai property tax for Pakistanis": UAE side and home side ⚠️ check FTA and FBR (Pakistan) rules; talk to a tax adviser → *Save this post*
+1073. **Carousel** · ❓ "Buying property in Dubai vs Pakistan": rules, paperwork, currency, rent 🇦🇪🇵🇰 → *Comment your pick*
+1074. **Carousel** · ❓ "Buy property in Dubai or Abu Dhabi": 5 differences 🆚 → *Comment your pick*
+1075. **Carousel** · ❓ "Dubai vs Abu Dhabi property investment": who each city suits 🏙️ → *Comment your pick*
+1076. **Carousel** · ❓ "Is it worth buying property in Abu Dhabi?" How to judge it ⚖️ → *Save this post*
+1077. **Carousel** · ❓ "Is it worth buying property in Ras Al Khaimah?" What buyers look at there 🌅 → *Save this post*
+1078. **Still** · ❓ "Is Ras Al Khaimah a good place to live?" Tell us if you live there 🏝️ → *Tell us in the comments*
+1079. **Carousel** · ❓ "Dubai real estate up or down": how to read the market yourself with DLD data 📊 (source: DLD / Dubai REST) → *Save this post*
+1080. **Carousel** · ❓ "Dubai real estate forecast": why nobody can promise next year, and what you can check instead 🔮 → *Save this post*
+1081. **Still** · ❓ "Will Dubai property prices go down?" Prices move both ways. Plan for both 📉📈 → *Agree? Tell us in the comments*
+1082. **Carousel** · ❓ "Dubai real estate market 2026/2027": the 5 numbers worth watching ⚠️ use DLD data, cite it → *Save this post*
+1083. **Carousel** · ❓ "Dubai real estate investment by country": who's buying ⚠️ broker reports differ; name the report you quote → *Save this post*
+1084. **Carousel** · ❓ "Dubai real estate investment trust": what a REIT is and where UAE ones are listed ⚠️ check Nasdaq Dubai / DFM / ADX → *Save this post*
+
+### Off-plan searches
+
+1085. **Carousel** · ❓ "What is off plan property?" In one carousel 🏗️ → *Save this post*
+1086. **Carousel** · ❓ "Benefits of buying off plan property in Dubai": 5 benefits and the 3 things to check ✅ → *Save this post*
+1087. **Carousel** · ❓ "Buying an off plan property in Dubai": the buyer's timeline ⏱️ → *Save this post*
+1088. **Carousel** · ❓ "Dubai off plan property payments": what's due and when 📆 → *Save this post*
+1089. **Carousel** · ❓ "Off plan property investment Dubai": how buyers think about it 🧠 (no promised returns) → *Save this post*
+1090. **Carousel** · ❓ "Top off plan property developers in Dubai": how to judge any developer yourself 🔍 (no rankings, just the checks) → *Save this post*
+1091. **Carousel** · ❓ "Off plan vs ready to move property in Dubai": which fits you? 🆚 → *Comment your pick*
+1092. **Still** · ❓ "Buy property in Dubai ready to move": who should skip off-plan? 🔑 → *Tell us in the comments*
+1093. **Carousel** · ❓ "Can I sell off plan property before completion in Dubai?" ⚠️ check your SPA and the developer's rules → *Save this post*
+1094. **Carousel** · ❓ "What happens if an off plan project is delayed or cancelled in Dubai?" ⚠️ check DLD / RERA rules before posting → *Save this post*
+
+### Area searches
+
+1095. **Carousel** · ❓ "Best area to buy property in Dubai": the question has 5 different answers 🗺️ → *Save this post*
+1096. **Carousel** · ❓ "Best area to invest in Dubai": how to pick an area by your goal 🎯 → *Save this post*
+1097. **Carousel** · ❓ "Best place to buy property in Abu Dhabi": the main freehold zones ⚠️ check ADREC before posting → *Save this post*
+1098. **Carousel** · ❓ "Buy property in Dubai JVC": the area in 6 slides 🏘️ → *Save this post*
+1099. **Carousel** · ❓ "Buy apartment in Dubai Business Bay": the area in 6 slides 🏙️ → *Save this post*
+1100. **Carousel** · ❓ "Buy apartment in Dubai Creek Harbour": the area in 6 slides 🌆 → *Save this post*
+1101. **Carousel** · ❓ "Buy apartment in Dubai Hills Estate": the area in 6 slides 🌳 → *Save this post*
+1102. **Carousel** · ❓ "Buy apartment in Dubai South": the area in 6 slides ✈️ → *Save this post*
+1103. **Carousel** · ❓ "Buy apartment in Dubai JLT": the area in 6 slides 💧 → *Save this post*
+1104. **Carousel** · ❓ "Buy apartment in Dubai International City": the area in 6 slides 🏘️ → *Save this post*
+1105. **Carousel** · ❓ "Off plan properties Dubai Islands": what's on the map 🏝️ ⚠️ check the master developer's latest plan → *Save this post*
+1106. **Carousel** · ❓ "Off plan properties in Dubai Silicon Oasis": what's on the map 🎓 → *Save this post*
+1107. **Carousel** · ❓ "Property for sale in Meydan Dubai": the area in 6 slides 🏇 → *Save this post*
+1108. **Carousel** · ❓ "Property for sale in Liwan Dubai": the area in 6 slides 🗺️ → *Save this post*
+1109. **Carousel** · ❓ "Buy property in Reem Island Abu Dhabi": the area in 6 slides 🏝️ → *Save this post*
+1110. **Carousel** · ❓ "Property for sale in Aljada Sharjah": the area in 6 slides 🏗️ → *Save this post*
+1111. **Carousel** · ❓ "Property for sale in Sharjah with payment plan": what's common ⚠️ check current developer plans → *Save this post*
+1112. **Carousel** · ❓ "Property for sale in Ras Al Khaimah": Al Marjan, Mina Al Arab, Al Hamra on one map 🌅 → *Save this post*
+1113. **Carousel** · ❓ "Buy a flat in Ras Al Khaimah": who buys there and why 🏖️ → *Save this post*
+1114. **Carousel** · ❓ "Buy studio apartment in Abu Dhabi": where studios are found ⚠️ check ADREC zones and current listings → *Save this post*
+1115. **Still** · ❓ "Buy property in Bur Dubai": can you? Old Dubai and freehold ⚠️ check DLD's freehold list → *Tell us in the comments*
+1116. **Carousel** · ❓ "Apartment in Dubai near Burj Khalifa": Downtown, Business Bay, DIFC compared 🏙️ → *Comment your pick*
+1117. **Carousel** · ❓ "Buy apartment in Dubai beachfront": 5 beach communities 🏖️ → *Save this post*
+1118. **Carousel** · ❓ "2 bedroom apartment in Dubai to buy": what families check first 👨‍👩‍👧 → *Save this post*
+1119. **Still** · ❓ "Buy luxury property in Dubai": Palm, Emirates Hills, Jumeirah Bay. Which is your dream? 💎 → *Comment your pick*
+
+### Selling, renting out and what comes after
+
+1120. **Carousel** · ❓ "Selling property in Dubai": the seller's 5 steps ⚠️ check DLD process before posting → *Save this post*
+1121. **Carousel** · ❓ "Dubai property resale": NOC, transfer, fees ⚠️ check DLD fees page before posting → *Save this post*
+1122. **Carousel** · ❓ "Dubai holiday home": permit first, guests second (source: Dubai DET) ⚠️ check DET's current steps → *Save this post*
+1123. **Carousel** · ❓ "Dubai Airbnb rules": what an owner needs ⚠️ check DET holiday homes page before posting → *Save this post*
+1124. **Carousel** · ❓ "Dubai property inheritance": why expat owners register a will ⚠️ check DIFC Wills Service / Abu Dhabi Judicial Department → *Save this post*
+1125. **Carousel** · ❓ "Dubai service charges": find your building's figure on Dubai REST (source: DLD) 📱 → *Save this post*
+1126. **Carousel** · ❓ "DLD fee": 4% of the property value (source: Dubai Land Department fees page), and the smaller fees around it ⚠️ check the DLD fees page for those → *Save this post*
+1127. **Carousel** · ❓ "Ejari": what it is, who registers it, why it matters (source: DLD) 📝 → *Save this post*
+1128. **Carousel** · ❓ "Dubai property scam": the 7 warning signs 🚩 → *Save this post*
+1129. **Carousel** · ❓ "Dubai real estate agent": how to check a broker's RERA card on Dubai REST (source: DLD) 🪪 → *Save this post*
+1130. **Still** · ❓ "Dubai real estate WhatsApp group link": why random groups are where scams start 🚩 → *Send this to a friend*
+1131. **Carousel** · ❓ "Dubai real estate brokers list / company list": the official place to check is DLD, not a forwarded PDF 📱 (source: DLD) → *Save this post*
+1132. **Carousel** · ❓ "Dubai real estate transactions": where to see real sales yourself (source: DLD / Dubai REST) 📊 → *Save this post*
+
+### More searches: terms, rent and prices
+
+1133. **Carousel** · ❓ "What is freehold property in Dubai?" In one carousel 🔑 (source: Dubai Law No. 7 of 2006) → *Save this post*
+1134. **Carousel** · ❓ "Difference between freehold and leasehold property in Dubai" 🆚 ⚠️ check DLD definitions before posting → *Save this post*
+1135. **Carousel** · ❓ "What is non freehold property in Dubai?" Who can buy it ⚠️ check DLD before posting → *Save this post*
+1136. **Carousel** · ❓ "How to calculate service charge in Dubai": rate per sq ft × your area, with the rate from Dubai REST (source: DLD) 🧮 → *Save this post*
+1137. **Carousel** · ❓ "Ready property with payment plan Dubai": post-handover plans explained 📆 ⚠️ check each developer's terms → *Save this post*
+1138. **Carousel** · ❓ "Dubai property minimum down payment" ⚠️ check CBUAE mortgage rules and developer plans before quoting → *Save this post*
+1139. **Carousel** · ❓ "Dubai real estate agent fees": who pays the broker, and how much is usual ⚠️ check your Form A / Form B and DLD guidance → *Save this post*
+1140. **Carousel** · ❓ "Is selling property in Dubai easy?" The seller's honest timeline ⏱️ → *Save this post*
+1141. **Carousel** · ❓ "Selling off plan property in Dubai": the developer's NOC comes first ⚠️ check your SPA → *Save this post*
+1142. **Carousel** · ❓ "Dubai property prices last 5 years": where to get the real chart ⚠️ use DLD's index or a named report, cite it → *Save this post*
+1143. **Carousel** · ❓ "Dubai land price per square foot": how to look it up yourself ⚠️ use DLD transactions, cite them → *Save this post*
+1144. **Carousel** · ❓ "What is Dubai real estate index?" DLD's price and rental indices in plain words (source: DLD) 📊 → *Save this post*
+1145. **Carousel** · ❓ "Abu Dhabi property Golden Visa" and "Sharjah real estate Golden Visa": one federal rule, AED 2 million (source: u.ae / ICP) ⚠️ check ICP for each emirate's process → *Save this post*
+1146. **Carousel** · ❓ "Dubai property Golden Visa cost": the visa fees on top of the property ⚠️ check ICP / GDRFA fee pages → *Save this post*
+1147. **Still** · ❓ "Dubai 3 year property visa": does it still exist? ⚠️ check GDRFA / DLD for the current investor visa → *Tell us in the comments*
+1148. **Carousel** · ❓ "Studio apartment for rent in Dubai monthly": what to check before a monthly rental 🧳 → *Save this post*
+1149. **Carousel** · ❓ "Apartment for rent in Dubai direct from owner": how to check the owner is the owner (title deed on Dubai REST) 🔑 (source: DLD) → *Save this post*
+1150. **Still** · ❓ What did YOU Google before buying in the UAE? Tell us and we'll answer it 🔎 → *Tell us in the comments*

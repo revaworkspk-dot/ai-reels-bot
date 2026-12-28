@@ -2134,3 +2134,11 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 311. **The 1,000 ideas are feed posts, not Stories** (owner, 28 Dec 2026: "posts, stills and carousels"). The list is now
     `channels/brickandmortarglobal/post_ideas.md`: each line marked Still or Carousel with a comment / save / follow call to
     action in place of the Story sticker (543 carousels, 457 stills). Replaces the file named in decision 310.
+312. **Post ideas in 20 more languages, plus long-tail search topics** (owner, 28 Dec 2026: a channel for each language, the
+    languages chosen by who buys in Dubai). Buyer reports (Betterhomes, fam Properties, Anarock, 2025-26) put Indians and
+    Britons first, then Italians, Russians, Pakistanis, Egyptians, Lebanese, Iranians and others, so the 20 are: Hindi, Urdu,
+    Roman Urdu, Arabic, Russian, Chinese, Persian, Italian, French, German, Turkish, Spanish, Portuguese, Gujarati, Punjabi,
+    Malayalam, Tamil, Telugu, Marathi, Bengali. Each is adapted to its own community in the UAE, not translated word for
+    word; figures, sources and "check before posting" marks are kept. English master grew to 1,150: section 12 is 150
+    topics built from real Google search suggestions (`keywords_longtail.txt`, about 3,200 phrases). Files:
+    `channels/brickandmortarglobal/post_ideas/<code>.md`. Nothing posts automatically.
