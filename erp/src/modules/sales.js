@@ -1,5 +1,6 @@
 // Sales: follow-up discipline, message templates and the message writer, reports, website lead intake, lead scoring and the sales agents.
 // The pipelines themselves (boards, stages, activities) are the kernel's; this module reads them and acts through kit.act.
+import { adOf, takeOver } from "../leads.js";
 const DAY = 864e5;
 const BRAND = { shortlist: "Shortlist", atc: "Africa Trade Connect", loosegravel360: "LooseGravel360", brickandmortarglobal: "Brick & Mortar Global" };
 const marks = (list) => list.map(() => "?").join(",") || "''";
@@ -167,12 +168,154 @@ const ABOUT = { shortlist: "Shortlist is a business-setup firm in Dubai: company
 /** While the sample records go in (any module's), new deals are not sent to the AI: sample data should not spend AI calls. */
 const seeding = (kit) => !!kit.setting("*", "sales.seeding") && !kit.setting("*", "seeded");
 
+
+// ---------- the lead outcome (owners, 28 Dec 2026): one quick choice and an explicit Save on every lead ----------
+/** What a person decided about a lead. Open outcomes set the next step and its date; closing ones close the record. */
+export const OUTCOMES = {
+  hot: { label: "Hot - call today", next: "Call today", days: 0, advance: true, kind: "note" },
+  follow_up: { label: "Follow up", next: "Follow up", days: 2, advance: true, kind: "note" },
+  nurture: { label: "Nurture", next: "Check in again", days: 30, advance: true, kind: "note" },
+  no_answer: { label: "No answer", next: "Try again", days: 1, kind: "call" },
+  not_fit: { label: "Not a fit: job or visa seeker", close: "lost", reason: "Not a fit: job or visa seeker", kind: "note" },
+  won: { label: "Won", close: "won", kind: "note" },
+  lost: { label: "Lost", close: "lost", needs_reason: true, kind: "note" },
+};
+export const LOST_REASONS = ["Price", "Chose another firm", "Not ready yet", "No reply", "Outside what we do", "Other"];
+/** The stage a lost (or not-a-fit) record closes at: the stage that asks for a reason, else a closing stage that is not the won one. */
+const lostStage = (p) => (p.reason_for || []).find((s) => p.closed.includes(s)) || p.closed.find((s) => s !== wonStage(p) && /lost|declin|drop/i.test(s)) || p.closed.find((s) => s !== wonStage(p));
+/** Where a closed record goes back to when someone gives it an open outcome: the stage it was at before it closed. */
+function reopenStage(kit, d, p) {
+  const before = kit.parse(kit.sql.all("SELECT before FROM events WHERE resource = 'deals' AND action = 'move' AND record_id = ? ORDER BY id DESC LIMIT 1", d.id)[0]?.before, {})?.stage;
+  return p.stages.includes(before) && !p.closed.includes(before) ? before : p.stages[0];
+}
+/** How soon the next step is due: none | overdue | today | soon (within 2 days) | later. */
+const dueOf = (kit, d) => (d.closed_at ? "closed" : !d.next_date ? "none" : d.next_date < kit.today ? "overdue" : d.next_date === kit.today ? "today" : d.next_date <= kit.addDays(kit.today, 2) ? "soon" : "later");
+/** Save an outcome on a lead: the note, the next step and date, the owner, and the stage when the outcome implies one. One Save, one history line. */
+function saveOutcome(kit, id, b = {}) {
+  kit.canWrite();
+  let d = dealFor(kit, id); const p = kit.PIPELINES[d.pipeline];
+  if (p.area !== "sales") kit.fail(400, "That is not a sales record");
+  const key = String(b.outcome || ""), o = OUTCOMES[key] || kit.fail(400, `Choose an outcome: ${Object.keys(OUTCOMES).join(", ")}`);
+  const note = clip(b.note, 2000), reason = clip(b.reason, 200), t = kit.now();
+  if (o.needs_reason && !reason) kit.fail(400, "Say why it was lost");
+  const date = o.close ? null : b.next_date ? (kit.isDate(b.next_date) ? b.next_date : kit.fail(400, "Next date must be YYYY-MM-DD")) : kit.addDays(kit.today, o.days);
+  if (date && date < kit.today) kit.fail(400, "The next step cannot be in the past"); // everything is checked before anything changes
+  let moved = null;
+  const move = (stage, extra = {}) => { if (stage && stage !== d.stage) { kit.moveDeal(d, { stage, ...extra }); moved = stage; d = dealFor(kit, d.id); } };
+  if (o.close === "won") move(wonStage(p) || kit.fail(400, "This pipeline has no won stage"));
+  else if (o.close === "lost") { const st = lostStage(p) || kit.fail(400, "This pipeline has no closing stage for a lost lead"), why = [o.reason || reason, note && o.reason ? note : ""].filter(Boolean).join(" - ").slice(0, 300);
+    if (st === d.stage) kit.sql.run("UPDATE deals SET lost_reason = ? WHERE id = ?", why, d.id); else move(st, { lost_reason: why }); } // already closed there: the new reason replaces the old
+  else {
+    if (d.closed_at) move(reopenStage(kit, d, p));
+    if (o.advance && d.stage === p.stages[0] && p.stages[1]) move(p.stages[1]); // calling it hot, follow-up or nurture means someone has talked to them
+  }
+  const prev = d.data.outcome || null, data = { ...d.data, outcome: { key, label: o.label, at: t, by: kit.user.name, by_id: kit.user.id, note: note || null, ...(reason ? { reason } : {}),
+    attempts: key === "no_answer" ? (prev?.attempts || 0) + 1 : 0 } };
+  const set = { data: JSON.stringify(data) };
+  if (!o.close) {
+    set.next_action = clip(b.next_action) || (key === "no_answer" && data.outcome.attempts > 1 ? `Try again (no answer ${data.outcome.attempts} times)` : o.next); set.next_date = date;
+  } else { set.next_action = null; set.next_date = null; }
+  if (!d.owner_id) set.owner_id = kit.user.id; // whoever works a lead first owns it
+  kit.sql.run(`UPDATE deals SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), t, d.id);
+  kit.log("update", "deals", d.id, d.entity, { outcome: prev, next_action: d.next_action, next_date: d.next_date, owner_id: d.owner_id }, { outcome: data.outcome, next_action: set.next_action, next_date: set.next_date, owner_id: set.owner_id ?? d.owner_id }, "sales");
+  kit.addActivity(d, o.kind, `Outcome: ${o.label}${reason ? ` (${reason})` : ""}${note ? ` - ${note}` : ""}${set.next_date ? `\nNext: ${set.next_action} on ${set.next_date}` : ""}`);
+  // the reminders the Desk made for this lead ("Reply on WhatsApp to…", "Reply to the new lead…") are dealt with once someone has decided
+  kit.sql.run("UPDATE tasks SET status = 'done', updated_at = ? WHERE ref_type = 'deal' AND ref_id = ? AND status = 'open' AND (title LIKE 'Reply on WhatsApp to %' OR title LIKE 'Reply to the new lead%' OR title LIKE 'Agree a next step%' OR title LIKE 'Follow up:%')", t, d.id);
+  // a WhatsApp chat nobody has taken yet becomes this person's when they decide it is worth working
+  const wa = kit.sql.all("SELECT * FROM wa_leads WHERE deal_id = ?", d.id)[0];
+  if (wa && !wa.owner_id && !o.close && kit.user.entities.split(",").includes(wa.entity)) takeOver(kit.sql, kit.user, wa.id);
+  const after = dealFor(kit, d.id);
+  return { deal: after, outcome: data.outcome, moved_to: moved, saved_at: t };
+}
+/** The source in a few words, for filters: ad | whatsapp | website | referral | other. */
+const sourceKind = (s) => { s = String(s || "").toLowerCase(); return /^whatsapp ad/.test(s) ? "ad" : /^whatsapp/.test(s) ? "whatsapp" : /web|form|site/.test(s) ? "website" : /referr/.test(s) ? "referral" : s ? "other" : "none"; };
+/** The one thing to do next on a lead, so each sheet has a single obvious button. */
+function primaryFor(kit, d, wa) {
+  if (d.closed_at) return { do: "outcome", label: "Reopen with an outcome" };
+  if (wa && !wa.opted_out && wa.needs_reply && wa.window_open) return { do: "reply", label: "Reply on WhatsApp" }; // replying takes the chat
+  if (wa && !wa.opted_out && wa.waiting && !d.data.outcome) return { do: "outcome", label: "Call them, then set the outcome" }; // outside the 24 hours only a call (or the follow-up template) reaches them
+  if (!d.data.outcome) return { do: "outcome", label: "Set the outcome" };
+  const due = dueOf(kit, d);
+  if (due === "overdue" || due === "today" || due === "none") return { do: "outcome", label: due === "none" ? "Set the next step" : `Done: ${d.next_action || "next step"}` };
+  const p = kit.PIPELINES[d.pipeline], i = p.stages.indexOf(d.stage), next = i >= 0 && p.stages[i + 1];
+  return next && !p.closed.includes(next) ? { do: "advance", label: `Move to ${next}`, stage: next } : { do: "outcome", label: "Update the outcome" };
+}
+/** A lead's WhatsApp chat, shaped for the sheet and the list. */
+function waOf(kit, row, withMsgs = false) {
+  if (!row) return null;
+  const last = kit.sql.all("SELECT dir, by_user, text, at FROM wa_lead_msgs WHERE lead_id = ? ORDER BY id DESC LIMIT 1", row.id)[0];
+  const said = kit.sql.all("SELECT dir, text, at FROM wa_lead_msgs WHERE lead_id = ? AND (dir = 'in' OR by_user IS NOT NULL) AND text IS NOT NULL ORDER BY id DESC LIMIT 1", row.id)[0]; // what a person said: theirs or ours, not the automatic acknowledgement
+  const staff = kit.sql.all("SELECT COUNT(*) AS n FROM wa_lead_msgs WHERE lead_id = ? AND dir = 'out' AND by_user IS NOT NULL", row.id)[0].n;
+  const out = { id: row.id, mode: row.mode, owner_id: row.owner_id, owner_name: kit.userName(row.owner_id), opted_out: !!row.opted_out, kind: row.kind,
+    window_open: !!row.last_in_at && Date.parse(row.last_in_at) > Date.now() - 23.5 * 36e5, waiting: row.mode === "human" && !row.owner_id,
+    needs_reply: !!last && (last.dir === "in" || !staff), staff_replies: staff, last_text: said ? clip(said.text, 160) : null, last_dir: said?.dir || null, last_at: last?.at || null, source: row.source || null, last_in_at: row.last_in_at,
+    followup_at: row.followup_at || null, followup_answer: row.followup_answer || null };
+  if (withMsgs) { const ad = adOf(kit.sql, row);
+    out.ad = ad && { headline: ad.headline || null, source_id: ad.source_id || null, source_url: ad.source_url || null, source_type: ad.source_type || null };
+    out.messages = kit.sql.all("SELECT * FROM (SELECT id, dir, by_user, text, media, status, error, at FROM wa_lead_msgs WHERE lead_id = ? ORDER BY id DESC LIMIT 300) ORDER BY id", row.id).map((m) => ({ ...m, media: !!m.media, by_name: kit.userName(m.by_user) })); }
+  return out;
+}
+/** Everything one lead's sheet needs: the record, the step it is at and what comes next, the outcome, the chat, the history. */
+function leadSheet(kit, id) {
+  const d = dealFor(kit, id), p = kit.PIPELINES[d.pipeline], c = contactOf(kit, d.contact_id);
+  const row = kit.sql.all("SELECT * FROM wa_leads WHERE deal_id = ?", d.id)[0], wa = row && (row.kind !== "client" || kit.has("clients")) ? waOf(kit, row, true) : null;
+  const i = p.stages.indexOf(d.stage), next = !d.closed_at && i >= 0 ? p.stages[i + 1] : null;
+  return { deal: d, contact: c && { id: c.id, name: c.name, phone: c.phone, email: c.email, country: c.country, company_id: c.company_id },
+    pipeline: { id: d.pipeline, name: p.name, stages: p.stages, closed: p.closed, won: wonStage(p), lost: lostStage(p), reason_for: p.reason_for || [], fields: p.fields },
+    step: { stage: d.stage, index: i, next_stage: next && !p.closed.includes(next) ? next : next || null, next_action: d.next_action, next_date: d.next_date, due: dueOf(kit, d), closed: !!d.closed_at },
+    outcome: d.data.outcome || null, outcomes: Object.entries(OUTCOMES).map(([key, o]) => ({ key, label: o.label, close: o.close || null, needs_reason: !!o.needs_reason, next: o.next || null, days: o.days ?? null })),
+    lost_reasons: LOST_REASONS, source_kind: sourceKind(d.source), score: d.data.qualify || null, wa, primary: primaryFor(kit, d, wa),
+    tasks: kit.sql.all("SELECT * FROM tasks WHERE ref_type = 'deal' AND ref_id = ? ORDER BY status DESC, due, position", d.id),
+    activities: kit.sql.all("SELECT * FROM activities WHERE deal_id = ? ORDER BY id DESC LIMIT 200", d.id),
+    files: kit.sql.all("SELECT id, name, kind, blob_id, expires, created_at FROM files WHERE ref_type = 'deal' AND ref_id = ? ORDER BY id DESC", d.id) };
+}
+/** The triage list: every open sales lead (and, on request, the ones closed in the last 30 days), filtered and sorted for working fast. */
+function leadList(kit, q = {}) {
+  const since = new Date(Date.now() - 30 * DAY).toISOString(), closed = q.closed === "1";
+  const deals = dealsIn(kit, kit.scope, closed ? "AND d.closed_at IS NOT NULL AND d.closed_at >= ?" : "AND d.closed_at IS NULL", ...(closed ? [since] : []));
+  const people = Object.fromEntries(kit.sql.all(`SELECT id, name, phone, email FROM contacts WHERE entity IN (${marks(kit.scope)})`, ...kit.scope).map((c) => [c.id, c]));
+  const chats = Object.fromEntries(kit.sql.all(`SELECT * FROM wa_leads WHERE deal_id IS NOT NULL AND entity IN (${marks(kit.scope)})`, ...kit.scope).map((l) => [l.deal_id, l]));
+  let rows = deals.map((d) => { const c = people[d.contact_id], w = waOf(kit, chats[d.id]), h = health(kit, d), o = d.data.outcome;
+    return { id: d.id, ref: d.ref, entity: d.entity, pipeline: d.pipeline, stage: d.stage, title: d.title, owner_id: d.owner_id, source: w?.source || d.source, source_kind: sourceKind(d.source),
+      next_action: d.next_action, next_date: d.next_date, due: dueOf(kit, d), created_at: d.created_at, closed_at: d.closed_at, lost_reason: d.lost_reason,
+      outcome: o ? { key: o.key, label: o.label, at: o.at, attempts: o.attempts || 0 } : null, score: d.data.qualify?.score ?? null,
+      contact: c ? { id: c.id, name: c.name, phone: c.phone, email: c.email } : null, wa: w, untouched: h.untouched, quiet: h.quiet,
+      last_at: [w?.last_at, d.touched, d.created_at].filter(Boolean).sort().at(-1) }; });
+  const counts = { all: rows.length, none: 0, ...Object.fromEntries(Object.keys(OUTCOMES).map((k) => [k, 0])), needs_reply: 0, due: 0, mine: 0, unassigned: 0 };
+  for (const r of rows) { counts[r.outcome?.key || "none"]++; if (r.wa?.needs_reply && !r.closed_at) counts.needs_reply++; if (["overdue", "today", "none"].includes(r.due)) counts.due++;
+    if (r.owner_id === kit.user.id) counts.mine++; if (!r.owner_id) counts.unassigned++; }
+  const sources = [...new Set(rows.map((r) => r.source_kind))];
+  if (q.outcome) rows = rows.filter((r) => (q.outcome === "none" ? !r.outcome : r.outcome?.key === q.outcome));
+  if (q.source) rows = rows.filter((r) => r.source_kind === q.source);
+  if (q.stage) rows = rows.filter((r) => r.stage === q.stage);
+  if (q.pipeline) rows = rows.filter((r) => r.pipeline === q.pipeline);
+  if (q.owner === "me") rows = rows.filter((r) => r.owner_id === kit.user.id); else if (q.owner === "none") rows = rows.filter((r) => !r.owner_id);
+  if (q.show === "reply") rows = rows.filter((r) => r.wa?.needs_reply); else if (q.show === "due") rows = rows.filter((r) => ["overdue", "today", "none"].includes(r.due));
+  if (q.q) { const t = String(q.q).toLowerCase(), dg = digits(q.q); rows = rows.filter((r) => [r.title, r.ref, r.contact?.name, r.contact?.email, r.wa?.last_text].some((v) => String(v || "").toLowerCase().includes(t)) || (dg.length >= 4 && digits(r.contact?.phone).includes(dg))); }
+  const HOT = { hot: 0, follow_up: 1, no_answer: 2 }, rank = (r) => (r.outcome ? HOT[r.outcome.key] ?? 4 : r.wa?.needs_reply ? 1.5 : 3);
+  const sort = ["newest", "hot", "due", "quiet"].includes(q.sort) ? q.sort : "newest";
+  rows.sort(sort === "hot" ? (a, b) => rank(a) - rank(b) || (b.score ?? -1) - (a.score ?? -1) || String(b.last_at).localeCompare(String(a.last_at))
+    : sort === "due" ? (a, b) => String(a.next_date || "0").localeCompare(String(b.next_date || "0")) || String(b.last_at).localeCompare(String(a.last_at))
+    : sort === "quiet" ? (a, b) => b.quiet - a.quiet : (a, b) => String(b.last_at).localeCompare(String(a.last_at)) || b.id - a.id);
+  return { today: kit.today, counts, sources, sort, outcomes: Object.entries(OUTCOMES).map(([key, o]) => ({ key, label: o.label, close: o.close || null, needs_reason: !!o.needs_reason })),
+    lost_reasons: LOST_REASONS, pipelines: salesPipes(kit).map((p) => ({ id: p.id, name: p.name, entity: p.entity, stages: p.stages })), leads: rows.slice(0, 500), more: Math.max(0, rows.length - 500) };
+}
+
 export default {
   id: "sales", label: "Sales", area: "sales",
 
   routes: {
     /** GET /api/sales-report?days=90&pipeline=&entity= */
     "sales-report": (kit, req) => (req.m === "GET" ? kit.ok(report(kit, req.q)) : kit.fail(405, "Not supported")),
+    /** GET /api/sales-leads?outcome=&source=&stage=&owner=me|none&show=reply|due&sort=newest|hot|due|quiet&closed=1&q=: the triage list. */
+    "sales-leads": (kit, req) => (req.m === "GET" ? kit.ok(leadList(kit, req.q || {})) : kit.fail(405, "Not supported")),
+    /** GET /api/sales-lead/<deal id>: one lead's sheet (stage, next step, outcome, WhatsApp chat, history). POST /api/sales-lead/<id>/outcome { outcome, note, next_action, next_date, reason }. */
+    "sales-lead": (kit, req) => {
+      if (!req.id) kit.fail(404, "Not found");
+      if (req.m === "GET") return kit.ok(leadSheet(kit, req.id));
+      if (req.m === "POST" && req.sub === "outcome") return kit.ok(saveOutcome(kit, req.id, req.body || {}));
+      kit.fail(405, "Not supported");
+    },
     /** GET /api/sales-followups: every open sales deal with its follow-up health. */
     "sales-followups": (kit, req) => (req.m === "GET" ? kit.ok(followups(kit)) : kit.fail(405, "Not supported")),
     /** POST /api/sales-message { deal_id | contact_id, template_id | text, channel?, subject?, log?, next_action?, next_date? }; POST /api/sales-message/starters { entity } adds the starter templates. */

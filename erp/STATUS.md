@@ -166,6 +166,11 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   website enquiry intake and a private form address, message writer with WhatsApp / email links and starter templates
   (nothing is sent by the Desk), reports: funnel, win rate, sources, owners, lost reasons; AI lead scoring and follow-up
   drafts that wait for approval; agents Lead chaser, Follow-up writer, Weekly digest). Phone-width fix in `public/views/sales.css`.
+- Sales > Leads (28 Dec 2026, decision 307): triage list (views, filters, sort, search, one-tap outcomes, keys j/k/Enter/h/f/n/a/x),
+  lead sheet with stage bar, one main action, Outcome + Save (saved / unsaved shown; leaving unsaved work asks first), the WhatsApp
+  chat with a reply box; "Follow up unanswered chats" (template `whatsapp.template.lead_followup`, count + estimated cost first,
+  confirm with the count; answers saved as timeline + score, hot ones alert). `public/views/leads.js`, routes `sales-leads`,
+  `sales-lead/<id>[/outcome]`, `wa-followup`. Audit: `docs/channels/desk-sales-audit.md`.
 - People (HR) department: complete (8 Dec). Staff records with passport / visa / Emirates ID / labour card dates (feed Expiries),
   leave with working and calendar days and an estimated balance, owners-only pay and end-of-service estimate, payroll register
   (draft > approved > paid, CSV), hiring board + openings, onboarding / offboarding checklists, People agent, CV and staff-document intake.

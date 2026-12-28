@@ -2101,3 +2101,12 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     booking on the schedule"). Once Claude has checked a finished reel's frames and fixed any rule break, it books it into the
     next free slot of the schedule (1 PM and 9 PM Dubai daily, decision of 26 Dec) and tells the owner afterwards with the link.
     The owner can still move or cancel any booking with `/scheduled`.
+
+307. **Sales is worked from a Leads list with an outcome and a Save on every lead** (owner, 28 Dec 2026: "no disposition / outcome and
+    no Save button", the WhatsApp chat should open on the lead, each lead needs a clear current step and next steps). Sales > Leads
+    (first tab) is a triage list with views, filters, one-tap outcomes and keys. Each lead's sheet has a stage bar, one main action,
+    the Outcome panel (Hot / Follow up / Nurture / No answer / Not a fit: job or visa seeker / Won / Lost + reason) with an explicit
+    Save and a saved / unsaved status, and the lead's WhatsApp chat with a reply box. The follow-up to chats that got only the
+    acknowledgement is the approved Marketing template `shortlist_lead_followup` (setting `whatsapp.template.lead_followup`), sent
+    only after a person sees the count and the estimated cost and confirms. Its answers are saved on the deal, and "This month"
+    alerts the advisers. Audit: `docs/channels/desk-sales-audit.md`.

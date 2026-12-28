@@ -6,7 +6,7 @@
 // quotes go to a person. ATC wording rules are checked before anything is sent. "stop" ends all messages to that number.
 import { makeKit, houseUser, handle, wordingFlags, HttpError, PIPELINES, getBlob } from "./core.js";
 import { MODELS, EFFORTS, costOf, addUsage } from "./models.js";
-import { chunks, LIMITS, sendTo, notify, windowOpen, quietFor, choiceMsg } from "./whatsapp.js";
+import { chunks, LIMITS, sendTo, notify, windowOpen, quietFor, choiceMsg, templateMsg } from "./whatsapp.js";
 import { clientPeopleFor, levelOf, clientSystem, clientTools, clientTool } from "./clientwa.js";
 
 const now = () => new Date().toISOString();
@@ -105,7 +105,7 @@ export function adOf(sql, lead) {
 const adWords = (ad) => (ad ? `from a Meta ad${ad.headline ? ` "${cut(ad.headline, 60)}"` : ""}${ad.source_id ? ` (ad ${cut(ad.source_id, 30)})` : ""}` : "");
 export async function alertSupport({ tx, wa, lead, why, base }) {
   const people = tx((sql) => alertPeople(sql, lead.entity)), link = `${base}/#/sales/WhatsApp?id=${lead.id}`, ad = tx((sql) => adOf(sql, lead));
-  const head = /^new chat/.test(why || "") ? `💬 New WhatsApp chat from ${leadName(lead)}${why.length > 11 ? `:\n${why.slice(11)}` : ""}\nThe AI assistant keeps them company until one of you replies.` : /^qualified/.test(why || "") ? `✅ ${leadName(lead)} is qualified and ready for a consultant${why.length > 9 ? `:\n${why.slice(12)}` : ""}.` : `🔔 ${leadName(lead)} wants a person${why ? `: ${why}` : ""}.`;
+  const head = /^follow-up/.test(why || "") ? `🔥 ${leadName(lead)} answered the WhatsApp follow-up: ${why.slice(11) || "wants to start"}.` : /^new chat/.test(why || "") ? `💬 New WhatsApp chat from ${leadName(lead)}${why.length > 11 ? `:\n${why.slice(11)}` : ""}\nThe AI assistant keeps them company until one of you replies.` : /^qualified/.test(why || "") ? `✅ ${leadName(lead)} is qualified and ready for a consultant${why.length > 9 ? `:\n${why.slice(12)}` : ""}.` : `🔔 ${leadName(lead)} wants a person${why ? `: ${why}` : ""}.`;
   const adLine = ad ? `\n📣 Came ${adWords(ad)}${ad.source_url ? `: ${ad.source_url}` : ""}` : "";
   const rest = `\nChat #${lead.id}: ${link}\nTap "I'll take it", then reply in the Desk or here as "#${lead.id} your message".`, text = head + adLine + rest;
   let sent = 0;
@@ -174,6 +174,72 @@ export function staffReply(sql, user, leadId, text) {
   if (!l.owner_id) takeOver(sql, user, l.id);
   sql.run("INSERT INTO wa_lead_msgs (lead_id, dir, by_user, text, status, at) VALUES (?,?,?,?,?,?)", l.id, "out", user.id, body, "queued", now());
   return { queued: true };
+}
+
+
+// ---------- the follow-up to unanswered chats (owners, 28 Dec 2026) ----------
+// Leads who got only the automatic acknowledgement - no staff reply, nobody took the chat - and whose 24-hour window has closed can be sent
+// the approved Marketing template (setting whatsapp.template.lead_followup, default shortlist_lead_followup) from Sales > Leads. The screen
+// shows how many and roughly what it costs first; nothing is sent until a person confirms. A tap on its answers is saved on the deal.
+export const FOLLOWUP_TEMPLATE = "shortlist_lead_followup";
+/** The template's three quick replies, in order, with the score and the outcome each one gives the deal. */
+export const FOLLOWUP_ANSWERS = [
+  { id: "fu:month", title: "This month", score: 85, outcome: "hot", hot: true },
+  { id: "fu:soon", title: "In 1-3 months", score: 60, outcome: "follow_up", days: 14 },
+  { id: "fu:exploring", title: "Just exploring", score: 25, outcome: "nurture", days: 30 },
+];
+export const FOLLOWUP_BODY = "Hi {{1}}, thanks again for contacting Shortlist about setting up a business in the UAE. So your adviser comes prepared, roughly when would you like to start?";
+/** Meta's Marketing price per message by the person's country code, in US dollars: an estimate for the screen only (owners can set
+ *  whatsapp.followup_cost to { "92": 0.05, "default": 0.06 }). Meta's own invoice is what counts. */
+export const FOLLOWUP_COST = { 92: 0.0473, 971: 0.0384, 44: 0.0529, 91: 0.0107, 966: 0.0455, default: 0.06 };
+const firstName = (name) => { const w = String(name || "").replace(/[^\p{L}\p{M}' -]/gu, " ").trim().split(/\s+/)[0] || ""; return w.length >= 2 && w.length <= 30 && !/^whatsapp$/i.test(w) ? w : "there"; };
+/** Chats the follow-up may go to (entities = the person's own). */
+export function followupDue(sql, entities, at = Date.now()) {
+  const cutAt = new Date(at - 24 * 36e5).toISOString();
+  return sql.all(`SELECT l.* FROM wa_leads l LEFT JOIN deals d ON d.id = l.deal_id WHERE l.kind = 'lead' AND l.entity = 'shortlist' AND l.entity IN (${entities.map(() => "?").join(",") || "''"})
+    AND l.opted_out = 0 AND l.owner_id IS NULL AND l.followup_at IS NULL AND l.last_in_at IS NOT NULL AND l.last_in_at < ? AND (d.id IS NULL OR d.closed_at IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM wa_lead_msgs m WHERE m.lead_id = l.id AND m.dir = 'out' AND m.by_user IS NOT NULL) ORDER BY l.id`, ...entities, cutAt);
+}
+const costOne = (table, phone) => { const d = String(phone || ""); for (const n of [3, 2, 1]) if (table[d.slice(0, n)] != null) return +table[d.slice(0, n)]; return +table.default || 0.06; };
+/** What the button shows before anything is sent: how many, the template, and an estimated cost. */
+export function followupPlan(sql, entities, at = Date.now()) {
+  const list = followupDue(sql, entities, at), table = { ...FOLLOWUP_COST, ...(setting(sql, "whatsapp.followup_cost", {}) || {}) };
+  const byCountry = {};
+  for (const l of list) { const cc = Object.keys(table).filter((k) => k !== "default").sort((a, b) => b.length - a.length).find((k) => String(l.phone).startsWith(k)) || "other"; byCountry[cc] = (byCountry[cc] || 0) + 1; }
+  const total = list.reduce((n, l) => n + costOne(table, l.phone), 0);
+  return { count: list.length, template: String(setting(sql, "whatsapp.template.lead_followup", FOLLOWUP_TEMPLATE) || FOLLOWUP_TEMPLATE), lang: String(setting(sql, "whatsapp.template_lang.lead_followup", setting(sql, "whatsapp.template_lang", "en")) || "en"),
+    body: FOLLOWUP_BODY, answers: FOLLOWUP_ANSWERS.map((a) => a.title), cost_usd: Math.round(total * 100) / 100, by_country: byCountry, estimate: true };
+}
+/** Queue the template to every chat on the plan. `expect` must match the count the person saw, so a confirm never sends to more people than shown. */
+export function queueFollowups(sql, user, entities, expect, at = Date.now()) {
+  const plan = followupPlan(sql, entities, at), list = followupDue(sql, entities, at);
+  if (+expect !== list.length) throw new HttpError(409, `The list changed: ${list.length} chat(s) now, not ${expect}. Look again before sending.`);
+  if (!list.length) return { queued: 0, ...plan };
+  const t = now();
+  for (const l of list) {
+    const name = firstName(l.name), msg = templateMsg(l.phone, plan.template, plan.lang, [name]);
+    msg.template.components.push(...FOLLOWUP_ANSWERS.map((a, i) => ({ type: "button", sub_type: "quick_reply", index: String(i), parameters: [{ type: "payload", payload: a.id }] })));
+    delete msg.to;
+    sql.run("INSERT INTO wa_lead_msgs (lead_id, dir, by_user, text, status, tpl, at) VALUES (?,?,?,?,?,?,?)", l.id, "out", null, `${FOLLOWUP_BODY.replace("{{1}}", name)}\n[${FOLLOWUP_ANSWERS.map((a) => a.title).join("] [")}]`, "queued", JSON.stringify(msg), t);
+    sql.run("UPDATE wa_leads SET followup_at = ?, followup_by = ?, updated_at = ? WHERE id = ?", t, user.id, t, l.id);
+    if (l.deal_id) { const d = sql.all("SELECT * FROM deals WHERE id = ?", l.deal_id)[0]; if (d) makeKit(sql, user, { system: true }).addActivity(d, "message", `WhatsApp follow-up template sent (${plan.template}): asked when they would like to start.`); }
+  }
+  return { queued: list.length, ...plan };
+}
+/** A tap on the follow-up's answers: saved on the deal (timeline, score, outcome and next step); a hot answer alerts the advisers. */
+function takeFollowupAnswer(sql, lead, answer, opts) {
+  const t = now(); sql.run(`UPDATE wa_leads SET followup_answer = ?, mode = 'human', handoff_at = COALESCE(handoff_at, ?), handoff_reason = ?, ${answer.hot ? "" : "alerts = 3, "}updated_at = ? WHERE id = ?`, answer.title, t, `follow-up: ${answer.title}`, t, lead.id); // only a hot answer is chased every 15 minutes
+  const d = lead.deal_id && sql.all("SELECT * FROM deals WHERE id = ?", lead.deal_id)[0];
+  if (!d) return;
+  const kit = makeKit(sql, agentUser(sql), { ...opts, system: true }), data = parse(d.data, {}), before = { qualify: data.qualify || null, outcome: data.outcome || null };
+  data.qualify = { ...(data.qualify || {}), score: answer.score, band: answer.score >= 70 ? "hot" : answer.score >= 40 ? "warm" : "cold", reasons: [`Answered the WhatsApp follow-up: "${answer.title}"`], at: t, by: "WhatsApp follow-up" };
+  if (PIPELINES[d.pipeline]?.fields.includes("timeline") && !data.timeline) data.timeline = answer.title;
+  data.outcome = { key: answer.outcome, label: { hot: "Hot - call today", follow_up: "Follow up", nurture: "Nurture" }[answer.outcome], at: t, by: "WhatsApp follow-up", note: `Answered "${answer.title}"`, attempts: 0 };
+  const next = answer.hot ? ["Call today: answered the follow-up \"This month\"", kit.today] : [answer.outcome === "nurture" ? "Check in again" : "Follow up", kit.addDays(kit.today, answer.days || 7)];
+  sql.run("UPDATE deals SET data = ?, next_action = ?, next_date = ?, updated_at = ? WHERE id = ?", JSON.stringify(data), next[0], next[1], t, d.id);
+  kit.log("update", "deals", d.id, d.entity, before, { qualify: data.qualify, outcome: data.outcome, next_action: next[0], next_date: next[1] }, "sales");
+  kit.addActivity(d, "message", `WhatsApp follow-up answer: ${answer.title}. Score ${answer.score}.`);
+  if (answer.hot) kit.create("tasks", { entity: d.entity, title: cut(`Call today: ${leadName(lead)} wants to start this month (chat #${lead.id})`, 200), due: kit.today, owner_id: d.owner_id ?? undefined, ref_type: "deal", ref_id: d.id, notes: "Answered the WhatsApp follow-up: This month." });
 }
 
 // ---------- the AI sales agent ----------
@@ -306,6 +372,13 @@ export async function runLeads({ tx, ai, wa, hear = null, opts = {}, base = "htt
     if (stop) { tx((sql) => sql.run("UPDATE wa_leads SET opted_out = 1, mode = 'stopped', updated_at = ? WHERE id = ?", now(), lead.id));
       await say({ type: "text", text: { body: "Understood: we will not message you again. Write here any time if you need us." } }); continue; }
     if (lead.opted_out) tx((sql) => sql.run("UPDATE wa_leads SET opted_out = 0, mode = 'ai', updated_at = ? WHERE id = ?", now(), lead.id)); // they wrote again
+    const fu = !client && rows.map((r) => FOLLOWUP_ANSWERS.find((a) => a.id === r.reply?.id || (lead.followup_at && !r.reply?.id?.includes(":") && r.reply?.title === a.title))).filter(Boolean).at(-1);
+    if (fu) { // an answer to the follow-up template: saved on the deal; the person is thanked; a hot one alerts the advisers
+      tx((sql) => takeFollowupAnswer(sql, lead, fu, opts));
+      await say({ type: "text", text: { body: "Thank you. Your adviser will message you here shortly.", preview_url: false } });
+      if (fu.hot) await alertSupport({ tx, wa, lead: tx((sql) => sql.all("SELECT * FROM wa_leads WHERE id = ?", lead.id)[0]), why: `follow-up: wants to start ${fu.title.toLowerCase()}`, base });
+      continue;
+    }
     const wantsHuman = rows.some((r) => r.reply?.id === HUMAN_ID) || (!client && HUMAN_WORDS.test(text)); // a client asking about "the manager" of a company is not asking for a person
     // A new conversation: this number's first message, or the first after a day's silence (decision 265).
     const prevIn = tx((sql) => sql.all("SELECT MAX(at) AS t FROM wa_lead_msgs WHERE lead_id = ? AND dir = 'in' AND id < ?", lead.id, rows[0].id)[0]?.t);
@@ -430,7 +503,7 @@ export async function sendStaffReplies({ tx, wa }) {
     for (const r of rows) sql.run("UPDATE wa_lead_msgs SET status = 'sending', claimed_at = ? WHERE id = ?", now(), r.id); return rows; });
   for (const r of list) {
     let wamid = null, error = null;
-    try { wamid = await wa.send({ to: r.phone, type: "text", text: { body: r.text, preview_url: false } }); } catch (e) { error = String(e?.message || e).slice(0, 300); }
+    try { wamid = await wa.send(r.tpl ? { ...parse(r.tpl, {}), to: r.phone } : { to: r.phone, type: "text", text: { body: r.text, preview_url: false } }); } catch (e) { error = String(e?.message || e).slice(0, 300); } // tpl: an approved template (the follow-up)
     tx((sql) => sql.run("UPDATE wa_lead_msgs SET status = ?, wamid = ?, error = ? WHERE id = ?", error ? "failed" : "sent", wamid, error, r.id));
   }
   return list.length;

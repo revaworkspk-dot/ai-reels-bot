@@ -2,6 +2,8 @@
 import { $, api, state, scoped, head, list, row, etag, tag, day, when, btn, ask, act, writer, entityField, peopleOptions, person, note, label, facts, board, cardBtn, setParams, money, fileLink, today,
   tiles, table, bars, section, split, can, has, go, toast, dialog, ENTITY } from "/ui.js";
 
+import { leadsTab, leadSheet, stageBar, leadFields } from "/views/leads.js";
+
 if (!document.querySelector('link[href="/views/sales.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/sales.css" }));
 
 const scoreTag = (q) => q && tag(`score ${q.score} · ${q.band}`, q.band === "hot" ? "green" : q.band === "warm" ? "gold" : "");
@@ -20,6 +22,7 @@ export function pipelineView({ area = "sales", title = "Pipeline" } = {}) {
       { key: "source", label: "Source (instagram, website, referral…)", value: d.source }, { key: "notes", label: "Notes", type: "textarea", value: d.notes }];
     const clean = (v) => ({ ...v, owner_id: v.owner_id ? +v.owner_id : "" });
 
+    if (params.deal && area === "sales") return leadSheet(params.deal, { back: () => setParams({ deal: "" }), backLabel: "Pipeline" }); // a lead's sheet (views/leads.js)
     if (params.deal) { // one record's sheet
       let got; try { got = await api("GET", `deals/${params.deal}`); } catch { setParams({ deal: "" }); return [note("That record is not there any more.")]; }
       const d = got.deal, dp = all.find((x) => x.id === d.pipeline) || p, sales = dp.area === "sales" && has("sales"), q = d.data.qualify;
@@ -30,6 +33,7 @@ export function pipelineView({ area = "sales", title = "Pipeline" } = {}) {
           async (v) => { await api("POST", `deals/${d.id}/move`, { stage }); await api("PATCH", `deals/${d.id}`, v); }, { save: "Move" });
         else act(() => api("POST", `deals/${d.id}/move`, { stage }))(); };
       return [head(d.title, btn("← Back", () => setParams({ deal: "" }), "ghost")),
+        section(null, stageBar({ ...dp, won: dp.won || null }, d)),
         $("p", { className: "m" }, etag(d.entity), tag(d.stage, "navy"), d.next_date && !d.closed_at && d.next_date < t && tag("overdue", "late"), !d.next_date && !d.closed_at && tag("no next step", "late"), sales && scoreTag(q), d.ref),
         w && $("div", { className: "bar", style: "justify-content:start" }, move, btn("Move", doMove), btn("Edit", () => ask("Edit", coreFields(d), (v) => api("PATCH", `deals/${d.id}`, clean(v))), "ghost"),
           btn("Details", () => ask(dp.name + " details", dp.fields.map((k) => ({ key: k, label: label(k), value: d.data[k] })), (v) => api("PATCH", `deals/${d.id}`, { data: v })), "ghost"),
@@ -48,7 +52,7 @@ export function pipelineView({ area = "sales", title = "Pipeline" } = {}) {
 
     const { deals } = await api("GET", `deals?pipeline=${encodeURIComponent(p.id)}`);
     const open = deals.filter((d) => !d.closed_at), shut = deals.filter((d) => d.closed_at);
-    const card = (d) => cardBtn(d.title, [d.next_date && !d.closed_at && d.next_date < t && tag("overdue", "late"), !d.closed_at && scoreTag(d.data?.qualify), [d.value != null && money(d.value, d.currency || "AED"), d.next_action, d.next_date && day(d.next_date)].filter(Boolean).join(" · ") || (d.closed_at ? d.stage : "No next step")], () => setParams({ deal: d.id }));
+    const card = (d) => cardBtn(d.title, [d.data?.outcome && !d.closed_at && tag(d.data.outcome.label, d.data.outcome.key === "hot" ? "late" : ""), d.next_date && !d.closed_at && d.next_date < t && tag("overdue", "late"), !d.closed_at && scoreTag(d.data?.qualify), [d.value != null && money(d.value, d.currency || "AED"), d.next_action, d.next_date && day(d.next_date)].filter(Boolean).join(" · ") || (d.closed_at ? d.stage : "No next step")], () => setParams({ deal: d.id }));
     return [head(title, pick, w && btn("New", () => ask("New in " + p.name, coreFields(), (v) => api("POST", "deals", { ...clean(v), pipeline: p.id })))),
       board([...p.stages.filter((st) => !p.closed.includes(st)).map((st) => ({ title: st, items: open.filter((d) => d.stage === st) })), { title: "Closed", cls: "shut", items: shut.slice(0, 30) }], card)];
   };
@@ -68,9 +72,6 @@ export const contactsTab = async () => {
       "No people yet. Add someone here, or drop a business card in the Inbox.")];
 };
 // ---------- follow-ups: every open deal has a next step, and nothing goes quiet unnoticed ----------
-const leadFields = () => [...entityField(), { key: "name", label: "Name", required: true }, { key: "phone", label: "Phone / WhatsApp" }, { key: "email", label: "Email", type: "email" }, { key: "company", label: "Company" },
-  { key: "service", label: "What they asked about" }, { key: "message", label: "What they said", type: "textarea" }, { key: "source", label: "Where it came from", options: ["website", "instagram", "whatsapp", "referral", "walk-in", "event", "other"] },
-  { key: "consent", label: "They agreed to be contacted on WhatsApp", type: "checkbox" }];
 const followupsTab = async ({ params }) => {
   const f = await api("GET", scoped("sales-followups")), w = writer(), c = f.counts, show = params.show || "chase";
   const kinds = { chase: ["To chase", (d) => d.untouched || d.stale || d.overdue], none: ["No next step", (d) => d.no_next], all: ["All open", () => true] };
@@ -91,7 +92,7 @@ const followupsTab = async ({ params }) => {
     $("div", { className: "bar", style: "justify-content:start" }, ...Object.entries(kinds).map(([k, [text]]) => btn(text, () => setParams({ show: k }), k === show ? "" : "ghost"))),
     list(rows, (d) => row(d.title, [etag(d.entity), ...why(d), [d.stage, d.next_action && `next: ${d.next_action}`, d.next_date && day(d.next_date), person(d.owner_id), d.contact?.name !== d.title && d.contact?.name, `last touched ${day(d.last_touch)}`].filter(Boolean).join(" · ")],
       [w && btn("Done, set next", () => touch(d), "small"), d.contact && (d.contact.phone || d.contact.email) && btn("Message", () => go("sales", "Messages", { deal: d.id }), "ghost small"),
-        w && f.ai && d.contact && btn("AI draft", askAi(d.id, "draft", "The AI is drafting the message. It will wait for you in Approvals."), "ghost small"), btn("Open", () => go("sales", "Pipeline", { deal: d.id }), "ghost small")]),
+        w && f.ai && d.contact && btn("AI draft", askAi(d.id, "draft", "The AI is drafting the message. It will wait for you in Approvals."), "ghost small"), btn("Open", () => go("sales", "Leads", { deal: d.id }), "ghost small")]),
       show === "all" ? "No open deals yet. New enquiries from the website, or added here, appear in this list." : "Nothing here: every open deal in this view is on track. Deals appear when a new lead waits more than a day, a deal goes quiet, or a next step is missing.")];
 };
 
@@ -160,22 +161,27 @@ const whatsappTab = async ({ params }) => {
         w && btn("Reply", () => ask(`Reply to ${l.name || "the lead"} on WhatsApp`, [{ key: "text", label: l.window_open ? "Message" : "More than 24 hours since they wrote: WhatsApp will refuse a normal message. Call them instead.", type: "textarea", required: true }],
           async (v) => { await api("POST", `wa-leads/${l.id}/reply`, { text: v.text }); toast("Sending."); }))),
       $("p", {}, etag(l.entity), l.kind === "client" && tag("client: own companies only"), tag(MODE[l.mode][0], MODE[l.mode][1]), l.owner_name && tag(`taken by ${l.owner_name}`), l.handoff_reason && l.mode === "human" && tag(`why: ${l.handoff_reason}`), tag(l.source || "whatsapp")),
-      l.deal && note(`Sales record ${l.deal.ref}: ${l.deal.title} (${l.deal.stage}).`), l.deal && $("a", { href: `#/sales/Pipeline?pipeline=${l.deal.pipeline}&deal=${l.deal.id}`, textContent: "Open the sales record" }),
+      l.deal && note(`Sales record ${l.deal.ref}: ${l.deal.title} (${l.deal.stage}).`), l.deal && btn("Open the lead (outcome, next step, reply)", () => go("sales", "Leads", { deal: l.deal.id })),
       section("Chat", $("div", { className: "chatlog" }, ...got.messages.map(bubble)))];
   }
-  const { leads, support, leads_on } = await api("GET", scoped("wa-leads")), withPhone = state.people.filter((p) => p.phone && p.active && !p.house);
+  const { leads, support, leads_on, lead_ai } = await api("GET", scoped("wa-leads")), withPhone = state.people.filter((p) => p.phone && p.active && !p.house);
   const waiting = leads.filter((l) => l.mode === "human" && !l.owner_id);
   const setSupport = () => ask("Who is alerted when a lead asks for a person", withPhone.map((p) => ({ key: "u" + p.id, label: `${p.name} (+${p.phone})`, type: "checkbox", value: support.includes(p.id) })),
     (v) => api("PUT", "settings", { entity: "*", key: "whatsapp.support", value: withPhone.filter((p) => v["u" + p.id]).map((p) => p.id) }));
   const briefs = () => ask("What the AI tells leads about us", state.me.entities.map((e) => ({ key: e, label: `${e === "atc" ? "Africa Trade Connect" : "Shortlist"}: services, what a first consultation is, office hours (leave empty for the standard text). Prices only if you want the AI to quote them.`, type: "textarea" })),
     async (v) => { for (const e of state.me.entities) if (v[e]) await api("PUT", "settings", { entity: "*", key: `whatsapp.lead_brief.${e}`, value: v[e] }); });
-  return [head("WhatsApp leads", o && btn("Support list", setSupport, "ghost"), o && btn("What the AI says", briefs, "ghost"),
+  const followTpl = async () => { const { settings } = await api("GET", "settings"), get = (k) => settings.find((x) => x.entity === "*" && x.key === k)?.value;
+    ask("Follow-up template for unanswered chats", [{ key: "name", label: "Template name, exactly as approved in Meta", value: get("whatsapp.template.lead_followup") || "shortlist_lead_followup", required: true },
+      { key: "lang", label: "Template language code (as in Meta, e.g. en or en_US)", value: get("whatsapp.template_lang.lead_followup") || get("whatsapp.template_lang") || "en", required: true }],
+    async (v) => { await api("PUT", "settings", { entity: "*", key: "whatsapp.template.lead_followup", value: v.name.trim() }); await api("PUT", "settings", { entity: "*", key: "whatsapp.template_lang.lead_followup", value: v.lang.trim() }); }); };
+  return [head("WhatsApp leads", o && btn("Support list", setSupport, "ghost"), o && btn("Follow-up template", followTpl, "ghost"), o && lead_ai && btn("What the AI says", briefs, "ghost"),
       o && btn(leads_on ? "Switch leads off" : "Switch leads on", act(() => api("PUT", "settings", { entity: "*", key: "whatsapp.leads", value: leads_on ? "off" : "on" })), leads_on ? "no" : "")),
-    note("People who are not Desk staff and write to the Desk's WhatsApp number (from the website button or an ad) are leads. The AI answers them at once, finds out what they need and keeps each one in the Sales pipeline. It answers with buttons to tap, and once a lead is qualified (or asks for a person: \"Talk to a person\" or \"agent\") the AI stops, the deal moves to Qualified and everyone on the support list gets a WhatsApp alert. Take a chat here, or tap \"I'll take it\" on the alert and reply on WhatsApp as \"#12 your message\"."),
-    tiles([{ label: "Waiting for a person", value: String(waiting.length), tone: waiting.length ? "late" : "" }, { label: "AI answering", value: String(leads.filter((l) => l.mode === "ai").length) },
+    note(lead_ai ? "People who are not Desk staff and write to the Desk's WhatsApp number (from the website button or an ad) are leads. The AI answers them at once, finds out what they need and keeps each one in Sales. Once a lead is qualified or asks for a person, the AI stops and everyone on the support list gets a WhatsApp alert. Work each lead in Sales > Leads: take the chat, reply, and save the outcome."
+      : "People who are not Desk staff and write to the Desk's WhatsApp number (from the website button or an ad) are leads. Each gets one written acknowledgement, the support list is alerted, and the lead waits in Sales > Leads for a person (no AI, decision 290). Open a lead to take the chat, reply and save the outcome, or tap \"I'll take it\" on the alert and reply on WhatsApp as \"#12 your message\"."),
+    tiles([{ label: "Waiting for a person", value: String(waiting.length), tone: waiting.length ? "late" : "" }, lead_ai ? { label: "AI answering", value: String(leads.filter((l) => l.mode === "ai").length) } : { label: "Taken by a person", value: String(leads.filter((l) => l.owner_id).length) },
       { label: "Support list", value: String(support.length), hint: support.length ? withPhone.filter((p) => support.includes(p.id)).map((p) => p.name).join(", ") : "nobody yet: add people (owner)", tone: support.length ? "" : "late" }]),
     list(leads, (l) => row(`${l.name || "Lead"} (+${l.phone})`, [etag(l.entity), l.kind === "client" && tag("client"), tag(MODE[l.mode][0], MODE[l.mode][1]), l.owner_name && tag(l.owner_name), l.handoff_reason && l.mode === "human" && !l.owner_id && tag(`waiting: ${l.handoff_reason}`, "late"),
-      `${l.source || "whatsapp"} · ${when(l.updated_at)}${l.last_text ? ` · ${l.last_text.slice(0, 80)}` : ""}`], [btn("Open", () => setParams({ id: l.id }), "small")]),
+      `${l.source || "whatsapp"} · ${when(l.updated_at)}${l.last_text ? ` · ${l.last_text.slice(0, 80)}` : ""}`], [l.deal ? btn("Open the lead", () => go("sales", "Leads", { deal: l.deal.id }), "small") : btn("Open", () => setParams({ id: l.id }), "small"), l.deal && btn("Chat only", () => setParams({ id: l.id }), "ghost small")]),
       "No WhatsApp leads yet. Once WhatsApp is connected, put a WhatsApp button on the website (wa.me link to the Desk number with \"(ref:web)\" in the text) or run click-to-WhatsApp ads.")];
 };
 
@@ -197,4 +203,4 @@ const reportsTab = async ({ params }) => {
 };
 
 export default { id: "sales", label: "Sales", group: "Departments", area: "sales",
-  tabs: { Pipeline: pipelineView({ area: "sales", title: "Sales pipeline" }), "Follow-ups": followupsTab, WhatsApp: whatsappTab, Messages: messagesTab, Reports: reportsTab, Contacts: contactsTab } };
+  tabs: { Leads: leadsTab, Pipeline: pipelineView({ area: "sales", title: "Sales pipeline" }), "Follow-ups": followupsTab, WhatsApp: whatsappTab, Messages: messagesTab, Reports: reportsTab, Contacts: contactsTab } };

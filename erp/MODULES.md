@@ -75,7 +75,7 @@ export default { id: "accounts", label: "Accounts", group: "Departments", area: 
 A tab returns an array of DOM nodes built with `$` (always `textContent`, never HTML strings). After a change call `state.refresh()` (the
 `act(fn)` and `ask(...)` helpers do it). Lists respect the entity switch: wrap list addresses in `scoped("invoices?status=sent")`.
 One record's sheet opens with `setParams({ id })` and reads `params.id`. `pipelineView({ area, title })` from `/views/sales.js` gives a full
-pipeline board for any pipeline whose area is yours. Look (owners' decision 8 Dec 2026): Fiori with the Horizon theme and the 72 font,
+pipeline board for any pipeline whose area is yours. A screen with unsaved work sets `state.dirty` to the question to ask (e.g. "The outcome is not saved yet. Leave without saving?"); leaving the screen or closing the tab then asks first, and `state.dirty = false` once saved (Sales > Leads does this). Look (owners' decision 8 Dec 2026): Fiori with the Horizon theme and the 72 font,
 through UI5 Web Components (`ui5-*` tags, bundled by `npm run build` into `public/ui5/`). The `ui.js` helpers already give the Fiori parts
 (`btn` = ui5-button, `tag` = ui5-tag, `toast` = ui5-toast, `dialog`/`ask` = Fiori dialog, `tiles` = launchpad tiles, `table` = responsive
 table, `head` = page header with actions); other `ui5-*` components may be used if they are imported in `ui5/entry.js`. Colours only

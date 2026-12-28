@@ -1,7 +1,7 @@
 // WhatsApp to the Desk: the tables and screens' data. The work itself is in src/whatsapp.js (kept out of the module list so it can
 // use the assistant in jobs.js). The kernel keeps each person's WhatsApp number on users.phone (Admin > Team).
 // Leads (src/leads.js): wa_leads (one per outside number) and wa_lead_msgs (the chat), screen Sales > WhatsApp.
-import { takeOver, staffReply, alertPeople } from "../leads.js";
+import { takeOver, staffReply, alertPeople, followupPlan, queueFollowups } from "../leads.js";
 import { windowOpen } from "../whatsapp.js";
 import { normPhone } from "../core.js";
 const LEVELS = ["off", "documents", "status", "full"];
@@ -77,7 +77,7 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
       if (req.m === "GET" && !req.id) {
         const mode = ["ai", "human", "stopped"].includes(req.q.mode) ? req.q.mode : null;
         return kit.ok({ leads: kit.sql.all(`SELECT l.*, (SELECT text FROM wa_lead_msgs WHERE lead_id = l.id ORDER BY id DESC LIMIT 1) AS last_text FROM wa_leads l WHERE entity IN (${kit.marks})${kit.has("clients") ? "" : " AND kind <> 'client'"}${mode ? " AND mode = ?" : ""} ORDER BY (mode = 'human' AND owner_id IS NULL) DESC, updated_at DESC LIMIT 200`, ...kit.mine, ...(mode ? [mode] : [])).map(shape),
-          support: kit.setting("*", "whatsapp.support", []), leads_on: kit.setting("*", "whatsapp.leads", "on") !== "off" });
+          support: kit.setting("*", "whatsapp.support", []), leads_on: kit.setting("*", "whatsapp.leads", "on") !== "off", lead_ai: kit.setting("*", "whatsapp.lead_ai", "off") !== "off" });
       }
       if (req.m === "GET") { const l = one(); return kit.ok({ lead: shape(l), messages: kit.sql.all("SELECT id, dir, by_user, text, media, status, error, at FROM wa_lead_msgs WHERE lead_id = ? ORDER BY id LIMIT 500", l.id).map((m) => ({ ...m, by_name: kit.userName(m.by_user) })) }); }
       if (req.m !== "POST") kit.fail(405, "Not supported");
@@ -88,6 +88,19 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
         return kit.ok({ lead: shape(one()) }); }
       if (req.sub === "reply") { staffReply(kit.sql, kit.user, l.id, req.body.text); kit.log("reply", "wa_leads", l.id, l.entity, null, { text: String(req.body.text || "").slice(0, 300) }, "sales"); return { ...kit.ok({ queued: true }), wake: true }; }
       kit.fail(404, "Not found");
+    },
+    /** Sales > Leads: the follow-up to unanswered WhatsApp chats. GET: how many, the template and an estimated cost (nothing is sent).
+     *  POST { confirm: true, count }: queues the approved template to exactly that many (owners and managers). */
+    "wa-followup": (kit, req) => {
+      kit.need("sales");
+      const ents = kit.scope;
+      if (req.m === "GET") return kit.ok(followupPlan(kit.sql, ents));
+      if (req.m !== "POST") kit.fail(405, "Not supported");
+      kit.canWrite(["owner", "manager"]);
+      if (req.body?.confirm !== true) kit.fail(400, "Confirm first: nothing is sent without confirm: true and the count you saw");
+      const out = queueFollowups(kit.sql, kit.user, ents, req.body.count);
+      kit.log("followup", "wa_leads", null, null, null, { template: out.template, queued: out.queued, cost_usd: out.cost_usd }, "sales");
+      return { ...kit.ok(out), wake: out.queued > 0 };
     },
   },
   executable: {
@@ -106,7 +119,7 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
       return {
         keys: Object.fromEntries([...WA_ENV, "WHATSAPP_STAFF", "ANTHROPIC_API_KEY"].map((k) => [k, have.has(k)])),
         hooks: { ok: kit.setting("*", "whatsapp.hook_ok", null), rejected: kit.setting("*", "whatsapp.hook_rejected", null) },
-        settings: Object.fromEntries(["whatsapp.leads", "whatsapp.lead_ai", "whatsapp.ack_text", "whatsapp.ack_text_atc", "whatsapp.greeting", "whatsapp.lead_model", "whatsapp.lead_effort", "ai.model", "ai.effort", "whatsapp.questions", "whatsapp.template.handoff", "whatsapp.template_lang"].map((k) => [k, kit.setting("*", k, null)])),
+        settings: Object.fromEntries(["whatsapp.leads", "whatsapp.lead_ai", "whatsapp.ack_text", "whatsapp.ack_text_atc", "whatsapp.greeting", "whatsapp.lead_model", "whatsapp.lead_effort", "ai.model", "ai.effort", "whatsapp.questions", "whatsapp.template.handoff", "whatsapp.template_lang", "whatsapp.template.lead_followup"].map((k) => [k, kit.setting("*", k, null)])),
         support_list: (kit.setting("*", "whatsapp.support", []) || []).length,
         // who lead alerts go to, per entity: role, last 4 digits, whether their 24-hour window is open (free text) or a template is needed, email on file
         alert_people: Object.fromEntries(["shortlist", "atc"].map((e) => [e, alertPeople(kit.sql, e).map((u) => `${u.role} ${u.phone ? `...${String(u.phone).slice(-4)}` : "NO NUMBER"} ${u.phone ? (windowOpen(kit.sql, u) ? "window open" : "template") : ""} ${u.email ? "email" : "no email"}`.replace(/ +/g, " ").trim())])),
@@ -130,7 +143,7 @@ CREATE INDEX IF NOT EXISTS wa_lead_msgs_status ON wa_lead_msgs (status, dir)`,
     },
   },
   // 9 Dec: clients on WhatsApp (src/clientwa.js) - the approved number and level on the person; a chat is a lead or a client
-  columns: { wa_lead_msgs: { claimed_at: "TEXT", tries: "INTEGER NOT NULL DEFAULT 0" }, // 21 Dec: a reply cut off by a restart is taken up again
-    wa_leads: { kind: "TEXT NOT NULL DEFAULT 'lead'", choices: "TEXT" }, wa_out: { rescued_at: "TEXT" } /* 24 Dec: a failed lead alert goes by email + Desk task once */, individuals: { wa_phone: "TEXT", wa_access: "TEXT NOT NULL DEFAULT 'off'", wa_consent_at: "TEXT", wa_approved_by: "INTEGER", wa_approved_at: "TEXT" } },
+  columns: { wa_lead_msgs: { claimed_at: "TEXT", tries: "INTEGER NOT NULL DEFAULT 0", tpl: "TEXT" }, // 21 Dec: a reply cut off by a restart is taken up again
+    wa_leads: { kind: "TEXT NOT NULL DEFAULT 'lead'", choices: "TEXT", followup_at: "TEXT", followup_by: "INTEGER", followup_answer: "TEXT" /* 28 Dec: the follow-up template */ }, wa_out: { rescued_at: "TEXT" } /* 24 Dec: a failed lead alert goes by email + Desk task once */, individuals: { wa_phone: "TEXT", wa_access: "TEXT NOT NULL DEFAULT 'off'", wa_consent_at: "TEXT", wa_approved_by: "INTEGER", wa_approved_at: "TEXT" } },
   exportTables: ["wa_in", "wa_out", "wa_question_sends", "wa_leads", "wa_lead_msgs"],
 };
