@@ -173,7 +173,7 @@ test("Send intro on my WhatsApp: the intro carries the first name, the press log
   assert.equal(sql.all("SELECT owner_id FROM wa_leads WHERE id = ?", l.id)[0].owner_id, sara.id); // the Desk chat is hers too: no more chasing alerts
   assert.ok(sheet.activities.some((a) => /Picked by Sara: opened the intro message/.test(a.text)));
   list = call(owner, "GET", "sales-leads");
-  const row = list.leads.find((x) => x.id === id); assert.equal(row.picked.by, "Sara"); assert.equal(row.intro, null);
+  const row = list.leads.find((x) => x.id === id); assert.equal(row.picked.by, "Sara"); assert.ok(row.intro); // still offered: the Desk cannot know it was really sent
   assert.equal(row.wa.needs_reply, false); assert.equal(sheet.wa.needs_reply, false); assert.equal(row.wa.last_dir, "in"); assert.ok(row.wa.last_text); // she answered from her own WhatsApp: not in "Reply now" any more
   refuses(409, () => call(owner, "POST", `sales-lead/${id}/pick`, {})); // Sara has it: the screen asks first
   call(owner, "POST", `sales-lead/${id}/pick`, { force: true });

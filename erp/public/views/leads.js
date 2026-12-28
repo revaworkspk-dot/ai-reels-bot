@@ -15,6 +15,7 @@ const dueTag = (due, date) => ({ overdue: tag(`late: was ${day(date)}`, "late"),
 /** One plain sentence saying what the lead needs now, for anyone on their first day. */
 const statusLine = (l) => l.closed_at ? `Closed${l.lost_reason ? `: ${l.lost_reason}` : ""}, ${day(l.closed_at)}`
   : waits(l.wa, l.picked) ? (l.wa.window_open ? "Waiting for your reply" : "Waiting: call them (too late to message)") : l.due === "overdue" ? `Late: was due ${day(l.next_date)}${l.next_action ? ` (${l.next_action})` : ""}`
+  : l.picked && !l.outcome ? `Intro opened by ${l.picked.by}, ${ago(l.picked.at)}: sent? Then say what happened`
   : l.due === "today" ? `Today: ${l.next_action || "call them"}` : l.next_action ? `Next: ${l.next_action}${l.next_date ? ` on ${day(l.next_date)}` : ""}` : "New: say what happened";
 const statusTone = (l) => l.closed_at ? "" : waits(l.wa, l.picked) || l.due === "overdue" || l.due === "none" ? "late" : l.due === "today" ? "gold" : "";
 const sourceText = (kind, source) => kind === "ad" ? `Meta ad${/:\s*(.+)$/.exec(source || "")?.[1] ? `: ${/:\s*(.+)$/.exec(source)[1]}` : ""}` : SOURCE[kind] || source || "";
@@ -56,7 +57,7 @@ export async function leadSheet(id, { back, backLabel = "All leads" } = {}) {
   let s; try { s = await api("GET", `sales-lead/${id}`); } catch { setParams({ deal: "" }); return [note("That lead is not there any more.")]; }
   state.dirty = false;
   const d = s.deal, w = writer(), wa = s.wa, c = s.contact, p = s.pipeline, name = c?.name && c.name !== d.title ? `${d.title} (${c.name})` : d.title;
-  const intro = introLink({ id: d.id, phone: c?.phone, intro: s.intro, owner_id: d.owner_id, name: c?.name || d.title });
+  const intro = introLink({ id: d.id, phone: c?.phone, intro: s.intro, owner_id: d.owner_id, name: c?.name || d.title }, s.picked ? "Send the intro again" : "Send intro on my WhatsApp");
   const outcome = outcomePanel(s), chat = chatPanel(s);
   const moveTo = (stage) => { if (stage === d.stage) return;
     if ((p.reason_for || []).includes(stage)) return ask(`${stage}: why?`, [{ key: "lost_reason", label: "Reason", type: "textarea", required: true }], (v) => api("POST", `deals/${d.id}/move`, { stage, ...v }));
@@ -69,7 +70,7 @@ export async function leadSheet(id, { back, backLabel = "All leads" } = {}) {
   const st = s.step, nowNext = $("div", { className: "nownext" },
     st.closed ? $("p", {}, $("b", { textContent: d.stage === p.won ? "Paid: this is a client now." : `Closed${d.lost_reason ? `: ${d.lost_reason}` : ""}.` }), " To open it again, choose an answer under \"What happened?\".")
       : $("p", {}, "Now: ", $("b", { textContent: st.stage }), " · Next: ", $("b", { textContent: st.next_action || "nothing planned yet" }), st.next_date && ` on ${day(st.next_date)}`, " ", st.due === "overdue" && tag("late", "late"), st.due === "today" && tag("today", "gold")),
-    w && $("div", { className: "go" }, !s.picked && !s.outcome && intro ? intro : btn(s.primary.label, doPrimary)));
+    w && $("div", { className: "go" }, !s.outcome && intro ? intro : btn(s.primary.label, doPrimary)));
 
   const pick = $("select", { ariaLabel: "Stage", onchange: (e) => { const v = e.target.value; e.target.value = d.stage; guarded(() => moveTo(v))(); } }, ...[...p.stages, ...p.closed.filter((x) => !p.stages.includes(x))].map((x) => $("option", { value: x, textContent: x, selected: x === d.stage })));
   const coreFields = [{ key: "title", label: "Who / what (company or person)", required: true, value: d.title }, { key: "value", label: "Expected fee", type: "number", value: d.value },
@@ -219,7 +220,7 @@ export async function leadsTab({ params }) {
         $("div", { className: "status" }, tag(statusLine(l), statusTone(l))),
         last && $("div", { className: "m last" }, `${l.wa.last_dir === "in" ? "They" : "We"}: ${last}`),
         $("div", { className: "m" }, [etag(l.entity), " ", [ago(l.last_at), sourceText(l.source_kind, l.source), pickedText(l.picked) || person(l.owner_id) || "nobody yet"].filter(Boolean).join(" · ")])),
-      $("div", { className: "a" }, ...(w && quickOn ? QUICK.filter(([k]) => k !== l.outcome?.key || k === "no_answer").map(([k, text]) => btn(text, quick(l, k), `ghost small q-${k}`)) : []), introLink({ id: l.id, phone: l.contact?.phone, intro: l.intro, owner_id: l.owner_id, name: l.contact?.name || l.title }, "Send intro", "small"),
+      $("div", { className: "a" }, ...(w && quickOn ? QUICK.filter(([k]) => k !== l.outcome?.key || k === "no_answer").map(([k, text]) => btn(text, quick(l, k), `ghost small q-${k}`)) : []), introLink({ id: l.id, phone: l.contact?.phone, intro: l.intro, owner_id: l.owner_id, name: l.contact?.name || l.title }, l.picked ? "Send intro again" : "Send intro", "small"),
         btn("Open", () => open(l), quickOn || l.intro ? "ghost small" : "small")));
   };
   const rows = r.leads.length ? $("ul", { className: "rows leads", ariaLabel: "Leads" }, ...r.leads.map(rowFor)) : null;

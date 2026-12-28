@@ -261,7 +261,7 @@ function pickLead(kit, id, b) {
   if (!d.data.outcome && !d.closed_at) { set.next_action = "Read their answers, then call"; set.next_date = kit.addDays(kit.today, 1); }
   kit.sql.run(`UPDATE deals SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), t, d.id);
   kit.log("update", "deals", d.id, d.entity, { owner_id: d.owner_id, picked: d.data.picked || null }, { owner_id: me.id, picked }, "sales");
-  kit.addActivity(d, "message", `Picked by ${picked.by}: opened the intro message in their own WhatsApp${d.owner_id && d.owner_id !== me.id ? ` (took over from ${kit.userName(d.owner_id) || "someone"})` : ""}`);
+  kit.addActivity(d, "message", `${picked.count > 1 ? `Intro opened again by ${picked.by} (${picked.count} times)` : `Picked by ${picked.by}: opened the intro message in their own WhatsApp`}${d.owner_id && d.owner_id !== me.id ? ` (took over from ${kit.userName(d.owner_id) || "someone"})` : ""}`);
   kit.sql.run("UPDATE tasks SET status = 'done', updated_at = ? WHERE ref_type = 'deal' AND ref_id = ? AND status = 'open' AND (title LIKE 'Reply on WhatsApp to %' OR title LIKE 'Reply to the new lead%')", t, d.id);
   const wa = kit.sql.all("SELECT * FROM wa_leads WHERE deal_id = ?", d.id)[0]; // the Desk chat is theirs too, so the alerts stop chasing it
   if (wa && wa.owner_id !== me.id && me.entities.split(",").includes(wa.entity)) kit.sql.run("UPDATE wa_leads SET mode = 'human', owner_id = ?, handoff_at = COALESCE(handoff_at, ?), updated_at = ? WHERE id = ?", me.id, t, t, wa.id);
@@ -321,7 +321,7 @@ function leadList(kit, q = {}) {
       next_action: d.next_action, next_date: d.next_date, due: dueOf(kit, d), created_at: d.created_at, closed_at: d.closed_at, lost_reason: d.lost_reason,
       outcome: o ? { key: o.key, label: o.label, short: OUTCOMES[o.key]?.short || o.label, at: o.at, attempts: o.attempts || 0 } : null, score: d.data.qualify?.score ?? null,
       contact: c ? { id: c.id, name: c.name, phone: c.phone, email: c.email } : null, wa: w, untouched: h.untouched, quiet: h.quiet,
-      picked: d.data.picked ? { by: d.data.picked.by, by_id: d.data.picked.by_id, at: d.data.picked.at } : null, intro: !d.data.picked && !o ? introFor(kit, d, c, intros, chats[d.id]) : null,
+      picked: d.data.picked ? { by: d.data.picked.by, by_id: d.data.picked.by_id, at: d.data.picked.at } : null, intro: !o ? introFor(kit, d, c, intros, chats[d.id]) : null, // stays after a press: the Desk cannot know the message was really sent
       last_at: [w?.last_at, d.touched, d.created_at].filter(Boolean).sort().at(-1) }; });
   const counts = { all: rows.length, none: 0, ...Object.fromEntries(Object.keys(OUTCOMES).map((k) => [k, 0])), needs_reply: 0, due: 0, mine: 0, unassigned: 0 };
   for (const r of rows) { counts[r.outcome?.key || "none"]++; if (r.wa?.needs_reply && !r.closed_at) counts.needs_reply++; if (["overdue", "today", "none"].includes(r.due)) counts.due++;
