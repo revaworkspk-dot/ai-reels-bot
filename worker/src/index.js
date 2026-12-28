@@ -549,7 +549,26 @@ async function onModal(i, env, ctx) {
 
 const remember = (i, res) => { i.replyType = res?.obj?.type; return res; };
 
+// Backup clock (28 Dec: GitHub's */5 schedule went silent for 8 hours and two booked reels were late). Every 5 minutes
+// Cloudflare checks each channel's queue; if a reel is due within 6 minutes or overdue, it starts publish-timer.yml.
+async function dueSoon(env) {
+  const now = Date.now() / 1000;
+  for (const ch of Object.values(MAP.channels || {})) {
+    if (!ch.live) continue;
+    const q = await queueOf(env, ch).catch(() => []);
+    if (q.some((x) => Number(x.at) && Number(x.at) <= now + 360)) return true;
+  }
+  return false;
+}
+export async function backupClock(env) {
+  if (await dueSoon(env)) return dispatch(env, "publish-timer.yml", {});
+  return false;
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(backupClock(env).catch((e) => console.log("backup clock failed", String(e))));
+  },
   async fetch(req, env, ctx) {
     if (req.method !== "POST") return new Response("reels-bot ok");
     const body = await req.text();
