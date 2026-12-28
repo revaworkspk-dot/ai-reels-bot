@@ -10,6 +10,8 @@ takeaways:
   - "Major layout changes later need fresh approval. New store-room shelves do not."
 updated: 2026-12-28
 published: 2026-12-28
+reviewed_by: sara
+reviewed: 2026-12-28
 image:
   src: "/guides/dubai-restaurant-kitchen-layout-approval-food-permit/empty-restaurant-unit-before-kitchen-fit-out.webp"
   alt: "Empty concrete restaurant unit in Dubai with a steel extractor hood, ladder and pallet before fit-out"
