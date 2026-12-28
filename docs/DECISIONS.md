@@ -2126,3 +2126,8 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
 309. **One-tap Junk on the Leads list** (owner, 28 Dec 2026: a quick button to throw out a rubbish lead). Every open row has "Junk":
     closes the lead at Lost with the reason "Junk: spam or nonsense", no questions. Any closing answer also stops the "still waiting"
     alerts for that WhatsApp chat.
+310. **1,000 Story ideas for Brick & Mortar Global** (owner, 28 Dec 2026, quiz answers): Instagram/Facebook Stories, English,
+    for Pakistanis living in the UAE, energetic with emoji, rotating stickers (poll, quiz, question box, save, share), sourced
+    figures only (else "check before posting"), never a promised return. Themes: areas + map of the day, buying basics, Golden
+    Visa, rent and yields, mistakes and scams, myths vs facts, polls and news, IRR and asset comparisons, alternative real
+    estate. File `channels/brickandmortarglobal/status_ideas.md`; posted by hand only, nothing automatic.
