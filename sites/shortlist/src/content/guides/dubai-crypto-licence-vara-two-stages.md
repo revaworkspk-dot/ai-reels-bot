@@ -10,6 +10,8 @@ takeaways:
   - "Crypto firms in DIFC are regulated by the DFSA, not VARA."
 updated: 2026-12-28
 published: 2026-12-28
+reviewed_by: sara
+reviewed: 2026-12-28
 image:
   src: "/guides/dubai-crypto-licence-vara-two-stages/vara-application-folder-service-counter.webp"
   alt: "Man in a grey suit hands a closed navy folder across a government service counter in Dubai"
