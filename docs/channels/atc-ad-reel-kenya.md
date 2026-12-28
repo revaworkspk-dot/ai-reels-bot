@@ -54,3 +54,22 @@ English voice (not the owner's clone), steady pace.
 - Pick the Pixabay clips from the contact sheet (sites/atc/stock/contact-sheet.jpg).
 - Voice choice.
 - Written partner terms (banks, goods, tenor, minimum size) so the ad promises only deals the partner takes.
+
+## Pixabay clips fetched (28 Dec 2026, run 52267085775)
+
+6-second silent 1080p cuts in `sites/atc/stock/clips/<id>.mp4`, credits in `sites/atc/stock/credits.json`
+(Pixabay Content License). Contact sheet of all 68 candidates: `sites/atc/stock/contact-sheet.jpg`.
+None is filmed in Mombasa or Karachi (Pixabay has no real footage of either), so no clip is captioned with a place name.
+
+| Shot | Clips (first choice first) |
+|---|---|
+| 1 Port | 264433 ship at the quay (aerial), 216315 ship berthed, 141045 container terminal |
+| 2 LC gap (diagram behind) | 23215 cranes from above, dimmed |
+| 3 Containers | 141056 / 141462 container stacks with a reach stacker |
+| 4 Deal | 32052 ship's wake from above (route), 46284 handshake, 198898 meeting at a table |
+| 5 Paid at shipment | 129250 crane loading at sunset |
+| 6 Checked in Pakistan | 154950 warehouse with forklift and sacks, 255909 bulk bags, 269506 textile check, 42085 rice sacks in the field |
+| 7 End slate | 256964 Nairobi skyline (giraffe in front), 135909 Nairobi street |
+
+Left out on purpose: cash-counting clips (wrong signal for a trade-introduction ad), cartoon checklists, gavels.
+Shot 6 should still be replaced by our own phone footage of a real inspection when we have it.
