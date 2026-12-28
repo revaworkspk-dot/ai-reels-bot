@@ -2121,4 +2121,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Contacted, sets "Read their answers, then call" for tomorrow and writes it to the history. Someone else's lead asks first. Owners
     edit the text in Sales > WhatsApp > Intro message (`sales.intro_text.shortlist`). A real form (tap-button questions or a Meta
     Flow) was discussed and is not built. Same day: the intro names the Meta ad they came from by its headline (or the website), so
-    they know where they found us, and ends with shortlist.ae. Audit: `docs/channels/desk-sales-audit.md`.
+    they know where they found us, and ends with https://shortlist.ae (the only link, so WhatsApp previews the site; the ad's own
+    fb.me link previewed as "Log in to Facebook" in the owner's test, so it is not sent). Audit: `docs/channels/desk-sales-audit.md`.

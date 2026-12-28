@@ -26,7 +26,7 @@ const guarded = (fn) => async (...a) => { if (state.dirty && !confirm(UNSAVED)) 
 /** "Send intro on my WhatsApp": opens the person's own WhatsApp on this lead with the intro typed in, and logs that they picked the lead.
  *  A plain link, so phones open the WhatsApp app; someone else's lead asks first. The Desk sees the press, not whether they pressed Send. */
 /** The standard intro (a copy of INTRO in src/modules/sales.js), shown when an owner edits it. */
-export const INTRO = "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. {where}Kindly answer the following so the right adviser can be assigned to you:\n\n1. What business activity do you have in mind?\n2. Mainland, free zone, or not sure yet?\n3. How many visas will you need?\n4. When would you like to start?\n5. Your email address\n\nYou can answer all of them in one message. To see how we work, visit shortlist.ae";
+export const INTRO = "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. {where}Kindly answer the following so the right adviser can be assigned to you:\n\n1. What business activity do you have in mind?\n2. Mainland, free zone, or not sure yet?\n3. How many visas will you need?\n4. When would you like to start?\n5. Your email address\n\nYou can answer all of them in one message. To see how we work, visit https://shortlist.ae";
 export function introLink(l, text = "Send intro on my WhatsApp", cls = "") {
   const digits = String(l.phone || "").replace(/\D/g, ""); if (!l.intro || !digits || !writer()) return null;
   return $("a", { className: "b " + cls, href: `https://wa.me/${digits}?text=${encodeURIComponent(l.intro)}`, target: "_blank", rel: "noopener", textContent: text,

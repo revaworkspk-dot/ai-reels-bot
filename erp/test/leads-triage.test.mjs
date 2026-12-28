@@ -162,7 +162,7 @@ test("Send intro on my WhatsApp: the intro carries the first name, the press log
   const l = await s.chat(LEAD, "Hi, company in Dubai please", "Sample Founder"), id = l.deal_id;
   let sheet = call(owner, "GET", `sales-lead/${id}`);
   assert.match(sheet.intro, /^Hi Sample, thank you for getting in touch regarding business setup in the UAE\./);
-  assert.match(sheet.intro, /1\. What business activity/); assert.match(sheet.intro, /visit shortlist\.ae$/); assert.equal(sheet.picked, null);
+  assert.match(sheet.intro, /1\. What business activity/); assert.match(sheet.intro, /visit https:\/\/shortlist\.ae$/); assert.equal(sheet.picked, null);
   let list = call(owner, "GET", "sales-leads");
   assert.ok(list.leads.find((x) => x.id === id).intro);
   const sara = person("Sara", { areas: ["sales"], entities: ["shortlist"] });
@@ -189,12 +189,13 @@ test("the intro says where they found us: the Meta ad by its headline, the websi
   const adMsg = { ...text("Hi, I saw your ad"), referral: { source_type: "ad", source_id: "120000000001", headline: "Start your UAE company", source_url: "https://example.com/ad" } };
   takeHook(s.sql, hook(LEAD2, adMsg, "Sample Adlead")); await s.runL();
   const ad = s.sql.all("SELECT * FROM wa_leads WHERE phone = ?", LEAD2)[0];
-  assert.match(call(owner, "GET", `sales-lead/${ad.deal_id}`).intro, /in the UAE\. You reached us through our ad "Start your UAE company": https:\/\/example\.com\/ad\n\nKindly answer/);
+  assert.match(call(owner, "GET", `sales-lead/${ad.deal_id}`).intro, /in the UAE\. You reached us through our ad "Start your UAE company"\. Kindly answer/);
   assert.match(call(owner, "GET", "sales-leads").leads.find((x) => x.id === ad.deal_id).intro, /through our ad "Start your UAE company"/);
   const priv = { ...text("Hi"), referral: { source_type: "ad", source_id: "120000000002", headline: "Free zone in a week", source_url: "https://www.facebook.com/adsmanager/ad?account=1&adgroup=2" } };
   takeHook(s.sql, hook("923000000009", priv, "Sample Private")); await s.runL();
   const pr = call(owner, "GET", `sales-lead/${s.sql.all("SELECT deal_id FROM wa_leads WHERE phone = ?", "923000000009")[0].deal_id}`).intro;
-  assert.match(pr, /through our ad "Free zone in a week"\.\n\nKindly/); assert.doesNotMatch(pr, /adsmanager|account=/); // an Ads Manager link is never sent to a lead
+  assert.match(pr, /through our ad "Free zone in a week"\. Kindly/); assert.doesNotMatch(pr, /facebook|fb\.me|example\.com/); // no ad link: Facebook shows WhatsApp a login card
+  assert.equal((pr.match(/https?:\/\//g) || []).length, 1); // shortlist.ae is the only link, so it is the preview
   const plain = await s.chat(LEAD3, "Hello", "Sample Plain");
   assert.match(call(owner, "GET", `sales-lead/${plain.deal_id}`).intro, /in the UAE\. Kindly answer/); // a plain WhatsApp chat: nothing invented
 });
