@@ -10,6 +10,8 @@ takeaways:
   - "Fines are unchanged: the lowest is 300 dirhams."
 updated: 2026-12-28
 published: 2026-12-28
+reviewed_by: sara
+reviewed: 2026-12-28
 image:
   src: "/guides/dubai-speed-buffer-removed-march-2027/speed-camera-dubai-highway-skyline.webp"
   alt: "Roadside speed camera on a pole beside a multi-lane Dubai highway, city skyline in the distance"
