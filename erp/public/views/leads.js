@@ -3,7 +3,7 @@
 import { $, api, state, scoped, head, tag, etag, btn, ask, act, writer, can, has, go, toast, dialog, setParams, note, section, facts, list, row,
   person, peopleOptions, day, when, today, label, fileLink, money, entityField } from "/ui.js";
 
-const OUT_TONE = { hot: "late", follow_up: "navy", nurture: "", no_answer: "gold", not_fit: "", won: "green", lost: "" };
+const OUT_TONE = { hot: "late", follow_up: "navy", nurture: "", no_answer: "gold", not_fit: "", won: "green", lost: "", junk: "" };
 const SOURCE = { ad: "Meta ad", whatsapp: "WhatsApp", website: "Website", referral: "Referral", other: "Other", none: "Not recorded" };
 const QUICK = [["hot", "Interested", "h"], ["follow_up", "Call again later", "f"], ["nurture", "Not now", "n"], ["no_answer", "No answer", "a"], ["not_fit", "Wants a job or visa", "x"]];
 export const scoreTag = (q) => q && q.score != null && tag(`score ${q.score}`, q.score >= 70 ? "green" : q.score >= 40 ? "gold" : "");
@@ -232,7 +232,8 @@ export async function leadsTab({ params }) {
         last && $("div", { className: "m last" }, `${l.wa.last_dir === "in" ? "They" : "We"}: ${last}`),
         $("div", { className: "m" }, [etag(l.entity), " ", [ago(l.last_at), sourceText(l.source_kind, l.source), pickedText(l.picked) || person(l.owner_id) || "nobody yet"].filter(Boolean).join(" · ")])),
       $("div", { className: "a" }, ...(w && quickOn ? QUICK.filter(([k]) => k !== l.outcome?.key || k === "no_answer").map(([k, text]) => btn(text, quick(l, k), `ghost small q-${k}`)) : []), introLink({ id: l.id, phone: l.contact?.phone, intro: l.intro, owner_id: l.owner_id, name: l.contact?.name || l.title }, l.picked ? "Send intro again" : "Send intro", "small"),
-        btn("Open", () => open(l), quickOn || l.intro ? "ghost small" : "small")));
+        btn("Open", () => open(l), quickOn || l.intro ? "ghost small" : "small"),
+        w && !l.closed_at && btn("Junk", quick(l, "junk"), "ghost small q-junk")));
   };
   const rows = r.leads.length ? $("ul", { className: "rows leads", ariaLabel: "Leads" }, ...r.leads.map(rowFor)) : null;
   if (rows) rows.addEventListener("keydown", (e) => {

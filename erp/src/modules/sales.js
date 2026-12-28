@@ -179,9 +179,10 @@ export const OUTCOMES = {
   no_answer: { short: "No answer", hint: "try tomorrow", label: "No answer", next: "Try again", days: 1, kind: "call" },
   not_fit: { short: "Wants a job or visa", hint: "close it", label: "Wants a job or visa: closed", close: "lost", reason: "Not a fit: job or visa seeker", kind: "note" },
   lost: { short: "Not interested", hint: "close it", label: "Not interested: closed", close: "lost", reason: "Not interested", kind: "note" },
+  junk: { short: "Junk", hint: "spam or nonsense", label: "Junk: closed", close: "lost", reason: "Junk: spam or nonsense", kind: "note" }, // one tap on the list (owner, 28 Dec)
   won: { short: "Paid", hint: "now a client", label: "Paid: now a client", close: "won", kind: "note" },
 };
-export const LOST_REASONS = ["Price", "Chose another firm", "Not ready yet", "No reply", "Outside what we do", "Other"];
+export const LOST_REASONS = ["Junk: spam or nonsense", "Price", "Chose another firm", "Not ready yet", "No reply", "Outside what we do", "Other"];
 /** The stage a lost (or not-a-fit) record closes at: the stage that asks for a reason, else a closing stage that is not the won one. */
 const lostStage = (p) => (p.reason_for || []).find((s) => p.closed.includes(s)) || p.closed.find((s) => s !== wonStage(p) && /lost|declin|drop/i.test(s)) || p.closed.find((s) => s !== wonStage(p));
 /** Where a closed record goes back to when someone gives it an open outcome: the stage it was at before it closed. */
@@ -225,6 +226,7 @@ function saveOutcome(kit, id, b = {}) {
   // a WhatsApp chat nobody has taken yet becomes this person's when they decide it is worth working
   const wa = kit.sql.all("SELECT * FROM wa_leads WHERE deal_id = ?", d.id)[0];
   if (wa && !wa.owner_id && !o.close && kit.user.entities.split(",").includes(wa.entity)) takeOver(kit.sql, kit.user, wa.id);
+  if (wa && o.close) kit.sql.run("UPDATE wa_leads SET alerts = MAX(alerts, 3) WHERE id = ?", wa.id); // a closed lead (junk, not interested, paid) stops the "still waiting" alerts
   const after = dealFor(kit, d.id);
   return { deal: after, outcome: data.outcome, moved_to: moved, saved_at: t };
 }

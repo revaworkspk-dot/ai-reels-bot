@@ -2123,3 +2123,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Flow) was discussed and is not built. Same day: the intro names the Meta ad they came from by its headline (or the website), so
     they know where they found us, and ends with https://shortlist.ae (the only link, so WhatsApp previews the site; the ad's own
     fb.me link previewed as "Log in to Facebook" in the owner's test, so it is not sent). Audit: `docs/channels/desk-sales-audit.md`.
+309. **One-tap Junk on the Leads list** (owner, 28 Dec 2026: a quick button to throw out a rubbish lead). Every open row has "Junk":
+    closes the lead at Lost with the reason "Junk: spam or nonsense", no questions. Any closing answer also stops the "still waiting"
+    alerts for that WhatsApp chat.

@@ -34,7 +34,7 @@ test("outcome: one Save sets the next step, takes the chat, moves on from the fi
   assert.equal(sheet.wa.id, l.id); assert.equal(sheet.wa.waiting, true); assert.equal(sheet.wa.needs_reply, true);
   assert.deepEqual(sheet.wa.messages.map((m) => m.dir), ["in", "out"]); assert.equal(sheet.wa.messages[1].text, ACK);
   assert.equal(sheet.primary.do, "reply"); // they wrote and nobody answered: the one obvious action (replying takes the chat)
-  assert.equal(sheet.outcomes.length, 7);
+  assert.equal(sheet.outcomes.length, 8);
   refuses(400, () => call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "maybe" }));
   refuses(400, () => call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "follow_up", next_date: days(-1) }));
   const r = call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "hot", note: "Wants two visas, ready to start" });
@@ -198,4 +198,13 @@ test("the intro says where they found us: the Meta ad by its headline, the websi
   assert.equal((pr.match(/https?:\/\//g) || []).length, 1); // shortlist.ae is the only link, so it is the preview
   const plain = await s.chat(LEAD3, "Hello", "Sample Plain");
   assert.match(call(owner, "GET", `sales-lead/${plain.deal_id}`).intro, /in the UAE\. Kindly answer/); // a plain WhatsApp chat: nothing invented
+});
+
+test("Junk: one tap closes the lead as junk and stops the still-waiting alerts", async () => {
+  const s = setup(), { call, owner, sql } = s;
+  const l = await s.chat(LEAD, "asdf", "Sample Junk");
+  const r = call(owner, "POST", `sales-lead/${l.deal_id}/outcome`, { outcome: "junk" });
+  assert.equal(r.moved_to, "Lost"); assert.equal(r.deal.lost_reason, "Junk: spam or nonsense"); assert.equal(r.deal.owner_id, owner.id);
+  assert.ok(sql.all("SELECT alerts FROM wa_leads WHERE id = ?", l.id)[0].alerts >= 3);
+  assert.ok(!call(owner, "GET", "sales-leads").leads.some((x) => x.id === l.deal_id)); // gone from the open list
 });

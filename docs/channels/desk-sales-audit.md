@@ -103,6 +103,12 @@ to record who picked the lead as soon as one of them presses the button.
 - **A real form**: later, if wanted. Questions with tap buttons from the Desk number, or a Meta WhatsApp Flow form, would put the
   answers on the lead by themselves. Not built; the owner's choice.
 
+## Junk (28 Dec, owner)
+
+A **Junk** button on every open lead in the list: one tap, no questions, closes it at Lost with the reason "Junk: spam or nonsense"
+(outcome `junk`). It leaves the open list at once, can be found under Closed, and any open answer reopens it. Any closing answer (Junk,
+Not interested, Wants a job or visa, Paid) now also stops the "still waiting" WhatsApp alerts for that chat.
+
 ## Where it lives
 
 Backend: `erp/src/modules/sales.js` has `OUTCOMES`, `saveOutcome`, `leadSheet`, `leadList` and `primaryFor`, behind the routes
