@@ -157,6 +157,7 @@ test("the People agent: documents, probation, anniversaries, birthdays, waiting 
   // the real round, on today's date: a document 5 days out becomes a task by itself, once
   call(owner, "PATCH", `employees/${n.id}`, { visa_expiry: days(5), probation_end: days(40) }); call(owner, "PATCH", `employees/${e.id}`, { passport_expiry: "", visa_expiry: "", eid_expiry: "", date_of_birth: "", start_date: days(-400) });
   const lv = call(owner, "POST", "leave-requests", { employee_id: n.id, start_date: days(20), end_date: days(27) }).record;
+  call(owner, "POST", "payroll", { entity: "shortlist", month: days(0).slice(0, 7) }); // this month is prepared, so the payroll reminder (from the 25th) stays out of this round on any date
   assert.deepEqual(w.agents("people").map((r) => [r.done, r.proposed, r.error]), [[1, 0, null]]);
   const t = call(owner, "GET", "tasks", null, { ref_type: "employee", ref_id: n.id }).tasks;
   assert.equal(t.length, 1); assert.match(t[0].title, /^Renew: residence visa of Sample New/); assert.equal(t[0].due, days(0));
