@@ -10,6 +10,8 @@ takeaways:
   - "Attest marriage and birth certificates early: it is usually the slowest step."
 updated: 2026-12-26
 published: 2026-12-26
+reviewed_by: sara
+reviewed: 2026-12-28
 image:
   src: "/guides/uae-investor-visa-family-sponsorship-steps/investor-visa-documents-service-counter-dubai.webp"
   alt: "Business owner hands a folder of documents to a clerk at a bright UAE government service counter"
