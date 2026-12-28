@@ -19,5 +19,5 @@ Channel #4 (decision 240). Files: `channels/brickandmortarglobal/`. Discord: `#b
 "Islamabad ka naya Greater plan" (Greater Islamabad 906 -> 3,600 sq km proposal, Dawn 11 Dec 2026) - script drafted in
 the 17 Dec session; run it with make-reel `mode=script` and the owner's exact narration once the voice is ready.
 
-## Story ideas (28 Dec, decision 310)
-1,000 English IG/FB Story ideas for Pakistanis in the UAE: `channels/brickandmortarglobal/status_ideas.md`. Posted by hand; check every ⚠️ figure on the day.
+## Post ideas (28 Dec, decisions 310-311)
+1,000 English feed-post ideas (543 carousels, 457 stills) for Pakistanis in the UAE: `channels/brickandmortarglobal/post_ideas.md`. Nothing posts automatically; check every ⚠️ figure on the day.

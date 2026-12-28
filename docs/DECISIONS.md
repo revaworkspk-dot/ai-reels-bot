@@ -2131,3 +2131,6 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     figures only (else "check before posting"), never a promised return. Themes: areas + map of the day, buying basics, Golden
     Visa, rent and yields, mistakes and scams, myths vs facts, polls and news, IRR and asset comparisons, alternative real
     estate. File `channels/brickandmortarglobal/status_ideas.md`; posted by hand only, nothing automatic.
+311. **The 1,000 ideas are feed posts, not Stories** (owner, 28 Dec 2026: "posts, stills and carousels"). The list is now
+    `channels/brickandmortarglobal/post_ideas.md`: each line marked Still or Carousel with a comment / save / follow call to
+    action in place of the Story sticker (543 carousels, 457 stills). Replaces the file named in decision 310.
