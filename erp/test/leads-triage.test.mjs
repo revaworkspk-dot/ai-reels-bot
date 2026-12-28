@@ -191,6 +191,10 @@ test("the intro says where they found us: the Meta ad by its headline, the websi
   const ad = s.sql.all("SELECT * FROM wa_leads WHERE phone = ?", LEAD2)[0];
   assert.match(call(owner, "GET", `sales-lead/${ad.deal_id}`).intro, /in the UAE\. You reached us through our ad "Start your UAE company": https:\/\/example\.com\/ad\n\nKindly answer/);
   assert.match(call(owner, "GET", "sales-leads").leads.find((x) => x.id === ad.deal_id).intro, /through our ad "Start your UAE company"/);
+  const priv = { ...text("Hi"), referral: { source_type: "ad", source_id: "120000000002", headline: "Free zone in a week", source_url: "https://www.facebook.com/adsmanager/ad?account=1&adgroup=2" } };
+  takeHook(s.sql, hook("923000000009", priv, "Sample Private")); await s.runL();
+  const pr = call(owner, "GET", `sales-lead/${s.sql.all("SELECT deal_id FROM wa_leads WHERE phone = ?", "923000000009")[0].deal_id}`).intro;
+  assert.match(pr, /through our ad "Free zone in a week"\.\n\nKindly/); assert.doesNotMatch(pr, /adsmanager|account=/); // an Ads Manager link is never sent to a lead
   const plain = await s.chat(LEAD3, "Hello", "Sample Plain");
   assert.match(call(owner, "GET", `sales-lead/${plain.deal_id}`).intro, /in the UAE\. Kindly answer/); // a plain WhatsApp chat: nothing invented
 });

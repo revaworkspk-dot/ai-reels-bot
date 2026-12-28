@@ -232,11 +232,13 @@ function saveOutcome(kit, id, b = {}) {
 /** The intro an adviser sends from their own WhatsApp. Shortlist has this default; another entity gets one only once its setting is filled in. */
 export const INTRO = "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. {where}Kindly answer the following so the right adviser can be assigned to you:\n\n1. What business activity do you have in mind?\n2. Mainland, free zone, or not sure yet?\n3. How many visas will you need?\n4. When would you like to start?\n5. Your email address\n\nYou can answer all of them in one message. To see how we work, visit shortlist.ae";
 /** {where}: where they found us, so they recognise the chat - the Meta ad by its headline, or the website; empty when not known. */
+/** Links only the ad account can open (Ads Manager, Business Manager): a lead would see a login page, and they carry our account ids. Never sent. */
+const PRIVATE_AD_LINK = /adsmanager|business\.facebook\.com|facebook\.com\/ads\/|[?&](account|act|adgroup)=/i;
 function whereFrom(kit, d, waRow) {
   const src = String(waRow?.source || d.source || ""), ad = /^whatsapp ad\b:?\s*(.*)$/i.exec(src);
   if (ad) { const h = ad[1].trim().replace(/\s+/g, " ").slice(0, 80), ref = waRow && adOf(kit.sql, waRow);
     // the ad's own link, first in the message, so WhatsApp shows the ad's picture as the preview (it previews the first link only)
-    const url = /^https:\/\/\S+$/.test(String(ref?.source_url || "")) ? ` ${ref.source_url}` : "";
+    const link = String(ref?.source_url || ""), url = /^https:\/\/\S+$/.test(link) && !PRIVATE_AD_LINK.test(link) ? ` ${link}` : "";
     return `You reached us through ${h ? `our ad "${h}"` : "one of our ads"}${url ? `:${url}` : "."}\n\n`; }
   return sourceKind(d.source) === "website" ? "You reached us through our website.\n\n" : "";
 }

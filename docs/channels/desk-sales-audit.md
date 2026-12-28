@@ -84,6 +84,7 @@ to record who picked the lead as soon as one of them presses the button.
   (from the Meta ad they tapped), "You reached us through our website." or nothing when it is not known (`{where}` in the text).
   When Meta sent the ad's link, it follows the headline ("...our ad "<headline>": <link>"). It is the first link in the message, so
   WhatsApp shows the ad's picture as the preview (WhatsApp previews only the first link, and only when the page allows one).
+  Ads Manager / Business Manager links are never put in the message: a lead would see a login page, and they carry the ad account id.
   It ends "You can answer all of them in one message. To see how we work, visit shortlist.ae". {first name} is the WhatsApp name's first word, or "there". ATC gets no intro
   button until it has its own text.
 - **What is logged on the press**: the person becomes the lead's owner and the owner of its Desk chat, so the alerts stop chasing it.
