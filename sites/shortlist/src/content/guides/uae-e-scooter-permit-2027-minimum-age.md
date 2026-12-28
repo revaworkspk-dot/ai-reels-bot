@@ -10,6 +10,8 @@ takeaways:
   - "Dubai's existing rules set a higher age, so check the RTA app before a teenager applies."
 updated: 2026-12-28
 published: 2026-12-28
+reviewed_by: sara
+reviewed: 2026-12-28
 image:
   src: "/guides/uae-e-scooter-permit-2027-minimum-age/e-scooter-rider-dubai-waterfront-path.webp"
   alt: "Rider in a white helmet on an e-scooter along a palm-lined waterfront path in Dubai"
