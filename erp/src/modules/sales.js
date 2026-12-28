@@ -232,15 +232,18 @@ function saveOutcome(kit, id, b = {}) {
 /** The intro an adviser sends from their own WhatsApp. Shortlist has this default; another entity gets one only once its setting is filled in. */
 export const INTRO = "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. {where}Kindly answer the following so the right adviser can be assigned to you:\n\n1. What business activity do you have in mind?\n2. Mainland, free zone, or not sure yet?\n3. How many visas will you need?\n4. When would you like to start?\n5. Your email address\n\nYou can answer all of them in one message. To see how we work, visit shortlist.ae";
 /** {where}: where they found us, so they recognise the chat - the Meta ad by its headline, or the website; empty when not known. */
-function whereFrom(d, waRow) {
+function whereFrom(kit, d, waRow) {
   const src = String(waRow?.source || d.source || ""), ad = /^whatsapp ad\b:?\s*(.*)$/i.exec(src);
-  if (ad) { const h = ad[1].trim().replace(/\s+/g, " ").slice(0, 80); return h ? `You reached us through our ad "${h}". ` : "You reached us through one of our ads. "; }
-  return sourceKind(d.source) === "website" ? "You reached us through our website. " : "";
+  if (ad) { const h = ad[1].trim().replace(/\s+/g, " ").slice(0, 80), ref = waRow && adOf(kit.sql, waRow);
+    // the ad's own link, first in the message, so WhatsApp shows the ad's picture as the preview (it previews the first link only)
+    const url = /^https:\/\/\S+$/.test(String(ref?.source_url || "")) ? ` ${ref.source_url}` : "";
+    return `You reached us through ${h ? `our ad "${h}"` : "one of our ads"}${url ? `:${url}` : "."}\n\n`; }
+  return sourceKind(d.source) === "website" ? "You reached us through our website.\n\n" : "";
 }
 function introFor(kit, d, c, cache = {}, waRow = null) {
   if (d.closed_at || !String(c?.phone || "").replace(/\D/g, "")) return null;
   const text = cache[d.entity] ??= kit.setting(d.entity, "sales.intro_text", null) || kit.setting("*", `sales.intro_text.${d.entity}`, null) || (d.entity === "shortlist" ? INTRO : "");
-  return text ? String(text).replaceAll("{first name}", firstName(c?.name || d.title)).replaceAll("{where}", whereFrom(d, waRow)) : null;
+  return text ? String(text).replaceAll("{first name}", firstName(c?.name || d.title)).replaceAll("{where}", whereFrom(kit, d, waRow)) : null;
 }
 /** POST /api/sales-lead/<id>/pick { force? }: the person pressed "Send intro on my WhatsApp" - they own the lead and its chat from now on.
  *  Someone else's lead is refused unless force (the screen asks first). The Desk sees the press, not whether they then sent in WhatsApp. */
