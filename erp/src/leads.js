@@ -192,7 +192,7 @@ export const FOLLOWUP_BODY = "Hi {{1}}, thanks again for contacting Shortlist ab
 /** Meta's Marketing price per message by the person's country code, in US dollars: an estimate for the screen only (owners can set
  *  whatsapp.followup_cost to { "92": 0.05, "default": 0.06 }). Meta's own invoice is what counts. */
 export const FOLLOWUP_COST = { 92: 0.0473, 971: 0.0384, 44: 0.0529, 91: 0.0107, 966: 0.0455, default: 0.06 };
-const firstName = (name) => { const w = String(name || "").replace(/[^\p{L}\p{M}' -]/gu, " ").trim().split(/\s+/)[0] || ""; return w.length >= 2 && w.length <= 30 && !/^whatsapp$/i.test(w) ? w : "there"; };
+export const firstName = (name) => { const w = String(name || "").replace(/[^\p{L}\p{M}' -]/gu, " ").trim().split(/\s+/)[0] || ""; return w.length >= 2 && w.length <= 30 && !/^whatsapp$/i.test(w) ? w : "there"; };
 /** Chats the follow-up may go to (entities = the person's own). */
 export function followupDue(sql, entities, at = Date.now()) {
   const cutAt = new Date(at - 24 * 36e5).toISOString();

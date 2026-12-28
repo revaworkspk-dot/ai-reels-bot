@@ -156,3 +156,30 @@ test("follow-up answers: saved on the deal as timeline and score, the person tha
   assert.equal(sql.all("SELECT followup_answer FROM wa_leads WHERE id = ?", a.id)[0].followup_answer, "This month");
   assert.equal(sql.all("SELECT alerts FROM wa_leads WHERE id = ?", b.id)[0].alerts, 3); // "just exploring" is not chased every 15 minutes
 });
+
+test("Send intro on my WhatsApp: the intro carries the first name, the press logs who picked the lead, and another person's lead needs a take-over", async () => {
+  const s = setup(), { call, owner, refuses, person, sql } = s;
+  const l = await s.chat(LEAD, "Hi, company in Dubai please", "Sample Founder"), id = l.deal_id;
+  let sheet = call(owner, "GET", `sales-lead/${id}`);
+  assert.match(sheet.intro, /^Hi Sample, thank you for getting in touch regarding business setup in the UAE\./);
+  assert.match(sheet.intro, /1\. What business activity/); assert.equal(sheet.picked, null);
+  let list = call(owner, "GET", "sales-leads");
+  assert.ok(list.leads.find((x) => x.id === id).intro);
+  const sara = person("Sara", { areas: ["sales"], entities: ["shortlist"] });
+  const r = call(sara, "POST", `sales-lead/${id}/pick`, {});
+  assert.equal(r.picked.by, "Sara"); assert.equal(r.moved_to, "Contacted");
+  sheet = call(owner, "GET", `sales-lead/${id}`);
+  assert.equal(sheet.deal.owner_id, sara.id); assert.equal(sheet.picked.by_id, sara.id); assert.equal(sheet.step.next_action, "Read their answers, then call");
+  assert.equal(sql.all("SELECT owner_id FROM wa_leads WHERE id = ?", l.id)[0].owner_id, sara.id); // the Desk chat is hers too: no more chasing alerts
+  assert.ok(sheet.activities.some((a) => /Picked by Sara: opened the intro message/.test(a.text)));
+  list = call(owner, "GET", "sales-leads");
+  const row = list.leads.find((x) => x.id === id); assert.equal(row.picked.by, "Sara"); assert.equal(row.intro, null);
+  assert.equal(row.wa.needs_reply, false); assert.equal(sheet.wa.needs_reply, false); assert.equal(row.wa.last_dir, "in"); assert.ok(row.wa.last_text); // she answered from her own WhatsApp: not in "Reply now" any more
+  refuses(409, () => call(owner, "POST", `sales-lead/${id}/pick`, {})); // Sara has it: the screen asks first
+  call(owner, "POST", `sales-lead/${id}/pick`, { force: true });
+  sheet = call(owner, "GET", `sales-lead/${id}`);
+  assert.equal(sheet.deal.owner_id, owner.id); assert.ok(sheet.activities.some((a) => /took over from Sara/.test(a.text)));
+  // owners can change the wording; ATC has no intro until its own is set
+  call(owner, "PUT", "settings", { entity: "*", key: "sales.intro_text.shortlist", value: "Hello {first name}, a few questions please." });
+  assert.equal(call(owner, "GET", `sales-lead/${id}`).intro, "Hello Sample, a few questions please.");
+});

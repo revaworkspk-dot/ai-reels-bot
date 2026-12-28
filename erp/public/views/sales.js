@@ -2,7 +2,7 @@
 import { $, api, state, scoped, head, list, row, etag, tag, day, when, btn, ask, act, writer, entityField, peopleOptions, person, note, label, facts, board, cardBtn, setParams, money, fileLink, today,
   tiles, table, bars, section, split, can, has, go, toast, dialog, ENTITY } from "/ui.js";
 
-import { leadsTab, leadSheet, stageBar, leadFields } from "/views/leads.js";
+import { leadsTab, leadSheet, stageBar, leadFields, INTRO } from "/views/leads.js";
 
 if (!document.querySelector('link[href="/views/sales.css"]')) document.head.append($("link", { rel: "stylesheet", href: "/views/sales.css" }));
 
@@ -174,7 +174,10 @@ const whatsappTab = async ({ params }) => {
     ask("Follow-up template for unanswered chats", [{ key: "name", label: "Template name, exactly as approved in Meta", value: get("whatsapp.template.lead_followup") || "shortlist_lead_followup", required: true },
       { key: "lang", label: "Template language code (as in Meta, e.g. en or en_US)", value: get("whatsapp.template_lang.lead_followup") || get("whatsapp.template_lang") || "en", required: true }],
     async (v) => { await api("PUT", "settings", { entity: "*", key: "whatsapp.template.lead_followup", value: v.name.trim() }); await api("PUT", "settings", { entity: "*", key: "whatsapp.template_lang.lead_followup", value: v.lang.trim() }); }); };
-  return [head("WhatsApp leads", o && btn("Support list", setSupport, "ghost"), o && btn("Follow-up template", followTpl, "ghost"), o && lead_ai && btn("What the AI says", briefs, "ghost"),
+  const introText = async () => { const { settings } = await api("GET", "settings"), get = (k) => settings.find((x) => x.entity === "*" && x.key === k)?.value;
+    ask("Intro message (\"Send intro on my WhatsApp\")", [{ key: "text", label: "What opens in the adviser's own WhatsApp. {first name} becomes the lead's first name (or \"there\"). Leave empty for the standard text.", type: "textarea", rows: 10, value: get("sales.intro_text.shortlist") || INTRO }],
+      (v) => api("PUT", "settings", { entity: "*", key: "sales.intro_text.shortlist", value: v.text.trim() && v.text.trim() !== INTRO ? v.text.trim() : null })); };
+  return [head("WhatsApp leads", o && btn("Support list", setSupport, "ghost"), o && btn("Intro message", introText, "ghost"), o && btn("Follow-up template", followTpl, "ghost"), o && lead_ai && btn("What the AI says", briefs, "ghost"),
       o && btn(leads_on ? "Switch leads off" : "Switch leads on", act(() => api("PUT", "settings", { entity: "*", key: "whatsapp.leads", value: leads_on ? "off" : "on" })), leads_on ? "no" : "")),
     note(lead_ai ? "People who are not Desk staff and write to the Desk's WhatsApp number (from the website button or an ad) are leads. The AI answers them at once, finds out what they need and keeps each one in Sales. Once a lead is qualified or asks for a person, the AI stops and everyone on the support list gets a WhatsApp alert. Work each lead in Sales > Leads: take the chat, reply, and save the outcome."
       : "People who are not Desk staff and write to the Desk's WhatsApp number (from the website button or an ad) are leads. Each gets one written acknowledgement, the support list is alerted, and the lead waits in Sales > Leads for a person (no AI, decision 290). Open a lead to take the chat, reply and save the outcome, or tap \"I'll take it\" on the alert and reply on WhatsApp as \"#12 your message\"."),

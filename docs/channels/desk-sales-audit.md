@@ -69,6 +69,30 @@ training: fewer buttons, plain words, one thing to do at a time. The table above
 | The chat panel had window tags, an owner tag, "I'll take it", a Ctrl + Enter hint and a long notice. | One sentence: "You can reply here (about N hours left)" or "Too late to message here: call them". Call and Open in my WhatsApp links, the chat, the reply box and Send. Replying still takes the chat. |
 | Every Sales tab for everyone (Leads, Pipeline, Follow-ups, WhatsApp, Messages, Reports, Contacts). | Staff see **Leads, Pipeline, Contacts**; owners and managers see every tab. A hidden tab still opens from a link (module `visible()` in `public/app.js`). |
 
+## Send intro on my WhatsApp (28 Dec, owner)
+
+The owner asked for a ready-written first message that opens in the adviser's own WhatsApp (Sara's or the owner's), and for the Desk
+to record who picked the lead as soon as one of them presses the button.
+
+- **The button**: "Send intro on my WhatsApp", the main button on a new lead's page, also next to "Call" in the chat panel and as
+  "Send intro" on each new row of the Leads list. It is a normal `wa.me` link with the message typed in, so a phone opens the
+  WhatsApp app and a computer opens WhatsApp Web or Desktop. The adviser still presses Send in WhatsApp.
+- **The message** (Shortlist; owners change it in Sales > WhatsApp > Intro message, setting `sales.intro_text.shortlist`):
+  "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. Kindly answer the following so the right
+  adviser can be assigned to you:" and then five numbered questions (activity, mainland or free zone, visas, when to start, email).
+  The lead can answer all of them in one message. {first name} is the WhatsApp name's first word, or "there". ATC gets no intro
+  button until it has its own text.
+- **What is logged on the press**: the person becomes the lead's owner and the owner of its Desk chat, so the alerts stop chasing it.
+  A new enquiry moves to Contacted. The next step becomes "Read their answers, then call", due tomorrow, unless an outcome is already
+  saved. The history gets "Picked by <name>: opened the intro message in their own WhatsApp". The "Reply to the new lead" tasks are
+  closed. The list shows "picked by <name>, 5 min ago", and the lead leaves "Reply now".
+- **Someone else's lead**: the screen asks "<name> has this lead. Take it over?" first, and the history says who it was taken over from.
+- **Limits**: the Desk sees the press, not whether Send was pressed in WhatsApp. The lead's answers arrive in the adviser's own
+  WhatsApp, not in the Desk chat, so the adviser saves the result under "What happened?".
+- Route: `POST /api/sales-lead/<id>/pick { force? }`. The sheet and list carry `intro` and `picked`. Test in `erp/test/leads-triage.test.mjs`.
+- **A real form**: later, if wanted. Questions with tap buttons from the Desk number, or a Meta WhatsApp Flow form, would put the
+  answers on the lead by themselves. Not built; the owner's choice.
+
 ## Where it lives
 
 Backend: `erp/src/modules/sales.js` has `OUTCOMES`, `saveOutcome`, `leadSheet`, `leadList` and `primaryFor`, behind the routes

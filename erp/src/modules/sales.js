@@ -1,6 +1,6 @@
 // Sales: follow-up discipline, message templates and the message writer, reports, website lead intake, lead scoring and the sales agents.
 // The pipelines themselves (boards, stages, activities) are the kernel's; this module reads them and acts through kit.act.
-import { adOf, takeOver } from "../leads.js";
+import { adOf, takeOver, firstName } from "../leads.js";
 const DAY = 864e5;
 const BRAND = { shortlist: "Shortlist", atc: "Africa Trade Connect", loosegravel360: "LooseGravel360", brickandmortarglobal: "Brick & Mortar Global" };
 const marks = (list) => list.map(() => "?").join(",") || "''";
@@ -228,6 +228,34 @@ function saveOutcome(kit, id, b = {}) {
   const after = dealFor(kit, d.id);
   return { deal: after, outcome: data.outcome, moved_to: moved, saved_at: t };
 }
+// ---------- "Send intro on my WhatsApp" (owner, 28 Dec 2026) ----------
+/** The intro an adviser sends from their own WhatsApp. Shortlist has this default; another entity gets one only once its setting is filled in. */
+export const INTRO = "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. Kindly answer the following so the right adviser can be assigned to you:\n\n1. What business activity do you have in mind?\n2. Mainland, free zone, or not sure yet?\n3. How many visas will you need?\n4. When would you like to start?\n5. Your email address\n\nYou can answer all of them in one message.";
+function introFor(kit, d, c, cache = {}) {
+  if (d.closed_at || !String(c?.phone || "").replace(/\D/g, "")) return null;
+  const text = cache[d.entity] ??= kit.setting(d.entity, "sales.intro_text", null) || kit.setting("*", `sales.intro_text.${d.entity}`, null) || (d.entity === "shortlist" ? INTRO : "");
+  return text ? String(text).replaceAll("{first name}", firstName(c?.name || d.title)) : null;
+}
+/** POST /api/sales-lead/<id>/pick { force? }: the person pressed "Send intro on my WhatsApp" - they own the lead and its chat from now on.
+ *  Someone else's lead is refused unless force (the screen asks first). The Desk sees the press, not whether they then sent in WhatsApp. */
+function pickLead(kit, id, b) {
+  kit.canWrite();
+  let d = dealFor(kit, id); const p = kit.PIPELINES[d.pipeline], me = kit.user, t = kit.now();
+  if (p.area !== "sales") kit.fail(400, "That is not a sales record");
+  if (d.owner_id && d.owner_id !== me.id && !b.force) kit.fail(409, `${kit.userName(d.owner_id) || "Someone"} has this lead. Take it over?`);
+  let moved = null;
+  if (!d.closed_at && d.stage === p.stages[0] && p.stages[1]) { kit.moveDeal(d, { stage: p.stages[1] }); moved = p.stages[1]; d = dealFor(kit, d.id); }
+  const picked = { by: kit.userName(me.id) || me.name, by_id: me.id, at: t, via: "own WhatsApp", count: (d.data.picked?.by_id === me.id ? d.data.picked.count || 1 : 0) + 1 };
+  const set = { data: JSON.stringify({ ...d.data, picked }), owner_id: me.id };
+  if (!d.data.outcome && !d.closed_at) { set.next_action = "Read their answers, then call"; set.next_date = kit.addDays(kit.today, 1); }
+  kit.sql.run(`UPDATE deals SET ${Object.keys(set).map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, ...Object.values(set), t, d.id);
+  kit.log("update", "deals", d.id, d.entity, { owner_id: d.owner_id, picked: d.data.picked || null }, { owner_id: me.id, picked }, "sales");
+  kit.addActivity(d, "message", `Picked by ${picked.by}: opened the intro message in their own WhatsApp${d.owner_id && d.owner_id !== me.id ? ` (took over from ${kit.userName(d.owner_id) || "someone"})` : ""}`);
+  kit.sql.run("UPDATE tasks SET status = 'done', updated_at = ? WHERE ref_type = 'deal' AND ref_id = ? AND status = 'open' AND (title LIKE 'Reply on WhatsApp to %' OR title LIKE 'Reply to the new lead%')", t, d.id);
+  const wa = kit.sql.all("SELECT * FROM wa_leads WHERE deal_id = ?", d.id)[0]; // the Desk chat is theirs too, so the alerts stop chasing it
+  if (wa && wa.owner_id !== me.id && me.entities.split(",").includes(wa.entity)) kit.sql.run("UPDATE wa_leads SET mode = 'human', owner_id = ?, handoff_at = COALESCE(handoff_at, ?), updated_at = ? WHERE id = ?", me.id, t, t, wa.id);
+  return { deal: dealFor(kit, d.id), picked, moved_to: moved };
+}
 /** The source in a few words, for filters: ad | whatsapp | website | referral | other. */
 const sourceKind = (s) => { s = String(s || "").toLowerCase(); return /^whatsapp ad/.test(s) ? "ad" : /^whatsapp/.test(s) ? "whatsapp" : /web|form|site/.test(s) ? "website" : /referr/.test(s) ? "referral" : s ? "other" : "none"; };
 /** The one thing to do next on a lead, so each sheet has a single obvious button. */
@@ -242,14 +270,14 @@ function primaryFor(kit, d, wa) {
   return next && !p.closed.includes(next) ? { do: "advance", label: `Move to ${next}`, stage: next } : { do: "outcome", label: "Say what happened" };
 }
 /** A lead's WhatsApp chat, shaped for the sheet and the list. */
-function waOf(kit, row, withMsgs = false) {
+function waOf(kit, row, withMsgs = false, picked = null) {
   if (!row) return null;
   const last = kit.sql.all("SELECT dir, by_user, text, at FROM wa_lead_msgs WHERE lead_id = ? ORDER BY id DESC LIMIT 1", row.id)[0];
   const said = kit.sql.all("SELECT dir, text, at FROM wa_lead_msgs WHERE lead_id = ? AND (dir = 'in' OR by_user IS NOT NULL) AND text IS NOT NULL ORDER BY id DESC LIMIT 1", row.id)[0]; // what a person said: theirs or ours, not the automatic acknowledgement
   const staff = kit.sql.all("SELECT COUNT(*) AS n FROM wa_lead_msgs WHERE lead_id = ? AND dir = 'out' AND by_user IS NOT NULL", row.id)[0].n;
   const out = { id: row.id, mode: row.mode, owner_id: row.owner_id, owner_name: kit.userName(row.owner_id), opted_out: !!row.opted_out, kind: row.kind,
     window_open: !!row.last_in_at && Date.parse(row.last_in_at) > Date.now() - 23.5 * 36e5, waiting: row.mode === "human" && !row.owner_id,
-    needs_reply: !!last && (last.dir === "in" || !staff), staff_replies: staff, last_text: said ? clip(said.text, 160) : null, last_dir: said?.dir || null, last_at: last?.at || null, source: row.source || null, last_in_at: row.last_in_at,
+    needs_reply: !!last && (last.dir === "in" || !staff) && !(picked && row.last_in_at && picked.at >= row.last_in_at), /* a pick after their last message: answered from the adviser's own WhatsApp */ staff_replies: staff, last_text: said ? clip(said.text, 160) : null, last_dir: said?.dir || null, last_at: last?.at || null, source: row.source || null, last_in_at: row.last_in_at,
     followup_at: row.followup_at || null, followup_answer: row.followup_answer || null };
   if (withMsgs) { const ad = adOf(kit.sql, row);
     out.ad = ad && { headline: ad.headline || null, source_id: ad.source_id || null, source_url: ad.source_url || null, source_type: ad.source_type || null };
@@ -259,13 +287,13 @@ function waOf(kit, row, withMsgs = false) {
 /** Everything one lead's sheet needs: the record, the step it is at and what comes next, the outcome, the chat, the history. */
 function leadSheet(kit, id) {
   const d = dealFor(kit, id), p = kit.PIPELINES[d.pipeline], c = contactOf(kit, d.contact_id);
-  const row = kit.sql.all("SELECT * FROM wa_leads WHERE deal_id = ?", d.id)[0], wa = row && (row.kind !== "client" || kit.has("clients")) ? waOf(kit, row, true) : null;
+  const row = kit.sql.all("SELECT * FROM wa_leads WHERE deal_id = ?", d.id)[0], wa = row && (row.kind !== "client" || kit.has("clients")) ? waOf(kit, row, true, d.data.picked) : null;
   const i = p.stages.indexOf(d.stage), next = !d.closed_at && i >= 0 ? p.stages[i + 1] : null;
   return { deal: d, contact: c && { id: c.id, name: c.name, phone: c.phone, email: c.email, country: c.country, company_id: c.company_id },
     pipeline: { id: d.pipeline, name: p.name, stages: p.stages, closed: p.closed, won: wonStage(p), lost: lostStage(p), reason_for: p.reason_for || [], fields: p.fields },
     step: { stage: d.stage, index: i, next_stage: next && !p.closed.includes(next) ? next : next || null, next_action: d.next_action, next_date: d.next_date, due: dueOf(kit, d), closed: !!d.closed_at },
     outcome: d.data.outcome || null, outcomes: Object.entries(OUTCOMES).map(([key, o]) => ({ key, label: o.label, short: o.short, hint: o.hint, close: o.close || null, needs_reason: !!o.needs_reason, next: o.next || null, days: o.days ?? null })),
-    lost_reasons: LOST_REASONS, source_kind: sourceKind(d.source), score: d.data.qualify || null, wa, primary: primaryFor(kit, d, wa),
+    lost_reasons: LOST_REASONS, source_kind: sourceKind(d.source), score: d.data.qualify || null, wa, primary: primaryFor(kit, d, wa), intro: introFor(kit, d, c), picked: d.data.picked || null,
     tasks: kit.sql.all("SELECT * FROM tasks WHERE ref_type = 'deal' AND ref_id = ? ORDER BY status DESC, due, position", d.id),
     activities: kit.sql.all("SELECT * FROM activities WHERE deal_id = ? ORDER BY id DESC LIMIT 200", d.id),
     files: kit.sql.all("SELECT id, name, kind, blob_id, expires, created_at FROM files WHERE ref_type = 'deal' AND ref_id = ? ORDER BY id DESC", d.id) };
@@ -276,11 +304,13 @@ function leadList(kit, q = {}) {
   const deals = dealsIn(kit, kit.scope, closed ? "AND d.closed_at IS NOT NULL AND d.closed_at >= ?" : "AND d.closed_at IS NULL", ...(closed ? [since] : []));
   const people = Object.fromEntries(kit.sql.all(`SELECT id, name, phone, email FROM contacts WHERE entity IN (${marks(kit.scope)})`, ...kit.scope).map((c) => [c.id, c]));
   const chats = Object.fromEntries(kit.sql.all(`SELECT * FROM wa_leads WHERE deal_id IS NOT NULL AND entity IN (${marks(kit.scope)})`, ...kit.scope).map((l) => [l.deal_id, l]));
-  let rows = deals.map((d) => { const c = people[d.contact_id], w = waOf(kit, chats[d.id]), h = health(kit, d), o = d.data.outcome;
+  const intros = {};
+  let rows = deals.map((d) => { const c = people[d.contact_id], w = waOf(kit, chats[d.id], false, d.data.picked), h = health(kit, d), o = d.data.outcome;
     return { id: d.id, ref: d.ref, entity: d.entity, pipeline: d.pipeline, stage: d.stage, title: d.title, owner_id: d.owner_id, source: w?.source || d.source, source_kind: sourceKind(d.source),
       next_action: d.next_action, next_date: d.next_date, due: dueOf(kit, d), created_at: d.created_at, closed_at: d.closed_at, lost_reason: d.lost_reason,
       outcome: o ? { key: o.key, label: o.label, short: OUTCOMES[o.key]?.short || o.label, at: o.at, attempts: o.attempts || 0 } : null, score: d.data.qualify?.score ?? null,
       contact: c ? { id: c.id, name: c.name, phone: c.phone, email: c.email } : null, wa: w, untouched: h.untouched, quiet: h.quiet,
+      picked: d.data.picked ? { by: d.data.picked.by, by_id: d.data.picked.by_id, at: d.data.picked.at } : null, intro: !d.data.picked && !o ? introFor(kit, d, c, intros) : null,
       last_at: [w?.last_at, d.touched, d.created_at].filter(Boolean).sort().at(-1) }; });
   const counts = { all: rows.length, none: 0, ...Object.fromEntries(Object.keys(OUTCOMES).map((k) => [k, 0])), needs_reply: 0, due: 0, mine: 0, unassigned: 0 };
   for (const r of rows) { counts[r.outcome?.key || "none"]++; if (r.wa?.needs_reply && !r.closed_at) counts.needs_reply++; if (["overdue", "today", "none"].includes(r.due)) counts.due++;
@@ -315,6 +345,7 @@ export default {
       if (!req.id) kit.fail(404, "Not found");
       if (req.m === "GET") return kit.ok(leadSheet(kit, req.id));
       if (req.m === "POST" && req.sub === "outcome") return kit.ok(saveOutcome(kit, req.id, req.body || {}));
+      if (req.m === "POST" && req.sub === "pick") return kit.ok(pickLead(kit, req.id, req.body || {}));
       kit.fail(405, "Not supported");
     },
     /** GET /api/sales-followups: every open sales deal with its follow-up health. */

@@ -2114,3 +2114,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     Not now / No answer / Wants a job or visa / Not interested / Paid (keys unchanged), the Lost reason optional, four list views
     (Reply now, Call today, All open, Closed) with the rest under "More filters", one-tap answers off by default, one main button
     on the sheet with everything else under "More", and staff see only the Leads, Pipeline and Contacts tabs.
+308. **"Send intro on my WhatsApp" logs who picked a lead** (owner, 28 Dec 2026: a prefilled message "thank you for getting in touch
+    regarding business setups in the UAE, kindly address the following so the right adviser may be assigned", opened in Sara's and
+    the owner's own WhatsApp, and the press logs that this person picked the lead). The button opens the adviser's WhatsApp with the
+    intro and five numbered questions typed in. The press makes them the lead's owner (and the Desk chat's), moves a new enquiry to
+    Contacted, sets "Read their answers, then call" for tomorrow and writes it to the history. Someone else's lead asks first. Owners
+    edit the text in Sales > WhatsApp > Intro message (`sales.intro_text.shortlist`). A real form (tap-button questions or a Meta
+    Flow) was discussed and is not built. Audit: `docs/channels/desk-sales-audit.md`.

@@ -14,13 +14,28 @@ export const ago = (iso) => { if (!iso) return ""; const m = Math.max(0, Math.ro
 const dueTag = (due, date) => ({ overdue: tag(`late: was ${day(date)}`, "late"), today: tag("due today", "gold"), soon: tag(`due ${day(date)}`, "navy"), later: tag(`due ${day(date)}`), none: tag("no next step", "late") })[due] || null;
 /** One plain sentence saying what the lead needs now, for anyone on their first day. */
 const statusLine = (l) => l.closed_at ? `Closed${l.lost_reason ? `: ${l.lost_reason}` : ""}, ${day(l.closed_at)}`
-  : l.wa?.needs_reply ? (l.wa.window_open ? "Waiting for your reply" : "Waiting: call them (too late to message)") : l.due === "overdue" ? `Late: was due ${day(l.next_date)}${l.next_action ? ` (${l.next_action})` : ""}`
+  : waits(l.wa, l.picked) ? (l.wa.window_open ? "Waiting for your reply" : "Waiting: call them (too late to message)") : l.due === "overdue" ? `Late: was due ${day(l.next_date)}${l.next_action ? ` (${l.next_action})` : ""}`
   : l.due === "today" ? `Today: ${l.next_action || "call them"}` : l.next_action ? `Next: ${l.next_action}${l.next_date ? ` on ${day(l.next_date)}` : ""}` : "New: say what happened";
-const statusTone = (l) => l.closed_at ? "" : l.wa?.needs_reply || l.due === "overdue" || l.due === "none" ? "late" : l.due === "today" ? "gold" : "";
+const statusTone = (l) => l.closed_at ? "" : waits(l.wa, l.picked) || l.due === "overdue" || l.due === "none" ? "late" : l.due === "today" ? "gold" : "";
 const sourceText = (kind, source) => kind === "ad" ? `Meta ad${/:\s*(.+)$/.exec(source || "")?.[1] ? `: ${/:\s*(.+)$/.exec(source)[1]}` : ""}` : SOURCE[kind] || source || "";
 const UNSAVED = "The outcome is not saved yet. Leave without saving?";
 /** Run an action that redraws the screen, asking first when the outcome has changes not saved. */
 const guarded = (fn) => async (...a) => { if (state.dirty && !confirm(UNSAVED)) return; state.dirty = false; return fn(...a); };
+
+/** "Send intro on my WhatsApp": opens the person's own WhatsApp on this lead with the intro typed in, and logs that they picked the lead.
+ *  A plain link, so phones open the WhatsApp app; someone else's lead asks first. The Desk sees the press, not whether they pressed Send. */
+/** The standard intro (a copy of INTRO in src/modules/sales.js), shown when an owner edits it. */
+export const INTRO = "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. Kindly answer the following so the right adviser can be assigned to you:\n\n1. What business activity do you have in mind?\n2. Mainland, free zone, or not sure yet?\n3. How many visas will you need?\n4. When would you like to start?\n5. Your email address\n\nYou can answer all of them in one message.";
+export function introLink(l, text = "Send intro on my WhatsApp", cls = "") {
+  const digits = String(l.phone || "").replace(/\D/g, ""); if (!l.intro || !digits || !writer()) return null;
+  return $("a", { className: "b " + cls, href: `https://wa.me/${digits}?text=${encodeURIComponent(l.intro)}`, target: "_blank", rel: "noopener", textContent: text,
+    onclick: (e) => { e.stopPropagation(); const other = l.owner_id && l.owner_id !== state.me.user.id;
+      if (other && !confirm(`${person(l.owner_id) || "Someone"} has this lead. Take it over and send the intro from your WhatsApp?`)) return e.preventDefault();
+      api("POST", `sales-lead/${l.id}/pick`, { force: !!other }).then((r) => { toast(`Logged: you picked ${l.name}${r.moved_to ? ` (now "${r.moved_to}")` : ""}. Press Send in WhatsApp.`); setTimeout(() => state.refresh(), 800); }, (err) => toast(err.message, "bad")); } });
+}
+const pickedText = (p) => p && `picked by ${p.by}, ${ago(p.at)}`;
+/** They wrote last and nobody has answered - a pick after their last message counts as answered (the adviser wrote from their own WhatsApp). */
+const waits = (wa, picked) => !!wa?.needs_reply && !(picked && wa.last_in_at && picked.at >= wa.last_in_at);
 
 export const leadFields = () => [...entityField(), { key: "name", label: "Name", required: true }, { key: "phone", label: "Phone / WhatsApp" }, { key: "email", label: "Email", type: "email" }, { key: "company", label: "Company" },
   { key: "service", label: "What they asked about" }, { key: "message", label: "What they said", type: "textarea" }, { key: "source", label: "Where it came from", options: ["website", "instagram", "whatsapp", "referral", "walk-in", "event", "other"] },
@@ -41,6 +56,7 @@ export async function leadSheet(id, { back, backLabel = "All leads" } = {}) {
   let s; try { s = await api("GET", `sales-lead/${id}`); } catch { setParams({ deal: "" }); return [note("That lead is not there any more.")]; }
   state.dirty = false;
   const d = s.deal, w = writer(), wa = s.wa, c = s.contact, p = s.pipeline, name = c?.name && c.name !== d.title ? `${d.title} (${c.name})` : d.title;
+  const intro = introLink({ id: d.id, phone: c?.phone, intro: s.intro, owner_id: d.owner_id, name: c?.name || d.title });
   const outcome = outcomePanel(s), chat = chatPanel(s);
   const moveTo = (stage) => { if (stage === d.stage) return;
     if ((p.reason_for || []).includes(stage)) return ask(`${stage}: why?`, [{ key: "lost_reason", label: "Reason", type: "textarea", required: true }], (v) => api("POST", `deals/${d.id}/move`, { stage, ...v }));
@@ -53,7 +69,7 @@ export async function leadSheet(id, { back, backLabel = "All leads" } = {}) {
   const st = s.step, nowNext = $("div", { className: "nownext" },
     st.closed ? $("p", {}, $("b", { textContent: d.stage === p.won ? "Paid: this is a client now." : `Closed${d.lost_reason ? `: ${d.lost_reason}` : ""}.` }), " To open it again, choose an answer under \"What happened?\".")
       : $("p", {}, "Now: ", $("b", { textContent: st.stage }), " · Next: ", $("b", { textContent: st.next_action || "nothing planned yet" }), st.next_date && ` on ${day(st.next_date)}`, " ", st.due === "overdue" && tag("late", "late"), st.due === "today" && tag("today", "gold")),
-    w && $("div", { className: "go" }, btn(s.primary.label, doPrimary)));
+    w && $("div", { className: "go" }, !s.picked && !s.outcome && intro ? intro : btn(s.primary.label, doPrimary)));
 
   const pick = $("select", { ariaLabel: "Stage", onchange: (e) => { const v = e.target.value; e.target.value = d.stage; guarded(() => moveTo(v))(); } }, ...[...p.stages, ...p.closed.filter((x) => !p.stages.includes(x))].map((x) => $("option", { value: x, textContent: x, selected: x === d.stage })));
   const coreFields = [{ key: "title", label: "Who / what (company or person)", required: true, value: d.title }, { key: "value", label: "Expected fee", type: "number", value: d.value },
@@ -80,7 +96,7 @@ export async function leadSheet(id, { back, backLabel = "All leads" } = {}) {
     ad?.source_url && $("p", {}, $("a", { href: ad.source_url, target: "_blank", rel: "noopener", textContent: "See the ad" })), tasks, files, history);
 
   return [head(name, btn(`← ${backLabel}`, guarded(back), "ghost")),
-    $("p", { className: "m leadtags" }, etag(d.entity), outTag(s.outcome), wa?.needs_reply && !d.closed_at && tag(wa.window_open ? "waiting for your reply" : "waiting: call them", "late")),
+    $("p", { className: "m leadtags" }, etag(d.entity), outTag(s.outcome), s.picked && tag(pickedText(s.picked), "navy"), waits(wa, s.picked) && !d.closed_at && tag(wa.window_open ? "waiting for your reply" : "waiting: call them", "late")),
     section(null, stageBar(p, d), nowNext),
     $("div", { className: "leadgrid" }, $("div", {}, outcome.node, about, more), $("div", {}, chat.node))];
 }
@@ -131,7 +147,8 @@ function chatPanel(s) {
   if (!wa) {
     const digits = String(c?.phone || "").replace(/\D/g, "");
     const box = section("WhatsApp", note(digits ? "No chat here yet. Call them or message them from your WhatsApp, then say what happened." : "No phone number on file for this lead."),
-      digits && $("div", { className: "bar", style: "justify-content:start" }, $("a", { className: "b", href: `https://wa.me/${digits}`, target: "_blank", rel: "noopener", textContent: "Open WhatsApp" }),
+      digits && $("div", { className: "bar", style: "justify-content:start" }, introLink({ id: s.deal.id, phone: c.phone, intro: s.intro, owner_id: s.deal.owner_id, name: c?.name || s.deal.title }, s.picked ? "Send the intro again" : "Send intro on my WhatsApp")
+        || $("a", { className: "b", href: `https://wa.me/${digits}`, target: "_blank", rel: "noopener", textContent: "Open WhatsApp" }),
 ));
     return { node: box, focus: () => box.scrollIntoView({ behavior: "smooth" }) };
   }
@@ -148,7 +165,9 @@ function chatPanel(s) {
   const box = section("WhatsApp chat",
     $("p", { className: "m" }, wa.opted_out ? "They asked us to stop messaging." : wa.window_open ? `You can reply here (about ${left} hours left).` : "Too late to message here: call them.",
       wa.followup_answer ? ` Follow-up answer: ${wa.followup_answer}.` : wa.followup_at ? " Follow-up sent." : ""),
-    c?.phone && $("p", { className: "calls" }, $("a", { href: `tel:${String(c.phone).replace(/[^\d+]/g, "")}`, textContent: `Call ${c.phone}` }), " · ", $("a", { href: `https://wa.me/${String(c.phone).replace(/\D/g, "")}`, target: "_blank", rel: "noopener", textContent: "Open in my WhatsApp" })),
+    c?.phone && $("p", { className: "calls" }, $("a", { href: `tel:${String(c.phone).replace(/[^\d+]/g, "")}`, textContent: `Call ${c.phone}` }), " · ",
+      introLink({ id: s.deal.id, phone: c.phone, intro: s.intro, owner_id: s.deal.owner_id, name: who }, s.picked ? "Send the intro again" : "Send intro on my WhatsApp", "ghost small")
+        || $("a", { href: `https://wa.me/${String(c.phone).replace(/\D/g, "")}`, target: "_blank", rel: "noopener", textContent: "Open in my WhatsApp" })),
     log,
     canReply ? $("form", { className: "reply", onsubmit: (e) => { e.preventDefault(); send(); }, onkeydown: (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } } },
       ta, $("div", { className: "saverow" }, btn("Send", send)))
@@ -195,12 +214,13 @@ export async function leadsTab({ params }) {
   const open = (l) => setParams({ deal: l.id });
   const rowFor = (l) => {
     const name = l.contact?.name && l.contact.name !== l.title ? `${l.title} · ${l.contact.name}` : l.title, last = l.wa?.last_text;
-    return $("li", { className: "lead" + (l.wa?.needs_reply && !l.closed_at ? " waiting" : ""), tabIndex: 0, onclick: (e) => { if (!e.target.closest("ui5-button, button, a")) open(l); } },
+    return $("li", { className: "lead" + (waits(l.wa, l.picked) && !l.closed_at ? " waiting" : ""), tabIndex: 0, onclick: (e) => { if (!e.target.closest("ui5-button, button, a")) open(l); } },
       $("div", {}, $("div", { className: "t" }, $("a", { href: `#/sales/Leads?deal=${l.id}`, textContent: name, onclick: (e) => { e.preventDefault(); open(l); } }), " ", outTag(l.outcome)),
         $("div", { className: "status" }, tag(statusLine(l), statusTone(l))),
         last && $("div", { className: "m last" }, `${l.wa.last_dir === "in" ? "They" : "We"}: ${last}`),
-        $("div", { className: "m" }, [etag(l.entity), " ", [ago(l.last_at), sourceText(l.source_kind, l.source), person(l.owner_id) || "nobody yet"].filter(Boolean).join(" · ")])),
-      $("div", { className: "a" }, ...(w && quickOn ? QUICK.filter(([k]) => k !== l.outcome?.key || k === "no_answer").map(([k, text]) => btn(text, quick(l, k), `ghost small q-${k}`)) : []), btn("Open", () => open(l), quickOn ? "ghost small" : "small")));
+        $("div", { className: "m" }, [etag(l.entity), " ", [ago(l.last_at), sourceText(l.source_kind, l.source), pickedText(l.picked) || person(l.owner_id) || "nobody yet"].filter(Boolean).join(" · ")])),
+      $("div", { className: "a" }, ...(w && quickOn ? QUICK.filter(([k]) => k !== l.outcome?.key || k === "no_answer").map(([k, text]) => btn(text, quick(l, k), `ghost small q-${k}`)) : []), introLink({ id: l.id, phone: l.contact?.phone, intro: l.intro, owner_id: l.owner_id, name: l.contact?.name || l.title }, "Send intro", "small"),
+        btn("Open", () => open(l), quickOn || l.intro ? "ghost small" : "small")));
   };
   const rows = r.leads.length ? $("ul", { className: "rows leads", ariaLabel: "Leads" }, ...r.leads.map(rowFor)) : null;
   if (rows) rows.addEventListener("keydown", (e) => {
