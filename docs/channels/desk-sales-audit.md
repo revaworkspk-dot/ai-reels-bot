@@ -90,6 +90,9 @@ to record who picked the lead as soon as one of them presses the button.
   A new enquiry moves to Contacted. The next step becomes "Read their answers, then call", due tomorrow, unless an outcome is already
   saved. The history gets "Picked by <name>: opened the intro message in their own WhatsApp". The "Reply to the new lead" tasks are
   closed. The list shows "picked by <name>, 5 min ago", and the lead leaves "Reply now".
+- **Personal WhatsApp, not Business** (owner's test, 28 Dec: a phone with both apps opened WhatsApp Business): on Android the button is an
+  intent link naming the personal app (`com.whatsapp`, falling back to wa.me if it is not installed); on iPhone `whatsapp://send`; on
+  a computer wa.me. `waHref()` in `erp/public/views/leads.js`, also used by "Open in my WhatsApp".
 - **The button never goes away after a press** (owner): the Desk knows WhatsApp was opened, not that the message was sent. It stays the
   main button ("Send the intro again") until an answer is saved under "What happened?", and stays in the chat box after that. The list
   says "Intro opened by <name>, 5 min ago: sent? Then say what happened"; each extra press is written to the history.

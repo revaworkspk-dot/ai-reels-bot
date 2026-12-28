@@ -25,11 +25,22 @@ const guarded = (fn) => async (...a) => { if (state.dirty && !confirm(UNSAVED)) 
 
 /** "Send intro on my WhatsApp": opens the person's own WhatsApp on this lead with the intro typed in, and logs that they picked the lead.
  *  A plain link, so phones open the WhatsApp app; someone else's lead asks first. The Desk sees the press, not whether they pressed Send. */
+/** A link that opens the PERSONAL WhatsApp app, not WhatsApp Business (owner, 28 Dec: a phone with both opened Business).
+ *  Android: an intent naming the app (com.whatsapp; falls back to wa.me if it is not installed). iPhone: whatsapp:// (the normal app).
+ *  A computer: wa.me (WhatsApp Web or Desktop). */
+export function waHref(digits, text = "") {
+  const q = `phone=${digits}${text ? `&text=${encodeURIComponent(text)}` : ""}`, web = `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`, ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return `intent://send/?${q}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(web)};end`;
+  if (/iPhone|iPad|iPod/i.test(ua)) return `whatsapp://send?${q}`;
+  return web;
+}
+const waAttrs = (href) => (/^https:/.test(href) ? { href, target: "_blank", rel: "noopener" } : { href }); // an app link opens in place; a web link in a new tab
+
 /** The standard intro (a copy of INTRO in src/modules/sales.js), shown when an owner edits it. */
 export const INTRO = "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. {where}Kindly answer the following so the right adviser can be assigned to you:\n\n1. What business activity do you have in mind?\n2. Mainland, free zone, or not sure yet?\n3. How many visas will you need?\n4. When would you like to start?\n5. Your email address\n\nYou can answer all of them in one message. To see how we work, visit https://shortlist.ae";
 export function introLink(l, text = "Send intro on my WhatsApp", cls = "") {
   const digits = String(l.phone || "").replace(/\D/g, ""); if (!l.intro || !digits || !writer()) return null;
-  return $("a", { className: "b " + cls, href: `https://wa.me/${digits}?text=${encodeURIComponent(l.intro)}`, target: "_blank", rel: "noopener", textContent: text,
+  return $("a", { className: "b " + cls, ...waAttrs(waHref(digits, l.intro)), textContent: text,
     onclick: (e) => { e.stopPropagation(); const other = l.owner_id && l.owner_id !== state.me.user.id;
       if (other && !confirm(`${person(l.owner_id) || "Someone"} has this lead. Take it over and send the intro from your WhatsApp?`)) return e.preventDefault();
       api("POST", `sales-lead/${l.id}/pick`, { force: !!other }).then((r) => { toast(`Logged: you picked ${l.name}${r.moved_to ? ` (now "${r.moved_to}")` : ""}. Press Send in WhatsApp.`); setTimeout(() => state.refresh(), 800); }, (err) => toast(err.message, "bad")); } });
@@ -149,7 +160,7 @@ function chatPanel(s) {
     const digits = String(c?.phone || "").replace(/\D/g, "");
     const box = section("WhatsApp", note(digits ? "No chat here yet. Call them or message them from your WhatsApp, then say what happened." : "No phone number on file for this lead."),
       digits && $("div", { className: "bar", style: "justify-content:start" }, introLink({ id: s.deal.id, phone: c.phone, intro: s.intro, owner_id: s.deal.owner_id, name: c?.name || s.deal.title }, s.picked ? "Send the intro again" : "Send intro on my WhatsApp")
-        || $("a", { className: "b", href: `https://wa.me/${digits}`, target: "_blank", rel: "noopener", textContent: "Open WhatsApp" }),
+        || $("a", { className: "b", ...waAttrs(waHref(digits)), textContent: "Open WhatsApp" }),
 ));
     return { node: box, focus: () => box.scrollIntoView({ behavior: "smooth" }) };
   }
@@ -168,7 +179,7 @@ function chatPanel(s) {
       wa.followup_answer ? ` Follow-up answer: ${wa.followup_answer}.` : wa.followup_at ? " Follow-up sent." : ""),
     c?.phone && $("p", { className: "calls" }, $("a", { href: `tel:${String(c.phone).replace(/[^\d+]/g, "")}`, textContent: `Call ${c.phone}` }), " · ",
       introLink({ id: s.deal.id, phone: c.phone, intro: s.intro, owner_id: s.deal.owner_id, name: who }, s.picked ? "Send the intro again" : "Send intro on my WhatsApp", "ghost small")
-        || $("a", { href: `https://wa.me/${String(c.phone).replace(/\D/g, "")}`, target: "_blank", rel: "noopener", textContent: "Open in my WhatsApp" })),
+        || $("a", { ...waAttrs(waHref(String(c.phone).replace(/\D/g, ""))), textContent: "Open in my WhatsApp" })),
     log,
     canReply ? $("form", { className: "reply", onsubmit: (e) => { e.preventDefault(); send(); }, onkeydown: (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } } },
       ta, $("div", { className: "saverow" }, btn("Send", send)))
