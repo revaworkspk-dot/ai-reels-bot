@@ -52,3 +52,11 @@ ul.rows.leads .m.last { color: var(--ink); font-style: italic; }
 p.calls { margin: 0 0 .75rem; font-size: .875rem; }
 ul.rows.leads .t a { color: var(--ink); } ul.rows.leads .t a:hover { color: var(--link); }
 @media (max-width: 40rem) { .views { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .25rem; } .view { flex: none; } }
+/* plain-language pass (28 Dec): bigger answer chips with a hint, one status line per lead, extras folded away */
+.outcome .chip { padding: .5rem .875rem; border-radius: .75rem; }
+.outcome .chip > span { display: flex; flex-direction: column; line-height: 1.2; } .outcome .chip small { font-size: .75rem; opacity: .8; font-family: var(--font, inherit); }
+.nextline { margin: .5rem 0; } .linkish { background: none; border: 0; padding: 0; color: var(--brand); text-decoration: underline; cursor: pointer; font: inherit; }
+.leads .status { margin: .25rem 0; } .leads .status ui5-tag, .leads .status .tag { font-size: .875rem; }
+.morefilters { margin-bottom: .75rem; } .morefilters > summary { cursor: pointer; color: var(--mute); font-size: .875rem; margin-bottom: .5rem; }
+.bar.search input { flex: 1 1 16rem; max-width: 28rem; }
+details.more > summary { cursor: pointer; } details.more h4 { margin: 1rem 0 .25rem; }

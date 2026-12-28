@@ -2110,3 +2110,7 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     acknowledgement is the approved Marketing template `shortlist_lead_followup` (setting `whatsapp.template.lead_followup`), sent
     only after a person sees the count and the estimated cost and confirms. Its answers are saved on the deal, and "This month"
     alerts the advisers. Audit: `docs/channels/desk-sales-audit.md`.
+    Same day, plain-language pass (owner: drop unneeded buttons, easy for anyone): outcomes renamed Interested / Call again later /
+    Not now / No answer / Wants a job or visa / Not interested / Paid (keys unchanged), the Lost reason optional, four list views
+    (Reply now, Call today, All open, Closed) with the rest under "More filters", one-tap answers off by default, one main button
+    on the sheet with everything else under "More", and staff see only the Leads, Pipeline and Contacts tabs.

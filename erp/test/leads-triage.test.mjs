@@ -36,14 +36,13 @@ test("outcome: one Save sets the next step, takes the chat, moves on from the fi
   assert.equal(sheet.primary.do, "reply"); // they wrote and nobody answered: the one obvious action (replying takes the chat)
   assert.equal(sheet.outcomes.length, 7);
   refuses(400, () => call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "maybe" }));
-  refuses(400, () => call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "lost" })); // a reason is needed
   refuses(400, () => call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "follow_up", next_date: days(-1) }));
   const r = call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "hot", note: "Wants two visas, ready to start" });
   assert.ok(r.saved_at); assert.equal(r.moved_to, "Contacted");
-  assert.equal(r.deal.next_action, "Call today"); assert.equal(r.deal.next_date, days(0)); assert.equal(r.deal.owner_id, owner.id); assert.equal(r.deal.data.outcome.key, "hot");
+  assert.equal(r.deal.next_action, "Call them"); assert.equal(r.deal.next_date, days(0)); assert.equal(r.deal.owner_id, owner.id); assert.equal(r.deal.data.outcome.key, "hot");
   sheet = call(owner, "GET", `sales-lead/${id}`);
   assert.equal(sheet.wa.owner_id, owner.id); assert.equal(sheet.wa.waiting, false); // deciding it is worth working takes the chat
-  assert.ok(sheet.activities.some((a) => /Outcome: Hot - call today - Wants two visas/.test(a.text)));
+  assert.ok(sheet.activities.some((a) => /Outcome: Interested: call today - Wants two visas/.test(a.text)));
   assert.ok(sheet.tasks.every((t) => !/^Reply on WhatsApp/.test(t.title) || t.status === "done")); // the Desk's reminder is dealt with
   // no answer twice: the next step says so, the count goes up
   call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "no_answer" });
@@ -58,6 +57,8 @@ test("outcome: one Save sets the next step, takes the chat, moves on from the fi
   const back = call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "nurture" });
   assert.equal(back.deal.stage, "Contacted"); assert.equal(back.deal.closed_at, null); assert.equal(back.deal.next_date, days(30));
   // lost with a reason; won opens the delivery job
+  assert.equal(call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "lost" }).deal.lost_reason, "Not interested"); // a reason is optional
+  assert.equal(call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "nurture" }).deal.closed_at, null);
   assert.equal(call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "lost", reason: "Price" }).deal.lost_reason, "Price");
   assert.equal(call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "lost", reason: "Chose another firm" }).deal.lost_reason, "Chose another firm"); // a new reason replaces the old
   const won = call(owner, "POST", `sales-lead/${id}/outcome`, { outcome: "won" });
@@ -102,7 +103,7 @@ test("the triage list: newest first, filters by outcome, source, stage and owner
   call(owner, "POST", `wa-leads/${one.id}/take`, {});
   assert.equal(call(owner, "GET", `sales-lead/${one.deal_id}`).primary.do, "reply");
   const w = call(owner, "GET", `sales-lead/${web.deal_id}`);
-  assert.equal(w.primary.do, "outcome"); assert.match(w.primary.label, /^Done: Call today/); assert.equal(w.step.due, "today"); assert.equal(w.wa, null);
+  assert.equal(w.primary.do, "outcome"); assert.match(w.primary.label, /^Call them, then say what happened/); assert.equal(w.step.due, "today"); assert.equal(w.wa, null);
 });
 
 test("follow-up to unanswered chats: counted and priced first, sent only on a confirm with the same count, as the template, once", async () => {

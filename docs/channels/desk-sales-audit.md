@@ -47,11 +47,27 @@ The record sheet of the delivery pipeline (Clients) gets the stage bar but no ou
   `whatsapp.template_lang.lead_followup`, default `en`. Owners change both in Sales > WhatsApp > Follow-up template. {{1}} is the
   first name, or "there" when the WhatsApp name is not a usable first name.
 - The answers come back as quick-reply payloads `fu:month` / `fu:soon` / `fu:exploring`, and are saved on the deal as history and score:
-  - "This month": score 85, outcome Hot, call today, a task, and the advisers are alerted.
-  - "In 1-3 months": score 60, outcome Follow up in 14 days.
-  - "Just exploring": score 25, outcome Nurture in 30 days.
+  - "This month": score 85, outcome Interested (call today), a task, and the advisers are alerted.
+  - "In 1-3 months": score 60, outcome Call again later, in 14 days.
+  - "Just exploring": score 25, outcome Not now, in 30 days.
   The person gets a short thank-you, which is free because they just wrote, and not a second acknowledgement.
 - Not sent from here: the owner sends once Meta has approved the template.
+
+## Plain-language pass (28 Dec, same day)
+
+The owner asked for a second pass so that anyone, including a first-day staff member, understands the Leads screens without
+training: fewer buttons, plain words, one thing to do at a time. The table above keeps the first pass; this pass changed:
+
+| Before | Now |
+|---|---|
+| Outcome words from sales jargon: Hot, Follow up, Nurture, Not a fit, Won, Lost. | Plain words, each with a small hint underneath: **Interested** (call today), **Call again later** (in 2 days), **Not now** (check in a month), **No answer** (try tomorrow), **Wants a job or visa** (close it), **Not interested** (close it), **Paid** (now a client). The stored keys are unchanged. |
+| "Lost" refused to save without a reason. | The reason is optional ("Why? (optional)"); with none it saves "Not interested". |
+| Ten views plus source, stage and sort selects and a keys line always on screen. | Four views: **Reply now**, **Call today**, **All open**, **Closed**, and the search box. The other views, the selects and the keys line sit closed under **More filters**. |
+| Five one-tap outcome buttons on every row. | One **Open** button per row and one plain status line ("Waiting for your reply", "Waiting: call them (too late to message)", "Today: First reply", "Late: was due ...", "Next: ... on ..."). The one-tap answers still exist for fast sorters: More filters > Show quick answers (remembered on that computer). Keys still work. |
+| The sheet had a main button plus "Move to X", a row of six small buttons, tags for pipeline and score, and Tasks, Documents and History always open. | **One main button** ("Reply on WhatsApp", "Call them, then say what happened", "Say what happened", ...). "Now: stage · Next: step on date" as one sentence. Everything else (Edit, Move to stage, Details, Add note, Write a message, Score, email, country, score, fee, tasks, documents, history) is folded into **More: edit, stage, tasks, history**. |
+| The outcome box showed the next-step fields every time. | **What happened?** shows "Next: Call again on 30 Dec. Change": the step is filled in from the answer and the fields open only on "Change". Save states read "Not saved yet: press Save" and "Saved: ..., time, by name". |
+| The chat panel had window tags, an owner tag, "I'll take it", a Ctrl + Enter hint and a long notice. | One sentence: "You can reply here (about N hours left)" or "Too late to message here: call them". Call and Open in my WhatsApp links, the chat, the reply box and Send. Replying still takes the chat. |
+| Every Sales tab for everyone (Leads, Pipeline, Follow-ups, WhatsApp, Messages, Reports, Contacts). | Staff see **Leads, Pipeline, Contacts**; owners and managers see every tab. A hidden tab still opens from a link (module `visible()` in `public/app.js`). |
 
 ## Where it lives
 

@@ -234,7 +234,7 @@ function takeFollowupAnswer(sql, lead, answer, opts) {
   const kit = makeKit(sql, agentUser(sql), { ...opts, system: true }), data = parse(d.data, {}), before = { qualify: data.qualify || null, outcome: data.outcome || null };
   data.qualify = { ...(data.qualify || {}), score: answer.score, band: answer.score >= 70 ? "hot" : answer.score >= 40 ? "warm" : "cold", reasons: [`Answered the WhatsApp follow-up: "${answer.title}"`], at: t, by: "WhatsApp follow-up" };
   if (PIPELINES[d.pipeline]?.fields.includes("timeline") && !data.timeline) data.timeline = answer.title;
-  data.outcome = { key: answer.outcome, label: { hot: "Hot - call today", follow_up: "Follow up", nurture: "Nurture" }[answer.outcome], at: t, by: "WhatsApp follow-up", note: `Answered "${answer.title}"`, attempts: 0 };
+  data.outcome = { key: answer.outcome, label: { hot: "Interested: call today", follow_up: "Call again later", nurture: "Not now: check in a month" }[answer.outcome], at: t, by: "WhatsApp follow-up", note: `Answered "${answer.title}"`, attempts: 0 };
   const next = answer.hot ? ["Call today: answered the follow-up \"This month\"", kit.today] : [answer.outcome === "nurture" ? "Check in again" : "Follow up", kit.addDays(kit.today, answer.days || 7)];
   sql.run("UPDATE deals SET data = ?, next_action = ?, next_date = ?, updated_at = ? WHERE id = ?", JSON.stringify(data), next[0], next[1], t, d.id);
   kit.log("update", "deals", d.id, d.entity, before, { qualify: data.qualify, outcome: data.outcome, next_action: next[0], next_date: next[1] }, "sales");

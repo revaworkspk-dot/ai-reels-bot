@@ -28,8 +28,10 @@ function drawNav(list, current) {
 async function show() {
   const r = route(), list = mods(), mod = list.find((m) => m.id === r.mod) || list[0], names = Object.keys(mod.tabs), tab = names.includes(r.tab) ? r.tab : names[0];
   drawNav(list, mod.id);
-  tabs.replaceChildren(...names.map((n) => setAttr($("ui5-tab"), { text: n, selected: n === tab, "data-tab": n })));
-  tabs.dataset.mod = mod.id; tabs.hidden = names.length < 2;
+  // a module may show fewer tabs to some people (mod.visible); hidden tabs still open from a link, and then show while open
+  const shown = mod.visible ? names.filter((n) => n === tab || mod.visible(n)) : names;
+  tabs.replaceChildren(...shown.map((n) => setAttr($("ui5-tab"), { text: n, selected: n === tab, "data-tab": n })));
+  tabs.dataset.mod = mod.id; tabs.hidden = shown.length < 2;
   document.title = `${mod.label} · Desk`;
   document.body.classList.remove("open");
   main.replaceChildren(setAttr($("ui5-busy-indicator", { className: "loading" }), { active: true, size: "M" }));

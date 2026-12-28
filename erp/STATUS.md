@@ -166,6 +166,7 @@ Read `erp/MODULES.md` (module contract) first. Read `src/core.js` only for the p
   website enquiry intake and a private form address, message writer with WhatsApp / email links and starter templates
   (nothing is sent by the Desk), reports: funnel, win rate, sources, owners, lost reasons; AI lead scoring and follow-up
   drafts that wait for approval; agents Lead chaser, Follow-up writer, Weekly digest). Phone-width fix in `public/views/sales.css`.
+- Sales > Leads plain-language pass (28 Dec 2026, decision 307): plain outcome words with hints, four views + "More filters", one main button, extras under "More", staff see Leads / Pipeline / Contacts only.
 - Sales > Leads (28 Dec 2026, decision 307): triage list (views, filters, sort, search, one-tap outcomes, keys j/k/Enter/h/f/n/a/x),
   lead sheet with stage bar, one main action, Outcome + Save (saved / unsaved shown; leaving unsaved work asks first), the WhatsApp
   chat with a reply box; "Follow up unanswered chats" (template `whatsapp.template.lead_followup`, count + estimated cost first,

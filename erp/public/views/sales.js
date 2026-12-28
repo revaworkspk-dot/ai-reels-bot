@@ -203,4 +203,6 @@ const reportsTab = async ({ params }) => {
 };
 
 export default { id: "sales", label: "Sales", group: "Departments", area: "sales",
+  // staff see only what they work with; owners and managers see every tab (plain-language pass, 28 Dec)
+  visible: (n) => ["Leads", "Pipeline", "Contacts"].includes(n) || can("owner", "manager"),
   tabs: { Leads: leadsTab, Pipeline: pipelineView({ area: "sales", title: "Sales pipeline" }), "Follow-ups": followupsTab, WhatsApp: whatsappTab, Messages: messagesTab, Reports: reportsTab, Contacts: contactsTab } };
