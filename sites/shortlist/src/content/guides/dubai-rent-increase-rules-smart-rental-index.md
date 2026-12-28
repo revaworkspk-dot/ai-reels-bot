@@ -10,6 +10,8 @@ takeaways:
   - "Under the December 2026 law, every lease must be registered with the Dubai Land Department."
 updated: 2026-12-28
 published: 2026-12-28
+reviewed_by: sara
+reviewed: 2026-12-28
 image:
   src: "/guides/dubai-rent-increase-rules-smart-rental-index/dubai-marina-residential-towers.webp"
   alt: "High-rise residential towers in Dubai Marina seen from street level under a hazy blue sky"
