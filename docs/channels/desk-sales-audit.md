@@ -80,6 +80,8 @@ to record who picked the lead as soon as one of them presses the button.
 - **The message** (Shortlist; owners change it in Sales > WhatsApp > Intro message, setting `sales.intro_text.shortlist`):
   "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. Kindly answer the following so the right
   adviser can be assigned to you:" and then five numbered questions (activity, mainland or free zone, visas, when to start, email).
+  After the thank-you it says where they found us, so they recognise the chat: "You reached us through our ad "<the ad's headline>"."
+  (from the Meta ad they tapped), "You reached us through our website." or nothing when it is not known (`{where}` in the text).
   It ends "You can answer all of them in one message. To see how we work, visit shortlist.ae". {first name} is the WhatsApp name's first word, or "there". ATC gets no intro
   button until it has its own text.
 - **What is logged on the press**: the person becomes the lead's owner and the owner of its Desk chat, so the alerts stop chasing it.

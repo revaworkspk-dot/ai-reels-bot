@@ -2120,4 +2120,5 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     intro and five numbered questions typed in. The press makes them the lead's owner (and the Desk chat's), moves a new enquiry to
     Contacted, sets "Read their answers, then call" for tomorrow and writes it to the history. Someone else's lead asks first. Owners
     edit the text in Sales > WhatsApp > Intro message (`sales.intro_text.shortlist`). A real form (tap-button questions or a Meta
-    Flow) was discussed and is not built. Audit: `docs/channels/desk-sales-audit.md`.
+    Flow) was discussed and is not built. Same day: the intro names the Meta ad they came from by its headline (or the website), so
+    they know where they found us, and ends with shortlist.ae. Audit: `docs/channels/desk-sales-audit.md`.

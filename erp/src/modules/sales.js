@@ -230,11 +230,17 @@ function saveOutcome(kit, id, b = {}) {
 }
 // ---------- "Send intro on my WhatsApp" (owner, 28 Dec 2026) ----------
 /** The intro an adviser sends from their own WhatsApp. Shortlist has this default; another entity gets one only once its setting is filled in. */
-export const INTRO = "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. Kindly answer the following so the right adviser can be assigned to you:\n\n1. What business activity do you have in mind?\n2. Mainland, free zone, or not sure yet?\n3. How many visas will you need?\n4. When would you like to start?\n5. Your email address\n\nYou can answer all of them in one message. To see how we work, visit shortlist.ae";
-function introFor(kit, d, c, cache = {}) {
+export const INTRO = "Hi {first name}, thank you for getting in touch regarding business setup in the UAE. {where}Kindly answer the following so the right adviser can be assigned to you:\n\n1. What business activity do you have in mind?\n2. Mainland, free zone, or not sure yet?\n3. How many visas will you need?\n4. When would you like to start?\n5. Your email address\n\nYou can answer all of them in one message. To see how we work, visit shortlist.ae";
+/** {where}: where they found us, so they recognise the chat - the Meta ad by its headline, or the website; empty when not known. */
+function whereFrom(d, waRow) {
+  const src = String(waRow?.source || d.source || ""), ad = /^whatsapp ad\b:?\s*(.*)$/i.exec(src);
+  if (ad) { const h = ad[1].trim().replace(/\s+/g, " ").slice(0, 80); return h ? `You reached us through our ad "${h}". ` : "You reached us through one of our ads. "; }
+  return sourceKind(d.source) === "website" ? "You reached us through our website. " : "";
+}
+function introFor(kit, d, c, cache = {}, waRow = null) {
   if (d.closed_at || !String(c?.phone || "").replace(/\D/g, "")) return null;
   const text = cache[d.entity] ??= kit.setting(d.entity, "sales.intro_text", null) || kit.setting("*", `sales.intro_text.${d.entity}`, null) || (d.entity === "shortlist" ? INTRO : "");
-  return text ? String(text).replaceAll("{first name}", firstName(c?.name || d.title)) : null;
+  return text ? String(text).replaceAll("{first name}", firstName(c?.name || d.title)).replaceAll("{where}", whereFrom(d, waRow)) : null;
 }
 /** POST /api/sales-lead/<id>/pick { force? }: the person pressed "Send intro on my WhatsApp" - they own the lead and its chat from now on.
  *  Someone else's lead is refused unless force (the screen asks first). The Desk sees the press, not whether they then sent in WhatsApp. */
@@ -293,7 +299,7 @@ function leadSheet(kit, id) {
     pipeline: { id: d.pipeline, name: p.name, stages: p.stages, closed: p.closed, won: wonStage(p), lost: lostStage(p), reason_for: p.reason_for || [], fields: p.fields },
     step: { stage: d.stage, index: i, next_stage: next && !p.closed.includes(next) ? next : next || null, next_action: d.next_action, next_date: d.next_date, due: dueOf(kit, d), closed: !!d.closed_at },
     outcome: d.data.outcome || null, outcomes: Object.entries(OUTCOMES).map(([key, o]) => ({ key, label: o.label, short: o.short, hint: o.hint, close: o.close || null, needs_reason: !!o.needs_reason, next: o.next || null, days: o.days ?? null })),
-    lost_reasons: LOST_REASONS, source_kind: sourceKind(d.source), score: d.data.qualify || null, wa, primary: primaryFor(kit, d, wa), intro: introFor(kit, d, c), picked: d.data.picked || null,
+    lost_reasons: LOST_REASONS, source_kind: sourceKind(d.source), score: d.data.qualify || null, wa, primary: primaryFor(kit, d, wa), intro: introFor(kit, d, c, {}, row), picked: d.data.picked || null,
     tasks: kit.sql.all("SELECT * FROM tasks WHERE ref_type = 'deal' AND ref_id = ? ORDER BY status DESC, due, position", d.id),
     activities: kit.sql.all("SELECT * FROM activities WHERE deal_id = ? ORDER BY id DESC LIMIT 200", d.id),
     files: kit.sql.all("SELECT id, name, kind, blob_id, expires, created_at FROM files WHERE ref_type = 'deal' AND ref_id = ? ORDER BY id DESC", d.id) };
@@ -310,7 +316,7 @@ function leadList(kit, q = {}) {
       next_action: d.next_action, next_date: d.next_date, due: dueOf(kit, d), created_at: d.created_at, closed_at: d.closed_at, lost_reason: d.lost_reason,
       outcome: o ? { key: o.key, label: o.label, short: OUTCOMES[o.key]?.short || o.label, at: o.at, attempts: o.attempts || 0 } : null, score: d.data.qualify?.score ?? null,
       contact: c ? { id: c.id, name: c.name, phone: c.phone, email: c.email } : null, wa: w, untouched: h.untouched, quiet: h.quiet,
-      picked: d.data.picked ? { by: d.data.picked.by, by_id: d.data.picked.by_id, at: d.data.picked.at } : null, intro: !d.data.picked && !o ? introFor(kit, d, c, intros) : null,
+      picked: d.data.picked ? { by: d.data.picked.by, by_id: d.data.picked.by_id, at: d.data.picked.at } : null, intro: !d.data.picked && !o ? introFor(kit, d, c, intros, chats[d.id]) : null,
       last_at: [w?.last_at, d.touched, d.created_at].filter(Boolean).sort().at(-1) }; });
   const counts = { all: rows.length, none: 0, ...Object.fromEntries(Object.keys(OUTCOMES).map((k) => [k, 0])), needs_reply: 0, due: 0, mine: 0, unassigned: 0 };
   for (const r of rows) { counts[r.outcome?.key || "none"]++; if (r.wa?.needs_reply && !r.closed_at) counts.needs_reply++; if (["overdue", "today", "none"].includes(r.due)) counts.due++;

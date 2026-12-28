@@ -183,3 +183,14 @@ test("Send intro on my WhatsApp: the intro carries the first name, the press log
   call(owner, "PUT", "settings", { entity: "*", key: "sales.intro_text.shortlist", value: "Hello {first name}, a few questions please." });
   assert.equal(call(owner, "GET", `sales-lead/${id}`).intro, "Hello Sample, a few questions please.");
 });
+
+test("the intro says where they found us: the Meta ad by its headline, the website, or nothing", async () => {
+  const s = setup(), { call, owner } = s;
+  const adMsg = { ...text("Hi, I saw your ad"), referral: { source_type: "ad", source_id: "120000000001", headline: "Start your UAE company", source_url: "https://example.com/ad" } };
+  takeHook(s.sql, hook(LEAD2, adMsg, "Sample Adlead")); await s.runL();
+  const ad = s.sql.all("SELECT * FROM wa_leads WHERE phone = ?", LEAD2)[0];
+  assert.match(call(owner, "GET", `sales-lead/${ad.deal_id}`).intro, /in the UAE\. You reached us through our ad "Start your UAE company"\. Kindly answer/);
+  assert.match(call(owner, "GET", "sales-leads").leads.find((x) => x.id === ad.deal_id).intro, /through our ad "Start your UAE company"/);
+  const plain = await s.chat(LEAD3, "Hello", "Sample Plain");
+  assert.match(call(owner, "GET", `sales-lead/${plain.deal_id}`).intro, /in the UAE\. Kindly answer/); // a plain WhatsApp chat: nothing invented
+});
