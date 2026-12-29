@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/london-8200-salary-tax-ni-rent-budget/", "words": ["london salary", "uk income tax", "national insurance", "take-home pay", "london vs dubai", "cost of living london", "move to dubai", "piggy check", "uk tax residence"]},
         {"path": "/guides/dubai-40000-salary-family-budget/", "words": ["income tax dubai", "dubai salary budget", "cost of living dubai", "housing fee", "dewa bill", "family budget dubai", "piggy check", "rent share of salary", "no income tax uae", "dependants health insurance"]},
         {"path": "/guides/dubai-rent-increase-rules-smart-rental-index/", "words": ["dubai rent increase", "smart rental index", "rental index calculator", "90 days notice", "decree 43 of 2013", "rental disputes centre", "lease registration", "ejari", "dubai rest app", "tenant rights dubai"]},
         {"path": "/guides/dubai-speed-buffer-removed-march-2027/", "words": ["speed buffer", "dubai speed limits", "speed camera", "radar", "speeding fine", "rta dubai police", "emirates road", "sheikh zayed road", "school zone", "delivery motorcycles"]},
