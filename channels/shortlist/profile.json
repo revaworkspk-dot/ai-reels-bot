@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/saudi-dependant-fee-sar-400-family-iqama/", "words": ["saudi dependant fee", "dependants fee", "riyadh salary", "iqama renewal", "income tax saudi arabia", "family visa", "sar 400", "moving from riyadh to dubai", "expat family costs"]},
         {"path": "/guides/london-payslip-8200-tax-ni-month-by/", "words": ["london salary", "uk payslip", "national insurance", "income tax uk", "100,000 tax trap", "personal allowance", "leaving the uk", "p85 tax refund", "dubai vs london salary", "piggy check"]},
         {"path": "/guides/new-york-10900-salary-tax-fica-budget/", "words": ["new york salary", "piggy check", "fica", "new york city income tax", "americans moving to dubai", "foreign earned income exclusion", "us tax abroad", "cost of living new york vs dubai"]},
         {"path": "/guides/toronto-payslip-tax-cpp-ei-month-by/", "words": ["toronto salary", "ontario income tax", "cpp contributions", "ei premiums", "canada payslip", "take-home pay", "moving from canada to dubai", "piggy check", "marginal tax rate"]},
