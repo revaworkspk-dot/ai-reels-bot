@@ -80,7 +80,9 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
   const n = p.costs.length;
   const spent = p.costs.reduce((s, c) => s + c.a, 0);
   const kept = p.total - spent;
-  const pass = kept > 0;
+  const saved = kept > 0;
+  const scraped = saved && kept / p.total < 0.1;   // under 10 per cent kept: just scraped by, no glow
+  const pass = saved && !scraped;
 
   const payP = interpolate(t, [INTRO + 0.3, INTRO + PAY - 0.3], [0, 1], {...cl, easing: Easing.inOut(Easing.sin)});
   const cs = (i: number) => INTRO + PAY + i * STEP;
@@ -95,8 +97,8 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
   // piggy: grows with what it holds, then bloats (pass) or shrinks (fail)
   const hold = Math.max(0, inPig) / p.total;
   const wob = Math.sin(t * 9) * 0.012 * (inCost && lt < 1.8 ? 1 : 0);
-  const pigS = (0.86 + 0.14 * hold + wob) * (t < endT ? 1 : pass ? 1 + 0.12 * fin : 1 - 0.06 * fin);
-  const mood = t < endT ? 'neutral' : pass ? 'happy' : 'sad';
+  const pigS = (0.86 + 0.14 * hold + wob) * (t < endT ? 1 : pass ? 1 + 0.12 * fin : scraped ? 1 : 1 - 0.06 * fin);
+  const mood = t < endT ? 'neutral' : pass ? 'happy' : scraped ? 'worried' : 'sad';
   const pigX = 540, pigY = 1010;
 
   // coins: payday arc from the slip into the slot; costs fly from the slot to the object
@@ -184,12 +186,12 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
       {/* verdict */}
       {t >= endT && (
         <div style={{position: 'absolute', top: 1330, width: '100%', textAlign: 'center', opacity: Math.min(1, fin)}}>
-          <div style={{fontFamily: sans, fontWeight: 700, fontSize: 40, letterSpacing: 5, color: pass ? '#9A6E12' : RED}}>
-            PIGGY CHECK: {pass ? 'PASSED' : 'FAILED'}</div>
-          <div style={{fontFamily: sans, fontWeight: 700, fontSize: 110, color: pass ? INK : RED, lineHeight: 1.1}}>{pass ? '' : '−'}{money(p.currency, kept)}</div>
+          <div style={{fontFamily: sans, fontWeight: 700, fontSize: 40, letterSpacing: 5, color: pass ? '#9A6E12' : scraped ? MUTED : RED}}>
+            PIGGY CHECK: {pass ? 'PASSED' : scraped ? 'JUST SCRAPED BY' : 'FAILED'}</div>
+          <div style={{fontFamily: sans, fontWeight: 700, fontSize: 110, color: saved ? INK : RED, lineHeight: 1.1}}>{saved ? '' : '−'}{money(p.currency, kept)}</div>
           <div style={{fontFamily: sans, fontWeight: 600, fontSize: 36, color: MUTED}}>
-            {pass ? `saved this month · ${Math.round((kept / p.total) * 100)} ${p.per ?? 'fils of every dirham'}` : 'short every month'}</div>
-          <div style={{fontFamily: serif, fontWeight: 600, fontSize: 44, color: pass ? RED : INK, marginTop: 30, padding: '0 80px'}}>{pass ? p.passLine : p.failLine}</div>
+            {saved ? `saved this month · ${Math.round((kept / p.total) * 100)} ${p.per ?? 'fils of every dirham'}` : 'short every month'}</div>
+          <div style={{fontFamily: serif, fontWeight: 600, fontSize: 44, color: saved ? RED : INK, marginTop: 30, padding: '0 80px'}}>{saved ? p.passLine : p.failLine}</div>
         </div>
       )}
       {t >= endT && <div style={{position: 'absolute', left: 70, right: 70, bottom: 60, fontFamily: sans, fontSize: 22, lineHeight: 1.4, color: MUTED,

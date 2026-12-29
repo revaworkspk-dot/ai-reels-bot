@@ -34,7 +34,7 @@ export const Coin: React.FC<{x: number; y: number; r?: number; tilt?: number; la
   </g>
 );
 
-export type Mood = 'neutral' | 'happy' | 'sad';
+export type Mood = 'neutral' | 'happy' | 'sad' | 'worried';
 export const Piggy: React.FC<{cx: number; cy: number; s?: number; mood?: Mood; fill?: number}> = ({cx, cy, s = 1, mood = 'neutral', fill = 1}) => {
   const body = mood === 'sad' ? '#F3C6CE' : '#F7B3C0';
   const bx = 1 + (mood === 'happy' ? 0.12 : 0) - (mood === 'sad' ? 0.06 : 0);
@@ -63,6 +63,11 @@ export const Piggy: React.FC<{cx: number; cy: number; s?: number; mood?: Mood; f
         <ellipse cx={120} cy={30} rx={30} ry={18} fill="#FF7E95" opacity={0.6} />
       </>}
       {mood === 'neutral' && <circle cx={142} cy={-55} r={14} fill={INK} />}
+      {mood === 'worried' && <>
+        <circle cx={142} cy={-50} r={14} fill={INK} /><path d="M118,-82 l46,10" stroke={INK} strokeWidth={7} strokeLinecap="round" />
+        <path d="M160,100 q20,-12 40,0 q20,12 40,0" stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" />
+        <path d="M60,-120 q-14,30 0,40 q14,-10 0,-40" fill="#7FB7E6" />
+      </>}
       {mood === 'sad' && <>
         <path d="M118,-40 q24,-22 48,-4" stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" />
         <circle cx={143} cy={-26} r={9} fill={INK} />

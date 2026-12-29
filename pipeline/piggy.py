@@ -63,11 +63,13 @@ def sounds(p: dict, tl: dict) -> Path | None:
     from pipeline.elevenlabs_client import ElevenLabs
     el = ElevenLabs()
     kept = p["total"] - sum(c["a"] for c in p["costs"])
+    scraped = 0 < kept < 0.1 * p["total"]  # the 'just scraped by' piggy, same rule as render/src/PiggyReel.tsx
     total = tl["total"]
     mood = p.get("music") or (
         "Playful, bright and satisfying instrumental for a money explainer short: pizzicato strings, marimba, glockenspiel, "
         "soft claps and a warm bouncy bass, a catchy hook from the very first second, light and curious, a small lift every "
-        "few seconds, " + ("a happy, sparkling rise in the last five seconds ending on a clean final hit" if kept > 0 else
+        "few seconds, " + ("a hesitant, slightly nervous ending in the last five seconds, unresolved, with a small comic pause" if scraped else
+                           "a happy, sparkling rise in the last five seconds ending on a clean final hit" if kept > 0 else
                            "slowing and deflating in the last five seconds, ending on a soft sad note") + ". No vocals.")
     music = WORK / "music.mp3"
     music.write_bytes(el.music(mood, length_ms=int((total + 1) * 1000)))
@@ -75,7 +77,8 @@ def sounds(p: dict, tl: dict) -> Path | None:
         "pour": ("a cascade of gold coins dropping one after another into a ceramic piggy bank, crisp satisfying clinks", 2.2),
         "clink": ("three small coins clinking out of a piggy bank, bright and crisp", 1.0),
         "whoosh": ("a soft quick whoosh of an object sliding past the camera", 0.6),
-        "end": (("a magical sparkling success chime with a soft coin jingle", 2.5) if kept > 0 else
+        "end": (("a short nervous comic gulp and a single small coin wobbling to a stop", 2.0) if scraped else
+                ("a magical sparkling success chime with a soft coin jingle", 2.5) if kept > 0 else
                 ("a gentle comic sad trombone wah wah", 2.5)),
     }
     files = {}
