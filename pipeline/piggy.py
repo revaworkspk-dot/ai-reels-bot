@@ -110,9 +110,47 @@ def sounds(p: dict, tl: dict) -> Path | None:
     return mix
 
 
-def build(props_path: str) -> None:
+def skyline(p: dict) -> None:
+    """A faint AI-drawn silhouette of the city (owner, 29 Dec): people see the place at a glance. Light grey on white,
+    laid over the marble with multiply in the renderer."""
+    if p.get("skyline") or not p.get("skyline_landmarks"):
+        return
+    from pipeline.elevenlabs_client import ElevenLabs
+    prompt = (f"A minimal flat silhouette of the {p['city']} skyline as one continuous panorama: {p['skyline_landmarks']}. "
+              "Single soft light-grey tone, solid shapes with no windows, no detail, no outlines, on a plain pure white "
+              "background, flat ground line at the bottom, calm sky, no text, no people, no logos, no sun, no clouds. "
+              "Clean vector illustration, recognisable landmark shapes.")
+    try:
+        data, _ = ElevenLabs().image(prompt, aspect_ratio="16:9")
+    except Exception as e:  # noqa: BLE001 - the reel works without it
+        print(f"::warning::skyline failed ({e}) - no city silhouette")
+        return
+    out = ROOT / "render" / "public" / "gen" / "piggy" / "skyline.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(data)
+    (WORK / "skyline.png").write_bytes(data)
+    p["skyline"] = "gen/piggy/skyline.png"
+    print("skyline: drawn")
+
+
+def audio_from(run_url: str) -> Path | None:
+    """Reuse the sound of an earlier build of the same reel (same timeline): no new music credits."""
+    import requests
+    r = requests.get(f"{run_url.rstrip('/')}/reel.mp4", timeout=120)
+    if not r.ok:
+        return None
+    src = WORK / "old.mp4"
+    src.write_bytes(r.content)
+    out = WORK / "audio.m4a"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vn", "-c:a", "copy", str(out)], check=True)
+    print("sound: reused from the earlier build")
+    return out
+
+
+def build(props_path: str, reuse: str = "") -> None:
     WORK.mkdir(parents=True, exist_ok=True)
     p = json.loads(Path(props_path).read_text())
+    skyline(p)
     prof = profile.load()
     tl = timeline(p)
     props = WORK / "props.json"
@@ -123,9 +161,9 @@ def build(props_path: str) -> None:
                     "--concurrency=100%"], cwd=rd, check=True)
     subprocess.run(["npx", "remotion", "still", "src/index.ts", "PiggyCheck", str(WORK / "cover.png"), f"--props={props}",
                     f"--frame={int((INTRO + 1.3) * 30)}"], cwd=rd, check=True)
-    audio = None
+    audio = audio_from(reuse) if reuse else None
     try:
-        audio = sounds(p, tl)
+        audio = audio or sounds(p, tl)
     except Exception as e:  # noqa: BLE001
         print(f"::warning::sound failed ({e}) - the reel is silent")
     reel = WORK / "reel.mp4"
@@ -144,6 +182,6 @@ def build(props_path: str) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "build":
-        build(sys.argv[2])
+        build(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "")
     else:
         print(__doc__)

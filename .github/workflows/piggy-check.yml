@@ -11,6 +11,10 @@ on:
       props:
         description: 'Piggy Check props file'
         default: 'render/src/sample/piggy-dubai-40k.json'
+      reuse_sound:
+        description: 'Optional: public folder of an earlier build of this reel whose music to keep (no new music credits)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -50,10 +54,10 @@ jobs:
           pip install -r pipeline/requirements-full.txt
           (cd render && npm ci --no-audit --no-fund)
       - name: Music, sounds, render, caption
-        run: python -m pipeline.piggy build "${{ inputs.props }}"
+        run: python -m pipeline.piggy build "${{ inputs.props }}" "${{ inputs.reuse_sound }}"
       - name: Upload and tell Discord
         run: |
-          R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/${{ github.run_id }}" work/piggy/reel.mp4 work/piggy/cover.png work/piggy/script.json work/piggy/props.json | tee urls.txt
+          R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/${{ github.run_id }}" work/piggy/reel.mp4 work/piggy/cover.png work/piggy/script.json work/piggy/props.json $(ls work/piggy/skyline.png 2>/dev/null) | tee urls.txt
           python - <<'PY'
           from pipeline import discord
           import json
