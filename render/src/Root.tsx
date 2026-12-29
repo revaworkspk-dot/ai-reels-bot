@@ -14,6 +14,7 @@ import {Funnel, FunnelProps, FPS_F, funnelSeconds} from './Funnel';
 import {PourStep, PourFinal, WaxStep, WaxFinal} from './MoneyMock';
 import {PourReel, PourProps, POUR_FPS, pourSeconds} from './PourReel';
 import pourSample from './sample/pour-dubai-40k.json';
+import {PiggyPayday, PiggyCost, PiggyHappy, PiggySad} from './PiggyMock';
 import funnelSample from './sample/funnel-dubai-40k.json';
 
 // The pipeline passes the channel's theme (channels/<id>/look.json) in the cover props; default = the AI channel look.
@@ -54,5 +55,9 @@ export const RemotionRoot: React.FC = () => (
   <Composition id="Pour" component={PourReel as unknown as React.FC<Record<string, unknown>>} fps={POUR_FPS} width={1080} height={1920}
     durationInFrames={Math.round(pourSeconds(pourSample as PourProps) * POUR_FPS)} defaultProps={pourSample as unknown as Record<string, unknown>}
     calculateMetadata={({props}) => ({durationInFrames: Math.round(pourSeconds(props as unknown as PourProps) * POUR_FPS)})} />
+  <Still id="PiggyPayday" component={PiggyPayday} width={1080} height={1920} />
+  <Still id="PiggyCost" component={PiggyCost} width={1080} height={1920} />
+  <Still id="PiggyHappy" component={PiggyHappy} width={1080} height={1920} />
+  <Still id="PiggySad" component={PiggySad} width={1080} height={1920} />
   </>
 );
