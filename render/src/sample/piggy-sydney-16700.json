@@ -1,0 +1,30 @@
+{
+  "title": "A$16,700 a month in Sydney.\nWill the piggy smile?",
+  "postTitle": "A$16,700 a month in Sydney (about AED 40,000). Will the piggy smile?",
+  "city": "Sydney",
+  "skyline_landmarks": "the Sydney Opera House sails, the Sydney Harbour Bridge arch, Sydney Tower Eye, the CBD towers behind the harbour",
+  "currency": "A$",
+  "coin": "A$",
+  "per": "cents of every dollar",
+  "total": 16700,
+  "payLabel": "gross salary, A$200,400 a year",
+  "costs": [
+    {"k": "Income tax", "a": 4671, "d": "ATO, 2026-27 rates", "icon": "tax"},
+    {"k": "Medicare levy", "a": 334, "d": "2% of income", "icon": "tax"},
+    {"k": "Rent", "a": 4300, "d": "2-bed flat, inner Sydney", "icon": "key"},
+    {"k": "School fees", "a": 2900, "d": "private school, one child, same as Dubai", "icon": "school"},
+    {"k": "Car", "a": 1300, "d": "loan, rego, insurance, fuel, tolls", "icon": "car"},
+    {"k": "Food", "a": 1600, "d": "groceries and eating out", "icon": "food"},
+    {"k": "Bills", "a": 450, "d": "power, gas, water, internet, phones", "icon": "bill"},
+    {"k": "Private health cover", "a": 450, "d": "family hospital and extras", "icon": "card"},
+    {"k": "Everything else", "a": 1700, "d": "clothes, travel, fun", "icon": "bag"}
+  ],
+  "passLine": "Tax and Medicare took A$5,005 a month.",
+  "failLine": "Tax took 30 cents of every dollar before rent.",
+  "footnote": "Example family budget for a month in Sydney (couple, one child), the same lifestyle as the Dubai example. Tax: ATO 2026-27 resident rates plus 2% Medicare levy, estimate, no deductions; employer super is on top of salary. GST 10% is already inside food and bills. Rent: typical asking price.",
+  "captionNote": "Same money as AED 40,000 in Dubai, where the piggy keeps 28 fils of every dirham. In Sydney, tax and Medicare take 30 cents of every dollar first, and the same lifestyle ends up short every month. Example family budget, estimate: your numbers will differ.",
+  "intro": "Where a typical month goes, living the same way as in Dubai:",
+  "question": "Dubai or Sydney: which piggy would you be? Tell us in the comments, and send this to someone thinking about the move.",
+  "hashtags": ["#PiggyCheck", "#Sydney", "#Australia", "#Dubai", "#CostOfLiving", "#MoveToDubai", "#Shortlist"],
+  "pillar": "personal_family"
+}
