@@ -1,0 +1,25 @@
+{
+  "title": "You earn AED 40,000 a month\nin Dubai. How much do you keep?",
+  "currency": "AED",
+  "total": 480000,
+  "totalLabel": "AED 480,000 a year",
+  "steps": [
+    {"label": "Rent, 2-bed flat in JLT", "amount": 130000, "after": "after rent"},
+    {"label": "Dubai housing fee, 5% of rent", "amount": 6500, "after": "after housing fee"},
+    {"label": "School fees, one child", "amount": 50000, "after": "after school"},
+    {"label": "DEWA, internet, phones", "amount": 18000, "after": "after bills"},
+    {"label": "Car, fuel, insurance, Salik", "amount": 42000, "after": "after car"},
+    {"label": "Food and groceries", "amount": 42000, "after": "after food"},
+    {"label": "Health cover, spouse and child", "amount": 9000, "after": "after insurance"},
+    {"label": "Everything else", "amount": 50000, "after": "after everything else"}
+  ],
+  "keptLine": "of every dirham",
+  "bottomLine": "Income tax took AED 0. Rent took 27 fils of every dirham.",
+  "note": "VAT is already inside your bills, car and food: about AED 7,700 a year.",
+  "footnote": [
+    "Example family budget: couple, one child, Dubai, 2027. Salary only, no allowances.",
+    "Housing fee: Dubai Municipality, 5% of annual rent. VAT 5%: FTA. Rent and fees are typical asking prices.",
+    "Sources: Dubai Land Department, Dubai Municipality, FTA, KHDA."
+  ],
+  "tab": "brand/shortlist/tab.png"
+}

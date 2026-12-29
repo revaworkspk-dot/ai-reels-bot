@@ -10,6 +10,8 @@ import sample from './sample/sample-edl.json';
 import {PaperStill, LAYOUT, docKind} from './components/Documents';
 import {Long, LongThumb, LongProps, LFPS, LW, LH} from './Long';
 import type {Shot} from './types';
+import {Funnel, FunnelProps, FPS_F, funnelSeconds} from './Funnel';
+import funnelSample from './sample/funnel-dubai-40k.json';
 
 // The pipeline passes the channel's theme (channels/<id>/look.json) in the cover props; default = the AI channel look.
 const CoverStill: React.FC<CoverProps & {theme?: Theme}> = (p) => <CoverArt {...p} theme={p.theme ?? DEFAULT_THEME} />;
@@ -38,5 +40,9 @@ export const RemotionRoot: React.FC = () => (
   <Still id="Paper" component={PaperStill as unknown as React.FC<Record<string, unknown>>} width={900} height={1180}
     defaultProps={{shot: {type: 'document', start: 0, end: 1, docTitle: 'Title deed'}} as unknown as Record<string, unknown>}
     calculateMetadata={({props}) => { const l = LAYOUT[docKind((props as unknown as {shot: Shot}).shot)]; return {width: l.w, height: l.h}; }} />
+  {/* Money funnel (owner, 29 Dec 2026): income splits into cost heads as proportional streams */}
+  <Composition id="Funnel" component={Funnel as unknown as React.FC<Record<string, unknown>>} fps={FPS_F} width={1080} height={1920}
+    durationInFrames={Math.round(funnelSeconds(funnelSample as FunnelProps) * FPS_F)} defaultProps={funnelSample as unknown as Record<string, unknown>}
+    calculateMetadata={({props}) => ({durationInFrames: Math.round(funnelSeconds(props as unknown as FunnelProps) * FPS_F)})} />
   </>
 );
