@@ -1,0 +1,29 @@
+{
+  "title": "$10,900 a month in New York.\nWill the piggy smile?",
+  "postTitle": "$10,900 a month in New York (about AED 40,000). Will the piggy smile?",
+  "currency": "$",
+  "coin": "$",
+  "per": "cents of every dollar",
+  "total": 10900,
+  "payLabel": "gross salary, $130,800 a year",
+  "costs": [
+    {"k": "Federal income tax", "a": 761, "d": "married, one child, child credit taken", "icon": "tax"},
+    {"k": "Social Security and Medicare", "a": 834, "d": "FICA, 7.65%", "icon": "tax"},
+    {"k": "State and city tax", "a": 842, "d": "New York State + New York City", "icon": "tax"},
+    {"k": "Health insurance", "a": 600, "d": "family share of an employer plan", "icon": "card"},
+    {"k": "Rent", "a": 4800, "d": "2-bed flat in Brooklyn", "icon": "key"},
+    {"k": "School fees", "a": 4500, "d": "private school, one child, same as Dubai", "icon": "school"},
+    {"k": "Food", "a": 1400, "d": "groceries and eating out", "icon": "food"},
+    {"k": "Getting around", "a": 264, "d": "two unlimited MetroCards, no car", "icon": "travel"},
+    {"k": "Bills", "a": 300, "d": "power, gas, internet, phones", "icon": "bill"},
+    {"k": "Everything else", "a": 1200, "d": "clothes, travel, fun", "icon": "bag"}
+  ],
+  "passLine": "Taxes took $2,437 a month.",
+  "failLine": "Taxes took 22 cents of every dollar. Rent and school took the rest.",
+  "footnote": "Example family budget for a month in New York (married couple, one child), the same lifestyle as the Dubai example. Tax: 2026 federal, New York State and New York City rates, estimate, standard deduction, no 401(k). Rent: typical asking price.",
+  "captionNote": "Same money as AED 40,000 in Dubai, where the piggy keeps 28 fils of every dirham. In New York, three income taxes and FICA come first, and the same lifestyle runs out long before the month does. Example family budget, estimate: your numbers will differ.",
+  "intro": "Where a typical month goes, living the same way as in Dubai:",
+  "question": "Dubai, London, Riyadh, Toronto or New York: which piggy would you be? Tell us in the comments, and send this to someone thinking about the move.",
+  "hashtags": ["#PiggyCheck", "#NewYork", "#NYC", "#Dubai", "#CostOfLiving", "#MoveToDubai", "#Shortlist"],
+  "pillar": "personal_family"
+}

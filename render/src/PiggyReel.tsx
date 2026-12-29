@@ -171,7 +171,7 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
       {/* what is in the piggy */}
       {t >= INTRO && t < endT && (
         <div style={{position: 'absolute', top: 1270, width: '100%', textAlign: 'center', fontFamily: sans, fontWeight: 600, fontSize: 34, color: MUTED}}>
-          in the piggy <b style={{color: INK, fontSize: 50}}>{money(p.currency, inPig)}</b></div>
+          in the piggy <b style={{color: inPig < -0.5 ? RED : INK, fontSize: 50}}>{inPig < -0.5 ? '−' : ''}{money(p.currency, inPig)}</b></div>
       )}
       {/* one big label at a time */}
       {(() => {
