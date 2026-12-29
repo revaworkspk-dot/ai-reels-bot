@@ -1,0 +1,19 @@
+{
+  "title": "You earn AED 40,000 a month\nin Dubai. Where does it go?",
+  "currency": "AED",
+  "total": 40000,
+  "totalLabel": "AED 40,000 a month",
+  "costs": [
+    {"k": "Rent", "a": 10800, "d": "2-bed flat in JLT"},
+    {"k": "School fees", "a": 4200, "d": "one child"},
+    {"k": "Car", "a": 3500, "d": "loan, fuel, insurance, Salik"},
+    {"k": "Food", "a": 3500, "d": "groceries and eating out"},
+    {"k": "Bills", "a": 1500, "d": "DEWA, internet, phones"},
+    {"k": "Health cover", "a": 750, "d": "spouse and child"},
+    {"k": "Housing fee", "a": 540, "d": "5% of rent, on the DEWA bill"},
+    {"k": "Everything else", "a": 4200, "d": "clothes, travel, fun"}
+  ],
+  "bottomLine": "Income tax took AED 0. Rent took 27 fils of every dirham.",
+  "footnote": "Example family budget for a month in Dubai (couple, one child). VAT is already inside bills, car and food. Sources: DLD, Dubai Municipality, FTA, KHDA.",
+  "tab": "brand/shortlist/tab.png"
+}
