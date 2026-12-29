@@ -19,7 +19,7 @@ export const PIGGY_FPS = 30;
 const INTRO = 1.0, PAY = 2.6, STEP = 2.3, OUTRO = 5;
 export const piggySeconds = (p: PiggyProps) => INTRO + PAY + p.costs.length * STEP + OUTRO;
 const f = (n: number) => Math.round(Math.abs(n)).toLocaleString('en-US');
-const money = (cur: string, n: number) => (cur.length === 1 ? `${cur}${f(n)}` : `${cur} ${f(n)}`);
+const money = (cur: string, n: number) => (cur.length === 1 || /[$£€]$/.test(cur) ? `${cur}${f(n)}` : `${cur} ${f(n)}`);  // £8,200 / C$15,000 / AED 40,000
 const cl = {extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const};
 
 // simple real-looking objects, no brands
@@ -156,6 +156,12 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
           </g>
         )}
         <Piggy cx={pigX} cy={pigY} s={pigS} mood={mood} fill={hold} />
+        {!saved && t >= endT && Array.from({length: 6}, (_, k) => {
+          const q = ((t - endT) * 1.1 + k / 6) % 1, sc = pigS;
+          const ex = pigX + 150 * sc, ey = pigY - 20 * sc;
+          return <path key={`tear${k}`} transform={`translate(${ex + Math.sin(k * 2.1) * 10},${ey + q * 260}) scale(${1 - q * 0.3})`} opacity={fin * (1 - q)}
+            d="M0,-18 q-13,22 0,30 q13,-8 0,-30" fill="#7FB7E6" />;
+        })}
         {stars.map((s, k) => <path key={k} transform={`translate(${s.x},${s.y})`} opacity={s.o}
           d={`M0,${-s.r} L${s.r * 0.27},${-s.r * 0.27} L${s.r},0 L${s.r * 0.27},${s.r * 0.27} L0,${s.r} L${-s.r * 0.27},${s.r * 0.27} L${-s.r},0 L${-s.r * 0.27},${-s.r * 0.27} Z`} fill="#F2CB5A" />)}
         {inCost && <g transform={`translate(${itemX},560) scale(${itemS * 0.85}) rotate(${itemR})`}><Item icon={p.costs[cur].icon} /></g>}

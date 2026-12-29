@@ -1,0 +1,28 @@
+{
+  "title": "C$15,000 a month in Toronto.\nWill the piggy smile?",
+  "postTitle": "C$15,000 a month in Toronto (about AED 40,000). Will the piggy smile?",
+  "currency": "C$",
+  "coin": "C$",
+  "per": "cents of every dollar",
+  "total": 15000,
+  "payLabel": "gross salary, C$180,000 a year",
+  "costs": [
+    {"k": "Income tax", "a": 4512, "d": "federal + Ontario, with surtax and health premium", "icon": "tax"},
+    {"k": "CPP and EI", "a": 481, "d": "pension plan and employment insurance", "icon": "tax"},
+    {"k": "Rent", "a": 3300, "d": "2-bed condo, downtown Toronto", "icon": "key"},
+    {"k": "School fees", "a": 2900, "d": "private school, one child, same as Dubai", "icon": "school"},
+    {"k": "Car", "a": 1400, "d": "loan, Ontario insurance, fuel, parking", "icon": "car"},
+    {"k": "Food", "a": 1500, "d": "groceries and eating out", "icon": "food"},
+    {"k": "Bills", "a": 450, "d": "hydro, heating, water, internet, phones", "icon": "bill"},
+    {"k": "Health extras", "a": 250, "d": "dental and drug cover for the family", "icon": "card"},
+    {"k": "Everything else", "a": 1600, "d": "clothes, travel, fun", "icon": "bag"}
+  ],
+  "passLine": "Income tax and CPP took C$4,993 a month.",
+  "failLine": "Tax took 33 cents of every dollar before rent.",
+  "footnote": "Example family budget for a month in Toronto (couple, one child), the same lifestyle as the Dubai example. Tax: 2026 federal and Ontario rates, estimate, no RRSP or other deductions. HST 13% is already inside food and bills. Rent: typical asking price.",
+  "captionNote": "Same money as AED 40,000 in Dubai, where the piggy keeps 28 fils of every dirham. In Toronto, tax and CPP take a third before the first bill, and the same lifestyle ends up short every month. Example family budget, estimate: your numbers will differ.",
+  "intro": "Where a typical month goes, living the same way as in Dubai:",
+  "question": "Dubai, London, Riyadh or Toronto: which piggy would you be? Tell us in the comments, and send this to someone thinking about the move.",
+  "hashtags": ["#PiggyCheck", "#Toronto", "#Canada", "#Dubai", "#CostOfLiving", "#MoveToDubai", "#Shortlist"],
+  "pillar": "personal_family"
+}

@@ -31,7 +31,7 @@ def timeline(p: dict) -> dict:
 
 def money(cur: str, n: float) -> str:
     s = f"{round(abs(n)):,}"
-    return f"{cur}{s}" if len(cur) == 1 else f"{cur} {s}"
+    return f"{cur}{s}" if len(cur) == 1 or cur[-1] in "$£€" else f"{cur} {s}"
 
 
 def caption(p: dict, prof: dict) -> tuple[str, str, list[str]]:
