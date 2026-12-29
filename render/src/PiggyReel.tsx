@@ -10,6 +10,7 @@ export type PiggyProps = {title: string; currency: string; total: number; payLab
   passLine: string; failLine: string; footnote: string;
   coin?: string;   // text on the coins (AED, £)
   per?: string;
+  skylineOpacity?: number;
   skyline?: string; // faint city silhouette behind the piggy: a public/ path or a full URL    // 'fils of every dirham' / 'pence of every pound'
 };
 
@@ -137,10 +138,10 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
   return (
     <AbsoluteFill>
       <Marble />
-      {p.skyline && <Img src={/^https?:/.test(p.skyline) ? p.skyline : staticFile(p.skyline)} style={{position: 'absolute', left: 0, top: 470,
-        width: 1080, height: 640, objectFit: 'cover', objectPosition: 'center bottom', mixBlendMode: 'multiply', opacity: 0.32 * head,
-        WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 35%, #000 88%, transparent 100%)',
-        maskImage: 'linear-gradient(to bottom, transparent 0%, #000 35%, #000 88%, transparent 100%)'}} />}
+      {p.skyline && <Img src={/^https?:/.test(p.skyline) ? p.skyline : staticFile(p.skyline)} style={{position: 'absolute', left: -60, top: 290,
+        width: 1200, height: 830, objectFit: 'cover', objectPosition: 'center bottom', opacity: (p.skylineOpacity ?? 0.32) * head,  // an ink silhouette with transparency (owner chose ink, 29 Dec)
+        WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 12%, #000 92%, transparent 100%)',
+        maskImage: 'linear-gradient(to bottom, transparent 0%, #000 12%, #000 92%, transparent 100%)'}} />}
       <Img src={staticFile('brand/shortlist/tab.png')} style={{position: 'absolute', top: 0, left: 70, height: 118}} />
       <div style={{position: 'absolute', top: 44, right: 70, fontFamily: sans, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: RED}}>PIGGY CHECK</div>
       <div style={{position: 'absolute', top: 150, width: '100%', textAlign: 'center', fontFamily: serif, fontWeight: 600, fontSize: 56,

@@ -113,24 +113,47 @@ def sounds(p: dict, tl: dict) -> Path | None:
 def skyline(p: dict) -> None:
     """A faint AI-drawn silhouette of the city (owner, 29 Dec): people see the place at a glance. Light grey on white,
     laid over the marble with multiply in the renderer."""
-    if p.get("skyline") or not p.get("skyline_landmarks"):
+    if p.get("skyline") or not (p.get("skyline_landmarks") or p.get("skyline_from")):
         return
+    data = None
+    if p.get("skyline_from"):  # an earlier drawing the owner has seen
+        import requests
+        r = requests.get(p["skyline_from"], timeout=60)
+        data = r.content if r.ok else None
+    if data is None:
+        data = draw_skyline(p)
+    if data is None:
+        return
+    out = ROOT / "render" / "public" / "gen" / "piggy" / "skyline.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    (WORK / "skyline.png").write_bytes(data)
+    ink(data, out)
+    p["skyline"] = "gen/piggy/skyline.png"
+    print("skyline: ready")
+
+
+def ink(data: bytes, out: Path, colour=(28, 36, 52)) -> None:
+    """Grey-on-white drawing -> the brand ink with transparency (the darker the grey, the more solid)."""
+    import io
+    from PIL import Image, ImageOps
+    g = ImageOps.grayscale(Image.open(io.BytesIO(data)))
+    im = Image.new("RGBA", g.size, colour + (0,))
+    im.putalpha(g.point(lambda v: max(0, min(255, int((250 - v) * 255 / 80)))))
+    im.save(out)
+
+
+def draw_skyline(p: dict) -> bytes | None:
     from pipeline.elevenlabs_client import ElevenLabs
     prompt = (f"A minimal flat silhouette of the {p['city']} skyline as one continuous panorama: {p['skyline_landmarks']}. "
-              "Single soft light-grey tone, solid shapes with no windows, no detail, no outlines, on a plain pure white "
+              "Single solid mid-grey tone, solid shapes with no windows, no detail, no outlines, on a plain pure white "
               "background, flat ground line at the bottom, calm sky, no text, no people, no logos, no sun, no clouds. "
-              "Clean vector illustration, recognisable landmark shapes.")
+              "Clean vector illustration. The landmarks are large, tall and easy to recognise, spread across the whole width.")
     try:
         data, _ = ElevenLabs().image(prompt, aspect_ratio="16:9")
     except Exception as e:  # noqa: BLE001 - the reel works without it
         print(f"::warning::skyline failed ({e}) - no city silhouette")
-        return
-    out = ROOT / "render" / "public" / "gen" / "piggy" / "skyline.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(data)
-    (WORK / "skyline.png").write_bytes(data)
-    p["skyline"] = "gen/piggy/skyline.png"
-    print("skyline: drawn")
+        return None
+    return data
 
 
 def audio_from(run_url: str) -> Path | None:
