@@ -5,7 +5,7 @@ import React from 'react';
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 import {Marble, Coin, Piggy} from './PiggyMock';
 
-export type PiggyCostItem = {k: string; a: number; d: string; icon: 'key' | 'school' | 'car' | 'food' | 'bill' | 'card' | 'receipt' | 'bag'};
+export type PiggyCostItem = {k: string; a: number; d: string; icon: 'key' | 'school' | 'car' | 'food' | 'bill' | 'card' | 'receipt' | 'bag' | 'travel' | 'tax'};
 export type PiggyProps = {title: string; currency: string; total: number; payLabel: string; costs: PiggyCostItem[];
   passLine: string; failLine: string; footnote: string;
   coin?: string;   // text on the coins (AED, £)
@@ -53,6 +53,17 @@ const Item: React.FC<{icon: PiggyCostItem['icon']}> = ({icon}) => {
       <rect x={-148} y={-10} width={190} height={14} rx={7} fill="#DADDE2" /><rect x={-148} y={16} width={140} height={14} rx={7} fill="#DADDE2" />
       <rect x={80} y={-12} width={66} height={50} rx={8} fill="#E8C35A" />
       <text x={-148} y={86} fontFamily={sans} fontWeight={700} fontSize={18} fill="#B0B6BF" letterSpacing={4}>SPECIMEN</text></g>);
+    case 'travel': return (<g transform="rotate(-8)">
+      <rect x={-170} y={-107} width={340} height={214} rx={22} fill="#1E5AA8" />
+      <circle cx={-90} cy={-20} r={50} fill="none" stroke="#fff" strokeWidth={14} /><rect x={-160} y={-30} width={140} height={20} fill="#fff" />
+      <text x={-10} y={-10} fontFamily={sans} fontWeight={700} fontSize={30} fill="#fff" letterSpacing={2}>TRAVEL</text>
+      <text x={-10} y={30} fontFamily={sans} fontWeight={700} fontSize={30} fill="#fff" letterSpacing={2}>CARD</text></g>);
+    case 'tax': return (<g transform="rotate(-5)">
+      <rect x={-130} y={-170} width={260} height={340} rx={8} fill="#fff" stroke="#DDD" strokeWidth={3} />
+      <rect x={-130} y={-170} width={260} height={70} rx={8} fill="#121212" />
+      <text x={0} y={-122} textAnchor="middle" fontFamily={sans} fontWeight={700} fontSize={40} fill="#fff" letterSpacing={6}>TAX</text>
+      {[0, 1, 2, 3].map((i) => <rect key={i} x={-100} y={-70 + i * 40} width={i % 2 ? 130 : 200} height={14} rx={7} fill="#E3E6EA" />)}
+      <rect x={-100} y={100} width={200} height={34} rx={6} fill="#C8001E" opacity={0.85} /></g>);
     case 'receipt': return (<g transform="rotate(4)">
       <path d="M-110,-170 L110,-170 L110,170 l-22,-14 l-22,14 l-22,-14 l-22,14 l-22,-14 l-22,14 l-22,-14 l-22,14 l-22,-14 L-110,170 Z" fill="#fff" stroke="#DDD" strokeWidth={3} />
       {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={-80} y={-130 + i * 40} width={i === 5 ? 160 : 110} height={14} rx={7} fill={i === 5 ? '#C8001E' : '#E3E6EA'} />)}</g>);

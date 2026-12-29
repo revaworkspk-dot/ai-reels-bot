@@ -1,0 +1,28 @@
+{
+  "title": "£8,200 a month in London.\nWill the piggy smile?",
+  "postTitle": "£8,200 a month in London (about AED 40,000). Will the piggy smile?",
+  "currency": "£",
+  "coin": "£",
+  "per": "pence of every pound",
+  "total": 8200,
+  "payLabel": "gross salary, £98,400 a year",
+  "costs": [
+    {"k": "Income tax", "a": 2233, "d": "HMRC, 2026/27 rates", "icon": "tax"},
+    {"k": "National Insurance", "a": 332, "d": "employee rate", "icon": "tax"},
+    {"k": "Rent", "a": 2600, "d": "2-bed flat in zone 2", "icon": "key"},
+    {"k": "Council tax", "a": 170, "d": "band D, London average", "icon": "bill"},
+    {"k": "Bills", "a": 300, "d": "energy, water, broadband, phones", "icon": "bill"},
+    {"k": "Getting around", "a": 360, "d": "two zone 1-2 travelcards", "icon": "travel"},
+    {"k": "Food", "a": 700, "d": "groceries and eating out", "icon": "food"},
+    {"k": "Childcare", "a": 300, "d": "after-school club, state school", "icon": "school"},
+    {"k": "Everything else", "a": 800, "d": "clothes, travel, fun", "icon": "bag"}
+  ],
+  "passLine": "Tax and NI took £2,565. Rent took 32p of every pound.",
+  "failLine": "Tax and rent took the biggest bites.",
+  "footnote": "Example family budget for a month in London (couple, one child, state school). Salary only, no pension or student loan. Tax and NI: HMRC 2026/27 rates. Rent: typical zone 2 asking price.",
+  "captionNote": "Same money as AED 40,000 in Dubai, where the piggy keeps about 28 fils of every dirham. Example family budget: a couple with one child. Your numbers will differ.",
+  "intro": "Where a typical month goes:",
+  "question": "Dubai or London: which piggy would you rather be? Tell us in the comments, and send this to someone weighing the move.",
+  "hashtags": ["#PiggyCheck", "#London", "#Dubai", "#CostOfLiving", "#MoveToDubai", "#UKTax", "#Shortlist"],
+  "pillar": "personal_family"
+}
