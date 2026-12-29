@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/riyadh-41000-salary-dependant-fee-tax/", "words": ["riyadh salary", "saudi dependant fee", "dependents levy", "iqama renewal", "income tax saudi arabia", "riyadh vs dubai", "family visa costs", "piggy check", "moving from riyadh to dubai"]},
         {"path": "/guides/london-8200-salary-tax-ni-rent-budget/", "words": ["london salary", "uk income tax", "national insurance", "take-home pay", "london vs dubai", "cost of living london", "move to dubai", "piggy check", "uk tax residence"]},
         {"path": "/guides/dubai-40000-salary-family-budget/", "words": ["income tax dubai", "dubai salary budget", "cost of living dubai", "housing fee", "dewa bill", "family budget dubai", "piggy check", "rent share of salary", "no income tax uae", "dependants health insurance"]},
         {"path": "/guides/dubai-rent-increase-rules-smart-rental-index/", "words": ["dubai rent increase", "smart rental index", "rental index calculator", "90 days notice", "decree 43 of 2013", "rental disputes centre", "lease registration", "ejari", "dubai rest app", "tenant rights dubai"]},
