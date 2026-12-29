@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/toronto-payslip-tax-cpp-ei-month-by/", "words": ["toronto salary", "ontario income tax", "cpp contributions", "ei premiums", "canada payslip", "take-home pay", "moving from canada to dubai", "piggy check", "marginal tax rate"]},
         {"path": "/guides/toronto-15000-salary-tax-cpp-budget/", "words": ["toronto salary", "canada income tax", "ontario tax brackets", "cpp and ei", "piggy check", "salary comparison dubai", "moving from canada to dubai", "cost of living toronto", "leaving canada tax"]},
         {"path": "/guides/riyadh-41000-salary-dependant-fee-tax/", "words": ["riyadh salary", "saudi dependant fee", "dependents levy", "iqama renewal", "income tax saudi arabia", "riyadh vs dubai", "family visa costs", "piggy check", "moving from riyadh to dubai"]},
         {"path": "/guides/london-8200-salary-tax-ni-rent-budget/", "words": ["london salary", "uk income tax", "national insurance", "take-home pay", "london vs dubai", "cost of living london", "move to dubai", "piggy check", "uk tax residence"]},
