@@ -11,6 +11,7 @@ import {PaperStill, LAYOUT, docKind} from './components/Documents';
 import {Long, LongThumb, LongProps, LFPS, LW, LH} from './Long';
 import type {Shot} from './types';
 import {Funnel, FunnelProps, FPS_F, funnelSeconds} from './Funnel';
+import {PourStep, PourFinal, WaxStep, WaxFinal} from './MoneyMock';
 import funnelSample from './sample/funnel-dubai-40k.json';
 
 // The pipeline passes the channel's theme (channels/<id>/look.json) in the cover props; default = the AI channel look.
@@ -44,5 +45,9 @@ export const RemotionRoot: React.FC = () => (
   <Composition id="Funnel" component={Funnel as unknown as React.FC<Record<string, unknown>>} fps={FPS_F} width={1080} height={1920}
     durationInFrames={Math.round(funnelSeconds(funnelSample as FunnelProps) * FPS_F)} defaultProps={funnelSample as unknown as Record<string, unknown>}
     calculateMetadata={({props}) => ({durationInFrames: Math.round(funnelSeconds(props as unknown as FunnelProps) * FPS_F)})} />
+  <Still id="PourStep" component={PourStep} width={1080} height={1920} />
+  <Still id="PourFinal" component={PourFinal} width={1080} height={1920} />
+  <Still id="WaxStep" component={WaxStep} width={1080} height={1920} />
+  <Still id="WaxFinal" component={WaxFinal} width={1080} height={1920} />
   </>
 );
