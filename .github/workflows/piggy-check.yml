@@ -1,0 +1,62 @@
+name: Piggy Check
+
+# The silent money format (owner, 29 Dec 2026): composed music + coin sounds, render, cover and caption, uploaded to
+# R2 reels/<channel>/<run>/ and posted to the channel's Discord. Nothing is published here: publish.yml posts it.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Channel profile'
+        default: 'shortlist'
+      props:
+        description: 'Piggy Check props file'
+        default: 'render/src/sample/piggy-dubai-40k.json'
+
+permissions:
+  contents: read
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CHANNEL: ${{ inputs.channel }}
+      EL_KEY_SHARED: ${{ secrets.ELEVENLABS_API_KEY }}
+      EL_KEY_CHANNEL: ${{ inputs.channel == 'shortlist' && secrets.ELEVENLABS_API_KEY_SHORTLIST || '' }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick ElevenLabs key (channel's own if it is a real sk_ key, else the shared one)
+        run: |
+          if [[ "$EL_KEY_CHANNEL" == sk_* ]]; then K="$EL_KEY_CHANNEL"; else K="$EL_KEY_SHARED"; fi
+          echo "::add-mask::$K"; echo "ELEVENLABS_API_KEY=$K" >> "$GITHUB_ENV"
+      - name: Channel profile (storage paths)
+        run: python3 pipeline/profile.py env | tee -a "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: render/package-lock.json
+      - name: Install
+        run: |
+          command -v ffmpeg >/dev/null || scripts/apt-install.sh ffmpeg
+          pip install -r pipeline/requirements-full.txt
+          (cd render && npm ci --no-audit --no-fund)
+      - name: Music, sounds, render, caption
+        run: python -m pipeline.piggy build "${{ inputs.props }}"
+      - name: Upload and tell Discord
+        run: |
+          R2_NO_STAMP=1 scripts/publish-to-r2.sh "$R2_REELS/${{ github.run_id }}" work/piggy/reel.mp4 work/piggy/cover.png work/piggy/script.json work/piggy/props.json | tee urls.txt
+          python - <<'PY'
+          from pipeline import discord
+          import json
+          s = json.load(open("work/piggy/script.json"))
+          discord.post(f"🐷 **Piggy Check ready**: {s['title']}\n{discord.media_url('reel.mp4')}\nPublish it with publish.yml, run `{discord.run_id()}`.")
+          PY

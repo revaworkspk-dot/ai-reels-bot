@@ -1,0 +1,146 @@
+"""Piggy Check (owner, 29 Dec 2026): the silent money format, made into a postable reel.
+
+python -m pipeline.piggy build <props.json>
+  composed music (ElevenLabs, per reel) + coin / whoosh / ending sounds laid on the animation's own timeline,
+  renders render/ composition PiggyCheck with these props, adds the sound, a cover frame and a script.json that
+  pipeline/publish.py reads (title, caption_full, hashtags, duration). Output in work/piggy/.
+Nothing is published here: the workflow uploads to R2 reels/<channel>/<run>/ and posts the link to the channel's Discord;
+publish.yml then posts it like any reel.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from pipeline import profile  # noqa: E402
+
+WORK = ROOT / "work" / "piggy"
+INTRO, PAY, STEP, OUTRO = 1.0, 2.6, 2.3, 5.0   # keep in step with render/src/PiggyReel.tsx
+EMOJI = {"key": "🏠", "school": "🎒", "car": "🚗", "food": "🛒", "bill": "💡", "card": "🩺", "receipt": "🧾", "bag": "🛍️"}
+
+
+def timeline(p: dict) -> dict:
+    n = len(p["costs"])
+    end = INTRO + PAY + n * STEP
+    return {"pay": INTRO, "costs": [INTRO + PAY + i * STEP for i in range(n)], "end": end, "total": end + OUTRO}
+
+
+def money(cur: str, n: float) -> str:
+    s = f"{round(abs(n)):,}"
+    return f"{cur}{s}" if len(cur) == 1 else f"{cur} {s}"
+
+
+def caption(p: dict, prof: dict) -> tuple[str, str, list[str]]:
+    cur, total = p["currency"], p["total"]
+    kept = total - sum(c["a"] for c in p["costs"])
+    per = p.get("per", "fils of every dirham")
+    title = p.get("postTitle") or p["title"].replace("\n", " ")
+    lines = [f"{title} 🐷", "", p.get("intro", "Where a typical month goes:")]
+    for c in p["costs"]:
+        lines.append(f"{EMOJI.get(c.get('icon'), '•')} {c['k']}: {money(cur, c['a'])}")
+    lines.append(f"💰 {'Saved' if kept > 0 else 'Short'}: {money(cur, kept)} ({round(abs(kept) / total * 100)} {per})")
+    lines += ["", p.get("passLine") if kept > 0 else p.get("failLine", ""), p.get("captionNote", ""),
+              "", p.get("question", "Would your piggy smile? Tell us your city and salary in the comments, and send this to "
+                                    "someone planning a move."), ""]
+    cap = prof.get("caption") or {}
+    rot = cap.get("cta_rotation") or []
+    if rot:
+        lines.append(rot[0])
+    if cap.get("footer"):
+        lines += ["", cap["footer"]]
+    tags = p.get("hashtags") or ["#PiggyCheck", "#Dubai", "#UAE", "#CostOfLiving", "#Budget", "#Shortlist"]
+    text = "\n".join(l for l in lines if l is not None).strip()
+    text = "\n".join(x for i, x in enumerate(text.split("\n")) if not (x == "" and i and text.split("\n")[i - 1] == ""))
+    return title, f"{text}\n\n{' '.join(tags)}", tags
+
+
+def sounds(p: dict, tl: dict) -> Path | None:
+    """Composed music + effects on the animation's timeline. Returns the mixed audio or None (then the reel is silent)."""
+    from pipeline.elevenlabs_client import ElevenLabs
+    el = ElevenLabs()
+    kept = p["total"] - sum(c["a"] for c in p["costs"])
+    total = tl["total"]
+    mood = p.get("music") or (
+        "Playful, bright and satisfying instrumental for a money explainer short: pizzicato strings, marimba, glockenspiel, "
+        "soft claps and a warm bouncy bass, a catchy hook from the very first second, light and curious, a small lift every "
+        "few seconds, " + ("a happy, sparkling rise in the last five seconds ending on a clean final hit" if kept > 0 else
+                           "slowing and deflating in the last five seconds, ending on a soft sad note") + ". No vocals.")
+    music = WORK / "music.mp3"
+    music.write_bytes(el.music(mood, length_ms=int((total + 1) * 1000)))
+    fx = {
+        "pour": ("a cascade of gold coins dropping one after another into a ceramic piggy bank, crisp satisfying clinks", 2.2),
+        "clink": ("three small coins clinking out of a piggy bank, bright and crisp", 1.0),
+        "whoosh": ("a soft quick whoosh of an object sliding past the camera", 0.6),
+        "end": (("a magical sparkling success chime with a soft coin jingle", 2.5) if kept > 0 else
+                ("a gentle comic sad trombone wah wah", 2.5)),
+    }
+    files = {}
+    for k, (text, secs) in fx.items():
+        out = WORK / f"sfx-{k}.mp3"
+        try:
+            out.write_bytes(el.sound_effect(text, duration_seconds=secs))
+            files[k] = out
+        except Exception as e:  # noqa: BLE001 - a missing effect leaves the music and other effects
+            print(f"sound {k} failed: {e}")
+    cues = [("pour", tl["pay"] + 0.2, 0.9)]
+    for t in tl["costs"]:
+        cues += [("whoosh", t + 0.02, 0.6), ("clink", t + 0.45, 0.8), ("whoosh", t + 1.85, 0.35)]
+    cues.append(("end", tl["end"] + 0.1, 0.9))
+    inputs, chains, k = ["-i", str(music)], ["[0:a]volume=0.55,afade=t=out:st=%.2f:d=1.5[m]" % (total - 1.6)], 1
+    labels = ["[m]"]
+    for name, at, vol in cues:
+        if name not in files:
+            continue
+        inputs += ["-i", str(files[name])]
+        ms = int(at * 1000)
+        chains.append(f"[{k}:a]volume={vol},adelay={ms}|{ms}[s{k}]")
+        labels.append(f"[s{k}]")
+        k += 1
+    mix = WORK / "audio.m4a"
+    chains.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,atrim=0:{total:.2f},alimiter=limit=0.95[o]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(chains), "-map", "[o]",
+                    "-c:a", "aac", "-b:a", "192k", str(mix)], check=True)
+    return mix
+
+
+def build(props_path: str) -> None:
+    WORK.mkdir(parents=True, exist_ok=True)
+    p = json.loads(Path(props_path).read_text())
+    prof = profile.load()
+    tl = timeline(p)
+    props = WORK / "props.json"
+    props.write_text(json.dumps(p))
+    rd = ROOT / "render"
+    silent = WORK / "silent.mp4"
+    subprocess.run(["npx", "remotion", "render", "src/index.ts", "PiggyCheck", str(silent), f"--props={props}",
+                    "--concurrency=100%"], cwd=rd, check=True)
+    subprocess.run(["npx", "remotion", "still", "src/index.ts", "PiggyCheck", str(WORK / "cover.png"), f"--props={props}",
+                    f"--frame={int((INTRO + 1.3) * 30)}"], cwd=rd, check=True)
+    audio = None
+    try:
+        audio = sounds(p, tl)
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::sound failed ({e}) - the reel is silent")
+    reel = WORK / "reel.mp4"
+    if audio:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), "-i", str(audio), "-map", "0:v", "-map", "1:a",
+                        "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart", str(reel)], check=True)
+    else:
+        silent.replace(reel)
+    title, cap, tags = caption(p, prof)
+    (WORK / "script.json").write_text(json.dumps({
+        "title": title, "caption_full": cap, "caption": cap, "hashtags": tags, "duration": round(tl["total"], 2),
+        "format": "piggy_check", "pillar": p.get("pillar", "personal_family"), "topic": title, "lesson": p.get("passLine", ""),
+    }, indent=2, ensure_ascii=False))
+    print(f"built {reel} ({tl['total']:.1f}s, sound: {'yes' if audio else 'no'})")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "build":
+        build(sys.argv[2])
+    else:
+        print(__doc__)

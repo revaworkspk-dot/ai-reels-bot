@@ -7,7 +7,10 @@ import {Marble, Coin, Piggy} from './PiggyMock';
 
 export type PiggyCostItem = {k: string; a: number; d: string; icon: 'key' | 'school' | 'car' | 'food' | 'bill' | 'card' | 'receipt' | 'bag'};
 export type PiggyProps = {title: string; currency: string; total: number; payLabel: string; costs: PiggyCostItem[];
-  passLine: string; failLine: string; footnote: string};
+  passLine: string; failLine: string; footnote: string;
+  coin?: string;   // text on the coins (AED, £)
+  per?: string;    // 'fils of every dirham' / 'pence of every pound'
+};
 
 const RED = '#C8001E', INK = '#121212', MUTED = '#5C6470';
 const serif = '"Source Serif 4", Georgia, serif';
@@ -16,6 +19,7 @@ export const PIGGY_FPS = 30;
 const INTRO = 1.0, PAY = 2.6, STEP = 2.3, OUTRO = 5;
 export const piggySeconds = (p: PiggyProps) => INTRO + PAY + p.costs.length * STEP + OUTRO;
 const f = (n: number) => Math.round(Math.abs(n)).toLocaleString('en-US');
+const money = (cur: string, n: number) => (cur.length === 1 ? `${cur}${f(n)}` : `${cur} ${f(n)}`);
 const cl = {extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const};
 
 // simple real-looking objects, no brands
@@ -91,7 +95,7 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
       const q = interpolate(t, [INTRO + 0.2 + k * 0.22, INTRO + 0.9 + k * 0.22], [0, 1], cl);
       if (q <= 0 || q >= 1) continue;
       const x = interpolate(q, [0, 1], [330, pigX - 10]), y = 540 + (pigY - 175 - 540) * q - Math.sin(q * Math.PI) * 160;
-      coins.push(<Coin key={`p${k}`} x={x} y={y} r={30} tilt={Math.abs(Math.cos(t * 8 + k))} />);
+      coins.push(<Coin key={`p${k}`} x={x} y={y} r={30} tilt={Math.abs(Math.cos(t * 8 + k))} label={p.coin} />);
     }
   }
   if (inCost) {
@@ -100,7 +104,7 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
       const q = interpolate(lt, [0.3 + k * (1.2 / nk), 0.95 + k * (1.2 / nk)], [0, 1], cl);
       if (q <= 0 || q >= 1) continue;
       const x = interpolate(q, [0, 1], [pigX, 800]), y = pigY - 175 + (560 - (pigY - 175)) * q - Math.sin(q * Math.PI) * 140;
-      coins.push(<Coin key={`c${k}`} x={x} y={y} r={26} tilt={Math.abs(Math.cos(t * 9 + k))} />);
+      coins.push(<Coin key={`c${k}`} x={x} y={y} r={26} tilt={Math.abs(Math.cos(t * 9 + k))} label={p.coin} />);
     }
   }
 
@@ -134,7 +138,7 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
             <rect width={360} height={200} rx={18} fill="#fff" stroke="#E3E3E3" strokeWidth={2} />
             <rect width={10} height={200} rx={5} fill={RED} />
             <text x={28} y={52} fontFamily={sans} fontWeight={700} fontSize={26} fill={MUTED} letterSpacing={3}>SALARY</text>
-            <text x={28} y={112} fontFamily={sans} fontWeight={700} fontSize={54} fill={INK}>{p.currency} {f(p.total)}</text>
+            <text x={28} y={112} fontFamily={sans} fontWeight={700} fontSize={54} fill={INK}>{money(p.currency, p.total)}</text>
             <text x={28} y={160} fontFamily={sans} fontSize={24} fill={MUTED}>{p.payLabel}</text>
           </g>
         )}
@@ -148,14 +152,14 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
       {/* what is in the piggy */}
       {t >= INTRO && t < endT && (
         <div style={{position: 'absolute', top: 1270, width: '100%', textAlign: 'center', fontFamily: sans, fontWeight: 600, fontSize: 34, color: MUTED}}>
-          in the piggy <b style={{color: INK, fontSize: 50}}>{p.currency} {f(inPig)}</b></div>
+          in the piggy <b style={{color: INK, fontSize: 50}}>{money(p.currency, inPig)}</b></div>
       )}
       {/* one big label at a time */}
       {(() => {
         let k = '', a = '', d = '', col = RED, op = 0;
-        if (t >= INTRO && t < INTRO + PAY) { k = 'Payday'; a = `+${p.currency} ${f(p.total)}`; d = p.payLabel; col = '#9A6E12';
+        if (t >= INTRO && t < INTRO + PAY) { k = 'Payday'; a = `+${money(p.currency, p.total)}`; d = p.payLabel; col = '#9A6E12';
           op = interpolate(t - INTRO, [0.1, 0.45, PAY - 0.35, PAY], [0, 1, 1, 0], cl); }
-        if (inCost) { const c = p.costs[cur]; k = c.k; a = `−${p.currency} ${f(c.a)}`; d = `${c.d} · ${Math.round((c.a / p.total) * 100)} fils of every dirham`;
+        if (inCost) { const c = p.costs[cur]; k = c.k; a = `−${money(p.currency, c.a)}`; d = `${c.d} · ${Math.round((c.a / p.total) * 100)} ${p.per ?? 'fils of every dirham'}`;
           op = interpolate(lt, [0.15, 0.45, 1.9, 2.25], [0, 1, 1, 0], cl); }
         if (!op) return null;
         return (
@@ -171,9 +175,9 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
         <div style={{position: 'absolute', top: 1330, width: '100%', textAlign: 'center', opacity: Math.min(1, fin)}}>
           <div style={{fontFamily: sans, fontWeight: 700, fontSize: 40, letterSpacing: 5, color: pass ? '#9A6E12' : RED}}>
             PIGGY CHECK: {pass ? 'PASSED' : 'FAILED'}</div>
-          <div style={{fontFamily: sans, fontWeight: 700, fontSize: 110, color: pass ? INK : RED, lineHeight: 1.1}}>{pass ? '' : '−'}{p.currency} {f(kept)}</div>
+          <div style={{fontFamily: sans, fontWeight: 700, fontSize: 110, color: pass ? INK : RED, lineHeight: 1.1}}>{pass ? '' : '−'}{money(p.currency, kept)}</div>
           <div style={{fontFamily: sans, fontWeight: 600, fontSize: 36, color: MUTED}}>
-            {pass ? `saved this month · ${Math.round((kept / p.total) * 100)} fils of every dirham` : 'short every month'}</div>
+            {pass ? `saved this month · ${Math.round((kept / p.total) * 100)} ${p.per ?? 'fils of every dirham'}` : 'short every month'}</div>
           <div style={{fontFamily: serif, fontWeight: 600, fontSize: 44, color: pass ? RED : INK, marginTop: 30, padding: '0 80px'}}>{pass ? p.passLine : p.failLine}</div>
         </div>
       )}

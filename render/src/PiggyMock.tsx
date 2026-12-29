@@ -24,13 +24,13 @@ export const Marble: React.FC = () => (
   </svg>
 );
 
-export const Coin: React.FC<{x: number; y: number; r?: number; tilt?: number}> = ({x, y, r = 30, tilt = 1}) => (
+export const Coin: React.FC<{x: number; y: number; r?: number; tilt?: number; label?: string}> = ({x, y, r = 30, tilt = 1, label = 'AED'}) => (
   <g transform={`translate(${x},${y}) scale(${tilt},1)`}>
     <ellipse cx={3} cy={6} rx={r} ry={r} fill="#000" opacity={0.12} />
     <circle r={r} fill="#E2B33C" />
     <circle r={r * 0.82} fill="#F2CB5A" stroke="#C99520" strokeWidth={2} />
     <path d={`M${-r * 0.5},${-r * 0.55} A${r * 0.8},${r * 0.8} 0 0 1 ${r * 0.45},${-r * 0.6}`} stroke="#FFF2C4" strokeWidth={4} fill="none" strokeLinecap="round" />
-    <text y={r * 0.22} textAnchor="middle" fontFamily={sans} fontWeight={700} fontSize={r * 0.62} fill="#9A6E12">AED</text>
+    <text y={r * 0.22} textAnchor="middle" fontFamily={sans} fontWeight={700} fontSize={r * 0.62} fill="#9A6E12">{label}</text>
   </g>
 );
 
