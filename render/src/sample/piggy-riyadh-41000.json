@@ -1,0 +1,26 @@
+{
+  "title": "SAR 41,000 a month in Riyadh.\nWill the piggy smile?",
+  "postTitle": "SAR 41,000 a month in Riyadh (about AED 40,000). Will the piggy smile?",
+  "currency": "SAR",
+  "coin": "SAR",
+  "per": "halalas of every riyal",
+  "total": 41000,
+  "payLabel": "salary, no income tax",
+  "costs": [
+    {"k": "Rent", "a": 6700, "d": "2-bed flat in north Riyadh", "icon": "key"},
+    {"k": "Dependant fee", "a": 800, "d": "SAR 400 a month each, spouse and child", "icon": "receipt"},
+    {"k": "School fees", "a": 5000, "d": "international school, one child", "icon": "school"},
+    {"k": "Car", "a": 2800, "d": "loan, fuel, insurance", "icon": "car"},
+    {"k": "Food", "a": 3800, "d": "groceries and eating out", "icon": "food"},
+    {"k": "Bills", "a": 1200, "d": "electricity, water, internet, phones", "icon": "bill"},
+    {"k": "Everything else", "a": 4200, "d": "clothes, travel, fun", "icon": "bag"}
+  ],
+  "passLine": "Income tax took SAR 0. The family fee took SAR 800 a month.",
+  "failLine": "Rent and school took the biggest bites.",
+  "footnote": "Example family budget for a month in Riyadh (expat couple, one child). Employer health cover assumed. Dependant fee: SAR 400 per dependant a month. VAT 15% is already inside food and bills. Rent: typical asking price.",
+  "captionNote": "Same money as AED 40,000 in Dubai (28 fils kept) and £8,200 in London (5p kept). Saudi VAT is 15%, already inside the food and bills. Example family budget: an expat couple with one child. Your numbers will differ.",
+  "intro": "Where a typical month goes:",
+  "question": "Dubai, London or Riyadh: which piggy wins? Tell us in the comments, and send this to someone weighing a Gulf move.",
+  "hashtags": ["#PiggyCheck", "#Riyadh", "#SaudiArabia", "#Dubai", "#CostOfLiving", "#GulfLife", "#Shortlist"],
+  "pillar": "personal_family"
+}
