@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/sydney-16700-salary-tax-medicare-levy/", "words": ["sydney salary", "australian income tax", "medicare levy", "medicare levy surcharge", "piggy check", "salary comparison dubai", "moving from australia to dubai", "australian tax residency", "superannuation", "take-home pay"]},
         {"path": "/guides/new-york-payslip-10900-tax-fica-month/", "words": ["new york payslip", "new york salary tax", "fica social security medicare", "paid family leave deduction", "bonus withholding new york", "us salary vs dubai salary", "americans moving to dubai", "income tax dubai vs new york", "piggy check"]},
         {"path": "/guides/leaving-canada-for-dubai-departure-tax-ties/", "words": ["leaving canada", "departure tax", "canadian tax residency", "residential ties", "toronto salary", "canada uae tax treaty", "uae tax residency certificate", "moving to dubai from canada", "cpp", "form t1243"]},
         {"path": "/guides/saudi-dependant-fee-sar-400-family-iqama/", "words": ["saudi dependant fee", "dependants fee", "riyadh salary", "iqama renewal", "income tax saudi arabia", "family visa", "sar 400", "moving from riyadh to dubai", "expat family costs"]},
