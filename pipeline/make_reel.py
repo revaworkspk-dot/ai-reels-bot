@@ -576,7 +576,7 @@ def media_stage(script: dict, ai_video: bool, voice_run: str = "") -> dict:
     if PH.on():
         PH.save(alts)
 
-    cover = cover_assets(script, used_photos)
+    cover = cover_assets(script, used_photos, beats=[assets[k]["src"] for k in sorted(assets) if (assets[k] or {}).get("src")][:2])
     if cover:
         spent += cover.pop("_credits", 0)
     if not (GEN / "music.mp3").exists():
@@ -877,7 +877,7 @@ def logo_fallback(b: dict, i: int, out: Path) -> dict | None:
     return None
 
 
-def cover_assets(script: dict, used: set | None = None) -> dict | None:
+def cover_assets(script: dict, used: set | None = None, beats: list | None = None) -> dict | None:
     c = script.get("cover") or {}
     if not c.get("text"):
         return None
@@ -921,6 +921,14 @@ def cover_assets(script: dict, used: set | None = None) -> dict | None:
                     out["texture_b"] = f"gen/{rb['src']}"
         tried = locals().get("q")
         past = PROFILE["look"].get("cover_style") == "photo" and past_story(script)
+        if not r and PROFILE["look"].get("cover_style") == "photo" and beats:
+            # the reel's own opening picture, AI or real: it matches the first beat (owner, 30 Dec: the AI key handover
+            # was "great and relevant"; a pen on paper or a random skyline is not)
+            out["texture"] = beats[0] if beats[0].startswith("gen/") else f"gen/{beats[0]}"
+            if len(beats) > 1:
+                out["texture_b"] = beats[1] if beats[1].startswith("gen/") else f"gen/{beats[1]}"
+            print("cover photo: the reel's opening picture")
+            r = {"src": out["texture"][4:]}
         if not r and PROFILE["look"].get("cover_style") == "photo" and not past:  # never the old AI texture (owner, 30 Dec)
             for q in [x for x in (PROFILE["look"].get("cover_photo_default") or "Dubai skyline daytime", "Dubai skyline",
                                   "Dubai Marina daytime") if x != tried]:

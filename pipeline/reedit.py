@@ -19,6 +19,7 @@ FIX (env, ';'-separated, times as seen in the video player):
   "cover=place:<search>" the A/B covers get a real photo behind the words (free)
   "series=name:<SERIES>" the reel joins one of the channel's series: badge on the video and the covers (free)
   "cover=upload:<id>"   the A/B covers get the owner's own photo (Desk Library photo <id>) behind the words (free)
+  "cover=beat:"         the A/B covers get the reel's own first two pictures behind the words (free)
   "cover=undo:"         the A/B covers go back to the backdrop they had before the last upload (free)
 Storyboard (SHOT="shot:<i>:<kind>"): besides redo/comment/photo/ban/set, "upload" puts the owner's own photo (FEEDBACK =
 {"desk_photo": <Desk Library id>}) or video ({"desk_video": <id>}, fitted to the shot, muted, 9:16) on that one shot, "record"
@@ -451,6 +452,13 @@ def fix_cover_part(edl: dict, kind: str, text: str) -> str:
             return "cover: nothing to undo - cover kept"
         _cover_files({"texture": prev or None, "texture_prev": None})
         return "cover: back to the backdrop it had before"
+    if kind == "beat":  # the reel's own opening pictures behind the words (owner, 30 Dec): A = first beat, B = second
+        pics = [sh["src"] for sh in edl["shots"] if sh.get("src") and sh.get("type") not in ("cover", "outro", "takeaway")
+                and not str(sh["src"]).endswith((".mp4", ".webm"))][:2]
+        if not pics:
+            return "cover: the reel has no picture to use - backdrop kept"
+        _cover_files({"texture": pics[0], **({"texture_b": pics[1]} if len(pics) > 1 else {})})
+        return "cover: the reel's opening picture is behind the words"
     if kind == "place":
         used = used_photos(edl)
         r = R.real_photo(text, "", GEN / "cover_photo_fix", cut=False, used=used)
