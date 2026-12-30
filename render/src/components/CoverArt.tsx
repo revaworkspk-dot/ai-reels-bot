@@ -20,6 +20,11 @@ export type CoverProps = {
  * Thumbnail-grade composition: green-tinted topic texture, big high-contrast real cut-out, huge 2-4 word text.
  * Key content stays inside the centre 1080x1440 band (Instagram grid crop).
  */
+// house brand covers: sentence case, serif 600, never bold capitals (decision 193; owner, 30 Dec). Words typed in all
+// capitals become sentence case; names keep their capitals only when the writer typed them mixed-case.
+const sentenceCase = (t: string) => (t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase().replace(/\bdubai\b/g, 'Dubai').replace(/\buae\b/g, 'UAE')
+  .replace(/\babu dhabi\b/g, 'Abu Dhabi').replace(/\bdifc\b/g, 'DIFC').replace(/\badgm\b/g, 'ADGM').replace(/\bvat\b/g, 'VAT') : t);
+
 export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 'left', person, logo, texture, series, animated, theme}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -78,8 +83,8 @@ export const CoverArt: React.FC<CoverProps & {theme: Theme}> = ({text, layout = 
             // house brand: the series is a red kicker inside the card, never a badge under the tab (decision 163)
             <div style={{fontFamily: BODY_FONT, fontWeight: 700, fontSize: 34, letterSpacing: 1, color: theme.accent, marginBottom: 22}}>{series.charAt(0).toUpperCase() + series.slice(1).toLowerCase()}</div>
           ) : null}
-          <div style={{fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: (text.length > 22 ? 128 : 150) * (theme.coverScale ?? 1), lineHeight: 0.96, color: ink(theme), letterSpacing: theme.hotText ? '-0.01em' : undefined}}>
-            {text.split(/\s+/).filter(Boolean).map((w, i) => {
+          <div style={{fontFamily: DISPLAY_FONT, fontWeight: theme.hotText ? 600 : 700, fontSize: (text.length > 22 ? 128 : 150) * (theme.coverScale ?? 1), lineHeight: 0.96, color: ink(theme), letterSpacing: theme.hotText ? '-0.01em' : undefined}}>
+            {(theme.hotText ? sentenceCase(text) : text).split(/\s+/).filter(Boolean).map((w, i) => {
               const hot = w.includes('*');
               const clean = w.replace(/\*/g, '');
               return <span key={i}>{i ? ' ' : ''}<span style={hot ? (theme.hotText ? {color: theme.accent} : {background: theme.accent, color: theme.emphasisText, padding: '0 12px'}) : {}}>{clean}</span></span>;

@@ -47,7 +47,9 @@ def test_history_cover_never_gets_a_modern_skyline():
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT,
                        env={**os.environ, "CHANNEL": "shortlist", "CLAUDE_CODE_OAUTH_TOKEN": "x", "DISCORD_BOT_TOKEN": "t", "DISCORD_CHANNEL_ID": "1"})
     assert r.returncode == 0, r.stderr[-800:]
-    assert json.loads(r.stdout.strip().splitlines()[-1]) == ["Yuan dynasty banknote", "Dubai skyline daytime"]
+    # a story about today that finds no photo tries other real Dubai photos, never the AI texture (owner, 30 Dec)
+    assert json.loads(r.stdout.strip().splitlines()[-1]) == ["Yuan dynasty banknote", "Dubai skyline daytime", "Dubai skyline",
+                                                             "Dubai Marina daytime"]
 
 
 def test_past_story_reads_plain_years_but_not_amounts():

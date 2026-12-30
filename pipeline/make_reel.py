@@ -904,6 +904,7 @@ def cover_assets(script: dict, used: set | None = None) -> dict | None:
             if r:
                 out["logo"] = f"gen/{r['src']}"
         r = None
+        from pipeline.reedit import past_story
         if PROFILE["look"].get("cover_style") == "photo":  # bright real photo of the story's place behind the words
             loc = script.get("location") or {}
             from pipeline.reedit import past_story
@@ -918,7 +919,20 @@ def cover_assets(script: dict, used: set | None = None) -> dict | None:
                 rb = R.real_photo(q, "", GEN / "cover_photo_b", cut=False, used=used)
                 if rb and rb.get("src") and rb["src"] != r["src"]:
                     out["texture_b"] = f"gen/{rb['src']}"
-        r = r or R.texture(c.get("texture", PROFILE["look"].get("default_texture", "servers")), GEN / "cover_texture", el=ElevenLabs())
+        tried = locals().get("q")
+        past = PROFILE["look"].get("cover_style") == "photo" and past_story(script)
+        if not r and PROFILE["look"].get("cover_style") == "photo" and not past:  # never the old AI texture (owner, 30 Dec)
+            for q in [x for x in (PROFILE["look"].get("cover_photo_default") or "Dubai skyline daytime", "Dubai skyline",
+                                  "Dubai Marina daytime") if x != tried]:
+                r = R.real_photo(q, "", GEN / "cover_photo", cut=False, used=used)
+                r = r if r and r.get("src") else None
+                if r:
+                    print(f"cover photo: '{c.get('place')}' not found, used '{q}'")
+                    break
+        if not r and PROFILE["look"].get("cover_style") == "photo":
+            print("::warning::no real cover photo found - the cover keeps words on plain paper, no AI texture")
+        r = r or (None if PROFILE["look"].get("cover_style") == "photo" else
+                  R.texture(c.get("texture", PROFILE["look"].get("default_texture", "servers")), GEN / "cover_texture", el=ElevenLabs()))
         if r:
             out["texture"] = f"gen/{r['src']}"
     except Exception as e:  # noqa: BLE001
