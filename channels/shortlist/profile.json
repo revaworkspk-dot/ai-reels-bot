@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/sydney-12500-salary-tax-medicare-take-home/", "words": ["sydney salary tax", "medicare levy", "medicare levy surcharge", "australian take-home pay", "a$150,000 tax", "superannuation 12%", "leaving australia for dubai", "australian tax residency", "no income tax uae"]},
         {"path": "/guides/toronto-9167-salary-tax-cpp-take-home/", "words": ["toronto salary tax", "ontario income tax", "cpp contributions", "canada take-home pay", "c$110,000 salary", "ei premiums", "moving from toronto to dubai", "no income tax in dubai"]},
         {"path": "/guides/riyadh-25000-salary-family-fee-payslip/", "words": ["riyadh salary", "saudi dependant fee", "sar 400 per dependant", "iqama renewal", "no income tax saudi arabia", "gosi expat", "family sponsorship salary uae", "riyadh to dubai move"]},
         {"path": "/guides/london-4583-salary-tax-ni-take-home/", "words": ["london salary", "take-home pay", "national insurance", "uk income tax", "4,583 a month", "55,000 a year", "higher rate tax", "leaving the uk", "no income tax dubai", "payslip"]},
