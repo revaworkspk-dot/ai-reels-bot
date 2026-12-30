@@ -346,7 +346,7 @@ def apply_cover(edl: dict, script: dict, i: int, kind: str, feedback: str) -> di
             b = _second_photo(plan["place"], used)
             if b:
                 upd["texture_b"] = b
-    elif plan.get("texture") in textures:
+    elif plan.get("texture") in textures and mr.PROFILE["look"].get("cover_style") != "photo":  # photo channels: never a texture (30 Dec)
         r = R.texture(plan["texture"], GEN / f"cover_texture_{plan['texture']}", el=mr.ElevenLabs())
         if r and r.get("src"):
             upd["texture"] = f"gen/{r['src']}"
