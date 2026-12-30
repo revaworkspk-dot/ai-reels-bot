@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/cpp-after-moving-to-dubai-rrsp-oas/", "words": ["cpp after leaving canada", "cpp in dubai", "oas living abroad", "rrsp non-resident withdrawal", "non-resident tax 25%", "toronto to dubai", "canada pension plan", "end of service gratuity", "difc dews", "uae savings scheme"]},
         {"path": "/guides/riyadh-to-dubai-family-move-sponsor-rules/", "words": ["saudi dependant fee", "riyadh salary", "move from riyadh to dubai", "sponsor family uae", "family visa salary", "final exit visa", "iqama", "dependants health insurance dubai", "no income tax saudi"]},
         {"path": "/guides/leaving-uk-for-dubai-split-year-tax/", "words": ["london salary", "leaving the uk", "statutory residence test", "split year treatment", "uk tax and national insurance", "p85 tax refund", "uae tax residency", "tax residency certificate", "moving to dubai"]},
         {"path": "/guides/dubai-no-income-tax-salary-costs-rules/", "words": ["dubai salary", "no income tax", "40,000 dirhams", "cost of living dubai", "dubai family budget", "housing fee dewa", "khda school fees", "salik toll", "wallet check", "rent share of salary"]},
