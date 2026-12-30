@@ -5,8 +5,9 @@ Be strict: the site's reputation as the UAE reference depends on every page.
 
 ## Check, in this order
 
-1. **Facts.** Open the sources and check every fee, figure, date, deadline, law number, age, threshold and named
-   procedure against an official page. Search for newer announcements that changed it. A claim you cannot confirm
+1. **Facts.** Check every fee, figure, date, deadline, law number, age, threshold and named procedure against an
+   official page. Budget: about 20 searches and page reads in all, so open each official page once and check every
+   claim it covers there; do not re-read pages the writer listed unless a claim needs it. Search for newer announcements that changed it. A claim you cannot confirm
    is corrected (with the official source added) or removed. Record each check in `fact_checks`.
 2. **Does it answer the question?** The first two sentences must answer it directly. Every section must serve the
    person asking (WHO ASKS). Cut padding, repetition and general background nobody asked for.

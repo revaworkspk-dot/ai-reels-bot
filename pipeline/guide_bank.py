@@ -206,7 +206,7 @@ def problems(a: dict) -> list[str]:
 
 # ---------------------------------------------------------------- writing
 def _efforts(over: dict) -> None:
-    """Max compute for this run (owner, 30 Dec): the reel writer and critic too, without changing the profile."""
+    """The guide bank's effort for this run (profile guide_bank.effort): the reel writer and critic too, without changing the profile."""
     from pipeline import claude_cli
     os.environ["CLAUDE_EFFORT_JSON"] = json.dumps({**claude_cli.setting("claude_effort"), **over})
 
@@ -253,22 +253,33 @@ def write_article(it: dict, feedback: str = "", previous: dict | None = None) ->
     existing = sorted(f.stem for f in (site / "src" / "content" / "guides").glob("*.md"))
     pages = ART.site_pages(site)
     today = ART.local_today(p).isoformat()
+    d = item_dir(it["n"]) if it.get("n") else None
     a = claude_cli.run_agent("guide", task_text(it, existing, pages, today, feedback, previous), ARTICLE_SCHEMA,
-                             tools="WebSearch,WebFetch", timeout=3000, max_turns=90)
+                             tools="WebSearch,WebFetch", timeout=2400, max_turns=30)
+    if d:  # saved at once: a critic that fails or times out never throws the writer's work away (owner, 30 Dec)
+        (d / "writer.json").write_text(json.dumps(a, indent=1, ensure_ascii=False))
     found, probs = tells(a), problems(a)
-    crit = claude_cli.run_agent("guide_critic", critic_task(it, a, found, probs, pages), CRITIC_SCHEMA,
-                                tools="WebSearch,WebFetch", timeout=3000, max_turns=90)
+    try:
+        crit = claude_cli.run_agent("guide_critic", critic_task(it, a, found, probs, pages), CRITIC_SCHEMA,
+                                    tools="WebSearch,WebFetch", timeout=2400, max_turns=30)
+    except Exception as e:  # noqa: BLE001 - keep the draft, flag it for the owner
+        print(f"critic did not finish: {str(e)[-300:]}")
+        crit = {"verdict": "unchecked", "notes": ["The critic did not finish: this draft is the writer's, not fact-checked. "
+                                                  "Tap Change (any comment) to run the check again."], "fact_checks": []}
     if crit["verdict"] == "revised" and crit.get("article"):
         a = crit["article"]
     left = tells(a)
     if left and crit["verdict"] != "reject":  # one narrow pass: only these phrases change, nothing else
-        fix = claude_cli.run_agent(
-            "guide_critic", "Replace ONLY these phrases in the guide with plain wording (keep every fact, link and heading; "
-            "change nothing else) and return the whole guide: " + ", ".join(left) + "\n\nGUIDE:\n"
-            + json.dumps(a, ensure_ascii=False)[:40000], ARTICLE_SCHEMA, tools="", timeout=900, max_turns=4)
-        if not problems(fix) or problems(fix) == problems(a):
-            a = fix
-        crit["notes"] = list(crit.get("notes") or []) + [f"Plain-wording pass: {', '.join(left)}"]
+        try:
+            fix = claude_cli.run_agent(
+                "guide_critic", "Replace ONLY these phrases in the guide with plain wording (keep every fact, link and heading; "
+                "change nothing else) and return the whole guide: " + ", ".join(left) + "\n\nGUIDE:\n"
+                + json.dumps(a, ensure_ascii=False)[:40000], ARTICLE_SCHEMA, tools="", timeout=1200, max_turns=4)
+            if not problems(fix) or problems(fix) == problems(a):
+                a = fix
+            crit["notes"] = list(crit.get("notes") or []) + [f"Plain-wording pass: {', '.join(left)}"]
+        except Exception as e:  # noqa: BLE001 - the phrases stay listed on the card
+            print(f"plain-wording pass did not finish: {str(e)[-300:]}")
     a["slug"] = ART.slugify(a.get("slug") or a["title"])
     if a["slug"] in existing and not (previous and previous.get("slug") == a["slug"]):
         a["slug"] = ART.free_slug(a["slug"], existing)
@@ -337,12 +348,16 @@ def draft(n: int, feedback: str = "", previous: dict | None = None, reel: bool =
            "specialist": bool(it.get("specialist")), "md_file": f"{a['slug']}.md", "markdown": md, "made": today}
     (d / "article.json").write_text(json.dumps(art, indent=1, ensure_ascii=False))
     reel_state = {}
-    if reel and crit["verdict"] != "reject":
-        script, rcrit = write_reel(it, a)
-        (d / "script.json").write_text(json.dumps(script, indent=1, ensure_ascii=False))
-        reel_state = {"reel_verdict": rcrit.get("verdict"), "reel_notes": (rcrit.get("notes") or [])[:8], "reel_problems": rcrit.get("problems") or []}
+    if reel and crit["verdict"] not in ("reject", "unchecked"):
+        try:
+            script, rcrit = write_reel(it, a)
+            (d / "script.json").write_text(json.dumps(script, indent=1, ensure_ascii=False))
+            reel_state = {"reel_verdict": rcrit.get("verdict"), "reel_notes": (rcrit.get("notes") or [])[:8], "reel_problems": rcrit.get("problems") or []}
+        except Exception as e:  # noqa: BLE001 - the guide is kept; Change writes the script again
+            print(f"reel script did not finish: {str(e)[-300:]}")
+            reel_state = {"reel_verdict": "failed", "reel_notes": ["The reel script did not finish: tap Change to write it again."]}
     (d / "critic.json").write_text(json.dumps({"article": crit, **reel_state}, indent=1, ensure_ascii=False))
-    state = "needs_owner" if crit["verdict"] == "reject" or crit.get("problems") else "drafted"
+    state = "needs_owner" if crit["verdict"] in ("reject", "unchecked") or crit.get("problems") else "drafted"
     set_status(n, state, slug=a["slug"], title=a["title"], verdict=crit["verdict"], specialist=bool(it.get("specialist")),
                script=bool(reel_state) or bool(status(n).get("script")))
     return art
@@ -366,6 +381,7 @@ def card(n: int) -> None:
     who = (ART.cfg().get("reviewer") or cfg().get("reviewer") or "the reviewer").capitalize()
     words = len(re.findall(r"\w+", art.get("body", "")))
     flags = (["⚠️ The critic could not confirm a sourced answer: read its notes before anything else."] if ac.get("verdict") == "reject" else []) \
+        + (["⚠️ Not fact-checked: the critic did not finish. Tap Change to run the check again before publishing."] if ac.get("verdict") == "unchecked" else []) \
         + [f"⚠️ {x}" for x in ac.get("problems") or []] + ([f"⚠️ Phrases left: {', '.join(ac['tells_left'])}"] if ac.get("tells_left") else [])
     notes = "\n".join(f"• {x}" for x in (ac.get("notes") or [])[:5])
     checks = ac.get("fact_checks") or []

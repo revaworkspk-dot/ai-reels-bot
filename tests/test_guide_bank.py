@@ -20,10 +20,12 @@ def test_the_shortlist_bank_has_100_questions_70_on_services():
     assert all(s in guides for x in items for s in x["near"]), "every nearby guide is a live page"
 
 
-def test_the_new_roles_run_on_max_effort():
+def test_the_new_roles_run_on_high_effort():
+    # max effort burned the Max allowance and timed out on every question of batch 1 (owner chose high, 30 Dec)
     from pipeline import profile
     p = profile.load("shortlist")
-    assert p["claude_effort"]["guide"] == p["claude_effort"]["guide_critic"] == "max"
+    assert p["claude_effort"]["guide"] == p["claude_effort"]["guide_critic"] == "high"
+    assert set(p["guide_bank"]["effort"].values()) == {"high"}
     assert p["claude_models"]["guide"] and p["claude_models"]["guide_critic"]
     assert (GB.ROOT / "pipeline/prompts/guide.md").exists() and (GB.ROOT / "pipeline/prompts/guide_critic.md").exists()
 
@@ -151,3 +153,23 @@ def test_attach_puts_the_reel_on_a_live_guide_or_keeps_it_for_later(site):
 def test_off_when_not_switched_on():
     assert GB.cfg({"guide_bank": {"enabled": False}}) == {}
     assert GB.cfg({}) == {}
+
+
+def test_a_critic_that_times_out_keeps_the_writers_draft(tmp_path, monkeypatch):
+    from pipeline import claude_cli
+    monkeypatch.setattr(GB, "WORK", tmp_path / "work/guide-bank", raising=False)
+    monkeypatch.setattr(GB, "item_dir", lambda n: (tmp_path / f"d{n}").mkdir(exist_ok=True) or tmp_path / f"d{n}")
+    body = "The answer is yes.\n\n" + "\n\n".join(f"## Part {i}\n\n" + "Plain words here. " * 80 for i in range(4))
+    guide = {"slug": "x-guide", "title": "X guide", "description": "d", "topic": "Wills", "lesson": "l", "angle": "a",
+             "takeaways": ["t"], "faqs": [], "body": body, "sources": [{"title": "u.ae", "url": "https://u.ae"}]}
+    calls = []
+
+    def fake(role, *a, **k):
+        calls.append(role)
+        if role == "guide_critic":
+            raise claude_cli.ClaudeError("timed out after 2400 seconds")
+        return dict(guide)
+    monkeypatch.setattr(claude_cli, "run_agent", fake)
+    a, crit = GB.write_article({"n": 1, "q": "Q?", "hub": "Wills and succession"})
+    assert crit["verdict"] == "unchecked" and a["title"] == "X guide"
+    assert (tmp_path / "d1" / "writer.json").exists()

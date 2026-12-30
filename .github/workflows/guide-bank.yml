@@ -62,15 +62,15 @@ jobs:
           echo "Questions: $L" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$MODE" = "draft" ] && [ "$L" = "[]" ] && echo "::notice::Nothing left to draft for '$ITEMS'." || true
 
-  # ---- draft / change: one job per question, three at a time (Claude, max effort, web research)
+  # ---- draft / change: one job per question, one at a time (Claude, high effort, budgeted web research - owner, 30 Dec)
   draft:
     needs: plan
     if: (inputs.mode == 'draft' || inputs.mode == 'change') && needs.plan.outputs.items != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1
       matrix:
         n: ${{ fromJSON(needs.plan.outputs.items) }}
     env:

@@ -2168,3 +2168,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     judges usefulness, not the tool) but pages that read like a careful specialist wrote them: sourced, specific, plain.
     Kept as the owner chose: reel articles (decision 224) and the monthly re-check (decision 226) stay automatic.
     Also: `/guides/` shows the newest six per topic and links to a page per topic (`/guides/topic/<slug>/`, in the sitemap).
+315. **Guide bank on high effort, one question at a time** (owner, 30 Dec 2026, after batch 1: "whats consuming the compute
+    so fast"). Batch 1 (questions 1-10) ran writer and critic on max effort, up to 90 web steps each, three at a time: every
+    question hit the 50-minute limit in the critic and nothing was saved (about 9 hours of top-effort Claude time). The
+    owner chose: writer and critic on **high**, a research budget of about 20 searches and page reads per step (prompts),
+    30 turns and 40 minutes per step, **one question at a time** (`max-parallel: 1`). The writer's draft is saved
+    (`writer.json`) before the critic runs; a critic, wording pass or reel script that fails no longer loses the guide: the
+    card says "Not fact-checked" (verdict `unchecked`, status needs_owner) and Change runs it again.

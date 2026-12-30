@@ -7,6 +7,8 @@ everything below.
 
 ## Research first
 
+- Budget: about 20 searches and page reads in all. Go to the official page that answers the question first; stop
+  researching once every fact you will state is confirmed.
 - Find the answer on official pages before you write a word: federal and emirate government portals (u.ae, MOHRE,
   ICP, GDRFA, FTA, Dubai Land Department, Abu Dhabi Judicial Department, Dubai Courts), regulators, the DIFC and ADGM
   registries and courts, free-zone authorities, the law's own text. Use news only to learn what changed, then confirm

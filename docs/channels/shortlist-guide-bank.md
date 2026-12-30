@@ -14,7 +14,9 @@
 
 Actions > Guide bank > Run workflow: mode `draft`, items `next:10` (or exact numbers such as `11-20` or `7`).
 From Claude: `env -u GH_TOKEN gh api -X POST repos/revaworkspk-dot/ai-reels-bot/actions/workflows/guide-bank.yml/dispatches -f ref=main -f 'inputs[mode]=draft' -f 'inputs[items]=next:10'`.
-Three questions run at a time; each takes roughly 30-60 minutes on max effort (a guess until the first batch has run).
+One question runs at a time, on high effort with a research budget of about 20 searches and page reads per step (decision 315).
+The writer's draft is saved before the critic runs; if the critic does not finish, the card says "Not fact-checked" and
+Change runs the check again. Batch 1 on max effort, three at a time, timed out on every question and saved nothing.
 No ElevenLabs credits are spent by a batch.
 
 ## Per question (Discord #shortlist and Desk > Marketing > Studio)
