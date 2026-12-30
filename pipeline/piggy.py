@@ -39,12 +39,12 @@ def caption(p: dict, prof: dict) -> tuple[str, str, list[str]]:
     kept = total - sum(c["a"] for c in p["costs"])
     per = p.get("per", "fils of every dirham")
     title = p.get("postTitle") or p["title"].replace("\n", " ")
-    lines = [f"{title} 🐷", "", p.get("intro", "Where a typical month goes:")]
+    lines = [f"{title} 💰", "", p.get("intro", "Where a typical month goes:")]
     for c in p["costs"]:
         lines.append(f"{EMOJI.get(c.get('icon'), '•')} {c['k']}: {money(cur, c['a'])}")
     lines.append(f"💰 {'Saved' if kept > 0 else 'Short'}: {money(cur, kept)} ({round(abs(kept) / total * 100)} {per})")
     lines += ["", p.get("passLine") if kept > 0 else p.get("failLine", ""), p.get("captionNote", ""),
-              "", p.get("question", "Would your piggy smile? Tell us your city and salary in the comments, and send this to "
+              "", p.get("question", "Would your wallet smile? Tell us your city and salary in the comments, and send this to "
                                     "someone planning a move."), ""]
     cap = prof.get("caption") or {}
     rot = cap.get("cta_rotation") or []
@@ -52,7 +52,7 @@ def caption(p: dict, prof: dict) -> tuple[str, str, list[str]]:
         lines.append(rot[0])
     if cap.get("footer"):
         lines += ["", cap["footer"]]
-    tags = p.get("hashtags") or ["#PiggyCheck", "#Dubai", "#UAE", "#CostOfLiving", "#Budget", "#Shortlist"]
+    tags = p.get("hashtags") or ["#WalletCheck", "#Dubai", "#UAE", "#CostOfLiving", "#Budget", "#Shortlist"]
     text = "\n".join(l for l in lines if l is not None).strip()
     text = "\n".join(x for i, x in enumerate(text.split("\n")) if not (x == "" and i and text.split("\n")[i - 1] == ""))
     return title, f"{text}\n\n{' '.join(tags)}", tags
@@ -63,7 +63,7 @@ def sounds(p: dict, tl: dict) -> Path | None:
     from pipeline.elevenlabs_client import ElevenLabs
     el = ElevenLabs()
     kept = p["total"] - sum(c["a"] for c in p["costs"])
-    scraped = 0 < kept < 0.1 * p["total"]  # the 'just scraped by' piggy, same rule as render/src/PiggyReel.tsx
+    scraped = 0 < kept < 0.1 * p["total"]  # the 'just scraped by' wallet, same rule as render/src/PiggyReel.tsx
     total = tl["total"]
     mood = p.get("music") or (
         "Playful, bright and satisfying instrumental for a money explainer short: pizzicato strings, marimba, glockenspiel, "
@@ -74,8 +74,8 @@ def sounds(p: dict, tl: dict) -> Path | None:
     music = WORK / "music.mp3"
     music.write_bytes(el.music(mood, length_ms=int((total + 1) * 1000)))
     fx = {
-        "pour": ("a cascade of gold coins dropping one after another into a ceramic piggy bank, crisp satisfying clinks", 2.2),
-        "clink": ("three small coins clinking out of a piggy bank, bright and crisp", 1.0),
+        "pour": ("a cascade of gold coins dropping one after another into a leather wallet, crisp satisfying clinks", 2.2),
+        "clink": ("three small coins clinking out of a leather wallet, bright and crisp", 1.0),
         "whoosh": ("a soft quick whoosh of an object sliding past the camera", 0.6),
         "end": (("a short nervous comic gulp and a single small coin wobbling to a stop", 2.0) if scraped else
                 ("a magical sparkling success chime with a soft coin jingle", 2.5) if kept > 0 else

@@ -83,6 +83,59 @@ export const Piggy: React.FC<{cx: number; cy: number; s?: number; mood?: Mood; f
   );
 };
 
+// The wallet (owner, 30 Dec: no pig for Pakistan and Gulf audiences). Same frame as the Piggy: centre (0,0), coins enter at
+// the top opening (y -175), the eyes sit at x -70 / +70, y -10 (the renderer's tears start there).
+export const Wallet: React.FC<{cx: number; cy: number; s?: number; mood?: Mood; fill?: number}> = ({cx, cy, s = 1, mood = 'neutral', fill = 1}) => {
+  const leather = mood === 'sad' ? '#A98A6E' : '#B7834F', dark = mood === 'sad' ? '#86684F' : '#8C5D33';
+  const bx = 1 + (mood === 'happy' ? 0.1 : 0) - (mood === 'sad' ? 0.05 : 0);
+  const by = 1 + (mood === 'happy' ? 0.08 : 0) - (mood === 'sad' ? 0.1 : 0);
+  const f = Math.max(0, Math.min(1, fill));
+  const n = Math.round(f * 7);  // coins peeking out of the top: how full it is
+  return (
+    <g transform={`translate(${cx},${cy}) scale(${s * bx},${s * by})`}>
+      <ellipse cx={0} cy={205} rx={270} ry={24} fill="#000" opacity={0.13} />
+      {/* back pocket and what peeks out */}
+      <rect x={-250} y={-175} width={500} height={120} rx={26} fill={dark} />
+      <rect x={-200} y={-215} width={150} height={90} rx={10} fill="#2F6FB0" transform="rotate(-8 -125 -170)" />
+      <rect x={-188} y={-200} width={40} height={28} rx={5} fill="#E2B33C" transform="rotate(-8 -125 -170)" />
+      {Array.from({length: n}, (_, k) => (
+        <g key={k} transform={`translate(${-20 + k * 34},${-182 - (k % 2) * 16})`}>
+          <ellipse cx={0} cy={0} rx={28} ry={28} fill="#E2B33C" stroke="#B8861B" strokeWidth={4} />
+          <ellipse cx={0} cy={0} rx={18} ry={18} fill="none" stroke="#F6D77A" strokeWidth={3} />
+        </g>))}
+      {/* body */}
+      <rect x={-265} y={-150} width={530} height={340} rx={40} fill={leather} />
+      <rect x={-265} y={-150} width={530} height={340} rx={40} fill="none" stroke={dark} strokeWidth={4} />
+      <rect x={-245} y={-130} width={490} height={300} rx={30} fill="none" stroke="#E9C9A0" strokeWidth={4} strokeDasharray="14 12" opacity={0.8} />
+      <ellipse cx={-110} cy={-95} rx={120} ry={26} fill="#fff" opacity={0.16} />
+      {/* clasp tab */}
+      <path d="M150,-60 h135 a20,20 0 0 1 20,20 v80 a20,20 0 0 1 -20,20 h-135 z" fill={dark} />
+      <circle cx={262} cy={0} r={16} fill="#E2B33C" stroke="#B8861B" strokeWidth={4} />
+      {/* face */}
+      {mood === 'neutral' && <><circle cx={-70} cy={-10} r={15} fill={INK} /><circle cx={70} cy={-10} r={15} fill={INK} />
+        <path d="M-30,70 q30,16 60,0" stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" /></>}
+      {mood === 'happy' && <>
+        <path d="M-95,-5 q25,-30 50,0" stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" />
+        <path d="M45,-5 q25,-30 50,0" stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" />
+        <path d="M-60,55 q60,60 120,0" stroke={INK} strokeWidth={9} fill="#7A2E2E" strokeLinecap="round" />
+        <ellipse cx={-130} cy={40} rx={32} ry={18} fill="#FF8A7A" opacity={0.55} /><ellipse cx={130} cy={40} rx={32} ry={18} fill="#FF8A7A" opacity={0.55} />
+      </>}
+      {mood === 'worried' && <>
+        <circle cx={-70} cy={-5} r={15} fill={INK} /><circle cx={70} cy={-5} r={15} fill={INK} />
+        <path d="M-100,-33 l50,-12" stroke={INK} strokeWidth={8} strokeLinecap="round" /><path d="M100,-33 l-50,-12" stroke={INK} strokeWidth={8} strokeLinecap="round" />
+        <path d="M-50,80 q17,-14 34,0 q17,14 34,0 q17,-14 34,0" stroke={INK} strokeWidth={8} fill="none" strokeLinecap="round" />
+        <path d="M-200,-90 q-16,34 0,46 q16,-12 0,-46" fill="#7FB7E6" />
+      </>}
+      {mood === 'sad' && <>
+        <path d="M-100,-30 q28,-22 56,-2" stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />
+        <path d="M44,-32 q28,-20 56,2" stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />
+        <circle cx={-70} cy={-8} r={10} fill={INK} /><circle cx={70} cy={-8} r={10} fill={INK} />
+        <path d="M-55,95 q55,-45 110,0" stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />
+      </>}
+    </g>
+  );
+};
+
 const Star: React.FC<{x: number; y: number; r: number; o?: number}> = ({x, y, r, o = 1}) => (
   <path transform={`translate(${x},${y})`} opacity={o}
     d={`M0,${-r} L${r * 0.27},${-r * 0.27} L${r},0 L${r * 0.27},${r * 0.27} L0,${r} L${-r * 0.27},${r * 0.27} L${-r},0 L${-r * 0.27},${-r * 0.27} Z`} fill="#F2CB5A" />

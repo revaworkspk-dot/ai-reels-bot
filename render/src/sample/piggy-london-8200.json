@@ -1,6 +1,6 @@
 {
-  "title": "£8,200 a month in London.\nWill the piggy smile?",
-  "postTitle": "£8,200 a month in London (about AED 40,000). Will the piggy smile?",
+  "title": "£8,200 a month in London.\nWill the wallet smile?",
+  "postTitle": "£8,200 a month in London (about AED 40,000). Will the wallet smile?",
   "currency": "£",
   "coin": "£",
   "per": "pence of every pound",
@@ -65,11 +65,11 @@
   "passLine": "Tax and NI took £2,565. Rent took 32p of every pound.",
   "failLine": "Tax and rent took the biggest bites.",
   "footnote": "Example family budget for a month in London (couple, one child, state school). Salary only, no pension or student loan. Tax and NI: HMRC 2026/27 rates. Rent: typical zone 2 asking price.",
-  "captionNote": "Same money as AED 40,000 in Dubai, where the piggy keeps about 28 fils of every dirham. Example family budget: a couple with one child. Your numbers will differ.",
+  "captionNote": "Same money as AED 40,000 in Dubai, where the wallet keeps about 28 fils of every dirham. Example family budget: a couple with one child. Your numbers will differ.",
   "intro": "Where a typical month goes:",
-  "question": "Dubai or London: which piggy would you rather be? Tell us in the comments, and send this to someone weighing the move.",
+  "question": "Dubai or London: which wallet would you rather be? Tell us in the comments, and send this to someone weighing the move.",
   "hashtags": [
-    "#PiggyCheck",
+    "#WalletCheck",
     "#London",
     "#Dubai",
     "#CostOfLiving",
@@ -79,5 +79,6 @@
   ],
   "pillar": "personal_family",
   "city": "London",
-  "skyline_landmarks": "Big Ben and the Houses of Parliament, the London Eye, the Shard, the Gherkin, St Paul's Cathedral dome, Tower Bridge"
+  "skyline_landmarks": "Big Ben and the Houses of Parliament, the London Eye, the Shard, the Gherkin, St Paul's Cathedral dome, Tower Bridge",
+  "skyline_from": "https://media.reva-works.com/reels/shortlist/52576590091/skyline.png"
 }

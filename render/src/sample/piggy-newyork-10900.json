@@ -1,6 +1,6 @@
 {
-  "title": "$10,900 a month in New York.\nWill the piggy smile?",
-  "postTitle": "$10,900 a month in New York (about AED 40,000). Will the piggy smile?",
+  "title": "$10,900 a month in New York.\nWill the wallet smile?",
+  "postTitle": "$10,900 a month in New York (about AED 40,000). Will the wallet smile?",
   "currency": "$",
   "coin": "$",
   "per": "cents of every dollar",
@@ -71,11 +71,11 @@
   "passLine": "Taxes took $2,437 a month.",
   "failLine": "Taxes took 22 cents of every dollar. Rent and school took the rest.",
   "footnote": "Example family budget for a month in New York (married couple, one child), the same lifestyle as the Dubai example. Tax: 2026 federal, New York State and New York City rates, estimate, standard deduction, no 401(k). Rent: typical asking price.",
-  "captionNote": "Same money as AED 40,000 in Dubai, where the piggy keeps 28 fils of every dirham. In New York, three income taxes and FICA come first, and the same lifestyle runs out long before the month does. Example family budget, estimate: your numbers will differ.",
+  "captionNote": "Same money as AED 40,000 in Dubai, where the wallet keeps 28 fils of every dirham. In New York, three income taxes and FICA come first, and the same lifestyle runs out long before the month does. Example family budget, estimate: your numbers will differ.",
   "intro": "Where a typical month goes, living the same way as in Dubai:",
-  "question": "Dubai, London, Riyadh, Toronto or New York: which piggy would you be? Tell us in the comments, and send this to someone thinking about the move.",
+  "question": "Dubai, London, Riyadh, Toronto or New York: which wallet would you be? Tell us in the comments, and send this to someone thinking about the move.",
   "hashtags": [
-    "#PiggyCheck",
+    "#WalletCheck",
     "#NewYork",
     "#NYC",
     "#Dubai",
@@ -86,5 +86,5 @@
   "pillar": "personal_family",
   "city": "New York",
   "skyline_landmarks": "the Empire State Building, the Chrysler Building, One World Trade Center, Manhattan towers, the Brooklyn Bridge",
-  "skyline_from": "https://media.reva-works.com/reels/shortlist/52573143893/skyline.png"
+  "skyline_from": "https://media.reva-works.com/reels/shortlist/52576655512/skyline.png"
 }

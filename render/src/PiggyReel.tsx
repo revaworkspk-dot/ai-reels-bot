@@ -3,7 +3,7 @@
 // one big readable label at a time; at the end the piggy bloats and glows with stars (savings) or turns sad (none).
 import React from 'react';
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
-import {Marble, Coin, Piggy} from './PiggyMock';
+import {Marble, Coin, Piggy, Wallet} from './PiggyMock';
 
 export type PiggyCostItem = {k: string; a: number; d: string; icon: 'key' | 'school' | 'car' | 'food' | 'bill' | 'card' | 'receipt' | 'bag' | 'travel' | 'tax'};
 export type PiggyProps = {title: string; currency: string; total: number; payLabel: string; costs: PiggyCostItem[];
@@ -11,6 +11,8 @@ export type PiggyProps = {title: string; currency: string; total: number; payLab
   coin?: string;   // text on the coins (AED, £)
   per?: string;
   skylineOpacity?: number;
+  holder?: 'wallet' | 'piggy';  // what holds the money (wallet since 30 Dec: no pig for Pakistan and Gulf)
+  brand?: string;               // format name in the corner and on the verdict
   skyline?: string; // faint city silhouette behind the piggy: a public/ path or a full URL    // 'fils of every dirham' / 'pence of every pound'
 };
 
@@ -82,6 +84,8 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
   const n = p.costs.length;
   const spent = p.costs.reduce((s, c) => s + c.a, 0);
   const kept = p.total - spent;
+  const brandName = (p.brand ?? (p.holder === 'piggy' ? 'Piggy Check' : 'Wallet Check')).toUpperCase();
+  const holderWord = p.holder === 'piggy' ? 'piggy' : 'wallet';
   const saved = kept > 0;
   const scraped = saved && kept / p.total < 0.1;   // under 10 per cent kept: just scraped by, no glow
   const pass = saved && !scraped;
@@ -143,7 +147,7 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
         WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 12%, #000 92%, transparent 100%)',
         maskImage: 'linear-gradient(to bottom, transparent 0%, #000 12%, #000 92%, transparent 100%)'}} />}
       <Img src={staticFile('brand/shortlist/tab.png')} style={{position: 'absolute', top: 0, left: 70, height: 118}} />
-      <div style={{position: 'absolute', top: 44, right: 70, fontFamily: sans, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: RED}}>PIGGY CHECK</div>
+      <div style={{position: 'absolute', top: 44, right: 70, fontFamily: sans, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: RED}}>{brandName}</div>
       <div style={{position: 'absolute', top: 150, width: '100%', textAlign: 'center', fontFamily: serif, fontWeight: 600, fontSize: 56,
         lineHeight: 1.15, color: INK, opacity: head}}>{p.title.split('\n').map((l, i) => <div key={i}>{l}</div>)}</div>
 
@@ -161,10 +165,11 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
             <text x={28} y={160} fontFamily={sans} fontSize={24} fill={MUTED}>{p.payLabel}</text>
           </g>
         )}
-        <Piggy cx={pigX} cy={pigY} s={pigS} mood={mood} fill={hold} />
+        {p.holder === 'piggy' ? <Piggy cx={pigX} cy={pigY} s={pigS} mood={mood} fill={hold} />
+          : <Wallet cx={pigX} cy={pigY} s={pigS} mood={mood} fill={hold} />}
         {!saved && t >= endT && Array.from({length: 6}, (_, k) => {
           const q = ((t - endT) * 1.1 + k / 6) % 1, sc = pigS;
-          const ex = pigX + 150 * sc, ey = pigY - 20 * sc;
+          const ex = p.holder === 'piggy' ? pigX + 150 * sc : pigX + (k % 2 ? 70 : -70) * sc, ey = pigY - (p.holder === 'piggy' ? 20 : 0) * sc;
           return <path key={`tear${k}`} transform={`translate(${ex + Math.sin(k * 2.1) * 10},${ey + q * 260}) scale(${1 - q * 0.3})`} opacity={fin * (1 - q)}
             d="M0,-18 q-13,22 0,30 q13,-8 0,-30" fill="#7FB7E6" />;
         })}
@@ -177,7 +182,7 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
       {/* what is in the piggy */}
       {t >= INTRO && t < endT && (
         <div style={{position: 'absolute', top: 1270, width: '100%', textAlign: 'center', fontFamily: sans, fontWeight: 600, fontSize: 34, color: MUTED}}>
-          in the piggy <b style={{color: inPig < -0.5 ? RED : INK, fontSize: 50}}>{inPig < -0.5 ? '−' : ''}{money(p.currency, inPig)}</b></div>
+          in the {holderWord} <b style={{color: inPig < -0.5 ? RED : INK, fontSize: 50}}>{inPig < -0.5 ? '−' : ''}{money(p.currency, inPig)}</b></div>
       )}
       {/* one big label at a time */}
       {(() => {
@@ -199,7 +204,7 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
       {t >= endT && (
         <div style={{position: 'absolute', top: 1330, width: '100%', textAlign: 'center', opacity: Math.min(1, fin)}}>
           <div style={{fontFamily: sans, fontWeight: 700, fontSize: 40, letterSpacing: 5, color: pass ? '#9A6E12' : scraped ? MUTED : RED}}>
-            PIGGY CHECK: {pass ? 'PASSED' : scraped ? 'JUST SCRAPED BY' : 'FAILED'}</div>
+            {brandName}: {pass ? 'PASSED' : scraped ? 'JUST SCRAPED BY' : 'FAILED'}</div>
           <div style={{fontFamily: sans, fontWeight: 700, fontSize: 110, color: saved ? INK : RED, lineHeight: 1.1}}>{saved ? '' : '−'}{money(p.currency, kept)}</div>
           <div style={{fontFamily: sans, fontWeight: 600, fontSize: 36, color: MUTED}}>
             {saved ? `saved this month · ${Math.round((kept / p.total) * 100)} ${p.per ?? 'fils of every dirham'}` : 'short every month'}</div>

@@ -1,6 +1,6 @@
 {
-  "title": "SAR 41,000 a month in Riyadh.\nWill the piggy smile?",
-  "postTitle": "SAR 41,000 a month in Riyadh (about AED 40,000). Will the piggy smile?",
+  "title": "SAR 41,000 a month in Riyadh.\nWill the wallet smile?",
+  "postTitle": "SAR 41,000 a month in Riyadh (about AED 40,000). Will the wallet smile?",
   "currency": "SAR",
   "coin": "SAR",
   "per": "halalas of every riyal",
@@ -55,9 +55,9 @@
   "footnote": "Example family budget for a month in Riyadh (expat couple, one child). Employer health cover assumed. Dependant fee: SAR 400 per dependant a month. VAT 15% is already inside food and bills. Rent: typical asking price.",
   "captionNote": "Same money as AED 40,000 in Dubai (28 fils kept) and £8,200 in London (5p kept). Saudi VAT is 15%, already inside the food and bills. Example family budget: an expat couple with one child. Your numbers will differ.",
   "intro": "Where a typical month goes:",
-  "question": "Dubai, London or Riyadh: which piggy wins? Tell us in the comments, and send this to someone weighing a Gulf move.",
+  "question": "Dubai, London or Riyadh: which wallet wins? Tell us in the comments, and send this to someone weighing a Gulf move.",
   "hashtags": [
-    "#PiggyCheck",
+    "#WalletCheck",
     "#Riyadh",
     "#SaudiArabia",
     "#Dubai",
@@ -67,5 +67,6 @@
   ],
   "pillar": "personal_family",
   "city": "Riyadh",
-  "skyline_landmarks": "Kingdom Centre tower with its arch at the top, Al Faisaliah tower with its sphere, the Riyadh TV tower, low desert buildings"
+  "skyline_landmarks": "Kingdom Centre tower with its arch at the top, Al Faisaliah tower with its sphere, the Riyadh TV tower, low desert buildings",
+  "skyline_from": "https://media.reva-works.com/reels/shortlist/52576613156/skyline.png"
 }

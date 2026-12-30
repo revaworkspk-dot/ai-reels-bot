@@ -1,6 +1,6 @@
 {
-  "title": "C$15,000 a month in Toronto.\nWill the piggy smile?",
-  "postTitle": "C$15,000 a month in Toronto (about AED 40,000). Will the piggy smile?",
+  "title": "C$15,000 a month in Toronto.\nWill the wallet smile?",
+  "postTitle": "C$15,000 a month in Toronto (about AED 40,000). Will the wallet smile?",
   "currency": "C$",
   "coin": "C$",
   "per": "cents of every dollar",
@@ -65,11 +65,11 @@
   "passLine": "Income tax and CPP took C$4,993 a month.",
   "failLine": "Tax took 33 cents of every dollar before rent.",
   "footnote": "Example family budget for a month in Toronto (couple, one child), the same lifestyle as the Dubai example. Tax: 2026 federal and Ontario rates, estimate, no RRSP or other deductions. HST 13% is already inside food and bills. Rent: typical asking price.",
-  "captionNote": "Same money as AED 40,000 in Dubai, where the piggy keeps 28 fils of every dirham. In Toronto, tax and CPP take a third before the first bill, and the same lifestyle ends up short every month. Example family budget, estimate: your numbers will differ.",
+  "captionNote": "Same money as AED 40,000 in Dubai, where the wallet keeps 28 fils of every dirham. In Toronto, tax and CPP take a third before the first bill, and the same lifestyle ends up short every month. Example family budget, estimate: your numbers will differ.",
   "intro": "Where a typical month goes, living the same way as in Dubai:",
-  "question": "Dubai, London, Riyadh or Toronto: which piggy would you be? Tell us in the comments, and send this to someone thinking about the move.",
+  "question": "Dubai, London, Riyadh or Toronto: which wallet would you be? Tell us in the comments, and send this to someone thinking about the move.",
   "hashtags": [
-    "#PiggyCheck",
+    "#WalletCheck",
     "#Toronto",
     "#Canada",
     "#Dubai",
@@ -79,5 +79,6 @@
   ],
   "pillar": "personal_family",
   "city": "Toronto",
-  "skyline_landmarks": "the CN Tower, the Rogers Centre dome, downtown office towers along the lake shore"
+  "skyline_landmarks": "the CN Tower, the Rogers Centre dome, downtown office towers along the lake shore",
+  "skyline_from": "https://media.reva-works.com/reels/shortlist/52576634807/skyline.png"
 }
