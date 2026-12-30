@@ -13,6 +13,10 @@ published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
 reel: "T-392"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50628101140/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50628101140/cover-a.png"
+  duration: 68
 image:
   src: "/guides/pakistani-it-company-uae-subsidiary-sbp/pakistani-software-house-developer-office.webp"
   alt: "Software developer coding on a laptop in a bright open-plan office overlooking a Pakistani city"

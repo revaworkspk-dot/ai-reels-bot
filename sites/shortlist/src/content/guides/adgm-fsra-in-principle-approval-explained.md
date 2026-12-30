@@ -14,6 +14,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-115"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/46486913629/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/46486913629/cover-a.png"
+  duration: 56
 faqs:
   - q: "What is an In-Principle Approval (IPA) in ADGM?"
     a: "It is the FSRA's conditional approval of an application to carry on regulated financial services in ADGM. It comes with a list of pre-conditions, and the firm has to meet all of them before the FSRA grants the full permission."

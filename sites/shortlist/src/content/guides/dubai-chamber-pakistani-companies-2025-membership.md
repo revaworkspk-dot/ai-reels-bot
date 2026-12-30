@@ -13,6 +13,10 @@ published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
 reel: "T-399"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50652342356/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50652342356/cover-a.png"
+  duration: 71
 image:
   src: "/guides/dubai-chamber-pakistani-companies-2025-membership/dubai-chamber-tower-dubai-creek-deira.webp"
   alt: "Dubai Chamber of Commerce tower in Deira beside Dubai Creek, with an RTA water bus crossing"

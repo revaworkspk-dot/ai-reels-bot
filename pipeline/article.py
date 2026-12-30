@@ -198,7 +198,21 @@ def insert_figures(body: str, figs: list[tuple]) -> str:
     return "\n".join(lines) + ("\n\n" + "\n\n".join(tail) if tail else "")
 
 
-def render_md(a: dict, topic_id, pics: list[dict], img_base: str, today: str) -> str:
+def reel_video(run: str, script: dict, today: str) -> dict | None:
+    """The reel's own MP4 and cover from R2, when they are there (a draft from an unrendered reel has none)."""
+    from pipeline import discord
+    base = f"{discord.REELS}/{run}"
+    try:
+        if requests.head(f"{base}/reel.mp4", timeout=15).status_code != 200:
+            return None
+        poster = next((f"{base}/{n}" for n in ("cover-a.png", "cover.png") if requests.head(f"{base}/{n}", timeout=15).status_code == 200), "")
+    except requests.RequestException:
+        return None
+    return {"src": f"{base}/reel.mp4", "poster": poster, "duration": round(float(script["duration"])) if script.get("duration") else "",
+            "uploaded": today}
+
+
+def render_md(a: dict, topic_id, pics: list[dict], img_base: str, today: str, video: dict | None = None) -> str:
     """The guide file for the site's guides collection (front matter + body with figures + Sources)."""
     body = insert_figures(a["body"].strip(), [(p.get("after_heading") or "", figure(p, f"{img_base}/{p['out']}"), p["kind"] == "logo")
                                               for p in pics if p["role"] == "inline"])
@@ -211,6 +225,8 @@ def render_md(a: dict, topic_id, pics: list[dict], img_base: str, today: str) ->
     fm.append(f"published: {today}")  # apply() keeps the first date when a reel's article is made again
     if topic_id:
         fm.append(f"reel: \"T-{topic_id}\"")
+    if video:  # the reel plays on the page (owner, 30 Dec: better reach for the keywords; VideoObject for search)
+        fm += ["video:", f"  src: {_yaml_str(video['src'])}"] + [f"  {k}: {_yaml_str(str(video[k]))}" for k in ("poster", "duration", "uploaded") if video.get(k)]
     lead = next((x for x in pics if x["role"] == "lead"), None)
     if lead:
         fm += ["image:", f"  src: {_yaml_str(img_base + '/' + lead['out'])}", f"  alt: {_yaml_str(lead['alt'])}",
@@ -389,7 +405,7 @@ def finish(a: dict, cands: list[dict], script: dict, run: str) -> dict:
         lead = lead or role == "lead"
     img_base = f"/guides/{a['slug']}"
     today = local_today().isoformat()
-    md = render_md(a, script.get("topic_id"), pics, img_base, today)
+    md = render_md(a, script.get("topic_id"), pics, img_base, today, video=reel_video(run, script, today))
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK / f"{a['slug']}.md").write_text(md)
     art = {**a, "run": run, "topic_id": script.get("topic_id"), "reel_title": script.get("title"), "pictures": pics,

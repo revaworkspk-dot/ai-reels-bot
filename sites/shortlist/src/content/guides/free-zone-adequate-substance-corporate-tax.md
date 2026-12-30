@@ -14,6 +14,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-267"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/48611582770/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/48611582770/cover-a.png"
+  duration: 43
 image:
   src: "/guides/free-zone-adequate-substance-corporate-tax/reviewing-free-zone-company-records-dubai.webp"
   alt: "Woman reviewing company papers at a desk overlooking Sheikh Zayed Road and Dubai towers"

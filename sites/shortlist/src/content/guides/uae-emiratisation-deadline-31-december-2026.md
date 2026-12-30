@@ -13,6 +13,10 @@ published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
 reel: "T-378"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50596908645/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50596908645/cover-a.png"
+  duration: 43
 image:
   src: "/guides/uae-emiratisation-deadline-31-december-2026/emirati-engineer-construction-site-dubai.webp"
   alt: "Emirati woman engineer in hard hat measuring steel rebar on a Dubai construction site"

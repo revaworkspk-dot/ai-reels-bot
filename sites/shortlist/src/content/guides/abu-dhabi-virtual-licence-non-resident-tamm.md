@@ -13,6 +13,10 @@ published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
 reel: "T-382"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50602763228/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50602763228/cover-a.png"
+  duration: 43
 image:
   src: "/guides/abu-dhabi-virtual-licence-non-resident-tamm/applying-abu-dhabi-licence-from-abroad.webp"
   alt: "Woman in a grey coat using a smartphone by a rainy city window, with a suitcase beside her"

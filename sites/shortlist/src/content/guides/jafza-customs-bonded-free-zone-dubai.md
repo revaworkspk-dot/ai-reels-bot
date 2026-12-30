@@ -14,6 +14,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-149"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/47055346668/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/47055346668/cover-a.png"
+  duration: 48
 image:
   src: "/guides/jafza-customs-bonded-free-zone-dubai/bonded-warehouse-stock-check-dubai.webp"
   alt: "Man in a white kandura checks a tablet between stacked pallet racks in a warehouse"

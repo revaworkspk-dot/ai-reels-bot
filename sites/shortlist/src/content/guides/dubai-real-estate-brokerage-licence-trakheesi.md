@@ -14,6 +14,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-247"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/48360900516/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/48360900516/cover-a.png"
+  duration: 44
 image:
   src: "/guides/dubai-real-estate-brokerage-licence-trakheesi/dubai-marina-apartment-balcony-view.webp"
   alt: "Woman on a high apartment balcony overlooking Dubai Marina's towers, yachts and waterfront promenade"

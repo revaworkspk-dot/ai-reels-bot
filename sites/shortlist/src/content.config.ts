@@ -13,6 +13,8 @@ const guides = defineCollection({
     // Questions answered on the page (shown under "Questions" and sent to search engines as FAQPage). Only real, checked answers.
     faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
     // Lead picture (articles made from reels, decision 222): shown under the title, used as og:image and Article image.
+    // The reel this guide came from, played on the page (owner, 30 Dec): MP4 + cover on media.reva-works.com, seconds, date.
+    video: z.object({ src: z.string(), poster: z.string().optional(), duration: z.coerce.number().optional(), uploaded: z.coerce.date().optional() }).optional(),
     image: z.object({ src: z.string(), alt: z.string(), width: z.number().optional(), height: z.number().optional(),
       caption: z.string().optional(), credit: z.string().optional(), credit_url: z.string().optional() }).optional(),
   }),

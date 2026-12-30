@@ -11,6 +11,10 @@ takeaways:
 updated: 2026-12-16
 published: 2026-12-16
 reel: "T-320"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/49774133532/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/49774133532/cover-a.png"
+  duration: 43
 image:
   src: "/guides/dubai-air-taxi-dxb-marina-2027/dubai-marina-palm-jumeirah-aerial-view.webp"
   alt: "Aerial view over Dubai Marina harbour and Jumeirah beach towards Palm Jumeirah at dusk"

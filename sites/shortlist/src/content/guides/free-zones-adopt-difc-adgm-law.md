@@ -13,6 +13,10 @@ published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
 reel: "T-371"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50587244007/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50587244007/cover-a.png"
+  duration: 43
 image:
   src: "/guides/free-zones-adopt-difc-adgm-law/reviewing-contracts-free-zone-law-change.webp"
   alt: "Woman in a grey blazer reviewing a thick tabbed contract file by an office window in Dubai"

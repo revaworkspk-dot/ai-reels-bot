@@ -11,6 +11,10 @@ takeaways:
 updated: 2026-12-20
 published: 2026-12-20
 reel: "T-397"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50636902688/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50636902688/cover-a.png"
+  duration: 73
 image:
   src: "/guides/form-5472-us-llc-uae-tax-return/irs-headquarters-building-washington-dc.webp"
   alt: "Internal Revenue Service headquarters building in Washington DC with its long stone colonnade"

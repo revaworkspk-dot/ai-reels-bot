@@ -13,6 +13,10 @@ published: 2026-12-21
 reviewed_by: sara
 reviewed: 2026-12-21
 reel: "T-409"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50744900435/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50744900435/cover-a.png"
+  duration: 72
 image:
   src: "/guides/dubai-e-trader-licence-expats-home-business/textile-shop-windows-souk-mannequins.webp"
   alt: "Lit textile shop windows with mannequins in printed dresses behind wooden shutters in a souk"

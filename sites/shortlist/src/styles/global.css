@@ -395,3 +395,12 @@ body:has(.hero.film) .site-head.solid { background: rgb(255 255 255 / .97); bord
 .foot-social { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
 .site-foot .foot-contact .foot-social a { display: inline-flex; color: #fff; line-height: 0; transition: color .2s; }
 .site-foot .foot-contact .foot-social a:hover, .site-foot .foot-contact .foot-social a:focus-visible { color: var(--red); text-decoration: none; }
+
+/* Watch the reel on a guide (owner, 30 Dec): the reel beside a short note, stacked on phones */
+.reel { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 32px; align-items: center; margin: 8px 0 44px;
+  padding: 24px 0; border-top: 3px solid var(--red); border-bottom: 1px solid var(--line); }
+.reel video { width: 100%; height: auto; aspect-ratio: 9 / 16; background: var(--ink); display: block; }
+.reel h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin-bottom: 10px; }
+.reel p { margin: 0; color: var(--muted); }
+.reel .eyebrow { color: var(--red); margin-bottom: 10px; }
+@media (max-width: 720px) { .reel { grid-template-columns: 1fr; gap: 18px; } .reel video { max-width: 340px; margin: 0 auto; } }

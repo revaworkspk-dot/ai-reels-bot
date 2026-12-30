@@ -13,6 +13,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-204"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/47641166219/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/47641166219/cover-a.png"
+  duration: 40
 image:
   src: "/guides/difc-innovation-licence-tech-startups/founders-writing-activity-list-dubai-office.webp"
   alt: "Two founders at an office table in Dubai, one writing a list in a notepad"

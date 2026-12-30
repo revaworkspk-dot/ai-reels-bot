@@ -13,6 +13,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-106"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/46293603323/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/46293603323/cover-a.png"
+  duration: 49
 faqs:
   - q: "Do I need an Emirati partner to open a mainland company in Dubai?"
     a: "For most activities, no. Federal Decree-Law No. 26 of 2020 took effect in early 2021 and removed the requirement for a majority Emirati shareholder or local partner. Foreign investors can own up to 100 per cent."

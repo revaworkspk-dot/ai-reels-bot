@@ -28,6 +28,10 @@ const schema = [
     articleSection: g.data.topic, inLanguage: "en" },
   ...(reviewer ? [{ "@type": "Person", "@id": `${site}/about/#${g.data.reviewed_by}`, name: reviewer.name, jobTitle: reviewer.role,
     worksFor: { "@id": `${site}/#org` }, sameAs: [reviewer.linkedin], url: `${site}/about/#${g.data.reviewed_by}` }] : []),
+  ...(g.data.video ? [{ "@type": "VideoObject", "@id": `${url}#video`, name: g.data.title, description: g.data.lesson,
+    thumbnailUrl: g.data.video.poster || `${site}/brand/og.png`, contentUrl: g.data.video.src, uploadDate: iso(g.data.video.uploaded ?? published),
+    ...(g.data.video.duration ? { duration: `PT${Math.floor(g.data.video.duration / 60)}M${Math.round(g.data.video.duration % 60)}S` } : {}),
+    publisher: { "@id": `${site}/#org` }, inLanguage: "en" }] : []),
   ...(g.data.faqs?.length ? [{ "@type": "FAQPage", "@id": `${url}#faq`, mainEntity: g.data.faqs.map((f) => ({
     "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
 ];
@@ -52,6 +56,18 @@ const schema = [
               ? <a href={g.data.image.credit_url} rel="noopener">{photoCredit(g.data.image.credit)}</a> : photoCredit(g.data.image.credit))}</span></figcaption>
           )}
         </figure>
+      )}
+      {g.data.video && (
+        <aside class="reel">
+          <video controls playsinline preload="none" poster={g.data.video.poster} width="360" height="640" aria-label={`Watch the reel: ${g.data.title}`}>
+            <source src={g.data.video.src} type="video/mp4" />
+          </video>
+          <div>
+            <p class="eyebrow">Watch the reel</p>
+            <h2>{g.data.title} in {g.data.video.duration ? `${Math.round(g.data.video.duration)} seconds` : "one minute"}</h2>
+            <p>The short version, from our desk. The full guide is below.</p>
+          </div>
+        </aside>
       )}
       <article class="prose"><Content /></article>
       {g.data.takeaways && (

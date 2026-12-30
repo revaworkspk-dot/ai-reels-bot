@@ -13,6 +13,10 @@ published: 2026-12-21
 reviewed_by: sara
 reviewed: 2026-12-21
 reel: "T-416"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50824104873/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50824104873/cover-a.png"
+  duration: 62
 image:
   src: "/guides/non-dilutive-financing-codebase-shorooq-adgm/laptop-register-check-office-desk.webp"
   alt: "Laptop on an office desk showing a register-style list with one row highlighted, towers behind"

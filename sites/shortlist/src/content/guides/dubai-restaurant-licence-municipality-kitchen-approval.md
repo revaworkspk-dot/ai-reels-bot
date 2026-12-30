@@ -13,6 +13,10 @@ published: 2026-12-22
 reviewed_by: sara
 reviewed: 2026-12-22
 reel: "T-424"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/51005277190/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/51005277190/cover-a.png"
+  duration: 65
 image:
   src: "/guides/dubai-restaurant-licence-municipality-kitchen-approval/measuring-empty-shop-unit-dubai-fit-out.webp"
   alt: "Man kneeling with a tape measure across the bare concrete floor of an empty Dubai shop unit"

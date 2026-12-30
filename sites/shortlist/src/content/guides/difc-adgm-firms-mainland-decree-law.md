@@ -13,6 +13,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-101"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/46264359926/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/46264359926/cover-a.png"
+  duration: 51
 faqs:
   - q: "Can a DIFC or ADGM company now serve mainland clients without a mainland licence?"
     a: "The decree-law announced on 29 November 2026 allows firms licensed in the financial free zones to operate on the mainland, including without a physical presence there. That only applies under the conditions and requirements the competent authorities set, so check those conditions before you treat mainland work as allowed."

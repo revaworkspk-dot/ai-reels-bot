@@ -13,6 +13,10 @@ published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
 reel: "T-390"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50610166004/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50610166004/cover-a.png"
+  duration: 41
 image:
   src: "/guides/abu-dhabi-film-rebate-points-35-50/film-crew-shooting-abu-dhabi-fort.webp"
   alt: "Illustration of a film crew with a camera on dolly track filming at a mud-brick fort courtyard"

@@ -12,6 +12,10 @@ takeaways:
 updated: 2026-12-16
 published: 2026-12-16
 reel: "T-328"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/49749839148/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/49749839148/cover-a.png"
+  duration: 38
 image:
   src: "/guides/uae-no-will-spouse-inheritance-share/surviving-spouse-hand-house-keys-table.webp"
   alt: "An older man's hand with a wedding ring rests beside house keys on a marble table"

@@ -13,6 +13,10 @@ published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
 reel: "T-375"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50590816751/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50590816751/cover-a.png"
+  duration: 47
 faqs:
   - q: "What is a DMCC SPV?"
     a: "It is a special purpose vehicle licensed by DMCC to hold specific assets, such as real estate or intellectual property, without running a trading business. DMCC launched the licence on 5 May 2025 and names asset holding, securitisation and structured finance as its main uses."

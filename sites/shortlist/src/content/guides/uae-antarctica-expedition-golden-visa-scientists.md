@@ -13,6 +13,10 @@ published: 2026-12-21
 reviewed_by: sara
 reviewed: 2026-12-21
 reel: "T-418"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50817398971/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50817398971/cover-a.png"
+  duration: 71
 image:
   src: "/guides/uae-antarctica-expedition-golden-visa-scientists/st-kliment-ohridski-base-livingston-island.webp"
   alt: "Bulgarian St. Kliment Ohridski base huts and flag on rocky shore, Livingston Island, Antarctica"

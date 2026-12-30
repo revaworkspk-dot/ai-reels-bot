@@ -13,6 +13,10 @@ published: 2026-12-22
 reviewed_by: sara
 reviewed: 2026-12-22
 reel: "T-426"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/51063419407/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/51063419407/cover-a.png"
+  duration: 73
 image:
   src: "/guides/uae-llc-share-classes-75-percent-approval/uae-llc-share-classes-profit-voting.webp"
   alt: "Dirham banknotes on one certificate beside a ballot box on another, contrasting profit and votes"

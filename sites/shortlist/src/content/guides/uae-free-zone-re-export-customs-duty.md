@@ -13,6 +13,10 @@ published: 2026-12-21
 reviewed_by: sara
 reviewed: 2026-12-21
 reel: "T-402"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50736833689/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50736833689/cover-a.png"
+  duration: 67
 image:
   src: "/guides/uae-free-zone-re-export-customs-duty/free-zone-warehouse-re-export-goods.webp"
   alt: "Forklift operator moving shrink-wrapped pallets of boxed goods along tall racks in a logistics warehouse"

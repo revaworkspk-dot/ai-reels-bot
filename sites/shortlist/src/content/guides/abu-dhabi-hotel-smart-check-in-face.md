@@ -13,6 +13,10 @@ published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
 reel: "T-388"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50607175985/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50607175985/cover-a.png"
+  duration: 40
 image:
   src: "/guides/abu-dhabi-hotel-smart-check-in-face/abu-dhabi-hotel-face-check-in-tablet.webp"
   alt: "Hotel guest with a suitcase facing a lobby tablet that frames his face for verification"

@@ -14,6 +14,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-114"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/46411458417/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/46411458417/cover-a.png"
+  duration: 45
 faqs:
   - q: "Can a free zone company join Dubai Chambers?"
     a: "Yes. Dubai Chambers says membership is open to all mainland and free zone companies engaged in commercial, industrial or professional activities. Your free zone licence still decides where you can trade inside the UAE."

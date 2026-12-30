@@ -13,6 +13,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-299"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/49489566664/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/49489566664/cover-a.png"
+  duration: 39
 image:
   src: "/guides/dubai-two-year-property-visa-sole-joint/owner-reading-dubai-title-deed-shares.webp"
   alt: "Hand pointing at a property certificate on a desk with keys, Burj Khalifa beyond the window"

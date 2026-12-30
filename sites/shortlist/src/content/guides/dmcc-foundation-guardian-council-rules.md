@@ -13,6 +13,10 @@ published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
 reel: "T-385"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50646209151/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50646209151/cover-a.png"
+  duration: 72
 image:
   src: "/guides/dmcc-foundation-guardian-council-rules/pakistani-father-son-dubai-waterfront.webp"
   alt: "An older man in shalwar kameez walking with his adult son along a Dubai waterfront promenade"

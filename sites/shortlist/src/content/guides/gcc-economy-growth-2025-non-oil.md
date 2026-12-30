@@ -13,6 +13,10 @@ published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
 reel: "T-389"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/50611648214/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/50611648214/cover-a.png"
+  duration: 43
 image:
   src: "/guides/gcc-economy-growth-2025-non-oil/jebel-ali-port-dubai-aerial.webp"
   alt: "Aerial view of Jebel Ali container port in Dubai with cranes and docked cargo ships"

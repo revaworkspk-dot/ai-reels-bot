@@ -13,6 +13,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-171"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/47265328770/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/47265328770/cover-a.png"
+  duration: 46
 image:
   src: "/guides/uae-central-bank-flagged-bank-branches-ubl/business-owner-reviewing-transfer-documents-dubai.webp"
   alt: "Business owner at a desk in a Dubai tower checking signed papers in a leather folder"

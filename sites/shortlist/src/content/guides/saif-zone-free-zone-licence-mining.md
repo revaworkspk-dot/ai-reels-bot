@@ -13,6 +13,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-314"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/49479998742/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/49479998742/cover-a.png"
+  duration: 42
 image:
   src: "/guides/saif-zone-free-zone-licence-mining/sharjah-international-airport-terminal-dome.webp"
   alt: "Sharjah International Airport terminal with its white dome and control tower, cars parked in front"

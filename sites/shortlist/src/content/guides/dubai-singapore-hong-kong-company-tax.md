@@ -14,6 +14,10 @@ published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
 reel: "T-271"
+video:
+  src: "https://media.reva-works.com/reels/shortlist/48653279744/reel.mp4"
+  poster: "https://media.reva-works.com/reels/shortlist/48653279744/cover-a.png"
+  duration: 44
 image:
   src: "/guides/dubai-singapore-hong-kong-company-tax/dubai-marina-towers-company-tax.webp"
   alt: "Dubai Marina towers above the water and promenade on a clear blue day"
