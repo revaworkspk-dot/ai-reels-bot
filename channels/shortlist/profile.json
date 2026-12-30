@@ -216,6 +216,7 @@
       "line": "📖 Full guide: {link}",
       "link_platforms": ["facebook", "youtube"],
       "pages": [
+        {"path": "/guides/toronto-9167-salary-tax-cpp-take-home/", "words": ["toronto salary tax", "ontario income tax", "cpp contributions", "canada take-home pay", "c$110,000 salary", "ei premiums", "moving from toronto to dubai", "no income tax in dubai"]},
         {"path": "/guides/riyadh-25000-salary-family-fee-payslip/", "words": ["riyadh salary", "saudi dependant fee", "sar 400 per dependant", "iqama renewal", "no income tax saudi arabia", "gosi expat", "family sponsorship salary uae", "riyadh to dubai move"]},
         {"path": "/guides/london-4583-salary-tax-ni-take-home/", "words": ["london salary", "take-home pay", "national insurance", "uk income tax", "4,583 a month", "55,000 a year", "higher rate tax", "leaving the uk", "no income tax dubai", "payslip"]},
         {"path": "/guides/karachi-450000-salary-tax-budget/", "words": ["karachi salary", "pakistan salary tax", "tax year 2027 slabs", "wallet check", "karachi cost of living", "moving from karachi to dubai", "take-home pay pakistan", "fbr salary tax"]},
