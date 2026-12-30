@@ -1,0 +1,30 @@
+{
+  "title": "Rs 450,000 a month in Karachi.\nWill the wallet smile?",
+  "postTitle": "Rs 450,000 a month in Karachi: a mid-level manager's pay. Will the wallet smile?",
+  "city": "Karachi",
+  "skyline_landmarks": "the white Mazar-e-Quaid mausoleum dome with its arches, Bahria Icon Tower, Clifton high-rises by the sea, the Karachi Port Trust building",
+  "currency": "Rs",
+  "coin": "Rs",
+  "per": "paisas of every rupee",
+  "total": 450000,
+  "payLabel": "mid-level manager, gross salary",
+  "costs": [
+    {"k": "Income tax", "a": 89250, "d": "salaried slabs, deducted at source", "icon": "tax"},
+    {"k": "Rent", "a": 80000, "d": "2-bed flat in Gulshan or PECHS", "icon": "key"},
+    {"k": "School fees", "a": 35000, "d": "good private school, one child", "icon": "school"},
+    {"k": "Car", "a": 55000, "d": "instalment, petrol, upkeep", "icon": "car"},
+    {"k": "Food", "a": 70000, "d": "groceries and eating out", "icon": "food"},
+    {"k": "Bills", "a": 40000, "d": "K-Electric with AC, gas, internet, phones", "icon": "bill"},
+    {"k": "Household help", "a": 25000, "d": "part-time maid", "icon": "receipt"},
+    {"k": "Doctor and medicines", "a": 10000, "d": "out of pocket", "icon": "card"},
+    {"k": "Everything else", "a": 35000, "d": "clothes, family events, fun", "icon": "bag"}
+  ],
+  "passLine": "Tax took Rs 89,250 at source. What's left is Rs 10,750.",
+  "failLine": "Tax, rent and the car took the biggest bites.",
+  "footnote": "Example family budget for a month in Karachi (couple, one child) on a typical mid-level manager's salary. Tax: Pakistan's salaried slabs, estimate, no provident fund. Prices change fast: rent, fuel and power are typical recent figures.",
+  "captionNote": "Rs 450,000 is about AED 5,900. A typical mid-level manager's pay in Karachi, and after tax, rent and school the month barely closes. Example family budget, estimate: your numbers will differ.",
+  "intro": "Where a typical month goes:",
+  "question": "Karachi, Lahore or Dubai: where would your wallet smile? Tell us in the comments, and send this to someone weighing a move.",
+  "hashtags": ["#WalletCheck", "#Karachi", "#Pakistan", "#Dubai", "#CostOfLiving", "#Salary", "#Shortlist"],
+  "pillar": "personal_family"
+}

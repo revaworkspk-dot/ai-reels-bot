@@ -2142,3 +2142,10 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     word; figures, sources and "check before posting" marks are kept. English master grew to 1,150: section 12 is 150
     topics built from real Google search suggestions (`keywords_longtail.txt`, about 3,200 phrases). Files:
     `channels/brickandmortarglobal/post_ideas/<code>.md`. Nothing posts automatically.
+
+313. **Wallet Check: each city uses a realistic local mid-management salary** (owner, 30 Dec 2026: "realistic salaries of mid
+    management, I think that should be the rule everywhere"). No longer the AED 40,000 equivalent in every city: the payslip
+    shows what a mid-level manager typically earns there, and the caption gives the AED equivalent. Same-lifestyle costs for a
+    couple with one child; taxes worked out from the city's own rates and labelled estimates. The pig became a leather wallet
+    the same day (Pakistan and Gulf audiences), the format is called Wallet Check (`render/src/PiggyReel.tsx`, `pipeline/piggy.py`,
+    `piggy-check.yml`; numbers files `render/src/sample/piggy-<city>.json`). First city under the rule: Karachi, Rs 450,000.
