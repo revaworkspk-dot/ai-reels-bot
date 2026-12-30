@@ -1,0 +1,30 @@
+{
+  "title": "Rs 400,000 a month in Lahore.\nWill the wallet smile?",
+  "postTitle": "Rs 400,000 a month in Lahore: a mid-level manager's pay. Will the wallet smile?",
+  "city": "Lahore",
+  "skyline_landmarks": "the Badshahi Mosque with its three domes and tall minarets, Minar-e-Pakistan, the Lahore Fort Alamgiri Gate, the Arfa Software Technology Park tower",
+  "currency": "Rs",
+  "coin": "Rs",
+  "per": "paisas of every rupee",
+  "total": 400000,
+  "payLabel": "mid-level manager, gross salary",
+  "costs": [
+    {"k": "Income tax", "a": 71750, "d": "salaried slabs, deducted at source", "icon": "tax"},
+    {"k": "Rent", "a": 70000, "d": "2-bed portion in Johar Town", "icon": "key"},
+    {"k": "School fees", "a": 35000, "d": "good private school, one child", "icon": "school"},
+    {"k": "Car", "a": 50000, "d": "instalment, petrol, upkeep", "icon": "car"},
+    {"k": "Food", "a": 65000, "d": "groceries and eating out", "icon": "food"},
+    {"k": "Bills", "a": 38000, "d": "LESCO with AC, gas, internet, phones", "icon": "bill"},
+    {"k": "Household help", "a": 22000, "d": "part-time maid", "icon": "receipt"},
+    {"k": "Doctor and medicines", "a": 10000, "d": "out of pocket", "icon": "card"},
+    {"k": "Everything else", "a": 35000, "d": "clothes, family events, fun", "icon": "bag"}
+  ],
+  "passLine": "Tax took Rs 71,750 at source. What's left is Rs 3,250.",
+  "failLine": "Tax, rent and the car took the biggest bites.",
+  "footnote": "Example family budget for a month in Lahore (couple, one child) on a typical mid-level manager's salary. Tax: Pakistan's salaried slabs, estimate, no provident fund. Prices change fast: rent, fuel and power are typical recent figures.",
+  "captionNote": "Rs 400,000 is about AED 5,250. A typical mid-level manager's pay in Lahore, and after tax, rent and school the month closes with almost nothing. Example family budget, estimate: your numbers will differ.",
+  "intro": "Where a typical month goes:",
+  "question": "Lahore, Karachi or Dubai: where would your wallet smile? Tell us in the comments, and send this to someone weighing a move.",
+  "hashtags": ["#WalletCheck", "#Lahore", "#Pakistan", "#Dubai", "#CostOfLiving", "#Salary", "#Shortlist"],
+  "pillar": "personal_family"
+}
