@@ -234,7 +234,9 @@ export const StatShot: React.FC<P> = ({shot, theme}) => {
   const {fps} = useVideoConfig();
   const p = interpolate(f, [2, 26], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
   const val = (shot.value ?? 0) * p;
-  const txt = `${shot.prefix ?? ''}${val.toLocaleString('en-US', {minimumFractionDigits: shot.decimals ?? 0, maximumFractionDigits: shot.decimals ?? 0})}${shot.suffix ?? ''}`;
+  // keep the decimals the figure was written with: 0.125% must never show as 0% (LESSONS, 30 Dec)
+  const dec = shot.decimals ?? (String(shot.value ?? 0).split('.')[1]?.length ?? 0);
+  const txt = `${shot.prefix ?? ''}${val.toLocaleString('en-US', {minimumFractionDigits: dec, maximumFractionDigits: dec})}${shot.suffix ?? ''}`;
   const lab = spring({frame: f, fps, config: {damping: 14}});
   const land = spring({frame: f - 26, fps, config: {damping: 8, stiffness: 300}});
   const statTop = useSpeakerTop(isLight(theme) ? 520 : 430); // below the speaker badge while it is on (decision 282)
