@@ -42,7 +42,11 @@ def caption(p: dict, prof: dict) -> tuple[str, str, list[str]]:
     lines = [f"{title} 💰", "", p.get("intro", "Where a typical month goes:")]
     for c in p["costs"]:
         lines.append(f"{EMOJI.get(c.get('icon'), '•')} {c['k']}: {money(cur, c['a'])}")
-    lines.append(f"💰 {'Saved' if kept > 0 else 'Short'}: {money(cur, kept)} ({round(abs(kept) / total * 100)} {per})")
+    n = round(abs(kept) / total * 100)
+    one = {"paisas": "paisa", "cents": "cent", "halalas": "halala", "pence": "penny"}
+    w, _, rest = per.partition(" ")
+    per_n = f"{one[w]} {rest}" if n == 1 and w in one else per
+    lines.append(f"💰 {'Saved' if kept > 0 else 'Short'}: {money(cur, kept)} ({n} {per_n})")
     lines += ["", p.get("passLine") if kept > 0 else p.get("failLine", ""), p.get("captionNote", ""),
               "", p.get("question", "Would your wallet smile? Tell us your city and salary in the comments, and send this to "
                                     "someone planning a move."), ""]

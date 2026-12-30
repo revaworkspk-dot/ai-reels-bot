@@ -23,6 +23,12 @@ export const PIGGY_FPS = 30;
 const INTRO = 1.0, PAY = 2.6, STEP = 2.3, OUTRO = 5;
 export const piggySeconds = (p: PiggyProps) => INTRO + PAY + p.costs.length * STEP + OUTRO;
 const f = (n: number) => Math.round(Math.abs(n)).toLocaleString('en-US');
+// '27 fils of every dirham', '1 paisa of every rupee' (singular when the share rounds to 1)
+const ONE: Record<string, string> = {paisas: 'paisa', cents: 'cent', halalas: 'halala', pence: 'penny'};
+const share = (frac: number, per = 'fils of every dirham') => {
+  const n = Math.round(frac * 100), [w, ...rest] = per.split(' ');
+  return `${n} ${n === 1 && ONE[w] ? [ONE[w], ...rest].join(' ') : per}`;
+};
 const money = (cur: string, n: number) => (cur.length === 1 || /[$£€]$/.test(cur) ? `${cur}${f(n)}` : `${cur} ${f(n)}`);  // £8,200 / C$15,000 / AED 40,000
 const cl = {extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const};
 
@@ -189,7 +195,7 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
         let k = '', a = '', d = '', col = RED, op = 0;
         if (t >= INTRO && t < INTRO + PAY) { k = 'Payday'; a = `+${money(p.currency, p.total)}`; d = p.payLabel; col = '#9A6E12';
           op = interpolate(t - INTRO, [0.1, 0.45, PAY - 0.35, PAY], [0, 1, 1, 0], cl); }
-        if (inCost) { const c = p.costs[cur]; k = c.k; a = `−${money(p.currency, c.a)}`; d = `${c.d} · ${Math.round((c.a / p.total) * 100)} ${p.per ?? 'fils of every dirham'}`;
+        if (inCost) { const c = p.costs[cur]; k = c.k; a = `−${money(p.currency, c.a)}`; d = `${c.d} · ${share(c.a / p.total, p.per)}`;
           op = interpolate(lt, [0.15, 0.45, 1.9, 2.25], [0, 1, 1, 0], cl); }
         if (!op) return null;
         return (
@@ -207,7 +213,7 @@ export const PiggyReel: React.FC<PiggyProps> = (p) => {
             {brandName}: {pass ? 'PASSED' : scraped ? 'JUST SCRAPED BY' : 'FAILED'}</div>
           <div style={{fontFamily: sans, fontWeight: 700, fontSize: 110, color: saved ? INK : RED, lineHeight: 1.1}}>{saved ? '' : '−'}{money(p.currency, kept)}</div>
           <div style={{fontFamily: sans, fontWeight: 600, fontSize: 36, color: MUTED}}>
-            {saved ? `saved this month · ${Math.round((kept / p.total) * 100)} ${p.per ?? 'fils of every dirham'}` : 'short every month'}</div>
+            {saved ? `saved this month · ${share(kept / p.total, p.per)}` : 'short every month'}</div>
           <div style={{fontFamily: serif, fontWeight: 600, fontSize: 44, color: saved ? RED : INK, marginTop: 30, padding: '0 80px'}}>{saved ? p.passLine : p.failLine}</div>
         </div>
       )}
