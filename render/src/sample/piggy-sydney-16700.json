@@ -1,23 +1,23 @@
 {
-  "title": "A$16,700 a month in Sydney.\nWill the wallet smile?",
-  "postTitle": "A$16,700 a month in Sydney (about AED 40,000). Will the wallet smile?",
+  "title": "A$12,500 a month in Sydney.\nWill the wallet smile?",
+  "postTitle": "A$12,500 a month in Sydney: a mid-level manager's pay. Will the wallet smile?",
   "city": "Sydney",
   "skyline_landmarks": "the Sydney Opera House sails, the Sydney Harbour Bridge arch, Sydney Tower Eye, the CBD towers behind the harbour",
   "currency": "A$",
   "coin": "A$",
   "per": "cents of every dollar",
-  "total": 16700,
-  "payLabel": "gross salary, A$200,400 a year",
+  "total": 12500,
+  "payLabel": "mid-level manager, A$150,000 a year",
   "costs": [
     {
       "k": "Income tax",
-      "a": 4671,
+      "a": 3048,
       "d": "ATO, 2026-27 rates",
       "icon": "tax"
     },
     {
       "k": "Medicare levy",
-      "a": 334,
+      "a": 250,
       "d": "2% of income",
       "icon": "tax"
     },
@@ -64,10 +64,10 @@
       "icon": "bag"
     }
   ],
-  "passLine": "Tax and Medicare took A$5,005 a month.",
-  "failLine": "Tax took 30 cents of every dollar before rent.",
+  "passLine": "Tax and Medicare took A$3,298 a month.",
+  "failLine": "Tax took 26 cents of every dollar before rent.",
   "footnote": "Example family budget for a month in Sydney (couple, one child), the same lifestyle as the Dubai example. Tax: ATO 2026-27 resident rates plus 2% Medicare levy, estimate, no deductions; employer super is on top of salary. GST 10% is already inside food and bills. Rent: typical asking price.",
-  "captionNote": "Same money as AED 40,000 in Dubai, where the wallet keeps 28 fils of every dirham. In Sydney, tax and Medicare take 30 cents of every dollar first, and the same lifestyle ends up short every month. Example family budget, estimate: your numbers will differ.",
+  "captionNote": "A$150,000 a year is about AED 30,000 a month. A typical mid-level manager's pay in Sydney, and living the way a family lives in Dubai, the month falls short. Example family budget, estimate: your numbers will differ.",
   "intro": "Where a typical month goes, living the same way as in Dubai:",
   "question": "Dubai or Sydney: which wallet would you be? Tell us in the comments, and send this to someone thinking about the move.",
   "hashtags": [

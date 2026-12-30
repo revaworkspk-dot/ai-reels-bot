@@ -1,21 +1,21 @@
 {
-  "title": "£8,200 a month in London.\nWill the wallet smile?",
-  "postTitle": "£8,200 a month in London (about AED 40,000). Will the wallet smile?",
+  "title": "£4,583 a month in London.\nWill the wallet smile?",
+  "postTitle": "£4,583 a month in London: a mid-level manager's pay. Will the wallet smile?",
   "currency": "£",
   "coin": "£",
   "per": "pence of every pound",
-  "total": 8200,
-  "payLabel": "gross salary, £98,400 a year",
+  "total": 4583,
+  "payLabel": "mid-level manager, £55,000 a year",
   "costs": [
     {
       "k": "Income tax",
-      "a": 2233,
+      "a": 786,
       "d": "HMRC, 2026/27 rates",
       "icon": "tax"
     },
     {
       "k": "National Insurance",
-      "a": 332,
+      "a": 259,
       "d": "employee rate",
       "icon": "tax"
     },
@@ -62,10 +62,10 @@
       "icon": "bag"
     }
   ],
-  "passLine": "Tax and NI took £2,565. Rent took 32p of every pound.",
-  "failLine": "Tax and rent took the biggest bites.",
-  "footnote": "Example family budget for a month in London (couple, one child, state school). Salary only, no pension or student loan. Tax and NI: HMRC 2026/27 rates. Rent: typical zone 2 asking price.",
-  "captionNote": "Same money as AED 40,000 in Dubai, where the wallet keeps about 28 fils of every dirham. Example family budget: a couple with one child. Your numbers will differ.",
+  "passLine": "Tax and NI took £1,045.",
+  "failLine": "Tax and NI took 23p of every pound. Rent took the rest.",
+  "footnote": "Example family budget for a month in London (couple, one child, state school) on a typical mid-level manager's salary. Salary only, no pension or student loan. Tax and NI: HMRC 2026/27 rates. Rent: typical zone 2 asking price.",
+  "captionNote": "£55,000 a year is about AED 21,000 a month. A typical mid-level manager's pay in London, and after tax, NI and rent the month runs out first. Example family budget, estimate: your numbers will differ.",
   "intro": "Where a typical month goes:",
   "question": "Dubai or London: which wallet would you rather be? Tell us in the comments, and send this to someone weighing the move.",
   "hashtags": [

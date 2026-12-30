@@ -1,27 +1,27 @@
 {
-  "title": "$10,900 a month in New York.\nWill the wallet smile?",
-  "postTitle": "$10,900 a month in New York (about AED 40,000). Will the wallet smile?",
+  "title": "$11,667 a month in New York.\nWill the wallet smile?",
+  "postTitle": "$11,667 a month in New York: a mid-level manager's pay. Will the wallet smile?",
   "currency": "$",
   "coin": "$",
   "per": "cents of every dollar",
-  "total": 10900,
-  "payLabel": "gross salary, $130,800 a year",
+  "total": 11667,
+  "payLabel": "mid-level manager, $140,000 a year",
   "costs": [
     {
       "k": "Federal income tax",
-      "a": 761,
+      "a": 912,
       "d": "married, one child, child credit taken",
       "icon": "tax"
     },
     {
       "k": "Social Security and Medicare",
-      "a": 834,
+      "a": 893,
       "d": "FICA, 7.65%",
       "icon": "tax"
     },
     {
       "k": "State and city tax",
-      "a": 842,
+      "a": 914,
       "d": "New York State + New York City",
       "icon": "tax"
     },
@@ -68,10 +68,10 @@
       "icon": "bag"
     }
   ],
-  "passLine": "Taxes took $2,437 a month.",
-  "failLine": "Taxes took 22 cents of every dollar. Rent and school took the rest.",
+  "passLine": "Taxes took $2,719 a month.",
+  "failLine": "Taxes took 23 cents of every dollar. Rent and school took the rest.",
   "footnote": "Example family budget for a month in New York (married couple, one child), the same lifestyle as the Dubai example. Tax: 2026 federal, New York State and New York City rates, estimate, standard deduction, no 401(k). Rent: typical asking price.",
-  "captionNote": "Same money as AED 40,000 in Dubai, where the wallet keeps 28 fils of every dirham. In New York, three income taxes and FICA come first, and the same lifestyle runs out long before the month does. Example family budget, estimate: your numbers will differ.",
+  "captionNote": "$140,000 a year is about AED 42,800 a month. A typical mid-level manager's pay in New York, and after three income taxes, FICA, rent and school the month runs out long before it ends. Example family budget, estimate: your numbers will differ.",
   "intro": "Where a typical month goes, living the same way as in Dubai:",
   "question": "Dubai, London, Riyadh, Toronto or New York: which wallet would you be? Tell us in the comments, and send this to someone thinking about the move.",
   "hashtags": [

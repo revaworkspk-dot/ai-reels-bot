@@ -1,15 +1,15 @@
 {
-  "title": "SAR 41,000 a month in Riyadh.\nWill the wallet smile?",
-  "postTitle": "SAR 41,000 a month in Riyadh (about AED 40,000). Will the wallet smile?",
+  "title": "SAR 25,000 a month in Riyadh.\nWill the wallet smile?",
+  "postTitle": "SAR 25,000 a month in Riyadh: a mid-level manager's pay. Will the wallet smile?",
   "currency": "SAR",
   "coin": "SAR",
   "per": "halalas of every riyal",
-  "total": 41000,
-  "payLabel": "salary, no income tax",
+  "total": 25000,
+  "payLabel": "mid-level manager, no income tax",
   "costs": [
     {
       "k": "Rent",
-      "a": 6700,
+      "a": 5500,
       "d": "2-bed flat in north Riyadh",
       "icon": "key"
     },
@@ -21,31 +21,31 @@
     },
     {
       "k": "School fees",
-      "a": 5000,
+      "a": 4000,
       "d": "international school, one child",
       "icon": "school"
     },
     {
       "k": "Car",
-      "a": 2800,
+      "a": 2500,
       "d": "loan, fuel, insurance",
       "icon": "car"
     },
     {
       "k": "Food",
-      "a": 3800,
+      "a": 3500,
       "d": "groceries and eating out",
       "icon": "food"
     },
     {
       "k": "Bills",
-      "a": 1200,
+      "a": 1000,
       "d": "electricity, water, internet, phones",
       "icon": "bill"
     },
     {
       "k": "Everything else",
-      "a": 4200,
+      "a": 3000,
       "d": "clothes, travel, fun",
       "icon": "bag"
     }
@@ -53,7 +53,7 @@
   "passLine": "Income tax took SAR 0. The family fee took SAR 800 a month.",
   "failLine": "Rent and school took the biggest bites.",
   "footnote": "Example family budget for a month in Riyadh (expat couple, one child). Employer health cover assumed. Dependant fee: SAR 400 per dependant a month. VAT 15% is already inside food and bills. Rent: typical asking price.",
-  "captionNote": "Same money as AED 40,000 in Dubai (28 fils kept) and £8,200 in London (5p kept). Saudi VAT is 15%, already inside the food and bills. Example family budget: an expat couple with one child. Your numbers will differ.",
+  "captionNote": "SAR 25,000 is about AED 24,500. A typical expat mid-level manager's pay in Riyadh: no income tax, so even after the family fee the wallet smiles. Saudi VAT is 15%, already inside food and bills. Example family budget, estimate: your numbers will differ.",
   "intro": "Where a typical month goes:",
   "question": "Dubai, London or Riyadh: which wallet wins? Tell us in the comments, and send this to someone weighing a Gulf move.",
   "hashtags": [

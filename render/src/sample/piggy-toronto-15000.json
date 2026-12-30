@@ -1,15 +1,15 @@
 {
-  "title": "C$15,000 a month in Toronto.\nWill the wallet smile?",
-  "postTitle": "C$15,000 a month in Toronto (about AED 40,000). Will the wallet smile?",
+  "title": "C$9,167 a month in Toronto.\nWill the wallet smile?",
+  "postTitle": "C$9,167 a month in Toronto: a mid-level manager's pay. Will the wallet smile?",
   "currency": "C$",
   "coin": "C$",
   "per": "cents of every dollar",
-  "total": 15000,
-  "payLabel": "gross salary, C$180,000 a year",
+  "total": 9167,
+  "payLabel": "mid-level manager, C$110,000 a year",
   "costs": [
     {
       "k": "Income tax",
-      "a": 4512,
+      "a": 1987,
       "d": "federal + Ontario, with surtax and health premium",
       "icon": "tax"
     },
@@ -62,10 +62,10 @@
       "icon": "bag"
     }
   ],
-  "passLine": "Income tax and CPP took C$4,993 a month.",
-  "failLine": "Tax took 33 cents of every dollar before rent.",
+  "passLine": "Income tax and CPP took C$2,468 a month.",
+  "failLine": "Tax took 27 cents of every dollar before rent.",
   "footnote": "Example family budget for a month in Toronto (couple, one child), the same lifestyle as the Dubai example. Tax: 2026 federal and Ontario rates, estimate, no RRSP or other deductions. HST 13% is already inside food and bills. Rent: typical asking price.",
-  "captionNote": "Same money as AED 40,000 in Dubai, where the wallet keeps 28 fils of every dirham. In Toronto, tax and CPP take a third before the first bill, and the same lifestyle ends up short every month. Example family budget, estimate: your numbers will differ.",
+  "captionNote": "C$110,000 a year is about AED 24,600 a month. A typical mid-level manager's pay in Toronto, and living the way a family lives in Dubai, the month falls far short. Example family budget, estimate: your numbers will differ.",
   "intro": "Where a typical month goes, living the same way as in Dubai:",
   "question": "Dubai, London, Riyadh or Toronto: which wallet would you be? Tell us in the comments, and send this to someone thinking about the move.",
   "hashtags": [
