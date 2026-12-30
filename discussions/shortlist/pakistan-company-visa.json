@@ -1,0 +1,42 @@
+{
+  "title": "UAE company + visa from Pakistan: the real cost",
+  "status": "script approved by the owner 30 Dec 2026 (Pakistan-centric, by the owner's choice); card only - voice on the owner's go",
+  "query": "A business owner in Pakistan asks what a UAE company with their own visa really costs. The person is never identified.",
+  "tone_turns": 4,
+  "tempo": 1.1,
+  "gap": [0.45, 0.9],
+  "hook": "UAE company + visa: the *real* *cost*",
+  "hook_seconds": 2.2,
+  "pillar": "setup_nuances",
+  "turns": [
+    {"speaker": "host", "q": "What does a UAE company + visa cost?", "text": "Hi Sara. A business owner in Pakistan asked us: what does a UAE company with my own visa really cost?"},
+    {"speaker": "guest", "text": "In our go-to free zone for clients, it starts at fifteen thousand five hundred dirhams. That's about eleven point seven lakh rupees, for the company and one investor visa.", "big": {"value": "AED 15,500", "label": "Company + 1 investor visa · ≈ Rs 11.7 lakh"}},
+    {"speaker": "host", "q": "So that's the number to compare?", "text": "So that's the number to compare?"},
+    {"speaker": "guest", "text": "Not really. The real cost is running the licence, because every change has a fee. Take a simple name change: in our zone it's one thousand nine hundred and ninety-nine dirhams. At pricier zones, it's up to four thousand five hundred and fifteen.", "fact": "Name change: AED 1,999 vs up to AED 4,515", "fact_label": "Running the licence"},
+    {"speaker": "host", "q": "Why not just set it up directly?", "text": "Why not just set it up directly?"},
+    {"speaker": "guest", "text": "You can. But one wrong step, like the wrong activity or the wrong licence type, can cost thousands of dirhams to fix. We've done this for over fifteen years, and those caveats aren't something you can just ChatGPT.", "fact": "One wrong step can cost thousands", "fact_label": "15+ years"},
+    {"speaker": "host", "q": "So how does it work with you?", "text": "So how does it work with you?"},
+    {"speaker": "guest", "text": "We sign an engagement letter with you, and that authorises us to negotiate lower fees with the free zone on your behalf. For Pakistani founders, our fee is three thousand dirhams. That covers the setup plus a year of renewals, tax filing, visas and company changes. Government and free-zone fees are separate.", "big": {"value": "AED 3,000", "label": "Setup + 1 year admin · government fees separate"}},
+    {"speaker": "host", "q": "Is it worth it?", "text": "Is it worth it?"},
+    {"speaker": "guest", "text": "If you're actually running a business, yes. But if you just want a licence to get a visa? We advise against it. Without a clear business plan, don't set up a company just for the visa.", "fact": "Licence just for a visa? We advise against it", "fact_label": "Our advice"},
+    {"speaker": "host", "q": "So to sum up...", "text": "So, choose the zone for the whole life of the licence."},
+    {"speaker": "guest", "text": "Exactly. From our desk: before you pay, ask what renewals and changes will cost. WhatsApp us on plus nine seven one, fifty, five six six, thirty-six forty-five.", "fact": "WhatsApp +971 50 566 3645", "fact_label": "From our desk"}
+  ],
+  "takeaways": [
+    "The setup price is only the start",
+    "Name change: AED 1,999 here, up to AED 4,515 elsewhere",
+    "One wrong setup step can cost thousands",
+    "No business plan? Don't set up just for a visa"
+  ],
+  "caption": "A business owner in Pakistan asked us what a UAE company with their own visa really costs. In our go-to free zone, starting at AED 15,500 (≈ Rs 11.7 lakh at today's rate) for the company + 1 investor visa.\n\nThe bigger number is running the licence. A company name change costs AED 1,999 in our zone and up to AED 4,515 at pricier zones (published fees, December 2026).\n\nHow we work: an engagement letter that authorises us to negotiate lower fees for you. For Pakistani founders our fee is AED 3,000, covering setup + one year of admin (renewal, corporate tax, visas, company changes, deadline reminders), then AED 3,000 a year. Government and free-zone fees are separate.\n\nFor business owners, not job seekers. We advise against a licence just for a visa.",
+  "share_line": "Send this to someone in Pakistan planning a UAE company.",
+  "comment_prompt": "What would you ask before you set up? Comment below.",
+  "cta": "📱 WhatsApp / Call: +971 50 566 3645",
+  "hashtags": ["#UAEBusinessSetup", "#FreeZone", "#UAEInvestorVisa", "#PakistanToUAE", "#AskShortlist"],
+  "sources": [
+    {"title": "Our go-to free zone's published service catalogue (Oct 2025): name change AED 1,999", "url": "https://eportal.rakez.com/resource/1761920505000/Customer_Service_Catalogue"},
+    {"title": "A pricier free zone's published schedule of charges: company name change AED 4,515", "url": "https://www.dmcc.ae/free-zone/support/schedule-charges"},
+    {"title": "AED/PKR mid-market rate, 30 Dec 2026 (1 AED ≈ 75.26 PKR)", "url": "https://wise.com/gb/currency-converter/aed-to-pkr-rate"}
+  ],
+  "bg_queries": ["Dubai skyline", "Lahore city", "business meeting office", "signing contract desk", "Dubai Marina", "laptop calculator desk"]
+}
