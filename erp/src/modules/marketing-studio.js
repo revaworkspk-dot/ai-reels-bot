@@ -6,9 +6,9 @@
 // Discord); anyone else's tap waits in Approvals as a "reel.step".
 
 export const MEDIA = "https://media.reva-works.com/";
-const STAGES = ["topics", "script", "voice", "storyboard", "reel", "caption", "error", "published", "scheduled", "backlink", "linkedin", "article"]; // backlink: drafts to post by hand (decision 260); linkedin: a reel's LinkedIn pack (decision 262); article: the guide made from a reel (decision 223)
+const STAGES = ["topics", "script", "voice", "storyboard", "reel", "caption", "error", "published", "scheduled", "backlink", "linkedin", "article", "guide"]; // guide: a drafted question of the guides bank (decision 314); backlink: drafts to post by hand (decision 260); linkedin: a reel's LinkedIn pack (decision 262); article: the guide made from a reel (decision 223)
 const FOLLOW = ["published", "scheduled", "linkedin", "article"]; // cards about a finished reel: they join its thread (ev.reel) and leave its stage as it is
-const SUPERSEDES = ["script", "voice", "reel"]; // a new card of these closes the thread's earlier open cards
+const SUPERSEDES = ["script", "voice", "reel", "guide"]; // a new card of these closes the thread's earlier open cards
 const okBase = (b) => typeof b === "string" && /^https:\/\/media\.reva-works\.com\/reels\/(?:[a-z0-9_-]+\/)?\d{1,20}$/.test(b);
 const okFile = (f) => typeof f === "string" && /^[\w-]+(?:\/[\w-]+)*\.(?:mp3|mp4|png|jpg|json)$/.test(f);
 const runOf = (v) => { const m = String(v || "").match(/(?:^|\/)(\d{1,20})(?:\/[\w.-]+)?$/); return m ? m[1] : null; };
@@ -42,6 +42,7 @@ const entityFor = (kit, channel, conf) => kit.mine.find((e) => conf(kit, e).reel
 function threadFor(kit, channel, run, inputs, ev) {
   const find = (r) => r && kit.sql.all("SELECT thread FROM mkt_reel_cards WHERE channel = ? AND run_id = ? AND thread NOT LIKE 'topics:%' LIMIT 1", channel, r)[0]?.thread;
   if (ev.stage === "topics") return `topics:${run}`;
+  if (ev.stage === "guide") { const n = Math.round(+ev.n); return n >= 1 && n <= 999 ? `guide:${n}` : `guide:${run}`; } // one thread per question, whichever run drafted it
   if (FOLLOW.includes(ev.stage) && ev.reel) { const r = runOf(ev.reel); return find(r) || r || run; }
   if (FOLLOW.includes(ev.stage)) return find(run) || run;
   if (inputs.scout_url && inputs.pick !== undefined) return find(run) || run; // a picked topic starts a new reel
@@ -82,7 +83,7 @@ export function take(kit, body, conf) {
     if (stage === "topics") continue;
     const brief = fromBrief(inputs) ? clip(inputs.topic, 500) : null; // decision 169: a reel written straight from the team's own subject
     const reel = kit.sql.all("SELECT * FROM mkt_reels WHERE channel = ? AND thread = ?", channel, thread)[0];
-    const status = stage === "published" && (data.results || []).some((r) => r && r.url) ? "published" : stage === "error" ? "error" : reel?.status === "killed" ? "killed" : reel?.status === "published" ? "published" : "open";
+    const status = stage === "published" && (data.results || []).some((r) => r && r.url) ? "published" : stage === "guide" && ["published", "skipped"].includes(data.status) ? "done" : stage === "error" ? "error" : reel?.status === "killed" ? "killed" : reel?.status === "published" ? "published" : "open";
     const show = ["caption", ...FOLLOW].includes(stage) && reel?.stage ? reel.stage : stage;
     if (reel) kit.sql.run("UPDATE mkt_reels SET title = COALESCE(?, title), stage = ?, run_id = ?, reel_run = COALESCE(?, reel_run), status = ?, brief = COALESCE(brief, ?), updated_at = ? WHERE id = ?",
       title, show, ["published", "scheduled"].includes(stage) ? reel.run_id : run, stage === "reel" ? run : null, status, brief, now, reel.id);
@@ -135,7 +136,7 @@ export function working(kit, entities, thread = null) {
 
 export function listReels(kit) {
   const sc = kit.scope;
-  return { working: working(kit, sc), reels: kit.sql.all(`SELECT * FROM mkt_reels WHERE entity IN (${marks(sc)}) ORDER BY updated_at DESC, id DESC LIMIT 60`, ...sc),
+  return { working: working(kit, sc), reels: kit.sql.all(`SELECT * FROM mkt_reels WHERE entity IN (${marks(sc)}) ORDER BY updated_at DESC, id DESC LIMIT 120`, ...sc),
     topics: kit.sql.all(`SELECT * FROM mkt_reel_cards WHERE stage = 'topics' AND entity IN (${marks(sc)}) ORDER BY id DESC LIMIT 3`, ...sc).map((c) => shape(kit, c)) };
 }
 export function oneReel(kit, id) {
@@ -289,6 +290,20 @@ export function plan(kit, card, action, args, channel) {
     case "cover-undo": want(["reel"]); if (!d.cover_upload) kit.fail(400, "These covers have no photo of yours to take off");
       return { ...mk({ mode: "full", resume_run_id: rid, fix: "cover=undo:" }), label: "Covers: back to the backdrop before your photo", note: "No credits. The video and both covers are made again (about 10 minutes)." };
     case "redo": want(["reel"]); return { ...mk({ mode: "full", script_url: media("script.json"), voice_run: rid }), label: "New pictures (same voice and music)", note: "Uses image credits.", close: true };
+    // ---- question guides bank (decision 314): guide-bank.yml does the site work; Make reel is the voice preview of the stored script
+    case "guide-publish": case "guide-reviewed": case "guide-skip": case "guide-change": {
+      want(["guide"]); const n = Math.round(+d.n); if (!(n >= 1 && n <= 999)) kit.fail(400, "This card has no question number");
+      if (["published", "skipped"].includes(d.status)) kit.fail(409, d.status === "published" ? "This guide is already on the website" : "This question was skipped");
+      if (action === "guide-publish" && d.specialist) kit.fail(400, `A specialist topic goes live only after ${d.reviewer || "the reviewer"} has read it: use Reviewed`);
+      const gb = (inputs) => ({ workflow: "guide-bank.yml", inputs: { channel, items: String(n), ...inputs } });
+      if (action === "guide-change") { const fb = String(args.text || "").replace(/\s+/g, " ").trim().slice(0, 1000); if (!fb) kit.fail(400, "Say what should change");
+        return { ...gb({ mode: "change", feedback: fb }), label: `Guide #${n}: change (${clip(fb, 80)})`, note: "No credits. A new draft arrives in about 30 minutes; the reel script is kept.", close: true }; }
+      if (action === "guide-skip") return { ...gb({ mode: "skip" }), label: `Guide #${n}: skipped`, close: true };
+      return { ...gb({ mode: action === "guide-reviewed" ? "reviewed" : "publish" }), label: action === "guide-reviewed" ? `Guide #${n}: reviewed by ${d.reviewer || "the reviewer"}, publish` : `Guide #${n}: publish`,
+        note: "The guide goes on the live website in about 5 minutes.", close: true }; }
+    case "guide-reel": { want(["guide"]); const u = String(d.script_url || "");
+      if (!/^https:\/\/media\.reva-works\.com\/state\/(?:[a-z0-9_-]+\/)?guide-bank\/\d{3}\/script\.json$/.test(u)) kit.fail(400, "This question has no reel script yet");
+      return { ...mk({ mode: "voice", script_url: u }), label: `Guide #${Math.round(+d.n)}: make the reel`, note: "Spends about 800 ElevenLabs voice credits (the voice preview with its music). The reel then goes through the usual steps.", mark: "reel" }; }
     case "posted": want(["backlink", "linkedin"]); return { local: true, label: "Posted by hand", close: true }; // decision 260: the bot never posts these
     case "skip": want(["backlink"]); return { local: true, label: "Skipped", close: true };
     case "kill": want(["reel", "voice", "script", "storyboard"]); return { local: true, label: "Killed", kill: true, close: true };

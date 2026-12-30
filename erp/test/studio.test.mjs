@@ -414,3 +414,38 @@ test("LinkedIn pack (decision 262) lands on the reel's own page, keeps its stage
   assert.equal(call(owner, "POST", "marketing-studio", { card_id: pack.id, action: "posted" }).done.outbox, null);
   assert.equal(call(owner, "GET", `marketing-studio/${reel.id}`).cards.find((c) => c.stage === "linkedin").state, "done");
 });
+
+test("guide bank (decision 314): one item per question; Publish, Reviewed, Change, Skip start guide-bank.yml; Make reel is the voice preview", () => {
+  const { owner, call, hook, outbox } = setup();
+  const S = "https://media.reva-works.com/state/shortlist/guide-bank/";
+  const card = (n, extra = {}) => ev("guide", 500, { n, title: `Guide ${n}`, q: `Question ${n}?`, hub: "Wills and succession", reviewer: "Sara", status: "drafted",
+    md: `${S}00${n}/x.md`, script_url: `${S}00${n}/script.json`, narration: "[warm] Words.", ...extra });
+  hook({ channel: "shortlist", run_id: "500", inputs: { mode: "draft", items: "next:10" }, events: [card(1, { specialist: true }), card(2)] });
+  let s = call(owner, "GET", "marketing-studio");
+  const items = s.reels.filter((r) => r.stage === "guide");
+  assert.equal(items.length, 2, "one Studio item per question, not one per run");
+  const one = (n) => call(owner, "GET", `marketing-studio/${items.find((r) => r.thread === `guide:${n}`).id}`).cards.at(-1);
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: one(1).id, action: "guide-publish" }), /Reviewed/);
+  call(owner, "POST", "marketing-studio", { card_id: one(2).id, action: "guide-reel" });
+  assert.deepEqual(outbox().inputs, { mode: "voice", script_url: `${S}002/script.json`, channel: "shortlist" });
+  call(owner, "POST", "marketing-studio", { card_id: one(2).id, action: "guide-publish" });
+  assert.deepEqual(outbox(), { workflow: "guide-bank.yml", inputs: { channel: "shortlist", items: "2", mode: "publish" }, status: "queued" });
+  const c1 = one(1);
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: c1.id, action: "guide-change", args: { text: " " } }), /what should change/);
+  call(owner, "POST", "marketing-studio", { card_id: c1.id, action: "guide-change", args: { text: "Add the\nAbu Dhabi rule" } });
+  assert.deepEqual(outbox().inputs, { channel: "shortlist", items: "1", mode: "change", feedback: "Add the Abu Dhabi rule" });
+  // the new draft (another run) lands in the same item and closes the old card; Reviewed then publishes it
+  hook({ channel: "shortlist", run_id: "501", inputs: { mode: "change", items: "1" }, events: [card(1, { specialist: true, run_id: "501", base: B + "501" })] });
+  const cards = call(owner, "GET", `marketing-studio/${items.find((r) => r.thread === "guide:1").id}`).cards;
+  assert.equal(cards.length, 2); assert.equal(cards[0].state, "done");
+  call(owner, "POST", "marketing-studio", { card_id: cards[1].id, action: "guide-reviewed" });
+  assert.deepEqual(outbox().inputs, { channel: "shortlist", items: "1", mode: "reviewed" });
+  // published: the item is done; a script URL that is not the bank's is refused
+  hook({ channel: "shortlist", run_id: "502", inputs: { mode: "reviewed", items: "1" }, events: [ev("guide", 502, { n: 1, title: "Guide 1", status: "published", live: "https://shortlist.ae/guides/x/", script_url: "https://evil.example/script.json" })] });
+  s = call(owner, "GET", "marketing-studio");
+  const it = s.reels.find((r) => r.thread === "guide:1");
+  assert.equal(it.status, "done");
+  const last = call(owner, "GET", `marketing-studio/${it.id}`).cards.at(-1);
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: last.id, action: "guide-reel" }), /no reel script/);
+  assert.throws(() => call(owner, "POST", "marketing-studio", { card_id: last.id, action: "guide-publish" }), /already on the website/);
+});

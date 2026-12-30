@@ -2,6 +2,8 @@
 import Base from "../../layouts/Base.astro";
 import Enquiry from "../../components/Enquiry.astro";
 import { getCollection } from "astro:content";
+import { topicSlug } from "../../site.js";
+const SHOW = 6; // the rest of a topic is on its own page (decision 314)
 const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - +a.data.updated);
 const topics = [...new Set(guides.map((g) => g.data.topic))];
 ---
@@ -14,12 +16,13 @@ const topics = [...new Set(guides.map((g) => g.data.topic))];
   </div></section>
   {topics.map((t, i) => (
     <section class={i % 2 ? "tint rule" : "rule"}><div class="wrap">
-      <p class="eyebrow">{t}</p>
+      <p class="eyebrow"><a href={`/guides/topic/${topicSlug(t)}/`}>{t}</a></p>
       <div class="cards" style="margin-top:8px">
-        {guides.filter((g) => g.data.topic === t).map((g) => (
+        {guides.filter((g) => g.data.topic === t).slice(0, SHOW).map((g) => (
           <a class="card" href={`/guides/${g.id}/`}><h3>{g.data.title}</h3><p>{g.data.description}</p><span class="go">Read →</span></a>
         ))}
       </div>
+      {guides.filter((g) => g.data.topic === t).length > SHOW && <p style="margin-top:14px"><a href={`/guides/topic/${topicSlug(t)}/`}>All {guides.filter((g) => g.data.topic === t).length} guides on {t.toLowerCase()} →</a></p>}
     </div></section>
   ))}
   <Enquiry title="Have a question we have not answered?" />

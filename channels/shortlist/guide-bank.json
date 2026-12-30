@@ -1,0 +1,965 @@
+{
+ "series": "Shortlist question guides",
+ "note": "Owner, 30 Dec 2026 (decision 314): 100 questions, 70 on Shortlist's services and 30 on everyday UAE rules that touch money, family, property or work. Each item is drafted ahead (article + reel script, written and critiqued separately) and stored on R2; nothing goes live and no ElevenLabs credits are spent until the owner taps. specialist = wills, inheritance, tax, immigration and family law: published only with the reviewer's mark. near = live guides on nearby ground (the writer takes another angle and links them). pipeline/guide_bank.py",
+ "items": [
+  {
+   "n": 1,
+   "q": "Can a Muslim register a will with the DIFC Courts Wills Service?",
+   "who": "Muslim residents and expats",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "difc-wills-steps-documents",
+    "difc-vs-adgm-wills"
+   ]
+  },
+  {
+   "n": 2,
+   "q": "How are inheritance shares worked out for a Muslim family in the UAE?",
+   "who": "Muslim families, Emirati and expat",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "uae-no-will-spouse-inheritance-share"
+   ]
+  },
+  {
+   "n": 3,
+   "q": "Which law decides inheritance for non-Muslims in Abu Dhabi?",
+   "who": "Non-Muslim expats in Abu Dhabi",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 4,
+   "q": "Can an Emirati family use a DIFC or ADGM foundation for succession?",
+   "who": "Emirati families",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "difc-adgm-foundation-setup-steps"
+   ]
+  },
+  {
+   "n": 5,
+   "q": "What happens to a UAE bank account when the holder dies?",
+   "who": "Expat and Emirati account holders and their families",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 6,
+   "q": "Who looks after your children if both expat parents die in the UAE?",
+   "who": "Expat parents",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 7,
+   "q": "Does a will made in your home country cover your UAE property?",
+   "who": "Overseas investors and expats",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 8,
+   "q": "How is a Dubai property inherited when the owner dies without a will?",
+   "who": "Property owners and their families",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "gift-dubai-property-to-family-fee-will"
+   ]
+  },
+  {
+   "n": 9,
+   "q": "Can you leave your UAE company shares to your children?",
+   "who": "Business owners",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 10,
+   "q": "Probate in the DIFC Courts: what executors do and how long it takes",
+   "who": "Executors and families",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "difc-wills-steps-documents"
+   ]
+  },
+  {
+   "n": 11,
+   "q": "Overseas investor with UAE property: do you need a separate UAE will?",
+   "who": "Overseas investors",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 12,
+   "q": "Joint property in Dubai: what happens when one owner dies?",
+   "who": "Couples and co-owners",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 13,
+   "q": "Notarised will at Dubai Courts or a DIFC will: the differences",
+   "who": "Expats choosing where to register a will",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "difc-vs-adgm-wills"
+   ]
+  },
+  {
+   "n": 14,
+   "q": "Updating or revoking a registered UAE will: what you have to do",
+   "who": "People with a registered will",
+   "hub": "Wills and succession",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 15,
+   "q": "DIFC prescribed company: what it is and who can use one",
+   "who": "Founders and family offices",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": [
+    "dmcc-spv-licence-asset-holding"
+   ]
+  },
+  {
+   "n": 16,
+   "q": "ADGM foundation or DIFC foundation: council, guardian and running costs compared",
+   "who": "Families choosing a foundation",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": [
+    "difc-adgm-foundation-setup-steps"
+   ]
+  },
+  {
+   "n": 17,
+   "q": "Can a foundation own Dubai freehold property?",
+   "who": "Property-owning families",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": [
+    "rak-company-own-dubai-property-spv"
+   ]
+  },
+  {
+   "n": 18,
+   "q": "What a foundation charter and by-laws must say",
+   "who": "Founders of a family foundation",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 19,
+   "q": "ADGM holding company: when it makes sense for a group",
+   "who": "Business groups and investors",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": [
+    "dmcc-holding-company-vs-spv"
+   ]
+  },
+  {
+   "n": 20,
+   "q": "Single family office in DIFC: how registration works",
+   "who": "Wealthy families",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": [
+    "adgm-global-family-office-programme-2027"
+   ]
+  },
+  {
+   "n": 21,
+   "q": "Can a foundation hold shares in a UAE mainland company?",
+   "who": "Business-owning families",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 22,
+   "q": "Who can see the beneficiaries of a DIFC or ADGM foundation?",
+   "who": "Families who value privacy",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 23,
+   "q": "Moving a BVI or Cayman company to ADGM: how continuation works",
+   "who": "Overseas investors",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 24,
+   "q": "A DIFC or ADGM SPV for a property portfolio: the steps",
+   "who": "Property investors",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 25,
+   "q": "What goes into a family constitution",
+   "who": "Family businesses",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 26,
+   "q": "Setting up a DIFC or ADGM structure without living in the UAE",
+   "who": "Non-resident investors",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": [
+    "run-uae-company-from-abroad-visa-tax"
+   ]
+  },
+  {
+   "n": 27,
+   "q": "Foundation council members in the UAE: duties and liability",
+   "who": "People asked to sit on a foundation council",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 28,
+   "q": "Closing a DIFC foundation: dissolution step by step",
+   "who": "Foundation founders",
+   "hub": "DIFC and ADGM structures",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 29,
+   "q": "Sole establishment or LLC on the Dubai mainland: which one?",
+   "who": "First-time founders",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": [
+    "mainland-or-free-zone"
+   ]
+  },
+  {
+   "n": 30,
+   "q": "How many visas does a free-zone licence give you?",
+   "who": "Founders planning to hire",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 31,
+   "q": "Adding a business activity to your UAE trade licence",
+   "who": "Existing company owners",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 32,
+   "q": "Changing shareholders in a UAE free-zone company",
+   "who": "Company owners and buyers",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 33,
+   "q": "Opening a branch of a foreign company in Dubai",
+   "who": "Overseas companies",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 34,
+   "q": "Moving your company from one UAE free zone to another",
+   "who": "Free-zone company owners",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 35,
+   "q": "Trade name rules in Dubai: what you can and cannot call your company",
+   "who": "First-time founders",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 36,
+   "q": "Flexi desk or virtual office: what free zones accept for a licence",
+   "who": "Small founders",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 37,
+   "q": "Professional licence or commercial licence in Dubai: the difference",
+   "who": "Consultants and traders",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 38,
+   "q": "Abu Dhabi mainland or Dubai mainland: where to set up",
+   "who": "Founders choosing an emirate",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 39,
+   "q": "What a UAE LLC memorandum of association must include",
+   "who": "LLC founders",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": [
+    "uae-llc-share-classes-75-percent-approval"
+   ]
+  },
+  {
+   "n": 40,
+   "q": "Dormant UAE company: what you still pay and file",
+   "who": "Owners of inactive companies",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 41,
+   "q": "Appointing a manager for a UAE LLC: who can sign for the company",
+   "who": "LLC owners",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 42,
+   "q": "Holding company on the UAE mainland or in a free zone?",
+   "who": "Business groups",
+   "hub": "Company setup",
+   "kind": "service",
+   "specialist": false,
+   "near": [
+    "dmcc-holding-company-vs-spv"
+   ]
+  },
+  {
+   "n": 43,
+   "q": "UAE corporate tax for freelancers and sole traders: the AED 1 million test",
+   "who": "Freelancers and sole traders",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "uae-freelance-permit-vs-company"
+   ]
+  },
+  {
+   "n": 44,
+   "q": "Transfer pricing in the UAE: when related-party deals need records",
+   "who": "Groups and family businesses",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 45,
+   "q": "Qualifying free zone person: which income keeps the 0% rate",
+   "who": "Free-zone companies",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "free-zone-adequate-substance-corporate-tax"
+   ]
+  },
+  {
+   "n": 46,
+   "q": "VAT on rent in the UAE: residential and commercial property",
+   "who": "Landlords and tenants",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 47,
+   "q": "UAE tax residency certificate: who can get one and what it is for",
+   "who": "Residents and companies",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 48,
+   "q": "Corporate tax on rental income from property you own personally",
+   "who": "Individual property investors",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 49,
+   "q": "Tax groups under UAE corporate tax: who can join",
+   "who": "Business groups",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 50,
+   "q": "VAT on services to overseas clients: when zero rating applies",
+   "who": "Exporters of services",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "uae-vat-registration-threshold-deadline"
+   ]
+  },
+  {
+   "n": 51,
+   "q": "goAML registration: which UAE businesses must report suspicious activity",
+   "who": "Regulated businesses",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 52,
+   "q": "Audited accounts in the UAE: which companies must file them",
+   "who": "Company owners",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "corporate-tax-records"
+   ]
+  },
+  {
+   "n": 53,
+   "q": "Is there withholding tax in the UAE?",
+   "who": "Overseas investors and payers",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 54,
+   "q": "Dividends and capital gains under UAE corporate tax: the participation exemption",
+   "who": "Holding companies",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 55,
+   "q": "VAT voluntary disclosure: fixing a mistake on a filed return",
+   "who": "VAT-registered businesses",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 56,
+   "q": "Global minimum tax in the UAE: which groups it applies to",
+   "who": "Large multinational groups",
+   "hub": "Tax and compliance",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 57,
+   "q": "Opening a personal bank account as a new UAE resident",
+   "who": "New residents",
+   "hub": "Banking",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 58,
+   "q": "Can a non-resident open a UAE bank account?",
+   "who": "Overseas investors",
+   "hub": "Banking",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 59,
+   "q": "Source of funds: why UAE banks ask and how to prove it",
+   "who": "Account applicants",
+   "hub": "Banking",
+   "kind": "service",
+   "specialist": false,
+   "near": [
+    "uae-bank-rejected-company-account-reasons"
+   ]
+  },
+  {
+   "n": 60,
+   "q": "Opening a bank account for a DIFC or ADGM foundation",
+   "who": "Foundation founders",
+   "hub": "Banking",
+   "kind": "service",
+   "specialist": false,
+   "near": [
+    "uae-business-bank-account-documents"
+   ]
+  },
+  {
+   "n": 61,
+   "q": "UAE company bank account frozen: common reasons and next steps",
+   "who": "Company owners",
+   "hub": "Banking",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 62,
+   "q": "Digital business accounts in the UAE: what to check before you open one",
+   "who": "Small businesses",
+   "hub": "Banking",
+   "kind": "service",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 63,
+   "q": "Golden visa through property: the rules for owners",
+   "who": "Property investors",
+   "hub": "Visas and residence",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "uae-golden-visa-without-2-million-routes"
+   ]
+  },
+  {
+   "n": 64,
+   "q": "Golden visa for skilled professionals: salary and degree rules",
+   "who": "Skilled employees",
+   "hub": "Visas and residence",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 65,
+   "q": "Golden visa for entrepreneurs: the startup route",
+   "who": "Founders",
+   "hub": "Visas and residence",
+   "kind": "service",
+   "specialist": true,
+   "near": [
+    "uae-golden-visa-founders-investors"
+   ]
+  },
+  {
+   "n": 66,
+   "q": "Green visa or golden visa: who each one is for",
+   "who": "Freelancers, employees and investors",
+   "hub": "Visas and residence",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 67,
+   "q": "Renewing a golden visa, and what happens if you live abroad",
+   "who": "Golden visa holders",
+   "hub": "Visas and residence",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 68,
+   "q": "UAE retirement visa: the income, savings and property routes",
+   "who": "Retirees",
+   "hub": "Visas and residence",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 69,
+   "q": "Sponsoring a nanny or housemaid in the UAE",
+   "who": "Families",
+   "hub": "Visas and residence",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 70,
+   "q": "Dubai remote work visa: who qualifies",
+   "who": "Remote employees and freelancers",
+   "hub": "Visas and residence",
+   "kind": "service",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 71,
+   "q": "Ejari: what it is and why your lease needs it",
+   "who": "Tenants and landlords",
+   "hub": "Property and tenancy",
+   "kind": "everyday",
+   "specialist": false,
+   "near": [
+    "dubai-rent-increase-rules-smart-rental-index"
+   ]
+  },
+  {
+   "n": 72,
+   "q": "Getting your security deposit back from a Dubai landlord",
+   "who": "Tenants",
+   "hub": "Property and tenancy",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 73,
+   "q": "Can a Dubai landlord evict you to sell the property?",
+   "who": "Tenants",
+   "hub": "Property and tenancy",
+   "kind": "everyday",
+   "specialist": false,
+   "near": [
+    "dubai-rental-disputes-centre-judges-2027"
+   ]
+  },
+  {
+   "n": 74,
+   "q": "Off-plan property in Dubai: escrow accounts and buyer protection",
+   "who": "Property buyers",
+   "hub": "Property and tenancy",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 75,
+   "q": "Dubai service charges: how they are set and how to challenge them",
+   "who": "Apartment owners",
+   "hub": "Property and tenancy",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 76,
+   "q": "Where foreigners can buy property in Abu Dhabi",
+   "who": "Property buyers",
+   "hub": "Property and tenancy",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 77,
+   "q": "Renting out a Dubai holiday home: the permit you need",
+   "who": "Property owners",
+   "hub": "Property and tenancy",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 78,
+   "q": "Mortgages for expats in the UAE: deposit and loan limits",
+   "who": "Expat buyers",
+   "hub": "Property and tenancy",
+   "kind": "everyday",
+   "specialist": false,
+   "near": [
+    "dubai-property-transfer-fee-buyer-costs"
+   ]
+  },
+  {
+   "n": 79,
+   "q": "UAE annual leave: how many days, and what happens to unused leave",
+   "who": "Private-sector employees and employers",
+   "hub": "Work and employment",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 80,
+   "q": "Working hours and overtime pay under UAE labour law",
+   "who": "Employees and employers",
+   "hub": "Work and employment",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 81,
+   "q": "UAE unemployment insurance: who must join and what it pays",
+   "who": "Private-sector employees",
+   "hub": "Work and employment",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 82,
+   "q": "Resigning from a UAE job: notice period and final pay",
+   "who": "Employees",
+   "hub": "Work and employment",
+   "kind": "everyday",
+   "specialist": false,
+   "near": [
+    "uae-end-of-service-gratuity-calculation"
+   ]
+  },
+  {
+   "n": 83,
+   "q": "Non-compete clauses in UAE employment contracts",
+   "who": "Employees and employers",
+   "hub": "Work and employment",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 84,
+   "q": "Maternity and parental leave in the UAE private sector",
+   "who": "Parents and employers",
+   "hub": "Work and employment",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 85,
+   "q": "Salary disputes at MOHRE: how a labour complaint works",
+   "who": "Employees and employers",
+   "hub": "Work and employment",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 86,
+   "q": "Part-time work and second jobs in the UAE: the permits",
+   "who": "Employees",
+   "hub": "Work and employment",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 87,
+   "q": "Civil marriage for non-Muslims in the UAE: how it works",
+   "who": "Non-Muslim couples",
+   "hub": "Family and personal status",
+   "kind": "everyday",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 88,
+   "q": "Divorce for non-Muslim expats in the UAE: which law applies",
+   "who": "Non-Muslim expats",
+   "hub": "Family and personal status",
+   "kind": "everyday",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 89,
+   "q": "Registering a newborn in the UAE: birth certificate, passport and visa deadlines",
+   "who": "New parents",
+   "hub": "Family and personal status",
+   "kind": "everyday",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 90,
+   "q": "Child custody after divorce in the UAE: the basic rules",
+   "who": "Parents",
+   "hub": "Family and personal status",
+   "kind": "everyday",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 91,
+   "q": "Sponsoring your spouse in the UAE: salary and documents",
+   "who": "Residents bringing family",
+   "hub": "Family and personal status",
+   "kind": "everyday",
+   "specialist": true,
+   "near": [
+    "golden-visa-family-sponsorship-children-parents"
+   ]
+  },
+  {
+   "n": 92,
+   "q": "Attesting foreign documents for use in the UAE",
+   "who": "New residents",
+   "hub": "Family and personal status",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 93,
+   "q": "Emirates ID renewal: deadlines and fines if it lapses",
+   "who": "Residents",
+   "hub": "Family and personal status",
+   "kind": "everyday",
+   "specialist": true,
+   "near": []
+  },
+  {
+   "n": 94,
+   "q": "Bounced cheques in the UAE: what is still a crime",
+   "who": "Residents and businesses",
+   "hub": "Money and daily life",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 95,
+   "q": "Leaving the UAE with a loan or credit card balance: what happens",
+   "who": "Residents with debt",
+   "hub": "Money and daily life",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 96,
+   "q": "UAE travel bans: how to check for one and how they are lifted",
+   "who": "Residents",
+   "hub": "Money and daily life",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 97,
+   "q": "Dubai traffic fines and black points: paying and disputing",
+   "who": "Drivers",
+   "hub": "Money and daily life",
+   "kind": "everyday",
+   "specialist": false,
+   "near": [
+    "uae-driving-licence-validity-rules-2027"
+   ]
+  },
+  {
+   "n": 98,
+   "q": "Health insurance in Dubai: what employers must cover",
+   "who": "Employees and employers",
+   "hub": "Money and daily life",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 99,
+   "q": "Social media and defamation laws in the UAE: what residents should know",
+   "who": "Residents and business owners",
+   "hub": "Money and daily life",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  },
+  {
+   "n": 100,
+   "q": "UAE consumer protection: refunds, warranties and complaints",
+   "who": "Shoppers",
+   "hub": "Money and daily life",
+   "kind": "everyday",
+   "specialist": false,
+   "near": []
+  }
+ ]
+}

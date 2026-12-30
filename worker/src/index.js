@@ -457,6 +457,26 @@ async function onButton(i, env, ctx) {
       if (!/^\d{1,20}$/.test(rid)) return reply("Unknown article.");
       ctx.waitUntil(dispatch(env, "article.yml", { channel: ch.id, run_id: rid, mode: "live" }));
       return stamp(`🌐 **${who}** is publishing the website live (~3 min).`);
+    // ---- question guides bank (guide-bank.yml, decision 314): one card per drafted question; custom_id gb*|<question number>
+    case "gbpub":
+    case "gbrv":
+    case "gbskip": {
+      if (!/^\d{1,3}$/.test(rid)) return reply("Unknown guide.");
+      const mode = { gbpub: "publish", gbrv: "reviewed", gbskip: "skip" }[action];
+      ctx.waitUntil(dispatch(env, "guide-bank.yml", { channel: ch.id, mode, items: rid }));
+      return stamp({ publish: `🌐 **${who}** is publishing guide #${rid} on the website (~5 min).`,
+        reviewed: `✅ **${who}** marked guide #${rid} as reviewed. The reviewer's name and the date go on the page, then it goes live (~5 min).`,
+        skip: `⏭️ **${who}** skipped guide #${rid}. Nothing goes on the website.` }[mode]);
+    }
+    case "gbreel":  // the one step with ElevenLabs credits: the voice preview of the stored, checked reel script
+      if (!/^\d{1,3}$/.test(rid)) return reply("Unknown guide.");
+      ctx.waitUntil(run(env, { mode: "voice", script_url: `${env.MEDIA_BASE}/state/${ch.storage}guide-bank/${rid.padStart(3, "0")}/script.json` }));
+      return stamp(`🎙️ **${who}** is making the reel for guide #${rid}. Recording the voice preview (~2 min, ~800 credits)…`);
+    case "gbch":
+      if (!/^\d{1,3}$/.test(rid)) return reply("Unknown guide.");
+      return json({ type: MODAL, data: { custom_id: `gbchm|${rid}`, title: "What should change in this guide?",
+        components: [{ type: 1, components: [{ type: 4, custom_id: "text", style: 2, required: true, max_length: 1000,
+          label: "Your change (the rest is kept)", placeholder: "e.g. add the Abu Dhabi rule; shorter intro; a fees table" }] }] } });
     // ---- backlink drafts (backlinks.yml, decision 260): the bot only drafts; a person posts by hand
     case "blcopy": {  // 📋 Copy text: the draft alone, privately, so a long-press / select-all copies exactly it
       const text = String(i.message?.embeds?.[0]?.description || "").trim();
@@ -531,6 +551,12 @@ async function onModal(i, env, ctx) {
     if (!fb || !/^\d{1,20}$/.test(rid)) return reply("Nothing to change.");
     ctx.waitUntil(dispatch(env, "article.yml", { channel: ch.id, run_id: rid, mode: "change", feedback: fb }));
     return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n✏️ ${who}: “${fb.slice(0, 300)}” - a new draft lands here in ~10 min.`.slice(0, 2000), components: [] } });
+  }
+  if (action === "gbchm") {  // ✏️ Change on a guide bank card: the guide is written again with the owner's comment (reel script kept)
+    const fb = raw.replace(/\s+/g, " ").trim().slice(0, 1000);
+    if (!fb || !/^\d{1,3}$/.test(rid)) return reply("Nothing to change.");
+    ctx.waitUntil(dispatch(env, "guide-bank.yml", { channel: ch.id, mode: "change", items: rid, feedback: fb }));
+    return json({ type: UPDATE, data: { content: `${i.message?.content || ""}\n✏️ ${who}: “${fb.slice(0, 300)}” - a new draft of guide #${rid} lands here in ~30 min.`.slice(0, 2000), components: [] } });
   }
   if (action === "sbwm") {  // 🌐 Record a website: only a public http(s) link; the bot checks it again and never gets past a sign-in
     const url = recordLink(raw), focus = String(i.data.components?.[1]?.components?.[0]?.value || "").replace(/\s+/g, " ").trim().slice(0, 200),

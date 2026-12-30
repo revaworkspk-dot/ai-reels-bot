@@ -107,6 +107,10 @@ Owner's exact wording - from Discord via the ✍️ Edit words button on a scrip
   Meta reports undelivered, or a person with no number becomes an email + a Desk task (`rescueAlerts`, `wa_out.rescued_at`); `whatsapp-check.yml` shows `alert_people` / `alerts_7d`.
 - **Desk: annual accounts and corporate tax** (decision 246, 18 Dec): Clients > Accounts and tax + a section on each client sheet; Excel
   (.xlsx) accepted everywhere; bank / auditor share links at `/s/<token>`; CT rules in `erp/src/modules/annual.js` wait for the owners' FTA check.
+- **Question guides bank** (decision 314, 30 Dec): 100 UAE questions (70 services / 30 everyday) in `channels/shortlist/guide-bank.json`;
+  `guide-bank.yml` mode draft, items `next:10` writes guide + independent critic + reel script per question on max effort (Claude only),
+  saved on R2 `state/shortlist/guide-bank/<nnn>/`, one card each in Discord + Desk: Publish / Reviewed by Sara, publish (specialist topics) /
+  Make reel (the only step with ElevenLabs credits) / Change / Skip. `pipeline/guide_bank.py`, `docs/channels/shortlist-guide-bank.md`.
 - **Shortlist backlinks** (decision 260): built, then **parked** 21 Dec (decision 262: Reddit refused API keys; `backlinks.enabled: false`).
   `backlinks.yml` + `pipeline/backlinks.py` draft answers to public questions; posted BY HAND only, never log in to LinkedIn.
   Listings tracker: `docs/channels/shortlist-backlinks.md`.

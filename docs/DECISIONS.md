@@ -2149,3 +2149,22 @@ Each entry: **decision** — why — (rejected alternatives). Newest last. Keep 
     couple with one child; taxes worked out from the city's own rates and labelled estimates. The pig became a leather wallet
     the same day (Pakistan and Gulf audiences), the format is called Wallet Check (`render/src/PiggyReel.tsx`, `pipeline/piggy.py`,
     `piggy-check.yml`; numbers files `render/src/sample/piggy-<city>.json`). First city under the rule: Karachi, Rs 450,000.
+314. **Question guides bank: 100 guides and reel scripts written ahead, published one tap at a time** (owner, 30 Dec 2026,
+    quiz: "start, 70/30 mix"; plan agreed in the guides discussion the same day). Goal: shortlist.ae as the UAE reference
+    (authority first). `channels/shortlist/guide-bank.json` holds 100 real questions: 70 on Shortlist's services (wills
+    and succession, DIFC/ADGM structures, company setup, tax and compliance, banking, visas) and 30 on everyday UAE rules
+    that touch money, family, property or work; none repeats a live guide (each lists its `near` guides, and the writer
+    takes another angle). `guide-bank.yml` (mode draft, items `next:10`) drafts a batch, three at a time: the guide writer
+    (role `guide`, `pipeline/prompts/guide.md`, max effort) researches official pages and writes; a code check lists stock
+    "machine" phrases (`TELLS`); an independent critic (role `guide_critic`, max effort) re-checks every fact on official
+    pages, cuts padding and those phrases, and passes, revises or rejects; then the channel's own reel writer and critic
+    (max effort for this run) write a reel script from the checked guide. All saved on R2 `state/shortlist/guide-bank/<nnn>/`
+    and posted as one card per question in Discord and the Desk Studio (a "guide" item per question). Buttons: Publish
+    article (not for specialist topics) / Reviewed by Sara, publish (wills, inheritance, tax, immigration and family law:
+    the owner's rule that a qualified person checks them first) / Make reel (make-reel.yml mode voice from the stored
+    script: the only step that spends ElevenLabs credits, one reel per tap) / Change / Skip. Nothing goes live by itself.
+    A reel made from a bank script carries `guide_bank`: publish.yml then starts guide-bank.yml mode attach (the reel plays
+    on its guide) instead of a second article. Honest framing kept from the discussion: the aim is not to "hide AI" (Google
+    judges usefulness, not the tool) but pages that read like a careful specialist wrote them: sourced, specific, plain.
+    Kept as the owner chose: reel articles (decision 224) and the monthly re-check (decision 226) stay automatic.
+    Also: `/guides/` shows the newest six per topic and links to a page per topic (`/guides/topic/<slug>/`, in the sitemap).

@@ -274,6 +274,28 @@ const worker2 = (await import(file.replace("index.mjs", "index2.mjs"))).default;
   a = await send(btn("artok|../x", "999"));
   assert.equal(dispatched(a).length, 0, "bad run id refused");
 }
+// --- question guides bank (guide-bank.yml, decision 314): Publish / Reviewed / Skip / Change (modal) / Make reel (credits)
+{
+  let a = await send(btn("gbpub|7", "999"));
+  assert.deepEqual(dispatched(a), [{ wf: "guide-bank.yml", ref: "main", inputs: { channel: "demo", mode: "publish", items: "7" } }]);
+  a = await send(btn("gbrv|12", "999"));
+  assert.deepEqual(dispatched(a)[0].inputs, { channel: "demo", mode: "reviewed", items: "12" });
+  a = await send(btn("gbskip|12", "999"));
+  assert.deepEqual(dispatched(a)[0].inputs, { channel: "demo", mode: "skip", items: "12" });
+  a = await send(btn("gbreel|7", "999"));
+  assert.deepEqual(dispatched(a), [{ wf: "make-reel.yml", ref: "main", inputs: { mode: "voice", script_url: "https://m/state/demo/guide-bank/007/script.json", channel: "demo" } }]);
+  assert.match(a.json.data.content, /credits/);
+  a = await send(btn("gbch|7", "999"));
+  assert.equal(a.json.type, 9, "Change opens a text box");
+  assert.equal(a.json.data.custom_id, "gbchm|7");
+  a = await send({ type: 5, channel_id: "999", member: { user: { username: "fahad" } }, message: { content: "Guide" },
+    data: { custom_id: "gbchm|7", components: [{ type: 1, components: [{ custom_id: "text", value: "Add the Abu Dhabi rule" }] }] } });
+  assert.deepEqual(dispatched(a), [{ wf: "guide-bank.yml", ref: "main", inputs: { channel: "demo", mode: "change", items: "7", feedback: "Add the Abu Dhabi rule" } }]);
+  a = await send(btn("gbpub|../x", "999"));
+  assert.equal(dispatched(a).length, 0, "bad question number refused");
+  a = await send(btn("gbreel|1234", "999"));
+  assert.equal(dispatched(a).length, 0, "question numbers have at most 3 digits");
+}
 { // backlink drafts (decision 260): Copy text answers privately with the draft alone; Posted / Skip start nothing
   let a = await send({ ...btn("blcopy", "999"), message: { content: "", embeds: [{ description: "The answer to post.\n\nMore detail: https://shortlist.ae/guides/x/" }] } });
   assert.equal(a.json.type, 4); assert.equal(a.json.data.flags, 64);

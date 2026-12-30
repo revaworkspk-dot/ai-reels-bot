@@ -67,6 +67,8 @@ export const SERVICE_TOPICS = [
   ["/setup/free-zone/", ["free zone", "free-zone", "jafza", "saif", "rakez", "dmcc", "ifza", "chamber", "exporters"]],
   ["/setup/", ["licence", "license", "brokerage", "setup", "set up", "company"]],
 ];
+// The address of a guide topic's own page (/guides/topic/<slug>/, decision 314): "DIFC and ADGM" -> "difc-and-adgm".
+export const topicSlug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // Pages built outside the pages collection, for the "How Shortlist helps" line.
 export const FIXED_PAGES = {
   "/setup/": { title: "UAE business setup: mainland and free zone", description: "How to set up a company in the UAE: mainland or free zone, what each allows, the steps, the documents and what happens after the licence." },

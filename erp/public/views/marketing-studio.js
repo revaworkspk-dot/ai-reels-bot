@@ -6,7 +6,7 @@ import { $, api, state, scoped, head, table, list, row, facts, section, tag, eta
 const MEDIA = "https://media.reva-works.com/";
 export const clean = (t) => String(t ?? "").replace(/\p{Extended_Pictographic}️?/gu, "").replace(/\*\*|__|`/g, "").replace(/[ \t]{2,}/g, " ").trim();
 const file = (base, f) => (typeof f === "string" && /^[\w-]+(?:\/[\w-]+)*\.(?:mp3|mp4|png|jpg)$/.test(f) && String(base).startsWith(MEDIA) ? `${base}/${f}` : "");
-const STAGE = { script: ["Script", "gold"], voice: ["Voice preview", "gold"], storyboard: ["Pictures", "gold"], reel: ["Video ready", "navy"], error: ["Failed", "late"], backlink: ["Backlink drafts", "gold"] };
+const STAGE = { script: ["Script", "gold"], voice: ["Voice preview", "gold"], storyboard: ["Pictures", "gold"], reel: ["Video ready", "navy"], error: ["Failed", "late"], backlink: ["Backlink drafts", "gold"], guide: ["Guide to publish", "gold"] };
 const STATUS = { published: ["Published", "green"], killed: ["Stopped", "late"], error: ["Failed", "late"], done: ["All handled", "green"] };
 export const stageTag = (r) => (STATUS[r.status] ? tag(...STATUS[r.status]) : tag(...(STAGE[r.stage] || [label(r.stage || ""), ""])));
 const fail = (e) => toast(e.message, "bad");
@@ -228,6 +228,24 @@ function linkedinCard(c) {
     !d.comment && c.state === "open" && $("div", { className: "a" }, b("Posted", c, "posted")),
     note("Sara posts from her own LinkedIn profile: upload the video, paste the post, add the first comment, then reshare from the Shortlist page. Never post the Instagram link.")];
 }
+/** Question guides bank (decision 314): a guide and its reel script written ahead; nothing goes live or spends credits without a tap. */
+function guideCard(c) {
+  const d = c.data, open = c.state === "open", done = ["published", "skipped"].includes(d.status), md = /^https:\/\/media\.reva-works\.com\//.test(String(d.md || "")) ? d.md : "";
+  const change = () => ask(`Guide #${d.n}: what should change?`, [{ key: "text", label: "Your change (the rest is kept), e.g. add the Abu Dhabi rule; a fees table; shorter intro", type: "textarea", rows: 4, required: true }],
+    async (v) => press(c.id, "guide-change", { text: v.text }), { save: "Write it again" });
+  return [d.q && $("p", {}, $("b", { textContent: clean(d.q) }), d.who ? ` · ${clean(d.who)}` : ""),
+    d.description && $("p", { textContent: clean(d.description) }),
+    facts([["Subject", clean(d.hub)], ["Words", d.words ? String(d.words) : null], ["Sources", d.sources ? String(d.sources) : null], ["Critic", clean(d.verdict)],
+      ["Review", d.specialist ? `Specialist topic: goes live only after ${clean(d.reviewer)} has read it` : "Your approval is enough"],
+      ["Status", d.status === "published" ? (/^https:\/\//.test(d.live || "") ? $("a", { href: d.live, target: "_blank", rel: "noopener", textContent: d.live }) : "Published") : d.status === "skipped" ? "Skipped" : null]].filter((x) => x[1])),
+    ...(d.flags || []).map((f) => $("p", { className: "mk-flag", textContent: clean(f) })),
+    (d.notes || []).length > 0 && [$("h3", { textContent: "Critic's notes" }), ...d.notes.map((n) => $("p", { textContent: clean(n) }))],
+    md && $("div", { className: "a" }, $("a", { href: md, target: "_blank", rel: "noopener", textContent: "Read the guide" })),
+    d.narration && [$("h3", { textContent: "Reel script" }), $("pre", { textContent: d.narration })],
+    open && $("div", { className: "a" }, !done && (d.specialist ? b(`Reviewed by ${clean(d.reviewer)}: publish`, c, "guide-reviewed", {}, "gold") : b("Publish the guide", c, "guide-publish", {}, "gold")),
+      d.script_url && b("Make the reel", c, "guide-reel"), !done && writer() && btn("Change", change, "ghost small"), !done && b("Skip", c, "guide-skip", {}, "no small")),
+    open && d.script_url && note("Make the reel records the voice preview with its music: about 800 ElevenLabs voice credits. Nothing else here spends credits.")];
+}
 function cardBody(c, reel) {
   const d = c.data;
   if (c.stage === "script") return scriptCard(c);
@@ -237,6 +255,7 @@ function cardBody(c, reel) {
   if (c.stage === "caption") return [$("pre", { textContent: d.text || "" }), writer() && $("div", { className: "a" }, btn("Copy the caption", async () => { try { await navigator.clipboard.writeText(d.text || ""); toast("Copied."); } catch { toast("Select the text and copy it by hand.", "bad"); } }, "ghost small"))];
   if (c.stage === "backlink") return backlinkCard(c);
   if (c.stage === "linkedin") return linkedinCard(c);
+  if (c.stage === "guide") return guideCard(c);
   if (c.stage === "article") return [d.description && $("p", { textContent: clean(d.description) }), note(`${+d.words || 0} words${d.slug ? ` · /${clean(d.slug)}/` : ""}`),
     /^https:\/\/media\.reva-works\.com\//.test(String(d.md || "")) && $("div", { className: "a" }, $("a", { href: d.md, target: "_blank", rel: "noopener", textContent: "Read the page" }))];
   if (c.stage === "error") return [$("p", { className: "mk-flag", textContent: `${clean(d.what)}: ${clean(d.message)}` }), c.state === "open" && $("div", { className: "a" }, b("Retry on the latest code", c, "retry", {}, "gold"))];
@@ -248,7 +267,7 @@ function cardBody(c, reel) {
       c.state === "open" && $("div", { className: "a" }, pickTime(c, "Move"), b("Cancel", c, "unschedule", {}, "no small"))];
   return [];
 }
-const TITLE = { article: "Guide on the website", linkedin: "LinkedIn pack", backlink: "Backlink draft", script: "Script", voice: "Voice preview", storyboard: "Pictures", reel: "The video", caption: "Caption", error: "Something failed", published: "Publishing", scheduled: "Scheduled" };
+const TITLE = { guide: "Guide bank", article: "Guide on the website", linkedin: "LinkedIn pack", backlink: "Backlink draft", script: "Script", voice: "Voice preview", storyboard: "Pictures", reel: "The video", caption: "Caption", error: "Something failed", published: "Publishing", scheduled: "Scheduled" };
 
 async function reelPage(id) {
   const r = await api("GET", `marketing-studio/${id}`), reel = r.reel;

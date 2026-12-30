@@ -86,6 +86,12 @@ jobs:
           fi
           mode=$(python3 -c "import json;a=json.load(open('channels/$CHANNEL/profile.json')).get('article') or {};print(('auto' if a.get('auto_publish') else 'draft') if a.get('enabled') else '')")
           [ -n "$mode" ] || exit 0
+          # a reel made from the question guides bank (decision 314) already has its guide: it plays there, no second article
+          GB=$(curl -fsS "https://media.reva-works.com/$R2_REELS/$RUN/script.json" 2>/dev/null | python3 -c "import json,sys;n=json.load(sys.stdin).get('guide_bank');print(n if isinstance(n,int) else '')" 2>/dev/null || true)
+          if [ -n "$GB" ]; then
+            gh workflow run guide-bank.yml -R "$GITHUB_REPOSITORY" --ref main -f channel="$CHANNEL" -f mode=attach -f items="$GB" -f run_id="$RUN"
+            echo "reel from guide bank #$GB: it goes on that guide"; exit 0
+          fi
           [ "$(python3 -c "import json,os;print('true' if json.load(open('channels/'+os.environ.get('CHANNEL','shortlist')+'/profile.json')).get('site_halted') else 'false')")" = "true" ] && { echo "website halted (site_halted): no article"; exit 0; }
           if curl -fsI "https://media.reva-works.com/$R2_REELS/$RUN/article/article.json" >/dev/null 2>&1; then echo "article already drafted"; exit 0; fi
           gh workflow run article.yml -R "$GITHUB_REPOSITORY" --ref main -f channel="$CHANNEL" -f run_id="$RUN" -f mode="$mode"

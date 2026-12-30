@@ -1,0 +1,29 @@
+---
+// One page per guide topic (decision 314): the guides index shows the newest six per topic and links here for the rest,
+// so it stays short as the guides grow past a few hundred.
+import Base from "../../../layouts/Base.astro";
+import Enquiry from "../../../components/Enquiry.astro";
+import { getCollection } from "astro:content";
+import { topicSlug } from "../../../site.js";
+export async function getStaticPaths() {
+  const guides = (await getCollection("guides")).sort((a, b) => +b.data.updated - +a.data.updated);
+  return [...new Set(guides.map((g) => g.data.topic))].map((t) => ({ params: { topic: topicSlug(t) }, props: { t, list: guides.filter((g) => g.data.topic === t) } }));
+}
+const { t, list } = Astro.props;
+---
+<Base title={`${t}: UAE guides`} description={`${list.length} plain-English guides on ${t.toLowerCase()} in the UAE, each checked against official sources.`} crumbs={[{ label: "Guides", href: "/guides/" }, { label: t }]}>
+  <section class="hero pic" style="--img:url(/media/still-place.jpg)"><div class="wrap">
+    <p class="crumbs"><a href="/">Home</a> / <a href="/guides/">Guides</a> / {t}</p>
+    <p class="eyebrow">Guides</p>
+    <h1 class="page-h1">{t}</h1>
+    <p class="lede">{list.length} {list.length === 1 ? "guide" : "guides"}, newest first.</p>
+  </div></section>
+  <section class="rule"><div class="wrap">
+    <div class="cards" style="margin-top:8px">
+      {list.map((g) => (
+        <a class="card" href={`/guides/${g.id}/`}><h3>{g.data.title}</h3><p>{g.data.description}</p><span class="go">Read →</span></a>
+      ))}
+    </div>
+  </div></section>
+  <Enquiry title="Have a question we have not answered?" />
+</Base>
