@@ -9,7 +9,7 @@ takeaways:
   - "It is a customs-bonded zone: imported goods stay duty-free until they are released into the UAE."
   - "Re-exports from the zone carry no tax, and duties are deferred rather than paid on arrival."
   - "Bonded status matters most to businesses that hold physical stock; it adds little for a services company."
-updated: 2026-12-15
+updated: 2027-01-02
 published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
@@ -89,7 +89,7 @@ The Dubai Media Office published these figures in May 2025, for the zone's 40th 
 - **People:** over 160,000 working within the free zone.
 - **Trade:** 713 billion dirhams of non-oil trade through Jafza in 2024, up 15% on 2023.
 - **Land:** more than 539 million square feet of developed land bank.
-- **Economic weight:** together with the wider Jebel Ali ecosystem, Jafza accounts for 36% of Dubai's GDP.
+- **Economic weight:** together with Jebel Ali Port, Jafza accounts for 36% of Dubai's GDP.
 
 The same release says the Jafza model has been replicated in 11 economic zones around the world.
 

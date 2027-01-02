@@ -8,7 +8,7 @@ takeaways:
   - "On your employer's visa, some free zones, Meydan for one, issue a licence with no NOC."
   - "To sell to mainland buyers, a free-zone company needs a distributor, a branch or a permit."
   - "A non-compete can last up to two years, in the same line of work."
-updated: 2026-12-24
+updated: 2027-01-02
 published: 2026-12-24
 reviewed_by: sara
 reviewed: 2026-12-24
@@ -66,7 +66,7 @@ The bigger question for an online store is where the customers are. u.ae states 
 
 In Dubai, Executive Council Resolution No. 11 of 2025 sets out two routes for free-zone companies outside DIFC, both approved by DET:
 
-1. **A mainland branch licence.** The branch can invoice mainland customers directly, but it needs its own licence, premises and renewals.
+1. **A mainland branch licence.** The branch can invoice mainland customers directly, but it needs its own licence, renewed every year. It can be set up in the emirate or run from the company's free-zone office.
 2. **A temporary permit** for limited activities.
 
 Mainland income has to be kept in separate accounts, and it can affect a free-zone company's 0% corporate tax rate on qualifying income. Our guide on [whether a free-zone company can trade on the mainland](/guides/free-zone-company-mainland-trade/) covers both routes in detail.
@@ -107,3 +107,4 @@ From our desk: read your contract, work out where your customers are, and only t
 - [Shortlist - Dubai e-Trader licence: what expats can sell from home](https://shortlist.ae/guides/dubai-e-trader-licence-expats-home-business/)
 - [Shortlist - Can a free-zone company trade on the UAE mainland?](https://shortlist.ae/guides/free-zone-company-mainland-trade/)
 - [Gulf News - Non-compete clauses in UAE Labour Law: everything you need to know](https://gulfnews.com/ask-gulf-news/non-compete-clauses-in-uae-labour-law-everything-you-need-to-know-1.500500361)
+- [Dubai Media Office - Hamdan bin Mohammed issues resolution to regulate free zone establishments operating outside designated zones](https://www.mediaoffice.ae/en/news/2025/march/17-03/hamdan-bin-mohammed-issues-resolution)

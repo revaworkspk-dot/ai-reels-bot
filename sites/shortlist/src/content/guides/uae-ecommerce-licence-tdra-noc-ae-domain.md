@@ -8,7 +8,7 @@ takeaways:
   - "A website you sell through must use a national .ae domain."
   - "Name every social media account you sell through. Renaming one later means a new application."
   - "The TDRA certificate is free, you apply with UAE Pass, and the decision takes two working days."
-updated: 2026-12-27
+updated: 2027-01-02
 published: 2026-12-27
 image:
   src: "/guides/uae-ecommerce-licence-tdra-noc-ae-domain/online-seller-phone-social-accounts-dubai.webp"
@@ -18,7 +18,7 @@ image:
   caption: "Each social media account you sell through is named in the TDRA application."
 faqs:
   - q: "Do I need TDRA approval if I already have an e-commerce licence?"
-    a: "Yes. The UAE government portal u.ae says every e-commerce licence also needs approval from the Telecommunications and Digital Government Regulatory Authority (TDRA). The TDRA gives this approval as a no-objection certificate for practising e-activity."
+    a: "Yes. The UAE government portal u.ae says every e-commerce licence also needs approval from the Telecommunications and Digital Government Regulatory Authority (TDRA), called the National Communications Authority (NCA) since 1 January 2027. The authority gives this approval as a no-objection certificate for practising e-activity."
   - q: "Can I sell online in the UAE through a .com website?"
     a: "The TDRA's conditions for the e-activity certificate say a website must use a national .ae domain. Register the .ae address before you apply so it can go on the application."
   - q: "What happens if I rename my Instagram account after getting the TDRA certificate?"
@@ -44,7 +44,7 @@ Many sellers stop at this point. That is where the gap opens.
 
 ## Why every e-commerce licence also needs TDRA approval
 
-The UAE government portal u.ae says it plainly: every e-commerce licence also needs approval from the **Telecommunications and Digital Government Regulatory Authority (TDRA)**, the body that oversees the e-commerce framework and transactions in the UAE. The TDRA gives this approval as a **no-objection certificate (NOC) for practising e-activity**.
+The UAE government portal u.ae says it plainly: every e-commerce licence also needs approval from the **Telecommunications and Digital Government Regulatory Authority (TDRA)**, called the **National Communications Authority (NCA)** since 1 January 2027, the body that oversees the e-commerce framework and transactions in the UAE. The TDRA gives this approval as a **no-objection certificate (NOC) for practising e-activity**.
 
 > Your licence says what you may sell. The TDRA certificate covers where you sell it online.
 
@@ -101,4 +101,5 @@ If you are still choosing between a mainland and a free-zone licence for an onli
 ## Sources
 
 - [u.ae - eCommerce: licences and TDRA approval](https://u.ae/en/information-and-services/business/Managing-and-growing-your-business/ecommerce)
-- [TDRA - NOC for Practicing E-Activity](https://tdra.gov.ae/en/Services/noc-for-practicing-e-activity)
+- [National Communications Authority (formerly TDRA) - NOC for Practicing E-Activity](https://nca.gov.ae/en/Services/noc-for-practicing-e-activity)
+- [WAM - National Communications Authority launches new identity](https://www.wam.ae/en/article/18nkk5h-national-communications-authority-launches-new)

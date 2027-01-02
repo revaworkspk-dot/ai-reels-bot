@@ -8,7 +8,7 @@ takeaways:
   - "Qualify with 2 million dirhams in company capital or share value"
   - "Or with at least 250,000 dirhams a year in federal tax"
   - "Capital must be your own money, not a loan, and everyone needs health insurance"
-updated: 2026-12-26
+updated: 2027-01-02
 published: 2026-12-26
 reviewed_by: sara
 reviewed: 2026-12-26
@@ -70,7 +70,7 @@ ICP requires public investors and entrepreneurs, and their family members, to ho
 
 ## How long it lasts and where to apply
 
-ICP describes the golden residency as a ten-year residence that renews automatically and needs no sponsor. The government portal u.ae (updated 28 July 2026) lists 10 years for public investments and 5 years for some other categories, such as real estate investors and entrepreneurs. Check which term applies to your route before you apply.
+ICP describes the golden residency as a ten-year residence that renews automatically and needs no sponsor. The government portal u.ae (updated 30 December 2026) lists 10 years for public investments and 5 years for some other categories, such as real estate investors and entrepreneurs. Check which term applies to your route before you apply.
 
 Applications go through ICP's smart services, or through GDRFA Dubai for Dubai residents. Applicants outside the UAE can get a six-month multiple-entry visa, renewable once for another six months, to finish the process. For an overview of all routes, see our [golden visa page](/setup/golden-visa/).
 
@@ -88,5 +88,5 @@ From our desk: get the company's numbers in order first, then apply. Most delays
 ## Sources
 
 - [ICP - What is the UAE Golden Residency?](https://icp.gov.ae/en/uae-golden-residency/)
-- [u.ae - Golden visa (updated 28 Jul 2026)](https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/golden-visa)
+- [u.ae - Golden visa (updated 30 Dec 2026)](https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/golden-visa)
 - [Shortlist guide - Golden visa family: children, parents, and if the holder dies](https://shortlist.ae/guides/golden-visa-family-sponsorship-children-parents/)

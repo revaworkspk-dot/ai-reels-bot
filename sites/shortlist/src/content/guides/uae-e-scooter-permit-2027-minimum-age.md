@@ -8,7 +8,7 @@ takeaways:
   - "The federal minimum age to apply is 15, and permits last three years."
   - "Devices must be registered and fitted with lights, an audible warning device and a rear brake."
   - "Dubai's existing rules set a higher age, so check the RTA app before a teenager applies."
-updated: 2026-12-28
+updated: 2027-01-02
 published: 2026-12-28
 reviewed_by: sara
 reviewed: 2026-12-28
@@ -89,12 +89,12 @@ Dubai already ran an e-scooter permit before the federal rules. Since 30 Decembe
 
 Under Dubai's current rules, holders of a valid UAE or international driving licence are exempt from the RTA permit. The RTA also fines riders for riding without a permit, riding outside approved areas and not wearing a helmet.
 
-**The age is the important difference.** Khaleej Times and The National report that Dubai's existing rules bar anyone under 16 from riding an e-scooter. The RTA's December 2025 announcement of the app service listed applicants as 17 and above. The federal regulations set 15 and do not say how they will interact with Dubai's limit.
+**The age is the important difference.** Khaleej Times and The National report that Dubai's existing rules bar anyone under 16 from riding an e-scooter. The RTA's own December 2025 announcement of the app service lists applicants as 16 and above. The federal regulations set 15 and do not say how they will interact with Dubai's limit.
 
 | | Federal rule (from 1 Jan 2027) | Dubai today |
 |---|---|---|
 | Legal basis | Cabinet Resolution No. 174 of 2026 | RTA rules for Dubai |
-| Minimum age | 15 to apply | Under 16 may not ride; RTA app service lists 17+ |
+| Minimum age | 15 to apply | 16 and above (RTA permit service) |
 | Devices | E-scooters, e-bikes, mopeds | E-scooters |
 | How to apply | Relevant licensing authority | RTA Dubai app, Dubai Now app, rta.ae |
 | Validity | Three years | Digital permit after the test |
@@ -126,3 +126,4 @@ If a scooter is a New Year gift, do the training with the teenager first. From J
 - [Gulf Business: UAE sets minimum age of 15 for e-scooter permits from 2027](https://gulfbusiness.com/en/2026/transport/uae-sets-minimum-age-of-15-for-e-scooter-permits-from-2027/)
 - [Gulf Today: Mandatory permits for scooters and electric bikes in UAE from 2027](https://www.gulftoday.ae/news/2026/11/03/mandatory-permits-for-scooters-and-electric-bikes-in-uae-from-2027)
 - [Dubai Media Office: RTA activates e-scooter permit application](https://www.mediaoffice.ae/en/news/2025/december/30-12/rta-activates-e-scooter-permit-application)
+- [RTA: Providing e-scooter permits via RTA Dubai and Dubai Now apps (30 Dec 2025)](https://www.rta.ae/wps/portal/rta/ae/home/news-and-media/all-news/NewsDetails/providing-e-scooter-permits-via-rta-dubai-and-dubai-now-apps)

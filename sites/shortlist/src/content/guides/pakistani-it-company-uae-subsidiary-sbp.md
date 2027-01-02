@@ -8,7 +8,7 @@ takeaways:
   - "Since July 2024, IT exporters can fund it from their ESFCA without prior bank designation."
   - "Since April 2026, banks must process outward ESFCA remittances within one working day."
   - "A free-zone company needs a distributor, a mainland branch or a mainland company to sell to mainland clients."
-updated: 2026-12-20
+updated: 2027-01-02
 published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
@@ -86,7 +86,7 @@ On 6 April 2026 the State Bank issued **EPD Circular Letter No. 06 of 2026**, "F
 | IT companies not yet exporting | Up to 3-year average net profit or 100,000 US dollars, whichever is higher, with designation | 11 July 2024 |
 | Processing time | Inward export receipts and outward ESFCA remittances in one working day at most | 6 April 2026 |
 | ESFCA retention | 5,000 US dollars a month or 50% of export proceeds, whichever is higher | 6 April 2026 |
-| Form R | Needed only above 25,000 US dollars; one-time declaration of services | 6 April 2026 |
+| Form R | Not needed for IT export receipts; a one-time declaration of services instead | 6 April 2026 |
 
 The same circular also lets IT companies use ESFCA balances for their own current-account business payments, such as buying services from abroad, without prior State Bank approval.
 
@@ -125,3 +125,4 @@ From our desk: confirm your remittance documents with your Pakistani bank before
 - [Profit: SBP permits export-oriented IT companies to acquire shareholding in foreign entities](https://profit.pakistantoday.com.pk/2024/07/12/sbp-permits-export-oriented-it-companies-to-acquire-shareholding-in-foreign-entities)
 - [Dawn: IT exporters, freelancers get relief (April 2026)](https://www.dawn.com/news/1989365)
 - [The News: SBP launches new measures to boost IT exports (7 April 2026)](https://www.thenews.pk/print/1408546-sbp-launches-new-measures-to-boost-it-exports)
+- [State Bank of Pakistan: EPD Circular Letter No. 06 of 2026, Annexure-A (revised Para 12, Chapter 12)](https://www.sbp.org.pk/assets/documents/circulars/EPD-2026-CL6-Annex-I.pdf)

@@ -1,14 +1,14 @@
 ---
 title: "Dubai shared housing law: permits and the sublet ban"
-description: "Dubai Law No. 4 of 2026 explained: who needs a shared housing permit, why tenants can no longer sublet rooms, the fines, and the August 2027 deadline."
+description: "Dubai Law No. 4 of 2026 explained: who needs a shared housing permit, why tenants can no longer sublet rooms, the fines, and the September 2027 deadline."
 topic: "Compliance"
 lesson: "Under Dubai Law No. 4 of 2026, a home shared by separate renters needs a Dubai Municipality permit, only the owner or an authorised operator may rent it out, and tenants may not sublet any part of it."
 takeaways:
   - "A home shared by separate renters needs a Dubai Municipality permit."
   - "Tenants may not sublet any part of a home, not even one room."
   - "Only the owner or a licensed operator may rent out a shared unit."
-  - "Homes already shared must comply by 26 August 2027 (one extension possible)."
-updated: 2026-12-27
+  - "Homes already shared must comply by 8 September 2027 (one extension possible)."
+updated: 2027-01-02
 published: 2026-12-27
 image:
   src: "/guides/dubai-shared-housing-permit-subletting-law/dubai-shared-flat-private-room-kitchen.webp"
@@ -20,7 +20,7 @@ faqs:
   - q: "Can I sublet a room in the Dubai flat I rent?"
     a: "No. Under Dubai Law No. 4 of 2026, tenants and other parties may not sublet any part of a shared unit, in whole or in part. Only the owner or a licensed establishment may rent out a shared housing unit."
   - q: "When did Dubai's shared housing law come into force?"
-    a: "Law No. 4 of 2026 was published in the Official Gazette on 27 February 2026 and took effect 180 days later, on 26 August 2026. Owners and operators already running shared units have one year from that date to comply, and Dubai Municipality's Director General can extend this once."
+    a: "Law No. 4 of 2026 took effect 180 days after its publication in the Official Gazette, on 8 September 2026. Owners and operators already running shared units have one year from that date to comply, and Dubai Municipality's Director General can extend this once."
   - q: "What are the fines under Dubai's shared housing law?"
     a: "Fines run from 500 dirhams to 500,000 dirhams. If the same violation is repeated within one year, the fine doubles, up to a maximum of one million dirhams. The authorities can also suspend an operator for up to six months, cancel the permit or cut services until the violation is fixed."
   - q: "Who issues the shared housing permit and who keeps the register?"
@@ -29,7 +29,7 @@ faqs:
     a: "No. Dubai Municipality Circular No. 1-3-1 of 2026 says each unit houses either families or individuals, never both. Several families may share a unit if each family has its own bedroom and private bathroom."
 ---
 
-Renting out a spare room in Dubai used to be a private arrangement between two people. Since 26 August 2026 it no longer is. Dubai Law No. 4 of 2026 regulates shared housing: homes where residents rent their own space but share the kitchen, bathrooms or living areas. This guide sets out who needs a permit, who may rent out a shared unit, why tenants can no longer sublet, what the fines are, and the deadline for homes that are already shared.
+Renting out a spare room in Dubai used to be a private arrangement between two people. Since 8 September 2026 it no longer is. Dubai Law No. 4 of 2026 regulates shared housing: homes where residents rent their own space but share the kitchen, bathrooms or living areas. This guide sets out who needs a permit, who may rent out a shared unit, why tenants can no longer sublet, what the fines are, and the deadline for homes that are already shared.
 
 ## What counts as shared housing in Dubai
 
@@ -37,7 +37,7 @@ Shared housing means individuals or families who each occupy their own space in 
 
 Six types of property can be used for shared housing: apartments, detached houses, residential complexes, mixed-use buildings, townhouses and multi-storey buildings. The law lists who may live in them: families, women, men, female and male students, government employees, and staff of private companies and institutions. Government entities and private companies may house their employees, and educational institutions their students, as long as the accommodation is licensed and meets the approved standards.
 
-His Highness Sheikh Mohammed bin Rashid Al Maktoum, Ruler of Dubai, issued the law. It was published in the Official Gazette on 27 February 2026, announced by the Dubai Media Office on 11 March 2026, and took effect 180 days after publication, on 26 August 2026.
+His Highness Sheikh Mohammed bin Rashid Al Maktoum, Ruler of Dubai, issued the law. It was announced by the Dubai Media Office on 11 March 2026 and took effect 180 days after its publication in the Official Gazette, on 8 September 2026.
 
 ## Who may rent out a shared unit, and why tenants cannot sublet
 
@@ -79,7 +79,7 @@ For residents, the law has a safeguard: when an operator is suspended or a permi
 
 ## The deadline for homes that are already shared
 
-Owners and establishments already running shared units have **one year from 26 August 2026** to comply, so until 26 August 2027. Dubai Municipality's Director General may extend this once. The grace period covers planning and construction standards. It does not cover building violations or an unauthorised change of use, which must be removed straight away.
+Owners and establishments already running shared units have **one year from 8 September 2026** to comply, so until 8 September 2027. Dubai Municipality's Director General may extend this once. The grace period covers planning and construction standards. It does not cover building violations or an unauthorised change of use, which must be removed straight away.
 
 For anyone who wants to run shared housing as a business, the operator has to be a licensed establishment. That is a company question: the legal form, the licence and the permits all have to line up. Our page on [mainland company setup in Dubai](/setup/mainland/) covers the steps, and [our compliance service](/compliance/) keeps renewals, permits and records on schedule once the company is running.
 
@@ -90,7 +90,7 @@ For anyone who wants to run shared housing as a business, the operator has to be
 3. **If you are the owner, appoint an engineering consultant** to file the permit application on the Dubai Building Platform, with room plans, sizes, occupant category and occupancy rate.
 4. **Choose one group per unit**: families or individuals, never both, and check whether your road is families-only.
 5. **Register every tenancy contract** using the Dubai Land Department's required details and standard template once the permit is issued.
-6. **Diary two dates**: 26 August 2027 for existing units to comply, and a permit renewal at least 30 days before each expiry.
+6. **Diary two dates**: 8 September 2027 for existing units to comply, and a permit renewal at least 30 days before each expiry.
 
 ## Sources
 
@@ -102,3 +102,4 @@ For anyone who wants to run shared housing as a business, the operator has to be
 - [Gulf News: Dubai bans mixing families and individuals in shared housing units (Circular No. 1-3-1 of 2026)](https://gulfnews.com/business/property/dubai-bans-mixing-families-and-individuals-in-shared-housing-units-1.500701345)
 - [Khaleej Times: Dubai shared housing law, eligible groups and subletting](https://www.khaleejtimes.com/uae/dubai-shared-housing-law-eligible-groups-monthly-rent)
 - [Khaleej Times: Dubai families eye lower rents as new shared housing rules extend to them](https://www.khaleejtimes.com/uae/dubai-families-low-rents-new-shared-housing-rules)
+- [Dubai Municipality: Dubai Municipality issues shared housing guide (7 October 2026)](https://www.dm.gov.ae/dubai-municipality-issues-shared-housing-guide/)

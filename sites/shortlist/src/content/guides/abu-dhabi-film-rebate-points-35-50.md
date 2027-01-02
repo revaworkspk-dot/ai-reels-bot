@@ -8,7 +8,7 @@ takeaways:
   - "Points lift the rate in tiers: 10 points add 2.5%, and 85 points unlock the full 50%."
   - "Featuring Abu Dhabi earns 20 points, and each main-unit shooting day on a feature film earns one."
   - "Payment follows within 30 business days of the final certificate."
-updated: 2026-12-20
+updated: 2027-01-02
 published: 2026-12-20
 reviewed_by: sara
 reviewed: 2026-12-20
@@ -98,7 +98,7 @@ That production qualifies for a **42.5% rebate** on its qualifying Abu Dhabi spe
 
 The 2025 changes also shortened the process:
 
-- **Interim certificate:** valid for 90 days instead of 60, which gives productions 30 more days to start principal photography. The Commission can extend it by a further 120 days at its discretion.
+- **Interim certificate:** valid for 90 days instead of 60, which gives productions 30 more days to start principal photography. The Commission can extend it at its discretion, up to 120 days in total, when bona fide events cause delays.
 - **Payment:** within **30 business days** of the final certificate, down from 60.
 
 The money comes at the end, after the final certificate. A production has to fund its Abu Dhabi spend first and plan its cash flow around a payment that arrives after wrap.

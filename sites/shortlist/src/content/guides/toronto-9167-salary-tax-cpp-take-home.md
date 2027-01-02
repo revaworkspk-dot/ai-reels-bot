@@ -8,7 +8,7 @@ takeaways:
   - "Take-home is about C$6,750 a month."
   - "Each extra dollar loses about 34 cents."
   - "The UAE does not tax individuals' salaries."
-updated: 2026-12-30
+updated: 2027-01-02
 published: 2026-12-30
 faqs:
   - q: "How much tax do you pay on C$110,000 a year in Ontario?"
@@ -64,7 +64,7 @@ From January, each monthly payslip carries about C$528 of base CPP and about C$1
 
 From November, the payslip carries no CPP or EI at all. The last two payslips of the year are therefore about C$680 larger than the first ones. Anyone comparing a Toronto salary with an offer abroad gets a truer picture from the yearly figure than from a single payslip.
 
-For 2027 the CRA has already published new figures. The first federal bracket rises to C$60,044, the employee CPP base rate falls to 5.75%, and EI moves to 1.64% on up to C$70,800.
+For 2027 the CRA has already published new figures. The first federal bracket rises to C$60,044, the total employee CPP rate falls from 5.95% to 5.75%, and EI moves to 1.64% on up to C$70,800.
 
 For a full family budget at a higher salary, see our guide to [C$15,000 a month in Toronto](/guides/toronto-15000-salary-tax-cpp-budget/).
 

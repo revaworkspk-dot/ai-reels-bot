@@ -8,7 +8,7 @@ takeaways:
   - "A regular residence visa lapses after more than six months in a row abroad."
   - "Golden, green and blue residence holders are exempt from the six-month rule."
   - "A company formed in the UAE is tax-resident here, wherever it is managed."
-updated: 2026-12-26
+updated: 2027-01-02
 published: 2026-12-26
 faqs:
   - q: "Can I own and run a UAE free-zone company without living in the UAE?"
@@ -72,7 +72,7 @@ Here the answer is simple. Under the UAE Corporate Tax Law, a juridical person t
 
 So moving abroad does not take the company out of UAE corporate tax. It still registers, files and pays at the standard 9% on taxable income above the threshold. The country where you live has its own tax rules, and double tax agreements have their own residency tests. Get local advice there too.
 
-The bigger risk is the **0% free-zone rate**. To be a Qualifying Free Zone Person, a company must keep adequate substance in its zone, and its core income-generating activities have to happen there. Cabinet Decision No. 100 of 2023 and Ministerial Decision No. 265 of 2023 set out what counts as qualifying income. These activities may be outsourced to another person in a free zone, but only with adequate supervision. A free-zone company with every decision and every task done abroad, and nothing in the zone, is likely to lose the 0% rate and pay 9%. Our guide to [free-zone substance after ESR](/guides/free-zone-adequate-substance-corporate-tax/) covers what keeps the rate.
+The bigger risk is the **0% free-zone rate**. To be a Qualifying Free Zone Person, a company must keep adequate substance in its zone, and its core income-generating activities have to happen there. Cabinet Decision No. 100 of 2023 and Ministerial Decision No. 229 of 2025 set out what counts as qualifying income. These activities may be outsourced to another person in a free zone, but only with adequate supervision. A free-zone company with every decision and every task done abroad, and nothing in the zone, is likely to lose the 0% rate and pay 9%. Our guide to [free-zone substance after ESR](/guides/free-zone-adequate-substance-corporate-tax/) covers what keeps the rate.
 
 ## The three things to settle before you leave
 
@@ -103,3 +103,4 @@ From our desk: settle your visa, the bank signatory and the substance before you
 - [Ministry of Finance - Corporate Tax](https://mof.gov.ae/corporate-tax/)
 - [Cabinet Decision No. 100 of 2023 - Qualifying Income for the Qualifying Free Zone Person (MoF)](https://mof.gov.ae/wp-content/uploads/2023/11/Cabinet-Decision-No.-100-of-2023-on-Determining-Qualifying-Income-for-the-Qualifying-Free-Zone-Person.pdf)
 - [Deloitte - Decisions on Qualifying Free Zone Income](https://www.deloitte.com/middle-east/en/services/tax/perspectives/decisions-on-qualifying-free-zone-income.html)
+- [Ministerial Decision No. 229 of 2025 - Qualifying Activities and Excluded Activities (MoF)](https://mof.gov.ae/wp-content/uploads/2025/09/EN-Ministerial-Decision-No.-229-of-2025-Regarding-Qualifying-Activities-and-Excluded-Activities.pdf)

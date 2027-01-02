@@ -8,7 +8,7 @@ takeaways:
   - "Staff sign for their wages, leave and gratuity before their work permits are cancelled."
   - "The VAT deregistration deadline is 20 business days, so it comes before the corporate tax one."
   - "Corporate tax deregistration is due within three months of the business stopping, not of the licence date."
-updated: 2026-12-27
+updated: 2027-01-02
 published: 2026-12-27
 faqs:
   - q: "Does cancelling my trade licence deregister me for corporate tax and VAT?"
@@ -98,7 +98,7 @@ The safest record is a written date for when the business stopped, kept with you
 - [FTA Corporate Tax Registration of Juridical Persons guide](https://tax.gov.ae/Datafolder/Files/Guides/CT/R%20CT%20Registration%20of%20Juridical%20Persons%20-%20EN%20-%2031%2008%202023%20final.pdf)
 - [FTA - Corporate Tax Deregistration service](https://tax.gov.ae/en/services/corporate.tax.deregistration.aspx)
 - [FTA - VAT Deregistration service](https://tax.gov.ae/en/services/vat.deregistration.aspx)
-- [MoF - Cabinet Decision No. 149 of 2026 amending the VAT Executive Regulation](https://mof.gov.ae/wp-content/uploads/2026/09/Cabinet-Decision-No.-149-of-2026-Amending-Certain-Provisions-of-The-Executive-Regulation-of-VAT-EN.pdf)
+- [MoF - Cabinet Decision No. 149 of 2026 amending the VAT Executive Regulation](https://mof.gov.ae/en/news/ministry-of-finance-announces-amendments-to-the-vat-executive-regulation/)
 - [DLA Piper - Cabinet Decision 129 of 2025 amends administrative penalties](https://www.dlapiper.com/insights/publications/gulf-tax-insights/2025/gulf-tax-insights-december-2025/cabinet-decision-amends-the-administrative-penalties-for-violation-of-uae-tax-laws)
 - [BDO - Revision in administrative penalties for violation of tax laws in the UAE](https://www.bdo.ae/en-gb/news/news/revision-in-administrative-penalties-for-violation-of-tax-laws-in-the-uae)
 - [GTAG - VAT deregistration in the UAE](https://www.gtag.ae/post/vat-deregistration-uae)

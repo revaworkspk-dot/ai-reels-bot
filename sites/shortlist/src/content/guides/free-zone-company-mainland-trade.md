@@ -8,7 +8,7 @@ takeaways:
   - A free-zone licence covers the zone and overseas.
   - Mainland sales need a distributor, branch or licence.
   - Choose the route before you choose the zone.
-updated: 2026-12-15
+updated: 2027-01-02
 published: 2026-12-07
 reviewed_by: sara
 reviewed: 2026-12-19
@@ -38,7 +38,7 @@ The free-zone company sells to a mainland-licensed distributor, who clears the g
 
 Several emirates allow a free-zone company to open a branch on the mainland, licensed by the economic department. The branch can invoice mainland customers directly. It needs its own licence, premises and renewals.
 
-In Dubai, Executive Council Resolution No. 11 of 2025 (in force since March 2025) set out two routes for free-zone companies outside DIFC: a mainland branch licence, or a temporary permit for limited activities, both approved by the Department of Economy and Tourism. Mainland activity must be kept in separate accounts.
+In Dubai, Executive Council Resolution No. 11 of 2025 (in force since March 2025) set out two routes for free-zone companies, except financial institutions licensed in DIFC: a mainland branch licence, or a temporary permit for limited activities, both approved by the Department of Economy and Tourism. Mainland activity must be kept in separate accounts.
 
 ### 3. A mainland company
 

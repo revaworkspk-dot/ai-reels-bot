@@ -9,7 +9,7 @@ takeaways:
   - "A holder can also obtain permits for a spouse and parents."
   - "If the holder dies, the family may stay until their own permits expire."
   - "The family needs comprehensive, valid health insurance, and for some categories it must stay valid for the whole residency."
-updated: 2026-12-15
+updated: 2027-01-02
 published: 2026-12-15
 reviewed_by: sara
 reviewed: 2026-12-19
@@ -84,7 +84,7 @@ If the holder is a property investor, scientist or specialised professional, buy
 
 ## How long the visa lasts and where to apply
 
-ICP's page describes the Golden Residency as a ten-year residence that renews automatically, with no sponsor needed. The u.ae government portal, updated 28 July 2026, gives 5 or 10 years depending on the category: 10 years for public investors, 5 years for real estate investors, 5 years for entrepreneurs, and 10 years for exceptional talents and rare specialisations. The same portal says holders can stay outside the UAE for longer than the usual six months that ordinary residence visas allow.
+ICP's page describes the Golden Residency as a ten-year residence that renews automatically, with no sponsor needed. The u.ae government portal, updated 30 December 2026, gives 5 or 10 years depending on the category: 10 years for public investors, 5 years for real estate investors, 5 years for entrepreneurs, and 10 years for exceptional talents and rare specialisations. The same portal says holders can stay outside the UAE for longer than the usual six months that ordinary residence visas allow.
 
 Applications and family services run through:
 
@@ -106,4 +106,4 @@ Eligible applicants who are outside the UAE get a six-month multiple-entry visa,
 ## Sources
 
 - [ICP - What is the UAE Golden Residency?](https://icp.gov.ae/en/uae-golden-residency/)
-- [u.ae - Golden visa (updated 28 Jul 2026)](https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/golden-visa)
+- [u.ae - Golden visa (updated 30 Dec 2026)](https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/golden-visa)

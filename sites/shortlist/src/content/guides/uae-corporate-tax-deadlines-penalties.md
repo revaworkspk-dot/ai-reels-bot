@@ -8,7 +8,7 @@ takeaways:
   - "The return and any tax are due within nine months of year end."
   - "A late return costs 500 dirhams a month, then 1,000 from month thirteen, even with no tax due."
   - "Keep records for seven years after the end of each tax period."
-updated: 2026-12-27
+updated: 2027-01-02
 published: 2026-12-27
 image:
   src: "/guides/uae-corporate-tax-deadlines-penalties/uae-waterfront-office-towers-morning.webp"
@@ -45,7 +45,7 @@ Corporate tax applies to tax periods starting on or after 1 June 2023. The rate 
 
 Under FTA Decision No. 3 of 2024, a company incorporated, established or recognised on or after 1 March 2024 must apply for corporate tax registration within **three months** of that date. Companies formed before March 2024 had dates in 2024 set by the month their licence was issued, so those deadlines have already passed. Some non-resident businesses follow different rules. Individuals doing business must register once their yearly business turnover goes over 1 million dirhams. Salary, personal investment income and real estate investment income do not count towards that figure.
 
-Registering late costs a flat **10,000 dirhams**. Under the waiver initiative the Ministry of Finance and the FTA launched in April 2025, the penalty is waived if the first tax return is filed within **seven months** of the end of the first tax period (for exempt persons, the first annual declaration within seven months of the end of the first financial year). No application is needed. A penalty already paid is credited to the company's EmaraTax account, where it can be used against tax due or refunded on request. In May 2026 the FTA said more than 68,600 taxpayers had benefited during 2025.
+Registering late costs a flat **10,000 dirhams**. Under the waiver initiative the Ministry of Finance and the FTA launched in April 2025, the penalty is waived if the first tax return is filed within **seven months** of the end of the first tax period (for exempt persons, the first annual declaration within seven months of the end of the first financial year). No application is needed. A penalty already paid is credited to the company's EmaraTax account, where it can be used against tax due or refunded on request. In May 2026 the FTA said more than 68,600 taxpayers had benefited during 2025 and the first months of 2026.
 
 Our full guide to [corporate tax registration](/guides/uae-corporate-tax-registration/) covers who must register and the documents needed.
 
